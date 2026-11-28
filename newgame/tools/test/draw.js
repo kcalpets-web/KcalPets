@@ -20,7 +20,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8951, OUT = process.arg
     log('frame', JSON.stringify(s)); if (!s.drawaim || s.mini || !s.frame) bad.push('the HUD should hide and the frame show'); if (!/วาด/.test(s.A)) bad.push('A should read วาด'); if (!s.tgt || !/new/.test(s.cls) || !s.label) bad.push('no orange name for a new subject');
     await pg.screenshot({ path: OUT + '/d1-front.png' });
     /* draw it → the named subject lands in the journal · the frame turns blue */
-    const sk0 = s.tgt && s.tgt[0]; await E(() => document.getElementById('bDrawNow').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await wait(5000);
+    const sk0 = s.tgt && s.tgt[0]; await E(() => document.getElementById('bDrawNow').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await wait(2500); await E(() => window.__ng.dpAuto()); await pg.waitForFunction(() => window.__ng.DPAINT && window.__ng.DPAINT.done, null, { timeout: 30000 }).catch(() => { }); await E(() => window.__ng.dpFinish()); await wait(2500);   /* v5.66 the sketch is coloured in (🎮 A = auto) then ✔ เสร็จสิ้น */
     const saved = await E(k => !!window.__ng.S.journal.sketch[k], sk0); log('drawn', sk0, saved); if (!saved) bad.push('the framed subject was not saved'); await clr();
     await E(() => window.__ng.aimStart('draw')); await wait(1500); s = await E(() => document.getElementById('dframe').className); log('again', s); if (!/seen/.test(s)) bad.push('a drawn subject should be blue');
     /* selfie + poses */

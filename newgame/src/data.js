@@ -1,6 +1,6 @@
 /* New Game — all tunable numbers in one place (docs/SPEC.md). "เสนอ" values: change after play-testing. */
 
-export const APP_VER = '5.63';
+export const APP_VER = '5.66';
 export const LOCK_ON = 6, LOCK_OFF = 8, LOCK_OFF_R = 26;   // v5.39 a bow / staff lock lets go beyond 26 m
 //   // v1.4.2 lock-on: face the nearest angry monster within 6 m · let go beyond 8 m
 export const REACH_SWORD = 2.2, REACH_TOOL = 1.9;   // how close you must be to slash / chop — farther away the character walks over first
@@ -574,7 +574,8 @@ export const FRIEND = {   /* v4.90 💞 friendship (designer · docs/plan-friend
   tagN: { fish: '🐟 ปลา', seaweed: '🌊 สาหร่าย', squid: '🦑 ปลาหมึก', fruit: '🍎 ผลไม้', herb: '🌿 สมุนไพร', flower: '🌸 ดอกไม้', spice: '🌶️ เครื่องเทศ', sweet: '🍯 ของหวาน', meat: '🍖 เนื้อ', dairy: '🥛 นม/ชีส', monster: '👾 ของจากมอนสเตอร์', egg: '🥚 ไข่', nut: '🌰 ถั่ว', veg: '🥕 ผัก', stone: '🪨 หิน', hay: '🌾 ฟาง', salt: '🧂 เกลือ', gem: '💎 อัญมณี', wrap: '🍃 ใบไม้ห่อ', cool: '🧊 ของเย็น', seed: '🌱 เมล็ดพันธุ์', mat: '🪵 วัสดุ', misc: '📦 ของอื่นๆ' } };
 export const NEWLIGHT = { load: 1800, shot: 4200, title: 3800,   /* v4.96 🌅 the ending fly-past (ms): wait for a capital to load · each shot · the title card */
   navalee: 'ระฆังท่าเรือดังขึ้น… เรือทุกลำชักใบออกทะเลอีกครั้ง', sylvaren: 'ใบไม้ที่เหี่ยวเฉากลับเขียวขจี นกร้องทั่วป่า', asrah: 'ทะเลทรายเป็นประกายทอง ตลาดเปิดรับเช้าวันใหม่', frosthelm: 'น้ำแข็งที่ถูกผนึกเริ่มละลาย ไอหมอกลอยขึ้นต้อนรับแสง', valkara: 'ควันดำจางหาย เตาหลอมจุดไฟด้วยความหวัง', deadgar: 'อากาศสดชื่นไหลกลับมา ผู้คนถอดหน้ากากหายใจเต็มปอด' };
-export const DRAWFRAME = { ar: 9 / 12, w: .96, hMax: .8, top: .42, gap: 12, reach: 16 };   /* reach = how far (m) a thing can be named in the frame */   /* v4.94 🔲 the drawing viewfinder: width ÷ height · share of the screen width · max share of the height · centre at this share of the height */
+export const DRAWPAINT = { done: .6 };   // v5.66 (designer) colour 60 % of the sketch = the whole picture comes alive
+export const DRAWFRAME = { ar: 9 / 12, w: .96, hMax: .8, top: .42, gap: 12, reach: 16 , focus: 70};   /* reach = how far (m) a thing can be named in the frame */   /* v4.94 🔲 the drawing viewfinder: width ÷ height · share of the screen width · max share of the height · centre at this share of the height */
 export const SELFIE = { d: 3.2, h: 1.25, look: 1.0 };   /* v4.94 🤳 the selfie camera in the drawing frame: distance (÷ zoom) · height · looks at this height on you */
 export const POUCH = { s: .42, at: [0, -.05, -.26] };   /* v4.88 👝 the leather pouch at the back of the belt: size · place on the waist */
 export const GOLD = { hold: .38 };   /* v4.88 🟡 the gold button: hold this long (s) = the options panel */
@@ -583,7 +584,7 @@ export const MAKE_FEE = { wear: 600, wearWx: 1500, potion: 120, meal: 240, has: 
 export const SMITH = [{ t: 'stoneKnife', r: 'B', price: 750 }, { t: 'axe1', r: 'B', price: 750 }, { t: 'pick1', r: 'B', price: 750 }, { t: 'sickle1', r: 'B', price: 700 }, { t: 'mallet0', r: 'B', price: 750 }, { t: 'mallet1', r: 'B', price: 1250 }, { t: 'ironKnife', r: 'B', price: 1050 },   /* v5.42 they had no way in (found by the game book) */ { t: 'hoe0', r: 'B', price: 700 }, { t: 'woodBow', r: 'B', price: 550 }, { t: 'travelerSword', r: 'B', price: 900 }, { t: 'woodSpear', r: 'B', price: 700 }, { t: 'woodAxe', r: 'B', price: 1300 }, { t: 'woodShield', r: 'B', price: 800 }, { t: 'branchSword', r: 'B', price: 1150 }, { t: 'woodSword', r: 'B', price: 850 }, { t: 'oakShield', r: 'B', price: 1000 }, { t: 'barkArmor', r: 'B', price: 450 }];
 /* story quests: flag = S.story[flag] · stat/goal = S.stat · check(S) = custom · go = where the card takes you */
 export const QUESTS = [
-  { id: 's0a', icon: '🪵', text: 'หาไม้ 10 และหิน 5 เพื่อสร้างที่พัก', check: S => (S.mats.wood || 0) >= 10 && (S.mats.stone || 0) >= 5, go: 'gather' },
+  { id: 's0a', icon: '🪵', text: 'หาไม้ 10 และหิน 5 เพื่อซ่อมกระท่อม', check: S => (S.mats.wood || 0) >= 10 && (S.mats.stone || 0) >= 5, go: 'gather' },
   { id: 's0b', icon: '🏠', text: 'ซ่อมกระท่อมหลังแรก (บนฟาร์ม)', flag: 'built', go: 'house' },
   { id: 's0c', icon: '😴', text: 'แตะกระท่อมแล้วนอนพักให้ถึงเช้า', flag: 'slept', go: 'house' },
   { id: 's1a', icon: '⛵', text: 'มีเสียงครางจากซากเรือริมหาด… เคลียร์ซากเรือ', flag: 'howsif', go: 'wreck' },
