@@ -27,5 +27,11 @@ const SAVE = { v: 3, spiritV: 1, titleSeen: 1, profile: { name: 'ทดสอบ
     await pg.click('.menuPick [data-mp="more"]'); await wait(300); const nm = await E(() => document.querySelectorAll('.menuPick .mpt3').length); ok(nm === nMain - 1 + await E(() => document.querySelectorAll('.menuPick .msec ~ .mpick3')[0] ? document.querySelectorAll('.menuPick .msec ~ .mpick3')[1].children.length : 0), 'เพิ่มเติม = all (' + nm + ')'); await shot('6-more');
     await B(); ok(await E(() => !!document.querySelector('.menuPick [data-mp="more"]')), 'B → back to menu'); await B(); ok(await E(() => !document.querySelector('.menuPick')), 'B again → closed');
     await tap('#qbar .qmenu'); await pg.click('.menuPick [data-mp="bag"]'); await wait(600); ok(await E(() => !!document.querySelector('.ov.inv, .ov .invgrid')), 'menu 🎒 opens the bag');
+    /* v5.63 (designer) landscape: the windows fit the screen */
+    await E(() => document.querySelectorAll('.ov').forEach(o => o.remove())); await pg.setViewportSize({ width: 844, height: 390 }); await wait(1500);
+    const fit = sel => pg.evaluate(sel => { const e = document.querySelector(sel); if (!e) return 'none'; const r = e.getBoundingClientRect(); return r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 ? 'ok' : JSON.stringify([r.left, r.top, r.right, r.bottom]) }, sel);
+    await shot('L0-hud'); await tap('#qbar .qtool'); let f = await fit('.gpan.qeq .gpc'); ok(f === 'ok', 'landscape 4 slots fit (' + f + ')'); await shot('L1-slots');
+    await pg.click('.qes[data-qe="farm"]'); await wait(300); f = await fit('.gpan.qeq .gpc'); ok(f === 'ok', 'landscape farm page fits (' + f + ')'); await shot('L2-farm'); await B(); await B();
+    await tap('#qbar .qmenu'); await wait(900); f = await fit('.menuPick .sh'); ok(f === 'ok', 'landscape menu fits (' + f + ')'); await shot('L3-menu'); await pg.click('.menuPick [data-mp="more"]'); await wait(300); f = await fit('.menuPick .sh'); ok(f === 'ok', 'landscape เพิ่มเติม fits (' + f + ')'); await shot('L4-more');
   } catch (e) { fails.push('X ' + e.stack) }
   await b.close(); srv.kill(); if (errs.length) fails.push(...errs.map(e => 'pageerror ' + e)); if (fails.length) { console.log('ERRORS\n' + fails.join('\n')); process.exit(1) } console.log('ALL OK') })();
