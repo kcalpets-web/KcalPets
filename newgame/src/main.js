@@ -2442,7 +2442,7 @@ function dlyCard(T) { const c = { k: T.k, base: dlyRaw(T), got: 0 }; if (T.visit
 function dlyDraw(n, not = []) { const P = D.DAILY.filter(T => !not.includes(T.k)), out = []; while (out.length < n && P.length) out.push(dlyCard(P.splice(Math.floor(Math.random() * P.length), 1)[0])); return out }
 function DLY() { const today = dayKey(); if (!S.daily || S.daily.day !== today) S.daily = { day: today, list: dlyDraw(3), swap: D.DAILY_REW.swaps, all: 0, av: 1 };
   if (!S.daily.av) { S.daily.av = 1; for (const c of S.daily.list) if (c.got || c.v) c.acc = 1; else { c.acc = 1; if (!dlyHave(c)) c.acc = 0 } }   /* v5.65 old saves: a card already started stays taken */ return S.daily }
-function dlyAccept(i) { const Q = DLY(), c = Q.list[i]; if (!c || c.acc || c.got) return false; const T = dlyT(c); c.acc = 1; if (!T.visit && !T.deliver) c.base = dlyRaw(T); if (T.visit) c.v = 0; sfx('coin'); toast(`📜 รับภารกิจรายวัน · ${dlyText(c)}`, 1800); save(); hud(); return true }   /* v5.65 (designer) taken at the guild · counted from now */
+function dlyAccept(i) { const Q = DLY(), c = Q.list[i]; if (!c || c.acc || c.got) return false; const T = dlyT(c); c.acc = 1; trkC = null; if (!T.visit && !T.deliver) c.base = dlyRaw(T); if (T.visit) c.v = 0; sfx('coin'); toast(`📜 รับภารกิจรายวัน · ${dlyText(c)}`, 1800); save(); hud(); return true }   /* v5.65 (designer) taken at the guild · counted from now */
 const dlyLock = c => { const T = dlyT(c), f = T.lock && DLY_LOCK[T.lock]; return (f && f()) || '' };
 const dlyHave = c => { if (!c.acc) return 0; const T = dlyT(c); return T.visit ? (c.v ? 1 : 0) : T.deliver ? Math.min(T.n, haveOf(c.item)) : Math.max(0, dlyRaw(T) - c.base) };
 const dlyReady = c => !c.got && !dlyLock(c) && dlyHave(c) >= dlyT(c).n, dlyNReady = () => DLY().list.filter(dlyReady).length;
@@ -2468,7 +2468,7 @@ function dlyBind(b, redraw) { b.querySelectorAll('[data-dc]').forEach(x => x.onc
 const sqRaw = T => T.f ? T.f(S) : T.stats.reduce((a, k) => a + ((S.stat || {})[k] || 0), 0);   /* v4.55 T.f = counted some other way · T.abs = no starting point (what you own now) */
 const SQ = () => { const Q = S.sq || (S.sq = { b: {}, c: {}, n: {} }); for (const T of D.STARTER) if (Q.b[T.k] == null) Q.b[T.k] = T.abs ? 0 : sqRaw(T);
   if (!Q.a) { Q.a = {}; for (const T of D.STARTER) if ((Q.c[T.k] || 0) > 0 || sqRaw(T) - Q.b[T.k] > 0) Q.a[T.k] = 1 }   /* v5.65 (designer) a starter quest counts once taken at the guild · old saves keep what they had started */ return Q };
-function sqAccept(k) { const T = D.STARTER.find(t => t.k === k), Q = SQ(); if (!T || Q.a[k]) return false; Q.a[k] = 1; if (!T.abs && !(Q.c[k] > 0)) Q.b[k] = sqRaw(T); sfx('coin'); toast(`📜 รับภารกิจฝึกหัด · ${T.icon} ${T.name}`, 1800); save(); hud(); return true }
+function sqAccept(k) { const T = D.STARTER.find(t => t.k === k), Q = SQ(); if (!T || Q.a[k]) return false; Q.a[k] = 1; trkC = null; if (!T.abs && !(Q.c[k] > 0)) Q.b[k] = sqRaw(T); sfx('coin'); toast(`📜 รับภารกิจฝึกหัด · ${T.icon} ${T.name}`, 1800); save(); hud(); return true }
 const sqHave = T => SQ().a[T.k] ? Math.max(0, sqRaw(T) - SQ().b[T.k]) : 0, sqStep = T => SQ().c[T.k] || 0, sqReady = T => sqStep(T) < 3 && sqHave(T) >= T.goals[sqStep(T)];
 const rewTxt = R => [R.coin ? '🪙 ' + fmt(R.coin) : '', R.gem ? '💎 ' + R.gem : ''].filter(Boolean).join(' + ');
 let sqSel = null;
