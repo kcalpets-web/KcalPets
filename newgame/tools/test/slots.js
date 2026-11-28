@@ -36,7 +36,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8880, OUT = process.arg
     await tap('1234'); await wait(400); await pg.screenshot({ path: OUT + '/3-del.png' });
     await E(() => document.querySelector('#sdOk').click()); await wait(300); const still = await E(() => !!localStorage.getItem('ng_save_v3_s2')); if (!still) errs.push('without typing ลบ nothing is deleted');
     await E(() => { document.querySelector('#sdIn').value = 'ลบ'; document.querySelector('#sdOk').click() }); await wait(500);
-    const d = await E(() => ({ s2: !!localStorage.getItem('ng_save_v3_s2'), sk2: !!localStorage.getItem('ng_sk_s2_deer'), sk1: !!localStorage.getItem('ng_sk_rabbit'), s1: !!localStorage.getItem('ng_save_v3') })); log('after delete', JSON.stringify(d));
+    const d = await E(() => ({ s2: !!localStorage.getItem('ng_save_v3_s2'), sk2: !!localStorage.getItem('ng_sk_s2_deer'), sk1: !!window.__ng.drawGet('ng_sk_rabbit')   /* v5.64 drawings live in IndexedDB (read through the game) */, s1: !!localStorage.getItem('ng_save_v3') })); log('after delete', JSON.stringify(d));
     if (d.s2 || d.sk2) errs.push('slot 2 and its drawings are gone'); if (!d.sk1 || !d.s1) errs.push('slot 1 and its drawings stay');
   } catch (e) { errs.push('X ' + e.message) } finally { await b.close(); srv.kill() }
   if (errs.length) { console.log('ERRORS'); errs.forEach(e => console.log(e)); process.exit(1) } console.log('PASS') })();
