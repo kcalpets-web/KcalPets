@@ -7768,12 +7768,12 @@ let qbKey = '';
 /* v5.62 (designer) one gear button (replaces ＋ 1 2 3 🎒): tap → 4 slots (sword · bow · shield · farm tools) → tap a slot → its page · picking keeps the page open · ← / B = back to the 4 slots · ✕ / B again = close · ☰ sits above it (🎒 moved into the menu) */
 const HOOKPIC = `<svg class="spic" viewBox="0 0 12 12" width="40" height="40" shape-rendering="crispEdges"><rect x="1" y="10" width="2" height="2" fill="#8a5a2e"/><rect x="2" y="9" width="2" height="2" fill="#8a5a2e"/><rect x="3" y="8" width="2" height="2" fill="#8a5a2e"/><rect x="4" y="7" width="2" height="2" fill="#8a5a2e"/><rect x="5" y="6" width="2" height="2" fill="#8a5a2e"/><rect x="6" y="5" width="2" height="2" fill="#8a5a2e"/><rect x="1" y="11" width="2" height="1" fill="#5b3a1d"/><rect x="7" y="3" width="1" height="1" fill="#9aa3ad"/><rect x="7" y="2" width="1" height="1" fill="#9aa3ad"/><rect x="7" y="1" width="1" height="1" fill="#9aa3ad"/><rect x="8" y="0" width="1" height="1" fill="#9aa3ad"/><rect x="9" y="0" width="1" height="1" fill="#9aa3ad"/><rect x="10" y="1" width="1" height="1" fill="#9aa3ad"/><rect x="10" y="2" width="1" height="1" fill="#9aa3ad"/><rect x="10" y="3" width="1" height="1" fill="#9aa3ad"/><rect x="9" y="3" width="1" height="1" fill="#9aa3ad"/></svg>`;
 function qeqName(id) { const x = id && S.bag.find(y => y.id === id); return x && D.ITEMS[x.t] ? D.ITEMS[x.t].name + (x.p ? ' +' + x.p : '') : '' }
-function qeqSlots() { const w = S.eq.sword && S.bag.find(y => y.id === S.eq.sword), wt = w && D.ITEMS[w.t], bw = bowOf(), sh = S.eq.shield && S.bag.find(y => y.id === S.eq.shield), fc = gFarm() ? farmTools().find(o => o.id === farmCur()) : null, cur = qbCur(), arN = (S.arrows || 0) + Object.values(S.arrowsX || {}).reduce((a, b) => a + (b || 0), 0);
+function qeqSlots() { const w = S.eq.sword && S.bag.find(y => y.id === S.eq.sword), wt = w && D.ITEMS[w.t], bw = bowOf(), sh = S.eq.shield && S.bag.find(y => y.id === S.eq.shield), fts = farmTools(), fc = (gFarm() && fts.find(o => o.id === farmCur())) || fts.find(o => o.id === S.qeqFarm) || fts[0],   /* v5.63 (designer) the farm slot shows a real tool like the others: the one in hand, else the last one picked */ cur = qbCur(), arN = (S.arrows || 0) + Object.values(S.arrowsX || {}).reduce((a, b) => a + (b || 0), 0);
   return [
     { k: 'sword', t: 'ดาบ', pic: w && wt && !wt.tool ? gpic(itemPic(w.t), wt.icon) : emo('🗡️'), sub: w && wt && !wt.tool ? qeqName(w.id) : qbAll().some(o => o.cat === 'w' && o.id !== 'bow') ? 'ไม่ได้ถือ' : 'ยังไม่มี', on: !gFarm() && !gRange() && cur.startsWith('w:') },
     { k: 'bow', t: 'ธนู', pic: bw ? gpic(itemPic(bw.t), '🏹') : emo('🏹'), sub: bw ? `${qeqName(bw.id)} · ลูกธนู ${arN}` : 'ยังไม่มี', on: cur === 'bow' },
     { k: 'shield', t: 'โล่', pic: sh ? gpic(itemPic(sh.t), D.ITEMS[sh.t].icon) : emo('🛡️'), sub: sh ? qeqName(sh.id) : 'ไม่ใช้โล่', on: false },
-    { k: 'farm', t: 'เครื่องมือฟาร์ม', pic: fc ? fc.pic : HOOKPIC, sub: fc ? fc.n : 'จอบ ขวาน เบ็ด…', on: gFarm() }] }
+    { k: 'farm', t: 'เครื่องมือฟาร์ม', pic: fc ? fc.pic : HOOKPIC, sub: fc ? fc.n : 'ยังไม่มี', on: gFarm() }] }
 function qeqSecs(k) { const all = qbAll();
   if (k === 'sword') return [['⚔️ อาวุธ', all.filter(o => o.cat === 'w' && o.id !== 'bow')]];
   if (k === 'shield') return [qwSecs('sword')[1]];
@@ -7795,6 +7795,7 @@ function qeqChoose(o) { const bow = qbAll().find(x => x.id === 'bow');   /* the 
   if (o.id.startsWith('s:')) { S.eq.shield = o.it ? o.it.id : null; guardTog = false; updGuard(); sfx('coin'); hint(o.it ? `🛡️ ${o.n}` : '✋ ไม่ใช้โล่', 900); save(); gearView(); hud(); return }
   if (o.id.startsWith('b:')) { S.eq.bow = o.it.id; if (bow) qbPick(bow); hint(`🏹 ${o.n}`, 900); return }
   if (o.id.startsWith('a:')) { S.arrowT = o.id.slice(2); aimHud(); if (bow) qbPick(bow); hint(o.n, 900); return }
+  if (farmTools().some(f => f.id === o.id)) S.qeqFarm = o.id;   /* remembered for the farm slot's picture */
   qbPick(o) }
 function qbMenuBadge() { const mb = $('mMap'), q = QB.querySelector('.qmenu'); if (!q) return; const bd = mb && mb.querySelector('.mbadge'), on = !!(bd && bd.style.display !== 'none' && bd.textContent); let e = q.querySelector('.mbadge'); if (on && !e) { e = document.createElement('b'); e.className = 'mbadge'; e.textContent = '🎁'; q.appendChild(e) } if (e) e.style.display = on ? '' : 'none' }
 function qbView(force) { const cur = qbCur(), o = qbAll().find(x => x.id === cur), key = cur + '|' + (o ? o.pic.length : 0); qbMenuBadge(); if (!force && key === qbKey) return; qbKey = key;
