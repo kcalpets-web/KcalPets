@@ -39,7 +39,7 @@ NODE_PATH=$(npm root -g) node newgame/tools/test/qa.js OUTDIR    # → OUTDIR/qa
 - เควส/NPC ไม่โผล่ก่อนเวลา (คนฝากงานต้องเคยคุย `S.ntalk`)
 - ห้องข้างใน/ฉากแยก: ออกแล้วต้อง dispose (`freeTree`) ไม่งั้นหน่วยความจำรั่ว
 - เซฟใหม่ฟิลด์ใหม่ → ใส่ค่าเริ่มต้นใน `fresh()` (state.js) · ตัวเลขต้องผ่านตัวกรองใน `fromObj`
-- ไม่มีอีเมลผู้ออกแบบ: `git grep -c peakaenkeaw HEAD -- newgame index.html sw.js | wc -l` = 0
+- ไม่มีอีเมลผู้ออกแบบ: `git grep -nE '[A-Za-z0-9._%+-]+@(gmail|hotmail|yahoo|outlook)\.' HEAD -- newgame index.html sw.js` ต้องว่าง (ห้ามเขียนอีเมลจริงลงไฟล์นี้)
 
 ## 4. รายงานผู้ออกแบบ
 - สรุป: เทสต์ที่รัน ผ่าน/ล้ม (ล้มเพราะอะไร) · ⚠️ ที่เหลือ · ส่งภาพ qa-*.png ที่มีปัญหา (SendUserFile) ไม่เกิน 3 ภาพ
