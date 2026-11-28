@@ -583,7 +583,7 @@ export const MAKE_FEE = { wear: 600, wearWx: 1500, potion: 120, meal: 240, has: 
 export const SMITH = [{ t: 'stoneKnife', r: 'B', price: 750 }, { t: 'axe1', r: 'B', price: 750 }, { t: 'pick1', r: 'B', price: 750 }, { t: 'sickle1', r: 'B', price: 700 }, { t: 'mallet0', r: 'B', price: 750 }, { t: 'mallet1', r: 'B', price: 1250 }, { t: 'ironKnife', r: 'B', price: 1050 },   /* v5.42 they had no way in (found by the game book) */ { t: 'hoe0', r: 'B', price: 700 }, { t: 'woodBow', r: 'B', price: 550 }, { t: 'travelerSword', r: 'B', price: 900 }, { t: 'woodSpear', r: 'B', price: 700 }, { t: 'woodAxe', r: 'B', price: 1300 }, { t: 'woodShield', r: 'B', price: 800 }, { t: 'branchSword', r: 'B', price: 1150 }, { t: 'woodSword', r: 'B', price: 850 }, { t: 'oakShield', r: 'B', price: 1000 }, { t: 'barkArmor', r: 'B', price: 450 }];
 /* story quests: flag = S.story[flag] · stat/goal = S.stat · check(S) = custom · go = where the card takes you */
 export const QUESTS = [
-  { id: 's0a', icon: '🪵', text: 'หาไม้ 10 และหิน 5 เพื่อสร้างที่พัก', check: S => (S.mats.wood || 0) >= 10 && (S.mats.stone || 0) >= 5, go: 'gather' },
+  { id: 's0a', icon: '🪵', text: 'หาไม้ 10 และหิน 5 เพื่อซ่อมกระท่อม', check: S => (S.mats.wood || 0) >= 10 && (S.mats.stone || 0) >= 5, go: 'gather' },
   { id: 's0b', icon: '🏠', text: 'ซ่อมกระท่อมหลังแรก (บนฟาร์ม)', flag: 'built', go: 'house' },
   { id: 's0c', icon: '😴', text: 'แตะกระท่อมแล้วนอนพักให้ถึงเช้า', flag: 'slept', go: 'house' },
   { id: 's1a', icon: '⛵', text: 'มีเสียงครางจากซากเรือริมหาด… เคลียร์ซากเรือ', flag: 'howsif', go: 'wreck' },
