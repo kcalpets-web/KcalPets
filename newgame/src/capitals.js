@@ -138,7 +138,7 @@ export function buildCapital(k, cx, cz, H, ry = 0) {
   if (k === 'valkara') {   // 🌋 lava channels · lava falls · a volcano behind the keep
     for (const [x, z, w, d, r0] of [[-12, 6, 2.2, 26, .25], [13, 2, 2, 24, -.3], [0, 20, 18, 2, 0]]) { const o = box(x, -.02, z, w, .1, d, M.water, r0); o.userData.nosol = 1 }
     for (let i = 0; i < 3; i++) { const f = add(new THREE.PlaneGeometry(3, 6), M.water, -20 + i * 20, 3, -30.5);   /* v5.67 (audit) was 83 % under the plateau */ anim.push(f) }
-    const vol = cone(0, -16, -62, 44, 50, M.dark, 12); vol.userData.nosol = 1; add(new THREE.CylinderGeometry(6, 6, 1, 12), M.glow, 0, 34, -62).userData.nosol = 1;   /* v5.67 (audit) the cone starts 16 m lower (the ground behind drops 13.5 m: it floated) · same top, same width at the city level */
+    const vol = cone(0, -20, -62, 48, 54, M.dark, 12); vol.userData.nosol = 1; add(new THREE.CylinderGeometry(6, 6, 1, 12), M.glow, 0, 34, -62).userData.nosol = 1;   /* v5.67 (audit) the cone starts 20 m lower (the ground behind drops 13.5 m: it floated) · same top, same width at the city level */
     for (let i = 0; i < 5; i++) add(new THREE.BoxGeometry(1.4, 16, 1.4), M.water, Math.cos(i * 1.3) * 11, 18, -62 + Math.sin(i * 1.3) * 11, Math.sin(i * 1.3) * .9, 0, -Math.cos(i * 1.3) * .9).userData.nosol = 1;
   }
   if (k === 'deadgar') {   // 💀 the reaper · dead trees · ghost fires · a pale moon
