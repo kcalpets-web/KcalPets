@@ -2237,6 +2237,7 @@ function openMenuPick(more) { closeSheets(); menuMore = !!more; sheet('☰ เ�
         + `<div class="mpick3">${L.map(tile).join('')}<button class="mpt3 mmore${xn ? ' nw' : ''}" data-mp="more"><i>➕</i><b>เพิ่มเติม</b>${xn ? '<u>ใหม่!</u>' : xb ? '<em>•</em>' : ''}</button></div>`
         + fresh.filter(([k]) => L.some(l => l[0] === k)).map(([k, ic, nm]) => `<div class="mtip"><b>${ic} ${nm}</b> · ${MENU_TIP[k]}</div>`).join('') }
     for (const [k] of fresh) if (menuMore || L.some(l => l[0] === k)) seen[k] = 1; if (fresh.length) save();   /* the tip shows once (on the page where the tile is) */
+    b.insertAdjacentHTML('beforeend', `<div class="qef mfoot"><small><i>B</i> ${menuMore ? 'ย้อน' : 'ปิด'}</small><button class="mfb">${menuMore ? '← ย้อน' : '✕ ปิด'}</button></div>`); b.querySelector('.mfb').onclick = () => bk && bk.onclick();   /* v5.62 one hand: back / close by the thumb too */
     const nx = b.querySelector('#mNext'); if (nx) nx.onclick = () => { sfx('tap'); const t = trackNow(); if (t && t.x != null) navAsk(t.x, t.z, `${t.icon} ${t.text}`, () => { closeSheets(); questNav() }); else { closeSheets(); questNav() } };   /* v5.30 ask first */
     b.querySelectorAll('[data-mp]').forEach(x => x.onclick = () => { sfx('tap'); const k = x.dataset.mp; if (k === 'more') { menuMore = true; NAV.el = null; redraw(); return } (MENU_GO[k] || (() => openAtlas(k)))() }) }, { cls: 'menuPick dlg' }) }
 const openPetsPage = () => openBag('pets');
@@ -7781,12 +7782,12 @@ function qeqSecs(k) { const all = qbAll();
 function qeqOpen() { if (CUT) return; gpOpen('qeq') }
 function gpBack() { if (GP && GP.kind === 'qeq' && GP.page) { GP.page = null; sfx('tap'); gpDraw(); return } gpClose(); sfx('tap') }   /* v5.62 B: a page → the 4 slots · B again closes */
 function qeqDraw(el) { const pg = GP.page;
-  if (!pg) { el.innerHTML = `<div class="gpc qeq"><div class="qeh"><span></span><b>อุปกรณ์</b><button class="qex back" aria-label="ปิด">✕</button></div><div class="qe4">${qeqSlots().map(o => `<button class="qes${o.on ? ' on' : ''}" data-qe="${o.k}">${o.pic}<b>${o.t}</b><small>${o.sub}</small></button>`).join('')}</div><small class="qef"><i>B</i> ปิด</small></div>`;
+  if (!pg) { el.innerHTML = `<div class="gpc qeq"><div class="qeh"><b>อุปกรณ์</b></div><div class="qe4">${qeqSlots().map(o => `<button class="qes${o.on ? ' on' : ''}" data-qe="${o.k}">${o.pic}<b>${o.t}</b><small>${o.sub}</small></button>`).join('')}</div><div class="qef"><small><i>B</i> ปิด</small><button class="qex back" aria-label="ปิด">✕ ปิด</button></div></div>`;
     el.querySelector('.qex').onclick = e => { e.stopPropagation(); gpClose(); sfx('tap') };
     el.querySelectorAll('[data-qe]').forEach(b => b.onclick = e => { e.stopPropagation(); GP.page = b.dataset.qe; sfx('tap'); gpDraw() }); return }
   const sl = qeqSlots().find(o => o.k === pg), secs = qeqSecs(pg), flat = secs.flatMap(x => x[1]), cur = qbCur();
   const row = ([t, L]) => `<h4>${t}</h4>${L.length ? `<div class="qgr">${L.map(o => `<button class="gwi${o.id === cur ? ' on' : ''}${o.eq ? ' eq' : ''}${o.off ? ' off' : ''}" data-gw="${o.id}">${o.pic}<small>${o.n}</small>${o.cnt ? `<i class="qn">×${o.cnt}</i>` : ''}</button>`).join('')}</div>` : '<p class="mut qe0">ยังไม่มี</p>'}`;
-  el.innerHTML = `<div class="gpc qeq qgrid"><div class="qeh"><button class="qeb back" aria-label="ย้อน">←</button><b>${sl.t}</b><button class="qex" aria-label="ปิด">✕</button></div>${secs.map(row).join('')}<small class="qef"><i>B</i> ย้อนไปหน้า 4 ช่อง</small></div>`;
+  el.innerHTML = `<div class="gpc qeq qgrid"><div class="qeh"><b>${sl.t}</b></div><div class="qesc">${secs.map(row).join('')}</div><div class="qef"><small><i>B</i> ย้อน</small><button class="qex" aria-label="ปิด">✕</button><button class="qeb back" aria-label="ย้อน">← ย้อน</button></div></div>`;
   el.querySelector('.qeb').onclick = e => { e.stopPropagation(); GP.page = null; sfx('tap'); gpDraw() };
   el.querySelector('.qex').onclick = e => { e.stopPropagation(); gpClose(); sfx('tap') };
   el.querySelectorAll('[data-gw]').forEach(b => b.onclick = e => { e.stopPropagation(); const o = flat.find(x => x.id === b.dataset.gw); if (!o) return; if (o.off) { hint(`🚫 ${o.n} · ${o.off}`, 1200); return } qeqChoose(o); gpDraw() }) }
