@@ -22,7 +22,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const shot = async n => { await pg.screenshot({ path: path.join(OUT, n + '.png') }); log('shot', n) };
     const E = (f, a) => pg.evaluate(f, a), N = f => E(f);
     const closeAll = () => E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
-    const clickAll = async sel => { for (let i = 0; i < 8; i++) { const el = await pg.$(sel); if (!el) break; await el.click(); await wait(250) } };
+    const clickAll = async sel => { for (let i = 0; i < 20; i++) { const el = await pg.$(sel); if (!el) break; await el.click(); await wait(250) } };
     await shot('00-login'); await pg.click('#lGuest'); await wait(1500);
     /* cutscene: a few beats, then skip → name */
     for (let i = 0; i < 6; i++) { await wait(2600); await shot('01-cut-' + i); log('beat', await N(() => window.__cut.beat)) }

@@ -4771,7 +4771,7 @@ function flutePlay(i) { if (!FLUTE) return; unlock(); fluteUp(i); FLHOLD[i] = fl
   for (const sg of D.SONGS) { const n = sg.notes.length, tail = FLUTE.seq.slice(-n); let m = 0; for (let k = n; k > 0; k--) { const a = FLUTE.seq.slice(-k); if (a.every((v, j) => v === sg.notes[j])) { m = k; break } }   /* how far into this song the last notes are */
     if (el) el.querySelectorAll(`[data-sg="${sg.k}"] [data-si]`).forEach((x, j) => x.classList.toggle('on', j < m));
     if (tail.length === n && tail.every((v, j) => v === sg.notes[j])) { FLUTE.seq = []; songDone(sg); break } } }
-function songDone(sg) { const first = !(S.songs || {})[sg.k]; (S.songs = S.songs || {})[sg.k] = (S.songs[sg.k] || 0) + 1; if (first) bump('songs'); sfx('level'); cheer(1400); const q = me(); VF.rise(q.x, q.y + 1, q.z, '#ffe8a0', 16);
+function songDone(sg) { fluteAllUp(); const first = !(S.songs || {})[sg.k]; (S.songs = S.songs || {})[sg.k] = (S.songs[sg.k] || 0) + 1; if (first) bump('songs'); sfx('level'); cheer(1400); const q = me(); VF.rise(q.x, q.y + 1, q.z, '#ffe8a0', 16);
   let msg = `${sg.icon} <b>${sg.name}</b>${first ? ' · เรียนเพลงใหม่!' : ''}<br><small>${sg.desc}</small>`;
   if (sg.eff === 'en') addEn(15); if (sg.eff === 'pets') { const now = performance.now(); for (const e of PA.values()) e.happyT = now + 3000 }
   if (nearBarOpen()) { const key = 'tipN_' + (S.dayN || 0); if ((S.stat[key] || 0) < D.FLUTE.tipsPerNight) { S.stat[key] = (S.stat[key] || 0) + 1; const [a, b] = D.FLUTE.tip, tip = Math.round((a + Math.random() * (b - a)) * (sg.eff === 'tip' ? 1.5 : 1)); S.coin += tip; S.stat.tips = (S.stat.tips || 0) + tip; bump('barPlays'); sfx('coin'); msg += `<br>🍹 แขกในบาร์ปรบมือ! ทิป 🪙 ${fmt(tip)}` } else msg += '<br><small>🍹 คืนนี้แขกให้ทิปครบแล้ว · พรุ่งนี้มาเล่นใหม่นะ</small>' }
@@ -6376,7 +6376,7 @@ function openStore(b) { sfx('tap'); sheet('🗃️ หีบเก็บขอ�
       if (ok) { sfx('coin'); save(); hud() } redraw() }) }, { cls: 'up2 tabz store' }) }
 function setHome(b) { HOUSE.x = b.x; HOUSE.z = b.z }   /* v3.50 'home' follows your first hut (sleep · respawn · the 🏠 warp · quest arrows) */
 /* v5.61 (designer) 🏚️ a broken hut stands on the farm from the start · repair it (🪵10 🪨5) = the first home */
-function homeSpot() { for (let r = 0; r < 40; r += 1) for (let a = 0; a < 6.28; a += .3) { const x = Math.round((8 + Math.cos(a) * r) * 2) / 2, z = Math.round((-4 + Math.sin(a) * r) * 2) / 2; if (!BM && !canBuild('cabin', x, z, Math.PI)) return [x, z] } return null }
+function homeSpot() { for (let r = 0; r < 40; r += 1) for (let a = 0; a < 6.28; a += .3) { const x = Math.round((8 + Math.cos(a) * r) * 2) / 2, z = Math.round((-4 + Math.sin(a) * r) * 2) / 2; if (!BM && /^(|วัสดุไม่พอ.*|ถอยออกมาอีกนิด)$/.test(canBuild('cabin', x, z, Math.PI))) return [x, z] } return null }   /* v5.61 a new game has no wood yet: the cost does not block the spot */
 function ruinFix(b) { const c = D.BUILD.house; confirmBox(`🏚️ กระท่อมเก่าพังแล้ว… ซ่อมให้กลับมาอยู่ได้?<br><small>ใช้ ${costTxt(c)} · ${D.BUILD_TIME.house} วินาที</small>`, () => { if (!hasCost(c)) { hint('❌ วัสดุไม่พอ · ' + costTxt(c), 1800); return } payCost(c); delete b.ruin; bView(b); startJob('bld:' + b.id, D.BUILD_TIME.house); sfx('knock'); hud(); save(); toast('🔨 เริ่มซ่อม <b>🏠 กระท่อม</b>!', 2200) }, '🔨 ซ่อม') }
 function homeMigrate() { if (!BALD_ON) return; let h = S.home && bOf(S.home);
   if (!h && !S.story.built && !S.builds.some(b => b.k === 'cabin')) { const p = homeSpot(); if (p) { S.builds.push({ id: 'bhome', k: 'cabin', x: p[0], z: p[1], r: Math.PI, ruin: 1 }); save() } }
