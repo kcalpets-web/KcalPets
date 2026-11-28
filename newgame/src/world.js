@@ -557,7 +557,7 @@ function capSites() { capsReady = true; for (const k of ['navalee', 'sylvaren', 
     for (let i = 0; i < 48; i++) { const a = (i % 24) / 24 * 6.283, dd = i < 24 ? 85 : 65, x = K.x + Math.cos(a) * dd, z = K.z + Math.sin(a) * dd; if (x < WORLD.x0 + 80 || x > WORLD.x1 - 80 || z < WORLD.z0 + 80 || z > WORLD.z1 - 80) continue; let sum = 0, sq = 0, bad = 0, n = 0;
       for (let r = 0; r <= 40; r += 10) for (let j = 0; j < (r ? 10 : 1); j++) { const px = x + Math.cos(j * .628) * r, pz = z + Math.sin(j * .628) * r, h = wildH0(px, pz), B = kingdomAt(px, pz); if (h < .6) bad++; if (B.k !== k || B.w < .8) bad += 3; sum += h; sq += h * h; n++ }   /* deep inside its own kingdom (never on a border wall) */
       const m = sum / n, v = sq / n - m * m + bad * 60; if (v < bs) { bs = v; best = { x, z, h: Math.max(1.2, m), r: 36, edge: 14, ry: Math.atan2(K.x - x, K.z - z) } } }
-    if (best) CAPS[k] = best } }
+    if (best) { if (k === 'valkara') best.edge = 30; CAPS[k] = best } } }   /* v5.67 (audit) valkara sat in a 25 m pit (gate road slope 2.15): a wider blend = a walkable ramp all round, the walls show from outside */
 /* v3.60 🌳 the Great Tree's glade in Sylvaren: flat · a round pond (only the stepping stones cross it) · nothing else grows there */
 export const GTREE = { x: 0, z: 0, h: 2, r: 26, edge: 14, isl: 5.4, pond: 14.5, ok: false };
 export const GT_STONES = Array.from({ length: 7 }, (_, i) => { const t = i / 6, r = 5.7 + t * (14.5 - 5.4 - .6), a = 1.2 + Math.sin(t * 3) * .18; return [Math.cos(a) * r, Math.sin(a) * r] });
