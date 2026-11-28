@@ -672,8 +672,9 @@ body.l4 #qbar .qs img,body.l4 #qbar .qs .spic{width:40px;height:40px;max-width:4
 body.l4 #qbar .qe{font-style:normal;color:#fffc;font-size:22px}
 body.l4.pad #mBtns{display:none!important}   /* v5.62 (designer) ☰ moved into the quick column, above the gear button */
 body.l4 #qbar .qs.qmenu .hb{display:block;width:22px;height:3px;background:#fff;border-radius:2px;box-shadow:0 7px 0 #fff,0 -7px 0 #fff}
-body.l4 #qbar .qs.qtool{width:60px;height:60px;border-radius:17px;margin-left:-12px}
-body.l4 #qbar .qs.qtool img,body.l4 #qbar .qs.qtool .spic{width:48px;height:48px;max-width:48px;max-height:48px}
+body.l4 #qbar .qs.qmenu,body.l4 #qbar .qs.qtool{width:56px;height:56px;border-radius:16px}   /* v5.63 (designer) ☰ and the gear button the same size */
+body.l4 #qbar .qs.qtool img,body.l4 #qbar .qs.qtool .spic{width:44px;height:44px;max-width:44px;max-height:44px}
+@media (orientation:landscape) and (max-height:500px){body.l4 #qbar .qs.qmenu,body.l4 #qbar .qs.qtool{width:50px;height:50px}body.l4 #qbar .qs.qtool img,body.l4 #qbar .qs.qtool .spic{width:40px;height:40px;max-width:40px;max-height:40px}}
 body.l4 #qbar .qs .mbadge{position:absolute;right:-6px;top:-6px;font-size:14px;font-style:normal}
 .gpc.qeq{top:auto;bottom:calc(env(safe-area-inset-bottom) + 190px);display:flex;flex-direction:column;max-height:calc(100vh - env(safe-area-inset-bottom) - 290px)}   /* v5.62 (designer) one hand: low, over the on-screen buttons · ← / ✕ bottom-right by the thumb */
 body.l4 .gpc.qeq.qgrid{top:auto;max-height:calc(100vh - env(safe-area-inset-bottom) - 290px);overflow:hidden}
