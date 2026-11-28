@@ -924,7 +924,7 @@ function monDie(m) { if (m.died) return; if (m.ind) { const n0 = drops.length; m
   if (coin) { sfx('coin'); S.coin += coin; floater(`🪙 +${coin}`, 'coin', x, 1.9, z) } else sfx('hit'); addMats(T.mat, x + .4, z); playerExp(T.exp, x - .4, z);
   if (T.animal && !T.swim && (MSCALE[m.kind] || .85) >= 1 && Math.random() < D.GLOOT.bone) glSpawn('boneBit', x, z);   /* v3.54 a big animal may leave a bone */
   for (const e of PA.values()) if (e.foe === m) petExp(e.p, Math.round(T.exp * .6));
-  const forced = !S.stat.itemDrops && (m.farm || m.kind === 'slimeKing');
+  const forced = !S.stat.itemDrops && (m.farm || m.kind === 'slimeKing');   /* v5.67 the king spawns 5.5 m from the plaza centre: at +2 m it stood inside the fountain's 2.9 m ring (the sword could not reach · the town never cleared) */
   if (!T.animal && S.bowGiven && Math.random() < D.ARROW.drop && bagFits('bow', { arw: S.arrows || 0 }, 'arw', 3)) { const n = 1 + Math.floor(Math.random() * 3); S.arrows = (S.arrows || 0) + n; floater(`🏹 +${n}`, 'coin', x, 2.3, z) }
   if (T.ingr && Math.random() < T.ingr[1]) { if (T.swim) { const k = T.ingr[0], n = T.ingr[2] || 1; S.ingr[k] = (S.ingr[k] || 0) + n; floater(`${D.INGR[k].icon} ${D.INGR[k].name} +${n}`, 'item', x, 1.6, z) } else dropIngr(T.ingr[0], T.ingr[2] || 1, x, z) }   /* v3.97 a sea animal's meat goes straight to the bag (it would sink) */ if (isNight()) bump('nightKills'); { const B = kingdomAt(x, z); if (B.home < .5 && B.w > .55) bump('kk_' + B.k) } (S.journal.mons[m.kind] = S.journal.mons[m.kind] || { seen: 1, kills: 0 }).kills++;
   if (m.gear && D.ITEMS[m.gear] && Math.random() < D.GEAR_DROP) dropItem({ t: m.gear, r: rollRarity(D.RAR_OK[T.tier]), el: m.gearEl || null }, x + .6, z - .3);   /* v3.22 what it held */
@@ -949,15 +949,16 @@ function townSpawn() {
   if (S.story.townClear || mons.some(m => m.area === 'town')) return;
   const left = Math.max(0, D.TOWN_SLIMES - sk('slime'));
   for (let i = 0; i < left; i++) { const a = i / Math.max(1, left) * 6.28 + .4; monSpawn('slime', STC.x + Math.cos(a) * 5, STC.z + Math.sin(a) * 4, { area: 'town' }) }
-  if (!left && !(sk('slimeKing') > 0)) monSpawn('slimeKing', STC.x + 2, STC.z + 1, { area: 'town', aggro: S.has.sword });
+  if (!left && !(sk('slimeKing') > 0)) monSpawn('slimeKing', STC.x + 5.5, STC.z + 1, { area: 'town', aggro: S.has.sword });
 }
 /* v1.2: the story counts only kills in the town / the forest camp (wild slimes and camp chiefs elsewhere don't finish chapters) */
 const sk = k => S.stat['story_' + k] ?? (S.stat['kill_' + k] || 0);
 if (!S.story.town) for (const k of ['slime', 'slimeKing']) S.stat['story_' + k] ??= 0;
 if (!S.stat.forestIn) for (const k of ['goblin', 'goblinChief']) S.stat['story_' + k] ??= 0;
+setInterval(() => { try { if (!BALD_ON || S.story.townClear) return; for (const m of mons) { if (m.area !== 'town' || !m.A || m.died) continue; const p = m.A.root.position, d = Math.hypot(p.x - STC.x, p.z - STC.z), R = 3.4 * (MSCALE[m.kind] > 1.2 ? 1.15 : 1); if (d < R) { const k = R / Math.max(.01, d); p.x = STC.x + (p.x - STC.x) * k; p.z = STC.z + (p.z - STC.z) * k } } } catch (e) { } }, 400);   /* v5.67 no slime hides in the fountain at the plaza centre (its 2.9 m ring is a wall to the player) */
 function townCheck() {
   if (S.story.townClear) return;
-  if (sk('slime') >= D.TOWN_SLIMES && !(sk('slimeKing') > 0) && !mons.some(m => m.kind === 'slimeKing' && m.area === 'town')) { monSpawn('slimeKing', STC.x + 2, STC.z + 1, { area: 'town', aggro: true }); toast('👑 <b>ราชาสไลม์</b> โผล่มากลางลานเมือง!', 3000) }
+  if (sk('slime') >= D.TOWN_SLIMES && !(sk('slimeKing') > 0) && !mons.some(m => m.kind === 'slimeKing' && m.area === 'town')) { monSpawn('slimeKing', STC.x + 5.5, STC.z + 1, { area: 'town', aggro: true }); toast('👑 <b>ราชาสไลม์</b> โผล่มากลางลานเมือง!', 3000) }
   if (sk('slimeKing') > 0) { S.story.townClear = 1; storyProps(); toast('🎉 เมืองปลอดภัยแล้ว! กลับไปเล่าให้ลุงฮาวซิฟฟังที่เกาะกันเถอะ', 4200); save() }
 }
 
