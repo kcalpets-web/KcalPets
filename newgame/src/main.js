@@ -8455,4 +8455,5 @@ window.__ng = { ruinFix, THRH, EELA, drawGet, qeqOpen, gpBack, get GP() { return
   finishJobs: () => { for (const k in S.jobs) S.jobs[k] = 0 }, get jobs() { return S.jobs },
   slashAll: () => { for (const m of [...mons]) if (nearMe(m, 12)) toolHit({ kind: 'mon', m }) } };
 window.__ngBattle = { battlePlaying, get on() { return BATT.on }, get last() { return BATT.last } };   /* v4.99 ⚔️ battle music test hooks */
-setTimeout(() => { try { localStorage.removeItem('ng_boot' + D.slotSuf(D.SLOT)); if (sessionStorage.getItem('ng_bootfix')) { sessionStorage.removeItem('ng_bootfix'); toast('🛡️ เซฟล่าสุดทำให้เกมเปิดไม่ขึ้น · โหลดเซฟก่อนหน้านั้นแทนแล้ว<br><small>เก็บเซฟที่เสียแยกไว้ในเครื่อง ไม่ได้ลบ</small>', 4200) } } catch (e) { } }, 1500);   /* v5.64 the whole game script ran = a good start (a quick close is never counted as a crash) */
+try { localStorage.removeItem('ng_boot' + D.slotSuf(D.SLOT)) } catch (e) { }   /* v5.64 the whole game script ran = a good start (cleared right here: a quick reload is never counted as a crash) */
+setTimeout(() => { try { if (sessionStorage.getItem('ng_bootfix')) { sessionStorage.removeItem('ng_bootfix'); toast('🛡️ เซฟล่าสุดทำให้เกมเปิดไม่ขึ้น · โหลดเซฟก่อนหน้านั้นแทนแล้ว<br><small>เก็บเซฟที่เสียแยกไว้ในเครื่อง ไม่ได้ลบ</small>', 4200) } } catch (e) { } }, 1500);
