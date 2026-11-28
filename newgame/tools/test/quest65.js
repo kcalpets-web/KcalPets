@@ -30,6 +30,8 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     /* 4 untaken starter does not count */
     r = await E(() => { const N = window.__ng, T = N.D.STARTER.find(t => t.k === 'rock'); N.S.stat.clr_rock = (N.S.stat.clr_rock || 0) + 50; return N.SQ().a.rock ? 'taken' : 'free' }); ok(r === 'free' && await E(() => !window.__ng.accList().some(t => t.id === 'sq:rock')), 'a starter not taken is not listed / counted');
     ok(!errs.length, 'no page error ' + errs.join('|')); await ctx.close();
+    /* 4b nothing taken and no guild hint yet (between the intro and the main quest): the game still starts (v5.65 crashed here) */
+    { const st = Object.assign({}, MID); delete st.cookVeg; const { ctx, pg, errs } = await open(base({ story: st })); const r = await pg.evaluate(() => ({ n: window.__ng.accList().length, q: getComputedStyle(document.getElementById('quest')).display })); console.log('no quest, no hint', JSON.stringify(r)); ok(!errs.length, 'nothing taken + no guild hint: no page error ' + errs.join('|')); await ctx.close() }
     /* 5 intro: Howsif's step shows by itself */
     { const { ctx, pg, errs } = await open(base({ story: { intro: 1 }, quest: 0, side: 'isle' })); const ids = await pg.evaluate(() => window.__ng.accList().map(t => t.id)); console.log('intro', JSON.stringify(ids)); ok(ids.includes('story'), 'intro: the story step from Howsif is listed'); ok(!errs.length, 'intro: no page error'); await ctx.close() }
   } catch (e) { fails.push('X ' + e.stack) }
