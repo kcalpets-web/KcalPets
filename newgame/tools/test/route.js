@@ -9,7 +9,7 @@ const ROOT = '/home/user/KcalPets', PORT = 8885, OUT = process.argv[2] || '/tmp/
       localStorage.setItem('ng_save_v3', JSON.stringify({ v: 3, spiritV: 1, titleSeen: 1, profile: { name: 't', guest: true }, story: { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, climbTip: 1 }, avatar: {}, has: { sword: 1 }, gear2: 1, itemV: 2, wearV: 3, nextItem: 9, bag: [], eq: {}, time: 640, quest: 99 })) });
     await pg.goto(`http://127.0.0.1:${PORT}/newgame/index.html`); await pg.waitForFunction(() => window.__ng, null, { timeout: 60000 }); await wait(2500);
     const E = (f, a) => pg.evaluate(f, a); await E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
-    const routes = await E(() => { const N = window.__ng, c = Object.values(N.CAPS)[0], L = [['harbour town', [38, -10], [54, 9]], ['woods', [86, -14], [118, 12]], ['meadow', [12, -8], [30, 10]]]; if (c) L.push(['capital', [c.x + 34, c.z + 6], [c.x + 4, c.z - 3]]); return L });
+    const routes = await E(() => { const N = window.__ng, c = Object.values(N.CAPS)[0], L = [['harbour town', [38, -10], [54, 9]], ['woods', [86, -14], [118, 12]], ['meadow', [12, -8], [30, 10]]]; if (c) { const sx = Math.sin(c.ry || 0), sz = Math.cos(c.ry || 0); L.push(['capital', [c.x + sx * 45, c.z + sz * 45], [c.x + sx * 12, c.z + sz * 12]]) }   /* v5.76 from outside the gate to the courtyard in front of the keep (the old spot is inside the keep built later) */ return L });
     let bumps = 0, steps = 0, fails = 0;
     for (const [name, a, z] of routes) {
       await E(a => window.__ng.placeMe(a[0], a[1]), a); await wait(name === 'capital' ? 7000 : 2500);   /* let the place build (a capital builds its walls when you come near) */

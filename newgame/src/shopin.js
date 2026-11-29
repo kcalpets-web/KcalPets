@@ -5,7 +5,7 @@ import { stoneWall, timberWall, plankWall } from './masonry.js';
 const box = (g, c, p, s, r = [0, 0, 0], k = .03) => rbox(g, c[0], c[1], p, s, r, k);
 const WOOD = ['#5a3420', '#9a6238'], WOODL = ['#7a4a28', '#c08a52'], STONE = ['#6a6460', '#a8a098'], BRICK = ['#8a4a34', '#c0704a'], CREAM = ['#cdb894', '#f0e2c2'];
 /* v4.78 🏚️ the inside matches the outside (designer): stone · half-timber · boards, worn and patched (masonry.js) · the shop's kind is set by main.js before the builder runs */
-export const OLD_IN = { smith: 'stone', guild: 'stone', food: 'half', tailor: 'half', bar: 'half', tools: 'wood', market: 'wood' }; let ROOM_K = null, ROOM_ECO = false;
+export const OLD_IN = { potion: 'half', smith: 'stone', guild: 'stone', food: 'half', tailor: 'half', bar: 'half', tools: 'wood', market: 'wood' }; let ROOM_K = null, ROOM_ECO = false;
 export const setRoomKind = (k, eco) => { ROOM_K = OLD_IN[k] || null; ROOM_ECO = !!eco };
 function oldWalls(g, W, Dd, H) { const hw = W / 2, hd = Dd / 2, kind = ROOM_K, sz = ROOM_ECO ? [.7, .4] : [.5, .3], st = ['#6e665a', '#b8ae9a'], seed = W * 7 + Dd;
   const walls = [[W, [0, 0, -hd - .08], 0, 1], [Dd + .32, [-hw - .08, 0, 0], -Math.PI / 2, 2], [Dd + .32, [hw + .08, 0, 0], Math.PI / 2, 3]];
@@ -100,6 +100,17 @@ Object.assign(SHOPIN, {
     for (let i = 0; i < 6; i++) { const st = new THREE.Mesh(new THREE.OctahedronGeometry(.14, 0), new THREE.MeshStandardMaterial({ color: '#ffe070', emissive: '#ffd040', emissiveIntensity: .8 })); st.position.set(-3 + i * 1.2, 2.2 - (i % 2) * .3, -hd + .1); st.scale.z = .3; g.add(st) }
     shelf(g, 3, -.6, .1, 0, () => 0); box(g, WOOD, [3.25, 1.2, -.6], [.3, .05, 1.6], [0, 0, 0], .01); for (let i = 0; i < 4; i++) part(g, C6[i], C6[i], [3.25, 1.36, -1.2 + i * .4], [.12, .14, .12], [0, 0, 0], { A: .1 });
     lamp(g, -1.4, 2.2, -.8, '#ffb0ff', 1.2); return { w: W, d: Dd, owner: [1.6, .2], counter: [1.6, .9], sols: [[-1.4, -1.5, 1.6, .35]] } },
+  /* 🧪 v5.76 the potion shop: shelves of coloured bottles · a big bubbling cauldron · a drying rack of herbs · a mortar on a little table · a counter */
+  potion(g) { const W = 7, Dd = 5, hd = Dd / 2; room(g, W, Dd, 2.7, ['#5a7a5a', '#8aa88a'], ['#6a5a48', '#5a4a38', '#8a7a68', '#7a6a58'], WOOD); counter(g, 1.5, .9, ['#4a6a4a', '#7a9a7a']);
+    for (const y of [1, 1.5, 2]) { box(g, WOOD, [1.4, y, -hd + .14], [3, .05, .24], [0, 0, 0], .01); for (let i = 0; i < 8; i++) bottle(g, .1 + i * .36, y + .03, -hd + .14, C6[(i + y * 2 | 0) % 6]) }
+    const cx = -2, cz = -1.2; const pot = new THREE.Mesh(new THREE.SphereGeometry(.55, 20, 14, 0, Math.PI * 2, Math.PI * .35, Math.PI * .65), new THREE.MeshStandardMaterial({ color: '#2a2a30', roughness: .6, side: THREE.DoubleSide })); pot.position.set(cx, .55, cz); g.add(pot);
+    const brew = new THREE.Mesh(new THREE.CircleGeometry(.42, 20), new THREE.MeshStandardMaterial({ color: '#5ad08a', emissive: '#2a9a5a', emissiveIntensity: 1.1 })); brew.rotation.x = -Math.PI / 2; brew.position.set(cx, .78, cz); g.add(brew); lamp(g, cx, 1, cz, '#7af0a0', 1.6);
+    for (let i = 0; i < 5; i++) part(g, '#8af0b0', '#d0fff0', [cx - .25 + (i % 3) * .2, .85 + (i % 2) * .08, cz - .1 + (i % 2) * .15], [.07, .07, .07], [0, 0, 0], { A: 0 });
+    for (const [dx, dz] of [[-.35, -.35], [.35, -.35], [0, .4]]) box(g, ['#3a3a40', '#5a5a66'], [cx + dx, .12, cz + dz], [.12, .24, .12], [0, 0, 0], .02);
+    box(g, WOOD, [-1.4, 1.95, -hd + .3], [2.6, .05, .05], [0, 0, 0], .01); for (let i = 0; i < 7; i++) part(g, ['#5a9a4a', '#8a6ac0', '#c8a040'][i % 3], ['#8ad07a', '#b89ae0', '#f0d070'][i % 3], [-2.5 + i * .36, 1.75, -hd + .3], [.1, .22, .06], [0, 0, 0], { A: .1 });
+    box(g, WOOD, [-2.6, .4, .9], [.8, .06, .6], [0, 0, 0], .02); for (const [a, b] of [[-.32, -.24], [.32, -.24], [-.32, .24], [.32, .24]]) box(g, WOOD, [-2.6 + a, .19, .9 + b], [.05, .38, .05], [0, 0, 0], .01);
+    const mo = new THREE.Mesh(new THREE.CylinderGeometry(.14, .1, .14, 14), new THREE.MeshStandardMaterial({ color: '#a8a098' })); mo.position.set(-2.6, .5, .9); g.add(mo); box(g, ['#c8c0b8', '#e8e0d8'], [-2.55, .6, .9], [.04, .22, .04], [0, 0, .5], .01);
+    return { w: W, d: Dd, owner: [1.5, .2], counter: [1.5, .9], sols: [[cx, cz, .6, .6], [-2.6, .9, .45, .35]] } },
   /* 🪡 the tailor: dress forms with outfits · rolls of cloth on a rack · a sewing table · a tall mirror · hats on pegs */
   tailor(g) { const W = 7, Dd = 5, hd = Dd / 2; room(g, W, Dd, 2.7, ['#d0b0c8', '#f8e0f0'], ['#9a7a8a', '#8a6a7a', '#c8a0b0', '#b890a0'], WOOD); counter(g);
     [[-2.7, '#5a9ae0'], [-1.9, '#e85a7a'], [-1.1, '#5ab05a']].forEach(([x, c]) => { box(g, WOOD, [x, .35, -1.5], [.06, .7, .06], [0, 0, 0], .01); box(g, WOOD, [x, .03, -1.5], [.35, .06, .35], [0, 0, 0], .02); part(g, c, c, [x, .95, -1.5], [.24, .32, .18], [0, 0, 0], { A: .08 }); part(g, c, c, [x, .58, -1.5], [.28, .18, .2], [0, 0, 0], { A: .08 }); part(g, '#e8d8c8', '#fff8f0', [x, 1.3, -1.5], [.08, .1, .08], [0, 0, 0], { A: 0 }) });
