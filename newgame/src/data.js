@@ -1307,7 +1307,12 @@ export const ROOMS = { crates: ['apple', 'carrot', 'corn', 'cabbage', 'mushroom'
   innMeal: { coin: 150, hearts: 4 }, innKit: [60, 120, 200] };   // v5.76 🍲 the inn's hot meal (once a day) · 🍳 helping in its kitchen: 🪙 by ⭐ / ⭐⭐ / ⭐⭐⭐ (once a day)   // 🎯 the bar's darts: rounds a day · totals for 🎟️1 / 🎟️2 · how fast the aim drifts
 export const KSHOP = [   // v5.79 🏘️ the kingdoms' own shops (designer · docs/art/kingdom-shops-mock.png): at = from the kingdom's centre · open once it is restored
   { k: 'fish', kd: 'navalee', icon: '🐟', name: 'ตลาดปลานาวาลี', owner: 'นีน่า', at: [-14, -52.2], roof: '#3a7ab0', old: 'wood' },
-  { k: 'herb', kd: 'sylvaren', icon: '🌿', name: 'ร้านสมุนไพรซิลวาเรน', owner: 'ใบตอง', at: [19.8, 5.3], roof: '#4a8a3a', old: 'half' }];
+  { k: 'herb', kd: 'sylvaren', icon: '🌿', name: 'ร้านสมุนไพรซิลวาเรน', owner: 'ใบตอง', at: [19.8, 5.3], roof: '#4a8a3a', old: 'half' },
+  /* v5.81 the other four (designer: "ทำให้เสร็จครบทุกอัน") */
+  { k: 'lava', kd: 'valkara', icon: '🌋', name: 'โรงหลอมวัลคาร่า', owner: 'ซาลา', at: [-24, 41.6], roof: '#8a3a2a', old: 'stone' },
+  { k: 'bazaar', kd: 'asrah', icon: '🏺', name: 'บาซาร์อัสราห์', owner: 'ซาร่า', at: [-9, -15.6], roof: '#d8a050', old: 'half' },
+  { k: 'fur', kd: 'frosthelm', icon: '🧶', name: 'ร้านขนสัตว์ฟรอสต์เฮล์ม', owner: 'อินกา', at: [-21, 0], roof: '#5a7aa8', old: 'wood' },
+  { k: 'alch', kd: 'deadgar', icon: '⚗️', name: 'ร้านแปรธาตุเดดการ์ด', owner: 'มอร์เวน', at: [15.6, 9], roof: '#4a3a5a', old: 'stone' }];
 export const KSHOPQ = { fish: { rs: ['R', 'E', 'L'], n: 4, stock: 2, mul: 2, pearl: [3, 5], sell: .5 },   // 🐟 4 fish a day (R E L) · 2 each · ×2 price · 🦪 3 pearls = 💎5 · 🧊 buys fish at 50%
   herb: { stock: ['glowherb', 'mint', 'flower'], mul: 2, grow: [['glowherb', 1], ['mint', 2], ['glowherb', 1]] } };   // 🌿 herbs ×2 price · 🪴 the planters grow these (a wild flower to plant · ready the next day)
 export const MQ_RANK = { sylvaren: 1, valkara: 2, asrah: 3, frosthelm: 4, deadgar: 5 };   // v5.70 (designer) a story chapter is taken at the guild once you hold this rank (E D C B A · RANK.L index) · a chapter already taken is never blocked
@@ -1388,3 +1393,14 @@ export const SHOP_MATS = { buy: 2.5, smith: ['ore', 'copper', 'silver', 'coal', 
 export const ECON = { quest: .4, mon: .5 };
 /* v5.80 🔨 the carpenter's queue (designer · carpenter-build-mock): days = in-game days a job takes (by size) · fup = enlarging a pen/pond · refund = what a cancelled (not started) job gives back · view = metres the map shows */
 export const CARPQ = { days: { poultry: 1, granary: 1, fishpond: 2, livestock: 2, house: 3, fup: 3 }, refund: .5, view: 50 };
+/* v5.81 🏘️ the four other kingdom shops (docs/art/kingdom-shops-mock.png)
+   lava: 🪨 the ore heap sells rare ore (×mul · stock a day) · 🔥 the lava furnace: ore + coal → 🔩 steel (n by ⭐ of the fire minigame) · steel helps a 🔨 +N enhancement like a local stone
+   bazaar: goods ×mul · 🏺 haggle once a day (⭐ → % off today) · 🧵 the desert dyes (S.dyeSp) for 🪙
+   fur: furs ×mul · 🧶 the loom: fur → 🧣 warm cloth (n by ⭐) · 🔥 the hearth: cures 🥶 cold (free)
+   alch: 🕯️ the candle shelf · ⚗️ the still: glowherb + bone → 🧪 breathing potions (n by ⭐) */
+export const KSHOPQ2 = {
+  lava: { ore: [['goldOre', 3], ['silver', 3], ['lavaCoal', 2], ['gemstone', 2]], mul: 2, smelt: { ore: 5, coal: 1 }, out: [1, 1, 2] },
+  bazaar: { goods: [['dates', 'i'], ['chili', 'i'], ['honey', 'i'], ['camelHair', 'm']], mul: 1.5, off: [0, .1, .2, .3], dyes: [['ทราย', '#d8a860', 3000], ['ครามทะเลทราย', '#3a5aa8', 3000], ['ส้มอิฐ', '#c8603a', 3000]] },
+  fur: { goods: ['reindeerFur', 'hide', 'wool'], mul: 2, weave: { reindeerFur: 3 }, out: [1, 1, 2] },
+  alch: { goods: [['glowherb', 'i'], ['bone', 'm']], mul: 1.5, pot: 150, still: { glowherb: 2, bone: 1 }, out: [1, 2, 3] } };
+Object.assign(MATS, { steel: ['🔩', 'แท่งเหล็กกล้า', 450], warmCloth: ['🧣', 'ผ้าขนสัตว์อุ่น', 220] });
