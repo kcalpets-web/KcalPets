@@ -1,6 +1,6 @@
 /* New Game — all tunable numbers in one place (docs/SPEC.md). "เสนอ" values: change after play-testing. */
 
-export const APP_VER = '5.73';
+export const APP_VER = '5.75';
 export const LOCK_ON = 6, LOCK_OFF = 8, LOCK_OFF_R = 26;   // v5.39 a bow / staff lock lets go beyond 26 m
 //   // v1.4.2 lock-on: face the nearest angry monster within 6 m · let go beyond 8 m
 export const REACH_SWORD = 2.2, REACH_TOOL = 1.9;   // how close you must be to slash / chop — farther away the character walks over first
@@ -84,7 +84,7 @@ export const MON = {
   bear:    { animal: 1, charge: 1, angry: 1, legs: 1, flee: 0, run: 4.2, name: '🐻 หมีป่า', lv: 8, hp: 160, atk: 18, def: 5, exp: 60, coin: [0, 0], mat: { hide: 3 }, ingr: ['bearmeat', 1, 2], loot: [], tier: 'animal' },   // v3.99 a fierce bear: attacks when you come close · catch it with the net → its skill 💪
   whale:   { animal: 1, swim: 1, flee: 6, run: 2.6, name: '🐋 วาฬน้อย', lv: 6, hp: 80, atk: 0, def: 3, exp: 20, coin: [0, 0], mat: {}, ingr: ['whalemeat', 1, 2], loot: [], tier: 'animal' },   // v1.5 (open sea · catch from the raft)
   hawk:    { animal: 1, legs: 1, flee: 7, run: 5, name: '🦅 เหยี่ยว', lv: 5, hp: 40, atk: 0, def: 1, exp: 12, coin: [0, 0], mat: { feather: 2 }, ingr: ['hawkmeat', 1], loot: [], tier: 'animal' },   // v1.5 (high ground)
-  eelBoss: { boss: 1, eel: 1, name: '⚡ Electropic eel', lv: 15, hp: 1280, atk: 36, def: 18, exp: 500, coin: [1800, 2600], mat: {}, loot: [], tier: 'boss', scale: 1.15 },   // v3.88 the sea guardian (its shrine rises after 10 fish)
+  eelBoss: { boss: 1, eel: 1, name: '⚡ Electropic eel', lv: 15, hp: 1280, atk: 32, def: 18, exp: 500, coin: [1800, 2600], mat: {}, loot: [], tier: 'boss', scale: 1.15 },   // v3.88 the sea guardian (its shrine rises after 10 fish)
   serpent:   { boss: 1, snake: 1, name: '🐍 ปีศาจงูยักษ์', lv: 70, hp: 3072, atk: 61, def: 43, exp: 0, coin: [0, 0], mat: {}, loot: [], tier: 'boss', scale: .85 },   // v4.09 the dark cloud's true form (phase 2)
   stormLord: { boss: 1, name: '⛈️ จอมเมฆา', lv: 60, hp: 2816, atk: 58, def: 40, exp: 0, coin: [0, 0], mat: {}, loot: ['crystalBow'], tier: 'boss' },   // v1.7 the final boss
   shade:     { name: '👤 เงาเมฆ', lv: 20, hp: 60, atk: 14, def: 4, exp: 0, coin: [7, 13], mat: {}, loot: ['knightSword', 'soldierSpear', 'knightShield', 'knightBow'], tier: 'normal' },
@@ -354,7 +354,7 @@ export const PLAYER_GROW = { hp: 0, en: 0, atk: 0, def: 0 };   // v1.4: no level
 /* v1.4 ✨ Spirit of Luthonia: one per main NPC quest · choose ❤️ +1 heart or ⚡ +20 % energy (Zelda-like) */
 export const QHIT = 5;   // v3.97 real damage (designer): 1 ❤️ = 20 HP · a hit rounds to ¼ ❤️ (5 HP) steps, at least ¼
 export const HEART = 20, HEARTS_MAX = 20, EN_STEP = .2, EN_MAX_MUL = 3;      // 1 heart = 20 HP · start 5 hearts · max 20 · energy up to 3× the start
-export const SPIRIT_QUESTS = ['s2', 's3d', 's4e', 's5c', 's6e'];              // repair Howsif's boat · Slime King · free Sberh · cure Howsif · first home-grown meal
+export const SPIRIT_QUESTS = ['s2', 's3d', 's4e', 's5c', 's6e'], STORY_SPIRIT = ['s2', 's3d', 's5c'], BOSS_WEAR = .5;   // v5.74 (designer: fair, not too easy) ✨ +1 at the boat · the Slime King · Howsif cured (8 hearts by the eel) · weapons wear half as fast on bosses / mini-bosses              // repair Howsif's boat · Slime King · free Sberh · cure Howsif · first home-grown meal
 export const LV_REFUND = 150;                                                 // old saves: 🪙 per old player level
 /* ⚡ stamina, Zelda-like (v0.8): every action and running use it · refills fast once you stop · empty = exhausted (slow, no actions) until it is full again */
 export const TOOL_EN = { sickle: 4, axe: 8, hammer: 8, rod: 10, hoe: 6, can: 1 };        // per hit / per cast
@@ -438,7 +438,7 @@ export const SKILL_LV = 5;
           rooms = monsters in the palace rooms (per room [min, max]) · resp = seconds before a beaten group comes back */
 export const FINAL = { hp: .62, atk: .72, maxAct: 2, eelR: 8.5, walk: 1.1, cs: { lead: 2400, per: 2500, rise: 1500, go: 1800, desc: 3200 },
   siege: { camps: 5, campR: 84, perCamp: 4, palace: 14, palaceR: [10, 30], rooms: [['kit', 'dine', 'arm', 'gard', 'throne', 'chap'], ['lib', 'bed', 'gal', 'bal', 'gold']], per: [1, 2], resp: 180, near: 120 } };
-export const DUNGEON = { gap: 3.5, r: 14, snake: { strike: [3, 1.1], rain: [5, 2.2, 1.4], sweep: [7.5, 1.4], cd: [2600, 1900] } };   // gap: seconds between bosses · r: the eel's ring · strike [r, wind s] · rain [n, r, wind] · sweep [r, wind] · cd [phase 1, 2] ms
+export const DUNGEON = { hp: .7, gap: 3.5, r: 14, snake: { strike: [3, 1.1], rain: [5, 2.2, 1.4], sweep: [7.5, 1.4], cd: [2600, 1900] } };   // gap: seconds between bosses · r: the eel's ring · strike [r, wind s] · rain [n, r, wind] · sweep [r, wind] · cd [phase 1, 2] ms
 // v4.08 🐾 main quest: catch the skill pets and raise each to Lv 5 · [kind, 'c' catch | 'l' Lv 5, reward] · 'ride' = your dog / cat
 export const PETQ = [['bear', 'c', { coin: 300 }], ['bear', 'l', { gem: 3 }], ['whale', 'c', { coin: 300 }], ['whale', 'l', { gem: 3 }], ['hawk', 'c', { coin: 300 }], ['hawk', 'l', { gem: 3 }], ['boar', 'c', { coin: 300 }], ['boar', 'l', { gem: 3 }], ['ride', 'l', { gem: 5 }]];   // v4.06 a pet's skill works only once that pet reaches Lv 5 (raise it to earn it)
 export const PETSKILL = { cd: 25000, hawkCd: 60000, boarCd: 45000, boarHits: 3, boarPop: 350, lift: 16, range: 14, hold: .45, whaleT: 60000, whaleCd: 30000, whaleSwim: 1.8, diveY: -2.8 };   // v3.28 🐋 water barrier: 60 s · swim ×1.8 · no tiring · X = dive   // v3.17 two pet skills: 🦅 X hold = fly up · 🐗 A hold = a shield bubble (blocks one hit 100%) — once you have caught one       // Basic: any element at −60% · Legendary: any element at full power
@@ -528,7 +528,7 @@ export const FOREST_MONS = ['slime', 'grassSprite', 'slime'];   // wander along 
 export const AUTO_POT = .3;                                   // auto-drink when HP is below this share (hold the potion button)
 export const STARTER_PET = { rar: 'R', el: '🌱' };          // the lost pet that finds you in the forest (dog or cat)
 export const CURE_GIFT = { antidote: 2, mpS: 2 };                  // potions Sberh gives after the shop is repaired
-export const REGSHOP = { mul: 5, shop: { wear: 'tailor', item: 'smith', recipe: 'market' } };   // v5.46 (designer) 👑 each kingdom's own pieces (the old quest rewards) on sale at the harbour once its boss is beaten · price = old coin reward × mul
+export const REGSHOP = { mul: 3, shop: { wear: 'tailor', item: 'smith', recipe: 'market' } };   // v5.46 (designer) 👑 each kingdom's own pieces (the old quest rewards) on sale at the harbour once its boss is beaten · price = old coin reward × mul
 /* v5.48 (designer) story order: navalee → sylvaren → valkara → asrah → frosthelm → deadgar → luminia · each slot's stats follow the order (Lv 15→30 · exp 500→1000 · 🪙 1800–2600 → 3800–5400) · v5.47 bosses by the story order (D.MON) · ❤️ 2500→6000 step 500 · ⚔️/🛡️ 70/35 · 77/42 · 84/49 · 91/56 · 98/63 · 105/70 · 112/77 · 119/84 (the designer's 100/50…170/120 −30%) · v5.51 (designer) all boss stats −20% · then −20% twice more (×0.512) */
 /* v5.49 (designer · docs/plan-mainquest.md) 📜 the main quest is taken and handed in at the harbour guild: first a choice (🟥 SSS the dark cloud now · ⚓ restore the harbour) · then the kingdoms in story order */
 export const MQ = { order: ['navalee', 'sylvaren', 'valkara', 'asrah', 'frosthelm', 'deadgar', 'luminia'], hbShops: ['food', 'tools', 'smith', 'market'],
@@ -1246,7 +1246,7 @@ export const KRIG_ON = true, KRIG_SIT = 14, KRIG_SITY = .3, KRIG_CHAIRY = .02, S
 //   // v3.49 🦴 the player moves through the standard KRIG clips (false = the old motion everywhere)
 
 /* v3.88 ⚡ the eel: 10 fish (a system quest) → its sea shrine rises · beat it → ⚡ สายฟ้าฟาด (every enemy within r m: hit + stun) */
-export const EEL = { fish: 10, cd: 90000, r: 10, stun: 1.5, mul: 2.4, min: 40, hearts: 10,
+export const EEL = { fish: 10, cd: 90000, r: 10, stun: 1.5, mul: 2.4, min: 40, hearts: 8,
   atk: { zap: { r: 2.2, wind: 1.2, n: [1, 2, 3] }, nova: { r: 4.6, wind: 1.4 }, dash: { r: 2.4, wind: 1.1 } }, gap: [0, 3000, 2500, 1900] };
 
 export const STORE = 60;   // v3.90 🗃️ storage chest slots (a kind stacks like the bag)
@@ -1290,7 +1290,7 @@ export const DAILY_REW = { coin: { e: 150, m: 300, h: 500 }, ticket: 1, all: 1, 
    points come from what you already do (counted from the save: old saves get the rank they earned) · reaching `need` opens the exam at the counter (kill `exam.n` monsters, report back)
    daily cards: only the ranks you have (dly: easy F · middle E · hard D) · the table holds 1 special a day at your rank · the board shows the next 2 ranks' specials locked */
 export const RANK = { L: ['F', 'E', 'D', 'C', 'B', 'A', 'S'], title: ['มือใหม่', 'นักผจญภัยฝึกหัด', 'นักผจญภัยฝีมือดี', 'นักผจญภัยมือฉมัง', 'นักผจญภัยชั้นยอด', 'ยอดนักผจญภัย', 'ตำนานแห่งลูโทเนีย'],
-  col: ['#8a8a8a', '#3f9a52', '#4f8fd8', '#9a5fd0', '#d9822b', '#d94a3a', '#e8a020'], need: [0, 100, 300, 700, 1300, 2200, 3500],
+  col: ['#8a8a8a', '#3f9a52', '#4f8fd8', '#9a5fd0', '#d9822b', '#d94a3a', '#e8a020'], need: [0, 100, 300, 700, 1300, 2000, 3200],
   pts: { starter: 10, daily: 15, npc: 20, boss: 100, kingdom: 150 }, dly: { e: 0, m: 1, h: 2 },
   exam: [null, { n: 5 }, { n: 10 }, { n: 15 }, { n: 20 }, { n: 30 }, { n: 40 }],
   rew: [null, { coin: 300, gem: 5 }, { coin: 500, gem: 10 }, { coin: 1000, gem: 30 }, { coin: 1500, gem: 40 }, { coin: 2500, gem: 60 }, { coin: 4000, gem: 100 }],
@@ -1300,6 +1300,9 @@ export const SHOPMINI = { perfect: .05, good: .16, hits: 5, heatSpd: .55, hitSpd
 export const TAILOR = { dye: 400, dyeWx: 800, stitches: 6,   // v5.72 🧵 dyeing a piece (weather pieces cost more · back to its own colour = free) · 🪡 stitches when you sew it yourself
   cols: [['แดง', '#e85a7a'], ['ส้ม', '#f0a040'], ['เหลือง', '#f0d040'], ['เขียว', '#5ab05a'], ['ฟ้า', '#5a9ae0'], ['ม่วง', '#8a5ad0'], ['ชมพู', '#f4a0c8'], ['ขาว', '#f4f0e8'], ['ดำ', '#3a3440']],
   special: [['ทอง', '#e8b830'], ['เงิน', '#c8d0d8'], ['รุ้ง', 'rainbow']] };   // special colours: from the gacha (S.dyeSp)
+export const ROOMS = { crates: ['apple', 'carrot', 'corn', 'cabbage', 'mushroom', 'berry'], mkBuy: 2, deal: .3,   // v5.75 🧺 the market's crates (left → right, back → front) · buy at ×2 the sell price · today's deal −30%
+  petCook: [{ k: 'snack', need: { meat: 1, carrot: 1 } }, { k: 'meal', need: { meat: 2, cabbage: 1, fish: 1 } }, { k: 'feast', need: { venison: 2, pumpkin: 1, fish: 2 } }], towerExp: 40,   // 🥣 pet food from the bowl · 🐱 the cat tower's pet exp (once a day)
+  dartRounds: 3, dartWin: [100, 150], dartSpd: 1.6 };   // 🎯 the bar's darts: rounds a day · totals for 🎟️1 / 🎟️2 · how fast the aim drifts
 export const MQ_RANK = { sylvaren: 1, valkara: 2, asrah: 3, frosthelm: 4, deadgar: 5 };   // v5.70 (designer) a story chapter is taken at the guild once you hold this rank (E D C B A · RANK.L index) · a chapter already taken is never blocked
 export const BOUNTY = [
   { k: 'b0a', r: 0, ic: '🪓', t: 'ไม้ซ่อมท่าเรือ', s: 'ตัดต้นไม้ให้ช่างไม้', n: 15, st: ['clr_tree'] },
