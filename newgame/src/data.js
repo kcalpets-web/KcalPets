@@ -1302,7 +1302,8 @@ export const TAILOR = { dye: 400, dyeWx: 800, stitches: 6,   // v5.72 🧵 dyein
   special: [['ทอง', '#e8b830'], ['เงิน', '#c8d0d8'], ['รุ้ง', 'rainbow']] };   // special colours: from the gacha (S.dyeSp)
 export const ROOMS = { crates: ['apple', 'carrot', 'corn', 'cabbage', 'mushroom', 'berry'], mkBuy: 2, deal: .3,   // v5.75 🧺 the market's crates (left → right, back → front) · buy at ×2 the sell price · today's deal −30%
   petCook: [{ k: 'snack', need: { meat: 1, carrot: 1 } }, { k: 'meal', need: { meat: 2, cabbage: 1, fish: 1 } }, { k: 'feast', need: { venison: 2, pumpkin: 1, fish: 2 } }], towerExp: 40,   // 🥣 pet food from the bowl · 🐱 the cat tower's pet exp (once a day)
-  dartRounds: 3, dartWin: [100, 150], dartSpd: 1.6 };   // 🎯 the bar's darts: rounds a day · totals for 🎟️1 / 🎟️2 · how fast the aim drifts
+  dartRounds: 3, dartWin: [100, 150], dartSpd: 1.6,
+  innMeal: { coin: 150, hearts: 4 }, innKit: [60, 120, 200] };   // v5.76 🍲 the inn's hot meal (once a day) · 🍳 helping in its kitchen: 🪙 by ⭐ / ⭐⭐ / ⭐⭐⭐ (once a day)   // 🎯 the bar's darts: rounds a day · totals for 🎟️1 / 🎟️2 · how fast the aim drifts
 export const MQ_RANK = { sylvaren: 1, valkara: 2, asrah: 3, frosthelm: 4, deadgar: 5 };   // v5.70 (designer) a story chapter is taken at the guild once you hold this rank (E D C B A · RANK.L index) · a chapter already taken is never blocked
 export const BOUNTY = [
   { k: 'b0a', r: 0, ic: '🪓', t: 'ไม้ซ่อมท่าเรือ', s: 'ตัดต้นไม้ให้ช่างไม้', n: 15, st: ['clr_tree'] },
