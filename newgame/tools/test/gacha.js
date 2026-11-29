@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8880, OUT = process.arg
         has: { sword: 1 }, tickets: 30, gem: 300, coin: 1000, pets: [{ id: 'p1', kind: 'cat', name: 'เหมียว', rar: 'R', el: '💧', lv: 8, exp: 0 }] })) });
     await pg.goto(`http://127.0.0.1:${PORT}/newgame/index.html`); await pg.waitForFunction(() => window.__ng, null, { timeout: 60000 }); await wait(3000);
     const E = (f, a) => pg.evaluate(f, a); await E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
-    await E(() => window.__ng.openShopKind('gacha')); await wait(600); const m = await E(() => document.querySelectorAll('.gmc').length); await pg.screenshot({ path: OUT + '/1-shop.png' }); log('machines', m); if (m !== 3) errs.push('3 machines');
+    await E(() => window.__ng.openShopKind('gacha')); await wait(600); const m = await E(() => document.querySelectorAll('[data-gro]').length); await pg.screenshot({ path: OUT + '/1-shop.png' }); log('machines', m); if (m !== 3) errs.push('3 rotating machines (v5.73)');
     const s1 = await E(() => { const N = window.__ng, t0 = N.S.tickets, o = N.gSpin(0, 1); return { n: o.length, used: t0 - N.S.tickets } }); log('×1', JSON.stringify(s1)); if (s1.n !== 1 || s1.used !== 1) errs.push('×1 = 1 ticket');
     let pity = true; for (let k = 0; k < 6; k++) { const o = await E(k => { const r = Math.random; Math.random = () => .01; const N = window.__ng; N.S.tickets += 10; const out = N.gSpin(k % 3, 10); Math.random = r; return out.map(g => g.r) }, k); if (!o.some(r => r >= 2)) pity = false }
     log('×10 pity (all-common luck)', pity); if (!pity) errs.push('×10 always holds a 🟣+');
