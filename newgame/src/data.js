@@ -1,6 +1,6 @@
 /* New Game — all tunable numbers in one place (docs/SPEC.md). "เสนอ" values: change after play-testing. */
 
-export const APP_VER = '5.86';
+export const APP_VER = '5.87';
 export const LOCK_ON = 6, LOCK_OFF = 8, LOCK_OFF_R = 26;   // v5.39 a bow / staff lock lets go beyond 26 m
 //   // v1.4.2 lock-on: face the nearest angry monster within 6 m · let go beyond 8 m
 export const REACH_SWORD = 2.2, REACH_TOOL = 1.9;   // how close you must be to slash / chop — farther away the character walks over first
@@ -159,7 +159,7 @@ export const ITEMS = {
   rootStaff:     { slot: 'bow', kind: 'staff', staff: 'root', name: 'คทารากปีศาจ', icon: '🪄', atk: 34, dur: 45, tier: 4 },   // v4.12 🌳 the demon tree's reward · v5.38 (designer) a staff: ranged, ⚡ shots, charge 1–5, 🌿 roots
   frostClub:     { slot: 'sword', kind: 'two', name: 'กระบองยักษ์น้ำแข็ง', icon: '🔨', atk: 46, dur: 45, tier: 4 },   // v4.11 ❄️ the ice giant's reward
   paddleSword:   { slot: 'sword', kind: 'one', name: 'ดาบใบพาย', icon: '🛶', atk: 30, dur: 40, tier: 3, only: 1 },   // v4.24 navalee quest
-  ghostSword:    { slot: 'sword', kind: 'one', name: 'ดาบอัศวินวิญญาณ', icon: '👻', atk: 34, dur: 38, tier: 3, only: 1, metal: 1, drain: { p: .3, hp: 5 } },   // v4.35 deadgar · a hit may heal ❤️ +¼
+  ghostSword:    { slot: 'sword', kind: 'one', name: 'ดาบอัศวินวิญญาณ', icon: '👻', atk: 34, dur: 38, tier: 3, only: 1, metal: 1, drain: { p: .3, hp: 25 } },   // v4.35 deadgar · a hit may heal ❤️ +¼
   soulScythe:    { slot: 'sword', kind: 'two', name: 'เคียววิญญาณ', icon: '🌙', atk: 30, dur: 36, tier: 3, only: 1 },   // v4.35 deadgar · bone · sweeps (two-handed)
   forgeHammer:   { slot: 'sword', kind: 'two', name: 'ค้อนเตาหลอม', icon: '🔨', atk: 38, dur: 40, tier: 3, only: 1, metal: 1, fire: { n: 3, dmg: 4 } },   // v4.34 valkara · a hit sets the foe alight (n ticks of dmg)
   salaWhip:      { slot: 'sword', kind: 'whip', name: 'แส้หางซาลา', icon: '🦎', atk: 26, dur: 38, tier: 3, only: 1 },   // v4.34 valkara · no metal · reaches far
@@ -208,7 +208,7 @@ export const ITEMS = {
   woodBow:       { slot: 'bow', kind: 'bow', name: 'ธนูไม้', icon: '🏹', atk: 6, dur: 20, tier: 1 },   /* v2.1 bows */
   boneBow:       { slot: 'bow', kind: 'bow', name: 'ธนูกระดูก', icon: '🏹', atk: 18, dur: 34, tier: 3, only: 1, pierce: 1 },   // v4.35 deadgar · v5.41 (designer) pierces: goes on through 1 more foe
   hawkBow:       { slot: 'bow', kind: 'bow', name: 'ธนูเหยี่ยวทราย', icon: '🏹', atk: 22, dur: 36, tier: 3, only: 1, far: 1.4 },   // v4.33 asrah · arrows fly further
-  flowerBow:     { slot: 'bow', kind: 'bow', name: 'ธนูเถาดอกไม้', icon: '🏹', atk: 18, dur: 34, tier: 3, only: 1, bloom: { n: 5, hp: 5 } },   // v4.30 sylvaren · every 5 hits = ❤️ +¼
+  flowerBow:     { slot: 'bow', kind: 'bow', name: 'ธนูเถาดอกไม้', icon: '🏹', atk: 18, dur: 34, tier: 3, only: 1, bloom: { n: 5, hp: 25 } },   // v4.30 sylvaren · every 5 hits = ❤️ +¼
   bellBow:       { slot: 'bow', kind: 'bow', name: 'ธนูเสียงระฆัง', icon: '🏹', atk: 24, dur: 38, tier: 3, only: 1, bell: { r: 4, t: 2.5 } },   // bell: monsters within r m of a hit are dazed t s   // v4.24 navalee quest
   hunterBow:     { slot: 'bow', kind: 'bow', name: 'ธนูนายพราน', icon: '🏹', atk: 9, dur: 26, tier: 1, quick: .5 },   // v5.41 draws twice as fast · taps shoot twice as often
   soldierBow:    { slot: 'bow', kind: 'bow', name: 'ธนูทหาร', icon: '🏹', atk: 14, dur: 64, tier: 2 },   // v5.41 sturdy: twice the durability
@@ -294,7 +294,7 @@ export const TOWN_R = { harbour: 45 };
 export const GUARD = { near: 120, run: 5.4, walk: 1.3, reach: 1.7, every: .6, dmg: .35 };   // v3.70 💂 town guards: show up within `near` m · run / walk speed · reach to hit · seconds between hits · each hit = this share of the monster's max HP   // v3.70 how far the harbour town reaches from its plaza (golems / monsters keep out)
 export const GOLEM = { wake: 13, arena: 17, slam: { r: 4.6, wind: 1.3 }, rock: { r: 2.2, wind: 1.4 }, stun: 2.4, armor: .45, coreX: 2.6, drop: [3, 5] };
 /* v3.0 🍖 fullness + 💤 sleepiness (minutes of game time) */
-export const NEEDS = { fullPerMin: 100 / (1.5 * 1440), hungryAt: 20, sleepyAt: 1440, wornAt: 2100, starveDmg: 4, starveTick: 12, slow: .45, enMul: 1.8, drain: 1.1, wakeFull: 26, foodPer: .35, sleepFood: -10 };
+export const NEEDS = { fullPerMin: 100 / (1.5 * 1440), hungryAt: 20, sleepyAt: 1440, wornAt: 2100, starveDmg: 20, starveTick: 12, slow: .45, enMul: 1.8, drain: 1.1, wakeFull: 26, foodPer: .35, sleepFood: -10 };
 export const CHESTS = { n: 34, trap: .22, coin: [300, 1200] };   // hidden chests across the world (some are traps)
 export const NOTES = [
   'ปีที่หอคอยแสงยังสว่าง ทุกคืนแสงจะส่องไปถึงทุกอาณาจักร… ไม่มีใครกลัวความมืดเลย',
@@ -349,11 +349,14 @@ export const RAR_BONUS = { B: [[0, 0], [0, 0]], R: [[2, 4], [0, 4]], E: [[5, 9],
 export const OLD_ITEM = { leafBlade: [6], branchSword: [10], stoneClub: [14, 1], leafVest: [0, 3], barkArmor: [0, 5], stoneArmor: [0, 8] };   // v1.x stats (× RAR_MUL) → bonus on upgrade
 
 /* ---- the player (no body on screen: the finger is the player) ---- */
-export const PLAYER_BASE = { hp: 100, en: 100, atk: 0, def: 2 };   /* v3.97 real damage: bare hands = 0 · a sword hits for what it says */   /* v2.0: atk 4 = bare fists · the weapon adds the rest */       // en = ⚡ energy (tools use it, like Stardew) · the player has no skills, so no Mana
+export const PLAYER_BASE = { hp: 500, en: 100, atk: 0, def: 2 };   /* v3.97 real damage: bare hands = 0 · a sword hits for what it says */   /* v2.0: atk 4 = bare fists · the weapon adds the rest */       // en = ⚡ energy (tools use it, like Stardew) · the player has no skills, so no Mana
 export const PLAYER_GROW = { hp: 0, en: 0, atk: 0, def: 0 };   // v1.4: no levels → ✨ Spirits of Luthonia instead
 /* v1.4 ✨ Spirit of Luthonia: one per main NPC quest · choose ❤️ +1 heart or ⚡ +20 % energy (Zelda-like) */
 export const QHIT = 5;   // v3.97 real damage (designer): 1 ❤️ = 20 HP · a hit rounds to ¼ ❤️ (5 HP) steps, at least ¼
-export const HEART = 20, HEARTS_MAX = 20, EN_STEP = .2, EN_MAX_MUL = 3;      // 1 heart = 20 HP · start 5 hearts · max 20 · energy up to 3× the start
+/* v5.87 (designer) 1 ❤️ = 100 HP (HEART) · no more ¼ ❤️ steps: a monster's hit = (ATK ±10% − DEF × 0.6) × HPX, a real number every time · weapons hit ATK ±10% (shown as a range)
+   HPX = 5: the HP numbers set while 1 ❤️ was 20 (food eff.hp in RECIPES) are multiplied by it when used · the other HP numbers above/below are already ×5 · RANGE = the ±share of a hit */
+export const RANGE = .1;
+export const HEART = 100, HPX = 5, HEARTS_MAX = 20, EN_STEP = .2, EN_MAX_MUL = 3;      // 1 heart = 20 HP · start 5 hearts · max 20 · energy up to 3× the start
 export const SPIRIT_QUESTS = ['s2', 's3d', 's4e', 's5c', 's6e'], STORY_SPIRIT = ['s2', 's3d', 's5c'], BOSS_WEAR = .5;   // v5.74 (designer: fair, not too easy) ✨ +1 at the boat · the Slime King · Howsif cured (8 hearts by the eel) · weapons wear half as fast on bosses / mini-bosses              // repair Howsif's boat · Slime King · free Sberh · cure Howsif · first home-grown meal
 export const LV_REFUND = 150;                                                 // old saves: 🪙 per old player level
 /* ⚡ stamina, Zelda-like (v0.8): every action and running use it · refills fast once you stop · empty = exhausted (slow, no actions) until it is full again */
@@ -831,7 +834,7 @@ export const SVQ = { gift: 2600 };
 /* v5.56 🏜️ the desert rule (designer · docs/plan-mainquest.md): on asrah's sand (roads too) walking normally / riding a pet or a horse = 🪱 small sand worms bite every `tick` ms (−dmg ❤️ HP, never below 1, like burning)
    · safe: sneaking (CROUCH) · riding your 🐪 camel · standing on stone (a rock top higher than the sand by stoneUp m) · inside a capital (asrah's is paved with stone) · water · in the air · indoors · cutscenes
    delay: ms of walking before the first bite · grace: ms after a warp / a teleport · pop: how long a worm shows (ms) · r: how far from you it pops (m) */
-export const SANDW = { tick: 1000, dmg: 10, delay: 500, grace: 4000, stoneUp: .2, pop: 1000, r: [1, 1.7] };
+export const SANDW = { tick: 1000, dmg: 50, delay: 500, grace: 4000, stoneUp: .2, pop: 1000, r: [1, 1.7] };
 /* v5.56 🐪 your camel: sp / gallop on sand (m/s) · off = × on any other ground (a bit slower than the horse) · seat = rider height · call: further than this (m) while you are in asrah = it comes to you · keep: further = it waits off-scene */
 export const CAMEL = { sp: 6.8, gallop: 10.5, off: .8, seat: 1.18, call: 45, keep: 140 };
 /* v5.56 🏜️ the asrah chapter: Zara wants `hair` camel hair · catching a camel gives catchHair · ✋ brushing your camel gives 1 (every brushCd ms) · a wild camel that falls drops drop[0–1]
@@ -885,9 +888,9 @@ export const SCROLLS = 10;                                      // glowing bluep
 
 /* ================= v1.4.3 debuffs (cured by potions from Sberh's shop · or by themselves after a while) ================= */
 export const DEBUFF = {
-  poison: { icon: '🟢', name: 'พิษ', ms: 30000, tick: 3000, dmg: 5, desc: '❤️ ลดลงเรื่อยๆ · ไม่ฟื้นเอง' },
+  poison: { icon: '🟢', name: 'พิษ', ms: 30000, tick: 3000, dmg: 25, desc: '❤️ ลดลงเรื่อยๆ · ไม่ฟื้นเอง' },
   cold:   { icon: '🥶', name: 'หนาว', ms: 60000, desc: '⚡ ฟื้นช้าลงครึ่งหนึ่ง · ผิงไฟเพื่อหาย' },
-  burn:   { icon: '🔥', name: 'ไหม้', ms: 12000, tick: 1500, dmg: 5, desc: '❤️ ลดเร็ว · ลงน้ำเพื่อดับไฟ' },
+  burn:   { icon: '🔥', name: 'ไหม้', ms: 12000, tick: 1500, dmg: 25, desc: '❤️ ลดเร็ว · ลงน้ำเพื่อดับไฟ' },
   daze:   { icon: '💫', name: 'มึน', ms: 8000, desc: 'เดินช้า · ฟันพลาดบ้าง' },
 };
 export const MON_DEBUFF = { goblin: ['poison', .25], branchImp: ['poison', .3], goblinChief: ['burn', .3], rockGolem: ['daze', .35] };   // [debuff, chance per hit]
@@ -1019,7 +1022,7 @@ for (const k of Object.keys(WEAR)) { const X = WEAR[k]; if (X.slot !== 'body' ||
   if (LEGS_AB[k]) L[LEGS_AB[k][0]] = LEGS_AB[k][1];   /* v3.91 one ability: the second of a split outfit / the same as a single-ability top */ for (const a of ['src', 'k', 'price']) if (X[a] != null) L[a] = X[a]; WEAR['L_' + k] = L }
 export const MASK_HAIR = { veil: 'bob', scarf: 'bob', furmask: 'messy', mask: 'bob' };   // the hair under face-wear
 
-export const CLIMATE = { lv: [.6, .85], per: .5, tick: 3, lvDmg: [5, 10], slow: [.85, .7], dmg: 4, fire: 2, swimCool: 2, swimK: .25, swimMax: 2, warn: 'ชุดยังกันอากาศได้ไม่เต็มที่' };   // v3.5 TEMPV beyond ±lv[i] = level i+1 (2 levels) · each piece protects `per` (2 = 100%) · every tick s: −dmg × level × (1 − protection) · swim pieces: +swimK speed each, up to swimMax
+export const CLIMATE = { lv: [.6, .85], per: .5, tick: 3, lvDmg: [25, 50], slow: [.85, .7], dmg: 4, fire: 2, swimCool: 2, swimK: .25, swimMax: 2, warn: 'ชุดยังกันอากาศได้ไม่เต็มที่' };   // v3.5 TEMPV beyond ±lv[i] = level i+1 (2 levels) · each piece protects `per` (2 = 100%) · every tick s: −dmg × level × (1 − protection) · swim pieces: +swimK speed each, up to swimMax
 /* v3.12.1 🔥 torch: held in the A hand · lights the dark · counts as 1 warm piece (50%) · burns `burn` game minutes, then the next one lights
    · goblin camps drop some · camps / kingdom roads have torches standing (light only, not pick-up) */
 export const CAM_UP = -.55;   // v3.12.2 how far the camera may tilt up to the sky (pitch below 0 = from low, looking up)
@@ -1183,7 +1186,7 @@ export const KTIPS = {   // v4.42 the first visit to each kingdom: its weather +
   deadgar: ['☠️ มลพิษ: ขอบ = ระดับ 1 · ใจกลาง = ระดับ 2 · ต้องมี 🫁 2 ชิ้น', '🌧️ ฝนบ่อย · 🐦‍⬛ เซ็ตนักล่าหมอก (กันพิษ) ในเมือง'],
 };
 export const HEATMETAL = { t: 8, lock: 15 };   // v4.36 heat level 2: metal in hand → dropped after t s · too hot to hold for lock s
-export const ZAP = { lv: { drizzle: 1, rain: 1, storm: 2 }, every: [7, 12], warn: 1.1, dmg: 5, stun: 1.5, chain: 3, gap: .8, r: 1.8 };
+export const ZAP = { lv: { drizzle: 1, rain: 1, storm: 2 }, every: [7, 12], warn: 1.1, dmg: 25, stun: 1.5, chain: 3, gap: .8, r: 1.8 };
 export const SMOG = { deadgar: [.62, .85] };   // kingdom → weight w for level 1 / level 2
 export const WX = { types: { clear: { icon: '☀️', name: 'ฟ้าใส', rain: 0, snow: 0, cloud: 0, temp: 0 }, cloud: { icon: '☁️', name: 'ครึ้ม', rain: 0, snow: 0, cloud: .65, temp: -.05 }, drizzle: { icon: '🌦️', name: 'ฝนปรอย', rain: .35, snow: 0, cloud: .6, temp: -.1 },
     rain: { icon: '🌧️', name: 'ฝนตก', rain: .8, snow: 0, cloud: .85, temp: -.18 }, storm: { icon: '⛈️', name: 'พายุฝนฟ้าคะนอง', rain: 1, snow: 0, cloud: 1, temp: -.24, bolt: 1 }, snow: { icon: '🌨️', name: 'หิมะตก', rain: 0, snow: .7, cloud: .7, temp: -.22 }, blizzard: { icon: '❄️', name: 'พายุหิมะ', rain: 0, snow: 1.4, cloud: .95, temp: -.4 } },
@@ -1409,7 +1412,7 @@ Object.assign(MATS, { steel: ['🔩', 'แท่งเหล็กกล้า',
 export const REFLIFE = { day: 8 * 60, back: 16 * 60 + 30, fire: 19 * 60, p: { market: 40, forage: 40 }, forage: [25, 100], spd: 1.1, seatR: 2.4, shop: 50 };
 /* v5.83 🪱 (designer: a drawing of a circle with a worm in it) the desert worms are traps: a sand mound that roams within `roam` m of its home · walk inside `r` m without sneaking / a camel → it bursts out and bites at once (dmg) and again every `tick` ms while you keep walking in it
    · roads, stone and standing still are safe · one worm per `gap` m of asrah sand (not within `road` m of a road) · mounds are drawn within `vis` m · spd = m/s */
-export const WTRAP = { r: 12, roam: 50, spd: 1.3, dmg: 20, tick: 1500, gap: 70, road: 8, vis: 95, lunge: .6 };
+export const WTRAP = { r: 12, roam: 50, spd: 1.3, dmg: 100, tick: 1500, gap: 70, road: 8, vis: 95, lunge: .6 };
 /* v5.84 🛒 townsfolk errands that the kingdom's own shop now sells (quest id → kingdom shop) · the harbour shop still works too · new: what the kingdom shop says / the tracker tip */
 export const KSERRAND = { asS_sar1: ['bazaar', 'สีครามแท้จากหม้อย้อมของอัสราห์เอง? 🪙150 · ของดีอยู่ใกล้บ้านแท้ๆ', '🏺 บาซาร์อัสราห์'], asS_sal2: ['bazaar', 'ยาแก้แดดสูตรทะเลทรายสำหรับพ่อค้าซาลิม? 🪙200 · เดินทางไกลต้องมี', '🏺 บาซาร์อัสราห์'],
   fhS_ink2: ['fur', 'กระดุมกระดูกกวางเรนเดียร์สำหรับอินกา? 🪙150 · กระดุมทำเองจากร้านนี้', '🧶 ร้านขนสัตว์ฟรอสต์เฮล์ม'], dgS_mor3: ['alch', 'ขวดแก้วใสสำหรับโมร์เวน? 🪙200 · ร้านนี้มีแต่ขวดดีๆ', '⚗️ ร้านแปรธาตุเดดการ์ด'] };
