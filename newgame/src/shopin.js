@@ -5,7 +5,7 @@ import { stoneWall, timberWall, plankWall } from './masonry.js';
 const box = (g, c, p, s, r = [0, 0, 0], k = .03) => rbox(g, c[0], c[1], p, s, r, k);
 const WOOD = ['#5a3420', '#9a6238'], WOODL = ['#7a4a28', '#c08a52'], STONE = ['#6a6460', '#a8a098'], BRICK = ['#8a4a34', '#c0704a'], CREAM = ['#cdb894', '#f0e2c2'];
 /* v4.78 🏚️ the inside matches the outside (designer): stone · half-timber · boards, worn and patched (masonry.js) · the shop's kind is set by main.js before the builder runs */
-export const OLD_IN = { k_fish: 'wood', k_herb: 'half', potion: 'half', smith: 'stone', guild: 'stone', food: 'half', tailor: 'half', bar: 'half', tools: 'wood', market: 'wood' }; let ROOM_K = null, ROOM_ECO = false;
+export const OLD_IN = { k_fish: 'wood', k_herb: 'half', k_lava: 'stone', k_bazaar: 'half', k_fur: 'wood', k_alch: 'stone', potion: 'half', smith: 'stone', guild: 'stone', food: 'half', tailor: 'half', bar: 'half', tools: 'wood', market: 'wood' }; let ROOM_K = null, ROOM_ECO = false;
 export const setRoomKind = (k, eco) => { ROOM_K = OLD_IN[k] || null; ROOM_ECO = !!eco };
 function oldWalls(g, W, Dd, H) { const hw = W / 2, hd = Dd / 2, kind = ROOM_K, sz = ROOM_ECO ? [.7, .4] : [.5, .3], st = ['#6e665a', '#b8ae9a'], seed = W * 7 + Dd;
   const walls = [[W, [0, 0, -hd - .08], 0, 1], [Dd + .32, [-hw - .08, 0, 0], -Math.PI / 2, 2], [Dd + .32, [hw + .08, 0, 0], Math.PI / 2, 3]];
@@ -126,6 +126,38 @@ Object.assign(SHOPIN, {
     box(g, WOOD, [1.4, 1.95, -hd + .3], [2.6, .05, .05], [0, 0, 0], .01); for (let i = 0; i < 7; i++) part(g, ['#5a9a4a', '#c8a040', '#a06ac0'][i % 3], ['#8ad07a', '#f0d070', '#c89ae0'][i % 3], [.3 + i * .36, 1.75, -hd + .3], [.1, .22, .06], [0, 0, 0], { A: .1 });
     for (let i = 0; i < 5; i++) bottle(g, .5 + i * .4, 1.13, -hd + .14, C6[i]); box(g, WOOD, [1.3, 1.1, -hd + .14], [2.2, .05, .24], [0, 0, 0], .01);
     lamp(g, 0, 2.2, -.3, '#fff0c0', 1.2); return { w: W, d: Dd, owner: [1.5, .2], counter: [1.5, .9], sols: [[-1.7, -1.8, 1.3, .3], [-2.2, .8, .5, .5]] } },
+  /* 🌋 v5.81 valkara's smelter: a lava furnace (glowing mouth) · an anvil · a heap of ore · ingots on a rack */
+  k_lava(g) { const W = 7, Dd = 5, hd = Dd / 2; room(g, W, Dd, 2.7, ['#6a4038', '#a8705a'], ['#4a3a34', '#3a2a24', '#6a5a50', '#5a4a40'], STONE); counter(g, 1.5, .9, ['#5a3a30', '#8a5a40']);
+    box(g, STONE, [-2.4, .75, -1.7], [1.5, 1.5, 1.1], [0, 0, 0], .1); box(g, ['#3a2a24', '#5a4034'], [-2.4, 1.75, -1.9], [.6, .6, .6], [0, 0, 0], .05); box(g, ['#ff5a1a', '#ffb040'], [-2.4, .6, -1.14], [.8, .55, .04], [0, 0, 0], .02); lamp(g, -2.4, .8, -.8, '#ff7a2a', 1.6);
+    for (let i = 0; i < 5; i++) part(g, '#ff7a2a', '#ffd070', [-2.75 + i * .18, .36, -1.1], [.07, .05, .07], [0, 0, 0], { A: 0 });
+    box(g, ['#45464e', '#7a7c86'], [-.4, .55, -1.6], [.9, .3, .4], [0, 0, 0], .04); box(g, ['#3a3a42', '#5a5c66'], [-.4, .22, -1.6], [.4, .44, .3], [0, 0, 0], .02);
+    for (let i = 0; i < 9; i++) part(g, ['#7a7068', '#c8a040', '#a8b0b8', '#c84a2a', '#5ab0a0'][i % 5], ['#b0a8a0', '#f0d070', '#e0e8f0', '#ff8a5a', '#9ae0d0'][i % 5], [2.6 + (i % 3 - 1) * .32, .15 + Math.floor(i / 3) * .2, -1.5 + (i % 2) * .2], [.16, .13, .15], [0, 0, 0], { A: .3 });
+    box(g, WOOD, [1.2, 1.15, -hd + .14], [1.8, .05, .26], [0, 0, 0], .01); for (let i = 0; i < 4; i++) box(g, ['#8a9098', '#d0d8e0'], [.65 + i * .36, 1.24, -hd + .14], [.26, .1, .14], [0, 0, 0], .02);
+    lamp(g, .5, 2.2, -.3, '#ffc080', 1); return { w: W, d: Dd, owner: [1.5, .2], counter: [1.5, .9], sols: [[-2.4, -1.7, .8, .6], [-.4, -1.6, .45, .25], [2.6, -1.45, .55, .35]] } },
+  /* 🏺 v5.81 asrah's bazaar: big jars (haggle) · spice baskets · a rack of desert cloth · a rug */
+  k_bazaar(g) { const W = 7, Dd = 5, hd = Dd / 2; room(g, W, Dd, 2.7, ['#d8b070', '#f4e0b0'], ['#b08850', '#a07840', '#d0a870', '#c09860'], WOODL); counter(g, 1.5, .9, ['#a86a3a', '#d8a060']);
+    for (let i = 0; i < 3; i++) { const j = new THREE.Mesh(new THREE.SphereGeometry(.3 - i * .04, 14, 10), new THREE.MeshStandardMaterial({ color: ['#c8703a', '#a85a30', '#d8904a'][i], roughness: .7 })); j.scale.y = 1.25; j.position.set(-2.8 + i * .45, .36, -1.6 + (i % 2) * .2); g.add(j); box(g, ['#8a4a24', '#c8703a'], [-2.8 + i * .45, .74, -1.6 + (i % 2) * .2], [.16, .1, .16], [0, 0, 0], .03) }
+    for (let i = 0; i < 3; i++) { const x = -.9 + i * .55; box(g, ['#8a6a3a', '#c8a060'], [x, .2, -1.8], [.46, .4, .46], [0, 0, 0], .08); part(g, ['#c83a2a', '#e8a020', '#6a3a20'][i], ['#ff7a5a', '#ffd060', '#a8703a'][i], [x, .43, -1.8], [.19, .06, .19], [0, 0, 0], { A: 0 }) }
+    box(g, WOOD, [2.8, 1.6, -1.6], [.06, .06, 1.1], [0, 0, 0], .01); for (const s2 of [-1, 1]) box(g, WOOD, [2.8, .8, -1.6 + s2 * .55], [.06, 1.6, .06], [0, 0, 0], .01);
+    ['#d8a860', '#3a5aa8', '#c8603a'].forEach((c, i) => box(g, [c, c], [2.8, 1.15, -1.95 + i * .35], [.04, .85, .3], [0, 0, 0], .01));
+    box(g, ['#a83a3a', '#d86a4a'], [-.6, .005, .6], [2.2, .01, 1.3], [0, 0, 0], .01); box(g, ['#e8b040', '#f8d870'], [-.6, .012, .6], [1.6, .01, .8], [0, 0, 0], .01);
+    lamp(g, 0, 2.2, -.3, '#ffd890', 1.2); return { w: W, d: Dd, owner: [1.5, .2], counter: [1.5, .9], sols: [[-2.35, -1.5, .75, .35], [-.35, -1.8, .85, .25], [2.8, -1.6, .2, .6]] } },
+  /* 🧶 v5.81 frosthelm's fur shop: a loom · a rack of furs · a warm hearth · antlers on the wall */
+  k_fur(g) { const W = 7, Dd = 5, hd = Dd / 2; room(g, W, Dd, 2.7, ['#8a9ab0', '#c8d8e8'], ['#6a5a48', '#5a4a38', '#8a7a68', '#7a6a58'], WOOD); counter(g, 1.5, .9, ['#6a7a90', '#a0b0c8']);
+    for (const s2 of [-1, 1]) box(g, WOOD, [-2.4 + s2 * .6, .6, -1.7], [.08, 1.2, .08], [0, 0, 0], .01); box(g, WOOD, [-2.4, 1.18, -1.7], [1.3, .08, .08], [0, 0, 0], .01); box(g, WOOD, [-2.4, .5, -1.5], [1.3, .06, .3], [0, 0, 0], .01);
+    for (let i = 0; i < 9; i++) box(g, ['#c8b8a0', '#f0e8d8'], [-2.85 + i * .11, .85, -1.7], [.02, .66, .02], [0, 0, 0], .005); box(g, ['#a83a3a', '#d86a5a'], [-2.4, .72, -1.68], [1.0, .3, .03], [0, 0, 0], .01);
+    box(g, WOOD, [2.8, 1.6, -1.6], [.06, .06, 1.1], [0, 0, 0], .01); for (const s2 of [-1, 1]) box(g, WOOD, [2.8, .8, -1.6 + s2 * .55], [.06, 1.6, .06], [0, 0, 0], .01);
+    ['#c8b8a0', '#8a6a4a', '#f0f0f0'].forEach((c, i) => part(g, c, c, [2.8, 1.12, -1.95 + i * .35], [.08, .42, .15], [0, 0, 0], { A: .15 }));
+    box(g, STONE, [-3.15, .5, .8], [.4, 1, 1.1], [0, 0, 0], .06); box(g, ['#2a2020', '#4a3a34'], [-2.98, .4, .8], [.06, .5, .6], [0, 0, 0], .02); part(g, '#ff7a2a', '#ffd070', [-2.92, .3, .8], [.1, .14, .2], [0, 0, 0], { A: 0 }); lamp(g, -2.7, .6, .8, '#ff9a4a', 1.3);
+    for (const s2 of [-1, 1]) box(g, ['#a08a6a', '#d8c8a8'], [.4 + s2 * .25, 2.05, -hd + .1], [.05, .4, .05], [0, 0, s2 * .5], .01);
+    lamp(g, .5, 2.2, -.3, '#ffe0b0', 1); return { w: W, d: Dd, owner: [1.5, .2], counter: [1.5, .9], sols: [[-2.4, -1.65, .7, .3], [2.8, -1.6, .2, .6], [-3.15, .8, .25, .55]] } },
+  /* ⚗️ v5.81 deadgar's alchemist: a still with coils · a candle shelf of rare potions · a skull · purple light */
+  k_alch(g) { const W = 7, Dd = 5, hd = Dd / 2; room(g, W, Dd, 2.7, ['#4a3a5a', '#7a6a8a'], ['#3a3040', '#2a2030', '#5a5060', '#4a4050'], STONE); counter(g, 1.5, .9, ['#3a2e44', '#6a5a7a']);
+    box(g, WOOD, [-2.4, .38, -1.6], [1.4, .76, .7], [0, 0, 0], .04); const fl = new THREE.Mesh(new THREE.SphereGeometry(.22, 14, 10), new THREE.MeshStandardMaterial({ color: '#7ad0a0', roughness: .15, transparent: true, opacity: .8 })); fl.position.set(-2.75, 1, -1.6); g.add(fl);
+    const cl = new THREE.Mesh(new THREE.TorusGeometry(.16, .025, 8, 20), new THREE.MeshStandardMaterial({ color: '#c8904a', metalness: .6, roughness: .3 })); cl.position.set(-2.1, 1.05, -1.6); g.add(cl); box(g, ['#c8904a', '#e8b870'], [-2.42, 1.2, -1.6], [.5, .03, .03], [0, 0, -.4], .01); bottle(g, -1.85, .86, -1.5, '#5ac8a0');
+    box(g, WOOD, [1.2, 1.15, -hd + .14], [2.2, .05, .26], [0, 0, 0], .01); box(g, WOOD, [1.2, 1.6, -hd + .14], [2.2, .05, .26], [0, 0, 0], .01); for (let i = 0; i < 5; i++) { bottle(g, .35 + i * .42, 1.28, -hd + .14, ['#5ac8a0', '#a06ae0', '#e85a7a', '#5a8ae0', '#e8c040'][i]); part(g, '#f4ecd8', '#fffaf0', [.4 + i * .42, 1.74, -hd + .14], [.035, .09, .035], [0, 0, 0], { A: 0 }) }
+    part(g, '#e8e0d0', '#ffffff', [-.6, .2, -1.9], [.17, .15, .15], [0, 0, 0], { A: 0 }); lamp(g, 1.2, 1.9, -1.9, '#ffd890', .8);
+    lamp(g, -.5, 2.2, -.3, '#b890ff', 1.1); return { w: W, d: Dd, owner: [1.5, .2], counter: [1.5, .9], sols: [[-2.4, -1.6, .7, .35]] } },
   /* 🪡 the tailor: dress forms with outfits · rolls of cloth on a rack · a sewing table · a tall mirror · hats on pegs */
   tailor(g) { const W = 7, Dd = 5, hd = Dd / 2; room(g, W, Dd, 2.7, ['#d0b0c8', '#f8e0f0'], ['#9a7a8a', '#8a6a7a', '#c8a0b0', '#b890a0'], WOOD); counter(g);
     [[-2.7, '#5a9ae0'], [-1.9, '#e85a7a'], [-1.1, '#5ab05a']].forEach(([x, c]) => { box(g, WOOD, [x, .35, -1.5], [.06, .7, .06], [0, 0, 0], .01); box(g, WOOD, [x, .03, -1.5], [.35, .06, .35], [0, 0, 0], .02); part(g, c, c, [x, .95, -1.5], [.24, .32, .18], [0, 0, 0], { A: .08 }); part(g, c, c, [x, .58, -1.5], [.28, .18, .2], [0, 0, 0], { A: .08 }); part(g, '#e8d8c8', '#fff8f0', [x, 1.3, -1.5], [.08, .1, .08], [0, 0, 0], { A: 0 }) });

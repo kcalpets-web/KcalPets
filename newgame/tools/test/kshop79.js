@@ -11,7 +11,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
   const base = more => Object.assign({ v: 3, spiritV: 1, titleSeen: 1, profile: { name: 'ทดสอบ', guest: true }, avatar: { hair: 'afro' }, time: 640, dayN: 3, quest: 99, side: 'main', coin: 2000, story: MID, has: { sword: 1 } }, more);
   try {
     let { ctx, pg, errs } = await open(base({ coin: 9000, ingr: { pearl: 4, flower: 3 }, fish: { carp: 2 } })); let E = (f, a) => pg.evaluate(f, a); const shot = async n => { await wait(500); await pg.screenshot({ path: `${OUT}/${n}.png` }) };
-    ok(await E(() => window.__ng.KSHOPS.length === 2), 'two kingdom shops are built');
+    ok(await E(() => window.__ng.KSHOPS.length >= 2 && window.__ng.KSHOPS.some(t => t.k === 'fish') && window.__ng.KSHOPS.some(t => t.k === 'herb')), 'the fish market and the herbalist are built');
     ok(await E(() => { window.__ng.kshopDoor('fish'); return !window.__ng.HINON && /เปิดเมื่อฟื้นฟู/.test(document.body.innerText) }), 'locked before navalee is restored');
     await ctx.close();
     ({ ctx, pg, errs } = await open(base({ coin: 9000, restored: { navalee: 1, sylvaren: 1 }, ingr: { pearl: 4, flower: 3 }, fish: { carp: 2 } }))); E = (f, a) => pg.evaluate(f, a);
