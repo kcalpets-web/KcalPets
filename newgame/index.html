@@ -821,6 +821,22 @@ body.l4 #bB{right:calc(82px + env(safe-area-inset-right));bottom:calc(max(14px,e
 .mwheel{width:150px;height:150px;border-radius:50%;margin:8px auto;border:6px solid #3a3a40;background:repeating-conic-gradient(#8a8a90 0 10deg,#6a6a70 10deg 20deg);position:relative}.mwheel:after{content:"";position:absolute;inset:52px;border-radius:50%;background:#4a4048;border:4px solid #2a2028}
 .mwheel.spin{animation:mspin .35s linear infinite}.mwheel.water{background:radial-gradient(#5a9ad0,#2a5a8a);border-color:#5a3a20}.mwheel.water:after{display:none}@keyframes mspin{to{transform:rotate(360deg)}}
 .mfill{position:relative;height:34px;border-radius:12px;border:3px solid var(--ink);background:#e8dccb;overflow:hidden}.mfill i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7fd06a,#4fae5a)}.mfill b{position:absolute;top:0;bottom:0;border-left:3px dashed var(--ink);border-right:3px dashed var(--ink);background:#ffe07066}
+
+/* ================= v5.72 🪡 tailor: dye · sew ================= */
+.dyec{display:flex;gap:12px;align-items:center}.dyesw{width:54px;height:54px;border-radius:14px;border:3px solid var(--ink);flex-shrink:0}.dyec small{display:block;opacity:.8}
+.dyep{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0}.dyep button{height:46px;border-radius:12px;border:3px solid var(--ink);box-shadow:0 3px 0 #0005}.dyep button.on{outline:4px solid #ffd75e;outline-offset:2px}
+.dyep button.lk{background:#4a4048;color:#fff;font-size:14px;line-height:1}.dyep button.lk small{display:block;font-size:10px}
+.mstitch{position:relative;height:96px;border-radius:16px;background:#f8f0e0;border:3px solid var(--ink);overflow:hidden;margin-bottom:6px}.mstitch .ln{position:absolute;left:6%;right:6%;top:52px;border-top:4px dashed #c04a7a}
+.mstitch .dn{position:absolute;top:45px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid var(--ink)}.mstitch .dn.p{background:#ffe070}.mstitch .dn.g{background:#4fae5a}.mstitch .dn.m{background:#c04a3a}.mstitch .dn.cur{box-shadow:0 0 0 5px #ffd75e88}
+.mstitch .ndl{position:absolute;left:50%;top:4px;font-size:36px}
+
+/* ================= v5.73 🎰 rotating gacha machines ================= */
+.grm{border-radius:18px;border:3px solid var(--ink);padding:10px;color:#fff;background:linear-gradient(135deg,var(--gc),var(--gc2));box-shadow:0 4px 0 #0005;margin:4px 0 8px}
+.grm>b{display:block;font-size:17px;text-shadow:0 2px 0 #0005}.grm>small{opacity:.95}.grm .gcd{float:right;background:#0005;border-radius:10px;padding:2px 8px;font-size:12px}
+.gft{display:flex;gap:10px;align-items:center;background:#fff8ee;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:8px;margin-top:8px}.gft>span{font-size:38px;line-height:1}.gft>span img.emo{width:40px;height:40px}.gft b{display:block}.gft small{opacity:.75}
+.grl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.grl i{position:relative;font-style:normal;text-align:center;font-size:24px;background:#fff8ee;border:2.5px solid var(--ink);border-radius:12px;padding:6px 0 10px}
+.grl i:after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:5px;border-radius:3px;background:var(--rc)}.grl i.own:before{content:"✔";position:absolute;right:4px;top:1px;font-size:11px;color:#2e8a3e}.grl i.ft{outline:3px solid #ffd75e;outline-offset:1px}.grl i img.emo{width:28px;height:28px}
+.gsp{display:flex;gap:8px}.gsp .btn{flex:1;font-size:16px;padding:10px 0;background:#ffd75e!important;color:var(--ink)!important;border-color:var(--ink)!important}.gsp .btn small{display:block;font-size:11px}.gsp .btn:disabled{opacity:.5}
 </style></head>
 <body>
 <canvas id="cv"></canvas>

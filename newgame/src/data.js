@@ -1,6 +1,6 @@
 /* New Game — all tunable numbers in one place (docs/SPEC.md). "เสนอ" values: change after play-testing. */
 
-export const APP_VER = '5.71';
+export const APP_VER = '5.73';
 export const LOCK_ON = 6, LOCK_OFF = 8, LOCK_OFF_R = 26;   // v5.39 a bow / staff lock lets go beyond 26 m
 //   // v1.4.2 lock-on: face the nearest angry monster within 6 m · let go beyond 8 m
 export const REACH_SWORD = 2.2, REACH_TOOL = 1.9;   // how close you must be to slash / chop — farther away the character walks over first
@@ -1297,6 +1297,9 @@ export const RANK = { L: ['F', 'E', 'D', 'C', 'B', 'A', 'S'], title: ['มือ
   brew: [{ coin: 200, gem: 0, pts: 20 }, { coin: 400, gem: 5, pts: 30 }, { coin: 600, gem: 10, pts: 40 }, { coin: 900, gem: 15, pts: 50 }, { coin: 1200, gem: 20, pts: 60 }, { coin: 1600, gem: 30, pts: 80 }, { coin: 2000, gem: 40, pts: 100 }],
   fire: 1 };   // fire: the fireplace refills your hearts once a day
 export const SHOPMINI = { perfect: .05, good: .16, hits: 5, heatSpd: .55, hitSpd: .9, hitUp: .12, star2: 6, star3: 10, sharpT: 1.6, sharpAt: .85, sharpZ: .07, sharpW: .35, fixMin: .6 };   // v5.71 the smith's / tool maker's mini-games: zones (from the middle) · needle speed · stars from heat + 5 strikes (max 12) · ⚙️ sharpen: the fill takes sharpT s · the best stop sharpAt ±sharpZ · 60–100% back
+export const TAILOR = { dye: 400, dyeWx: 800, stitches: 6,   // v5.72 🧵 dyeing a piece (weather pieces cost more · back to its own colour = free) · 🪡 stitches when you sew it yourself
+  cols: [['แดง', '#e85a7a'], ['ส้ม', '#f0a040'], ['เหลือง', '#f0d040'], ['เขียว', '#5ab05a'], ['ฟ้า', '#5a9ae0'], ['ม่วง', '#8a5ad0'], ['ชมพู', '#f4a0c8'], ['ขาว', '#f4f0e8'], ['ดำ', '#3a3440']],
+  special: [['ทอง', '#e8b830'], ['เงิน', '#c8d0d8'], ['รุ้ง', 'rainbow']] };   // special colours: from the gacha (S.dyeSp)
 export const MQ_RANK = { sylvaren: 1, valkara: 2, asrah: 3, frosthelm: 4, deadgar: 5 };   // v5.70 (designer) a story chapter is taken at the guild once you hold this rank (E D C B A · RANK.L index) · a chapter already taken is never blocked
 export const BOUNTY = [
   { k: 'b0a', r: 0, ic: '🪓', t: 'ไม้ซ่อมท่าเรือ', s: 'ตัดต้นไม้ให้ช่างไม้', n: 15, st: ['clr_tree'] },
@@ -1342,6 +1345,10 @@ export const PET_ACC = { bow: { n: 'โบว์ใหญ่', ic: '🎀', col: 
 export const GACHA = {
   r: { w: [60, 28, 10, 2], ten: 2, dust: [5, 15, 50, 200], buy: [50, 150, 500, 2000] },   // ⚪🔵🟣🟡 chances % · a ×10 always has 🟣+ (index ≥ ten) · ✨ for a repeat · ✨ to buy one
   gemPerTicket: 30, ticket: 1,
+  rot: [{ k: 'day', n: '🌞 รายวัน', what: 'ของทั่วไป · เปลี่ยนทุกวัน', cost: 1, size: 6, rs: [0, 1], feat: 1, pity: 20, col: '#f0a040', col2: '#f0d040' },   // v5.73 🎰 the rotating machines (designer)
+    { k: 'week', n: '📅 สัปดาห์', what: 'ชุด · ลายน้อง · ของแต่งบ้าน · เปลี่ยนทุกวันจันทร์', cost: 2, size: 8, rs: [0, 1, 2], feat: 2, pity: 30, col: '#5a9ae0', col2: '#8a5ad0' },
+    { k: 'month', n: '🌙 เดือน', what: 'ของหายาก ⭐ · สีย้อมพิเศษ · เปลี่ยนทุกต้นเดือน', cost: 3, size: 8, rs: [1, 2, 3], feat: 3, pity: 50, col: '#2a2a5a', col2: '#e8b830' }],
+  featP: .5, dye: [['dye', 'ทอง', 2], ['dye', 'เงิน', 2], ['dye', 'รุ้ง', 3]],   // a roll of the featured piece's rarity gives the featured piece half the time · 🧵 special dye colours (the tailor: S.dyeSp)
   machines: [
     { k: 'fashion', n: '👕 ตู้แฟชั่น', what: 'ชุด หมวก ผ้าพันคอ ลายพิเศษ (ใส่สวย ไม่เพิ่มพลัง)', col: '#e85a9a',
       items: [['wear', 'g_scarf', 0], ['wear', 'g_cap', 0], ['wear', 'g_band', 0], ['wear', 'g_ribbon', 0], ['wear', 'g_magic', 1], ['wear', 'g_straw', 1], ['wear', 'g_velvet', 1], ['wear', 'g_meadow', 1], ['wear', 'g_sakura', 2], ['wear', 'g_star', 2], ['wear', 'g_gold', 2], ['wear', 'g_dragon', 3]] },
