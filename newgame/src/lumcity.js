@@ -89,9 +89,9 @@ export function buildLumCity(cx, cz, H, ry = 0, opt = {}) {
   for (let i = 0; i < 12; i++) tree(-48 + (i % 4) * 7, 26 + Math.floor(i / 4) * 7, 1 + (i % 3) * .15);
   cyl(-34, 0, 34, 4, 4, .3, M.stone, 20); cyl(-34, .3, 34, 3.4, 3.4, .05, MG.water, 20).userData.nosol = 1;
   for (let i = 0; i < 10; i++) { const x = 28 + (i % 5) * 5.5, z = 26 + Math.floor(i / 5) * 9; box(x, 0, z, 3, 1, 1.6, M.wood); box(x - 1.4, 0, z - .7, .12, 2.4, .12, M.wood); box(x + 1.4, 0, z - .7, .12, 2.4, .12, M.wood); add(new THREE.PlaneGeometry(3.4, 2), [MG.roofR, MG.roofB, MG.roofO, M.cloth][i % 4], x, 2.5, z + .2, -1.1, 0, 0).userData.nosol = 1 }
-  /* ---- roofed houses round the city ---- */
+  /* ---- roofed houses round the city ---- */   /* v5.67 (audit) the ±52 houses moved off the side avenues (they stood across the road 8 m inside the east / west gates) · the ±48,42 pair moved in from the plateau edge (one corner floated) */
   const RF = [MG.roofB, MG.roofR, MG.roofO]; let hi = 0;
-  for (const [x, z] of [[-22, 50], [22, 50], [-32, 44], [32, 44], [-50, 14], [50, 14], [-52, -2], [52, -2], [-54, -30], [54, -30], [-38, -46], [38, -46], [-16, 40], [16, 40], [-48, 42], [48, 42], [-26, 18], [26, 18], [-20, -14], [20, -14]]) {
+  for (const [x, z] of [[-22, 50], [22, 50], [-32, 44], [32, 44], [-50, 14], [50, 14], [-52, -13], [52, -13], [-54, -30], [54, -30], [-38, -46], [38, -46], [-16, 40], [16, 40], [-44, 38], [44, 38], [-26, 18], [26, 18], [-20, -14], [20, -14]]) {
     const r0 = Math.atan2(-x, -z), w = 6 + (hi % 3), d = 5 + (hi % 2), h = 4.5 + (hi % 3) * .8, g0 = G.children.length;
     box(0, 0, 0, w, h, d, MG.white); box(0, h - .6, 0, w + .3, .4, d + .3, M.wood); add(new THREE.ConeGeometry(Math.max(w, d) * .78, 3.4, 4), RF[hi++ % 3], 0, h + 1.7, 0, 0, Math.PI / 4, 0);
     add(new THREE.BoxGeometry(1.1, 2, .2), M.wood, 0, 1, d / 2 + .05).userData.nosol = 1; for (const sx of [-1, 1]) add(new THREE.BoxGeometry(.9, 1, .2), MG.win, sx * w / 4, h * .6, d / 2 + .06).userData.nosol = 1;
