@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8993, OUT = process.arg
     ok(!r.inside && r.outside, 'a monster inside the zone goes away · outside it stays ' + JSON.stringify(r));
     r = await E(() => { const N = window.__ng, c = N.szCaps().find(c => c.k === 'sylvaren'); const deer = N.monSpawn('deer', c.x + 40, c.z + 10); return new Promise(res => setTimeout(() => res(N.mons.includes(deer)), 3000)) }); ok(r, 'animals stay inside the zone');
     // the flags + the word when you cross
-    ok(await E(() => !!window.__ng.SZV.sylvaren && window.__ng.SZV.sylvaren.visible && !window.__ng.SZV.frosthelm), 'a ring of flags round sylvaren (none round a captured kingdom)');
+    ok(await E(() => !Object.keys(window.__ng.SZV).length), 'no flag ring (designer: the words are enough)');
     await E(() => { const N = window.__ng, c = N.szCaps().find(c => c.k === 'sylvaren'); N.placeMe(c.x + 140, c.z) }); await wait(5000); await clr();
     await E(() => { const N = window.__ng, c = N.szCaps().find(c => c.k === 'sylvaren'); N.placeMe(c.x + 112, c.z) }); await wait(1500);
     r = await E(() => (document.getElementById('toast') || {}).innerText || ''); ok(/เข้าเขตปลอดภัย/.test(r), 'crossing in: "🛡️ เข้าเขตปลอดภัย" (' + r.replace(/\s+/g, ' ').slice(0, 40) + ')');

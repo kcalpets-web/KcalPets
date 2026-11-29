@@ -1415,4 +1415,4 @@ export const KSERRAND = { asS_sar1: ['bazaar', 'สีครามแท้จ�
   fhS_ink2: ['fur', 'กระดุมกระดูกกวางเรนเดียร์สำหรับอินกา? 🪙150 · กระดุมทำเองจากร้านนี้', '🧶 ร้านขนสัตว์ฟรอสต์เฮล์ม'], dgS_mor3: ['alch', 'ขวดแก้วใสสำหรับโมร์เวน? 🪙200 · ร้านนี้มีแต่ขวดดีๆ', '⚗️ ร้านแปรธาตุเดดการ์ด'] };
 /* v5.85 🛡️ (designer) each restored kingdom's capital has a safe zone (no monsters, only animals): r = metres from the capital's centre · move = camps / golems / light stones that stood inside are moved out to this band (m)
    · post = metres between the border flags · skip: kingdoms with no safe zone (luminia: the siege of the last chapter) */
-export const SAFEZ = { r: 120, move: [150, 230], gap: 45, post: 18, skip: ['luminia'] };
+export const SAFEZ = { r: 120, move: [150, 230], gap: 45, flags: false, post: 18, skip: ['luminia'] };
