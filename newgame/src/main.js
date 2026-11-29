@@ -2468,8 +2468,10 @@ function dlyBind(b, redraw) { b.querySelectorAll('[data-dc]').forEach(x => x.onc
 /* ================= v4.54 🌱 starter quest chains: 10 everyday things × 3 steps · counted from the first time the game sees them · each step = 🎁 a reward to claim ================= */
 const sqRaw = T => T.f ? T.f(S) : T.stats.reduce((a, k) => a + ((S.stat || {})[k] || 0), 0);   /* v4.55 T.f = counted some other way · T.abs = no starting point (what you own now) */
 const SQ = () => { const Q = S.sq || (S.sq = { b: {}, c: {}, n: {} }); for (const T of D.STARTER) if (Q.b[T.k] == null) Q.b[T.k] = T.abs ? 0 : sqRaw(T);
-  if (!Q.a) { Q.a = {}; for (const T of D.STARTER) if ((Q.c[T.k] || 0) > 0 || sqRaw(T) - Q.b[T.k] > 0) Q.a[T.k] = 1 }   /* v5.65 (designer) a starter quest counts once taken at the guild · old saves keep what they had started */ return Q };
-function sqAccept(k) { const T = D.STARTER.find(t => t.k === k), Q = SQ(); if (!T || Q.a[k]) return false; Q.a[k] = 1; trkC = null; if (!T.abs && !(Q.c[k] > 0)) Q.b[k] = sqRaw(T); sfx('coin'); toast(`📜 รับภารกิจฝึกหัด · ${T.icon} ${T.name}`, 1800); save(); hud(); return true }
+  if (!Q.a) Q.a = {};   /* v5.65 (designer) a starter quest counts once taken at the guild */
+  if (!Q.a2) { Q.a2 = 1; Q.kp = Q.kp || {}; for (const T of D.STARTER) { const k = T.k, st = Q.c[k] || 0, have = Math.max(0, sqRaw(T) - Q.b[k]); if (st < 3 && have >= T.goals[st]) { Q.a[k] = 1; continue } if (have > 0) Q.kp[k] = 1; delete Q.a[k] } if (/^sq:/.test(S.track || '') && !Q.a[S.track.slice(3)]) S.track = null }   /* v5.68 (designer) old saves: nothing counts as taken (choose again at the guild) · progress kept · a reward waiting stays */
+  return Q };
+function sqAccept(k) { const T = D.STARTER.find(t => t.k === k), Q = SQ(); if (!T || Q.a[k]) return false; Q.a[k] = 1; trkC = null; if (!T.abs && !(Q.c[k] > 0) && !(Q.kp && Q.kp[k])) Q.b[k] = sqRaw(T); sfx('coin'); toast(`📜 รับภารกิจฝึกหัด · ${T.icon} ${T.name}`, 1800); save(); hud(); return true }
 const sqHave = T => SQ().a[T.k] ? Math.max(0, sqRaw(T) - SQ().b[T.k]) : 0, sqStep = T => SQ().c[T.k] || 0, sqReady = T => sqStep(T) < 3 && sqHave(T) >= T.goals[sqStep(T)];
 const rewTxt = R => [R.coin ? '🪙 ' + fmt(R.coin) : '', R.gem ? '💎 ' + R.gem : ''].filter(Boolean).join(' + ');
 let sqSel = null;
