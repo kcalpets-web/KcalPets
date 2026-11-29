@@ -1,0 +1,23 @@
+/* v5.86 ✅ (designer) a finished quest says so at once and the tracker leads back to who gave it (where they live now) · a finished starter step offers 🎁 right away
+   NODE_PATH=$(npm root -g) node newgame/tools/test/turnin86.js outDir */
+const { chromium } = require('playwright'); const { spawn } = require('child_process'); const path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '../../..'), PORT = 8991, OUT = process.argv[2] || '/tmp/ng_turnin86', wait = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
+(async () => { const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' }); await wait(900);
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const fails = [], ok = (c, m) => { console.log(c ? 'ok ' : 'FAIL', m); if (!c) fails.push(m) };
+  try { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }), pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'warning' && !/toNonIndexed/.test(m.text())) console.log('W', m.text().slice(0, 200)) });
+    await pg.addInitScript(() => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', 1); localStorage.clear(); for (const [k, v] of [['ng_gfx', 'eco'], ['ng_nozap', '1'], ['ng_ctrl', 'pad']]) localStorage.setItem(k, v);
+      localStorage.setItem('ng_save_v3', JSON.stringify({ v: 3, spiritV: 1, titleSeen: 1, profile: { name: 't', guest: true }, avatar: { hair: 'afro' }, story: { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, town: 1, townClear: 1, sword: 1, boatFixed: 1 }, has: { sword: 1 }, time: 600, quest: 99, en: 999, coin: 5000, restored: { navalee: 1, sylvaren: 1, valkara: 1, asrah: 1, frosthelm: 1, deadgar: 1 }, kq: { asS_sar1: { st: 'on', s: 0 } } })) });
+    await pg.goto(`http://127.0.0.1:${PORT}/newgame/index.html`, { timeout: 90000 }); await pg.waitForFunction(() => window.__ng && window.__ng.PL, null, { timeout: 90000 }); await wait(3000);
+    const E = (f, a) => pg.evaluate(f, a), clr = () => E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
+    let r = await E(() => { const N = window.__ng, row = N.trackList().find(t => t.id === 'kq:asS_sar1'); return { text: row.text } }); ok(!/ส่งเควส/.test(r.text), 'not done yet: the row says the task ' + r.text);
+    await clr(); await E(() => { const N = window.__ng; N.S.kq.asS_sar1.s = 1; N.S.toastSeen = 0 }); await wait(2500);
+    r = await E(() => { const N = window.__ng, row = N.trackList().find(t => t.id === 'kq:asS_sar1'), cp = N.CAPS.asrah, K = N.KINGDOMS.asrah; return { text: row.text, t: (document.getElementById('toast') || {}).innerText || '', seen: !!(N.S.qdSeen || {})['kq:asS_sar1'], dCap: Math.hypot(row.x - cp.x, row.z - cp.z), dOld: Math.hypot(row.x - (K.x - 5), row.z - (K.z + 6)) } });
+    ok(/ส่งเควส · กลับไปหา ซาร่า/.test(r.text), 'done: the row says hand it in to Sara (' + r.text + ')'); ok(r.seen, 'a word popped up at once (' + r.t.replace(/\s+/g, ' ').slice(0, 50) + ')');
+    ok(r.dCap < 60, `the tracker points at Sara in the capital (${r.dCap.toFixed(0)} m from its centre)`); await pg.screenshot({ path: OUT + '/1-done.png' });
+    // a starter step
+    await clr(); r = await E(() => { const N = window.__ng, Q = N.S.sq || (N.S.sq = { b: {}, c: {}, n: {} }); Q.a = Q.a || {}; Q.a.tree = 1; Q.b.tree = 0; N.S.stat = N.S.stat || {}; N.S.stat.clr_tree = 5; return 1 }); for (let i = 0; i < 8; i++) { await wait(800); if (await E(() => !!document.querySelector('#qdGet'))) break; await E(() => document.querySelectorAll('.ov').forEach(o => { if (!o.querySelector('#qdGet')) o.remove() })) }
+    r = await E(() => ({ dbg: JSON.stringify({ sq: window.__ng.S.sq, st: window.__ng.S.stat.clr_tree, seen: window.__ng.S.qdSeen, ov: document.querySelectorAll('.ov').length }), has: !!document.querySelector('#qdGet'), t: (document.querySelector('.ov') || {}).innerText || '' })); ok(r.has, 'a starter step done → a 🎁 button pops up ' + r.dbg + r.t.replace(/\s+/g, ' ').slice(0, 60)); await pg.screenshot({ path: OUT + '/2-starter.png' });
+    r = await E(() => { const N = window.__ng, c0 = N.S.coin; const b = document.querySelector('#qdGet'); if (b) b.click(); return N.S.coin - c0 }); ok(r === 50, '🎁 pressed: 🪙 +50');
+    ok(!errs.length, 'no page errors ' + errs.join(' | ')); await ctx.close();
+  } catch (e) { ok(false, 'threw ' + e.stack) }
+  await b.close(); srv.kill(); console.log(fails.length ? `${fails.length} FAIL` : 'ALL OK'); process.exit(fails.length ? 1 : 0) })();
