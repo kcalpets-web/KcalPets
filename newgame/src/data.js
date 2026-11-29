@@ -1286,6 +1286,31 @@ export const DAILY = [
   { k: 'deliver', ic: '🧺', t: 'ส่งของให้ลุงฮาวซิฟ', n: 5, deliver: ['carrot', 'cabbage', 'egg', 'apple', 'meat'], d: 'm' },
   { k: 'chop', ic: '🪓', t: 'ตัดต้นไม้', n: 10, st: ['clr_tree'], d: 'e' }];
 export const DAILY_REW = { coin: { e: 150, m: 300, h: 500 }, ticket: 1, all: 1, streak: 7, streakT: 5, swaps: 1 };
+/* ================= v5.69 🎖️ adventurer rank · 📌 the guild board · 📜 the table's special of the day (designer · docs/art/guild-board-mock.png · guild-rank-mock.png) =================
+   points come from what you already do (counted from the save: old saves get the rank they earned) · reaching `need` opens the exam at the counter (kill `exam.n` monsters, report back)
+   daily cards: only the ranks you have (dly: easy F · middle E · hard D) · the table holds 1 special a day at your rank · the board shows the next 2 ranks' specials locked */
+export const RANK = { L: ['F', 'E', 'D', 'C', 'B', 'A', 'S'], title: ['มือใหม่', 'นักผจญภัยฝึกหัด', 'นักผจญภัยฝีมือดี', 'นักผจญภัยมือฉมัง', 'นักผจญภัยชั้นยอด', 'ยอดนักผจญภัย', 'ตำนานแห่งลูโทเนีย'],
+  col: ['#8a8a8a', '#3f9a52', '#4f8fd8', '#9a5fd0', '#d9822b', '#d94a3a', '#e8a020'], need: [0, 100, 300, 700, 1300, 2200, 3500],
+  pts: { starter: 10, daily: 15, npc: 20, boss: 100, kingdom: 150 }, dly: { e: 0, m: 1, h: 2 },
+  exam: [null, { n: 5 }, { n: 10 }, { n: 15 }, { n: 20 }, { n: 30 }, { n: 40 }],
+  rew: [null, { coin: 300, gem: 5 }, { coin: 500, gem: 10 }, { coin: 1000, gem: 30 }, { coin: 1500, gem: 40 }, { coin: 2500, gem: 60 }, { coin: 4000, gem: 100 }],
+  brew: [{ coin: 200, gem: 0, pts: 20 }, { coin: 400, gem: 5, pts: 30 }, { coin: 600, gem: 10, pts: 40 }, { coin: 900, gem: 15, pts: 50 }, { coin: 1200, gem: 20, pts: 60 }, { coin: 1600, gem: 30, pts: 80 }, { coin: 2000, gem: 40, pts: 100 }],
+  fire: 1 };   // fire: the fireplace refills your hearts once a day
+export const BOUNTY = [
+  { k: 'b0a', r: 0, ic: '🪓', t: 'ไม้ซ่อมท่าเรือ', s: 'ตัดต้นไม้ให้ช่างไม้', n: 15, st: ['clr_tree'] },
+  { k: 'b0b', r: 0, ic: '🎣', t: 'ปลาให้โรงเตี๊ยม', s: 'ตกปลาให้เจ้าของโรงเตี๊ยม', n: 5, st: ['fish'] },
+  { k: 'b1a', r: 1, ic: '⚔️', t: 'สไลม์ล้นทุ่ง', s: 'ปราบมอนสเตอร์นอกเมือง', n: 20, st: ['kills'] },
+  { k: 'b1b', r: 1, ic: '🏹', t: 'เนื้อสำหรับงานเลี้ยง', s: 'ล่าสัตว์ป่า', n: 5, st: ['hunt'] },
+  { k: 'b2a', r: 2, ic: '🐗', t: 'หมูป่ากวนไร่', s: 'ล่าสัตว์ป่านอกเมือง', n: 8, st: ['hunt'] },
+  { k: 'b2b', r: 2, ic: '📦', t: 'ของหายในป่า', s: 'เปิดหีบสมบัติ', n: 3, st: ['chests'] },
+  { k: 'b3a', r: 3, ic: '🌙', t: 'เงาในยามค่ำ', s: 'ปราบมอนสเตอร์ตอนกลางคืน', n: 12, st: ['nightKills'] },
+  { k: 'b3b', r: 3, ic: '🏕️', t: 'ค่ายก็อบลิน', s: 'ยึดแคมป์มอนสเตอร์', n: 2, st: ['wcamps'] },
+  { k: 'b4a', r: 4, ic: '⚔️', t: 'กวาดล้างชายแดน', s: 'ปราบมอนสเตอร์', n: 60, st: ['kills'] },
+  { k: 'b4b', r: 4, ic: '🥷', t: 'นักล่าเงียบ', s: 'โจมตีลับหลัง', n: 10, st: ['sneakHits'] },
+  { k: 'b5a', r: 5, ic: '🏕️', t: 'ยึดคืนดินแดน', s: 'ยึดแคมป์มอนสเตอร์', n: 4, st: ['wcamps'] },
+  { k: 'b5b', r: 5, ic: '🌙', t: 'ราตรีไร้ปีศาจ', s: 'ปราบมอนสเตอร์ตอนกลางคืน', n: 30, st: ['nightKills'] },
+  { k: 'b6a', r: 6, ic: '🐉', t: 'ตำนานนักล่า', s: 'ปราบมอนสเตอร์', n: 150, st: ['kills'] },
+  { k: 'b6b', r: 6, ic: '📦', t: 'สมบัติทั่วแผ่นดิน', s: 'เปิดหีบสมบัติ', n: 10, st: ['chests'] }];
 /* ================= v4.80 🎟️ gacha (designer · docs/art/gacha-mock.png): 3 machines × 12 · looks only (no power) · spin with 🎟️ only · 💎 → 🎟️ · a repeat = ✨ stardust · ✨ buys a chosen piece ================= */
 Object.assign(WEAR, {   /* 👕 the fashion machine's pieces (src: 'gacha' · warm/cool 0: looks only) */
   g_scarf:   { slot: 'head', icon: '🧣', name: 'ผ้าพันคอลายทาง', warm: 0, cool: 0, hat: 'scarf', src: 'gacha' },
