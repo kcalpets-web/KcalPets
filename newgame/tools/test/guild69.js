@@ -38,6 +38,10 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     await E(() => { document.querySelectorAll('.ov').forEach(o => o.remove()); window.__ng.openCounter() }); await wait(500);
     ok(await E(() => window.__ng.rkReadyN() >= 1), 'counter: ส่งงาน counts the passed exam'); await E(() => document.querySelector('#gcGet').click()); await wait(700);
     ok(await E(() => window.__ng.RK().r === 1 && !!document.querySelector('.rkup')), 'report → rank E + the pop-up'); await shot('5-rankup');
+    // 5b · v5.70 a story chapter waits for its rank (sylvaren = E): rank F → locked · rank E → open
+    r = await E(() => { const N = window.__ng; N.S.mq = { i: 1, st: 'none', hb: 'done', sss: 0 }; const R = N.RK(), r0 = R.r; R.r = 0; const row0 = N.mqRowX(), c0 = N.mqCard(); R.r = 1; const row1 = N.mqRowX(), c1 = N.mqCard(); R.r = r0; return { t0: row0 && row0.text, lock0: /ต้องแรงค์ E/.test(c0), t1: row1 && row1.text, lock1: /ต้องแรงค์/.test(c1), take1: /data-mq="take"/.test(c1) } });
+    ok(r.lock0 && /แรงค์ E/.test(r.t0 || ''), 'v5.70 sylvaren locked at rank F (' + r.t0 + ')'); ok(!r.lock1 && r.take1, 'v5.70 sylvaren open at rank E');
+    r = await E(() => { const N = window.__ng; N.S.mq = { i: 5, st: 'on', hb: 'done', sss: 0 }; const c = N.mqCard(); N.S.mq = { i: 0, st: 'none', hb: 'none', sss: 0 }; return /ต้องแรงค์/.test(c) }); ok(!r, 'v5.70 a chapter already taken is never locked');
     // 6 · the fireplace
     r = await E(() => { const N = window.__ng; N.S.hp = 1; N.guildFire(); const a = N.S.hp; N.S.hp = 1; N.guildFire(); return [a, N.S.hp, N.pStats().hp] }); ok(r[0] === r[2] && r[1] === 1, '🔥 fireplace: hearts full · once a day (' + r + ')');
     // 7 · the walk-in room: A at the board / fireplace / table / counter
