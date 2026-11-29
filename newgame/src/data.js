@@ -1306,13 +1306,13 @@ export const ROOMS = { crates: ['apple', 'carrot', 'corn', 'cabbage', 'mushroom'
   dartRounds: 3, dartWin: [100, 150], dartSpd: 1.6,
   innMeal: { coin: 150, hearts: 4 }, innKit: [60, 120, 200] };   // v5.76 🍲 the inn's hot meal (once a day) · 🍳 helping in its kitchen: 🪙 by ⭐ / ⭐⭐ / ⭐⭐⭐ (once a day)   // 🎯 the bar's darts: rounds a day · totals for 🎟️1 / 🎟️2 · how fast the aim drifts
 export const KSHOP = [   // v5.79 🏘️ the kingdoms' own shops (designer · docs/art/kingdom-shops-mock.png): at = from the kingdom's centre · open once it is restored
-  { k: 'fish', kd: 'navalee', icon: '🐟', name: 'ตลาดปลานาวาลี', owner: 'นีน่า', at: [-14, -52.2], roof: '#3a7ab0', old: 'wood' },
+  { k: 'fish', kd: 'navalee', icon: '🐟', name: 'ตลาดปลานาวาลี', owner: 'มารีน', at: [-14, -52.2], roof: '#3a7ab0', old: 'wood' },
   { k: 'herb', kd: 'sylvaren', icon: '🌿', name: 'ร้านสมุนไพรซิลวาเรน', owner: 'ใบตอง', at: [19.8, 5.3], roof: '#4a8a3a', old: 'half' },
   /* v5.81 the other four (designer: "ทำให้เสร็จครบทุกอัน") */
-  { k: 'lava', kd: 'valkara', icon: '🌋', name: 'โรงหลอมวัลคาร่า', owner: 'ซาลา', at: [-24, 41.6], roof: '#8a3a2a', old: 'stone' },
-  { k: 'bazaar', kd: 'asrah', icon: '🏺', name: 'บาซาร์อัสราห์', owner: 'ซาร่า', at: [-9, -15.6], roof: '#d8a050', old: 'half' },
-  { k: 'fur', kd: 'frosthelm', icon: '🧶', name: 'ร้านขนสัตว์ฟรอสต์เฮล์ม', owner: 'อินกา', at: [-21, 0], roof: '#5a7aa8', old: 'wood' },
-  { k: 'alch', kd: 'deadgar', icon: '⚗️', name: 'ร้านแปรธาตุเดดการ์ด', owner: 'มอร์เวน', at: [15.6, 9], roof: '#4a3a5a', old: 'stone' }];
+  { k: 'lava', kd: 'valkara', icon: '🌋', name: 'โรงหลอมวัลคาร่า', owner: 'โบรัก', at: [-24, 41.6], roof: '#8a3a2a', old: 'stone' },
+  { k: 'bazaar', kd: 'asrah', icon: '🏺', name: 'บาซาร์อัสราห์', owner: 'ฮาลิม', at: [-9, -15.6], roof: '#d8a050', old: 'half' },
+  { k: 'fur', kd: 'frosthelm', icon: '🧶', name: 'ร้านขนสัตว์ฟรอสต์เฮล์ม', owner: 'ทอร์ก', at: [-21, 0], roof: '#5a7aa8', old: 'wood' },
+  { k: 'alch', kd: 'deadgar', icon: '⚗️', name: 'ร้านแปรธาตุเดดการ์ด', owner: 'เวสเปอร์', at: [15.6, 9], roof: '#4a3a5a', old: 'stone' }];
 export const KSHOPQ = { fish: { rs: ['R', 'E', 'L'], n: 4, stock: 2, mul: 2, pearl: [3, 5], sell: .5 },   // 🐟 4 fish a day (R E L) · 2 each · ×2 price · 🦪 3 pearls = 💎5 · 🧊 buys fish at 50%
   herb: { stock: ['glowherb', 'mint', 'flower'], mul: 2, grow: [['glowherb', 1], ['mint', 2], ['glowherb', 1]] } };   // 🌿 herbs ×2 price · 🪴 the planters grow these (a wild flower to plant · ready the next day)
 export const MQ_RANK = { sylvaren: 1, valkara: 2, asrah: 3, frosthelm: 4, deadgar: 5 };   // v5.70 (designer) a story chapter is taken at the guild once you hold this rank (E D C B A · RANK.L index) · a chapter already taken is never blocked
@@ -1410,3 +1410,6 @@ export const REFLIFE = { day: 8 * 60, back: 16 * 60 + 30, fire: 19 * 60, p: { ma
 /* v5.83 🪱 (designer: a drawing of a circle with a worm in it) the desert worms are traps: a sand mound that roams within `roam` m of its home · walk inside `r` m without sneaking / a camel → it bursts out and bites at once (dmg) and again every `tick` ms while you keep walking in it
    · roads, stone and standing still are safe · one worm per `gap` m of asrah sand (not within `road` m of a road) · mounds are drawn within `vis` m · spd = m/s */
 export const WTRAP = { r: 12, roam: 50, spd: 1.3, dmg: 20, tick: 1500, gap: 70, road: 8, vis: 95, lunge: .6 };
+/* v5.84 🛒 townsfolk errands that the kingdom's own shop now sells (quest id → kingdom shop) · the harbour shop still works too · new: what the kingdom shop says / the tracker tip */
+export const KSERRAND = { asS_sar1: ['bazaar', 'สีครามแท้จากหม้อย้อมของอัสราห์เอง? 🪙150 · ของดีอยู่ใกล้บ้านแท้ๆ', '🏺 บาซาร์อัสราห์'], asS_sal2: ['bazaar', 'ยาแก้แดดสูตรทะเลทรายสำหรับพ่อค้าซาลิม? 🪙200 · เดินทางไกลต้องมี', '🏺 บาซาร์อัสราห์'],
+  fhS_ink2: ['fur', 'กระดุมกระดูกกวางเรนเดียร์สำหรับอินกา? 🪙150 · กระดุมทำเองจากร้านนี้', '🧶 ร้านขนสัตว์ฟรอสต์เฮล์ม'], dgS_mor3: ['alch', 'ขวดแก้วใสสำหรับโมร์เวน? 🪙200 · ร้านนี้มีแต่ขวดดีๆ', '⚗️ ร้านแปรธาตุเดดการ์ด'] };
