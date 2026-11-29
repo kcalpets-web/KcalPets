@@ -1,6 +1,6 @@
 /* New Game — all tunable numbers in one place (docs/SPEC.md). "เสนอ" values: change after play-testing. */
 
-export const APP_VER = '5.78';
+export const APP_VER = '5.79';
 export const LOCK_ON = 6, LOCK_OFF = 8, LOCK_OFF_R = 26;   // v5.39 a bow / staff lock lets go beyond 26 m
 //   // v1.4.2 lock-on: face the nearest angry monster within 6 m · let go beyond 8 m
 export const REACH_SWORD = 2.2, REACH_TOOL = 1.9;   // how close you must be to slash / chop — farther away the character walks over first
@@ -1305,6 +1305,11 @@ export const ROOMS = { crates: ['apple', 'carrot', 'corn', 'cabbage', 'mushroom'
   petCook: [{ k: 'snack', need: { meat: 1, carrot: 1 } }, { k: 'meal', need: { meat: 2, cabbage: 1, fish: 1 } }, { k: 'feast', need: { venison: 2, pumpkin: 1, fish: 2 } }], towerExp: 40,   // 🥣 pet food from the bowl · 🐱 the cat tower's pet exp (once a day)
   dartRounds: 3, dartWin: [100, 150], dartSpd: 1.6,
   innMeal: { coin: 150, hearts: 4 }, innKit: [60, 120, 200] };   // v5.76 🍲 the inn's hot meal (once a day) · 🍳 helping in its kitchen: 🪙 by ⭐ / ⭐⭐ / ⭐⭐⭐ (once a day)   // 🎯 the bar's darts: rounds a day · totals for 🎟️1 / 🎟️2 · how fast the aim drifts
+export const KSHOP = [   // v5.79 🏘️ the kingdoms' own shops (designer · docs/art/kingdom-shops-mock.png): at = from the kingdom's centre · open once it is restored
+  { k: 'fish', kd: 'navalee', icon: '🐟', name: 'ตลาดปลานาวาลี', owner: 'นีน่า', at: [-14, -52.2], roof: '#3a7ab0', old: 'wood' },
+  { k: 'herb', kd: 'sylvaren', icon: '🌿', name: 'ร้านสมุนไพรซิลวาเรน', owner: 'ใบตอง', at: [19.8, 5.3], roof: '#4a8a3a', old: 'half' }];
+export const KSHOPQ = { fish: { rs: ['R', 'E', 'L'], n: 4, stock: 2, mul: 2, pearl: [3, 5], sell: .5 },   // 🐟 4 fish a day (R E L) · 2 each · ×2 price · 🦪 3 pearls = 💎5 · 🧊 buys fish at 50%
+  herb: { stock: ['glowherb', 'mint', 'flower'], mul: 2, grow: [['glowherb', 1], ['mint', 2], ['glowherb', 1]] } };   // 🌿 herbs ×2 price · 🪴 the planters grow these (a wild flower to plant · ready the next day)
 export const MQ_RANK = { sylvaren: 1, valkara: 2, asrah: 3, frosthelm: 4, deadgar: 5 };   // v5.70 (designer) a story chapter is taken at the guild once you hold this rank (E D C B A · RANK.L index) · a chapter already taken is never blocked
 export const BOUNTY = [
   { k: 'b0a', r: 0, ic: '🪓', t: 'ไม้ซ่อมท่าเรือ', s: 'ตัดต้นไม้ให้ช่างไม้', n: 15, st: ['clr_tree'] },
