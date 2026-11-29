@@ -1404,3 +1404,6 @@ export const KSHOPQ2 = {
   fur: { goods: ['reindeerFur', 'hide', 'wool'], mul: 2, weave: { reindeerFur: 3 }, out: [1, 1, 2] },
   alch: { goods: [['glowherb', 'i'], ['bone', 'm']], mul: 1.5, pot: 150, still: { glowherb: 2, bone: 1 }, out: [1, 2, 3] } };
 Object.assign(MATS, { steel: ['🔩', 'แท่งเหล็กกล้า', 450], warmCloth: ['🧣', 'ผ้าขนสัตว์อุ่น', 220] });
+/* v5.82 ⛺ the refugees' day (designer): wake → breakfast round the camp fire → the day (S.time in minutes): some walk the harbour market, some forage within `forage` m of the camp, the rest stay at camp
+   → walk back at `back` → sit round the fire from `fire` until bed (D.DAY.dusk = the inn's rooms / the bar, as before) · p = % market / forage (the rest = camp) · a new draw each day · spd = walking m/s · seatR = the ring of log seats round the fire · shop = minutes at each market stall */
+export const REFLIFE = { day: 8 * 60, back: 16 * 60 + 30, fire: 19 * 60, p: { market: 40, forage: 40 }, forage: [25, 100], spd: 1.1, seatR: 2.4, shop: 50 };
