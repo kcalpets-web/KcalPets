@@ -5857,7 +5857,7 @@ const OGD = new THREE.Object3D(), OG = { tiles: new Map(), free: [], M: {}, cap:
     bigrock: proto(g => PROPS.boulder(g, .9)) };
   Q.seg = seg0; const caps = { ...Object.fromEntries(O.kinds.map(k => [k[0], k[2]])), tree: O.trees };
   for (const k in G) { const m = new THREE.InstancedMesh(G[k], k === 'tree' || k === 'bush' || k === 'grass' ? WMAT : MAT, caps[k] * n); m.count = 0; m.castShadow = k !== 'grass' && k !== 'pebble'; m.receiveShadow = true; m.frustumCulled = false; if (k === 'tree' || k === 'bigrock') m.userData.occ = 1; scene.add(m); OG.M[k] = m; OG.cap[k] = caps[k] } }
-const ogKeep = (x, z) => { const O = D.OVERGROW; if (BALD_ON) { const b = isleBand(x, z); if (b !== 2) return true; if (dist(x, z, WRECK.x, WRECK.z) < 6 || dist(x, z, SPAWN.x, SPAWN.z) < 4 || dist(x, z, CAMPS.home.x, CAMPS.home.z) < 3) return true; return S.builds.some(b2 => dist(x, z, b2.x, b2.z) < 3) }   /* v3.50 the bald isle: overgrowth only on the farmland */ if (O.keep.some(([kx, kz, r]) => Math.hypot(x - kx, z - kz) < r) || dist(x, z, HOUSE.x, HOUSE.z) < O.house || inFarm(x, z, 1.5)) return true;
+const ogKeep = (x, z) => { const O = D.OVERGROW; if (BALD_ON) { const b = isleBand(x, z); if (b !== 2) return true; if (dist(x, z, WRECK.x, WRECK.z) < 6 || dist(x, z, SPAWN.x, SPAWN.z) < 4 || dist(x, z, CAMPS.home.x, CAMPS.home.z) < 3) return true; return S.builds.some(b2 => dist(x, z, b2.x, b2.z) < 3) || (S.cq || []).some(j => j.kind === 'bld' && dist(x, z, j.x, j.z) < Math.max(BP[j.k].w, BP[j.k].d) / 2 + 1.5) }   /* v3.50 the bald isle: overgrowth only on the farmland */ if (O.keep.some(([kx, kz, r]) => Math.hypot(x - kx, z - kz) < r) || dist(x, z, HOUSE.x, HOUSE.z) < O.house || inFarm(x, z, 1.5)) return true;
   if (x > 5 && x < 110 && Math.abs(z - roadZ(x)) < 1.7) return true; if (zoneOf(x, z) === 'town' || (TRAIN && Math.abs(x - TRAIN.x) < TRAIN.hw + 6 && Math.abs(z - TRAIN.z) < TRAIN.hw + 6)) return true;
   if (S.builds.some(b => dist(b.x, b.z, x, z) < 3)) return true; for (const p of W.picks) { const k = p.userData.pick; if (k && k.kind !== 'clear' && Math.abs(p.position.x - x) < 2.6 && Math.abs(p.position.z - z) < 2.6) return true } return false };
 function ogBuild(tx, tz) { const O = D.OVERGROW, T = O.tile, slot = OG.free.pop(); if (slot == null) return null; let s = (Math.abs(tx * 73856093 ^ tz * 19349663) % 2147483646) + 1; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -6007,16 +6007,95 @@ function carpProps() { if (CARP.scaf) { scene.remove(CARP.scaf); CARP.scaf = nul
   for (const hy of [1, 2.2]) for (const s2 of [-1, 1]) { rbox(g, '#a8703e', '#d8a060', [0, hy, s2 * 2.15], [4, .06, .45], [0, 0, 0], .01); rbox(g, '#a8703e', '#d8a060', [s2 * 1.9, hy, 0], [.45, .06, 4], [0, 0, 0], .01) }
   g.position.set(b.x, y, b.z); g.rotation.y = b.r || 0; scene.add(g); CARP.scaf = g }
 function openCarp() { sfx('tap'); const H = HOUSE_S();
-  const house = { k: 'house', ic: '🏠', n: 'ต่อเติมบ้าน', head: () => '<p class="mut">“บ้านหลังเล็กไปหรือเปล่า? เอาวัสดุมา ข้าต่อเติมให้ เข้านอนคืนเดียวก็เสร็จ!”</p>',
-    list: () => D.HOUSE_LV.map((L, i) => { const lv = hLv(); return { id: 'h' + i, i, L, pic: emo(L.ic), name: `ระดับ ${i + 1} · ${L.n}`, tag: i < lv ? '✅ แล้ว' : i === lv ? '🏠 ตอนนี้' : H.job && H.job.lv === i ? '🔨 กำลังทำ' : '⬆️', tc: i === lv + 1 && L.cost && hasCost(L.cost) && !H.job ? 'gift' : 'prog', dim: i < lv } }),
+  const house = { k: 'house', ic: '🏠', n: 'ต่อเติมบ้าน', head: () => '<p class="mut">“บ้านหลังเล็กไปหรือเปล่า? เอาวัสดุมา ข้าต่อเติมให้ ใช้เวลา ' + D.CARPQ.days.house + ' วัน!”</p>',
+    list: () => D.HOUSE_LV.map((L, i) => { const lv = hLv(); return { id: 'h' + i, i, L, pic: emo(L.ic), name: `ระดับ ${i + 1} · ${L.n}`, tag: i < lv ? '✅ แล้ว' : i === lv ? '🏠 ตอนนี้' : H.job && H.job.lv === i ? '🔨 กำลังทำ' : cqHas(j => j.kind === 'house' && j.lv === i) ? '📋 ในคิว' : '⬆️', tc: i === lv + 1 && L.cost && hasCost(L.cost) && !H.job ? 'gift' : 'prog', dim: i < lv } }),
     detail: o => { const lv = hLv(), { i, L } = o, hasHome = S.builds.some(b2 => b2.k === 'cabin' && b2.done), J = H.job; return { sub: `${L.w}×${L.d} ม. · ${L.what}`, tags: L.cost && i > lv ? Object.entries(L.cost).map(([m, n]) => `<span class="${costHave(m) >= n ? '' : 'dn'}">${costName(m)} ${fmt(costHave(m))}/${fmt(n)}</span>`) : [],
-      btn: i <= lv ? { label: i === lv ? '🏠 บ้านตอนนี้' : '✅ ผ่านแล้ว', off: 1 } : J ? { label: `🔨 กำลังต่อเติม → ระดับ ${J.lv + 1} · เสร็จเมื่อนอนถึงเช้า`, off: 1 } : i > lv + 1 ? { label: `ต้องต่อเติมระดับ ${lv + 2} ก่อน`, off: 1 } : !hasHome ? { label: '🏠 ต้องมีบ้านไม้หลังเล็กก่อน', off: 1 }
-        : { label: `🔨 จ้างต่อเติม → ระดับ ${i + 1}`, cls: 'gold', off: !hasCost(L.cost), go: () => { if (!hasCost(L.cost)) return false; payCost(L.cost); H.job = { lv: i, day: (S.dayN || 0) + 1, t: Date.now() + D.CARP.mins * 60e3 }; carpProps(); sfx('done'); toast(`🔨 ${D.CARP.name} รับงานแล้ว!<br>เข้านอนถึงเช้า บ้านจะใหญ่ขึ้น (หรือรอ ${D.CARP.mins} นาที)`, 3200); save(); hud() } } } } };
+      btn: i <= lv ? { label: i === lv ? '🏠 บ้านตอนนี้' : '✅ ผ่านแล้ว', off: 1 } : J ? { label: `🔨 กำลังต่อเติม → ระดับ ${J.lv + 1} · เสร็จเมื่อนอนถึงเช้า`, off: 1 } : cqHas(j => j.kind === 'house') ? { label: '📋 อยู่ในคิวงานของทิมโบแล้ว', off: 1 } : i > lv + 1 ? { label: `ต้องต่อเติมระดับ ${lv + 2} ก่อน`, off: 1 } : !hasHome ? { label: '🏠 ต้องมีบ้านไม้หลังเล็กก่อน', off: 1 }
+        : { label: `🔨 จ้างต่อเติม → ระดับ ${i + 1}`, cls: 'gold', off: !hasCost(L.cost), go: () => { if (!hasCost(L.cost) || cqHas(j => j.kind === 'house')) return false; payCost(L.cost); const j = cqAdd({ kind: 'house', lv: i, cost: { ...L.cost } }); sfx('done'); toast(`🔨 ${D.CARP.name} รับงานต่อเติมบ้าน!<br>คิวที่ ${CQ().indexOf(j) + 1} · มาเริ่มพรุ่งนี้เช้า · ${j.days} วัน`, 3200); save(); hud() } } } } };
   const farm = { k: 'farm', ic: '🏗️', n: 'งานใหญ่', head: () => '<p class="mut">หอสังเกตการณ์ คอกสัตว์ ยุ้งฉาง บ่อปลา · จ่ายวัสดุ แล้วเลือกที่วาง · ทิมโบตามไปสร้างให้ (คอก ยุ้ง บ่อปลา = ในฟาร์มเท่านั้น)</p>',
     list: () => ['tower', 'poultry', 'livestock', 'granary', 'fishpond'].filter(k => BP[k]).map(k => ({ id: k, k, pic: emo(BP[k].icon), name: BP[k].name, tag: hasCost(BP[k].cost) ? '📐 วางได้' : '🔒', tc: hasCost(BP[k].cost) ? 'gift' : 'no' })),
     detail: o => ({ sub: BP[o.k].desc, tags: Object.entries(BP[o.k].cost).map(([m, n]) => `<span class="${costHave(m) >= n ? '' : 'dn'}">${costName(m)} ${fmt(costHave(m))}/${fmt(n)}</span>`),
-      btn: { label: '📐 เลือกที่วาง', off: !hasCost(BP[o.k].cost), go: () => { S.bp[o.k] = 1; if (!hasCost(BP[o.k].cost)) return false; closeSheets(); enterBuild(o.k); toast(BP[o.k].house ? '📐 เดินไปที่ฟาร์ม แล้วกดวาง · ทิมโบจะตามไปสร้าง' : '📐 เดินไปที่ที่อยากสร้าง แล้วกดวาง · ทิมโบจะตามไปสร้าง', 2400); return false } } }) };
-  return shopBag(`🔨 ${D.CARP.name} · ช่างไม้`, [house, farm]) }
+      btn: { label: '📐 เลือกที่วาง', off: !hasCost(BP[o.k].cost), go: () => { S.bp[o.k] = 1; if (!hasCost(BP[o.k].cost)) return false; closeSheets(); if (BP[o.k].carp && cqOn()) { openCarpMap(o.k); return false } enterBuild(o.k); toast(BP[o.k].house ? '📐 เดินไปที่ฟาร์ม แล้วกดวาง · ทิมโบจะตามไปสร้าง' : '📐 เดินไปที่ที่อยากสร้าง แล้วกดวาง · ทิมโบจะตามไปสร้าง', 2400); return false } } }) };
+  return shopBag(`🔨 ${D.CARP.name} · ช่างไม้`, [house, farm, cqTab()], CQ().length ? 'queue' : null) }
+/* ================= v5.80 🔨 the carpenter's queue (designer · docs/art/carpenter-build-mock.png): pay → pick a spot on the map of the home isle → Timbo comes the next morning → builds for some in-game days (by size) · jobs queue up (one at a time) · cancel a waiting job = half back ================= */
+const CQ = () => S.cq || (S.cq = []), cqOn = () => BALD_ON && houseOn(), cqHas = f => CQ().some(f);
+const cqDays = j => D.CARPQ.days[j.kind === 'bld' ? j.k : j.kind] || 1;
+const cqName = j => { if (j.kind === 'bld') return `${BP[j.k].icon} ${BP[j.k].name}`; if (j.kind === 'house') return `🏠 ต่อเติมบ้าน → ระดับ ${j.lv + 1}`; const b = bOf(j.bid), B = b && BP[b.k]; return `${B ? B.icon : '⬆️'} ขยาย${B ? B.name : ''} → Lv ${j.lv + 1}` };
+const cqLeft = j => j.start == null ? j.days : Math.max(1, j.days - ((S.dayN || 0) - j.start));
+const cqSize = j => { if (j.kind === 'bld') return [BP[j.k].w, BP[j.k].d, j.x, j.z, j.r || 0]; const b = j.kind === 'house' ? (S.builds.find(b2 => b2.k === 'cabin' && b2.done && b2.id === S.home) || S.builds.find(b2 => b2.k === 'cabin' && b2.done)) : bOf(j.bid); if (!b) return null; const B = BP[b.k]; return [B.w + 1, B.d + 1, b.x, b.z, b.r || 0] };
+function cqAdd(j) { j.id = 'q' + Date.now().toString(36) + Math.floor(Math.random() * 99); j.day = S.dayN || 0; j.start = null; j.days = cqDays(j); CQ().push(j); S.cqD = S.cqD ?? (S.dayN || 0); save(); cqView(); hud(); return j }
+const cqRefund = c => { const back = {}; for (const [m, n] of Object.entries(c || {})) { const r = Math.floor(n * D.CARPQ.refund); if (!r) continue; back[m] = r; if (m === 'coin') S.coin += r; else if (D.MATS[m]) S.mats[m] = (S.mats[m] || 0) + r; else S.ingr[m] = (S.ingr[m] || 0) + r } return back };
+function cqCancel(id) { const L = CQ(), i = L.findIndex(j => j.id === id); if (i < 0 || L[i].start != null) return false; const j = L.splice(i, 1)[0], back = cqRefund(j.cost); sfx('coin'); toast(`↩️ ยกเลิก ${cqName(j)}<br><small>ได้คืนครึ่งหนึ่ง: ${Object.entries(back).map(([m, n]) => costName(m) + ' ' + fmt(n)).join(' · ') || '—'}</small>`, 2600); save(); cqView(); hud(); return true }
+/* the days: each new day (sleep · the clock passing dawn) moves the head of the queue */
+function cqTick() { if (!S.cq || !S.cq.length) { S.cqD = S.dayN || 0; return } const d = S.dayN || 0; if (S.cqD == null) S.cqD = d; let moved = false; while (S.cqD < d) { S.cqD++; cqStep(S.cqD); moved = true } if (moved) { save(); cqView() } }
+function cqStep(d) { const j = CQ()[0]; if (!j) return; if (j.start == null) { if (d > j.day) { j.start = d; toast(`🔨 <b>${D.CARP.name}</b> มาถึงฟาร์มแล้ว!<br>เริ่มสร้าง ${cqName(j)} · ${j.days} วัน`, 3000) } return }
+  if (d - j.start >= j.days) { CQ().shift(); cqFinish(j); const n = CQ()[0]; if (n) n.day = Math.max(n.day, d) } }
+function cqFinish(j) { cqDrop();
+  if (j.kind === 'bld') { const b = { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 99), k: j.k, x: j.x, z: j.z, r: j.r }; for (const o of [...W.clear.values()]) if (o.g && dist(o.x, o.z, j.x, j.z) < Math.max(BP[j.k].w, BP[j.k].d) / 2 + .5) { despawnClear(W, o); W.clear.delete(o.id) } S.builds.push(b); buildDone(b.id) }
+  else if (j.kind === 'house') { HOUSE_S().job = { lv: j.lv, day: 0, t: 0 }; houseUpDone() }
+  else { const b = bOf(j.bid); if (b) { b.up = { lv: j.lv, day: 0, t: 0 }; fUpTick() } }
+  const n = CQ()[0]; setTimeout(() => toast(`🔨 ${D.CARP.name}: “เรียบร้อยครับ!${n ? ` งานต่อไป ${cqName(n)} เริ่มพรุ่งนี้` : ''}”`, 2800), 3400) }
+/* the site: scaffolding + a pile of logs + Timbo with his hammer (you cannot walk through) */
+const CQV = { g: null, sol: null, ham: null };
+function cqDrop() { if (CQV.g) { scene.remove(CQV.g); CQV.g = null } if (CQV.sol) { delSol(CQV.sol); CQV.sol = null } CQV.ham = null }
+function cqView() { cqDrop(); if (!cqOn()) return; const j = CQ()[0], sz = j && j.start != null && cqSize(j); if (!sz) { carpHome(); return } const [w, dd, x, z, r] = sz, y = groundH(x, z), g = new THREE.Group(), hw = w / 2, hd = dd / 2;
+  for (const [sx, sz2] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1]]) rbox(g, '#8a5a32', '#c89058', [sx * hw, 1.2, sz2 * hd], [.09, 2.4, .09], [0, 0, 0], .01);
+  for (const hy of [.8, 1.9]) for (const s2 of [-1, 1]) { rbox(g, '#a8703e', '#d8a060', [0, hy, s2 * hd], [w, .07, .32], [0, 0, 0], .01); rbox(g, '#a8703e', '#d8a060', [s2 * hw, hy, 0], [.32, .07, dd], [0, 0, 0], .01) }
+  if (j.kind === 'bld') { const m = bModel(j.k); tint(m, GHBP); m.scale.setScalar(.98); m.rotation.y = 0; g.add(m) }
+  for (let i = 0; i < 3; i++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, 1.3, 8), new THREE.MeshStandardMaterial({ color: i % 2 ? '#a8703e' : '#8a5a32', roughness: .9 })); lg.rotation.z = Math.PI / 2; lg.position.set(hw + .9, .11 + (i === 2 ? .2 : 0), hd - .3 + (i === 2 ? .12 : i * .24)); g.add(lg) }
+  g.position.set(x, y, z); g.rotation.y = r; g.traverse(o => { if (o.isMesh) { o.castShadow = !eco; o.receiveShadow = true } }); scene.add(g); CQV.g = g;
+  CQV.sol = addSol({ x, z, hw: hw * Math.abs(Math.cos(r)) + hd * Math.abs(Math.sin(r)), hd: hd * Math.abs(Math.cos(r)) + hw * Math.abs(Math.sin(r)) });
+  carpAt(x + (hw + 1.4) * Math.cos(r) + .8 * Math.sin(r), z - (hw + 1.4) * Math.sin(r) + .8 * Math.cos(r), x, z) }
+function carpAt(x, z, fx, fz) { if (!CARP.A) return; const y = groundH(x, z); CARP.A.root.position.set(x, y, z); CARP.A.yaw = CARP.A.yawT = Math.atan2(fx - x, fz - z); if (CARP.pick) removePick(W, CARP.pick); CARP.pick = addPick(W, x, z, .8, 1.7, { kind: 'carp' }); CARP.pick.position.y += Math.max(0, y); CARP.work = 1 }
+function carpHome() { if (!CARP.A || !CARP.work) return; CARP.work = 0; carpAt(CARP.x, CARP.z, CARP.x, CARP.z + 1); CARP.work = 0; CARP.A.yaw = CARP.A.yawT = 0 }
+/* ---- the map: the home isle round your house · tap = put it there · drag it = move · drag the map = pan · ⟳ = turn ---- */
+const CQM = { k: null, x: 0, z: 0, r: 0, cx: 0, cz: 0, bg: null, bgAt: '' };
+const cqHome = () => { const h = S.builds.find(b => b.k === 'cabin' && b.id === S.home) || S.builds.find(b => b.k === 'cabin'); return h ? [h.x, h.z] : [CAMPS.home.x, CAMPS.home.z] };
+let CQMAP = false;
+function cqWhy(k, x, z, r) { CQMAP = true; try { return canBuild(k, x, z, r) } finally { CQMAP = false } }
+const cqPx = () => 340 / D.CARPQ.view;
+function cqBg() { const key = CQM.cx + ',' + CQM.cz; if (CQM.bg && CQM.bgAt === key) return CQM.bg; const N = 170, c = document.createElement('canvas'); c.width = c.height = N; const cx = c.getContext('2d'), im = cx.createImageData(N, N), V = D.CARPQ.view, hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const COL = { w: hex('#4a9ad0'), s: hex('#e8d49a'), g: hex('#7cbf5a'), f: hex('#a9b968'), f2: hex('#9aab5c'), l: hex('#5f9a48') };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = CQM.cx - V / 2 + (i + .5) * V / N, z = CQM.cz - V / 2 + (j + .5) * V / N, bd = isleBand(x, z); let c2 = bd === 2 ? ((Math.floor(x / 2) + Math.floor(z / 2)) & 1 ? COL.f : COL.f2) : bd === 1 ? COL.g : bd === 0 ? COL.s : walkLand(x, z) && !waterAt(x, z) ? COL.l : COL.w; const o = (j * N + i) * 4; im.data[o] = c2[0]; im.data[o + 1] = c2[1]; im.data[o + 2] = c2[2]; im.data[o + 3] = 255 }
+  cx.putImageData(im, 0, 0); CQM.bg = c; CQM.bgAt = key; return c }
+function cqDraw(cv) { const g = cv.getContext('2d'), P = cqPx(), V = D.CARPQ.view, sx = x => (x - CQM.cx + V / 2) * P, sz = z => (z - CQM.cz + V / 2) * P; g.imageSmoothingEnabled = false; g.drawImage(cqBg(), 0, 0, 340, 340);
+  const rect = (x, z, w, d, r, fill, stroke, dash) => { g.save(); g.translate(sx(x), sz(z)); g.rotate(-r); g.fillStyle = fill; g.strokeStyle = stroke; g.lineWidth = 2.5; g.setLineDash(dash ? [5, 4] : []); g.fillRect(-w * P / 2, -d * P / 2, w * P, d * P); g.strokeRect(-w * P / 2, -d * P / 2, w * P, d * P); g.restore() };
+  const ico = (t, x, z, s = 16) => { g.font = `${s}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, sx(x), sz(z)) };
+  g.fillStyle = '#6a4a2a'; for (const key in S.plots) { const [px, pz] = key.split(',').map(Number); g.fillRect(sx(px) - P / 2, sz(pz) - P / 2, P, P) }
+  g.fillStyle = '#2f5a2a'; for (const o of W.clear.values()) if (o.g && Math.abs(o.x - CQM.cx) < V / 2 && Math.abs(o.z - CQM.cz) < V / 2) { g.beginPath(); g.arc(sx(o.x), sz(o.z), 2.2, 0, 7); g.fill() }
+  for (const b of S.builds) { const B = BP[b.k]; if (!B || Math.abs(b.x - CQM.cx) > V / 2 + 4 || Math.abs(b.z - CQM.cz) > V / 2 + 4) continue; rect(b.x, b.z, B.w, B.d, b.r || 0, '#8a6a4acc', '#3a2a1a'); ico(B.icon, b.x, b.z, Math.max(11, Math.min(22, B.w * P * .7))) }
+  for (const j of CQ()) if (j.kind === 'bld') { rect(j.x, j.z, BP[j.k].w, BP[j.k].d, j.r || 0, '#ffd75e44', '#ffd75e', 1); ico('🏗️', j.x, j.z, 14) }
+  { const q = me(); if (q && Math.abs(q.x - CQM.cx) < V / 2 && Math.abs(q.z - CQM.cz) < V / 2) { g.fillStyle = '#fff'; g.strokeStyle = '#2a2030'; g.lineWidth = 2; g.setLineDash([]); g.beginPath(); g.arc(sx(q.x), sz(q.z), 5, 0, 7); g.fill(); g.stroke() } }
+  if (CQM.k) { const B = BP[CQM.k], why = cqWhy(CQM.k, CQM.x, CQM.z, CQM.r); rect(CQM.x, CQM.z, B.w, B.d, CQM.r, why ? '#ff5a4a55' : '#4fe06a55', why ? '#ff5a4a' : '#2fc04a'); ico(why ? '✖' : B.icon, CQM.x, CQM.z, 18); CQM.why = why } }
+function openCarpMap(k) { const B = BP[k]; if (!B) return; if (!cqOn()) { enterBuild(k, null, 1); return } const [hx, hz] = cqHome(); CQM.k = k; CQM.r = 0; CQM.cx = Math.round(hx); CQM.cz = Math.round(hz); CQM.bg = null;
+  { let best = null; for (let rr = 4; rr < 34 && !best; rr += 1.5) for (let a = 0; a < 16 && !best; a++) { const x = Math.round((hx + Math.cos(a * .39) * rr) * 2) / 2, z = Math.round((hz + Math.sin(a * .39) * rr) * 2) / 2; if (!cqWhy(k, x, z, 0)) best = [x, z] } [CQM.x, CQM.z] = best || [Math.round(hx + 6), Math.round(hz + 6)] }   /* start on a free spot near home */
+  sfx('tap'); NAV.zone = ''; NAV.key = ''; NAV.el = null;
+  sheet(`🔨 ${D.CARP.name}รับสร้าง · ${B.name}`, (b, redraw, close) => { const c = bCost(k), ok = hasCost(c), days = D.CARPQ.days[k] || 1, n = CQ().length;
+    b.innerHTML = `<div class="card row cqhd"><span class="cbig">${B.icon}</span><div><b>${B.name}</b> <small class="mut">${B.w}×${B.d} ม.</small><div class="up2m">${Object.entries(c).map(([m, v]) => `<span class="up2mat${costHave(m) >= v ? '' : ' lack'}">${costName(m)} <b>${fmt(costHave(m))}/${fmt(v)}</b></span>`).join('')}<span class="up2mat cqday">⏳ สร้าง ${days} วัน</span></div></div></div>
+      <div class="cqmap"><canvas id="cqCv" width="340" height="340"></canvas><div class="cqlg"><span>🟩 วางได้</span><span>🟥 ติดของ/นอกพื้นปลูก</span><span>🟨 งานในคิว</span></div></div>
+      <p class="cqwhy" id="cqWhy"></p>
+      <div class="cqpad"><button class="btn" data-cm="-1,0">◀</button><button class="btn" data-cm="0,-1">▲</button><button class="btn" data-cm="0,1">▼</button><button class="btn" data-cm="1,0">▶</button><button class="btn" id="cqRot">⟳ หมุน</button></div>
+      <button class="btn go wide" id="cqGo">✔ จ่ายและสั่งสร้างตรงนี้</button>
+      <p class="mut cqnote">• ${D.CARP.name}มาเริ่มงานพรุ่งนี้เช้า${n ? ` · คิวที่ ${n + 1} (ทำทีละงาน)` : ''} · ยกเลิกงานที่ยังไม่เริ่ม = คืนครึ่งหนึ่ง</p>`;
+    const cv = b.querySelector('#cqCv'), wy = b.querySelector('#cqWhy'), go = b.querySelector('#cqGo');
+    const paint = () => { cqDraw(cv); const why = CQM.why; wy.textContent = why ? '❌ ' + why : '✅ วางตรงนี้ได้'; wy.className = 'cqwhy ' + (why ? 'no' : 'ok'); go.disabled = !!why || !ok; go.textContent = !ok ? '🔒 วัสดุยังไม่ครบ' : why ? '❌ ย้ายไปที่ว่างก่อน' : '✔ จ่ายและสั่งสร้างตรงนี้' };
+    const toW = e => { const R = cv.getBoundingClientRect(), P = cqPx() * R.width / 340, V = D.CARPQ.view; return [CQM.cx - V / 2 + (e.clientX - R.left) / P, CQM.cz - V / 2 + (e.clientY - R.top) / P, P] };
+    let drag = null; cv.onpointerdown = e => { const [x, z] = toW(e); drag = { sx: e.clientX, sy: e.clientY, ghost: Math.hypot(x - CQM.x, z - CQM.z) < Math.max(B.w, B.d) * .7 + .8, cx: CQM.cx, cz: CQM.cz, moved: false }; try { cv.setPointerCapture(e.pointerId) } catch (er) { } e.preventDefault() };
+    cv.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy; if (Math.hypot(dx, dy) > 6) drag.moved = true; if (!drag.moved) return; const [x, z, P] = toW(e); if (drag.ghost) { CQM.x = Math.round(x * 2) / 2; CQM.z = Math.round(z * 2) / 2 } else { CQM.cx = Math.round(drag.cx - dx / P); CQM.cz = Math.round(drag.cz - dy / P) } paint() };
+    cv.onpointerup = e => { if (drag && !drag.moved) { const [x, z] = toW(e); CQM.x = Math.round(x * 2) / 2; CQM.z = Math.round(z * 2) / 2; sfx('tap') } drag = null; paint() };
+    b.querySelectorAll('[data-cm]').forEach(x => x.onclick = () => { const [dx, dz] = x.dataset.cm.split(',').map(Number); CQM.x += dx; CQM.z += dz; const V = D.CARPQ.view; if (Math.abs(CQM.x - CQM.cx) > V / 2 - 4) CQM.cx += dx * 10; if (Math.abs(CQM.z - CQM.cz) > V / 2 - 4) CQM.cz += dz * 10; sfx('tap'); paint() });
+    b.querySelector('#cqRot').onclick = () => { CQM.r = (CQM.r + Math.PI / 2) % (Math.PI * 2); sfx('tap'); paint() };
+    go.onclick = () => { if (!cqOrder()) return; close() };
+    paint() }, { cls: 'cqsheet', onClose: () => { CQM.k = null } }) }
+function cqOrder() { const k = CQM.k, B = k && BP[k]; if (!B) return false; const why = cqWhy(k, CQM.x, CQM.z, CQM.r); if (why) { hint('❌ ' + why, 1800); sfx('knock'); return false } const c = { ...bCost(k) }; if (!hasCost(c)) return false; payCost(c); S.bp[k] = 1;
+  const j = cqAdd({ kind: 'bld', k, x: CQM.x, z: CQM.z, r: CQM.r, cost: c }), pos = CQ().indexOf(j); sfx('done'); bump('carpOrder');
+  toast(`🔨 ${D.CARP.name} รับงาน <b>${B.icon} ${B.name}</b>!<br>${pos ? `คิวที่ ${pos + 1} · ` : ''}มาเริ่มสร้างพรุ่งนี้เช้า · ${j.days} วัน`, 3000); return true }
+/* the queue tab at Timbo's */
+function cqTab() { return { k: 'queue', ic: '📋', n: 'คิวงาน', badge: () => CQ().length || '', empty: `ยังไม่มีงาน · สั่งสร้างจาก 📐 แบบแปลน หรือแท็บ 🏗️ งานใหญ่`,
+  head: () => `<p class="mut">“ข้าทำทีละงานนะ งานที่ยังไม่เริ่มยกเลิกได้ ข้าคืนของให้ครึ่งหนึ่ง”</p>`,
+  list: () => CQ().map((j, i) => ({ id: j.id, j, pic: emo(j.kind === 'bld' ? BP[j.k].icon : j.kind === 'house' ? '🏠' : '⬆️'), name: cqName(j).replace(/^\S+ /, ''), tag: j.start != null ? `🔨 วันที่ ${(S.dayN || 0) - j.start + 1}/${j.days}` : `คิว ${i + 1} · ${j.days} วัน`, tc: j.start != null ? 'gift' : 'prog' })),
+  detail: o => { const j = o.j, i = CQ().indexOf(j); return { sub: j.start != null ? `กำลังสร้าง · วันที่ ${(S.dayN || 0) - j.start + 1} จาก ${j.days} · เสร็จอีก ${cqLeft(j)} วัน (เช้าวันใหม่)` : i === 0 ? `เริ่มพรุ่งนี้เช้า · ใช้ ${j.days} วัน` : `รองานก่อนหน้า · ใช้ ${j.days} วัน`,
+    tags: Object.entries(j.cost || {}).map(([m, n]) => `${costName(m)} ${fmt(n)}`), btn: j.start != null ? { label: '🔨 กำลังสร้าง (ยกเลิกไม่ได้)', off: 1 } : { label: '↩️ ยกเลิก (คืนครึ่งหนึ่ง)', go: () => { cqCancel(j.id) } } } } } }
 function openCarpOld() { const H = HOUSE_S(), lv = hLv(), N = D.HOUSE_LV[lv + 1], J = H.job; sfx('tap');
   shopSheet(`🔨 ${D.CARP.name} · ช่างไม้`, (b, redraw, close) => {
     const row = (L, i) => `<div class="card${i === lv ? ' on' : ''}" style="${i < lv ? 'opacity:.55' : ''}"><div class="row"><b>${L.ic} ระดับ ${i + 1} · ${L.n}</b><span class="mut">${i < lv ? '✅' : i === lv ? '🏠 ตอนนี้' : ''}</span></div><p class="mut">${L.w}×${L.d} ม. · ${L.what}</p>${L.cost && i > lv ? `<p>${costTxt(L.cost)}</p>` : ''}</div>`;
@@ -6063,6 +6142,7 @@ function farmFrame(q, dt, now) { if (!houseOn() || HIN.on) return; const out0 = 
 function farmCollect(b) { let n = 0; const n0 = () => n; for (const a of faIn(b)) { if (!a.p) continue; const P = D.FARM_A[a.k].prod; if (D.MATS[P]) addMats({ [P]: a.p }, b.x, b.z); else addIngr(P, a.p, b.x, b.z); n += a.p; a.p = 0 } if (n) for (let i = 0; i < n; i++) bump('farmProd'); return n }
 /* ⬆️ pen levels: one at a time (Lv 1 → 2 → 3) · materials only · the carpenter finishes overnight */
 function fUpCard(b) { const L = D.FARM_LV[b.k]; if (!L) return ''; const lv = fLv(b), N = L[lv + 1];
+  { const j = CQ().find(j2 => j2.kind === 'fup' && j2.bid === b.id); if (j) return `<div class="card"><b>${j.start != null ? `🔨 ${D.CARP.name}กำลังขยาย → Lv ${j.lv + 1}` : `📋 อยู่ในคิวของ${D.CARP.name} → Lv ${j.lv + 1}`}</b><p class="mut">${j.start != null ? `เสร็จอีก ${cqLeft(j)} วัน` : `ใช้ ${j.days} วัน · ดูคิวที่${D.CARP.name}`}</p></div>` }
   if (b.up) return `<div class="card"><b>🔨 กำลังขยาย → Lv ${b.up.lv + 1}</b><p class="mut">เสร็จเมื่อนอนถึงเช้า หรืออีก ${Math.max(1, Math.ceil((b.up.t - Date.now()) / 60e3))} นาที</p></div>`;
   if (!N) return `<div class="card"><b>⭐ Lv 3 สูงสุดแล้ว</b><p class="mut">อยู่ได้ ${L[lv].cap} ตัว</p></div>`;
   return `<div class="card"><div class="row"><b>⬆️ ขยายเป็น Lv ${lv + 2}</b><span class="mut">${L[lv].cap} → ${N.cap} ตัว${N.trough ? ` · ราง ${N.trough}` : ''}</span></div>${upMats(N.cost)}<button class="btn go wide" id="fUp" ${hasCost(N.cost) ? '' : 'disabled'}>${hasCost(N.cost) ? '🔨 จ้างทิมโบขยาย' : '🔒 วัสดุยังไม่ครบ'}</button></div>` }
@@ -6093,7 +6173,7 @@ function openFarmB(b) { const B = BP[b.k]; sfx('tap');
       <div class="card"><b>${pond ? '🐟 ปลาในบ่อ' : '🐾 สัตว์ในคอก'} ${L.length}/${cap} · Lv ${fLv(b) + 1}</b>${L.length ? L.map(a => { const A = D.FARM_A[a.k], P = D.MATS[A.prod] ? D.MATS[A.prod][0] : D.INGR[A.prod].icon; return `<div class="row"><span>${A.ic} ${A.n}</span><span class="mut">${a.fed === false ? '😣 หิว' : '😊 อิ่ม'} · ${P} ×${a.p || 0}</span></div>` }).join('') : `<p class="mut">ยังไม่มี · ซื้อได้ที่ร้านสัตว์ของ${D.ANIMAL_SHOP.name}ในเมืองท่า</p>`}</div>
       <div class="row2"><button class="btn go" id="fCol" ${wait ? '' : 'disabled'}>🧺 เก็บผลผลิต (${wait})</button></div>${pond ? '' : `<p class="mut">${fLv(b) >= 2 ? '⚙️ Lv 3: รางเติมฟางเองทุกเช้าจากยุ้งฉาง' : '🌾 เข้าไปในคอก หยิบฟางที่กอง (กด A) แล้วถือไปวางที่ราง 🪣 · ไม่วาง = สัตว์ไม่ได้กินจากราง · 🌧️ ฝนตกสัตว์อยู่ในคอก'} · ฟางในยุ้งฉาง ${hayAll()}</p>`}
       ${fUpCard(b)}<button class="btn wide" id="fMg" style="margin-top:8px">⚙️ ซ่อม · ย้าย · รื้อ</button>`;
-    { const u = bx.querySelector('#fUp'); if (u) u.onclick = () => { const N = D.FARM_LV[b.k][fLv(b) + 1]; if (!N || b.up || !hasCost(N.cost)) return; payCost(N.cost); b.up = { lv: fLv(b) + 1, day: (S.dayN || 0) + 1, t: Date.now() + D.CARP.mins * 60e3 }; sfx('done'); toast(`🔨 ${D.CARP.name} รับงานขยาย${BP[b.k].name}!<br>เข้านอนถึงเช้าก็เสร็จ (หรือรอ ${D.CARP.mins} นาที)`, 2600); save(); hud(); redraw() } }
+    { const u = bx.querySelector('#fUp'); if (u) u.onclick = () => { const N = D.FARM_LV[b.k][fLv(b) + 1]; if (!N || b.up || cqHas(j => j.kind === 'fup' && j.bid === b.id) || !hasCost(N.cost)) return; payCost(N.cost); const j = cqAdd({ kind: 'fup', bid: b.id, lv: fLv(b) + 1, cost: { ...N.cost } }); sfx('done'); toast(`🔨 ${D.CARP.name} รับงานขยาย${BP[b.k].name}!<br>คิวที่ ${CQ().indexOf(j) + 1} · มาเริ่มพรุ่งนี้เช้า · ${j.days} วัน`, 2600); save(); hud(); redraw() } }
     bx.querySelector('#fCol').onclick = () => { const n = farmCollect(b); sfx('coin'); hint(`🧺 เก็บผลผลิต ${n} ชิ้น`, 1400); save(); hud(); redraw() };
     bx.querySelector('#fMg').onclick = () => { if (faIn(b).length) { hint('🐾 ย้ายหรือรื้อได้เมื่อไม่มีสัตว์ (ขายคืนที่ร้านสัตว์)', 2000) } close(); openBuilt(b.id, true) } }) }
 /* 🐣 the animal shop at the harbour (มาเบล · next to the carpenter): buy · sell back half */
@@ -6829,7 +6909,7 @@ function buildPage(list, k0, back) { let at = Math.max(0, list.indexOf(k0));
     b.querySelectorAll('[data-cf]').forEach(x => x.onclick = () => CBOOK.flip(+x.dataset.cf)); b.querySelectorAll('[data-mg]').forEach(x => x.onclick = () => msGo(x.dataset.mg));
     const mk = b.querySelector('#bMake'); if (mk) mk.onclick = () => { closeSheets(); CBOOK = null; enterBuild(k) } }, { cls: 'cbook', onClose: () => { CBOOK = null } }) }
 const bCost = k => BALD_ON && k === 'cabin' && !S.story.built && !S.builds.some(b => b.k === 'cabin') ? D.BUILD.house : BP[k].cost;   /* v3.50 the first hut costs what the tree house did */
-function enterBuild(k, mv) { if (AQ) aqStop(); AUTOGO = null; walkT = null;   /* v3.66 building = you are in charge (auto-walk stops) */
+function enterBuild(k, mv, walk) { if (!mv && !walk && BP[k] && BP[k].carp && cqOn()) return openCarpMap(k);   /* v5.80 🔨 the carpenter's map */ if (AQ) aqStop(); AUTOGO = null; walkT = null;   /* v3.66 building = you are in charge (auto-walk stops) */
   exitBuild(); if (RIDE) { hint('🛶 ขึ้นฝั่งก่อนแล้วค่อยสร้าง'); return } const g = bModel(k), pl = new THREE.Mesh(new THREE.PlaneGeometry(BP[k].w + .3, BP[k].d + .3), GHOK); pl.rotation.x = -Math.PI / 2; pl.position.y = .06; g.add(pl); tint(g, GHOK); scene.add(g);
   BM = { k, g, r: mv ? bOf(mv).r : Math.round(PL.yaw / (Math.PI / 2)) * Math.PI / 2 + Math.PI, ok: false, why: '', move: mv || null }; work = null; walkT = null; setTool('');
   document.body.classList.add('build'); $('bbN').textContent = `${BP[k].icon} ${BP[k].name}`; sfx('tap');
@@ -6851,8 +6931,9 @@ function canBuild(k, x, z, r) {
   for (const k2 in POT) if (dist(x, z, POT[k2].x, POT[k2].z) < R + 1.4) return 'ใกล้หม้อแคมป์เกินไป';
   for (const c2 of WC) if (!(S.wcamps[c2.id] || {}).c && dist(x, z, c2.x, c2.z) < 10) return 'แคมป์มอนสเตอร์ยังไม่ถูกยึด';
   for (const key in S.plots) { const [cx, cz] = key.split(',').map(Number); if (dist(cx, cz, x, z) < R + .6) return 'ทับแปลงผัก' }
-  if (dist(me().x, me().z, x, z) < R - .2) return 'ถอยออกมาอีกนิด';
-  if (!(BM && BM.move) && !hasCost(bCost(k))) return 'วัสดุไม่พอ: ' + costTxt(bCost(k));   /* v3.50 moving is free · the first hut is cheap */
+  for (const j of (S.cq || [])) if (j.kind === 'bld' && dist(j.x, j.z, x, z) < (R + Math.max(BP[j.k].w, BP[j.k].d) / 2) * .8) return 'ชนกับงานที่สั่งไว้แล้ว';   /* v5.80 🔨 */
+  if (!CQMAP && dist(me().x, me().z, x, z) < R - .2) return 'ถอยออกมาอีกนิด';
+  if (!CQMAP && !(BM && BM.move) && !hasCost(bCost(k))) return 'วัสดุไม่พอ: ' + costTxt(bCost(k));   /* v3.50 moving is free · the first hut is cheap */
   return '';
 }
 function buildTick() {
@@ -7742,7 +7823,7 @@ async function startIntro(replay) {
 }
 function afterLogin() { if (!S.story.intro) startIntro(); else if (!S.avatar) openCreator(true).then(() => { placeMe(camT.x, camT.z - 1); welcome() }); else welcome() }
 W.wreckPick = addPick(W, WRECK.x, WRECK.z, 1.2, 1.4, { kind: 'wreck' });
-placeHowsif(); storyProps(); try { if (houseOn()) for (const k in BP) if (BP[k].house) S.bp[k] = 1; carpBuild(); carpProps(); ashopBuild() } catch (e) { console.warn(e) } setInterval(() => { houseUpTick(); farmTick3(); fUpTick() }, 3000);
+placeHowsif(); storyProps(); try { if (houseOn()) for (const k in BP) if (BP[k].house) S.bp[k] = 1; carpBuild(); carpProps(); ashopBuild() } catch (e) { console.warn(e) } setInterval(() => { houseUpTick(); farmTick3(); fUpTick(); try { cqTick() } catch (e) { console.warn(e) } }, 3000); try { cqView() } catch (e) { console.warn(e) }
 if (S.mon && S.has.sword && !inIsle(S.mon.x, S.mon.z)) monSpawn(S.mon.kind, S.mon.x, S.mon.z, { farm: true, aggro: true, hp: S.mon.hp, silent: true }); else S.mon = null;
 { const z = zoneOf(me().x, me().z); S.area = z; if (z === 'town') townSpawn(); if (z === 'forest') forestSpawn(); if (z === 'meadow' || z === 'hills') wildSpawn(z) } setTimeout(sickEvent, 1500);
 boatTick(); regrow(); setTool(farmMon() ? 'sword' : ''); questCheck(); requestAnimationFrame(frame);
@@ -8794,6 +8875,7 @@ window.__ng = { ruinFix, get DPAINT() { return DPAINT }, dpAuto, dpFinish, dpDab
   finishJobs: () => { for (const k in S.jobs) S.jobs[k] = 0 }, get jobs() { return S.jobs },
   slashAll: () => { for (const m of [...mons]) if (nearMe(m, 12)) toolHit({ kind: 'mon', m }) } };
 window.__ngBattle = { battlePlaying, get on() { return BATT.on }, get last() { return BATT.last } };   /* v4.99 ⚔️ battle music test hooks */
+try { Object.assign(window.__ng, { CQ, cqAdd, cqTick, cqCancel, cqWhy, cqOrder, openCarpMap, get CQM() { return CQM }, get CQV() { return CQV }, get CARP() { return CARP }, openCarp, placeMeX: (x, z) => placeMe(x, z), nextDay: () => { S.dayN = (S.dayN || 0) + 1; cqTick() } }) } catch (e) { }
 try { Object.assign(window.__ng, { KSHOPS, kshopDoor, openKShop, ksFishDay, pearlSwap, iceSell, openPots, herbTea, kshopCtx, canBuildX: (k, x, z, r) => canBuild(k, x, z, r), isleBandX: (x, z) => isleBand(x, z), inIsleX: (x, z) => inIsle(x, z), sbIn, placeSberh, regList, SB, openBrew, innMeal, innKitchen, roomCtx, openCrate, mkBuy, mkCost, mkDeal, openPetCook, stirMini, petBones, petTower, openDarts, dartScore, gOwnedX: g => gOwned(g), gGrantX: g => gGrant(g), gLine, gSpinR, openGachaR, gachaCtx, gRoundKey, gPool, openDye, openSew, sewMini, dyeSet, dyeCost, dyeOk, tailorCtx, wornLook, wearSum, MINI, forgeMini, openSharpen, openBench, shopThingCtx, sharpFix, wornList, itemStatsX: itemStats, openForgeX: m => openForge(m), RK, rkPts, rkR, rkCan, rkExamTake, rkExamDone, rkExOk, BTY, btyAccept, btyClaim, btyReady, openBoard, openCounter, openSpecial, guildFire, guildCtx, rkReadyN, rkClaimAll, gbNotes, rkRows, dlyDraw }) } catch (e) { }   /* v5.69 test hooks */
 try { localStorage.removeItem('ng_boot' + D.slotSuf(D.SLOT)) } catch (e) { }   /* v5.64 the whole game script ran = a good start (cleared right here: a quick reload is never counted as a crash) */
 setTimeout(() => { try { if (sessionStorage.getItem('ng_bootfix')) { sessionStorage.removeItem('ng_bootfix'); toast('🛡️ เซฟล่าสุดทำให้เกมเปิดไม่ขึ้น · โหลดเซฟก่อนหน้านั้นแทนแล้ว<br><small>เก็บเซฟที่เสียแยกไว้ในเครื่อง ไม่ได้ลบ</small>', 4200) } } catch (e) { } }, 1500);
