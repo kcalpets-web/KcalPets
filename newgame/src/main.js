@@ -8648,13 +8648,15 @@ function onCamel() { return !!(HORSE && HORSE.T && HORSE.T.camelT) }
 /* why the worms leave you alone right now ('' = they bite) */
 function sandSafe(mv) { const q = me(); if (!mv) return 'still'; if (CUT || WARPING || fainting || HIN.on || THALL || DG || EELCS || gamePaused()) return 'busy'; if (PL.swim || PL.wade || RIDE || GLIDE || LIFT) return 'water';
   if (q.y - groundH(q.x, q.z) > .6 && !onStone()) return 'air'; if (!SANDT.sand) return 'ground'; if (CROUCH) return 'sneak'; if (onCamel()) return 'camel'; if (onStone()) return 'stone'; return '' }
-function sandTick(dt, now, mv) { if (!PL || !S) return; const q = me(), T = SANDT, Z = D.SANDW; asAnim(now);
+function sandTick(dt, now, mv) { if (!PL || !S) return; const q = me(), T = SANDT, Z = D.SANDW; asAnim(now); try { wtTick(dt, now) } catch (e) { console.warn(e) }
   if (Math.hypot(q.x - T.px, q.z - T.pz) > 4) T.grace = now + Z.grace; T.px = q.x; T.pz = q.z;   /* a warp / a teleport: a moment of peace */
-  T.sand = onSand(q.x, q.z); const moving = !!mv || (!!HORSE && !!(joy.on || walkT)), why = now < T.grace ? 'grace' : sandSafe(moving); T.why = why;
-  if (why) { T.t0 = 0; return } if (!T.t0) T.t0 = now; if (now - T.t0 < Z.delay || now < T.next) return;   /* real time (a slow frame rate must not slow the worms) */ T.next = now + Z.tick; sandBite(now) }
-function sandBite(now) { const q = me(), d = D.SANDW.dmg; SANDT.n = (SANDT.n || 0) + 1; if (pHp() > 1) S.hp = Math.max(1, pHp() - d); floater(`🪱 -${d}`, 'hurt', q.x, 2.1, q.z); sfx('hurt'); shakeT = Math.max(shakeT, .12); wormPop(q); bump('sandBite');
-  if (!S.story.sandTip) { S.story.sandTip = 1; save(); SANDT.hintT = now + 9000; hint('🪱 <b>หนอนทะเลทรายกัด!</b> ย่อง หรือขี่อูฐ หรือเดินบนหิน<br><small>ทรายอัสราห์มีหนอนทุกจุด (ถนนด้วย) · กดจอยค้าง = ย่อง · 🐪 จับอูฐป่าด้วย 🪢 เชือก · ในเมืองหลวงปูหิน = ปลอดภัย</small>', 5200) }
-  else if (now > SANDT.hintT) { SANDT.hintT = now + 15000; hint('🪱 หนอนกัด! ย่อง หรือขี่อูฐ หรือเดินบนหิน', 1800) } hud() }
+  T.sand = onSand(q.x, q.z); const moving = !!mv || (!!HORSE && !!(joy.on || walkT)); let why = now < T.grace ? 'grace' : sandSafe(moving); if (!why) { try { if (roadD(q.x, q.z) < D.STEPS.road) why = 'road' } catch (e) { } }   /* v5.83 roads are safe */
+  const w = why ? null : wtIn(q); if (!why && !w) why = 'out'; T.why = why; T.w = w;   /* v5.83 🪱 only inside a worm's ring */
+  if (why) { T.in = 0; return } if (!T.in) { T.in = 1; T.next = 0 } if (now < T.next) return;   /* the first step into the ring = a bite at once */
+  T.next = now + D.WTRAP.tick; { const k = D.WTRAP.lunge; w.x += (q.x - w.x) * k; w.z += (q.z - w.z) * k; w.tx = w.x; w.tz = w.z; w.wait = 1.5 } sandBite(now) }   /* it lunges at you */
+function sandBite(now) { const q = me(), d = D.WTRAP ? D.WTRAP.dmg : D.SANDW.dmg; SANDT.n = (SANDT.n || 0) + 1; if (pHp() > 1) S.hp = Math.max(1, pHp() - d); floater(`🪱 -${d}`, 'hurt', q.x, 2.1, q.z); sfx('hurt'); shakeT = Math.max(shakeT, .12); wormPop(q); bump('sandBite');
+  if (!S.story.sandTip) { S.story.sandTip = 1; save(); SANDT.hintT = now + 9000; hint('🪱 <b>หนอนทะเลทรายกัด!</b> เนินทรายที่เคลื่อนไหวได้คือหนอน · อย่าเดินเข้าใกล้ (12 ม.)<br><small>ในวงหนอน: ย่อง หรือขี่อูฐ หรือหยุดนิ่ง = ปลอดภัย · ถนนและพื้นหินปลอดภัย · 🐪 จับอูฐป่าด้วย 🪢 เชือก</small>', 5600) }
+  else if (now > SANDT.hintT) { SANDT.hintT = now + 15000; hint('🪱 หนอนกัด! ออกจากวงเนินทราย · ย่อง · ขี่อูฐ · ขึ้นถนน', 1800) } hud() }
 /* a small clay worm bursts out of the sand beside you, snaps, and sinks back */
 function wormMesh() { const g = new THREE.Group(), C = ['#b86a5a', '#e8a08a'];
   for (const [y, r, z] of [[.12, .15, 0], [.36, .14, .05], [.58, .125, .12], [.76, .11, .22]]) part(g, ...C, [0, y, z], [r, r * 1.1, r], [0, 0, 0], { A: .04 });
@@ -8664,7 +8666,26 @@ function wormPop(q) { let W = WPOP.find(w => !w.on); if (!W) { if (WPOP.length >
   const [r0, r1] = D.SANDW.r, a = PL.yaw + (Math.random() < .5 ? -1 : 1) * (.9 + Math.random() * .9), r = r0 + Math.random() * (r1 - r0), x = q.x + Math.sin(a) * r, z = q.z + Math.cos(a) * r, y = groundH(x, z);
   Object.assign(W, { on: 1, t0: performance.now(), x, z, y }); W.g.position.set(x, y - 1, z); W.g.rotation.y = Math.atan2(q.x - x, q.z - z); W.g.visible = true; VF.burst(x, y + .2, z, '#e8c890', 14, 2.6); VF.ring(x, y + .04, z, '#d8b070', .9, .35) }
 function asAnim(now) { for (const W of WPOP) { if (!W.on) continue; const k = (now - W.t0) / D.SANDW.pop; if (k >= 1) { W.on = 0; W.g.visible = false; continue }
-    const up = k < .3 ? k / .3 : k > .72 ? (1 - k) / .28 : 1, q = me(); W.g.position.y = W.y - 1 + up * .95; W.g.rotation.x = Math.sin(now / 70) * .12 * up - (k > .3 && k < .5 ? .5 : 0); W.g.rotation.y = Math.atan2(q.x - W.x, q.z - W.z); W.g.scale.setScalar(.9 + .15 * Math.sin(now / 90)) } }
+    const up = k < .3 ? k / .3 : k > .72 ? (1 - k) / .28 : 1, q = me(); W.g.position.y = W.y - 1 + up * .95; W.g.rotation.x = Math.sin(now / 70) * .12 * up - (k > .3 && k < .5 ? .5 : 0); W.g.rotation.y = Math.atan2(q.x - W.x, q.z - W.z); W.g.scale.setScalar((.9 + .15 * Math.sin(now / 90)) * 1.8)   /* v5.83 the trap worm is a big one */ } }
+/* ---------- v5.83 🪱 roaming sand mounds = the worm traps (D.WTRAP) ---------- */
+let WT = null; const WTV = [];
+function wtAll() { if (WT) return WT; WT = []; const K = KINGDOMS.asrah, Z = D.WTRAP; if (!K) return WT; const cp = CAPS.asrah;
+  for (let gx = -360; gx <= 360; gx += Z.gap) for (let gz = -360; gz <= 360; gz += Z.gap) { const h = idHash({ id: 'wt' + gx + ',' + gz }), x = K.x + gx + (h % 41 - 20), z = K.z + gz + (Math.floor(h / 41) % 41 - 20);
+    if (!onSand(x, z) || (cp && dist(x, z, cp.x, cp.z) < (cp.r || 40) + 25)) continue; try { if (roadD(x, z) < Z.road) continue } catch (e) { } WT.push({ hx: x, hz: z, x, z, tx: x, tz: z, wait: Math.random() * 4, ph: Math.random() * 6, hitT: 0 }) }
+  return WT }
+const wtOk = (x, z) => { if (!onSand(x, z)) return false; try { return roadD(x, z) >= D.WTRAP.road } catch (e) { return true } };
+function wtMound() { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#c89a5a', roughness: 1, flatShading: true }); const b = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8, 0, 6.283, 0, 1.4), m); b.scale.set(1.7, .62, 1.7); g.add(b);
+  for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.SphereGeometry(.35 + (i % 3) * .1, 8, 6, 0, 6.283, 0, 1.4), m); const a = i * 1.05; r.position.set(Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7); r.scale.y = .45; g.add(r) }
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.3, 2.6, 28), new THREE.MeshBasicMaterial({ color: '#b89058', transparent: true, opacity: .35, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .05; ring.name = 'rip'; g.add(ring);
+  g.traverse(o => { if (o.isMesh) o.receiveShadow = true }); scene.add(g); return g }
+let wtLast = 0; function wtTick(dt, now) { dt = Math.min(.5, Math.max(0, (now - (wtLast || now)) / 1000)); wtLast = now; const q = me(); if (!q) return;   /* real time: a slow frame rate must not slow the worms */ const K = KINGDOMS.asrah; if (!K || dist(q.x, q.z, K.x, K.z) > 520) { for (const v of WTV) v.visible = false; return } const L = wtAll(), Z = D.WTRAP;
+  for (const w of L) { const d = dist(q.x, q.z, w.x, w.z); if (d > 160) continue;   /* only the worms near you move */
+    if ((w.wait -= dt) > 0) continue; const dd = dist(w.x, w.z, w.tx, w.tz); if (dd < .5) { w.wait = 2 + Math.random() * 4; for (let t = 0; t < 10; t++) { const a = Math.random() * 6.283, r = Math.random() * Z.roam, x = w.hx + Math.cos(a) * r, z = w.hz + Math.sin(a) * r; if (wtOk(x, z)) { w.tx = x; w.tz = z; break } } continue }
+    const st = Math.min(dd, Z.spd * dt), nx = w.x + (w.tx - w.x) / dd * st, nz = w.z + (w.tz - w.z) / dd * st; if (wtOk(nx, nz)) { w.x = nx; w.z = nz } else { w.tx = w.x; w.tz = w.z } }
+  const near = L.map(w => [dist(q.x, q.z, w.x, w.z), w]).filter(([d]) => d < Z.vis).sort((a, b) => a[0] - b[0]).slice(0, 8);
+  while (WTV.length < near.length) WTV.push(wtMound()); WTV.forEach((v, i) => { const e = near[i]; v.visible = !!e; if (!e) return; const w = e[1], y = groundH(w.x, w.z), s = 1 + Math.sin(now / 420 + w.ph) * .06; v.position.set(w.x, y - .05, w.z); v.scale.set(s, 1 + Math.sin(now / 300 + w.ph) * .12, s); v.rotation.y = now / 2600 + w.ph; const rp = v.getObjectByName('rip'); if (rp) { const k = (now / 1600 + w.ph) % 1; rp.scale.setScalar(1 + k * 1.6); rp.material.opacity = .4 * (1 - k) } }) }
+/* the worm you are standing in (null = none) */
+function wtIn(q) { const r = D.WTRAP.r; let best = null, bd = r; for (const w of wtAll()) { const d = dist(q.x, q.z, w.x, w.z); if (d < bd) { bd = d; best = w } } return best }
 /* ---------- 🐪 your camel ---------- */
 function camelTame(M) { const p = M.A.root.position, x = p.x, z = p.z; cheer(2000); VF.burst(x, p.y + .8, z, '#ffe27a', 24, 4); VF.ring(x, p.y, z, '#ffe27a', 2.2, .5); monGone(M);
   if (CAMA && HORSE !== CAMA && mons.includes(CAMA)) monGone(CAMA); if (HORSE !== CAMA) CAMA = null; const C = S.camel = Object.assign(S.camel || { n: 0 }, { x, z }); C.n++; bump('camels'); sfx('level');
@@ -8972,7 +8993,7 @@ window.__ng = { ruinFix, get DPAINT() { return DPAINT }, dpAuto, dpFinish, dpDab
   finishJobs: () => { for (const k in S.jobs) S.jobs[k] = 0 }, get jobs() { return S.jobs },
   slashAll: () => { for (const m of [...mons]) if (nearMe(m, 12)) toolHit({ kind: 'mon', m }) } };
 window.__ngBattle = { battlePlaying, get on() { return BATT.on }, get last() { return BATT.last } };   /* v4.99 ⚔️ battle music test hooks */
-try { Object.assign(window.__ng, { peopleOkX: (x, z) => peopleOk(x, z), refForage, refPhase, refRole, refTarget, refPath, REFSEAT, get RL() { return RL }, refList, }) } catch (e) { }
+try { Object.assign(window.__ng, { wtAll, wtIn, get WTV() { return WTV }, peopleOkX: (x, z) => peopleOk(x, z), refForage, refPhase, refRole, refTarget, refPath, REFSEAT, get RL() { return RL }, refList, }) } catch (e) { }
 try { Object.assign(window.__ng, { CQ, cqAdd, cqTick, cqCancel, cqWhy, cqOrder, openCarpMap, get CQM() { return CQM }, get CQV() { return CQV }, get CARP() { return CARP }, openCarp, placeMeX: (x, z) => placeMe(x, z), nextDay: () => { S.dayN = (S.dayN || 0) + 1; cqTick() } }) } catch (e) { }
 try { Object.assign(window.__ng, { KSHOPS, kshopDoor, openKShop, openKGoods, ksGoods, ksBuy, ksSmelt, ksHaggle, ksOff, ksDyes, ksWeave, ksHearth, ksDistill, kshopCtx2, barMini, lcBest, ksFishDay, pearlSwap, iceSell, openPots, herbTea, kshopCtx, canBuildX: (k, x, z, r) => canBuild(k, x, z, r), isleBandX: (x, z) => isleBand(x, z), inIsleX: (x, z) => inIsle(x, z), sbIn, placeSberh, regList, SB, openBrew, innMeal, innKitchen, roomCtx, openCrate, mkBuy, mkCost, mkDeal, openPetCook, stirMini, petBones, petTower, openDarts, dartScore, gOwnedX: g => gOwned(g), gGrantX: g => gGrant(g), gLine, gSpinR, openGachaR, gachaCtx, gRoundKey, gPool, openDye, openSew, sewMini, dyeSet, dyeCost, dyeOk, tailorCtx, wornLook, wearSum, MINI, forgeMini, openSharpen, openBench, shopThingCtx, sharpFix, wornList, itemStatsX: itemStats, openForgeX: m => openForge(m), RK, rkPts, rkR, rkCan, rkExamTake, rkExamDone, rkExOk, BTY, btyAccept, btyClaim, btyReady, openBoard, openCounter, openSpecial, guildFire, guildCtx, rkReadyN, rkClaimAll, gbNotes, rkRows, dlyDraw }) } catch (e) { }   /* v5.69 test hooks */
 try { localStorage.removeItem('ng_boot' + D.slotSuf(D.SLOT)) } catch (e) { }   /* v5.64 the whole game script ran = a good start (cleared right here: a quick reload is never counted as a crash) */

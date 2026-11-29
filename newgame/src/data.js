@@ -1407,3 +1407,6 @@ Object.assign(MATS, { steel: ['🔩', 'แท่งเหล็กกล้า',
 /* v5.82 ⛺ the refugees' day (designer): wake → breakfast round the camp fire → the day (S.time in minutes): some walk the harbour market, some forage within `forage` m of the camp, the rest stay at camp
    → walk back at `back` → sit round the fire from `fire` until bed (D.DAY.dusk = the inn's rooms / the bar, as before) · p = % market / forage (the rest = camp) · a new draw each day · spd = walking m/s · seatR = the ring of log seats round the fire · shop = minutes at each market stall */
 export const REFLIFE = { day: 8 * 60, back: 16 * 60 + 30, fire: 19 * 60, p: { market: 40, forage: 40 }, forage: [25, 100], spd: 1.1, seatR: 2.4, shop: 50 };
+/* v5.83 🪱 (designer: a drawing of a circle with a worm in it) the desert worms are traps: a sand mound that roams within `roam` m of its home · walk inside `r` m without sneaking / a camel → it bursts out and bites at once (dmg) and again every `tick` ms while you keep walking in it
+   · roads, stone and standing still are safe · one worm per `gap` m of asrah sand (not within `road` m of a road) · mounds are drawn within `vis` m · spd = m/s */
+export const WTRAP = { r: 12, roam: 50, spd: 1.3, dmg: 20, tick: 1500, gap: 70, road: 8, vis: 95, lunge: .6 };
