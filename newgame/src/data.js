@@ -1345,6 +1345,10 @@ export const PET_ACC = { bow: { n: 'โบว์ใหญ่', ic: '🎀', col: 
 export const GACHA = {
   r: { w: [60, 28, 10, 2], ten: 2, dust: [5, 15, 50, 200], buy: [50, 150, 500, 2000] },   // ⚪🔵🟣🟡 chances % · a ×10 always has 🟣+ (index ≥ ten) · ✨ for a repeat · ✨ to buy one
   gemPerTicket: 30, ticket: 1,
+  rot: [{ k: 'day', n: '🌞 รายวัน', what: 'ของทั่วไป · เปลี่ยนทุกวัน', cost: 1, size: 6, rs: [0, 1], feat: 1, pity: 20, col: '#f0a040', col2: '#f0d040' },   // v5.73 🎰 the rotating machines (designer)
+    { k: 'week', n: '📅 สัปดาห์', what: 'ชุด · ลายน้อง · ของแต่งบ้าน · เปลี่ยนทุกวันจันทร์', cost: 2, size: 8, rs: [0, 1, 2], feat: 2, pity: 30, col: '#5a9ae0', col2: '#8a5ad0' },
+    { k: 'month', n: '🌙 เดือน', what: 'ของหายาก ⭐ · สีย้อมพิเศษ · เปลี่ยนทุกต้นเดือน', cost: 3, size: 8, rs: [1, 2, 3], feat: 3, pity: 50, col: '#2a2a5a', col2: '#e8b830' }],
+  featP: .5, dye: [['dye', 'ทอง', 2], ['dye', 'เงิน', 2], ['dye', 'รุ้ง', 3]],   // a roll of the featured piece's rarity gives the featured piece half the time · 🧵 special dye colours (the tailor: S.dyeSp)
   machines: [
     { k: 'fashion', n: '👕 ตู้แฟชั่น', what: 'ชุด หมวก ผ้าพันคอ ลายพิเศษ (ใส่สวย ไม่เพิ่มพลัง)', col: '#e85a9a',
       items: [['wear', 'g_scarf', 0], ['wear', 'g_cap', 0], ['wear', 'g_band', 0], ['wear', 'g_ribbon', 0], ['wear', 'g_magic', 1], ['wear', 'g_straw', 1], ['wear', 'g_velvet', 1], ['wear', 'g_meadow', 1], ['wear', 'g_sakura', 2], ['wear', 'g_star', 2], ['wear', 'g_gold', 2], ['wear', 'g_dragon', 3]] },

@@ -28,8 +28,8 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8880, OUT = process.arg
     await E(() => { const N = window.__ng; document.querySelectorAll('.ov').forEach(o => o.remove()); N.openPet && N.openPet(N.S.pets[0]) }); await wait(700); await pg.screenshot({ path: OUT + '/3-pet.png' });
     const ps = await E(() => document.querySelectorAll('[data-psk]').length); log('pet style chips', ps); if (ps < 2) errs.push('the pet page lists the coats you own');
     /* the reveal + the catalogue */
-    await E(() => { document.querySelectorAll('.ov,.grev').forEach(o => o.remove()); const N = window.__ng; N.S.tickets = 10; N.openGacha() }); await wait(500); await E(() => document.querySelector('[data-gs="1:10"]').click()); await wait(800); await pg.screenshot({ path: OUT + '/2-reveal.png' });
-    await E(() => { const r = document.querySelector('.grev button'); r && r.click() }); await wait(400); await E(() => document.querySelector('[data-gt="1"]').click()); await wait(500); await pg.screenshot({ path: OUT + '/4-catalogue.png' });
+    await E(() => { document.querySelectorAll('.ov,.grev').forEach(o => o.remove()); const N = window.__ng; N.S.tickets = 10; N.openGachaR('week') }); await wait(500); await E(() => document.querySelector('[data-gr="10"]').click()); await wait(800); await pg.screenshot({ path: OUT + '/2-reveal.png' });
+    await E(() => { const r = document.querySelector('.grev button'); r && r.click() }); await wait(400); await E(() => { document.querySelectorAll('.ov,.grev').forEach(o => o.remove()); window.__ng.openGacha(1) }); await wait(500); await pg.screenshot({ path: OUT + '/4-catalogue.png' });
     const cat = await E(() => document.querySelectorAll('.gpi').length); if (cat !== 12) errs.push('a machine lists its 12 pieces');
   } catch (e) { errs.push('X ' + e.stack) }
   await b.close(); srv.kill(); if (errs.length) { console.log('ERRORS\n' + errs.join('\n')); process.exit(1) } console.log('no page errors') })();
