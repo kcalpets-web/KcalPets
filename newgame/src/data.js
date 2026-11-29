@@ -1416,3 +1416,13 @@ export const KSERRAND = { asS_sar1: ['bazaar', 'สีครามแท้จ�
 /* v5.85 🛡️ (designer) each restored kingdom's capital has a safe zone (no monsters, only animals): r = metres from the capital's centre · move = camps / golems / light stones that stood inside are moved out to this band (m)
    · post = metres between the border flags · skip: kingdoms with no safe zone (luminia: the siege of the last chapter) */
 export const SAFEZ = { r: 120, move: [150, 230], gap: 45, flags: false, post: 18, skip: ['luminia'] };
+/* v5.86 (designer) the new materials get a use: 🧣 warm cloth → a warm cap + a warm wool suit at the 🪡 tailor (warm ×2 each) · 🔩 steel → three steel pieces at the ⚒️ anvil (sturdier than the gem tier: dur 60) */
+Object.assign(WEAR, { h_woolcap: { slot: 'head', icon: '🧣', name: 'หมวกขนสัตว์อุ่น', warm: 2, cool: 0, hatK: 'hood' },
+  woolcoat: { slot: 'body', icon: '🧥', name: 'ชุดขนสัตว์อุ่น', warm: 2, cool: 0, col: '#a8584a', look: 'robe' },
+  L_woolcoat: { slot: 'legs', icon: '👖', name: 'กางเกงขนสัตว์อุ่น', legs: 'pants', legCol: '#5a4636', of: 'woolcoat', warm: 2 } });
+CRAFT.push({ k: 'h_woolcap', icon: '🧣', name: 'หมวกขนสัตว์อุ่น (กันหนาว ×2)', need: { warmCloth: 2 }, give: { wear: 'h_woolcap' } },
+  { k: 'woolcoat', icon: '🧥', name: 'ชุดขนสัตว์อุ่น (กันหนาว ×2)', need: { warmCloth: 3, hide: 1 }, give: { wear: 'woolcoat' } });
+Object.assign(ITEMS, { steelSword: { slot: 'sword', kind: 'one', name: 'ดาบเหล็กกล้า', icon: '🗡️', atk: 42, dur: 60, tier: 4, metal: 1 },
+  steelGreat: { slot: 'sword', kind: 'two', name: 'ดาบใหญ่เหล็กกล้า', icon: '⚔️', atk: 54, dur: 60, tier: 4, metal: 1 },
+  steelShield: { slot: 'shield', name: 'โล่เหล็กกล้า', icon: '🛡️', def: 17, dur: 60, tier: 4, metal: 1 } });
+FORGE.push({ t: 'steelSword', need: { steel: 3, wood: 1 } }, { t: 'steelGreat', need: { steel: 5, coal: 2 } }, { t: 'steelShield', need: { steel: 4, hide: 1 } });
