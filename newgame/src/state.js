@@ -14,7 +14,7 @@ export function fresh() {
     plots: {}, seeds: {},                                   // v1.0 farm: 'x,z' → { c: crop|null, t: planted at (ms) } · seed counts
     mats: {}, potions: { antidote: 1, mpS: 1 }, deb: {}, food: {}, fish: {},
     bag: [], eq: { sword: null, shield: null, bow: null }, clothes: { s_tank: 1, s_shorts: 1 }, wear: { head: null, body: 's_tank', legs: 's_shorts' }, wearV: 3, arrows: 0, shrines: {}, nextItem: 1, itemV: 2,
-    camps: {}, zones: {}, fog: '', bp: {}, wcamps: {}, builds: [], scrolls: {}, ride: null, spirit: { hp: 0, en: 0, free: 0 }, spiritV: 1, ruins: {},     /* v1.2: blueprints owned · wild monster camps { seen, c: cleared, o: chest opened } */                                         // v0.9: discovered camps (warp) · visited zones · explored map cells
+    camps: {}, zones: {}, fog: '', bp: {}, wcamps: {}, builds: [], scrolls: {}, ride: null, spirit: { hp: 0, en: 0, free: 0 }, spiritV: 1, hpV: 1, ruins: {},     /* v1.2: blueprints owned · wild monster camps { seen, c: cleared, o: chest opened } */                                         // v0.9: discovered camps (warp) · visited zones · explored map cells
     time: DAY.first, ingr: {}, meals: {}, buff: null, ach: {},                // v0.6: game clock (minutes 0–1439) · cooking ingredients · cooked dishes · food buff · claimed achievements
     journal: { recipes: {}, mons: {}, gear: {}, sketch: {} },               // the notebook: discovered recipes · monsters seen/killed · gear collected · sketches drawn (images in localStorage ng_sk_<key>)
     cleared: {}, mon: null, jobs: {},                       // jobs: build/repair → finish time (ms)
@@ -39,6 +39,7 @@ function fromObj(o) {
   S.journal = Object.assign(fresh().journal, S.journal); if (o.time == null && o.story && o.story.slept) S.time = 8 * 60;
       if (S.eq && ('weapon' in S.eq || 'armor' in S.eq)) S.eq = { sword: S.eq.weapon || null, shield: S.eq.armor || null };   // v1.4 slots
       if (o.spiritV == null) S.spiritV = 0;
+      if (!o.hpV) { if (typeof S.hp === 'number') S.hp = Math.round(S.hp * 5); S.hpV = 1 }   /* v5.87 1 ❤️ = 20 → 100 HP */
       if (!o.wearV) { S.wearV = 2; S.wear = S.wear || {}; let refund = 0;   /* v3.43 one outfit: legs pieces → coins · the outfit picked when you were made → a piece in the bag (worn) */
         for (const k of Object.keys(S.clothes || {})) if (WEAR[k] && WEAR[k].gone) { delete S.clothes[k]; if (k !== 'pants') refund += 150 } delete S.wear.legs; S.coin = (S.coin || 0) + refund;
         const lk = S.avatar && S.avatar.wear, it = { farmer: 'o_farmer', sailor: 'o_sailor', mage: 'o_mage', kimono: 'o_kimono', knight: 'a_knight', cape: 'o_cape', vest: 'tank', robe: 'coat' }[lk];
