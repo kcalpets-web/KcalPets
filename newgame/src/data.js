@@ -528,7 +528,8 @@ export const FOREST_MONS = ['slime', 'grassSprite', 'slime'];   // wander along 
 export const AUTO_POT = .3;                                   // auto-drink when HP is below this share (hold the potion button)
 export const STARTER_PET = { rar: 'R', el: '🌱' };          // the lost pet that finds you in the forest (dog or cat)
 export const CURE_GIFT = { antidote: 2, mpS: 2 };                  // potions Sberh gives after the shop is repaired
-export const REGSHOP = { mul: 3, shop: { wear: 'tailor', item: 'smith', recipe: 'market' } };   // v5.46 (designer) 👑 each kingdom's own pieces (the old quest rewards) on sale at the harbour once its boss is beaten · price = old coin reward × mul
+export const REGSHOP = { rar: { navalee: 'R', sylvaren: 'R', valkara: 'E', asrah: 'E', frosthelm: 'L', deadgar: 'L' }, rarCost: { E: 2, L: 3 },   // v5.77 weapons by the story order (R → E → L · close to the boss drops of the same chapter) · their price ×2 / ×3
+  mul: 3, shop: { wear: 'tailor', item: 'smith', recipe: 'market' } };   // v5.46 (designer) 👑 each kingdom's own pieces (the old quest rewards) on sale at the harbour once its boss is beaten · price = old coin reward × mul
 /* v5.48 (designer) story order: navalee → sylvaren → valkara → asrah → frosthelm → deadgar → luminia · each slot's stats follow the order (Lv 15→30 · exp 500→1000 · 🪙 1800–2600 → 3800–5400) · v5.47 bosses by the story order (D.MON) · ❤️ 2500→6000 step 500 · ⚔️/🛡️ 70/35 · 77/42 · 84/49 · 91/56 · 98/63 · 105/70 · 112/77 · 119/84 (the designer's 100/50…170/120 −30%) · v5.51 (designer) all boss stats −20% · then −20% twice more (×0.512) */
 /* v5.49 (designer · docs/plan-mainquest.md) 📜 the main quest is taken and handed in at the harbour guild: first a choice (🟥 SSS the dark cloud now · ⚓ restore the harbour) · then the kingdoms in story order */
 export const MQ = { order: ['navalee', 'sylvaren', 'valkara', 'asrah', 'frosthelm', 'deadgar', 'luminia'], hbShops: ['food', 'tools', 'smith', 'market'],
@@ -1290,7 +1291,7 @@ export const DAILY_REW = { coin: { e: 150, m: 300, h: 500 }, ticket: 1, all: 1, 
    points come from what you already do (counted from the save: old saves get the rank they earned) · reaching `need` opens the exam at the counter (kill `exam.n` monsters, report back)
    daily cards: only the ranks you have (dly: easy F · middle E · hard D) · the table holds 1 special a day at your rank · the board shows the next 2 ranks' specials locked */
 export const RANK = { L: ['F', 'E', 'D', 'C', 'B', 'A', 'S'], title: ['มือใหม่', 'นักผจญภัยฝึกหัด', 'นักผจญภัยฝีมือดี', 'นักผจญภัยมือฉมัง', 'นักผจญภัยชั้นยอด', 'ยอดนักผจญภัย', 'ตำนานแห่งลูโทเนีย'],
-  col: ['#8a8a8a', '#3f9a52', '#4f8fd8', '#9a5fd0', '#d9822b', '#d94a3a', '#e8a020'], need: [0, 100, 300, 700, 1300, 2000, 3200],
+  col: ['#8a8a8a', '#3f9a52', '#4f8fd8', '#9a5fd0', '#d9822b', '#d94a3a', '#e8a020'], need: [0, 100, 300, 700, 1300, 1800, 3200],
   pts: { starter: 10, daily: 15, npc: 20, boss: 100, kingdom: 150 }, dly: { e: 0, m: 1, h: 2 },
   exam: [null, { n: 5 }, { n: 10 }, { n: 15 }, { n: 20 }, { n: 30 }, { n: 40 }],
   rew: [null, { coin: 300, gem: 5 }, { coin: 500, gem: 10 }, { coin: 1000, gem: 30 }, { coin: 1500, gem: 40 }, { coin: 2500, gem: 60 }, { coin: 4000, gem: 100 }],

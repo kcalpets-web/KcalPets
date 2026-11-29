@@ -12,7 +12,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
   try {
     let { ctx, pg, errs } = await open(base({ spiritV: 1, quest: 30, spirit: { free: 0, hp: 0, en: 0 } })); let E = (f, a) => pg.evaluate(f, a);
     let r = await E(() => { const N = window.__ng, D = N.D; return { atk: D.MON.eelBoss.atk, hearts: D.EEL.hearts, wear: D.BOSS_WEAR, dg: D.DUNGEON.hp, reg: D.REGSHOP.mul, a: D.RANK.need[5], free: N.S.spirit.free, v: N.S.storySpV } });
-    ok(r.atk === 32 && r.hearts === 8 && r.wear === .5 && r.dg === .7 && r.reg === 3 && r.a === 2000, 'numbers ' + JSON.stringify(r));
+    ok(r.atk === 32 && r.hearts === 8 && r.wear === .5 && r.dg === .7 && r.reg === 3 && r.a === 1800, 'numbers ' + JSON.stringify(r));
     ok(r.free === 3 && r.v === 1, 'an old save past the 3 story steps gets ✨ 3 once (' + r.free + ')');
     await E(() => window.__ng.save()); await pg.reload(); await pg.waitForFunction(() => window.__ng, null, { timeout: 90000 }); await wait(2500);
     ok(await E(() => window.__ng.S.spirit.free) === 3, 'not given again after a reload');

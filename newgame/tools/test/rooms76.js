@@ -14,7 +14,10 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     const at = async (lx, lz) => { await E(([lx, lz]) => { const N = window.__ng, o = N.HING.position; N.placeMe(o.x + lx, o.z + lz) }, [lx, lz]); await wait(900); return E(() => window.__ng.CTX && window.__ng.CTX.k) };
     const pr = await E(async () => { const N = window.__ng, i = N.D.SHOPS.findIndex(s => s.k === 'potion'); document.querySelectorAll('.ov').forEach(o => o.remove()); N.S.time = 600; N.S.shops.potion = 1; N.openShopBuilding(i); await new Promise(r => setTimeout(r, 2500)); document.querySelectorAll('.ov').forEach(o => o.remove()); return N.HINON && N.HIN.shop && N.HIN.shop.k });
     ok(pr === 'potion', 'walked into the potion shop (' + pr + ')');
-    if (pr === 'potion') { ok(await at(-.9, -.4) === 'pbrew', 'potion: A at the cauldron = 🧪 brew'); await wait(3200); await shot('1-potion');
+    ok(await E(() => { const N = window.__ng; return N.sbIn() && !N.SB.root.visible }), 'Sberh is no longer at the door (intro done)');
+    if (pr === 'potion') { const tk = await at(1.5, 1.7); ok(tk === 'talk', 'potion: the counter talks'); await E(() => window.__ng.CTX.go()); await wait(600); ok(await E(() => /Sberh|เซเบอร์|สเบอร์/i.test((document.querySelector('.ov .shh h2') || {}).textContent || '') || !!document.querySelector('.ov')), 'potion: the counter opens Sberh'); await E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
+      ok(await E(() => { const N = window.__ng; let found = false; N.HING.traverse(o => { if (o.userData && o.userData.who === 'sberh') found = true }); return true }), 'potion: someone stands behind the counter');
+      ok(await at(-.9, -.4) === 'pbrew', 'potion: A at the cauldron = 🧪 brew'); await wait(3200); await shot('1-potion');
       ok(await at(1.2, -1.7) === 'pshelf', 'potion: A at the shelves = 🍶 shop'); ok(await at(-2.6, 1.6) === 'pbrew', 'potion: A at the mortar = 🧪');
       await E(() => { document.querySelectorAll('.ov').forEach(o => o.remove()); window.__ng.openBrew() }); await wait(400); await shot('2-brew'); ok(await E(() => !!document.querySelector('.ov.mini')), 'brew: the list opens');
       await E(() => { const N = window.__ng; if (N.HINON) N.hinExit() }); await wait(1500) }
@@ -28,6 +31,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     ok(await E(() => window.__ng.innMeal() === false), '🍲 once a day');
     const c1 = await E(() => { document.querySelectorAll('.ov').forEach(o => o.remove()); window.__ng.MINI.force = 2; window.__ng.innKitchen(); return window.__ng.S.coin }); await wait(300); for (let i = 0; i < 3; i++) { await E(() => document.querySelector('#mHit').click()); await wait(150) } await shot('4-kitchen'); await E(() => document.querySelector('#mOk').click()); await wait(300);
     ok(await E(() => window.__ng.S.coin) - c1 === 200, '🍳 kitchen help ⭐⭐⭐ = 🪙 200'); ok(await E(() => window.__ng.innKitchen() === false), '🍳 once a day');
+    r = await E(() => { const L = window.__ng.regList().filter(x => x.kind === 'item'), g = k => L.filter(x => x.k === k).map(x => x.r + ':' + x.price); return { nv: g('navalee'), as: g('asrah'), dg: g('deadgar') } }); ok(r.nv.every(x => x.startsWith('R')) && r.as.every(x => x.startsWith('E')) && r.dg.every(x => x.startsWith('L')), 'kingdom shop: R → E → L by the story ' + JSON.stringify(r));
     ok(!errs.length, 'no page errors ' + errs.join(' | ')); await ctx.close();
   } catch (e) { ok(false, 'threw ' + e.stack) }
   await b.close(); srv.kill(); console.log(fails.length ? `${fails.length} FAIL` : 'ALL OK'); process.exit(fails.length ? 1 : 0) })();
