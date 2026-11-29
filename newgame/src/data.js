@@ -1,6 +1,6 @@
 /* New Game — all tunable numbers in one place (docs/SPEC.md). "เสนอ" values: change after play-testing. */
 
-export const APP_VER = '5.79';
+export const APP_VER = '5.80';
 export const LOCK_ON = 6, LOCK_OFF = 8, LOCK_OFF_R = 26;   // v5.39 a bow / staff lock lets go beyond 26 m
 //   // v1.4.2 lock-on: face the nearest angry monster within 6 m · let go beyond 8 m
 export const REACH_SWORD = 2.2, REACH_TOOL = 1.9;   // how close you must be to slash / chop — farther away the character walks over first
@@ -865,7 +865,7 @@ export const BLUEPRINTS = {
   poultry:   { farm: 1, icon: '🐔', name: 'เล้าสัตว์ปีก', desc: 'ไก่ · เป็ด อยู่ได้ 4 ตัว (ขยายได้ถึง 12) · กลางวันออกมาหากินเอง ตกเย็นเข้าเล้า · ทิมโบสร้างให้', cost: { wood: 40, stone: 10, coin: 1500 }, house: 1, carp: 1, t: 1200, w: 2.8, d: 2.2, solid: 1 },
   livestock: { farm: 1, icon: '🐄', name: 'โรงเลี้ยงสัตว์', desc: 'วัว · หมู · แกะ · แพะ อยู่ได้ 4 ตัว (ขยายได้ถึง 12) · กลางวันออกมาเล็มหญ้า ตกเย็นเข้าโรง · ทิมโบสร้างให้', cost: { wood: 80, stone: 30, coin: 3000 }, house: 1, carp: 1, t: 1200, w: 4.6, d: 3.2, solid: 1 },
   granary:   { farm: 1, icon: '🌾', name: 'ยุ้งฉาง', desc: 'คลังเก็บฟาง (อาหารสัตว์) ได้ 300 · วางที่ไหนก็ได้ · กองฟางข้างคอกหยิบจากที่นี่ · คอก Lv 3 เติมรางเองทุกเช้า · ทิมโบสร้างให้', cost: { wood: 50, stone: 20, coin: 1500 }, house: 1, carp: 1, t: 1200, w: 3.2, d: 2.8, solid: 1 },
-  fishpond:  { farm: 1, icon: '🐟', name: 'บ่อปลา', desc: 'ปล่อยลูกปลาได้ 4 ตัว (ขยายได้ถึง 12) · ทุกเช้าได้ปลา · ไม่ต้องให้อาหาร', cost: { stone: 20, grass: 6 }, house: 1, t: 60, w: 4.2, d: 3.6 },     // t = build seconds · w × d = footprint (m) · solid = blocks walking · start = Uncle Howsif teaches it
+  fishpond:  { farm: 1, icon: '🐟', name: 'บ่อปลา', desc: 'ปล่อยลูกปลาได้ 4 ตัว (ขยายได้ถึง 12) · ทุกเช้าได้ปลา · ไม่ต้องให้อาหาร', cost: { stone: 20, grass: 6 }, house: 1, carp: 1, t: 60, w: 4.2, d: 3.6 },     // t = build seconds · w × d = footprint (m) · solid = blocks walking · start = Uncle Howsif teaches it
   campfire:  { icon: '🔥', name: 'กองไฟ', desc: 'ทำอาหารได้ทุกที่ (นอนได้ที่บ้านเท่านั้น) · จุดด้วยหินเหล็กไฟ', cost: { wood: 6, stone: 4, flint: 1 }, start: 1, t: 20, w: 1.6, d: 1.6 },
   storage:   { icon: '🗃️', name: 'หีบเก็บของ', desc: 'เก็บของได้ 60 ช่อง (ของชนิดเดียวกันซ้อนในช่องเดียว) · กด A ที่หีบเพื่อเปิด', cost: { wood: 12, stone: 4 }, start: 1, t: 25, w: 1.2, d: .9, solid: 1 },   // v3.90
   chest:     { icon: '📦', name: 'หีบเก็บผัก', desc: 'วางใกล้แปลงผัก · ผักที่สุกในระยะ 8 ม. ถูกเก็บเข้าหีบเอง', cost: { wood: 10 }, start: 1, t: 20, w: 1, d: .8 },
@@ -1386,3 +1386,5 @@ ACH.push({ k: 'riddles', icon: '🪨', name: 'ผู้ไขปริศนา�
 export const SHOP_MATS = { buy: 2.5, smith: ['ore', 'copper', 'silver', 'coal', 'flint', 'wood', 'stone', 'feather'], tools: ['wood', 'stone', 'flint', 'grass', 'copper', 'ore', 'hide'], tailor: ['grass', 'hide', 'feather', 'copper'], potion: ['grass', 'stone', 'mint', 'flower'] };
 /* v5.32 (designer · economy ก) money comes in slower: quest 🪙 × .4 (KQUEST + story) · monster 🪙 × .5 (applied at start in main.js) */
 export const ECON = { quest: .4, mon: .5 };
+/* v5.80 🔨 the carpenter's queue (designer · carpenter-build-mock): days = in-game days a job takes (by size) · fup = enlarging a pen/pond · refund = what a cancelled (not started) job gives back · view = metres the map shows */
+export const CARPQ = { days: { poultry: 1, granary: 1, fishpond: 2, livestock: 2, house: 3, fup: 3 }, refund: .5, view: 50 };
