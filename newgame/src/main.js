@@ -1106,7 +1106,7 @@ function toolHit(key) {
     if (debOn('daze') && Math.random() < .3) { faceSwing(m.A.root.position.x, m.A.root.position.z); VF.slash(me().x, me().y + 1, me().z, PL.yaw, '#a0a0c0'); floater('💫 พลาด!', 'tool', m.A.root.position.x, 1.6, m.A.root.position.z); return } const sneak = CROUCH && !m.aggro && !m.hit, wel = itEl(weaponOf()), emul = elMul(wel, m), r = dmgCalc(handAtk(), m.T.def, (sneak ? D.SNEAK.dmg : 1) * (fin ? D.COMBO.fin : 1) * (now < PRY.cnt ? D.PARRY2.counter : 1) * emul), q = m.A.root.position; elHitTag(m, wel, emul); if (now < PRY.cnt) { PRY.cnt = 0; floater('⚔️ สวนกลับ!', 'crit', q.x, 2.4, q.z); shakeT = Math.max(shakeT, .18) } faceSwing(q.x, q.z, fin); if (sneak) { floater('🥷 ลอบโจมตี!', 'crit', q.x, 2.2, q.z); bump('sneakHits') } swingIcon('⚔️', q.x + .3, 1.3, q.z); { const a = Math.atan2(q.x - me().x, q.z - me().z); VF.slash(me().x + Math.sin(a) * .5, me().y + 1, me().z + Math.cos(a) * .5, a, r.crit ? '#ffd23f' : '#ffffff', r.crit); VF.burst(q.x, q.y + .7, q.z, r.crit ? '#ffd23f' : '#fff6d0', r.crit ? 16 : 9); if (r.crit) VF.ring(q.x, q.y, q.z, '#ffd23f', 1.8, .35) } stopT = now + D.HIT_STOP * (r.crit ? 2 : 1) * (fin ? D.COMBO.finStop : 1); hurtMon(m, r.d, r.crit ? 'crit' : 'dmg'); if (wel && (fin || Math.random() < EL.melee)) elProc(m, wel, r.d); hitKick(m, fin, weaponOf() ? D.ITEMS[weaponOf().t].kind : 'one'); { const p = me(), dd = dist(p.x, p.z, q.x, q.z), st = Math.min(D.COMBO.lunge, Math.max(0, dd - 1.1)); if (st > 0 && !PL.swim) { const nx = p.x + (q.x - p.x) / dd * st, nz = p.z + (q.z - p.z) / dd * st; if (okMe(nx, nz)) { p.x = nx; p.z = nz } } }   /* v5.00 a small step in with each swing keeps the combo in reach */
     if (K.arc) { const a0 = Math.atan2(q.x - me().x, q.z - me().z); for (const o of [...mons]) { if (o === m || o.T.animal && !o.T.charge) continue; const p = o.A.root.position, d = dist(me().x, me().z, p.x, p.z); let da = Math.atan2(p.x - me().x, p.z - me().z) - a0; da = Math.atan2(Math.sin(da), Math.cos(da));
       if (d < K.reach + .4 && Math.abs(da) < K.arc) { o.hit = true; const wl = itEl(weaponOf()), dd2 = dmgCalc(handAtk(), o.T.def, elMul(wl, o)).d; hurtMon(o, dd2, 'dmg'); if (wl && Math.random() < EL.melee) elProc(o, wl, dd2) } } VF.ring(me().x, me().y, me().z, '#ffffff', K.reach, .3) }   /* two-handed: sweep everything in front */
-    if (weaponOf() && S.hand !== 'torch') wearItem('sword', D.ITEMS[weaponOf().t].tool ? 1.5 : 1); return;   /* v3.22 tools wear faster in a fight */
+    if (weaponOf() && S.hand !== 'torch') wearItem('sword', (D.ITEMS[weaponOf().t].tool ? 1.5 : 1) * (m.T.boss || m.T.mini ? D.BOSS_WEAR : 1)); return;   /* v5.74 bosses wear it half as fast */   /* v3.22 tools wear faster in a fight */
   }
   if (key.kind !== 'clear' || tool === 'sword' && !key.w || tool === 'rod') return;
   const o = W.clear.get(key.id); if (!o || !o.g) return; if (!key.w && !key.ok && ['axe', 'sickle', 'hammer'].includes(tool) && S.hand !== tool && S.hand !== 'torch') S.hand = tool;   /* v3.22 swiping with a tool = holding that tool */
@@ -1941,7 +1941,7 @@ setInterval(() => { if (Object.values(PSK).some(t => t > Date.now() - 1200)) hud
 function questCheck() {
   if (S.story.sberhTown && S.shops.potion && !S.story.flashback && !CUT) setTimeout(runFlashback, 1200);
   let q; while ((q = D.QUESTS[S.quest]) && qDone(q)) { const r = q.reward || {}; if (r.coin) S.coin += r.coin; if (r.gem) S.gem += r.gem;
-    toast(`✅ ${q.text}<br>รางวัล ${r.coin ? '🪙 ' + fmt(r.coin) + ' ' : ''}${r.gem ? '💎 ' + fmt(r.gem) + ' ' : ''}${D.QUEST_SPIRIT ? '✨ +' + D.QUEST_SPIRIT : ''}`, 2600); S.quest++; guide = null; cheer();
+    toast(`✅ ${q.text}<br>รางวัล ${r.coin ? '🪙 ' + fmt(r.coin) + ' ' : ''}${r.gem ? '💎 ' + fmt(r.gem) + ' ' : ''}${D.QUEST_SPIRIT ? '✨ +' + D.QUEST_SPIRIT : ''}`, 2600); S.quest++; guide = null; cheer(); if ((D.STORY_SPIRIT || []).includes(q.id)) { S.spirit.free = (S.spirit.free || 0) + 1; spiritNew = true; }   /* v5.74 ✨ at three story moments */
     if (D.QUEST_SPIRIT) { S.spirit.free += D.QUEST_SPIRIT; spiritNew = true } }   /* v5.32 none now · v3.11 every finished quest gives ✨ (was only some) */
 
   hud(); save();
@@ -2926,10 +2926,10 @@ function discardItem(key, n) { const dec = (box, k) => { if (!box || !(box[k] > 
   sfx('tap'); hint('🗑️ ทิ้งแล้ว', 900); save(); hud() }
 function bagText(tab) { let h = '';
     if (tab === 'quest') { const q = D.QUESTS[S.quest];
-      h += spiritCard() + (q ? `<div class="card"><b>📜 เรื่องหลักตอนนี้</b><p>${q.icon} ${q.text}${D.SPIRIT_QUESTS.includes(q.id) ? ' <span class="tag" style="background:#8a4ac0">✨ จิตวิญญาณ</span>' : ''}</p>${q.go !== 'none' ? '<button class="btn go" id="qGo">🧭 ไปเลย</button>' : ''}</div>` : '')
+      h += spiritCard() + (q ? `<div class="card"><b>📜 เรื่องหลักตอนนี้</b><p>${q.icon} ${q.text}${D.STORY_SPIRIT.includes(q.id) ? ' <span class="tag" style="background:#8a4ac0">✨ จิตวิญญาณ</span>' : ''}</p>${q.go !== 'none' ? '<button class="btn go" id="qGo">🧭 ไปเลย</button>' : ''}</div>` : '')
         + `<div class="card"><b>🌱 ฟื้นฟูโลก ${lifePct()}%</b><div class="bar s"><i style="width:${lifePct()}%;background:#7ac850"></i></div>` + RV.map(r => { const st = S.ruins[r.id]; return `<div class="row"><span>${st ? (st.fin ? '🏡 ' : '🏚️ ') + r.def.name : '❔ ซากเมืองที่ยังไม่พบ'}</span><span>${st ? ruinDone_n(r) + '/3' : ''} ✨</span></div>` }).join('') + '<div class="mut">สำรวจหาซากเมือง 🏚️ คุยกับผู้รอดชีวิต แล้วสร้างใหม่ให้ครบ · ครบแต่ละเมืองได้ ✨</div></div>'
         + `<div class="card${S.story.cloudGone ? '' : ' spirit'}"><b>⭐ ภารกิจใหญ่: ☁️ เมฆปริศนา ${S.story.cloudGone ? '✅' : ''}</b><div class="mut">${S.story.cloudGone ? 'ท้องฟ้ากลับมาสดใสแล้ว ขอบคุณนะ ผู้กล้า' : `เมฆดำลอยอยู่เหนือทะเลทางตะวันออกสุดของโลก · แล่น 🛶 แพ หรือขี่ 🐋 วาฬ ไปทางตะวันออกจนสุดทาง · แนะนำ ❤️ ${D.STORM_HEARTS} ดวงขึ้นไป · เมืองที่ฟื้นฟูแล้วทำให้เมฆอ่อนแรงลง (${townsDone()}/5)`}</div></div>`
-        + '<h3>✅ ทำแล้ว</h3>' + (D.QUESTS.slice(0, S.quest).reverse().map(x => `<div class="row"><span>${x.icon} ${x.text}</span>${D.SPIRIT_QUESTS.includes(x.id) ? '<span>✨</span>' : ''}</div>`).join('') || '<p class="mut">ยังไม่มี</p>') }
+        + '<h3>✅ ทำแล้ว</h3>' + (D.QUESTS.slice(0, S.quest).reverse().map(x => `<div class="row"><span>${x.icon} ${x.text}</span>${D.STORY_SPIRIT.includes(x.id) ? '<span>✨</span>' : ''}</div>`).join('') || '<p class="mut">ยังไม่มี</p>') }
     if (tab === 'ach') h += achHTML();
     if (tab === 'set') h += '<div id="bagSet"></div>';
   return h }
@@ -3246,6 +3246,7 @@ for (const sl of ['sword', 'shield', 'bow']) if (typeof S.eq[sl] === 'string' &&
 if (S.needSword) { S.needSword = false; { const it = newItem('travelerSword', 'R'); S.bag.push(it); if (!S.eq.sword) S.eq.sword = it.id } save();
   if (S.story.intro) setTimeout(() => toast('⚔️ ระบบอาวุธใหม่! อาวุธมีความทนทาน ใช้แล้วจะแตก · เก็บอาวุธใหม่จากมอนสเตอร์ หีบสมบัติ และช่างในเมือง', 4200), 12000) }
 /* old saves: ✨ for the main quests already done · old levels → coins */
+if (!S.storySpV) { S.storySpV = 1; const n = S.spiritV ? D.STORY_SPIRIT.filter(id => { const i = D.QUESTS.findIndex(q => q.id === id); return i >= 0 && i < S.quest }).length : 0; if (n) { S.spirit.free = (S.spirit.free || 0) + n; spiritNew = true } }   /* v5.74 old saves get the story ✨ they passed */
 if (!S.spiritV) { const n = D.SPIRIT_QUESTS.filter(id => D.QUESTS.findIndex(q => q.id === id) < S.quest).length, refund = Math.max(0, (S.lv || 1) - 1) * D.LV_REFUND;
   S.spirit = { hp: 0, en: 0, free: n }; S.coin += refund; S.spiritV = 1; S.hp = null; S.en = null; for (const p of S.pets) { p.hp = null; p.mp = null; p.down = 0 } save();
   if (S.story.intro) setTimeout(() => { toast(`🆕 ระบบใหม่! เลเวลผู้เล่น → ✨ จิตวิญญาณแห่งลูมิเนีย${n ? ` ×${n}` : ''}${refund ? `<br>คืนเลเวลเดิมเป็น 🪙 ${fmt(refund)}` : ''}`, 4200); if (n) setTimeout(() => openSpirit(), 4400) }, 3500) }
@@ -7519,7 +7520,7 @@ function bakeBoss(A) { const B = A.body, piv = new Set([B]), add = v => { if (!v
     const geo = new THREE.BufferGeometry(); for (const k of ['position', 'normal']) { let n = 0; for (const g of parts) n += g.attributes[k].array.length; const arr = new Float32Array(n); let off = 0; for (const g of parts) { arr.set(g.attributes[k].array, off); off += g.attributes[k].array.length } geo.setAttribute(k, new THREE.BufferAttribute(arr, 3)) }
     parts.forEach(g => g.dispose()); const m = new THREE.Mesh(geo, mat); m.castShadow = sh; p.add(m) } }
 function finSpawn(k, now, quiet) { const [ox, oz] = ghO(), [lx, lz, how] = GH.spots[k], x = ox + lx, z = oz + lz, F = D.FINAL;
-  const M = monSpawn(dgKind(k), x, z, { area: 'wild', aggro: true, silent: 1 }); M.T = Object.assign({}, M.T, { hp: Math.round(M.T.hp * F.hp), atk: Math.round(M.T.atk * F.atk) }); M.hp = M.T.hp; M.dg = 1; M.fin = k; M.home = [x, z]; M.aggro = true; try { bakeBoss(M.A) } catch (e) { console.warn(e) }
+  const M = monSpawn(dgKind(k), x, z, { area: 'wild', aggro: true, silent: 1, hp: Math.round(D.MON[dgKind(k)].hp * D.DUNGEON.hp) }); M.T = Object.assign({}, M.T, { hp: Math.round(M.T.hp * F.hp), atk: Math.round(M.T.atk * F.atk) }); M.hp = M.T.hp; M.dg = 1; M.fin = k; M.home = [x, z]; M.aggro = true; try { bakeBoss(M.A) } catch (e) { console.warn(e) }
   if (M.T.eel) { const [px, pz] = GH.pool; M.ac = { x: ox + px, z: oz + pz, r: F.eelR } }
   M.rise = { t0: now, how, x, z, fx: x + (how === 'shadow' ? Math.sign(lx) * 4.5 : 0), fz: z + (how === 'shadow' ? -3.5 : 0) }; DG.L.push(M); finRise(M, now); if (quiet) return M;
   if (how === 'pool') { VF.burst(x, 1, z, '#7ae8ff', 34, 5); VF.ring(x, .7, z, '#bfeaff', 5, .6); sfx('splash') } else if (how === 'sand') { VF.burst(x, 1, z, '#e0b070', 44, 6); VF.ring(x, .7, z, '#e0b070', 6, .5); sfx('boom'); shakeT = .6 }
@@ -7556,9 +7557,9 @@ function dgTick(now) { if (!DG || CUT || DG.end) return; if (GHV) GHV.swirl.rota
   if (DG.ph === 'six') { finTurns(now); return }
   if (DG.M) { if (!mons.includes(DG.M) && !DG.M.died) DG.M = null; else { if (!LOCK && mons.includes(DG.M)) LOCK = DG.M; return } } if (now < DG.next || topOv()) return;
   const [ox, oz] = ghO(); let M;
-  if (DG.ph === 'cloud') { M = monSpawn('stormLord', ox, oz - 4, { area: 'wild', aggro: true, silent: 1 }); const k = townsDone(); M.T = Object.assign({}, M.T, { def: Math.round(D.MON.stormLord.def * (1 - D.STORM_TOWN.def * k)) }); BOSS = M;
+  if (DG.ph === 'cloud') { M = monSpawn('stormLord', ox, oz - 4, { area: 'wild', aggro: true, silent: 1, hp: Math.round(D.MON['stormLord'].hp * D.DUNGEON.hp) }); const k = townsDone(); M.T = Object.assign({}, M.T, { def: Math.round(D.MON.stormLord.def * (1 - D.STORM_TOWN.def * k)) }); BOSS = M;
     M.A.root.position.y = 22.6; M.A.root.scale.setScalar(.35); walkT = null; joy.on = false; FINCS = { k: 'cloud', t0: now, M, look: new THREE.Vector3(ox, 18, oz - 4) }; document.body.classList.add('cut'); finCap('⛈️ <b>เมฆทมิฬ</b><small>ลงมาจากใต้เพดาน…</small>'); toast('⛈️ <b>เมฆทมิฬ</b> ลงมาแล้ว!', 2800) }
-  else { M = monSpawn('serpent', ox, oz - 4, { area: 'wild', aggro: true, silent: 1 }); M.next = now + 2200; BOSS = M; toast('🐍 <b>ปีศาจงูยักษ์</b> — ร่างจริงของเมฆทมิฬ!', 3000) }
+  else { M = monSpawn('serpent', ox, oz - 4, { area: 'wild', aggro: true, silent: 1, hp: Math.round(D.MON['serpent'].hp * D.DUNGEON.hp) }); M.next = now + 2200; BOSS = M; toast('🐍 <b>ปีศาจงูยักษ์</b> — ร่างจริงของเมฆทมิฬ!', 3000) }
   { const p = me(), b = M.A.root.position; CAM.yaw = PL.yaw = PL.yawT = Math.atan2(b.x - p.x, b.z - p.z) }   /* face it */
   M.dg = 1; M.aggro = true; DG.M = M; LOCK = M; sfx('thunder'); shakeT = .7; const q = M.A.root.position; VF.ring(q.x, .7, q.z, '#b06aff', 4, .7); VF.burst(q.x, q.y + 1, q.z, '#8a6aff', 26, 5) }
 function dgDown(m) { const q = m.A.root.position, six = DG && DG.ph === 'six'; VF.burst(q.x, q.y + 1, q.z, '#c8a0ff', 34, 6); VF.ring(q.x, q.y, q.z, '#ffffff', 4, .5); sfx('level'); cheer(1400);
