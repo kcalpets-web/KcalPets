@@ -3417,7 +3417,7 @@ function forgeCard() { const done = Object.keys((S.journal || {}).forge || {}).l
 const matsList = () => Object.keys(D.MATS).filter(k => k !== 'scrap' && (S.mats[k] || 0) > 0).map(k => ({ k, icon: D.MATS[k][0], name: D.MATS[k][1], n: S.mats[k] }));
 function matchForge(pot) { const cnt = {}; for (const it of pot) cnt[it.k] = (cnt[it.k] || 0) + 1; let best = null, bs = -1;
   for (const r of D.FORGE) { const ks = Object.keys(r.need); if (!ks.every(k => (cnt[k] || 0) >= r.need[k])) continue; const sc = ks.reduce((a, k) => a + r.need[k], 0) * 10 + ks.length; if (sc > bs) { bs = sc; best = r } } return best }
-function openForge() {
+function openForge(mini) {   /* v5.71 mini = from the smith's anvil: forge it yourself (forgeMini) */
   const pot = [];
   sheet('⚒️ ตีอาวุธ', (b, redraw, close) => {
     const left = matsList().map(x => ({ ...x, n: x.n - pot.filter(p => p.k === x.k).length })).filter(x => x.n > 0), J = (S.journal.forge = S.journal.forge || {});
@@ -3428,14 +3428,14 @@ function openForge() {
     b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { const it = matsList().find(i => i.k === x.dataset.i); if (it && pot.length < 6) { pot.push(it); sfx('tap'); redraw() } });
     b.querySelectorAll('[data-o]').forEach(x => x.onclick = () => { pot.splice(+x.dataset.o, 1); redraw() });
     b.querySelectorAll('[data-fr]').forEach(x => x.onclick = () => { const r = D.FORGE[+x.dataset.fr]; pot.length = 0; for (const [k, n] of Object.entries(r.need)) for (let i = 0; i < n; i++) { const it = matsList().find(m => m.k === k); if (it && pot.length < 6) pot.push(it) } sfx('tap'); redraw() });
-    b.querySelector('#fGo').onclick = () => { const r = matchForge(pot); if (r && !bagFits(itemCat(r.t))) { bagFullHint(itemCat(r.t)); return } let val = 0; for (const it of pot) { S.mats[it.k]--; val += D.MATS[it.k][2] } pot.length = 0; sfx('chop'); shakeT = performance.now() + 250;
+    const doForge = (q = 0) => { const r = matchForge(pot); if (r && !bagFits(itemCat(r.t))) { bagFullHint(itemCat(r.t)); return } let val = 0; for (const it of pot) { S.mats[it.k]--; val += D.MATS[it.k][2] } pot.length = 0; sfx('chop'); shakeT = performance.now() + 250;
       if (!r) { S.mats.scrap = (S.mats.scrap || 0) + 1; save(); hud(); sfx('hurt'); hint('🔩 ผสมไม่ติด… ได้เศษเหล็ก (ขายได้) · ลองส่วนผสมอื่น', 2200); redraw(); return }
-      let ri = D.FORGE_RAR.filter(v => val >= v).length; if (Math.random() < D.FORGE_LUCK) ri++; const rar = D.RAR[Math.min(3, ri)], it = newItem(r.t, rar); S.bag.push(it);
+      let ri = D.FORGE_RAR.filter(v => val >= v).length; if (Math.random() < D.FORGE_LUCK) ri++; const rar = D.RAR[Math.min(3, ri)], it = newItem(r.t, rar); if (q > 1) { it.ba += q - 1; it.q = q }   /* v5.71 ⭐ forged by hand: +1 / +2 attack */ S.bag.push(it);
       const first = !J[r.t]; J[r.t] = (J[r.t] || 0) + 1; bump('forged'); playerExp(first ? 8 : 4); sfx(first ? 'level' : 'coin');
       if (S.story.forgeQ && !S.story.forgeDone) { S.story.forgeDone = 1; S.coin += D.FORGE_QUEST.coin; setTimeout(() => toast(`⚒️ ฮาร์แลน: “ฝีมือไม่เลวเลย!” · 🪙 +${fmt(D.FORGE_QUEST.coin)}`, 2800), 900) }
       save(); hud(); close(); const T = D.ITEMS[r.t];
       sheet(first ? '📖 ค้นพบสูตรใหม่!' : '⚒️ ตีเสร็จแล้ว', (b2, r2, c2) => { b2.innerHTML = `<div class="dish"><div class="plate">${T.icon}</div>${first ? '<div class="ribbon">✨ สูตรใหม่!</div>' : ''}<b style="color:${D.RAR_COL[rar]}">${T.name} · ${D.RAR_NAME[rar]}</b><p class="mut">${D.SLOT_NAME[T.slot]} · ใส่ได้จาก 🎒 กระเป๋า หรือแตะจอย 2 ทีค้าง</p></div><div class="row2"><button class="btn go" id="fA">⚒️ ตีอีก</button><button class="btn" id="fK">ตกลง</button></div>`;
-        b2.querySelector('#fA').onclick = () => { c2(); openForge() }; b2.querySelector('#fK').onclick = c2 }) };
+        b2.querySelector('#fA').onclick = () => { c2(); openForge(mini) }; b2.querySelector('#fK').onclick = c2 }) }; b.querySelector('#fGo').onclick = () => { const r0 = matchForge(pot); if (mini && r0 && bagFits(itemCat(r0.t))) forgeMini(D.ITEMS[r0.t], q => doForge(q)); else doForge() };
   });
 }
 /* ---------- the journal 📓 ---------- */
@@ -4194,6 +4194,60 @@ function guildFire() { const mx = pStats().hp, R = RK(), d = dayKey(); if (R.fir
 function guildCtx(lx, lz) { if (lz < -1.25 && Math.abs(lx + 1.2) < 1.5) return { k: 'gboard', go: openBoard }; if (Math.hypot(lx - 2.9, lz + 1.6) < 1.45) return { k: 'gfire', go: guildFire };
   const dT = Math.hypot(lx + 1.4, lz - .5), sN = (HIN.seats || []).reduce((m, s) => Math.min(m, Math.hypot(lx - s[0], lz - s[1])), 9); if (dT < 1.5 && sN > .45) return { k: 'gtable', go: openSpecial }; return null }
 Object.assign(CTX_ICO, { gboard: '📌', gfire: '🔥', gtable: '📜' }); Object.assign(CTX_LB, { gboard: 'ดูบอร์ด', gfire: 'พักผ่อน', gtable: 'งานพิเศษ' });
+/* ================= v5.71 ⚒️ the smith's and 🛠️ the tool maker's rooms: things you can use (designer · docs/art/shop-smith-mock.png · shop-tools-mock.png) =================
+   smith: 🔥 forge / 🔨 anvil = forge it yourself (heat → 5 strikes on the beat → quench: ⭐ +0 · ⭐⭐ +1 · ⭐⭐⭐ +2 attack) · 🗡️ rack = enhance · 🪣 barrel = quench (repair) · 💬 counter = the shop
+   tools: 🪓 tool wall / 📦 crates = the shop · 🪚 workbench = make tools yourself (no fee) · ⚙️ grinding wheel = sharpen (repair) · the ☰ menu keeps working as before */
+const MINI = { force: null };   // tests: a number forces every tap's score (0 miss · 1 good · 2 perfect)
+const miniScore = p => MINI.force != null ? MINI.force : Math.abs(p - .5) < D.SHOPMINI.perfect ? 2 : Math.abs(p - .5) < D.SHOPMINI.good ? 1 : 0;
+const miniBarH = (cls = '') => `<div class="mbar ${cls}"><i class="z1"></i><i class="z2"></i><i class="z3"></i><b class="nd"></b></div><div class="mbl"><span>พลาด</span><span>ดี</span><span>แม่น!</span><span>ดี</span><span>พลาด</span></div>`;
+/* 🔨 forge it yourself: heat (tap when the needle is in the middle) → 5 strikes → stars */
+function forgeMini(T, done) { const M = D.SHOPMINI, st = { ph: 'heat', hits: [], heat: null, t0: performance.now(), raf: 0 };
+  sheet(`🔨 ตีอาวุธ · ${T.name}`, (b, redraw, close) => { cancelAnimationFrame(st.raf);
+    const stars = () => { const s = (st.heat || 0) + st.hits.reduce((a, v) => a + v, 0); return s >= M.star3 ? 3 : s >= M.star2 ? 2 : 1 };
+    const steps = [['heat', '1 เผา'], ['hit', `2 ตี ${st.hits.length}/${M.hits}`], ['done', '3 ชุบ']], on = st.ph;
+    b.innerHTML = `<div class="mstep">${steps.map(([k, n], i) => `<b class="${k === on ? 'on' : steps.findIndex(s => s[0] === on) > i ? 'ok' : ''}">${n}${steps.findIndex(s => s[0] === on) > i ? ' ✔' : ''}</b>`).join('')}</div>
+      <div class="manvil${on === 'heat' ? ' cold' : ''}"><i class="hilt"></i><i class="blade"></i><i class="anv"></i><i class="anv2"></i><span class="ham">🔨</span></div>`
+      + (on === 'done' ? `<div class="mres"><div class="st">${'⭐'.repeat(stars())}</div><h3>${['', 'ดี', 'ดีมาก!', 'สมบูรณ์แบบ!'][stars()]}</h3><p>${T.icon} ${T.name} · ⚔️ +${stars() - 1} จากฝีมือ</p><button class="btn go wide" id="mOk">💧 ชุบน้ำ · รับอาวุธ</button></div>`
+        : `${miniBarH(on === 'heat' ? 'heat' : '')}<div class="mhits">${on === 'hit' ? Array.from({ length: M.hits }, (_, i) => `<b class="${i < st.hits.length ? ['m', 'g', 'p'][st.hits[i]] : ''}">${i < st.hits.length ? ['✕', '✔', '★'][st.hits[i]] : i + 1}</b>`).join('') : `<span class="mut">ไฟ: ${st.heat == null ? 'กดตอนเข็มอยู่ช่องเหลือง' : ''}</span>`}</div>
+          <button class="btn go wide mgo" id="mHit">${on === 'heat' ? '🔥 เผาพอดี! (A)' : '🔨 ตี! (A)'}</button><button class="btn wide ghost" id="mSkip">⏩ ข้าม (ได้ระดับ "ดี")</button>`);
+    const nd = b.querySelector('.nd'); let p = .5;
+    if (nd) { const tick = () => { const t = (performance.now() - st.t0) / 1000, sp = on === 'heat' ? M.heatSpd : M.hitSpd + st.hits.length * M.hitUp; p = on === 'heat' ? (t * sp) % 1 : (Math.sin(t * sp * Math.PI) + 1) / 2; nd.style.left = (p * 100) + '%'; st.raf = requestAnimationFrame(tick) }; tick() }
+    const hit = b.querySelector('#mHit'); if (hit) { try { hit.focus() } catch (e) { } hit.onclick = () => { const sc = miniScore(p); sfx(sc ? 'chop' : 'hurt'); if (sc === 2) shakeT = performance.now() + 180; floater(['พลาด', 'ดี', 'แม่น!'][sc], sc ? 'item' : 'dmg', me().x, 2, me().z);
+      if (on === 'heat') { st.heat = sc; st.ph = 'hit' } else { st.hits.push(sc); if (st.hits.length >= M.hits) st.ph = 'done' } st.t0 = performance.now(); redraw() } }
+    const sk = b.querySelector('#mSkip'); if (sk) sk.onclick = () => { cancelAnimationFrame(st.raf); close(); done(1) };
+    const ok = b.querySelector('#mOk'); if (ok) { try { ok.focus() } catch (e) { } ok.onclick = () => { sfx('splash'); close(); done(stars()) } } }, { cls: 'mini' }) }
+/* ⚙️ / 🪣 sharpen or quench: pick a worn thing · tap to start · tap again in the yellow · 60–100% back (free) */
+const wornList = () => S.bag.filter(it => D.ITEMS[it.t] && !it.away && durLeft(it) < itemStats(it).dur - .5).sort((a, b) => (b.br || 0) - (a.br || 0));
+function sharpFix(it, v) { const mx = itemStats(it).dur, acc = Math.max(0, 1 - Math.abs(v - D.SHOPMINI.sharpAt) / D.SHOPMINI.sharpW), f = D.SHOPMINI.fixMin + (1 - D.SHOPMINI.fixMin) * acc, d0 = durLeft(it); it.d = Math.min(mx, d0 + (mx - d0) * f); if (it.d > 0) it.br = 0; bump('repairs'); save(); hud(); return { acc, f } }
+function openSharpen(kind) { const NM = kind === 'quench' ? ['🪣 ชุบแข็ง', 'ชุบ'] : ['⚙️ หินเจียร', 'ลับ']; let sel = null, ph = 'pick', v = 0, t0 = 0, raf = 0, res = null;
+  sheet(NM[0], (b, redraw, close) => { cancelAnimationFrame(raf); const L = wornList(); if (sel && !L.includes(sel) && ph === 'pick') sel = null;
+    if (ph === 'pick') { b.innerHTML = `<p class="mut">${NM[1]}เองฟรี: ได้ความทนคืน ${Math.round(D.SHOPMINI.fixMin * 100)}–100% ตามความแม่น · ซ่อมเต็มจ่าย 🪙 ที่เคาน์เตอร์ได้เหมือนเดิม</p>` + (L.length ? `<div class="card">${L.map(it => { const T = D.ITEMS[it.t]; return `<div class="row"><span>${it.br ? '💔 ' : ''}${T.icon} ${T.name} <small class="mut">🔧 ${Math.ceil(durLeft(it))}/${itemStats(it).dur}</small></span><button class="btn sm go" data-sp="${it.id}">${NM[1]}</button></div>` }).join('')}</div>` : '<div class="card"><p class="mut">ไม่มีของที่ต้องซ่อม · ทุกชิ้นยังคมอยู่</p></div>');
+      b.querySelectorAll('[data-sp]').forEach(x => x.onclick = () => { sel = S.bag.find(i => i.id === +x.dataset.sp); ph = 'go'; v = 0; t0 = 0; sfx('tap'); redraw() }); return }
+    const T = D.ITEMS[sel.t];
+    if (ph === 'res') { b.innerHTML = `<div class="mres"><div class="st">${res.acc > .8 ? '✨' : res.acc > .4 ? '👍' : '🙂'}</div><h3>${T.icon} ${T.name}</h3><p>🔧 ${Math.ceil(durLeft(sel))}/${itemStats(sel).dur} · คืน ${Math.round(res.f * 100)}%</p><button class="btn go wide" id="mOk">ตกลง</button><button class="btn wide ghost" id="mMore">${NM[1]}ชิ้นอื่น</button></div>`;
+      b.querySelector('#mOk').onclick = close; b.querySelector('#mMore').onclick = () => { ph = 'pick'; sel = null; redraw() }; return }
+    const z0 = D.SHOPMINI.sharpAt - D.SHOPMINI.sharpZ, z1 = D.SHOPMINI.sharpAt + D.SHOPMINI.sharpZ;
+    b.innerHTML = `<div class="card mitem"><span>${T.icon}</span><div><b>${T.name}</b><small>🔧 ${Math.ceil(durLeft(sel))}/${itemStats(sel).dur}</small></div></div><div class="mwheel${t0 ? ' spin' : ''}${kind === 'quench' ? ' water' : ''}"></div>
+      <div class="mfill"><i style="width:0%"></i><b style="left:${z0 * 100}%;width:${(z1 - z0) * 100}%"></b></div><div class="mbl"><span>ทื่อ</span><span>คม</span><span>ช่องเหลือง = พอดี</span><span>เกินไป</span></div>
+      <button class="btn go wide mgo" id="mHit">${t0 ? `✋ หยุด! (A)` : `✋ เริ่ม${NM[1]} (A)`}</button>`;
+    const fill = b.querySelector('.mfill i'); if (t0) { const tick = () => { v = Math.min(1, (performance.now() - t0) / 1000 / D.SHOPMINI.sharpT); fill.style.width = (v * 100) + '%'; if (v < 1) raf = requestAnimationFrame(tick) }; tick() }
+    const hit = b.querySelector('#mHit'); try { hit.focus() } catch (e) { } hit.onclick = () => { if (!t0) { t0 = performance.now(); sfx('chop'); redraw(); return } cancelAnimationFrame(raf); if (MINI.force != null) v = MINI.force === 2 ? D.SHOPMINI.sharpAt : MINI.force === 1 ? D.SHOPMINI.sharpAt + D.SHOPMINI.sharpW / 2 : 1;
+      res = sharpFix(sel, v); sfx(res.acc > .5 ? 'level' : 'coin'); ph = 'res'; redraw() } }, { cls: 'mini' }) }
+/* 🪚 the workbench: the tool maker's recipes, made by you (no fee) · 3 taps to fit the head */
+function openBench() { sheet('🪚 โต๊ะช่าง', (b, redraw, close) => { const L = D.CRAFT.map((r, ci) => ({ r, ci })).filter(({ r }) => makerOf(r) === 'tools' && knowsCraft(r) && !(r.give.has && S.has[r.give.has]));
+    b.innerHTML = `<p class="mut">ทำเองฟรีค่าแรง · ใช้วัตถุดิบตามสูตร · ประกอบหัวกับด้าม แล้วตอกลิ่ม 3 ครั้ง</p>` + (L.length ? `<div class="card">${L.map(({ r, ci }) => { const ok = hasCost(r.need); return `<div class="row"><span>${r.icon} <b>${r.name}</b><br><small>${Object.entries(r.need).map(([k, n]) => `<span class="${costHave(k) >= n ? '' : 'dn'}">${costName(k)} ${costHave(k)}/${n}</span>`).join(' · ')}</small></span><button class="btn sm${ok ? ' go' : ''}" data-bn="${ci}" ${ok ? '' : 'disabled'}>${ok ? '🔨 ทำ' : 'ขาดของ'}</button></div>` }).join('')}</div>` : '<div class="card"><p class="mut">ยังไม่มีสูตรอุปกรณ์ให้ทำ · เรียนสูตรเพิ่มได้จาก 📖 สมุด หรือคุยกับช่าง</p></div>');
+    b.querySelectorAll('[data-bn]').forEach(x => x.onclick = () => { const ci = +x.dataset.bn, r = D.CRAFT[ci]; benchMini(r, () => { if (craftMake(ci, () => { }, true)) { bump('benchMade'); sfx('level'); toast(`🪚 ทำ ${r.icon} ${r.name} เองสำเร็จ!`, 2000); save(); hud() } redraw() }) }) }, { cls: 'mini' }) }
+function benchMini(r, done) { let n = 0, t0 = performance.now(), raf = 0; sheet(`🪚 ${r.name}`, (b, redraw, close) => { cancelAnimationFrame(raf);
+    b.innerHTML = `<div class="mstep"><b class="ok">1 ด้าม ✔</b><b class="ok">2 หัว ✔</b><b class="on">3 ตอกลิ่ม ${n}/3</b></div><div class="card" style="text-align:center"><p style="font-size:44px;margin:4px 0">🪵 ➕ ${r.icon}</p></div>${miniBarH()}<button class="btn go wide mgo" id="mHit">🔨 ตอก! (A)</button><button class="btn wide ghost" id="mSkip">⏩ ข้าม</button>`;
+    const nd = b.querySelector('.nd'); let p = .5; const tick = () => { p = (Math.sin((performance.now() - t0) / 1000 * D.SHOPMINI.hitSpd * Math.PI) + 1) / 2; nd.style.left = (p * 100) + '%'; raf = requestAnimationFrame(tick) }; tick();
+    const fin = () => { cancelAnimationFrame(raf); close(); done() }, hit = b.querySelector('#mHit'); try { hit.focus() } catch (e) { }
+    hit.onclick = () => { const sc = miniScore(p); sfx(sc ? 'chop' : 'hurt'); n++; if (n >= 3) fin(); else redraw() }; b.querySelector('#mSkip').onclick = fin }, { cls: 'mini' }) }
+/* where the things are in each room (local x, z · reach) */
+function shopThingCtx(k, lx, lz) { const near = (x, z, r) => Math.hypot(lx - x, lz - z) < r;
+  if (k === 'smith') { if (near(-.6, -.6, 1.15) || near(-2.3, -1.7, 1.45)) return { k: 'sforge', go: () => openForge(true) }; if (lz < -1.5 && Math.abs(lx - 1.6) < 1.2) return { k: 'srack', go: openEnhance }; if (near(-3, -.3, 1.1)) return { k: 'squench', go: () => openSharpen('quench') } }
+  if (k === 'tools') { if (lz < -1.45 && Math.abs(lx + 1) < 1.9) return { k: 'twall', go: () => openShopKind('tools') }; if (near(-1.6, -.9, 1.5)) return { k: 'tbench', go: openBench }; if (near(-2.9, .8, 1.1)) return { k: 'tgrind', go: () => openSharpen('grind') }; if (near(3, -1.25, 1.3)) return { k: 'tcrate', go: () => openShopKind('tools') } }
+  return null }
+Object.assign(CTX_ICO, { sforge: '🔨', srack: '🗡️', squench: '🪣', tbench: '🪚', tgrind: '⚙️', twall: '🪓', tcrate: '📦' }); Object.assign(CTX_LB, { sforge: 'ตีอาวุธ', srack: 'ตีบวก', squench: 'ชุบแข็ง', tbench: 'ทำอุปกรณ์', tgrind: 'ลับคม', twall: 'ดูเครื่องมือ', tcrate: 'ซื้อของ' });
 const BTNS = {}; for (const id of ['bA', 'bB', 'bX', 'bY']) { const el = $(id), letter = id[1]; const sp = el.querySelector('span') || (() => { el.textContent = ''; const x = document.createElement('span'); x.textContent = letter; el.prepend(x); return x })(); sp.classList.add('bk');
   const ml = document.createElement('em'); ml.className = 'mlb'; el.appendChild(ml);   /* v4.05 a word under the letter in windows / menus */
   const ic = document.createElement('span'); ic.className = 'bic'; ic.innerHTML = '<i class="t"></i><i class="h"></i><em class="t"></em><em class="h"></em>'; el.appendChild(ic); BTNS[id] = { el, ic, key: '' } }
@@ -5954,7 +6008,7 @@ function sInBuild(b) { const k = D.SHOPS[b.shop].k, g = new THREE.Group(); setRo
   if (k === 'smith') HIN.fix.push({ x: -2.3, z: -1.7, hw: .85, hd: .6 }, { x: -.6, z: -.6, hw: .4, hd: .3 }, { x: -3, z: -.3, hw: .3, hd: .3 });
   if (k === 'bar') for (const [x, z] of [[2.2, -1.3], [2.3, .8], [-2.4, 1]]) HIN.fix.push({ x, z, hw: .5, hd: .5 });
   g.add(new THREE.HemisphereLight('#fff4e0', '#6a5040', isNight() ? .55 : 1)); HIN.sols = HIN.fix.map(f => ({ ...f })); g.position.set(b.x, HIN.Y, b.z); g.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true } }); return g }
-function sInCtx(q) { const o = HIN.g.position, lx = q.x - o.x, lz = q.z - o.z, H2 = HIN.shop; { const pt = (HIN.pat || []).find(t => Math.hypot(lx - t.x, lz - t.z) < 1.4); if (pt && pt.w) return { k: 'talk', go: () => talkWanderW(pt.w) }; if (pt) return carryN() ? { k: 'gift', go: () => giftNpc({ k: pt.r.k, n: pt.r.n, pos: { x: o.x + pt.x, y: HIN.Y, z: o.z + pt.z } }) } : { k: 'talk', go: () => refTalk(pt.r) } }   /* v4.93 🎁 the bar-goers take gifts too */ if (PL.seatFree && !PL.seat && Math.hypot(lx - PL.seatFree.x, lz - PL.seatFree.z) > 1.2) PL.seatFree = null; if (H2.k === 'guild' && !PL.seat) { const gc = guildCtx(lx, lz); if (gc) return gc }   /* v5.69 📌 board · 🔥 fireplace · 📜 table */ { const sc = seatCtx(lx, lz); if (sc) return sc }
+function sInCtx(q) { const o = HIN.g.position, lx = q.x - o.x, lz = q.z - o.z, H2 = HIN.shop; { const pt = (HIN.pat || []).find(t => Math.hypot(lx - t.x, lz - t.z) < 1.4); if (pt && pt.w) return { k: 'talk', go: () => talkWanderW(pt.w) }; if (pt) return carryN() ? { k: 'gift', go: () => giftNpc({ k: pt.r.k, n: pt.r.n, pos: { x: o.x + pt.x, y: HIN.Y, z: o.z + pt.z } }) } : { k: 'talk', go: () => refTalk(pt.r) } }   /* v4.93 🎁 the bar-goers take gifts too */ if (PL.seatFree && !PL.seat && Math.hypot(lx - PL.seatFree.x, lz - PL.seatFree.z) > 1.2) PL.seatFree = null; if (H2.k === 'guild' && !PL.seat) { const gc = guildCtx(lx, lz); if (gc) return gc } if (!PL.seat) { const tc = shopThingCtx(H2.k, lx, lz); if (tc) return tc }   /* v5.71 ⚒️ 🛠️ */   /* v5.69 📌 board · 🔥 fireplace · 📜 table */ { const sc = seatCtx(lx, lz); if (sc) return sc }
   if (Math.hypot(lx - H2.counter[0], lz - (H2.counter[1] + .75)) < (H2.k === 'bar' ? 2.1 : 1.6) && lz > H2.counter[1] && carryN() && H2.k !== 'gacha') return { k: 'gift', go: () => giftShop(H2.k, H2.who, H2.owner[0], H2.owner[1]) };   /* v4.91 🎁 */
   if (Math.hypot(lx - H2.counter[0], lz - (H2.counter[1] + .75)) < (H2.k === 'bar' ? 2.1 : 1.6) && lz > H2.counter[1]) return { k: 'talk', go: () => { const w = H2.who; if (w) w.rotation.y = Math.atan2(lx - H2.owner[0], lz - H2.owner[1]); if (H2.k === 'guild') openCounter(); else openShopKind(H2.k) } };   /* v5.69 the guild's counter = 🎖️ rank · hand in · main quest */
   if (lz > HIN.d / 2 - 1.1 && Math.abs(lx) < 1) return { k: 'doorout', go: hinExit }; return { k: 'none', go: () => { } } }
@@ -8586,6 +8640,6 @@ window.__ng = { ruinFix, get DPAINT() { return DPAINT }, dpAuto, dpFinish, dpDab
   finishJobs: () => { for (const k in S.jobs) S.jobs[k] = 0 }, get jobs() { return S.jobs },
   slashAll: () => { for (const m of [...mons]) if (nearMe(m, 12)) toolHit({ kind: 'mon', m }) } };
 window.__ngBattle = { battlePlaying, get on() { return BATT.on }, get last() { return BATT.last } };   /* v4.99 ⚔️ battle music test hooks */
-try { Object.assign(window.__ng, { RK, rkPts, rkR, rkCan, rkExamTake, rkExamDone, rkExOk, BTY, btyAccept, btyClaim, btyReady, openBoard, openCounter, openSpecial, guildFire, guildCtx, rkReadyN, rkClaimAll, gbNotes, rkRows, dlyDraw }) } catch (e) { }   /* v5.69 test hooks */
+try { Object.assign(window.__ng, { MINI, forgeMini, openSharpen, openBench, shopThingCtx, sharpFix, wornList, itemStatsX: itemStats, openForgeX: m => openForge(m), RK, rkPts, rkR, rkCan, rkExamTake, rkExamDone, rkExOk, BTY, btyAccept, btyClaim, btyReady, openBoard, openCounter, openSpecial, guildFire, guildCtx, rkReadyN, rkClaimAll, gbNotes, rkRows, dlyDraw }) } catch (e) { }   /* v5.69 test hooks */
 try { localStorage.removeItem('ng_boot' + D.slotSuf(D.SLOT)) } catch (e) { }   /* v5.64 the whole game script ran = a good start (cleared right here: a quick reload is never counted as a crash) */
 setTimeout(() => { try { if (sessionStorage.getItem('ng_bootfix')) { sessionStorage.removeItem('ng_bootfix'); toast('🛡️ เซฟล่าสุดทำให้เกมเปิดไม่ขึ้น · โหลดเซฟก่อนหน้านั้นแทนแล้ว<br><small>เก็บเซฟที่เสียแยกไว้ในเครื่อง ไม่ได้ลบ</small>', 4200) } } catch (e) { } }, 1500);

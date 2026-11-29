@@ -802,6 +802,25 @@ body.l4 #bB{right:calc(82px + env(safe-area-inset-right));bottom:calc(max(14px,e
 .gcl{list-style:none;margin:6px 0 0;padding:0}.gcl li{display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px dashed #0002;font-size:13px}.gcl li span{margin-left:auto;font-weight:800;color:#ffd75e}
 .rkup{text-align:center;padding:8px 0}.rkup .rkb{margin:6px auto}.rkup h3{margin:6px 0 2px;font-size:22px}.rkup p{margin:3px 0}
 @media (orientation:landscape) and (max-height:620px){.ov.gboard .up2d.gbd{padding:12px 14px!important;width:min(42vw,420px)}.ov.gboard .up2d.gbd .btn{margin-top:10px}.ov.gboard .shb{padding-bottom:14px!important}}
+
+/* ================= v5.71 ⚒️ 🛠️ shop mini-games ================= */
+.mstep{display:flex;gap:6px;margin:0 0 8px}.mstep b{flex:1;text-align:center;border-radius:10px;padding:5px 0;background:#4a3a3c;color:#c8b8bc;font-size:12px;border:2px solid #0006}.mstep b.on{background:#ffd75e;color:var(--ink);border-color:var(--ink)}.mstep b.ok{background:#4fae5a;color:#fff}
+.manvil{height:190px;border-radius:16px;background:radial-gradient(circle at 50% 30%,#ff8a3a55,transparent 60%),#3a2a28;border:3px solid #000;position:relative;overflow:hidden;margin-bottom:8px}
+.manvil i{position:absolute;display:block}.manvil .blade{left:50%;top:70px;transform:translateX(-50%);width:62%;height:22px;border-radius:4px 40px 40px 4px;background:linear-gradient(90deg,#ffb060,#ff6a1a 60%,#ffd070);box-shadow:0 0 18px #ff7a2a}
+.manvil.cold .blade{background:linear-gradient(90deg,#8a8a92,#b8b8c0);box-shadow:none}.manvil .hilt{left:calc(19% - 12px);top:66px;width:20px;height:30px;background:#6a4428;border:2px solid #2a1810;border-radius:4px}
+.manvil .anv{left:50%;top:96px;transform:translateX(-50%);width:70%;height:34px;background:#55565e;border-radius:6px 6px 0 0;border:3px solid #1a1a20}.manvil .anv2{left:50%;top:128px;transform:translateX(-50%);width:32%;height:62px;background:#45464e;border:3px solid #1a1a20}
+.manvil .ham{position:absolute;left:60%;top:4px;font-size:48px;transform:rotate(-30deg)}
+.mbar{position:relative;height:40px;border-radius:12px;border:3px solid var(--ink);background:#c04a3a;overflow:hidden;margin-top:6px}.mbar i{position:absolute;top:0;bottom:0}
+.mbar .z1{left:34%;right:34%;background:#f0c247}.mbar .z2{left:39%;right:39%;background:#4fae5a}.mbar .z3{left:45%;right:45%;background:#ffe070}
+.mbar.heat{background:linear-gradient(90deg,#4a5a8a,#c04a3a)}.mbar .nd{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:#fff;border:2px solid var(--ink);border-radius:3px}
+.mbl{display:flex;justify-content:space-between;font-size:11px;opacity:.8;margin:2px 2px 6px}
+.mhits{display:flex;justify-content:center;gap:8px;margin:8px 0}.mhits b{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:17px;background:#4a3a3c;color:#fff}.mhits b.p{background:#ffe070;color:var(--ink)}.mhits b.g{background:#4fae5a}.mhits b.m{background:#c04a3a}
+.ov.mini .mgo{font-size:19px;padding:14px;background:#ffd75e!important;color:var(--ink)!important;border-color:var(--ink)!important}
+.mres{text-align:center;background:#fff8ee;color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:14px;margin-top:6px}.mres .st{font-size:30px;letter-spacing:4px}.mres h3{margin:4px 0;font-size:19px}.mres p{margin:4px 0}.mres .btn{margin-top:6px}.mres .btn.ghost{color:var(--ink)!important;border-color:var(--ink)!important}
+.mitem{display:flex;gap:10px;align-items:center}.mitem>span{font-size:32px}.mitem small{display:block;opacity:.75}
+.mwheel{width:150px;height:150px;border-radius:50%;margin:8px auto;border:6px solid #3a3a40;background:repeating-conic-gradient(#8a8a90 0 10deg,#6a6a70 10deg 20deg);position:relative}.mwheel:after{content:"";position:absolute;inset:52px;border-radius:50%;background:#4a4048;border:4px solid #2a2028}
+.mwheel.spin{animation:mspin .35s linear infinite}.mwheel.water{background:radial-gradient(#5a9ad0,#2a5a8a);border-color:#5a3a20}.mwheel.water:after{display:none}@keyframes mspin{to{transform:rotate(360deg)}}
+.mfill{position:relative;height:34px;border-radius:12px;border:3px solid var(--ink);background:#e8dccb;overflow:hidden}.mfill i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7fd06a,#4fae5a)}.mfill b{position:absolute;top:0;bottom:0;border-left:3px dashed var(--ink);border-right:3px dashed var(--ink);background:#ffe07066}
 </style></head>
 <body>
 <canvas id="cv"></canvas>

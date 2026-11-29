@@ -1296,6 +1296,7 @@ export const RANK = { L: ['F', 'E', 'D', 'C', 'B', 'A', 'S'], title: ['มือ
   rew: [null, { coin: 300, gem: 5 }, { coin: 500, gem: 10 }, { coin: 1000, gem: 30 }, { coin: 1500, gem: 40 }, { coin: 2500, gem: 60 }, { coin: 4000, gem: 100 }],
   brew: [{ coin: 200, gem: 0, pts: 20 }, { coin: 400, gem: 5, pts: 30 }, { coin: 600, gem: 10, pts: 40 }, { coin: 900, gem: 15, pts: 50 }, { coin: 1200, gem: 20, pts: 60 }, { coin: 1600, gem: 30, pts: 80 }, { coin: 2000, gem: 40, pts: 100 }],
   fire: 1 };   // fire: the fireplace refills your hearts once a day
+export const SHOPMINI = { perfect: .05, good: .16, hits: 5, heatSpd: .55, hitSpd: .9, hitUp: .12, star2: 6, star3: 10, sharpT: 1.6, sharpAt: .85, sharpZ: .07, sharpW: .35, fixMin: .6 };   // v5.71 the smith's / tool maker's mini-games: zones (from the middle) · needle speed · stars from heat + 5 strikes (max 12) · ⚙️ sharpen: the fill takes sharpT s · the best stop sharpAt ±sharpZ · 60–100% back
 export const MQ_RANK = { sylvaren: 1, valkara: 2, asrah: 3, frosthelm: 4, deadgar: 5 };   // v5.70 (designer) a story chapter is taken at the guild once you hold this rank (E D C B A · RANK.L index) · a chapter already taken is never blocked
 export const BOUNTY = [
   { k: 'b0a', r: 0, ic: '🪓', t: 'ไม้ซ่อมท่าเรือ', s: 'ตัดต้นไม้ให้ช่างไม้', n: 15, st: ['clr_tree'] },
