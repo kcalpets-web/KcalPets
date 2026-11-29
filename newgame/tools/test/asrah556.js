@@ -12,7 +12,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = +(process.env.PORT || 8
     await pg.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', 1); localStorage.clear(); localStorage.setItem('ng_gfx', 'eco'); localStorage.setItem('ng_nozap', '1'); localStorage.setItem('ng_cam', 'tp');
       localStorage.setItem('ng_save_v3', JSON.stringify({ v: 3, spiritV: 1, vkV: 1, titleSeen: 1, profile: { name: 't', guest: true }, story: { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, boatFixed: 1, town: 1, townClear: 1, sword: 1, gtree: 1 }, avatar: {}, has: { sword: 1, rod: 1, treeBless: 1, fireCrystal: 1 }, gear2: 1, itemV: 2, wearV: 3, nextItem: 9,
         bag: [{ id: 5, t: 'travelerSword', r: 'B' }], eq: { sword: 5 }, time: 600, quest: 99, coin: 200000, en: 999, cycleAt: 1e9, ktip: { sylvaren: 1, navalee: 1, valkara: 1, asrah: 1 }, kseen: { sylvaren: 1, navalee: 1, valkara: 1, asrah: 1 }, restored: { navalee: 1, sylvaren: 1, valkara: 1 }, eel: { won: 1, x: 0, z: 0 }, sv: { ph: 'done' }, vk: { ph: 'done' },
-        shops: { potion: 1, food: 1, tools: 1, smith: 1, market: 1, guild: 1 }, mqV: 1, mq: { i: 3, st: 'none', hb: 'done', sss: 0 } })) });
+        shops: { potion: 1, food: 1, tools: 1, smith: 1, market: 1, guild: 1 }, mqV: 1, mq: { i: 3, st: 'none', hb: 'done', sss: 0 }, rank: { r: 6, bp: 0 } })) });
     const E = (f, a) => pg.evaluate(f, a);
     const boot = async () => { await pg.waitForFunction(() => window.__ng && window.__ng.PL, null, { timeout: 120000 }); await wait(3000); await E(() => document.querySelectorAll('.ov').forEach(o => o.remove())) };
     await pg.goto(`http://127.0.0.1:${PORT}/newgame/index.html`); await boot();
