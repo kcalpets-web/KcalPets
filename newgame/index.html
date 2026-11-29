@@ -837,6 +837,12 @@ body.l4 #bB{right:calc(82px + env(safe-area-inset-right));bottom:calc(max(14px,e
 .grl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.grl i{position:relative;font-style:normal;text-align:center;font-size:24px;background:#fff8ee;border:2.5px solid var(--ink);border-radius:12px;padding:6px 0 10px}
 .grl i:after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:5px;border-radius:3px;background:var(--rc)}.grl i.own:before{content:"✔";position:absolute;right:4px;top:1px;font-size:11px;color:#2e8a3e}.grl i.ft{outline:3px solid #ffd75e;outline-offset:1px}.grl i img.emo{width:28px;height:28px}
 .gsp{display:flex;gap:8px}.gsp .btn{flex:1;font-size:16px;padding:10px 0;background:#ffd75e!important;color:var(--ink)!important;border-color:var(--ink)!important}.gsp .btn small{display:block;font-size:11px}.gsp .btn:disabled{opacity:.5}
+
+/* ================= v5.75 🎯 darts · 🥣 stir ================= */
+.dboard{position:relative;width:220px;height:220px;margin:8px auto;border-radius:50%;background:radial-gradient(circle,#e83a3a 0 5%,#2a2a30 5% 12%,#e8e0c8 12% 20%,#c83a3a 20% 28%,#e8e0c8 28% 36%,#3a2a28 36% 42%,transparent 42%);border:5px solid var(--ink);background-color:#6a4a30}
+.dboard .aim{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:4px solid #ffd75e;border-radius:50%;box-shadow:0 0 0 3px #0008;left:50%;top:50%}
+.dboard .dt{position:absolute;transform:translate(-50%,-90%);font-size:22px}
+.mbowl{width:180px;height:100px;margin:10px auto;border-radius:0 0 90px 90px;background:#e85a5a;border:4px solid var(--ink);position:relative;overflow:hidden}.mbowl i{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:30px;font-style:normal;animation:mstir 1.2s linear infinite}@keyframes mstir{50%{transform:translateX(8px) rotate(6deg)}}
 </style></head>
 <body>
 <canvas id="cv"></canvas>

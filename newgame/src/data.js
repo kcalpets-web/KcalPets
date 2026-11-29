@@ -1300,6 +1300,9 @@ export const SHOPMINI = { perfect: .05, good: .16, hits: 5, heatSpd: .55, hitSpd
 export const TAILOR = { dye: 400, dyeWx: 800, stitches: 6,   // v5.72 🧵 dyeing a piece (weather pieces cost more · back to its own colour = free) · 🪡 stitches when you sew it yourself
   cols: [['แดง', '#e85a7a'], ['ส้ม', '#f0a040'], ['เหลือง', '#f0d040'], ['เขียว', '#5ab05a'], ['ฟ้า', '#5a9ae0'], ['ม่วง', '#8a5ad0'], ['ชมพู', '#f4a0c8'], ['ขาว', '#f4f0e8'], ['ดำ', '#3a3440']],
   special: [['ทอง', '#e8b830'], ['เงิน', '#c8d0d8'], ['รุ้ง', 'rainbow']] };   // special colours: from the gacha (S.dyeSp)
+export const ROOMS = { crates: ['apple', 'carrot', 'corn', 'cabbage', 'mushroom', 'berry'], mkBuy: 2, deal: .3,   // v5.75 🧺 the market's crates (left → right, back → front) · buy at ×2 the sell price · today's deal −30%
+  petCook: [{ k: 'snack', need: { meat: 1, carrot: 1 } }, { k: 'meal', need: { meat: 2, cabbage: 1, fish: 1 } }, { k: 'feast', need: { venison: 2, pumpkin: 1, fish: 2 } }], towerExp: 40,   // 🥣 pet food from the bowl · 🐱 the cat tower's pet exp (once a day)
+  dartRounds: 3, dartWin: [100, 150], dartSpd: 1.6 };   // 🎯 the bar's darts: rounds a day · totals for 🎟️1 / 🎟️2 · how fast the aim drifts
 export const MQ_RANK = { sylvaren: 1, valkara: 2, asrah: 3, frosthelm: 4, deadgar: 5 };   // v5.70 (designer) a story chapter is taken at the guild once you hold this rank (E D C B A · RANK.L index) · a chapter already taken is never blocked
 export const BOUNTY = [
   { k: 'b0a', r: 0, ic: '🪓', t: 'ไม้ซ่อมท่าเรือ', s: 'ตัดต้นไม้ให้ช่างไม้', n: 15, st: ['clr_tree'] },
