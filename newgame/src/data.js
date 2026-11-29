@@ -1297,6 +1297,9 @@ export const RANK = { L: ['F', 'E', 'D', 'C', 'B', 'A', 'S'], title: ['มือ
   brew: [{ coin: 200, gem: 0, pts: 20 }, { coin: 400, gem: 5, pts: 30 }, { coin: 600, gem: 10, pts: 40 }, { coin: 900, gem: 15, pts: 50 }, { coin: 1200, gem: 20, pts: 60 }, { coin: 1600, gem: 30, pts: 80 }, { coin: 2000, gem: 40, pts: 100 }],
   fire: 1 };   // fire: the fireplace refills your hearts once a day
 export const SHOPMINI = { perfect: .05, good: .16, hits: 5, heatSpd: .55, hitSpd: .9, hitUp: .12, star2: 6, star3: 10, sharpT: 1.6, sharpAt: .85, sharpZ: .07, sharpW: .35, fixMin: .6 };   // v5.71 the smith's / tool maker's mini-games: zones (from the middle) · needle speed · stars from heat + 5 strikes (max 12) · ⚙️ sharpen: the fill takes sharpT s · the best stop sharpAt ±sharpZ · 60–100% back
+export const TAILOR = { dye: 400, dyeWx: 800, stitches: 6,   // v5.72 🧵 dyeing a piece (weather pieces cost more · back to its own colour = free) · 🪡 stitches when you sew it yourself
+  cols: [['แดง', '#e85a7a'], ['ส้ม', '#f0a040'], ['เหลือง', '#f0d040'], ['เขียว', '#5ab05a'], ['ฟ้า', '#5a9ae0'], ['ม่วง', '#8a5ad0'], ['ชมพู', '#f4a0c8'], ['ขาว', '#f4f0e8'], ['ดำ', '#3a3440']],
+  special: [['ทอง', '#e8b830'], ['เงิน', '#c8d0d8'], ['รุ้ง', 'rainbow']] };   // special colours: from the gacha (S.dyeSp)
 export const MQ_RANK = { sylvaren: 1, valkara: 2, asrah: 3, frosthelm: 4, deadgar: 5 };   // v5.70 (designer) a story chapter is taken at the guild once you hold this rank (E D C B A · RANK.L index) · a chapter already taken is never blocked
 export const BOUNTY = [
   { k: 'b0a', r: 0, ic: '🪓', t: 'ไม้ซ่อมท่าเรือ', s: 'ตัดต้นไม้ให้ช่างไม้', n: 15, st: ['clr_tree'] },
