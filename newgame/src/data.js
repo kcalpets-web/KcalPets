@@ -1413,3 +1413,6 @@ export const WTRAP = { r: 12, roam: 50, spd: 1.3, dmg: 20, tick: 1500, gap: 70, 
 /* v5.84 🛒 townsfolk errands that the kingdom's own shop now sells (quest id → kingdom shop) · the harbour shop still works too · new: what the kingdom shop says / the tracker tip */
 export const KSERRAND = { asS_sar1: ['bazaar', 'สีครามแท้จากหม้อย้อมของอัสราห์เอง? 🪙150 · ของดีอยู่ใกล้บ้านแท้ๆ', '🏺 บาซาร์อัสราห์'], asS_sal2: ['bazaar', 'ยาแก้แดดสูตรทะเลทรายสำหรับพ่อค้าซาลิม? 🪙200 · เดินทางไกลต้องมี', '🏺 บาซาร์อัสราห์'],
   fhS_ink2: ['fur', 'กระดุมกระดูกกวางเรนเดียร์สำหรับอินกา? 🪙150 · กระดุมทำเองจากร้านนี้', '🧶 ร้านขนสัตว์ฟรอสต์เฮล์ม'], dgS_mor3: ['alch', 'ขวดแก้วใสสำหรับโมร์เวน? 🪙200 · ร้านนี้มีแต่ขวดดีๆ', '⚗️ ร้านแปรธาตุเดดการ์ด'] };
+/* v5.85 🛡️ (designer) each restored kingdom's capital has a safe zone (no monsters, only animals): r = metres from the capital's centre · move = camps / golems / light stones that stood inside are moved out to this band (m)
+   · post = metres between the border flags · skip: kingdoms with no safe zone (luminia: the siege of the last chapter) */
+export const SAFEZ = { r: 120, move: [150, 230], gap: 45, post: 18, skip: ['luminia'] };
