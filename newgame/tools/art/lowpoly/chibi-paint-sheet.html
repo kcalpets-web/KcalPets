@@ -33,7 +33,7 @@ function stage(m) {
 const mk = () => CHIBI.girl();
 let tris = 0, ol = 0;
 if (HERO) {
-  const m = mk(); m.rotation.y = .42; tris = m.userData.tris; const S = stage(m), cam = new THREE.PerspectiveCamera(18, 1, .05, 30); cam.position.set(0, .92, 2.1); cam.lookAt(0, .76, 0);
+  const m = mk(); m.rotation.y = Q.has('back') ? Math.PI : .42; tris = m.userData.tris; const S = stage(m), cam = new THREE.PerspectiveCamera(18, 1, .05, 30); cam.position.set(0, .92, 2.1); cam.lookAt(0, .76, 0);
   R.setViewport(0, 0, W, H); R.setScissor(0, 0, W, H); R.render(S, cam);
 } else {
   el('', '<div id="hd">คีลี · นักเดินทางสาว — ตัวละครจิบิ "ลงสีมือ" ทดลอง<span>KEALEE wanderer · hand-painted low-poly chibi · style test (original character) · not in the game</span></div>');
