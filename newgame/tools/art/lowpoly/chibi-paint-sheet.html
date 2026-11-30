@@ -1,0 +1,50 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Painted chibi</title>
+<style>
+html,body{margin:0;background:#9c9c9a;font-family:'Noto Sans Thai','Sarabun',system-ui,sans-serif}
+#w{position:relative;width:1600px;height:900px;overflow:hidden;background:radial-gradient(ellipse 70% 75% at 50% 48%,#c4c4c1 0%,#a9a9a6 55%,#8d8d8a 100%)}
+#w.hero{width:1200px;height:1200px}
+canvas{position:absolute;left:0;top:0}
+.a{position:absolute;color:#2f2d29;font-size:19px;font-weight:700;width:370px;text-align:center;top:806px}
+.a span{display:block;font-weight:400;font-size:14px;color:#55524b}
+#hd{position:absolute;left:30px;top:20px;font-size:26px;color:#2c2a26;font-weight:700}
+#hd span{display:block;font-weight:400;color:#4e4b44;font-size:15px;margin-top:2px}
+#ft{position:absolute;right:30px;top:24px;font-size:14px;color:#4e4b44;text-align:right;line-height:1.5}
+.sw{display:inline-block;width:16px;height:16px;border-radius:3px;margin-left:4px;vertical-align:-3px;box-shadow:0 0 0 1px #0002}
+</style></head><body><div id="w"></div>
+<script type="module">
+import * as THREE from '../../../lib/three.module.min.js';
+import { CHIBI } from './chibi-paint.js';
+const Q = new URLSearchParams(location.search), HERO = Q.has('hero'), wrap = document.getElementById('w'); if (HERO) wrap.className = 'hero';
+const W = HERO ? 1200 : 1600, H = HERO ? 1200 : 900, el = (c, html, st) => { const d = document.createElement('div'); d.className = c; d.innerHTML = html; Object.assign(d.style, st || {}); wrap.appendChild(d); return d };
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+R.setPixelRatio(2); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setScissorTest(true); R.setClearColor(0, 0); wrap.appendChild(R.domElement);
+/* soft contact shadow (painted blob) */
+const bc = document.createElement('canvas'); bc.width = bc.height = 128; { const g = bc.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(40,34,30,.55)'); gr.addColorStop(.6, 'rgba(40,34,30,.18)'); gr.addColorStop(1, 'rgba(40,34,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128) }
+const BLOB = new THREE.CanvasTexture(bc);
+function stage(m) {
+  const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff6ea', '#8e8378', 1.55));
+  const key = new THREE.DirectionalLight('#fff0dc', 1.25); key.position.set(-2.2, 4, 3.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
+  Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.8, bottom: -1.2, near: .1, far: 20 }); key.shadow.bias = -.0004; key.shadow.normalBias = .004; S.add(key);
+  const rim = new THREE.DirectionalLight('#ffe2c0', .55); rim.position.set(2.5, 2.5, -3); S.add(rim);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(.62, .5), new THREE.MeshBasicMaterial({ map: BLOB, transparent: true, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = .001; S.add(b);
+  const g = new THREE.Mesh(new THREE.CircleGeometry(.6, 40), new THREE.ShadowMaterial({ opacity: .16 })); g.rotation.x = -Math.PI / 2; g.position.y = .002; g.receiveShadow = true; S.add(g); S.add(m); return S;
+}
+const mk = () => CHIBI.girl();
+let tris = 0, ol = 0;
+if (HERO) {
+  const m = mk(); m.rotation.y = .42; tris = m.userData.tris; const S = stage(m), cam = new THREE.PerspectiveCamera(16, 1, .05, 30); cam.position.set(0, .86, 2.05); cam.lookAt(0, .7, 0);
+  R.setViewport(0, 0, W, H); R.setScissor(0, 0, W, H); R.render(S, cam);
+} else {
+  el('', '<div id="hd">คีลี · นักเดินทางสาว — ตัวละครจิบิ "ลงสีมือ" ทดลอง<span>KEALEE wanderer · hand-painted low-poly chibi · style test (original character) · not in the game</span></div>');
+  const views = [[0, 'ด้านหน้า', 'front'], [.68, 'มุม 3/4', '3/4 view'], [Math.PI, 'ด้านหลัง', 'back'], [Math.PI / 2, 'ด้านข้าง', 'side']], CW = 370, X0 = 60;
+  views.forEach(([yaw, th, en], i) => {
+    const m = mk(); m.rotation.y = yaw; tris = m.userData.tris; ol = m.userData.olTris; const S = stage(m), cam = new THREE.PerspectiveCamera(17, CW / 700, .05, 30);
+    cam.position.set(0, .95, 3.55); cam.lookAt(0, .52, 0); const x = X0 + i * CW; R.setViewport(x, H - 100 - 700, CW, 700); R.setScissor(x, H - 100 - 700, CW, 700); R.render(S, cam);
+    el('a', `${th}<span>${en}</span>`, { left: x + 'px' });
+  });
+  const P = ['#7c3d22', '#f1e6cf', '#7d9862', '#3f6f7d', '#dea14a', '#5c3522', '#4a3e4c'];
+  el('', `<div id="ft">${tris.toLocaleString()} สามเหลี่ยม · tris (+ เส้นขอบ outline ${ol.toLocaleString()})<br>สี · palette ${P.map(c => `<i class="sw" style="background:${c}"></i>`).join('')}</div>`);
+}
+window.__tris = { body: tris, outline: ol }; window.__done = true;
+</script></body></html>
