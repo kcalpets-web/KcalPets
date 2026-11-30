@@ -1,0 +1,47 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Star Tree</title>
+<style>
+body{margin:0;background:#f6f1e7;font-family:system-ui,'Noto Sans Thai',sans-serif;color:#2e2620;width:720px}
+h1{font-size:30px;margin:22px 24px 4px}.sub{margin:0 24px 14px;color:#6d6257;font-size:17px}
+.tier{margin:10px 20px;border-radius:18px;padding:12px 14px;background:#fff;box-shadow:0 2px 0 #0001}
+.tt{font-weight:800;font-size:20px;margin-bottom:8px;display:flex;justify-content:space-between}
+.tt small{font-weight:600;color:#7a6f63;font-size:15px}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.it{width:96px;height:96px;border-radius:14px;border:6px solid var(--c);background:#faf7f2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;line-height:1;flex:none}
+.it b{font-size:15px;margin-top:6px;color:#d49a00;letter-spacing:1px}
+.op{font-size:22px;font-weight:800;color:#8a7d70;flex:none}.ar{font-size:24px;color:#8a7d70;flex:none}
+.mat{width:54px;height:54px;border-width:4px;font-size:22px;border-radius:10px}
+.up{text-align:center;margin:4px 0 2px;font-size:17px;font-weight:700;color:#5a4f45}
+.up .big{display:inline-flex;align-items:center;gap:8px;background:#efe6d6;border-radius:12px;padding:6px 12px}
+.g{--c:#9a9fae}.gr{--c:#3fae5a}.bl{--c:#3d8cf0}.pu{--c:#a456f0}.go{--c:#f0b020}
+.cnt{font-size:15px;color:#6d6257;margin-top:6px}
+.box{margin:14px 20px;border-radius:18px;padding:14px 16px;background:#3b302a;color:#f6efe4;font-size:17px;line-height:1.55}
+.box h3{margin:0 0 6px;font-size:20px}
+</style></head><body>
+<h1>⭐ ผังอัปดาวอาวุธ</h1>
+<p class="sub">ตัวอย่าง: ดาบมือเดียว · วัตถุดิบ = ของ<b>ประเภทเดียวกัน ขอบเดียวกัน</b> (ชื่ออะไรก็ได้) · ข้ามขอบไม่ได้</p>
+
+<div class="tier"><div class="tt">⬜ ขอบเทา <small>ดาวละ +3%</small></div>
+<div class="row"><div class="it g">🗡️<b>☆☆☆</b></div><span class="op">+</span><div class="it g mat">🗡️</div><span class="ar">→</span><div class="it g">🗡️<b>★☆☆</b></div><span class="op">+</span><div class="it g mat">🗡️</div><span class="ar">→</span><div class="it g">🗡️<b>★★☆</b></div></div>
+<div class="row" style="margin-top:6px"><span class="op" style="width:140px;text-align:right">+</span><div class="it g mat">🗡️</div><span class="ar">→</span><div class="it g">🗡️<b>★★★</b></div><div class="cnt" style="margin-left:10px">ใช้ดาบเทา<br><b>4 ชิ้น</b></div></div></div>
+
+<div class="up"><span class="big"><span class="it g mat" style="width:46px;height:46px;font-size:18px">★3</span>+<span class="it g mat" style="width:46px;height:46px;font-size:18px">★3</span>→ ขอบใหม่ 0 ดาว ⬇</span></div>
+
+<div class="tier"><div class="tt">🟩 ขอบเขียว <small>+12% · ดาวละ +3%</small></div>
+<div class="row"><div class="it gr">🗡️<b>☆☆☆</b></div><span class="op">+</span><div class="it gr mat">🗡️</div><span class="ar">→</span><div class="it gr">🗡️<b>★☆☆</b></div><span class="ar">…</span><div class="it gr">🗡️<b>★★★</b></div><div class="cnt" style="margin-left:6px">= ดาบเทา<br><b>32 ชิ้น</b></div></div></div>
+
+<div class="up"><span class="big">🟩★3 + 🟩★3 → 🟦 0 ดาว ⬇</span></div>
+<div class="tier"><div class="tt">🟦 ขอบฟ้า <small>+25%</small></div><div class="row"><div class="it bl">🗡️<b>☆☆☆</b></div><span class="ar">…</span><div class="it bl">🗡️<b>★★★</b></div><div class="cnt" style="margin-left:10px">0 ดาว = <b>64</b> · 3 ดาว = <b>256</b> ชิ้นเทา<br>(หรือดรอปฟ้าจากบอส)</div></div></div>
+<div class="up"><span class="big">🟦★3 + 🟦★3 → 🟪 0 ดาว ⬇</span></div>
+<div class="tier"><div class="tt">🟪 ขอบม่วง <small>+40%</small></div><div class="row"><div class="it pu">🗡️<b>☆☆☆</b></div><span class="ar">…</span><div class="it pu">🗡️<b>★★★</b></div><div class="cnt" style="margin-left:10px">0 ดาว = <b>512</b> · 3 ดาว = <b>2,048</b><br>(หรือดรอปม่วงจากบอส)</div></div></div>
+<div class="up"><span class="big">🟪★3 + 🟪★3 → 🟨 0 ดาว ⬇</span></div>
+<div class="tier"><div class="tt">🟨 ขอบทอง <small>+60% · สูงสุด +69%</small></div><div class="row"><div class="it go">🗡️<b>☆☆☆</b></div><span class="ar">…</span><div class="it go">🗡️<b>★★★</b></div><div class="cnt" style="margin-left:10px">0 ดาว = <b>4,096</b> ชิ้นเทา<br>= ม่วง 0 ดาว 8 ชิ้น</div></div></div>
+
+<div class="box"><h3>🔥 หลอมย่อย (คืนตามจริงจนถึงขอบเทา)</h3>
+🟩 เขียว 0 ดาว → <b>เศษดาบ 8</b> · 🟩 เขียว 2 ดาว → <b>เศษดาบ 24</b><br>
+🟦 ฟ้า 0 ดาว → <b>เศษดาบ 64</b> · เศษ 1 ชิ้น = ดาบเทา 1 ชิ้น<br>
++ เหรียญที่ใช้อัปเลเวลคืน 30%</div>
+<div class="box" style="background:#efe6d6;color:#3b302a"><h3>📌 กติกา</h3>
+• ผลลัพธ์ได้ <b>ชื่อ ความสามารถ และเลเวล</b> ของชิ้นหลัก (เลเวลใช้ชิ้นที่สูงกว่า)<br>
+• วัตถุดิบที่มีดาวอยู่แล้ว ยังให้ +1 ดาวเท่านั้น → ควรหลอมเป็นเศษก่อนใช้<br>
+• ประเภท: ดาบมือเดียว · สองมือ · หอก · ธนู · โล่ · ชุด (แยกกัน)</div>
+<div style="height:16px"></div></body></html>
