@@ -1,0 +1,45 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Base body</title>
+<style>
+html,body{margin:0;background:#9c9c9a;font-family:'Noto Sans Thai','Sarabun',system-ui,sans-serif}
+#w{position:relative;width:1600px;height:900px;overflow:hidden;background:linear-gradient(#bdbdba,#a2a29f)}
+canvas{position:absolute;left:0;top:0}
+#hd{position:absolute;left:24px;top:10px;font-size:20px;color:#2c2a26;font-weight:700;z-index:3}
+#hd span{font-weight:400;color:#4e4b44;font-size:13px;margin-left:10px}
+.rl{position:absolute;left:24px;font-size:13px;color:#2f2d29;font-weight:700;z-index:3}
+.ref{position:absolute;overflow:hidden;background:#3a3a3a}
+.ref img{position:absolute;filter:brightness(1.75) contrast(1.05);transform-origin:0 0}
+.g{position:absolute;height:0;border-top:1px dashed;z-index:2}
+.gl{position:absolute;font-size:11px;z-index:3;white-space:nowrap}
+.cap{position:absolute;font-size:12px;color:#3a3732;text-align:center;z-index:3}
+</style></head><body><div id="w"><div id="hd">คีลี · โครงร่างพื้นฐาน เทียบสัดส่วนกับภาพอ้างอิง<span>KEALEE base body (structure only) · top: ours · bottom: reference frames at the same height · dashed guides = measured reference ratios</span></div></div>
+<script type="module">
+import * as THREE from '../../../lib/three.module.min.js';
+import { baseBody, M } from './base-body.js';
+const W = 1600, H = 900, wrap = document.getElementById('w'), el = (c, html, st) => { const d = document.createElement('div'); d.className = c; d.innerHTML = html; Object.assign(d.style, st || {}); wrap.appendChild(d); return d };
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+R.setPixelRatio(2); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping; R.setScissorTest(true); R.setClearColor(0, 0); wrap.appendChild(R.domElement);
+const GUIDES = [['top', 'หัว · head top', '#c0392b'], ['chin', 'คาง · chin', '#8e44ad'], ['shoulder', 'ไหล่ · shoulders', '#2471a3'], ['crotch', 'เป้า · crotch', '#1e8449'], ['knee', 'เข่า · knees', '#b9770e'], ['sole', 'ฝ่าเท้า · soles', '#2c3e50']];
+const REFS = window.__refs || [], CW = 370, X0 = 120, ROW = [[52, 400], [470, 400]];   /* [top, height] per row */
+const views = [[0, 'หน้า · front'], [.62, 'มุม 3/4'], [Math.PI / 2, 'ข้าง · side'], [Math.PI, 'หลัง · back']];
+const FIG = 330;   /* figure height in px (top → sole) in both rows */
+function scene(m) { const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff8f0', '#a89a8e', 1.9)); const k = new THREE.DirectionalLight('#fff0dc', 1.1); k.position.set(-1.5, 4, 3); S.add(k); const r = new THREE.DirectionalLight('#cfe0ff', .35); r.position.set(2, 2, -3); S.add(r); S.add(m); return S }
+views.forEach(([yaw, lab], i) => {
+  const x = X0 + i * CW, [ry, rh] = ROW[0], m = baseBody(); m.rotation.y = yaw; const S = scene(m);
+  /* camera like the reference: a little above, looking slightly down; distance chosen so the figure is FIG px tall */
+  const cam = new THREE.PerspectiveCamera(22, CW / rh, .05, 40), at = new THREE.Vector3(0, .5, 0);
+  const put = d => { cam.position.set(0, .5 + d * .28, d); cam.lookAt(at); cam.updateMatrixWorld(); cam.updateProjectionMatrix() };
+  const py = y => { const v = new THREE.Vector3(0, y, 0).project(cam); return (1 - v.y) / 2 * rh };
+  let d = 3; for (let k = 0; k < 30; k++) { put(d); const h = py(0) - py(1); d *= h / FIG }
+  put(d); const off = (rh - FIG) / 2 - py(1); cam.setViewOffset(CW, rh, 0, -off, CW, rh);
+  R.setViewport(x, H - ry - rh, CW, rh); R.setScissor(x, H - ry - rh, CW, rh); R.render(S, cam);
+  for (const [k, , c] of GUIDES) { const y = ry + py(M[k]) + off; el('g', '', { left: x + 10 + 'px', top: y + 'px', width: CW - 20 + 'px', borderColor: c }) }
+  el('cap', lab, { left: x + 'px', width: CW + 'px', top: ry + rh - 16 + 'px' });
+  /* the reference frame at the same figure height */
+  const rf = REFS[i]; if (rf) { const [ty, th] = ROW[1], box = el('ref', '', { left: x + 6 + 'px', top: ty + 'px', width: CW - 12 + 'px', height: th + 'px' }), img = new Image(); img.src = rf.src;
+    const s = FIG / (rf.bottom - rf.top), top0 = (th - FIG) / 2; Object.assign(img.style, { transform: `scale(${s})`, left: (CW - 12) / 2 - rf.cx * s + 'px', top: top0 - rf.top * s + 'px' }); box.appendChild(img);
+    for (const [k, , c] of GUIDES) { const y = ty + top0 + (1 - M[k]) * FIG; el('g', '', { left: x + 10 + 'px', top: y + 'px', width: CW - 20 + 'px', borderColor: c }) } }
+});
+for (const [k, lab, c] of GUIDES) for (const [ry, rh] of ROW) el('gl', lab, { left: '8px', top: ry + (rh - FIG) / 2 + (1 - M[k]) * FIG - 7 + 'px', color: c });
+el('rl', 'ของเรา · ours', { top: ROW[0][0] + 8 + 'px', left: '1480px' }); el('rl', 'อ้างอิง · reference', { top: ROW[1][0] - 18 + 'px', left: '1480px' });
+window.__done = true;
+</script></body></html>

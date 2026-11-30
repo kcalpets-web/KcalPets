@@ -376,3 +376,4 @@ export function girl(o = {}) {
   G.userData.name = ['คีลี นักเดินทาง', 'KEALEE wanderer']; G.userData.chinY = new V(0, HC.y - (VS ? .162 : .15), 0).applyMatrix4(XF).y; G.userData.v = o.v || ''; return G;
 }
 export const CHIBI = { girl };
+export { tube, box, Painter, rng };   /* shared with base-body.js */
