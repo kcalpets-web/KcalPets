@@ -54,7 +54,7 @@ function box(c, h, X = new V(1, 0, 0), Y = new V(0, 1, 0), Z = new V(0, 0, 1), t
 /* ---------------- painter ---------------- */
 const KEY = new V(-.45, .78, .55).normalize(), COOL = col('#7d86b8'), WARM = col('#fff0d8');
 class Painter {
-  constructor(seed) { this.R = rng(seed); this.L = { b: { p: [], c: [] }, f: { p: [], c: [] } } }
+  constructor(seed) { this.R = rng(seed); this.L = { b: { p: [], c: [] }, f: { p: [], c: [] }, s: { p: [], c: [] }, h: { p: [], c: [] } } }
   /* o: base (Color | fn(p,n,t,a) → Color) · y0,y1 gradient span · lo,hi gradient values · ao [[y, width, amt]] · vr jitter · layer 'b' (outlined) | 'f' (no outline) · flat (no baked light) */
   add(T, o) {
     const K = this.L[o.layer || 'b'], vr = o.vr ?? .035;
@@ -74,6 +74,7 @@ class Painter {
           if (l < 0) c.lerp(c.clone().multiply(o.cool || COOL).multiplyScalar(1.15), Math.min(o.coolMax ?? .45, -l * .6)); else c.lerp(c.clone().multiply(WARM).multiplyScalar(1.12), l * .35);
           c.multiplyScalar(.86 + .2 * Math.max(0, l));
         }
+        if (!o.flat) { const h = (this.R() - .5) * (o.hj ?? .05); c.r *= 1 + h; c.b *= 1 - h }
         K.p.push(p.x, p.y, p.z); c.toArray(K.c, K.c.length);
       }
     }
@@ -87,16 +88,26 @@ class Painter {
     for (let i = 0; i < p.length; i += 3) { const a = map.get(key(i)), l = Math.hypot(...a) || 1; q[i] = p[i] + a[0] / l * w; q[i + 1] = p[i + 1] + a[1] / l * w; q[i + 2] = p[i + 2] + a[2] / l * w }
     const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.BufferAttribute(q, 3)); return h;
   }
+  smooth(g) {
+    const p = g.attributes.position.array, n = g.attributes.normal.array, map = new Map(), key = i => Math.round(p[i] * 2e4) + ',' + Math.round(p[i + 1] * 2e4) + ',' + Math.round(p[i + 2] * 2e4);
+    for (let i = 0; i < p.length; i += 3) { const k = key(i), a = map.get(k) || [0, 0, 0]; a[0] += n[i]; a[1] += n[i + 1]; a[2] += n[i + 2]; map.set(k, a) }
+    for (let i = 0; i < p.length; i += 3) { const a = map.get(key(i)), l = Math.hypot(...a) || 1; n[i] = a[0] / l; n[i + 1] = a[1] / l; n[i + 2] = a[2] / l }
+    g.attributes.normal.needsUpdate = true; return g;
+  }
   group(o = {}) {
     const G = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, metalness: 0, side: THREE.DoubleSide });
-    mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+    mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance += vColor * ${(o.self ?? .14).toFixed(3)};`).replace('#include <dithering_fragment>', `#include <dithering_fragment>
       { vec3 Vd = normalize(vViewPosition); float fr = pow(1.0 - clamp(abs(dot(normal, Vd)), 0.0, 1.0), 3.0); float up = clamp(normal.y * .5 + .5, 0.0, 1.0);
         gl_FragColor.rgb += vec3(1.0, .93, .82) * fr * (.25 + .75 * up) * ${(o.rim ?? .22).toFixed(3)}; }`) };
     const body = new THREE.Mesh(this.geo('b'), mat); body.castShadow = body.receiveShadow = true; G.add(body);
+    if (this.L.h.p.length) { const hm = new THREE.Mesh(this.geo('h'), mat); hm.castShadow = hm.receiveShadow = true; G.add(hm) }
+    if (this.L.s.p.length) { const sm = mat.clone(); sm.flatShading = false; sm.onBeforeCompile = sh => { mat.onBeforeCompile(sh); sh.fragmentShader = sh.fragmentShader.replace('totalEmissiveRadiance += vColor', 'totalEmissiveRadiance += vColor * 2.0 * vColor') }; const m2 = new THREE.Mesh(this.smooth(this.geo('s')), sm); m2.castShadow = m2.receiveShadow = true; G.add(m2);
+      if (o.outline) { const ol2 = new THREE.Mesh(this.hull(m2.geometry, o.outline), new THREE.MeshBasicMaterial({ color: o.olCol || '#2e2019', side: THREE.BackSide })); G.add(ol2) } }
     const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .9, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     if (this.L.f.p.length) G.add(new THREE.Mesh(this.geo('f'), fm));
-    if (o.outline) { const ol = new THREE.Mesh(this.hull(body.geometry, o.outline), new THREE.MeshBasicMaterial({ color: o.olCol || '#2e2019', side: THREE.BackSide })); G.add(ol); G.userData.olTris = ol.geometry.attributes.position.count / 3 }
-    G.userData.tris = (this.L.b.p.length + this.L.f.p.length) / 9; return G;
+    if (o.outline) { const ol = new THREE.Mesh(this.hull(body.geometry, o.outline), new THREE.MeshBasicMaterial({ color: o.olCol || '#2e2019', side: THREE.BackSide })); G.add(ol); G.userData.olTris = ol.geometry.attributes.position.count / 3 + this.L.s.p.length / 9 }
+    G.userData.tris = (this.L.b.p.length + this.L.f.p.length + this.L.s.p.length + this.L.h.p.length) / 9; return G;
   }
 }
 
@@ -105,7 +116,7 @@ const HC = new V(0, .835, .0), HR = new V(.142, .148, .136);
 /* head profile: dy, side, front, back, cz */
 const HEADP = [[-.15, .018, .02, .02, .03], [-.138, .045, .045, .04, .028], [-.117, .074, .078, .068, .022], [-.088, .104, .106, .098, .015], [-.052, .13, .126, .12, .008], [-.012, .143, .134, .132, .004],
   [.03, .146, .134, .137, 0], [.07, .14, .126, .136, -.002], [.105, .122, .108, .124, -.004], [.13, .094, .082, .1, -.006], [.147, .055, .046, .06, -.008]];
-function headTris(R) { return tube(HEADP.map(([dy, s, f, b, cz]) => ({ p: [0, HC.y + dy, HC.z + cz], f, b, s })), 18, { ref: new V(0, 0, 1), rot: Math.PI / 18, cap0: -.004, cap1: .006, R }) }
+function headTris(R) { return tube(HEADP.map(([dy, s, f, b, cz]) => ({ p: [0, HC.y + dy, HC.z + cz], f, b, s })), 22, { ref: new V(0, 0, 1), rot: Math.PI / 22, cap0: -.004, cap1: .006, R }) }
 /* point on the hair shell at yaw th (0 = front, + = her left = +x), pitch ph · below the equator the hair falls straight (bob) */
 function shell(th, ph, sc = 1) {
   const below = ph < 0, hz = below ? 1 - .1 * Math.sin(-ph) : Math.cos(ph), hy = Math.sin(ph) * (below ? 1.25 : 1);
@@ -117,12 +128,12 @@ function lock(L, R) {
   const N = L.n || 6, secs = [], refs = [];
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1), e = L.ease ? t ** L.ease : t, th = L.a[0] + (L.b[0] - L.a[0]) * e + (L.bend || 0) * Math.sin(Math.PI * t), ph = L.a[1] + (L.b[1] - L.a[1]) * t;
-    const p = shell(th, ph, 1 + (L.lift ?? .05) * Math.sin(Math.PI * Math.min(1, t * 1.25)) + (L.root ?? 0) * (1 - t));
+    const p = shell(th, ph, 1 + (L.lift ?? .05) * Math.sin(Math.PI * Math.min(1, t * 1.25)) + (L.root ?? -.07) * (1 - t) ** 2);
     const ow = outw(th, ph); p.addScaledVector(ow, (L.curl || 0) * t ** 2.2);
-    const w = L.w * (1 - .9 * t ** (L.tp ?? 1.6)) + .002, h = (L.h ?? .016) * (1 - .6 * t) + .002;
+    const w = L.w * (1 - .62 * t ** (L.tp ?? 2.2)) * Math.min(1, .35 + t * 2.6) + .002, h = (L.h ?? .016) * (1 - .6 * t) + .002;
     secs.push({ p: p.toArray(), f: h, b: h * .55, s: w }); refs.push(ow);
   }
-  return tube(secs, 4, { ref: i => refs[i].clone(), cap0: false, cap1: .004, R });
+  return tube(secs, 4, { ref: i => refs[i].clone(), cap0: false, cap1: .012, R });
 }
 /* spiral locks around a centre on the back of the head */
 function swirl(c0, c1, R, k = 7, sz = .55) {
@@ -131,7 +142,7 @@ function swirl(c0, c1, R, k = 7, sz = .55) {
     const a0 = j / k * Math.PI * 2, secs = [], refs = [];
     for (let i = 0; i < 6; i++) {
       const t = i / 5, rr = .05 + sz * t, a = a0 + 2.3 * t, th = c0 + Math.cos(a) * rr * 1.05, ph = c1 + Math.sin(a) * rr * .95;
-      const p = shell(th, ph, 1.13 + .04 * Math.sin(Math.PI * t) - .06 * t); refs.push(outw(th, ph));
+      const p = shell(th, ph, 1.09 + .025 * Math.sin(Math.PI * t) - .06 * t * t); refs.push(outw(th, ph));
       secs.push({ p: p.toArray(), f: .018 * (1 - .5 * t) + .003, b: .007, s: .05 * (1 - .75 * t) + .004 });
     }
     T.push(tube(secs, 4, { ref: i => refs[i].clone(), cap0: .004, cap1: .004, R }));
@@ -169,15 +180,15 @@ export function girl(o = {}) {
   /* --- head --- */
   const HT = headTris(R);
   B.add(HT, { base: (p) => { const c = C.skin.clone(); const ch = Math.exp(-(((Math.abs(p.x) - .078) / .035) ** 2) - (((p.y - HC.y + .045) / .03) ** 2)) * (p.z > .05 ? 1 : 0); return c.lerp(C.blush, ch * .45) },
-    y0: HC.y - .16, y1: HC.y + .06, lo: .96, hi: 1.03, cool: col('#f0a88c'), coolMax: .3, ao: [[HC.y - .15, .015, .1]] });
+    y0: HC.y - .16, y1: HC.y + .06, lo: .97, hi: 1.02, cool: col('#f6b49a'), coolMax: .25, ao: [[HC.y - .15, .015, .1], [HC.y + .1, .05, .22]], layer: 's', hj: .02 });
   /* eyes · brows · mouth (decals) */
   for (const s of [-1, 1]) {
     const e = faceOn(HT, s * .37, -.11);
-    B.add(decal(e, almond(.0185, .0135, .0105, 12), .0012, s * .03), { base: C.eye, flat: true, layer: 'f' });
-    B.add(decal(e, almond(.009, .006, .005, 8).map(([x, y]) => [x - s * .002, y - .0035]), .0021, 0), { base: C.eyeL, flat: true, layer: 'f' });
+    B.add(decal(e, almond(.0175, .0165, .0125, 14), .0012, s * .03), { base: C.eye, flat: true, layer: 'f' });
+    B.add(decal(e, almond(.0105, .0105, .0095, 10).map(([x, y]) => [x - s * .001, y - .002]), .0021, 0), { base: C.eyeL, flat: true, layer: 'f' });
     B.add(decal(e, almond(.0035, .0035, .0035, 6).map(([x, y]) => [x + s * .005 * 0 - .004 * s, y + .005]), .0028), { base: col('#fff6ea'), flat: true, layer: 'f' });
-    B.add(decal(e, [[-.02, .0105], [.016, .0115], [.024, .017], [-.018, .016]].map(([x, y]) => [x * s, y + .0005]), .0016, s * .02), { base: C.eye, flat: true, layer: 'f' });   /* upper lash line */
-    const b2 = faceOn(HT, s * .37, .07);
+    B.add(decal(e, [[-.019, .0125], [.016, .014], [.023, .0185], [-.017, .0168]].map(([x, y]) => [x * s, y + .0005]), .0016, s * .02), { base: C.eye, flat: true, layer: 'f' });   /* upper lash line */
+    const b2 = faceOn(HT, s * .37, .095);
     B.add(decal(b2, [[-.016, .0], [.0, .004], [.016, .001], [.016, .0045], [.0, .0075], [-.016, .0035]].map(([x, y]) => [x * s, y]), .0016), { base: C.brow, flat: true, layer: 'f' });
   }
   { const m = faceOn(HT, 0, -.43); B.add(decal(m, [[-.011, .001], [0, -.0025], [.011, .001], [0, -.0005]], .0012), { base: C.lip, flat: true, layer: 'f' }) }
@@ -189,7 +200,7 @@ export function girl(o = {}) {
     c.lerp(C.hairL, Math.max(0, ridge) * .35 + sheen * .55 * Math.max(0, ridge + .3));
     return c.lerp(C.hairD, sstep(HC.y - .05, HC.y - .22, p.y) * .45);
   };
-  const H = { base: hairCol, y0: HC.y - .25, y1: HC.y + .16, lo: .82, hi: 1.05, vr: .06 };
+  const H = { base: hairCol, y0: HC.y - .25, y1: HC.y + .16, lo: .82, hi: 1.05, vr: .06, layer: 'h' };
   /* scalp cap (hidden under locks, fills gaps) */
   { const cap = tube([[-.07, .13], [-.03, .138], [.02, .143], [.06, .137], [.095, .118], [.125, .088], [.145, .05], [.156, .0]].map(([dy, r]) => ({ p: [0, HC.y + .008 + dy * 1.08, HC.z - .004], f: r * 1.07 * 1.0, b: r * 1.12, s: r * 1.1 })), 18, { cap0: false, cap1: .004, rot: Math.PI / 18, R });
     B.add(cap, Object.assign({}, H, { keep: (c) => { const d = c.clone().sub(HC), th = Math.atan2(d.x, d.z), ph = Math.asin(Math.max(-1, Math.min(1, d.y / d.length()))); return !(Math.abs(th) < 1.35 && ph < .42) } })) }
@@ -203,15 +214,14 @@ export function girl(o = {}) {
   for (const s of [-1, 1]) locks.push({ a: [s * .95, .85], b: [s * 1.02, -.62], w: .065, h: .016, lift: .1, n: 8, curl: .035, bend: s * .05 });
   /* sides + back: a short bob, ends flicking out */
   for (const [th, ph, w, c] of [[1.35, -.6, .1, .05], [1.75, -.66, .11, .06], [2.2, -.62, .11, .05], [2.65, -.68, .11, .06], [3.0, -.62, .1, .05]]) for (const s of [-1, 1])
-    locks.push({ a: [s * (th - .12), .62], b: [s * (th + .08), ph], w, h: .018, lift: .13, n: 8, curl: c, bend: s * .06 });
+    locks.push({ a: [s * (th - .12), th > 2.1 ? .08 : .62], b: [s * (th + .08), ph], w, h: .018, lift: th > 2.1 ? .09 : .13, n: 8, curl: c, bend: s * .06 });
   /* crown: locks from the parting back over the top */
-  for (let i = 0; i < 6; i++) { const th = -1.25 + i * .5; locks.push({ a: [-.3 + th * .25, 1.32], b: [th * 1.25 + (th < -.2 ? -1.2 : 1.2) * (Math.abs(th) > .2 ? 1 : 0), .55], w: .11, h: .018, lift: .1, n: 7, bend: th * .1 }) }
-  locks.push({ a: [-.4, 1.3], b: [Math.PI, .7], w: .1, h: .018, lift: .1, n: 7 });
+  for (let i = 0; i < 7; i++) { const th = -1.5 + i * .5; locks.push({ a: [-.3 + th * .2, 1.2], b: [-.3 + th * 1.5, .5], w: .1, h: .016, lift: .035, n: 7, bend: th * .08 }) }
   for (const L of locks) B.add(lock(L, R), H);
   /* back swirl */
-  for (const T of swirl(Math.PI, .3, R, 7, .62)) B.add(T, Object.assign({}, H, { lo: .9, hi: 1.06 }));
+  for (const T of swirl(Math.PI, .24, R, 7, .5)) B.add(T, Object.assign({}, H, { lo: .9, hi: 1.06 }));
   /* short tail at the nape with an ochre tie */
-  { const top = shell(Math.PI, -.45, 1.0).add(new V(0, 0, -.01)); const tail = tube([[0, 0, 0, .03, .036], [-.006, -.04, -.022, .036, .04], [-.004, -.09, -.03, .032, .036], [.004, -.14, -.024, .022, .026], [.01, -.18, -.012, .008, .01]].map(([x, y, z, f, s]) => ({ p: [top.x + x, top.y + y, top.z + z], f, b: f, s, sp: .12 })), 8, { ref: new V(0, 0, -1), cap0: .004, cap1: .01, R });
+  { const top = shell(Math.PI, -.45, 1.0).add(new V(0, 0, -.01)); const tail = tube([[0, 0, .012, .028, .034], [-.004, -.035, -.002, .032, .038], [-.002, -.075, -.006, .028, .032], [.004, -.115, .0, .018, .022], [.008, -.145, .01, .007, .009]].map(([x, y, z, f, s]) => ({ p: [top.x + x, top.y + y, top.z + z], f, b: f, s, sp: .12 })), 8, { ref: new V(0, 0, -1), cap0: .004, cap1: .01, R });
     B.add(tail, Object.assign({}, H, { y0: top.y - .2, y1: top.y })); const tie = tube([[0, .004, 0], [0, -.012, -.003]].map(([x, y, z]) => ({ p: [top.x + x, top.y - .028 + y, top.z - .022 + z], f: .036, s: .04 })), 10, { ref: new V(0, 0, -1), cap0: false, cap1: false, R });
     B.add(tie, { base: C.tie, y0: top.y - .05, y1: top.y, lo: .85, hi: 1.05 }) }
   /* --- neck + torso --- */
@@ -228,9 +238,9 @@ export function girl(o = {}) {
     const pts = [new V(s * .008, .684, .036), new V(s * .055, .672, .03), new V(s * .066, .645, .045), new V(s * .03, .628, .07)].map(p => p);
     B.add(slab(pts, new V(s * .15, .9, .45).normalize(), .006), { base: C.shirt, y0: .62, y1: .69, lo: .92, hi: 1.06 });
   }
-  B.add(tube([[0, .672, -.004], [0, .698, -.008]].map(p => ({ p, f: .044, b: .05, s: .058 })), 12, { cap0: false, cap1: false, rot: Math.PI / 12, R }), { base: C.shirt, y0: .66, y1: .7, lo: .85, hi: 1.02, keep: c => c.z < .015 });
+  B.add(tube([[0, .672, -.004], [0, .698, -.008]].map(p => ({ p, f: .044, b: .05, s: .058 })), 12, { cap0: false, cap1: false, rot: Math.PI / 12, R }), { base: C.scarf, y0: .66, y1: .7, lo: .82, hi: 1.04 });
   /* ochre neckerchief: a knot + a small triangle */
-  B.add(box(new V(.012, .66, .062), [.011, .009, .008], new V(1, 0, 0), new V(0, 1, 0), new V(0, 0, 1), .8), { base: C.scarf, y0: .645, y1: .665, lo: .85, hi: 1.05 });
+  B.add(box(new V(-.03, .672, .046), [.012, .01, .008], new V(1, 0, 0), new V(0, 1, 0), new V(0, 0, 1), .8), { base: C.scarf, y0: .645, y1: .665, lo: .85, hi: 1.05 });
   /* --- arms --- */
   for (const s of [-1, 1]) {
     const sh = [s * .088, .648, -.004], el = [s * .128, .545, .0], wr = [s * .156, .45, .014], ha = [s * .162, .415, .02];
@@ -257,7 +267,7 @@ export function girl(o = {}) {
   /* --- pleated skirt with an ochre hem --- */
   const SK = [[.475, .086, .081, .108, 0], [.44, .1, .094, .124, .05], [.39, .123, .116, .148, .1], [.345, .142, .136, .168, .13], [.333, .147, .141, .173, .13], [.318, .15, .144, .177, .13]];
   B.add(tube(SK.map(([y, f, b, s, sp]) => ({ p: [0, y, -.004], f, b, s, sp })), 24, { cap0: false, cap1: false, R }),
-    { base: (p, n, t, a) => (p.y < .336 ? C.trim : C.skirt.clone().lerp(C.skirtL, (Math.cos(a * 12) * .5 + .5) * .3)), y0: .32, y1: .47, lo: .74, hi: 1.08, ao: [[.465, .02, .22]] });
+    { base: (p, n, t, a, cen) => (cen.y < .336 ? C.trim : C.skirt.clone().lerp(C.skirtL, (Math.cos(a * 12) * .5 + .5) * .3)), y0: .32, y1: .47, lo: .74, hi: 1.08, ao: [[.465, .02, .22]] });
   /* --- legs + boots --- */
   for (const s of [-1, 1]) {
     const x = s * .048;
@@ -277,8 +287,8 @@ export function girl(o = {}) {
   /* --- travel sword in a sheath, diagonal on the back (hilt over her left shoulder) --- */
   { const a = new V(-.17, .25, -.16), b = new V(.13, .72, -.105), d = b.clone().sub(a).normalize(), side = d.clone().cross(new V(0, 0, -1)).normalize();
     const P = t => a.clone().lerp(b, t);
-    B.add(tube([0, .04, .5, .96, 1].map((t, i) => ({ p: P(t).toArray(), f: [.007, .011, .012, .013, .014][i], s: [.012, .022, .024, .025, .026][i] })), 6, { ref: new V(0, 0, -1), cap0: .012, cap1: false, R }),
-      { base: (p, n, t) => { const tt = p.clone().sub(a).dot(d) / b.distanceTo(a); return (tt < .06 || (tt > .5 && tt < .53) || tt > .95) ? C.brass : C.sheath }, y0: .25, y1: .72, lo: .78, hi: 1.08 });
+    B.add(tube([0, .04, .06, .07, .49, .5, .53, .54, .94, .95, 1].map((t, i) => ({ p: P(t).toArray(), f: Math.min(.014, .007 + t * .1) + (t > .93 || (t >= .5 && t <= .53) || t < .065 ? .0015 : 0), s: Math.min(.026, .012 + t * .25) + (t > .93 || (t >= .5 && t <= .53) || t < .065 ? .002 : 0) })), 6, { ref: new V(0, 0, -1), cap0: .012, cap1: false, R }),
+      { base: (p, n, t, aa, cen) => { const tt = cen.clone().sub(a).dot(d) / b.distanceTo(a); return (tt < .06 || (tt > .5 && tt < .53) || tt > .95) ? C.brass : C.sheath }, y0: .25, y1: .72, lo: .78, hi: 1.08 });
     const g0 = b.clone().addScaledVector(d, .006);
     B.add(box(g0.clone().addScaledVector(d, .006), [.044, .008, .011], side, d, new V(0, 0, -1).addScaledVector(d, 0)), { base: C.brass, y0: .7, y1: .75, lo: .85, hi: 1.12 });
     B.add(tube([.014, .03, .05, .07, .085].map(u => ({ p: g0.clone().addScaledVector(d, u).toArray(), f: .009, s: .009, sp: .1 })), 8, { cap0: false, cap1: false, R }), { base: (p, n, t) => (Math.floor(t * 8) % 2 ? C.grip : C.grip.clone().multiplyScalar(.7)), y0: .7, y1: .8, lo: .9, hi: 1.05 });

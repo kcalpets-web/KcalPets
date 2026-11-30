@@ -23,17 +23,17 @@ R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setScis
 const bc = document.createElement('canvas'); bc.width = bc.height = 128; { const g = bc.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(40,34,30,.55)'); gr.addColorStop(.6, 'rgba(40,34,30,.18)'); gr.addColorStop(1, 'rgba(40,34,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128) }
 const BLOB = new THREE.CanvasTexture(bc);
 function stage(m) {
-  const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff6ea', '#8e8378', 1.55));
-  const key = new THREE.DirectionalLight('#fff0dc', 1.25); key.position.set(-2.2, 4, 3.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
+  const S = new THREE.Scene(); S.add(new THREE.HemisphereLight("#fff6ea", "#b49884", 1.55));
+  const key = new THREE.DirectionalLight('#fff0dc', 1.25); key.position.set(-1.3, 4.2, 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.8, bottom: -1.2, near: .1, far: 20 }); key.shadow.bias = -.0004; key.shadow.normalBias = .004; S.add(key);
   const rim = new THREE.DirectionalLight('#ffe2c0', .55); rim.position.set(2.5, 2.5, -3); S.add(rim);
   const b = new THREE.Mesh(new THREE.PlaneGeometry(.62, .5), new THREE.MeshBasicMaterial({ map: BLOB, transparent: true, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = .001; S.add(b);
-  const g = new THREE.Mesh(new THREE.CircleGeometry(.6, 40), new THREE.ShadowMaterial({ opacity: .16 })); g.rotation.x = -Math.PI / 2; g.position.y = .002; g.receiveShadow = true; S.add(g); S.add(m); return S;
+  const g = new THREE.Mesh(new THREE.CircleGeometry(1.0, 48), new THREE.ShadowMaterial({ opacity: .1 })); g.rotation.x = -Math.PI / 2; g.position.y = .002; g.receiveShadow = true; S.add(g); S.add(m); return S;
 }
 const mk = () => CHIBI.girl();
 let tris = 0, ol = 0;
 if (HERO) {
-  const m = mk(); m.rotation.y = .42; tris = m.userData.tris; const S = stage(m), cam = new THREE.PerspectiveCamera(16, 1, .05, 30); cam.position.set(0, .86, 2.05); cam.lookAt(0, .7, 0);
+  const m = mk(); m.rotation.y = .42; tris = m.userData.tris; const S = stage(m), cam = new THREE.PerspectiveCamera(18, 1, .05, 30); cam.position.set(0, .92, 2.1); cam.lookAt(0, .76, 0);
   R.setViewport(0, 0, W, H); R.setScissor(0, 0, W, H); R.render(S, cam);
 } else {
   el('', '<div id="hd">คีลี · นักเดินทางสาว — ตัวละครจิบิ "ลงสีมือ" ทดลอง<span>KEALEE wanderer · hand-painted low-poly chibi · style test (original character) · not in the game</span></div>');
