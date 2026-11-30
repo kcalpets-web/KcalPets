@@ -14,7 +14,15 @@ export const WOLF_SKINS = {
 /* glow per skin: eye = emissive strength on the iris · saddle = emissive on the back marking (ember coals) */
 const GLOW = { shadow: { eye: .45 }, ember: { eye: .35, saddle: ['#ff5a14', .12] }, snow: { eye: .25 } };
 
+/* shared per skin, made once on first use and reused by every wolf (skinWolf allocates nothing per call · never dispose these: userData.keep) */
+const MATS = {};
+function glowMats(key, saddleBase) { const G = GLOW[key], M = MATS[key] || (MATS[key] = {});
+  if (G.eye && !M.eye) { M.eye = new THREE.MeshStandardMaterial({ color: WOLF_SKINS[key].eye, roughness: .25, emissive: WOLF_SKINS[key].eye, emissiveIntensity: G.eye }); M.eye.userData.keep = 1 }
+  if (G.saddle && !M.saddle && saddleBase) { M.saddle = saddleBase.clone(); M.saddle.emissive.set(G.saddle[0]); M.saddle.emissiveIntensity = G.saddle[1]; M.saddle.userData.keep = 1 }
+  return M }
+
+/* call right after buildWolf (before the first render): swaps the iris (krigq's own eye material, not yet on the GPU) and the saddle onto the shared glow materials */
 export function skinWolf(g, key) { const G = GLOW[key]; if (!G) return g;
-  g.traverse(o => { if (o.name === 'eyeO' && G.eye) { const m = o.children[0]?.material; if (m) { m.emissive = new THREE.Color(WOLF_SKINS[key].eye); m.emissiveIntensity = G.eye } }
-    if (o.name === 'saddle' && G.saddle) o.children.forEach(c => { if (c.isMesh) { c.material = c.material.clone(); c.material.emissive = new THREE.Color(G.saddle[0]); c.material.emissiveIntensity = G.saddle[1] } }) });
+  g.traverse(o => { if (o.name === 'eyeO' && G.eye) { const e = o.children[0]; if (e?.isMesh) e.material = glowMats(key).eye }
+    if (o.name === 'saddle' && G.saddle) o.children.forEach(c => { if (c.isMesh) c.material = glowMats(key, c.material).saddle }) });
   return g }
