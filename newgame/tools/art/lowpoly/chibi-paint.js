@@ -144,7 +144,7 @@ function shell(th, ph, sc = 1) {
   let hz, hy;
   if (ph >= 0) { hz = Math.cos(ph); hy = Math.sin(ph) * (1 + .14 * Math.sin(ph) ** 4) }
   else { const u = Math.min(1.2, -ph / .7); hz = 1 + .14 * Math.sin(Math.PI * Math.min(u, 1) * .72) - .1 * u ** 3; hy = Math.sin(ph) * 1.25 }
-  return new V(Math.sin(th) * HR.x * 1.1 * .985 * hz * sc, HC.y + .006 + hy * HR.y * 1.1 * .97 * (ph < 0 ? 1 : sc), HC.z + Math.cos(th) * HR.z * 1.12 * (.97 - .133 * sstep(1.3, 1.9, Math.abs(Math.atan2(Math.sin(th), Math.cos(th))))) * hz * sc);
+  return new V(Math.sin(th) * HR.x * 1.1 * .985 * hz * sc, HC.y + .006 + hy * HR.y * 1.1 * .97 * (ph < 0 ? 1 : sc), HC.z + Math.cos(th) * HR.z * 1.12 * (.97 - .03 * sstep(1.3, 1.9, Math.abs(Math.atan2(Math.sin(th), Math.cos(th))))) * hz * sc);
 }
 const outw = (th, ph) => new V(Math.sin(th) * Math.cos(Math.max(ph, -.2)), Math.sin(Math.max(ph, -.2)) * .8, Math.cos(th) * Math.cos(Math.max(ph, -.2))).normalize();
 /* one BIG planar lock: a diamond section (sharp ridge, flat halves) with 8 verts so strokes can be painted along it · 11 sections */
@@ -165,7 +165,7 @@ function bun(R) {
   const P0 = shell(Math.PI, .3, 1.0), N = outw(Math.PI, .3), U = new V(1, 0, 0), W = N.clone().cross(U).normalize(), T = {};
   T.dome = tube([[-.035, .07], [-.01, .07], [.008, .06], [.02, .035]].map(([h, r]) => ({ p: P0.clone().addScaledVector(N, h).toArray(), f: r, s: r })), 14, { ref: W.clone(), cap0: false, cap1: .005, R });
   const secs = [], M = 22;
-  for (let i = 0; i < M; i++) { const t = i / (M - 1), ang = -.6 + 1.25 * Math.PI * 2 * t, r = .075 * (1 - .84 * t), hgt = -.004 + .024 * t - .006 * t * t;
+  for (let i = 0; i < M; i++) { const t = i / (M - 1), ang = -.6 + 1.25 * Math.PI * 2 * t, r = .075 * (1 - .84 * t), hgt = .006 + .022 * t - .006 * t * t;
     secs.push({ p: P0.clone().addScaledVector(N, hgt).addScaledVector(U, Math.cos(ang) * r).addScaledVector(W, Math.sin(ang) * r).toArray(), f: .012 * (1 - .3 * t), b: .008, s: .035 * (1 - .45 * t) }) }
   T.rib = tube(secs, 8, { ref: N.clone(), cap0: .009, cap1: .006, R });
   return T;
@@ -239,7 +239,7 @@ export function girl(o = {}) {
   };
   const H = { tex: 'hair', base: hairFor(0), lo: 1, hi: 1, y0: 0, y1: 1, vr: 0, hj: 0, nolight: true, crease: 2, layer: 's', xf: XF };
   /* scalp cap under the locks */
-  { const cap = tube([[-.07, .13], [-.03, .138], [.02, .143], [.06, .137], [.095, .118], [.125, .088], [.145, .05], [.156, .0]].map(([dy, r]) => ({ p: [0, HC.y + .008 + dy * 1.08, HC.z - .004], f: r * 1.07, b: r * 1.12, s: r * 1.16 })), 20, { cap0: false, cap1: .004, rot: Math.PI / 20, R });
+  { const cap = tube([[-.07, .13], [-.03, .138], [.02, .143], [.06, .137], [.095, .118], [.125, .088], [.145, .05], [.156, .0]].map(([dy, r]) => ({ p: [0, HC.y + .008 + dy * 1.08, HC.z - .004], f: r * 1.07, b: r * 1.07, s: r * 1.16 })), 20, { cap0: false, cap1: .004, rot: Math.PI / 20, R });
     B.add(cap, Object.assign({}, H, { crease: false, base: (p) => C.hair.clone().lerp(C.hairD, .18), keep: (c) => { const d = c.clone().sub(HC), th = Math.atan2(d.x, d.z), ph = Math.asin(Math.max(-1, Math.min(1, d.y / d.length()))); return !(Math.abs(th) < 1.1 && ph < .6) } })) }
   const locks = [
     /* the signature fringe: one dominant S-swoop from the part on her right across the forehead past her left eye + a smaller lock on top */
@@ -267,7 +267,7 @@ export function girl(o = {}) {
   { const T = bun(R);
     B.add(T.rib, Object.assign({}, H, { crease: false, base: (p, n, t, a) => { const r = Math.cos(a); return C.hair.clone().lerp(C.hairL, Math.max(0, r) * (.2 + .3 * t)).lerp(C.hairD, Math.max(0, -r) * .5 + (1 - Math.abs(r)) * .12) } })) }
   /* short tail tucked under the bob, ochre tie just below the hair edge */
-  { const zb = -HR.z * 1.12 * .837 + .03, P = (y, z) => [0, HC.y + y, zb + z];
+  { const zb = -HR.z * 1.12 * .94 + .03, P = (y, z) => [0, HC.y + y, zb + z];
     B.add(tube([[-.06, 0, .024, .028], [-.1, .004, .03, .034], [-.14, .008, .027, .031], [-.18, .013, .018, .021], [-.21, .02, .007, .008]].map(([y, z, f, s]) => ({ p: P(y, z), f, b: f, s })), 8, { ref: new V(0, 0, -1), cap0: .004, cap1: .01, R }),
       Object.assign({}, H, { crease: false, base: (p, n, t) => C.hair.clone().lerp(C.hairD, .15 + .3 * t) }));
     B.add(tube([[-.122, .006], [-.136, .008]].map(([y, z]) => ({ p: P(y, z), f: .035, s: .039 })), 10, { ref: new V(0, 0, -1), cap0: false, cap1: false, R }), { tex: 'cloth', base: C.tie, y0: HC.y - .14, y1: HC.y - .12, lo: .85, hi: 1.05, xf: XF }) }
