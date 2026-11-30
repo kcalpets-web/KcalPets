@@ -45,9 +45,9 @@ export function buildBase(B, paint) {
   S(tube(TOR.map(([y, s, f, b]) => ({ p: [0, y, 0], f, b, s })), 8, { rot: Math.PI / 8, cap0: .006, cap1: false, R }), CLAY, { y0: .25, y1: .65, lo: .9, hi: 1.02 }, 'torso');
   /* --- arms (A-pose): shoulder → elbow ±0.17 → wrist → mitten hand, outer edge ±0.24 at y≈0.33 --- */
   for (const s of [-1, 1]) {
-    S(tube([[s * .085, .628, 0, .024], [s * .103, .608, 0, .02], [s * .14, .525, .002, .0165], [s * .158, .48, .003, .0155], [s * .163, .468, .003, .015], [s * .2, .395, .006, .0145], [s * .208, .378, .007, .014]].map(([x, y, z, r]) => ({ p: [x, y, z], f: r, s: r })), 7, { cap0: .012, cap1: false, R }), CLAY, { y0: .37, y1: .63, lo: .9, hi: 1.02 }, 'arm');
-    S(tube([[s * .208, .381, .007, .015, .012], [s * .215, .362, .009, .02, .0155], [s * .222, .343, .011, .02, .0155], [s * .226, .33, .012, .013, .011]].map(([x, y, z, f, w]) => ({ p: [x, y, z], f, s: w })), 7, { ref: new V(0, 0, 1), cap0: false, cap1: .008, R }), CLAY, { y0: .32, y1: .38, lo: .92, hi: 1.0 }, 'hand');
-    S(tube([[s * .205, .364, .02, .007], [s * .204, .35, .026, .006]].map(([x, y, z, r]) => ({ p: [x, y, z], f: r, s: r })), 6, { cap0: false, cap1: .004, R }), CLAY, { y0: .34, y1: .37, lo: .92, hi: 1.0 }, 'thumb');
+    S(tube([[s * .085, .628, 0, .024], [s * .103, .608, 0, .022], [s * .14, .525, .002, .0195], [s * .158, .48, .003, .017], [s * .163, .468, .004, .0165], [s * .2, .395, .016, .0145], [s * .208, .378, .021, .014]].map(([x, y, z, r]) => ({ p: [x, y, z], f: r, s: r })), 7, { cap0: .012, cap1: false, R }), CLAY, { y0: .37, y1: .63, lo: .9, hi: 1.02 }, 'arm');
+    S(tube([[s * .208, .381, .021, .015, .012], [s * .215, .362, .023, .02, .0155], [s * .222, .343, .025, .02, .0155], [s * .226, .33, .026, .013, .011]].map(([x, y, z, f, w]) => ({ p: [x, y, z], f, s: w })), 7, { ref: new V(-s * .26, 0, .97), cap0: false, cap1: .008, R }), CLAY, { y0: .32, y1: .38, lo: .92, hi: 1.0 }, 'hand');
+    S(tube([[s * .203, .364, .033, .007], [s * .201, .35, .039, .006]].map(([x, y, z, r]) => ({ p: [x, y, z], f: r, s: r })), 6, { cap0: false, cap1: .004, R }), CLAY, { y0: .34, y1: .37, lo: .92, hi: 1.0 }, 'thumb');
   }
   /* --- legs: thin sticks, far apart (centres ±0.097), slanting slightly back · small pointed feet, outer edge ±0.136 --- */
   for (const s of [-1, 1]) {
