@@ -1,0 +1,82 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Skill Tree Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2e2620;--mut:#7a6f63;--bg:#f6f1e7;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:'Noto Sans Thai',Loma,system-ui,sans-serif;color:var(--ink);width:1200px}
+h1{font-size:40px;margin:30px 36px 2px;letter-spacing:.3px}
+.sub{margin:0 36px 10px;color:#6d6257;font-size:19px;line-height:1.5}
+.chips{display:flex;gap:12px;margin:14px 36px 6px;flex-wrap:wrap}
+.chip{background:#fff;border-radius:16px;padding:10px 16px;font-size:17px;box-shadow:0 2px 0 #0001;display:flex;gap:10px;align-items:center}
+.chip b{font-size:22px}
+.chip.tot{background:#3b302a;color:#f6efe4}
+.br{position:relative;margin:22px 24px 0;border-radius:24px;background:var(--card);box-shadow:0 3px 0 #0001;overflow:hidden}
+.bh{display:flex;align-items:center;gap:14px;padding:16px 22px;background:var(--soft);border-bottom:3px solid var(--col)}
+.bh .bi{font-size:40px}.bh h2{margin:0;font-size:28px;color:var(--col)}
+.bh .bd{color:#5a4f45;font-size:16px;flex:1;line-height:1.4}
+.bh .bc{background:var(--col);color:#fff;border-radius:14px;padding:6px 14px;font-weight:800;font-size:18px;white-space:nowrap}
+.stage{position:relative}
+.band{position:absolute;left:0;right:0;border-top:2px dashed #0000000f}
+.band.alt{background:#00000005}
+.tl{position:absolute;left:14px;width:96px;font-size:14px;color:var(--mut);line-height:1.35;font-weight:600}
+.tl b{display:block;font-size:17px;color:var(--ink)}
+.lane{position:absolute;top:10px;font-size:15px;font-weight:800;color:#5a4f45;text-align:center;white-space:nowrap}
+svg.wires{position:absolute;inset:0;pointer-events:none}
+.nd{position:absolute;width:var(--w);height:126px;border-radius:18px;background:#fffdf9;border:4px solid var(--col);display:flex;flex-direction:column;align-items:center;padding:6px 6px 0;text-align:center;box-shadow:0 3px 0 #00000014}
+.nd .ic{font-size:32px;line-height:1.15}
+.nd .nm{font-size:15px;font-weight:800;line-height:1.2;margin-top:2px}
+.nd .ef{font-size:12.5px;color:#5a4f45;line-height:1.25;margin-top:2px}
+.nd .rk{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:var(--col);color:#fff;font-size:12.5px;font-weight:800;border-radius:10px;padding:1px 9px;white-space:nowrap}
+.nd .id{position:absolute;top:-10px;right:6px;background:#fff;border:2px solid #0001;border-radius:8px;font:600 10.5px ui-monospace,monospace;padding:0 4px;color:#8a7d70}
+.nd.cap{border-color:#e8a316;background:linear-gradient(#fff6d8,#ffe9a8);box-shadow:0 0 0 5px #ffd76a66,0 0 26px #f0b42088}
+.nd.cap .rk{background:#d98a00}
+.nd.cap::before{content:'👑';position:absolute;top:-20px;left:8px;font-size:24px}
+.nd.tbd{border:3px dashed #b3a796;background:#f3ede3;color:#8a7d70}
+.nd.tbd .nm{font-size:13.5px;color:#8a7d70}
+.nd.tbd .rk{background:#b3a796}
+.box{margin:24px 24px;border-radius:22px;padding:18px 22px;background:#3b302a;color:#f6efe4;font-size:17px;line-height:1.6;display:grid;grid-template-columns:1fr 1fr;gap:6px 26px}
+.box h3{margin:0 0 4px;font-size:20px;grid-column:1/-1}
+.lg{display:flex;gap:18px;margin:16px 36px 0;font-size:15px;color:#5a4f45;flex-wrap:wrap;align-items:center}
+.lg i{display:inline-block;width:26px;height:18px;border-radius:6px;vertical-align:-3px;margin-right:6px}
+</style></head><body>
+<h1>🌳 ต้นไม้สกิล · KEALEE</h1>
+<p class="sub">แผน (รออนุมัติ) · ได้ 1 แต้มต่อเลเวล + 1 แต้มต่อบอสอาณาจักร · ช่องชั้นถัดไปเปิดเมื่อใช้แต้ม <b>ในสายนั้น</b> ครบ · สกิล ✨ ยังปลดล็อกด้วยเนื้อเรื่อง แต้มใช้อัปเท่านั้น</p>
+<div class="chips" id="chips"></div>
+<div class="lg"><span><i style="background:#fffdf9;border:3px solid #999"></i>ช่องปกติ (×ขั้น · แต้ม/ขั้น)</span><span><i style="background:linear-gradient(#fff6d8,#ffe9a8);border:3px solid #e8a316"></i>👑 ปลายสาย</span><span><i style="background:#f3ede3;border:3px dashed #b3a796"></i>ช่องว่าง รอผู้ออกแบบ</span><span>เส้น = ต้องอัปช่องแม่ก่อน (ตัวเลขบนเส้น = ขั้นขั้นต่ำ)</span></div>
+<div id="tree"></div>
+<div class="box">
+ <h3>📌 กติกาย่อ</h3>
+ <div>🔸 แต้มรวม <b>56</b> = Lv1→50 (49) + บอสอาณาจักร 7</div>
+ <div>🔸 ราคาช่องรวม <b>112</b> (2 เท่า) → เลือกเก่งทางเดียว</div>
+ <div>🔄 รีเซ็ต: 🧙 นิมบัส · ศาลบนเนินเขา · 🪙 50×Lv · ครั้งแรกฟรี</div>
+ <div>❤️ ✨ วิญญาณเดิม → ช่อง ❤️ หัวใจแกร่ง (เซฟเก่าวางให้เอง)</div>
+</div>
+<script src="skilltree-data.js"></script>
+<script>
+const W = 1200 - 48, LEFT = 112, ROWH = 178, TOP = 46, NW = 150;
+const chips = document.getElementById('chips'); let tot = 0;
+for (const b of ST.branches) { const c = ST.cost(b); tot += c; chips.insertAdjacentHTML('beforeend', `<div class="chip" style="border-left:6px solid ${b.col}">${b.icon} ${b.name} <b>${c}</b> แต้ม</div>`) }
+chips.insertAdjacentHTML('afterbegin', `<div class="chip tot">มีแต้ม <b>${ST.total()}</b> · ราคารวม <b>${tot}</b> (${(tot / ST.total()).toFixed(1)}×)</div>`);
+const DESC = { ph: 'เลือด ❤️ (หัวใจจากวิญญาณย้ายมาที่นี่) · โจมตี ⚔️ · ป้องกัน 🛡️ · พลังงาน ⚡', sk: 'อัปสกิลที่ได้จากเนื้อเรื่อง · ช่องว่างสำหรับระบบสกิลใหม่', eq: 'ความชำนาญตามชนิดอาวุธ/ชุด (ความสามารถบนตัวของ = 🌈 ร่ายพลัง อีกระบบ)' };
+const GATE = (b, i) => i === 0 ? '<b>ชั้น 1</b>เปิดเลย' : `<b>${i === b.gates.length - 1 ? '👑 ปลายสาย' : 'ชั้น ' + (i + 1)}</b>ใช้ ${b.gates[i]} แต้มในสาย`;
+const tree = document.getElementById('tree');
+for (const b of ST.branches) {
+  const nl = b.lanes.length, lw = (W - LEFT - 16) / nl, nw = Math.min(NW, lw - 14), H = TOP + b.gates.length * ROWH + 6;
+  const el = document.createElement('div'); el.className = 'br'; el.style.cssText = `--col:${b.col};--soft:${b.soft}`;
+  el.innerHTML = `<div class="bh"><div class="bi">${b.icon}</div><div><h2>สาย${b.name}</h2></div><div class="bd">${DESC[b.k]}</div><div class="bc">${ST.cost(b)} แต้ม</div></div><div class="stage" style="height:${H}px"></div>`;
+  tree.appendChild(el); const st = el.querySelector('.stage');
+  b.gates.forEach((g, i) => { st.insertAdjacentHTML('beforeend', `<div class="band ${i % 2 ? 'alt' : ''}" style="top:${TOP + i * ROWH - 8}px;height:${ROWH}px"></div><div class="tl" style="top:${TOP + i * ROWH + 40}px">${GATE(b, i)}</div>`) });
+  b.lanes.forEach((l, i) => st.insertAdjacentHTML('beforeend', `<div class="lane" style="left:${LEFT + i * lw}px;width:${lw}px">${l}</div>`));
+  const pos = {};
+  for (const n of b.nodes) { const x = LEFT + n.lane * lw + (lw - nw) / 2, y = TOP + n.tier * ROWH + 10; pos[n.id] = { x, y };
+    const rk = n.tbd ? 'รอออกแบบ' : `×${n.max} · ${n.c} แต้ม`;
+    st.insertAdjacentHTML('beforeend', `<div class="nd ${n.cap ? 'cap' : ''} ${n.tbd ? 'tbd' : ''}" style="left:${x}px;top:${y}px;--w:${nw}px"><span class="id">${n.id}</span><div class="ic">${n.ic}</div><div class="nm">${n.n}</div><div class="ef">${n.e}</div><div class="rk">${rk}</div></div>`) }
+  let svg = `<svg class="wires" width="${W}" height="${H}">`;
+  for (const n of b.nodes) for (const r of n.req || []) { const [pid, lv] = r.split(':'), p = pos[pid], c = pos[n.id]; if (!p) continue;
+    const x1 = p.x + nw / 2, y1 = p.y + 126 + 12, x2 = c.x + nw / 2, y2 = c.y - 4, my = (y1 + y2) / 2, col = n.cap ? '#e8a316' : b.col;
+    svg += `<path d="M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}" stroke="${col}" stroke-width="${n.cap ? 5 : 4}" fill="none" stroke-linecap="round" opacity=".75"/><polygon points="${x2 - 7},${y2 - 9} ${x2 + 7},${y2 - 9} ${x2},${y2}" fill="${col}"/>`;
+    const lx = (x1 + x2) / 2, ly = my; svg += `<circle cx="${lx}" cy="${ly}" r="13" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${lx}" y="${ly + 5}" font-size="14" font-weight="800" text-anchor="middle" fill="${col}">${lv}</text>` }
+  st.insertAdjacentHTML('afterbegin', svg + '</svg>');
+}
+</script>
+</body></html>
