@@ -58,7 +58,7 @@ class Painter {
   /* o: base (Color | fn(p,n,t,a) → Color) · y0,y1 gradient span · lo,hi gradient values · ao [[y, width, amt]] · vr jitter · layer 'b' (outlined) | 'f' (no outline) · flat (no baked light) */
   add(T, o) {
     const K = this.L[o.layer || 'b'], vr = o.vr ?? .035, G0 = this.gid++ * 1000;
-    for (const tr of T) { const [A, B, C, io] = tr, grp = G0 + (o.crease ? (tr.k ?? 999) : 0);
+    for (const tr of T) { const [A, B, C, io] = tr, grp = G0 + (o.crease ? ((tr.k ?? 999) < 100 && o.crease === 2 ? Math.floor(tr.k / 2) : (tr.k ?? 999)) : 0);
       const n = B.p.clone().sub(A.p).cross(C.p.clone().sub(A.p)); if (n.lengthSq() < 1e-16) continue; n.normalize();
       const cen = A.p.clone().add(B.p).add(C.p).multiplyScalar(1 / 3); let vs = [A, B, C];
       if (io && n.dot(cen.clone().sub(io)) < 0) { n.negate(); vs = [A, C, B] }
@@ -120,30 +120,34 @@ function headTris(R) { return tube(HEADP.map(([dy, s, f, b, cz]) => ({ p: [0, HC
 const XF = new THREE.Matrix4().makeTranslation(0, .69, 0).multiply(new THREE.Matrix4().makeScale(1.1, 1.1, 1.1)).multiply(new THREE.Matrix4().makeTranslation(0, -.69, 0));
 /* point on the hair shell at yaw th (0 = front, + = her left = +x), pitch ph · below the equator the hair falls straight (bob) */
 function shell(th, ph, sc = 1) {
-  const below = ph < 0, hz = below ? 1 - .1 * Math.sin(-ph) : Math.cos(ph), hy = Math.sin(ph) * (below ? 1.25 : 1);
-  return new V(Math.sin(th) * HR.x * 1.1 * hz * sc, HC.y + .006 + hy * HR.y * 1.1 * (below ? 1 : sc), HC.z + Math.cos(th) * HR.z * 1.12 * hz * sc);
+  /* above the equator: an onion dome (crown raised) · below: flares out ~12% at cheek height, then tucks in at the tips */
+  let hz, hy;
+  if (ph >= 0) { hz = Math.cos(ph); hy = Math.sin(ph) * (1 + .14 * Math.sin(ph) ** 4) }
+  else { const u = Math.min(1.2, -ph / .7); hz = 1 + .14 * Math.sin(Math.PI * Math.min(u, 1) * .72) - .1 * u ** 3; hy = Math.sin(ph) * 1.25 }
+  return new V(Math.sin(th) * HR.x * 1.1 * hz * sc, HC.y + .006 + hy * HR.y * 1.1 * (ph < 0 ? 1 : sc), HC.z + Math.cos(th) * HR.z * 1.12 * hz * sc);
 }
 const outw = (th, ph) => new V(Math.sin(th) * Math.cos(Math.max(ph, -.2)), Math.sin(Math.max(ph, -.2)) * .8, Math.cos(th) * Math.cos(Math.max(ph, -.2))).normalize();
-/* one BIG planar lock: a rhombus section (sharp ridge on top), each half smooth-shaded */
+/* one BIG planar lock: a diamond section (sharp ridge, flat halves) with 8 verts so strokes can be painted along it · 11 sections */
+const DIAMOND = a => 1 / (Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)));
 function lock(L, R) {
-  const N = L.n || 6, secs = [], refs = [];
+  const N = L.n || 11, secs = [], refs = [];
   for (let i = 0; i < N; i++) {
-    const t = i / (N - 1), e = L.ease ? t ** L.ease : t, th = L.a[0] + (L.b[0] - L.a[0]) * e + (L.bend || 0) * Math.sin(Math.PI * t), ph = L.a[1] + (L.b[1] - L.a[1]) * t;
-    const p = shell(th, ph, 1 + (L.lift ?? .1) * Math.sin(Math.PI * Math.min(1, t * 1.2)) + (L.root ?? -.06) * (1 - t) ** 2);
+    const t = i / (N - 1), e = L.ease ? t ** L.ease : t, th = L.a[0] + (L.b[0] - L.a[0]) * e + (L.bend || 0) * Math.sin(Math.PI * t) + (L.sb || 0) * Math.sin(2 * Math.PI * t), ph = L.a[1] + (L.b[1] - L.a[1]) * t;
+    const p = shell(th, ph, 1 + (L.lift ?? .1) * Math.sin(Math.PI * Math.min(1, t * 1.15)) + (L.root ?? -.06) * (1 - t) ** 2);
     const ow = outw(th, ph); p.addScaledVector(ow, (L.curl || 0) * t ** 2.2);
-    const w = L.w * (1 - .55 * t ** 2.4) * Math.min(1, .45 + t * 2.2) + .003, h = L.h * (1 - .5 * t) + .003;
-    secs.push({ p: p.toArray(), f: h, b: h * .45, s: w }); refs.push(ow);
+    const w = (L.wt !== undefined ? L.w * ((1 - t) + L.wt * t) * Math.min(1, .7 + t * 3) : L.w * (1 - .5 * t ** 2.2) * Math.min(1, .5 + t * 2.2)) + .003, h = L.h * (1 - .45 * t) + .003;
+    secs.push({ p: p.toArray(), f: h, b: h * .6, s: w }); refs.push(ow);
   }
-  return tube(secs, 4, { ref: i => refs[i].clone(), cap0: false, cap1: .014, R });
+  return tube(secs, 8, { ref: i => refs[i].clone(), rad: DIAMOND, cap0: false, cap1: .014, R });
 }
-/* the spiral bun on the back of the head: a dark dome + one fat ribbon rolled 1.6 turns */
+/* the spiral bun (70%), sunk into the hair: a dark dome + one soft ribbon rolled 1.6 turns */
 function bun(R) {
-  const P0 = shell(Math.PI, .3, 1.0), N = outw(Math.PI, .3), U = new V(1, 0, 0), W = N.clone().cross(U).normalize(), T = { dome: [], rib: [] };
-  T.dome = tube([[-.03, .095], [.0, .1], [.025, .085], [.04, .05]].map(([h, r]) => ({ p: P0.clone().addScaledVector(N, h).toArray(), f: r, s: r })), 14, { ref: W.clone(), cap0: false, cap1: .006, R });
-  const secs = [], M = 22;
-  for (let i = 0; i < M; i++) { const t = i / (M - 1), ang = -.6 + 1.6 * Math.PI * 2 * t, r = .098 * (1 - .86 * t), hgt = .012 + .042 * t - .012 * t * t;
-    secs.push({ p: P0.clone().addScaledVector(N, hgt).addScaledVector(U, Math.cos(ang) * r).addScaledVector(W, Math.sin(ang) * r).toArray(), f: .016 * (1 - .3 * t), b: .014, s: .03 * (1 - .45 * t) }) }
-  T.rib = tube(secs, 4, { ref: N.clone(), cap0: .012, cap1: .008, R });
+  const P0 = shell(Math.PI, .3, 1.0), N = outw(Math.PI, .3), U = new V(1, 0, 0), W = N.clone().cross(U).normalize(), T = {};
+  T.dome = tube([[-.035, .07], [-.01, .07], [.008, .06], [.02, .035]].map(([h, r]) => ({ p: P0.clone().addScaledVector(N, h).toArray(), f: r, s: r })), 14, { ref: W.clone(), cap0: false, cap1: .005, R });
+  const secs = [], M = 24;
+  for (let i = 0; i < M; i++) { const t = i / (M - 1), ang = -.6 + 1.6 * Math.PI * 2 * t, r = .07 * (1 - .86 * t), hgt = -.002 + .03 * t - .008 * t * t;
+    secs.push({ p: P0.clone().addScaledVector(N, hgt).addScaledVector(U, Math.cos(ang) * r).addScaledVector(W, Math.sin(ang) * r).toArray(), f: .012 * (1 - .3 * t), b: .011, s: .021 * (1 - .45 * t) }) }
+  T.rib = tube(secs, 8, { ref: N.clone(), cap0: .009, cap1: .006, R });
   return T;
 }
 /* face features via raycast onto the head */
