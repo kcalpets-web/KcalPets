@@ -1,0 +1,60 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KEALEE · wolf motion</title>
+<style>
+body{margin:0;background:#f4efe6;font-family:system-ui,sans-serif;color:#3a2a30}canvas{display:block;max-width:100%}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:#f4efe6e8;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#ui button{font:700 14px system-ui;padding:8px 10px;border:2px solid #b8a890;border-radius:12px;background:#fffaf2;color:#3a2a30}
+#ui button.on{background:#5a5f70;color:#fff;border-color:#5a5f70}
+#lab{position:fixed;left:12px;top:10px;font:800 22px system-ui}#sub{position:fixed;left:12px;top:40px;font:600 14px system-ui;opacity:.8}
+</style></head><body>
+<script type="module">
+/* 🐺 wolf MOTION preview: poseQ + wolfMotion each frame
+   (default)            live loop · buttons per state · alert slider
+   #state=howl&t=1.2    freeze: that state, t seconds in (&alert=0…1 &yaw=rad) → screenshot when window.__done
+   #sheet               the contact sheet: 3 key frames per state (motion.png) */
+import * as THREE from '../../../lib/three.module.min.js';
+import { part } from '../../../src/clay.js';
+import { poseQ } from '../../../src/krigq.js';
+import { buildWolf } from './wolf.js';
+import { wolfMotion, wolfBase, WOLF_PER, WOLF_TH } from './wolf-motion.js';
+
+const P = new URLSearchParams(location.hash.slice(1)), STATES = ['idle', 'walk', 'run', 'attack', 'hurt', 'howl', 'prowl'];
+const EN = { idle: 'idle', walk: 'walk', run: 'run', attack: 'bite', hurt: 'hurt', howl: 'howl', prowl: 'prowl' };
+const NOTE = { idle: 'หางแกว่งช้า · หายใจ · หูกระดิก / relaxed sway, breath, ear twitch', walk: 'หางแกว่งตามจังหวะ / tail swings with the gait', run: 'หางลู่ไปข้างหลัง · หอบ / tail streams, panting',
+  attack: 'อ้าปาก → งับ + พุ่งหัว / jaw opens → snap + lunge', hurt: 'หางหนีบ · สะบัดหัว / tail tucked, head shake', howl: 'นั่ง เงยหน้า อ้าปาก หูลู่ 2.5 วิ / sit, head up, jaw open, ears back', prowl: 'ย่อตัวต่ำ ย่องเดิน / low crouched stalk' };
+const phase = (st, sec) => st === 'howl' ? Math.min(1, sec * 1000 / WOLF_PER.howl) : (sec * 1000 / WOLF_PER[st]) % 1;
+
+const SHEET = P.has('sheet'), FREEZE = P.has('state');
+const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.shadowMap.enabled = true;
+const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight('#fff6ec', '#b8a890', 1.4)); const key = new THREE.DirectionalLight('#fff1dc', 2.3); key.position.set(-2, 4, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5 }); scene.add(key); const rim = new THREE.DirectionalLight('#dce8ff', 1); rim.position.set(3, 2, -4); scene.add(rim);
+const ground = new THREE.Group(); part(ground, '#d8cbb4', '#efe6d4', [0, -.12, 0], [2.2, .12, 2.2], [0, 0, 0], { A: .03 }); scene.add(ground);
+const wolf = new THREE.Group(); const R = buildWolf(wolf); scene.add(wolf);
+const pose = (st, sec, alert = 0) => { const t = phase(st, sec); poseQ(R, wolfBase(st), t); wolfMotion(R, { clip: st, alert, time: sec }, t, 0) };
+const camFor = (aspect) => { const c = new THREE.PerspectiveCamera(30, aspect, .05, 40); c.position.set(.6, 1.05, 6.6); c.lookAt(0, .68, 0); return c };
+
+if (SHEET) { /* 7 rows × 3 key frames */
+  const CW = 340, CH = 250, TOP = 70, LW = 190, rows = STATES.map(s => [s, {
+    idle: [[.3, 0, 'สบาย · calm'], [1.6, 0, 'มองรอบ · look'], [.8, 1, 'ระวัง · alert 1']], walk: [[0, 0], [.22, 0], [.45, 0]], run: [[0, 0], [.16, 0], [.32, 0]],
+    attack: [[.62 * .22, 0, 'อ้าปาก · open'], [.62 * .46, 0, 'งับ · snap'], [.62 * .72, 0, 'ถอย · recover']], hurt: [[.4 * .12, 0], [.4 * .3, 0], [.4 * .6, 0]],
+    howl: [[.3, 0, 'นั่ง · sit'], [1.3, 0, 'หอน · howl'], [2.35, 0, 'ลุก · stand']], prowl: [[0, 0], [.43, 0], [.87, 0]] }[s]]);
+  const W = LW + CW * 3, H = TOP + CH * rows.length; ren.setSize(W, H); ren.setScissorTest(true); document.body.appendChild(ren.domElement); const cam = camFor(CW / CH); wolf.rotation.y = 1.3;
+  rows.forEach(([st, fr], r) => fr.forEach(([sec, al], c) => { pose(st, sec, al); const x = LW + c * CW, y = H - TOP - (r + 1) * CH; ren.setViewport(x, y, CW, CH); ren.setScissor(x, y, CW, CH); ren.setClearColor((r + c) % 2 ? '#efe8da' : '#f4efe6'); ren.clear(); ren.render(scene, cam) }));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#f4efe6'; g.fillRect(0, 0, W, H); g.drawImage(ren.domElement, 0, 0);
+  g.fillStyle = '#3a2a30'; g.font = '800 26px system-ui'; g.fillText('🐺 หมาป่า · MOTION · poseQ + wolfMotion', 16, 34); g.font = '600 15px system-ui'; g.fillText('3 เฟรมหลักต่อท่า · key frames per state (side 3/4)', 16, 58);
+  rows.forEach(([st, fr], r) => { const y = TOP + r * CH; g.font = '800 22px system-ui'; g.fillText(WOLF_TH[st], 14, y + 40); g.font = '700 16px system-ui'; g.fillText(EN[st], 14, y + 64); g.font = '500 12px system-ui';
+    NOTE[st].split(' / ').forEach((l, i) => g.fillText(l, 14, y + 92 + i * 17));
+    fr.forEach(([sec, al, lb], c) => { g.font = '600 13px system-ui'; g.fillText(`${lb ? lb + ' · ' : ''}t=${sec.toFixed(2)}s`, LW + c * CW + 8, y + CH - 8) }) });
+  document.body.replaceChildren(cv); window.__done = true }
+else if (FREEZE) { const st = P.get('state'), sec = +(P.get('t') || 0), al = +(P.get('alert') || 0); ren.setSize(720, 520); document.body.appendChild(ren.domElement); wolf.rotation.y = +(P.get('yaw') || 1.3);
+  pose(st, sec, al); ren.setClearColor('#f4efe6'); ren.render(scene, camFor(720 / 520));
+  const lab = document.createElement('div'); lab.id = 'lab'; lab.textContent = `${WOLF_TH[st]} · ${EN[st]} · t=${sec}s`; document.body.appendChild(lab); window.__done = true }
+else { /* live */
+  const fit = () => { ren.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }; const cam = camFor(innerWidth / innerHeight); document.body.appendChild(ren.domElement); fit(); addEventListener('resize', fit);
+  const lab = Object.assign(document.createElement('div'), { id: 'lab' }), sub = Object.assign(document.createElement('div'), { id: 'sub' }), ui = Object.assign(document.createElement('div'), { id: 'ui' }); document.body.append(lab, sub, ui);
+  let cur = P.get('play') || 'idle', t0 = performance.now(), alert = 0, last = performance.now(), yaw = 1.3; const btn = {};
+  const pick = s => { cur = s; t0 = performance.now(); for (const k in btn) btn[k].classList.toggle('on', k === s); lab.textContent = `🐺 ${WOLF_TH[s]} · ${EN[s]}`; sub.textContent = NOTE[s] };
+  for (const s of STATES) { const b = btn[s] = document.createElement('button'); b.textContent = `${WOLF_TH[s]} ${EN[s]}`; b.onclick = () => pick(s); ui.appendChild(b) }
+  const al = document.createElement('label'); al.innerHTML = ' ระวัง alert <input type="range" min="0" max="1" step=".05" value="0">'; al.querySelector('input').oninput = e => alert = +e.target.value; ui.appendChild(al);
+  const rot = document.createElement('button'); rot.textContent = '↻ หมุน turn'; rot.onclick = () => yaw += .8; ui.appendChild(rot); pick(cur);
+  ren.setAnimationLoop(now => { const dt = Math.min(.1, (now - last) / 1000); last = now; let sec = (now - t0) / 1000; if (cur === 'howl' && sec > 3.1) { t0 = now; sec = 0 }
+    wolf.rotation.y += (yaw - wolf.rotation.y) * Math.min(1, dt * 6); const t = phase(cur, sec); poseQ(R, wolfBase(cur), t); wolfMotion(R, { clip: cur, alert }, t, dt); ren.render(scene, cam) }) }
+</script></body></html>
