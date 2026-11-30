@@ -23,10 +23,10 @@ R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setScis
 const bc = document.createElement('canvas'); bc.width = bc.height = 128; { const g = bc.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(40,34,30,.55)'); gr.addColorStop(.6, 'rgba(40,34,30,.18)'); gr.addColorStop(1, 'rgba(40,34,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128) }
 const BLOB = new THREE.CanvasTexture(bc);
 function stage(m) {
-  const S = new THREE.Scene(); S.add(new THREE.HemisphereLight("#fff6ea", "#b49884", 1.55));
+  const S = new THREE.Scene(); S.add(new THREE.HemisphereLight("#fff6ea", "#bba08c", 1.8));
   const key = new THREE.DirectionalLight('#fff0dc', 1.25); key.position.set(-1.3, 4.2, 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.8, bottom: -1.2, near: .1, far: 20 }); key.shadow.bias = -.0004; key.shadow.normalBias = .004; S.add(key);
-  const rim = new THREE.DirectionalLight('#ffe2c0', .55); rim.position.set(2.5, 2.5, -3); S.add(rim);
+  const rim = new THREE.DirectionalLight('#ffe2c0', .35); rim.position.set(2.5, 2.5, -3); S.add(rim); const rc = new THREE.DirectionalLight('#cfe0ff', .25); rc.position.set(-3, 2, -2.5); S.add(rc);
   const b = new THREE.Mesh(new THREE.PlaneGeometry(.62, .5), new THREE.MeshBasicMaterial({ map: BLOB, transparent: true, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = .001; S.add(b);
   const g = new THREE.Mesh(new THREE.CircleGeometry(1.0, 48), new THREE.ShadowMaterial({ opacity: .1 })); g.rotation.x = -Math.PI / 2; g.position.y = .002; g.receiveShadow = true; S.add(g); S.add(m); return S;
 }
@@ -40,11 +40,11 @@ if (HERO) {
   const views = [[0, 'ด้านหน้า', 'front'], [.68, 'มุม 3/4', '3/4 view'], [Math.PI, 'ด้านหลัง', 'back'], [Math.PI / 2, 'ด้านข้าง', 'side']], CW = 370, X0 = 60;
   views.forEach(([yaw, th, en], i) => {
     const m = mk(); m.rotation.y = yaw; tris = m.userData.tris; ol = m.userData.olTris; const S = stage(m), cam = new THREE.PerspectiveCamera(17, CW / 700, .05, 30);
-    cam.position.set(0, .95, 3.55); cam.lookAt(0, .52, 0); const x = X0 + i * CW; R.setViewport(x, H - 100 - 700, CW, 700); R.setScissor(x, H - 100 - 700, CW, 700); R.render(S, cam);
+    cam.position.set(0, .98, 3.7); cam.lookAt(0, .54, 0); const x = X0 + i * CW; R.setViewport(x, H - 100 - 700, CW, 700); R.setScissor(x, H - 100 - 700, CW, 700); R.render(S, cam);
     el('a', `${th}<span>${en}</span>`, { left: x + 'px' });
   });
   const P = ['#7c3d22', '#f1e6cf', '#7d9862', '#3f6f7d', '#dea14a', '#5c3522', '#4a3e4c'];
-  el('', `<div id="ft">${tris.toLocaleString()} สามเหลี่ยม · tris (+ เส้นขอบ outline ${ol.toLocaleString()})<br>สี · palette ${P.map(c => `<i class="sw" style="background:${c}"></i>`).join('')}</div>`);
+  el('', `<div id="ft">${tris.toLocaleString()} สามเหลี่ยม · tris <br>สี · palette ${P.map(c => `<i class="sw" style="background:${c}"></i>`).join('')}</div>`);
 }
 window.__tris = { body: tris, outline: ol }; window.__done = true;
 </script></body></html>
