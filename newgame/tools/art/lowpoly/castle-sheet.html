@@ -1,0 +1,46 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Faceted stone castle</title>
+<style>
+html,body{margin:0;background:#e4e2dc;font-family:'Noto Sans Thai','Sarabun',system-ui,sans-serif}
+#w{position:relative;width:1600px;height:900px;overflow:hidden;background:linear-gradient(#efede7,#d8d4ca)}
+canvas{position:absolute;left:0;top:0}
+.a{position:absolute;color:#2c2a24;font-size:19px;font-weight:700;line-height:26px}
+.a span{font-weight:400;font-size:14px;color:#6a665a;margin-left:8px}
+#hd{position:absolute;left:28px;top:14px;font-size:22px;color:#2c2a24;font-weight:700}
+#hd span{font-weight:400;color:#6a665a;font-size:15px;margin-left:10px}
+#st{position:absolute;left:28px;top:836px;font-size:15px;color:#3a362e;line-height:1.5}
+#st b{color:#2c2a24}
+.sep{position:absolute;background:#bdb8aa}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:2px;border:1px solid #0002}
+</style></head><body><div id="w"><div id="hd">ปราสาทหินเหลี่ยม · ทดลองภาพ<span>faceted stone castle · hand-built low-poly · art test · not in the game</span></div><div id="st"></div></div>
+<script type="module">
+import * as THREE from '../../../lib/three.module.min.js';
+import { buildCastle, PAL } from './castle.js';
+const W = 1600, H = 900, wrap = document.getElementById('w'), el = (c, html, st) => { const d = document.createElement('div'); d.className = c; d.innerHTML = html; Object.assign(d.style, st); wrap.appendChild(d); return d };
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+R.setPixelRatio(1); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setScissorTest(true); R.setClearColor(0, 0); wrap.appendChild(R.domElement);
+const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#eef4ff', '#8a7a62', .85));
+const key = new THREE.DirectionalLight('#ffdcae', 2.7); key.position.set(-22, 30, 26); key.castShadow = true; key.shadow.mapSize.set(4096, 4096);
+Object.assign(key.shadow.camera, { left: -26, right: 26, top: 30, bottom: -22, near: 1, far: 120 }); key.shadow.bias = -.0004; key.shadow.normalBias = .03; S.add(key);
+const fill = new THREE.DirectionalLight('#b8cdf0', .55); fill.position.set(25, 12, -10); S.add(fill);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 18), new THREE.MeshStandardMaterial({ color: '#8fae6a', roughness: 1, flatShading: true })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.25; ground.receiveShadow = true; S.add(ground);
+const c = buildCastle(); S.add(c);
+const views = [];
+/* hero 3/4 */
+{ const cam = new THREE.PerspectiveCamera(30, 940 / 790, .5, 300); cam.position.set(-40, 23, 52); cam.lookAt(.5, 10.5, 0); views.push([cam, 0, 88, 940, 740]);
+  el('a', 'มุมสามส่วนสี่<span>hero 3/4 view</span>', { left: '28px', top: '56px' }) }
+/* close-up of the gate stones */
+{ const cam = new THREE.PerspectiveCamera(28, 640 / 400, .3, 200); cam.position.set(-6.5, 4.2, 23.5); cam.lookAt(-.3, 4.4, 12); views.push([cam, 950, 88, 650, 370]);
+  el('a', 'ใกล้ ๆ ประตูและก้อนหิน<span>close-up · gate + wall stones</span>', { left: '970px', top: '56px' }) }
+/* side elevation (orthographic) */
+{ const cam = new THREE.OrthographicCamera(-19, 19, 12.2, -1.5, .5, 200); cam.position.set(-60, 0, 0); cam.lookAt(0, 0, 0); cam.zoom = 1; cam.updateProjectionMatrix();
+  cam.left = -25.5; cam.right = 25.5; cam.top = 32.2; cam.bottom = -1.7; cam.updateProjectionMatrix(); views.push([cam, 950, 506, 650, 381]);
+  el('a', 'ด้านข้าง<span>side elevation (ortho)</span>', { left: '970px', top: '474px' }) }
+el('sep', '', { left: '946px', top: '60px', width: '1px', height: '800px' }); el('sep', '', { left: '950px', top: '466px', width: '650px', height: '1px' });
+for (const [cam, x, y, w, h] of views) { if (cam.isPerspectiveCamera) { cam.aspect = w / h; cam.updateProjectionMatrix() } R.setViewport(x, H - y - h, w, h); R.setScissor(x, H - y - h, w, h); R.render(S, cam) }
+const info = R.info.render; const u = c.userData;
+const sw = L => L.map(h => `<span class="sw" style="background:${h}"></span>`).join('');
+document.getElementById('st').innerHTML = `<b>${u.tris.toLocaleString()} สามเหลี่ยม · tris</b> · <b>${u.calls} draw calls</b> (หิน+หลังคา+ไม้ 1 · ผ้า 1 · stone/roof/wood 1 · cloth 1) · ${u.stones.toLocaleString()} ก้อนหิน · stones<br>
+หิน · stone ${sw(PAL.stone)} &nbsp; ปูน · mortar ${sw([PAL.mortar])} &nbsp; ฐาน · plinth ${sw(PAL.plinth)} &nbsp; หลังคา · roof ${sw(PAL.roof)} &nbsp; ธง · cloth ${sw([PAL.blue, PAL.gold])}`;
+window.__info = { tris: u.tris, calls: u.calls, stones: u.stones }; window.__done = true;
+</script></body></html>
