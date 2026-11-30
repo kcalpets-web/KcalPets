@@ -1,0 +1,55 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Low-poly animals</title>
+<style>
+html,body{margin:0;background:#e4e2dc;font-family:'Noto Sans Thai','Sarabun',system-ui,sans-serif}
+#w{position:relative;width:1600px;height:900px;overflow:hidden;background:linear-gradient(#eeece6,#d6d3ca)}
+canvas{position:absolute;left:0;top:0}
+.a{position:absolute;color:#2c2a24;font-size:24px;font-weight:700;width:390px;text-align:center;top:58px}
+.a span{font-weight:400;font-size:16px;color:#6a665a}
+.n{position:absolute;font-size:14px;color:#5e5a50;width:390px;text-align:center}
+.r{position:absolute;left:14px;font-size:15px;font-weight:700;color:#fff;padding:3px 10px;border-radius:12px}
+.k{position:absolute;font-size:12px;color:#6a665a;width:143px;text-align:center;line-height:1.25}
+#hd{position:absolute;left:28px;top:16px;font-size:22px;color:#2c2a24;font-weight:700}
+#hd span{font-weight:400;color:#6a665a;font-size:15px;margin-left:10px}
+.sep{position:absolute;top:60px;bottom:16px;width:1px;background:#bdb8aa}
+.hs{position:absolute;left:0;right:0;height:1px;background:#cfcabd}
+.cs{position:absolute;top:96px;bottom:16px;width:1px;border-left:1px dashed #c9c4b6}
+</style></head><body><div id="w"><div id="hd">สัตว์ป่าแบบ low-poly · ทดลองภาพ<span>wild animals · low-poly art test · not in the game</span></div></div>
+<script type="module">
+import * as THREE from '../../../lib/three.module.min.js';
+import { BUILD } from './animals.js';
+import { ANIMALS } from '../../../src/clay.js';
+import { buildQuad, poseQ } from '../../../src/krigq.js';
+const W = 1600, H = 900, wrap = document.getElementById('w'), el = (c, html, st) => { const d = document.createElement('div'); d.className = c; d.innerHTML = html; Object.assign(d.style, st); wrap.appendChild(d); return d };
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+R.setPixelRatio(1); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setScissorTest(true); R.setClearColor(0, 0); wrap.appendChild(R.domElement);
+const CLAYB = { deer: g => { const q = new THREE.Group(); q.scale.setScalar(1.45); g.add(q); poseQ(buildQuad(q, 'deer'), 'idle', 0) }, fox: g => { const q = new THREE.Group(); q.scale.setScalar(.85); ANIMALS.fox(q); g.add(q) }, rabbit: g => { const q = new THREE.Group(); q.scale.setScalar(.9 * 1.05); g.add(q); poseQ(buildQuad(q, 'rabbit'), 'idle', 0) } };
+function stage(m, sz) {
+  const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff6ec', '#a88a6a', .9));
+  const key = new THREE.DirectionalLight('#ffe9cc', 2.4); key.position.set(3, 5, 4).multiplyScalar(sz); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -2 * sz, right: 2 * sz, top: 2 * sz, bottom: -2 * sz, far: 30 * sz }); key.shadow.bias = -.0005; S.add(key);
+  const f = new THREE.DirectionalLight('#bcd4ff', .5); f.position.set(-4, 3, 2); S.add(f); const r = new THREE.DirectionalLight('#ffd7a8', .7); r.position.set(-1, 4, -6); S.add(r);
+  const g = new THREE.Mesh(new THREE.CircleGeometry(sz * 1.1, 40), new THREE.ShadowMaterial({ opacity: .25 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; S.add(g); S.add(m); return S;
+}
+const kinds = ['deer', 'fox', 'rabbit'], cells = [], tris = {}, yaw = .62, CW = 533, MW = 390, ROWS = [[96, 370], [476, 370]];
+const box = o => new THREE.Box3().setFromObject(o), camFor = (b, w, h, d) => { const c = b.getCenter(new THREE.Vector3()), cam = new THREE.PerspectiveCamera(22, w / h, .05, 80); cam.position.set(c.x, c.y + d * .2, c.z + d); cam.lookAt(c.x, c.y - d * .01, c.z); return cam };
+kinds.forEach((k, i) => {
+  const ms = ['R', 'C'].map(s => { const m = BUILD[s][k](); m.rotation.y = yaw; m.updateMatrixWorld(true); return m });
+  const bs = ms.map(box), sz = Math.max(...bs.map(b => { const s = b.getSize(new THREE.Vector3()); return Math.max(s.y * 1.25, Math.hypot(s.x, s.z) * .75) }));
+  const d = sz / Math.tan(11 * Math.PI / 180) * .62;
+  ms.forEach((m, r) => { const [y, h] = ROWS[r]; cells.push({ S: stage(m, sz), cam: camFor(bs[r], MW, h, d), x: i * CW, y, w: MW, h });
+    const s = bs[r].getSize(new THREE.Vector3()); tris[m.userData.style + '.' + k] = { tris: m.userData.tris, h: +s.y.toFixed(2) };
+    el('n', `${m.userData.tris} สามเหลี่ยม · tris &nbsp;·&nbsp; สูง ${s.y.toFixed(2)} ม.`, { left: i * CW + 'px', top: y + h - 24 + 'px' }) });
+  const [th, en] = ms[0].userData.name; el('a', `${th} <span>· ${en}</span>`, { left: i * CW + 'px' });
+  /* clay original in the narrow strip */
+  const cg = new THREE.Group(); CLAYB[k](cg); cg.rotation.y = yaw; cg.updateMatrixWorld(true); const cb = box(cg), cs = cb.getSize(new THREE.Vector3()), csz = Math.max(cs.y * 1.1, Math.hypot(cs.x, cs.z) * .8);
+  { const cw = CW - MW, ch = 300, t = Math.tan(11 * Math.PI / 180), d2 = Math.max(cs.y * .6 / t, Math.hypot(cs.x, cs.z) * .42 / (t * cw / ch)); cells.push({ S: stage(cg, csz), cam: camFor(cb, cw, ch, d2), x: i * CW + MW, y: 340, w: cw, h: ch }) }
+  el('k', 'ดินปั้นเดิม<br>clay (now)', { left: i * CW + MW + 'px', top: '310px' }); el('cs', '', { left: i * CW + MW + 'px' });
+  if (i) el('sep', '', { left: i * CW + 'px' });
+});
+el('hs', '', { top: '470px' });
+el('r', 'แบบสมจริง · R &nbsp;<span style="font-weight:400">realistic low-poly</span>', { top: '100px', background: '#7a6a52' });
+el('r', 'แบบน่ารักผสม · C &nbsp;<span style="font-weight:400">cute faceted hybrid ★</span>', { top: '480px', background: '#d0703a' });
+for (const c of cells) { const y = H - c.y - c.h; R.setViewport(c.x, y, c.w, c.h); R.setScissor(c.x, y, c.w, c.h); R.render(c.S, c.cam) }
+window.__tris = tris; window.__done = true;
+</script></body></html>
