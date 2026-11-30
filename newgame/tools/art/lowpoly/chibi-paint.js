@@ -66,7 +66,7 @@ function brushTex(kind) {
     for (let i = 0; i < 22; i++) { const x = R() * S, y = S * (.35 + R() * .3), L = 14 + R() * 26; g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = .8 + R(); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (R() - .5) * 6, y + L / 2, x + (R() - .5) * 4, y + L); g.stroke() }
   } else if (kind === 'cloth') {   /* broad dabs ±4% */
     g.filter = 'blur(4px)';
-    for (let i = 0; i < 140; i++) { const v = 232 + Math.floor(R() * 22); g.fillStyle = `rgba(${v},${v},${v},.45)`; g.beginPath(); g.ellipse(R() * S, R() * S, 8 + R() * 18, 5 + R() * 12, R() * 3, 0, 7); g.fill() }
+    for (let i = 0; i < 140; i++) { const v = 236 + Math.floor(R() * 18); g.fillStyle = `rgba(${v},${v},${v},.35)`; g.beginPath(); g.ellipse(R() * S, R() * S, 8 + R() * 18, 5 + R() * 12, R() * 3, 0, 7); g.fill() }
   } else if (kind === 'leather') {   /* short scratchy strokes ±5%, darker edges */
     g.filter = 'blur(.4px)';
     for (let i = 0; i < 320; i++) { const v = 226 + Math.floor(R() * 28), x = R() * S, y = R() * S, a = R() * Math.PI, L = 3 + R() * 9; g.strokeStyle = `rgba(${v},${v},${v},.7)`; g.lineWidth = .6 + R() * .9; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke() }
