@@ -15,7 +15,7 @@
      (paw + tailTip default to belly)  (all optional · grey timber-wolf defaults)
    opt.scale = overall size · opt.clip / opt.t = the pose to leave it in (default 'idle', 0) */
 import * as THREE from '../../../lib/three.module.min.js';
-import { part, cone } from '../../../src/clay.js';
+import { part, cone, MAT, Q } from '../../../src/clay.js';
 import { buildQuad, poseQ } from '../../../src/krigq.js';
 
 export const WOLF_COLS = { fur: ['#5a5f70', '#9da2b2'], belly: ['#c9cdd6', '#f3f3f6'], muzzle: '#eceef2', nose: '#1e1c26', eye: '#e8a42a', earIn: '#c8a8ae', back: ['#596070', '#848a9c'], mouth: '#3a1e26', tongue: '#e8788a' };   /* paw / tailTip default to belly */
@@ -30,6 +30,7 @@ const G = (parent, name, x = 0, y = 0, z = 0) => { const o = new THREE.Group(); 
 export function buildWolf(g, opt = {}) { const c = { ...WOLF_COLS, ...(opt.cols || {}) }, F = c.fur, B = c.belly, BK = c.back || F, TT = c.tailTip || B;
   const q = G(g, 'scale'); q.scale.setScalar(opt.scale ?? 1.45);
   const R = buildQuad(q, wolfLook(c)), j = R.j, H = R.H; if (R.skin) R.skin.name = 'body';
+  const seg0 = Q.seg; Q.seg = 14;   /* the clay extras are small: lower sphere detail (restored below) */
 
   /* snout: a fur bridge over the skin's pale muzzle (long + slightly tapered) · a bigger wet nose at the tip · a lower jaw on its own pivot */
   const sn = G(H, 'snout'); part(sn, F[0], F[1], [0, -.005, .27], [.092, .072, .18], [.12, 0, 0], { A: .02 }); part(sn, F[0], F[1], [0, .05, .14], [.11, .07, .1], [.3, 0, 0], { A: .02 });
@@ -59,5 +60,19 @@ export function buildWolf(g, opt = {}) { const c = { ...WOLF_COLS, ...(opt.cols 
   [[.09, .11], [.115, .13], [.12, .13], [.095, .1]].forEach(([r, l], i) => { const t = G(j['tail' + (i + 1)], 'tailFur');
     if (i < 3) part(t, F[0], F[1], [0, 0, -.06], [r, r * .92, l], [0, 0, 0], { A: .1, f: 1.8, seed: i + 2 }); else { part(t, F[0], F[1], [0, 0, -.02], [r, r * .9, .07], [0, 0, 0], { A: .1, f: 1.8 }); part(t, TT[0], TT[1], [0, 0, -.1], [r * .85, r * .8, .08], [0, 0, 0], { A: .08 }) } });
 
-  q.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true });
+  Q.seg = seg0;
+  /* perf: bake the rigid clay pieces into one mesh per joint/group (all share MAT + vertex colour) · only big parts cast shadows */
+  q.updateMatrixWorld(true); const clay = o => o.isMesh && o.material === MAT, all = grp => { const a = []; grp.traverse(o => { if (clay(o)) a.push(o) }); return a };
+  mergeInto(sn, [...H.children.filter(clay), ...all(sn), ...all(br), ...all(ck)], true);   /* the head extras + krigq's nose / blush */
+  mergeInto(jaw, all(jaw), false); mergeInto(j.earL, all(j.earL), true); mergeInto(j.earR, all(j.earR), true);
+  mergeInto(bib, all(bib), false); mergeInto(ruff, all(ruff), true); mergeInto(sd, all(sd), false); for (let i = 1; i <= 4; i++) { const t = j['tail' + i].children.find(o => o.name === 'tailFur'); mergeInto(t, all(t), true) }
+  q.traverse(o => { if (o.isMesh && !o.userData.merged && o !== R.skin) o.castShadow = false }); if (R.skin) R.skin.castShadow = true;
   poseQ(R, opt.clip || 'idle', opt.t || 0); g.userData.quad = R; return R }
+
+/* merge the clay meshes in list into ONE mesh under grp (each piece's transform baked relative to grp) */
+function mergeInto(grp, list, shadow) { if (!list.length) return; grp.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(grp.matrixWorld).invert(), pos = [], nor = [], col = [], idx = []; let off = 0;
+  for (const m of list) { const gg = m.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)), P = gg.attributes.position, N = gg.attributes.normal, C = gg.attributes.color;
+    for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); col.push(C.getX(i), C.getY(i), C.getZ(i)) }
+    if (gg.index) for (let i = 0; i < gg.index.count; i++) idx.push(gg.index.getX(i) + off); else for (let i = 0; i < P.count; i++) idx.push(i + off); off += P.count; gg.dispose(); m.parent.remove(m) }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
+  const mesh = new THREE.Mesh(geo, MAT); mesh.name = grp.name + 'Clay'; mesh.userData.merged = 1; mesh.castShadow = shadow; mesh.receiveShadow = true; grp.add(mesh); return mesh }
