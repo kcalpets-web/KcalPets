@@ -239,29 +239,30 @@ export function girl(o = {}) {
   };
   const H = { tex: 'hair', base: hairFor(0), lo: 1, hi: 1, y0: 0, y1: 1, vr: 0, hj: 0, nolight: true, crease: 2, layer: 's', xf: XF };
   /* scalp cap under the locks */
-  { const cap = tube([[-.07, .13], [-.03, .138], [.02, .143], [.06, .137], [.095, .118], [.125, .088], [.145, .05], [.156, .0]].map(([dy, r]) => ({ p: [0, HC.y + .008 + dy * 1.08, HC.z - .004], f: r * 1.07, b: r * 1.07, s: r * 1.16 })), 20, { cap0: false, cap1: .004, rot: Math.PI / 20, R });
-    B.add(cap, Object.assign({}, H, { crease: false, base: (p) => C.hair.clone().lerp(C.hairD, .18), keep: (c) => { const d = c.clone().sub(HC), th = Math.atan2(d.x, d.z), ph = Math.asin(Math.max(-1, Math.min(1, d.y / d.length()))); return !(Math.abs(th) < 1.1 && ph < .6) } })) }
+  { const cap = tube([[-.13, .112], [-.1, .124], [-.07, .13], [-.03, .138], [.02, .143], [.06, .137], [.095, .118], [.125, .088], [.145, .05], [.156, .0]].map(([dy, r]) => ({ p: [0, HC.y + .008 + dy * 1.08, HC.z - .004], f: r * 1.07, b: r * 1.07, s: r * 1.16 })), 20, { cap0: false, cap1: .004, rot: Math.PI / 20, R });
+    B.add(cap, Object.assign({}, H, { crease: false, base: (p) => C.hair.clone().lerp(C.hairD, .18 + .82 * sstep(-.04, -.08, p.z) * sstep(HC.y + .02, HC.y - .04, p.y)), keep: (c) => { const d = c.clone().sub(HC), th = Math.atan2(d.x, d.z), ph = Math.asin(Math.max(-1, Math.min(1, d.y / d.length()))); return !(Math.abs(th) < 1.1 && ph < .6) && !(Math.abs(th) < 2.1 && ph < -.25) } })) }
   const locks = [
     /* the signature fringe: one dominant S-swoop from the part on her right across the forehead past her left eye + a smaller lock on top */
-    { g: 'fringe', a: [-.35, 1.2], b: [.8, -.06], w: .08, wt: .19, h: .04, lift: .15, ease: 1.55, bend: .03, sb: .07, curl: .035 },
-    { g: 'fringe', a: [-.28, 1.28], b: [.52, .24], w: .055, wt: .25, h: .035, lift: .2, ease: 1.5, sb: .05, curl: .02 },
+    { g: 'fringe', root: -.1, a: [-.35, 1.2], b: [.8, -.06], w: .08, wt: .19, h: .04, lift: .15, ease: 1.55, bend: .03, sb: .07, curl: .035 },
+    { g: 'fringe', root: -.1, a: [-.28, 1.28], b: [.52, .24], w: .055, wt: .25, h: .035, lift: .2, ease: 1.5, sb: .05, curl: .02 },
     /* hairline: a short lock on the left temple + a small lock at the part */
-    { g: 'fringe', a: [.5, .95], b: [.62, .25], w: .07, wt: .35, h: .032, lift: .06, bend: .04 },
-    { g: 'fringe', a: [-.42, 1.15], b: [-.55, .52], w: .045, wt: .3, h: .03, lift: .07, bend: -.03 },
-    { g: 'fringe', a: [-.62, 1.0], b: [-.82, .3], w: .05, wt: .3, h: .03, lift: .07, bend: -.04 },
+    { g: 'fringe', root: -.13, a: [.5, .95], b: [.62, .25], w: .07, wt: .35, h: .032, lift: .06, bend: .04 },
+    { g: 'fringe', root: -.13, a: [-.42, 1.15], b: [-.55, .52], w: .045, wt: .3, h: .03, lift: .07, bend: -.03 },
+    { g: 'fringe', root: -.13, a: [-.62, 1.0], b: [-.82, .3], w: .05, wt: .3, h: .03, lift: .07, bend: -.04 },
     /* crown (onion dome) · no curl */
     { g: 'crown', a: [.95, 1.32], b: [1.5, .12], w: .09, h: .036, lift: .03 },
-    { g: 'crown', a: [2.1, 1.32], b: [2.5, .15], w: .09, h: .036, lift: .025 },
-    { g: 'crown', a: [-1.6, 1.32], b: [-2.25, .12], w: .09, h: .036, lift: .025 },
+    { g: 'crown', a: [2.1, 1.32], b: [2.5, .0], w: .09, h: .036, lift: .02, curl: 0 },
+    { g: 'crown', a: [-1.6, 1.32], b: [-2.25, -.03], w: .09, h: .036, lift: .02, curl: 0 },
   ];
   for (const s of [-1, 1]) {
     locks.push({ g: 'frame', a: [s * .92, .8], b: [s * .98, -.55], w: .05, h: .035, lift: .12, curl: .012, bend: s * .03 });
     locks.push({ g: 'side', a: [s * 1.75, .55], b: [s * 2.0, -.6], w: .1, h: .036, lift: .11, curl: 0, bend: s * .05 });   /* one broad side plane */
   }
   /* back: a few big flat planes around the swirl, lengths varying, tips flicking alternately · two shorter darker ones tucked under */
-  [[Math.PI - .95, .45, -.55, .085, -.08], [Math.PI - .5, .12, -.81, .095, .08], [Math.PI, -.02, -.71, .115, -.035], [Math.PI + .5, .12, -.77, .095, .08], [Math.PI + .95, .45, -.5, .085, -.08]]
-    .forEach(([th, p0, p1, w, bd]) => locks.push({ g: 'back', a: [th, p0], b: [th + bd * .6, p1], w, wt: .45, h: .028, lift: .07, root: -.1, curl: 0, bend: bd }));
-  for (const d of [-.72, .72]) locks.push({ g: 'back', dark: 1, a: [Math.PI + d, -.22], b: [Math.PI + d * .9, -.46], w: .07, h: .026, lift: .0, curl: -.015 });
+  [[Math.PI - .95, .45, -.5, .085, -.08], [Math.PI + .95, .45, -.45, .085, -.08]]
+    .forEach(([th, p0, p1, w, bd]) => locks.push({ g: 'back', a: [th, p0], b: [th + bd * .6, p1], w, wt: .45, h: .028, lift: .04, root: -.1, curl: 0, bend: bd }));
+  /* two long flat locks from under the swirl's outer turn down to the nape, pointed tips flicking apart */
+  for (const s of [-1, 1]) locks.push({ g: 'back', a: [Math.PI + s * .2, .08], b: [Math.PI + s * .3, -.74], w: .075, wt: .12, h: .03, lift: .045, root: -.1, curl: 0, bend: s * .06 });
   locks.forEach((L, i) => { if (!SKIP.includes(L.g)) B.add(lock(L, R), Object.assign({}, H, { base: L.dark ? (p, n, t, a) => hairFor(i + 1)(p, n, t, a).lerp(C.hairD, .4) : L.g === 'back' ? (p, n, t, a) => Math.cos(a) < -.01 ? C.hairD.clone() : hairFor(i + 1)(p, n, t, a) : hairFor(i + 1) })) });
   /* spiral bun (soft-shaded, gradient grooves) */
   { const T = bun(R);
@@ -295,12 +296,12 @@ export function girl(o = {}) {
   for (const s of [-1, 1]) {
     B.add(tube([[s * .088, .648, -.004, .036, .038], [s * .104, .615, -.002, .044, .044], [s * .114, .585, -.001, .044, .044, .1], [s * .118, .572, -.001, .036, .036]].map(([x, y, z, f, s2, sp]) => ({ p: [x, y, z], f, s: s2, sp })), 10, { ref: new V(0, 0, 1), cap0: .01, cap1: false, R }),
       { tex: 'cloth', layer: 's', nolight: true, base: (p) => col('#cdb89a').lerp(col('#f6ebd6'), sstep(.574, .64, p.y)), lo: 1, hi: 1, y0: 0, y1: 1, vr: 0, hj: 0, ao: [[.574, .006, .22]] });
-    B.add(tube([[s * .112, .59, 0, .023], [s * .127, .545, .0, .019], [s * .141, .5, .006, .016], [s * .15, .465, .011, .0145], [s * .154, .452, .013, .0135]].map(([x, y, z, r]) => ({ p: [x, y, z], f: r, s: r })), 8, { cap0: false, cap1: false, R }), { tex: 'skin', base: C.skin, y0: .46, y1: .58, lo: .85, hi: 1.0, vr: .01, ao: [[.586, .008, .25]] });
+    B.add(tube([[s * .112, .59, 0, .023], [s * .127, .545, .0, .019], [s * .141, .5, .006, .016], [s * .15, .465, .011, .0145], [s * .154, .452, .013, .0135]].map(([x, y, z, r]) => ({ p: [x, y, z], f: r, s: r })), 8, { cap0: false, cap1: false, R }), { tex: 'skin', base: C.skin, y0: .46, y1: .58, lo: .85, hi: 1.0, vr: .01, ao: [[.583, .0095, .15], [.588, .004, .1]] });
     B.add(tube([[s * .133, .531, .003, .0175], [s * .1335, .527, .003, .0212], [s * .135, .52, .004, .0218], [s * .141, .5, .006, .0215], [s * .148, .475, .009, .0205], [s * .151, .463, .011, .018]].map(([x, y, z, r]) => ({ p: [x, y, z], f: r, s: r * 1.05 })), 10, { cap0: false, cap1: false, R }),
       { tex: 'leather', base: (p, n, t, a, cen) => C.bracer.clone().lerp(C.cuff, cen.y > .52 ? .75 : cen.y < .468 ? .5 : 0), y0: .46, y1: .525, lo: .82, hi: 1.08, vr: .02 });
-    B.add(tube([[s * .155, .454, .013, .016, .018], [s * .157, .446, .014, .021, .024], [s * .16, .43, .017, .029, .033], [s * .162, .41, .02, .031, .035], [s * .163, .392, .022, .027, .03], [s * .163, .379, .023, .018, .021], [s * .163, .372, .023, .008, .01]].map(([x, y, z, f, s2]) => ({ p: [x, y, z], f, s: s2 })), 8, { cap0: false, cap1: .002, ref: new V(s, 0, 0), rot: Math.PI / 8, R }),
+    B.add(tube([[s * .155, .456, .013, .0125, .014], [s * .157, .447, .014, .016, .018], [s * .16, .433, .017, .026, .03], [s * .162, .415, .02, .028, .031], [s * .163, .399, .022, .024, .027], [s * .163, .387, .023, .016, .019], [s * .163, .381, .023, .007, .009]].map(([x, y, z, f, s2]) => ({ p: [x, y, z], f, s: s2 })), 8, { cap0: false, cap1: .002, ref: new V(s, 0, 0), rot: Math.PI / 8, R }),
       { layer: 's', base: (p, n) => p.y > .44 ? C.glove.clone().multiplyScalar(.8) : p.y > .424 ? C.glove : C.skin.clone().lerp(C.blush, n.z > .3 ? .22 : 0).multiplyScalar(n.z < -.3 ? .86 : 1), y0: .37, y1: .45, lo: .9, hi: 1.03, vr: 0, hj: 0 });
-    B.add(tube([[s * .148, .43, .028, .012], [s * .143, .416, .036, .012], [s * .143, .404, .038, .009]].map(([x, y, z, r]) => ({ p: [x, y, z], f: r, s: r })), 8, { cap0: false, cap1: .006, R }), { layer: 's', base: C.skin, y0: .4, y1: .43, lo: .9, hi: 1, vr: 0, hj: 0 });
+    B.add(tube([[s * .149, .43, .027, .011], [s * .145, .418, .034, .011], [s * .145, .407, .036, .008]].map(([x, y, z, r]) => ({ p: [x, y, z], f: r, s: r })), 8, { cap0: false, cap1: .006, R }), { layer: 's', base: C.skin, y0: .4, y1: .43, lo: .9, hi: 1, vr: 0, hj: 0 });
   }
   /* --- belt, buckle, pouches --- */
   B.add(tube([[.442, .094, .088, .114], [.452, .095, .089, .115], [.478, .092, .086, .112], [.49, .089, .083, .108]].map(([y, f, b, s]) => ({ p: [0, y, .0], f, b, s })), 18, { cap0: false, cap1: false, rot: Math.PI / 18, R }),
