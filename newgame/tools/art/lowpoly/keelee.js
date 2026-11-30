@@ -60,7 +60,7 @@ export function keelee(o = {}) {
   buildBase(B, part => ({
     head0: { tex: 'skin', base: (p) => { const c = C.skinB.clone().lerp(C.skinT, sstep(.69, .82, p.y)), ch = Math.exp(-(((Math.abs(p.x) - .064) / .03) ** 2) - (((p.y - .78) / .02) ** 2)) * sstep(.05, .1, p.z); return c.lerp(C.blush, ch * .4) }, ...SK, layer: 's', crease: true, ao: [[.86, .02, .12]] },
     neck: { tex: 'skin', base: C.skin, ...SK, lo: .8, hi: .95 }, torso: { base: C.shirt, ...SK }, arm: { tex: 'skin', base: C.skin, ...SK, lo: .9, hi: 1 },
-    hand: { tex: 'leather', base: C.glove, ...SK, lo: .9, hi: 1.05 }, thumb: { tex: 'leather', base: C.glove, ...SK },
+    hand: { tex: 'leather', base: C.glove, ...SK, lo: .9, hi: 1.05 },
     leg: { tex: 'cloth', base: (p) => C.stock.clone().lerp(col('#7d6f80'), .3 * Math.exp(-(((p.y - .135) / .015) ** 2)) * sstep(-.03, 0, p.z)), ...SK, lo: .78, hi: 1.02 },
     foot: { tex: 'leather', base: C.boot, ...SK, lo: .8, hi: 1 },
   })[part] || null);
@@ -113,9 +113,9 @@ export function keelee(o = {}) {
     locks.push({ a: [s * .9, .93], b: [s * .97, .69], w: .065, wt: .3, h: .032, lift: .05, curl: .012, bend: s * -.085, ease: .9 });                   /* face frame, flicks forward */
     locks.push({ a: [s * 1.65, .96], b: [s * 2.0, .688], w: .11, wt: .4, h: .032, lift: .05, curl: -.012, bend: s * -.07 });                  /* broad side plane, flicks back */
   }
-  locks.push({ a: [-.1, 1.0], b: [Math.PI, .925], w: .075, wt: .8, h: .032, lift: .02, root: -.1 });
   /* back, 3 layers · top: 3 big planes fanning back from the crown (centre, ±35°) */
-  for (const [th, bd, w] of [[Math.PI, .06, .1], [Math.PI - .61, -.08, .095], [Math.PI + .61, .08, .095]]) locks.push({ a: [-.3 + (th - Math.PI) * .3, .998], b: [th + bd, .84], w, wt: .45, h: .034, lift: .02, root: -.1, bend: bd, ease: .8 });
+  /* top: 3 large smooth planes over the upper back (centre w .2, sides at ±35° overlapping it), thick enough not to fold */
+  for (const [th, w, y1] of [[Math.PI, .1, .855], [Math.PI - .61, .085, .86], [Math.PI + .61, .085, .86]]) locks.push({ a: [th, .993], b: [th, y1], w, wt: .75, h: .038, lift: .03, root: -.06 });
   /* middle: 4 overlapping locks (full widths .12/.18/.15/.10), lengths varied, tips alternating, a cast-shadow band where the layer above overlaps */
   for (const [th, w, y0, y1, bd] of [[Math.PI - .78, .06, .9, .69, -.06], [Math.PI - .26, .09, .88, .695, .07], [Math.PI + .26, .075, .885, .7, -.07], [Math.PI + .78, .05, .9, .69, .06]])
     locks.push({ a: [th, y0], b: [th + bd * .5, y1], w, wt: .4, h: .03, lift: Math.abs(th - Math.PI) > .5 ? .02 : .04, root: -.1, bend: bd, shade: 1 });
