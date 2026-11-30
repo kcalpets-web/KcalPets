@@ -22,7 +22,7 @@ if (BENCH) { R.setSize(720, 520); const ws = []; for (let i = 0; i < NW; i++) { 
   window.__bench = { level: BENCH, n: NW, calls: R.info.render.calls, tris: R.info.render.triangles, ms: +ms.toFixed(1) }; document.title = JSON.stringify(window.__bench); window.__done = true }
 else { R.setSize(W, CH * 2); R.setScissorTest(true);
   const ws = ['grey', 'snow'].map(k => mk(k, LV)); FUR_U.uTime.value = .4;
-  const views = [{ yaw: .6, cam: [0, 1.25, 3.2], look: [0, 1.05, .3], lab: '3/4 หน้า ใกล้ · close-up' }, { yaw: Math.PI / 2, cam: [0, 1.0, 6.2], look: [0, .8, 0], lab: 'ด้านข้าง · side' }, { yaw: Math.PI / 2 - .3, cam: [0, 1.0, 6.2], look: [0, .85, 0], lab: 'วิ่ง · run t=.15', run: 1 }];
+  const views = [{ yaw: .6, cam: [0, 1.35, 4.3], look: [0, .95, .2], lab: '3/4 หน้า ใกล้ · close-up' }, { yaw: Math.PI / 2, cam: [0, 1.0, 6.2], look: [0, .8, 0], lab: 'ด้านข้าง · side' }, { yaw: Math.PI / 2 - .3, cam: [0, 1.0, 6.2], look: [0, .85, 0], lab: 'วิ่ง · run t=.15', run: 1 }];
   ws.forEach((w, r) => views.forEach((v, c) => { ws.forEach(o => o.visible = o === w); w.rotation.y = v.yaw; poseQ(w.userData.quad, v.run ? 'run' : 'idle', v.run ? .15 : 0);
     const cam = new THREE.PerspectiveCamera(30, CW / CH, .05, 40); cam.position.set(...v.cam); cam.lookAt(...v.look); const y = (1 - r) * CH;
     R.setViewport(c * CW, y, CW, CH); R.setScissor(c * CW, y, CW, CH); R.setClearColor(r ? '#e9eef4' : (c % 2 ? '#efe8da' : '#f4efe6')); R.clear(); R.render(S, cam) }));

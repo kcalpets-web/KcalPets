@@ -65,7 +65,7 @@ export function furShells(g, opt = {}) { const level = opt.level || 'B', R = g.u
   for (const n of ['ruffClay', 'saddleClay']) { const m = by(n); if (m) out.push(addShells(m, level, null, n)) }
   if (level === 'B') { if (head) out.push(addShells(head, level, (i, P) => Math.abs(P.getX(i)) > .11 && P.getY(i) < -.1 ? 1 : 0, 'cheek')) }   /* only the cheek fluff of the merged head piece */
   else { const bib = by('bibClay'); if (bib) out.push(addShells(bib, level, null, 'bib'));
-    if (head) out.push(addShells(head, level, (i, P, C) => { const l = lum(C, i), pink = C && C.getX(i) > C.getY(i) * 1.25; return l < .2 || pink ? 0 : P.getZ(i) > .3 ? .35 : .6 }, 'head'));   /* no fur on nose / mouth / blush · short on the snout */
+    if (head) out.push(addShells(head, level, (i, P, C) => { const l = lum(C, i), pink = C && C.getX(i) > C.getY(i) * 1.25; return l < .03 || pink || (P.getY(i) < -.1 && P.getZ(i) > .1) ? 0 : P.getZ(i) > .3 ? .35 : .6 }, 'head'));   /* no fur on nose / mouth / blush / under the snout · short on the snout */
     if (R.skin) { const sk = R.skin; g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(sk.matrixWorld).invert(), eyes = []; g.traverse(o => { if (o.name === 'eyeO') eyes.push(o.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv)) });
       const ps = new THREE.Vector3(), rr = (sk.parent.getWorldScale(new THREE.Vector3()).x || 1);
       out.push(addShells(sk, level, (i, P) => { ps.fromBufferAttribute(P, i); let k = 1; for (const e of eyes) k = Math.min(k, THREE.MathUtils.smoothstep(ps.distanceTo(e) * rr, .09, .15)); if (ps.y < .1) k *= .45; return k }, 'skin')) } }   /* bare round the eyes · short on the paws */
