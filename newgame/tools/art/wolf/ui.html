@@ -1,0 +1,196 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>KEALEE · wolf UI</title>
+<style>
+/* 🐺 wolf UI mockup sheet (390 css px wide · phone) — the game's own looks copied from newgame/index.html:
+   .mtag (name tag + .mb HP bar + .mhn) · .mk alert mark · #boss (.bb2) · .jc / .card / .sk (📓 journal) · #strug (🕸️ net struggle) · petCard · .btn
+   every wolf picture is rendered live from wolf.js + wolf-skins.js + wolf-motion.js · window.__icons = the 5 round 256×256 icons (shoot-ui.js saves them) */
+:root{--ink:#2a2030;--paper:#fff8ee;--hp:#ff5d6c;--mp:#4f9cff;--xp:#ffd23f;--go:#3fae6a;--mut:#7a7088}
+*{box-sizing:border-box}
+html,body{margin:0;background:#efe6d6;font:600 13px "Noto Sans Thai","Sukhumvit Set",Loma,system-ui,sans-serif;color:var(--ink)}
+body{width:390px;padding:0 0 18px}
+.hd{background:var(--ink);color:#fff;padding:12px 14px 10px}.hd b{font-size:18px}.hd small{display:block;font-size:11px;opacity:.75;font-weight:500;margin-top:2px}
+.sec{margin:14px 10px 0}.sec>h3{margin:0 0 6px;font-size:14px;display:flex;gap:6px;align-items:center}.sec>h3 i{font-style:normal;background:#ffd23f;border:2px solid var(--ink);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px;flex:none}
+.note{font-size:11px;color:#7a6a60;font-weight:500;margin:5px 2px 0;line-height:1.45}
+/* a 3D panel */
+.pan{position:relative;width:370px;border:3px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 3px 0 #0003;background:#9fd4ee}
+.pan>img{display:block;width:100%}
+.cap{position:absolute;left:8px;bottom:8px;background:#2a2030d0;color:#fff;font-size:10.5px;font-weight:600;border-radius:8px;padding:2px 8px}
+/* the game's name tag (index.html .mtag) */
+.mtag{position:absolute;transform:translate(-50%,-100%);background:#2a2030e6;color:#fff;border-radius:8px;padding:2px 8px 4px;font-size:11px;white-space:nowrap;text-align:center}
+.mtag small{font-size:10px;opacity:.9}
+.mtag .mb{position:relative;height:7px;min-width:70px;background:#0008;border-radius:4px;margin-top:2px;overflow:hidden;border:1px solid #fff6}
+.mtag .mb b{position:absolute;left:0;top:0;height:100%;background:#fff;border-radius:3px}.mtag .mb i{position:relative;display:block;height:100%;background:var(--hp)}
+.mtag .mhn{display:block;font-size:9px;line-height:11px;opacity:.85}
+.mtag.mko{background:none;padding:0}
+.mk{position:absolute;left:50%;top:-34px;width:28px;height:28px;margin-left:-14px;border-radius:50%;border:2.5px solid var(--ink);font:900 18px/23px system-ui;text-align:center;color:#fff;box-shadow:0 2px 0 #0005}
+.mtag.mko .mk{position:relative;top:0;left:0;margin:0;display:block}
+.mk.a1{background:#ffc020;color:var(--ink)}.mk.a2{background:#ff3a3a}
+/* the boss bar (index.html #boss) */
+.boss{position:absolute;left:50%;transform:translateX(-50%);top:12px;width:300px;text-align:center;color:#fff;font-weight:800;font-size:14px;text-shadow:0 2px 0 #000,0 0 6px #000}
+.boss small{font-size:11px;opacity:.85}.boss .bb2{height:11px;border:2px solid #1a1020;border-radius:6px;background:#3a2030;overflow:hidden;margin-top:3px;box-shadow:0 2px 0 #0008}.boss .bb2 i{display:block;height:100%;background:linear-gradient(#ff7a6a,#d0302a)}
+.boss .ph{display:flex;justify-content:space-between;font-size:10px;font-weight:700;opacity:.9;margin-top:2px}
+.toast{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:5px 12px;font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 3px 0 #0003;text-align:center;line-height:1.35}
+.toast small{display:block;font-size:10.5px;font-weight:600;color:#7a6a60}
+/* round clay icons */
+.icons{display:flex;justify-content:space-between;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px 6px 8px;box-shadow:0 3px 0 #0003}
+.ic{width:68px;text-align:center;font-size:10.5px;line-height:1.25}.ic img{width:62px;height:62px;display:block;margin:0 auto 3px}.ic b{display:block;font-size:11.5px}.ic span{color:#7a6a60;font-weight:500;font-size:9.5px}
+/* the journal sheet (📓 สมุดบันทึก) */
+.sh{background:var(--paper);border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 3px 0 #0003}
+.shh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:2px solid #0001}.shh h2{margin:0;font-size:16px;flex:1}.shh .x{width:30px;height:30px;border:3px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center;font-weight:900}
+.shb{padding:8px 10px 10px}
+.tabs{display:flex;gap:5px;margin-bottom:8px}.tab{flex:1;background:#fff8ee;border:3px solid var(--ink);border-radius:12px;padding:3px 2px;text-align:center;opacity:.8;font:800 10.5px system-ui}.tab i{display:block;font-style:normal;font-size:17px;line-height:1.15}.tab.on{background:#ffd23f;opacity:1;transform:translateY(-2px);box-shadow:0 3px 0 #0004}
+.mut{color:#7a6a60;font-weight:500;font-size:11.5px}
+.jbar{height:8px;border-radius:5px;background:#e8dcc8;overflow:hidden;margin:4px 0}.jbar i{display:block;height:100%;background:linear-gradient(90deg,#6ac04a,#3aa86a)}
+.jgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.jc{background:#fff;border:2px solid #0002;border-radius:10px;padding:5px;text-align:center;font-size:11px;line-height:1.25;min-width:0}
+.jc.sel{border-color:#e8a818;box-shadow:0 0 0 3px #ffd23f}
+.jc .sk{width:100%;height:auto;aspect-ratio:1;margin-bottom:3px}
+.jc b{display:block;font-size:11.5px;overflow-wrap:anywhere}.jc.un{opacity:.55;background:#f2ece2}.jc.un .sk{filter:grayscale(1)}
+.sk{width:76px;height:76px;flex:none;border-radius:8px;border:2px solid #0002;object-fit:cover;background:#f8f0de;display:block}
+.sk.e{display:grid;place-items:center;font-size:22px;color:#a89a80}
+.card{background:#fff;border:2px solid #0002;border-radius:12px;padding:8px 10px;margin:8px 0 0}
+.dt{display:flex;gap:10px;align-items:flex-start}.dt .sk{width:92px;height:92px}
+.dt h4{margin:0;font-size:15px;line-height:1.2}.dt h4 small{display:block;font-size:11px;color:#7a6a60;font-weight:600}
+.st{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.st span{background:#f6efe2;border:2px solid #0001;border-radius:8px;padding:0 6px;font-size:11.5px;font-weight:700}
+.sub{font:800 11.5px system-ui;margin:8px 0 3px}
+.skr{display:flex;align-items:center;gap:7px;padding:3px 0;border-top:1px dashed #0002}.skr:first-of-type{border-top:0}
+.skr img{width:30px;height:30px;flex:none}.skr b{font-size:12px;min-width:94px}.skr .w{flex:1;font-size:11px;color:#5a4a50;font-weight:600;line-height:1.3}.skr .lv{font-size:10.5px;color:#7a6a60;white-space:nowrap}
+.skr.lock{opacity:.5}.skr.lock img{filter:grayscale(1) brightness(.8)}
+.drops{display:flex;flex-wrap:wrap;gap:4px}.drops span{background:#fff6dc;border:2px solid #e8c878;border-radius:8px;padding:0 6px;font-size:11px;font-weight:700}
+.flav{margin-top:8px;background:#f8f0de;border-left:4px solid #c8a070;border-radius:6px;padding:5px 8px;font-size:11.5px;font-style:italic;color:#5a4030;line-height:1.45}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+/* 🕸️ net struggle (index.html #strug) */
+.sw{position:absolute;right:12px;top:14px;display:flex;gap:6px}
+.sbar{position:relative;width:46px;height:178px;border:3px solid var(--ink);border-radius:14px;background:linear-gradient(#cfe8a8,#6a8a3a);overflow:hidden}
+.sz{position:absolute;left:3px;right:3px;border-radius:9px;background:#9aff7acc;border:2px solid #d8ffc8}
+.sf{position:absolute;left:50%;transform:translateX(-50%);font-size:22px;line-height:24px}
+.spw{position:relative;width:12px;height:178px;border:3px solid var(--ink);border-radius:8px;background:#fff8;overflow:hidden}.sp{position:absolute;left:0;right:0;bottom:0;border-radius:4px;background:linear-gradient(#ffd23f,#3fae6a)}
+.rb{position:absolute;left:10px;right:74px;bottom:10px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:7px 10px;box-shadow:0 4px 0 #0003;text-align:center;font-size:12px;line-height:1.4}
+.rb small{display:block;font-size:10.5px;color:#7a6a60;font-weight:600}
+.tag{color:#fff;border-radius:6px;padding:0 6px;font-size:10px}
+.bar{height:6px;border:1.5px solid var(--ink);border-radius:6px;background:#0002;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--xp)}
+.btn{display:block;width:100%;border:3px solid var(--ink);background:var(--go);color:#fff;border-radius:12px;padding:7px 12px;font:800 13px inherit;font-family:inherit;box-shadow:0 3px 0 #0003;text-align:center;margin-top:8px}
+.inp{width:100%;font:inherit;font-size:15px;padding:6px 8px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+.abil{background:#fff6dc;border:2px solid #e8c878;border-radius:10px;padding:5px 8px;font-size:11.5px;margin:6px 0;line-height:1.45}
+</style></head><body>
+<div class="hd"><b>🐺 หมาป่า · หน้าจอในเกม (ม็อกอัพ)</b><small>390×844 · ภาพหมาป่าทุกภาพเรนเดอร์จากโมเดลจริง wolf.js + wolf-skins.js + wolf-motion.js</small></div>
+
+<div class="sec"><h3><i>1</i>ป้ายชื่อ + หลอดเลือดเหนือหัว</h3>
+  <div class="pan" id="p1"><img id="i1" alt=""><div class="cap">🌳 ทุ่ง/ป่า · ตีไปแล้ว 1 ที (ป้ายขึ้น 4 วิ)</div></div>
+  <p class="note">สัตว์ป่าไม่มีธาตุ · ! แดง = เห็นเราแล้ว กำลังเข้ามากัด (แบบหมี) · ขาว = เลือดที่เพิ่งเสีย ค่อยๆ ไหลลง</p>
+  <div class="pan" id="p2" style="margin-top:8px"><img id="i2" alt=""><div class="boss" id="bossT"><b>🐺 ฮาวล์ จ่าฝูงน้ำแข็ง</b> <small>Lv18</small><div class="bb2"><i style="width:100%"></i></div></div>
+    <div class="toast">🐺 อาอู้ววว…!<small>ฮาวล์หอนเรียกลูกฝูง 2 ตัว</small></div><div class="cap">❄️ ฟรอสต์เฮล์ม · ฉากเปิดตัวมินิบอส (ท่าหอน 2.5 วิ)</div></div>
+  <p class="note">มินิบอสใช้หลอด #boss ด้านบนแบบเดิม · ลูกฝูงยังไม่โดนตีจึงขึ้นแค่ ! · หอนอีกครั้งตอนเลือดเหลือครึ่ง</p>
+</div>
+
+<div class="sec"><h3><i>2</i>ไอคอนดินปั้น 5 สี (256×256)</h3>
+  <div class="icons" id="icons"></div>
+  <p class="note">ไฟล์ icon-grey / snow / shadow / desert / ember.png · พื้นหลังใส · ใช้ในสมุดบันทึก รายชื่อน้อง และหน้าเควส</p>
+</div>
+
+<div class="sec"><h3><i>3</i>สมุดบันทึก › 🐾 สัตว์</h3>
+  <div class="sh"><div class="shh"><div class="x">‹</div><h2>📓 สมุดบันทึก</h2></div><div class="shb">
+    <div class="tabs"><div class="tab on"><i>🐾</i>สัตว์ 9/27</div><div class="tab"><i>👹</i>มอนสเตอร์</div><div class="tab"><i>👥</i>ผู้คน</div><div class="tab"><i>🪵</i>วัตถุดิบ</div></div>
+    <div class="mut">🖍️ ภารกิจวาดภาพ: วาดสัตว์ให้ครบ · วาดหมาป่าครบ 5 สี = 🎁 รางวัลพิเศษ</div><div class="jbar"><i style="width:33%"></i></div>
+    <div class="jgrid" id="jgrid"></div>
+    <div class="card" id="detail"></div>
+  </div></div>
+</div>
+
+<div class="sec"><h3><i>4</i>จับเป็นน้อง (ข้อเสนอ: 🕸️ ตาข่าย แบบหมี)</h3>
+  <div class="pan" id="p3"><img id="i3" alt="">
+    <div class="sw"><div class="sbar"><div class="sz" style="top:58px;height:56px"></div><div class="sf" style="top:72px">🐺</div></div><div class="spw"><div class="sp" style="height:62%"></div></div></div>
+    <div class="rb">🕸️ หมาป่า ดิ้นในตาข่าย!<small>กดค้าง = ยกกรอบ · ให้อยู่ในกรอบเขียวจนหลอดเต็ม</small></div></div>
+  <div class="sh" style="margin-top:8px"><div class="shh"><div class="x">‹</div><h2>🎉 จับได้แล้ว!</h2></div><div class="shb">
+    <div class="card" style="margin-top:0" id="pet"></div>
+    <div class="abil">✨ ความสามารถพิเศษ: 🐺 <b>หอนข่มขวัญ</b> — มอนสเตอร์รอบตัว 10 ม. ⚔️ −30% นาน 20 วิ · คูลดาวน์ 3 นาที</div>
+    <p class="mut" style="margin:4px 0">ตั้งชื่อน้อง</p><div class="inp">หมาป่า</div><div class="btn">ตกลง</div>
+  </div></div>
+  <p class="note">จับได้เมื่อเลือดเหลือน้อยหรือย่อตัวเข้าใกล้ · ยากกว่าเหยี่ยว ง่ายกว่าหมี (diff 1.45) · ฮาวล์จับไม่ได้</p>
+</div>
+
+<script type="module">
+import * as THREE from '../../../lib/three.module.min.js';
+import { part } from '../../../src/clay.js';
+import { poseQ } from '../../../src/krigq.js';
+import { buildWolf } from './wolf.js';
+import { WOLF_SKINS, skinWolf } from './wolf-skins.js';
+import { wolfMotion, wolfBase } from './wolf-motion.js';
+
+const SK = [['grey', 'เทา', 'ทุ่ง/ป่าทั่วไป', 'Lv 7', '#cfd6c4'], ['snow', 'หิมะ', '❄️ ฟรอสต์เฮล์ม', 'Lv 10', '#d6e6f6'], ['shadow', 'เงา', '🌙 กลางคืน · ใต้เมฆทมิฬ', 'Lv 12', '#cbc2e0'], ['desert', 'ทราย', '🏜️ อัสราห์', 'Lv 8', '#f2ddb0'], ['ember', 'เถ้าถ่าน', '🌋 วัลคาร่า', 'Lv 8', '#f0c4a8']];
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true;
+function stage(sh = 4) { const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff6ec', '#b8a890', 1.4)); const k = new THREE.DirectionalLight('#fff1dc', 2.3); k.position.set(-2, 4, 3); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -sh, right: sh, top: sh, bottom: -sh, far: 30 }); k.shadow.bias = -.0005; S.add(k); S.add(k.target); const rim = new THREE.DirectionalLight('#dce8ff', 1); rim.position.set(3, 2, -4); S.add(rim); return S }
+function wolf(key, clip = 'idle', t = 0, alert = 0, scale) { const g = new THREE.Group(); const Rg = buildWolf(g, { cols: WOLF_SKINS[key], scale }); skinWolf(g, key); poseQ(Rg, wolfBase(clip), t); wolfMotion(Rg, { clip, alert, time: 1.3 }, t, 0); g.userData.R = Rg; return g }
+function shot(S, cam, w, h, bg) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (bg) R.setClearColor(bg, 1); else R.setClearColor(0x000000, 0); R.clear(); R.render(S, cam); return R.domElement.toDataURL('image/png') }
+const headAt = (g, up = 0) => { g.updateMatrixWorld(true); const v = new THREE.Vector3(); g.userData.R.j.head.getWorldPosition(v); v.y += up; return v };
+/* css position of a world point inside a panel 370 css px wide */
+function scr(v, cam, cw, ch) { const p = v.clone().project(cam); return [(p.x + 1) / 2 * cw, (1 - p.y) / 2 * ch] }
+function ground(S, lo, hi, size = 30) { const m = new THREE.Mesh(new THREE.CircleGeometry(size, 48), new THREE.MeshStandardMaterial({ color: hi, roughness: 1 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; S.add(m); return m }
+const tag = (pan, x, y, html, cls = '') => { const d = document.createElement('div'); d.className = 'mtag ' + cls; d.style.left = x + 'px'; d.style.top = y + 'px'; d.innerHTML = html; pan.appendChild(d) };
+const hpTag = (name, lv, hp, max, ghost, mk) => `${mk ? `<span class="mk a${mk}">!</span>` : ''}${name} <small>Lv${lv}</small><div class="mb"><b style="width:${ghost / max * 100}%"></b><i style="width:${hp / max * 100}%"></i></div><small class="mhn">${hp}/${max}</small>`;
+const CW = 370, K = 2;
+
+/* ---- 1a: a wild grey wolf on the field, prowling at you (alert 2) ---- */
+{ const S = stage(), W = CW * K, H = 250 * K; ground(S, '#7ab05a', '#8cc46a');
+  for (const [x, z, s, c] of [[-3.2, -2.5, .5, ['#4e8a3a', '#6cae4a']], [3.6, -3, .7, ['#4e8a3a', '#6cae4a']], [-2.4, 1.4, .25, ['#8a8478', '#b8b0a2']], [2.6, .9, .3, ['#8a8478', '#b8b0a2']]]) part(S, c[0], c[1], [x, s * .5, z], [s, s * .7, s], [0, x, 0], { A: .08 });
+  const g = wolf('grey', 'prowl', .35, 1); g.rotation.y = .75; S.add(g);
+  const cam = new THREE.PerspectiveCamera(30, 1, .05, 60); cam.position.set(0, 2.5, 6.6); cam.lookAt(0, 1.12, 0);
+  document.getElementById('i1').src = shot(S, cam, W, H, '#9fd4ee'); const [x, y] = scr(headAt(g, .55), cam, CW, 250);
+  tag(document.getElementById('p1'), x, y, hpTag('🐺 หมาป่า', 7, 78, 110, 92, 2)) }
+
+/* ---- 1b: Howl (snow wolf × 2) howling its intro · two pack wolves alerted ---- */
+{ const S = stage(7), W = CW * K, H = 340 * K; ground(S, '#d8e4ee', '#eef3f8');
+  for (const [x, z, s] of [[-4.6, -3.5, .9], [4.4, -4.2, 1.2], [-5.4, 1.5, .6], [5.6, .5, .7]]) part(S, '#c8d6e4', '#ffffff', [x, s * .35, z], [s * 1.3, s * .6, s], [0, x, 0], { A: .06 });
+  const B = wolf('snow', 'howl', .55, 0); B.scale.setScalar(2); B.rotation.y = .5; B.position.set(0, 0, -.6); S.add(B);
+  const P = [[-3.0, 2.0, 1.0], [3.1, 1.8, -.9]].map(([x, z, yaw]) => { const g = wolf('snow', 'prowl', .3, 1); g.position.set(x, 0, z); g.rotation.y = yaw; S.add(g); return g });
+  const cam = new THREE.PerspectiveCamera(32, 1, .05, 80); cam.position.set(0, 3.6, 15.5); cam.lookAt(0, 2.05, 0);
+  document.getElementById('i2').src = shot(S, cam, W, H, '#bcd4ea'); const pan = document.getElementById('p2');
+  for (const g of P) { const [x, y] = scr(headAt(g, .5), cam, CW, 340); tag(pan, x, y, '<span class="mk a1">!</span>', 'mko') } }
+
+/* ---- 2: round clay icons, head + shoulders, transparent ---- */
+const ICONS = {}, IC = document.getElementById('icons');
+{ const S = stage(2); const cam = new THREE.PerspectiveCamera(22, 1, .05, 40);
+  for (const [k, th, where, lv, bg] of SK) { const g = wolf(k, 'idle', .2, 1); g.rotation.y = .42; S.add(g); const h = headAt(g);
+    cam.position.set(h.x + 1.3, h.y + .42, h.z + 3.5); cam.lookAt(h.x + .02, h.y - .03, h.z); const src = shot(S, cam, 512, 512); S.remove(g);
+    const img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src });
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r0 = 118;
+    /* clay disc: a soft tinted dome · ink rim · the wolf cut to the disc · a pale rim light on top */
+    const gr = x.createRadialGradient(108, 92, 10, 128, 128, r0); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.55, bg); gr.addColorStop(1, shade(bg, -.18)); x.fillStyle = gr; x.beginPath(); x.arc(128, 128, r0, 0, 7); x.fill();
+    x.save(); x.beginPath(); x.arc(128, 128, r0 - 2, 0, 7); x.clip(); x.drawImage(img, 0, 0, 512, 512, 2, 8, 252, 252); x.restore();
+    x.lineWidth = 9; x.strokeStyle = '#2a2030'; x.beginPath(); x.arc(128, 128, r0 + 1, 0, 7); x.stroke();
+    x.lineWidth = 3; x.strokeStyle = '#ffffff88'; x.beginPath(); x.arc(128, 128, r0 - 6, Math.PI * 1.08, Math.PI * 1.6); x.stroke();
+    ICONS[k] = c.toDataURL('image/png');
+    IC.insertAdjacentHTML('beforeend', `<div class="ic"><img src="${ICONS[k]}" alt=""><b>${th}</b><span>${where.replace(/ · .*/, '')}</span></div>`) } }
+function shade(hex, a) { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * (1 + a)))); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, '0')).join('') }
+
+/* ---- 3: journal pictures (the 'sketch' squares: a 3/4 body on the paper colour) ---- */
+const SKETCH = {};
+{ const S = stage(2); const cam = new THREE.PerspectiveCamera(26, 1, .05, 40); cam.position.set(0, 1.5, 6.6); cam.lookAt(0, .78, 0); ground(S, '#f8f0de', '#f8f0de', 6);
+  for (const [k] of SK) { const g = wolf(k, 'idle', .2, 0); g.rotation.y = .7; S.add(g); SKETCH[k] = shot(S, cam, 300, 300, '#f8f0de'); S.remove(g) } }
+const own = { grey: 1, snow: 1, shadow: 0, desert: 0, ember: 0 };
+document.getElementById('jgrid').innerHTML = [
+  `<div class="jc sel"><img class="sk" src="${SKETCH.grey}" alt=""><b>🐺 หมาป่าเทา</b><span class="mut">กำจัด 6</span></div>`,
+  `<div class="jc"><img class="sk" src="${SKETCH.snow}" alt=""><b>🐺 หมาป่าหิมะ</b><span class="mut">กำจัด 2</span></div>`,
+  `<div class="jc un"><div class="sk e">❓</div><b>???</b><span class="mut">ออกมาตอนกลางคืน</span></div>`].join('');
+document.getElementById('detail').innerHTML = `<div class="dt"><img class="sk" src="${SKETCH.grey}" alt=""><div style="flex:1;min-width:0"><h4>🐺 หมาป่า<small>Wolf · สัตว์ดุ ล่าเป็นฝูง</small></h4>
+  <div class="st"><span>❤️ 110</span><span>⚔️ 13–15</span><span>🛡️ 4</span></div><div class="mut" style="margin-top:4px">เข้าใกล้แล้วกัด · ทีละ 2–3 ตัว · จับเป็นน้องได้ 🕸️</div></div></div>
+  <div class="sub">🎨 5 สี · พบที่ไหน</div>
+  ${SK.map(([k, th, where, lv]) => `<div class="skr${own[k] ? '' : ' lock'}"><img src="${ICONS[k]}" alt=""><b>${own[k] ? 'หมาป่า' + th : '❓ หมาป่า' + th}</b><span class="w">${where}</span><span class="lv">${lv}</span></div>`).join('')}
+  <div class="sub">🎁 ดรอป</div><div class="drops"><span>🟫 หนังสัตว์</span><span>🐺 ขนหมาป่า</span><span>🍖 เนื้อ</span><span>❄️ ขนหมาป่าหิมะ (สีหิมะ)</span></div>
+  <div class="flav">“ได้ยินเสียงหอนเกินสามเสียง… รีบกลับเข้าแคมป์ไฟ” — บียอร์น พรานน้ำแข็ง</div>`;
+
+/* ---- 4: caught in the net (hurt pose, a cast net over it) ---- */
+{ const S = stage(), W = CW * K, H = 250 * K; ground(S, '#7ab05a', '#8cc46a');
+  const g = wolf('grey', 'hurt', .5, 0); g.rotation.y = .9; S.add(g);
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.strokeStyle = '#f4ecd8'; x.lineWidth = 4; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16, 64); x.stroke(); x.beginPath(); x.moveTo(0, i * 16); x.lineTo(64, i * 16); x.stroke() }
+  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(9, 4); tx.colorSpace = THREE.SRGBColorSpace;
+  const net = new THREE.Mesh(new THREE.SphereGeometry(1.05, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2.2), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .9 })); net.scale.set(1.75, 1.85, 1.6); net.position.set(0, 0, .15); S.add(net);
+  const wm = new THREE.MeshStandardMaterial({ color: '#7a7a88', roughness: .4, metalness: .3 }); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, w = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), wm); w.position.set(Math.cos(a) * 1.83, .06, Math.sin(a) * 1.68 + .15); S.add(w) }
+  const cam = new THREE.PerspectiveCamera(30, 1, .05, 60); cam.position.set(-.9, 3.0, 7.4); cam.lookAt(.75, .45, 0);
+  document.getElementById('i3').src = shot(S, cam, W, H, '#9fd4ee') }
+document.getElementById('pet').innerHTML = `<div class="row"><b>🐺 หมาป่า</b><span><span class="tag" style="background:#4f9cff">Rare</span> ⚡</span></div>
+  <div class="mut">Lv 7 · วัยรุ่น (ร่างถัดไป Lv 10) · ⚔️ 21 · 🛡️ 7</div><div class="mut">🟠 สายฟ้าฟาด · 🔵 หอนข่มขวัญ</div>
+  <div class="row" style="margin-top:3px"><span class="mut">Exp</span><div class="bar"><i style="width:18%"></i></div><span class="mut">40/220</span></div>`;
+
+window.__icons = ICONS; await new Promise(r => setTimeout(r, 200)); window.__done = true;
+</script></body></html>
