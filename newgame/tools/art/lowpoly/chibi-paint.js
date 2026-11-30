@@ -206,18 +206,19 @@ export function girl(o = {}) {
     B.add(cap, Object.assign({}, H, { keep: (c) => { const d = c.clone().sub(HC), th = Math.atan2(d.x, d.z), ph = Math.asin(Math.max(-1, Math.min(1, d.y / d.length()))); return !(Math.abs(th) < 1.35 && ph < .42) } })) }
   const locks = [];
   /* fringe: parted at her right, three big locks swoop across to her left + one short lock on the right */
-  locks.push({ a: [-.32, 1.12], b: [.42, .16], w: .105, h: .016, lift: .12, ease: .75, n: 8, bend: .12, curl: -.01 });
-  locks.push({ a: [-.2, 1.2], b: [.92, -.05], w: .1, h: .016, lift: .13, ease: .8, n: 8, bend: .1, curl: .01 });
-  locks.push({ a: [-.42, 1.05], b: [-.12, .2], w: .08, h: .016, lift: .1, ease: .8, n: 7, bend: .06 });
-  locks.push({ a: [-.5, 1.0], b: [-.8, .08], w: .075, h: .016, lift: .1, n: 7, bend: -.06, curl: .01 });
+  locks.push({ g: 'fringe', a: [-.32, 1.12], b: [.42, .16], w: .105, h: .016, lift: .12, ease: .75, n: 8, bend: .12, curl: -.01 });
+  locks.push({ g: 'fringe', a: [-.2, 1.2], b: [.92, -.05], w: .1, h: .016, lift: .13, ease: .8, n: 8, bend: .1, curl: .01 });
+  locks.push({ g: 'fringe', a: [-.42, 1.05], b: [-.12, .2], w: .08, h: .016, lift: .1, ease: .8, n: 7, bend: .06 });
+  locks.push({ g: 'fringe', a: [-.5, 1.0], b: [-.8, .08], w: .075, h: .016, lift: .1, n: 7, bend: -.06, curl: .01 });
   /* face-framing locks to the jaw */
   for (const s of [-1, 1]) locks.push({ a: [s * .95, .85], b: [s * 1.02, -.62], w: .065, h: .016, lift: .1, n: 8, curl: .035, bend: s * .05 });
   /* sides + back: a short bob, ends flicking out */
   for (const [th, ph, w, c] of [[1.35, -.6, .1, .05], [1.75, -.66, .11, .06], [2.2, -.62, .11, .05], [2.65, -.68, .11, .06], [3.0, -.62, .1, .05]]) for (const s of [-1, 1])
     locks.push({ a: [s * (th - .12), th > 2.1 ? .08 : .62], b: [s * (th + .08), ph], w, h: .018, lift: th > 2.1 ? .09 : .13, n: 8, curl: c, bend: s * .06 });
   /* crown: locks from the parting back over the top */
-  for (let i = 0; i < 7; i++) { const th = -1.5 + i * .5; locks.push({ a: [-.3 + th * .2, 1.2], b: [-.3 + th * 1.5, .5], w: .1, h: .016, lift: .035, n: 7, bend: th * .08 }) }
-  for (const L of locks) B.add(lock(L, R), H);
+  for (let i = 0; i < 7; i++) { const th = -.3 + 1.15 + i * .62; locks.push({ g: 'crown', a: [th - .25, 1.3], b: [th + .15, .32], w: .11, h: .016, lift: .03, n: 7, bend: .1 }) }
+  const SKIP = globalThis.__skip || '';
+  for (const L of locks) if (!SKIP.includes(L.g || '-')) B.add(lock(L, R), H);
   /* back swirl */
   for (const T of swirl(Math.PI, .24, R, 7, .5)) B.add(T, Object.assign({}, H, { lo: .9, hi: 1.06 }));
   /* short tail at the nape with an ochre tie */

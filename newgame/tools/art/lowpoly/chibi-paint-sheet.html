@@ -14,7 +14,7 @@ canvas{position:absolute;left:0;top:0}
 <script type="module">
 import * as THREE from '../../../lib/three.module.min.js';
 import { CHIBI } from './chibi-paint.js';
-const Q = new URLSearchParams(location.search), HERO = Q.has('hero'), wrap = document.getElementById('w'); if (HERO) wrap.className = 'hero';
+const Q = new URLSearchParams(location.search), HERO = Q.has('hero'); globalThis.__skip = Q.get('skip') || ''; const _q = 0, wrap = document.getElementById('w'); if (HERO) wrap.className = 'hero';
 const W = HERO ? 1200 : 1600, H = HERO ? 1200 : 900, el = (c, html, st) => { const d = document.createElement('div'); d.className = c; d.innerHTML = html; Object.assign(d.style, st || {}); wrap.appendChild(d); return d };
 const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
 R.setPixelRatio(2); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
