@@ -1,0 +1,41 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Low-poly people</title>
+<style>
+html,body{margin:0;background:#e4e2dc;font-family:'Noto Sans Thai','Sarabun',system-ui,sans-serif}
+#w{position:relative;width:1600px;height:900px;overflow:hidden;background:linear-gradient(#eeece6,#d6d3ca)}
+canvas{position:absolute;left:0;top:0}
+.a{position:absolute;color:#2c2a24;font-size:22px;font-weight:700;width:320px;text-align:center;top:62px}
+.a span{display:block;font-weight:400;font-size:15px;color:#6a665a}
+.n{position:absolute;font-size:14px;color:#5e5a50;width:320px;text-align:center;top:858px}
+#hd{position:absolute;left:28px;top:16px;font-size:22px;color:#2c2a24;font-weight:700}
+#hd span{font-weight:400;color:#6a665a;font-size:15px;margin-left:10px}
+.sep{position:absolute;top:60px;bottom:16px;width:1px;background:#bdb8aa}
+.sep.d{border-left:1px dashed #c9c4b6;background:none}
+</style></head><body><div id="w"><div id="hd">ผู้คนแบบ low-poly · แบบสมจริง R · ทดลองภาพ<span>people · realistic low-poly (Style R) · art test · not in the game</span></div></div>
+<script type="module">
+import * as THREE from '../../../lib/three.module.min.js';
+import { PEOPLE } from './people.js';
+const W = 1600, H = 900, wrap = document.getElementById('w'), el = (c, html, st) => { const d = document.createElement('div'); d.className = c; d.innerHTML = html; Object.assign(d.style, st); wrap.appendChild(d); return d };
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+R.setPixelRatio(1); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setScissorTest(true); R.setClearColor(0, 0); wrap.appendChild(R.domElement);
+function stage(m) {
+  const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff6ec', '#a88a6a', .9));
+  const key = new THREE.DirectionalLight('#ffe9cc', 2.4); key.position.set(3, 5, 4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -2, far: 30 }); key.shadow.bias = -.0005; S.add(key);
+  const f = new THREE.DirectionalLight('#bcd4ff', .5); f.position.set(-4, 3, 2); S.add(f); const r = new THREE.DirectionalLight('#ffd7a8', .7); r.position.set(-1, 4, -6); S.add(r);
+  const g = new THREE.Mesh(new THREE.CircleGeometry(1.4, 40), new THREE.ShadowMaterial({ opacity: .25 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; S.add(g); S.add(m); return S;
+}
+const ZOOM = +(new URLSearchParams(location.search).get('zoom') || 0);
+const cells = [['hero', .55, 'มุมหน้า 3/4 · front 3/4'], ['hero', Math.PI / 2, 'ด้านข้าง · side'], ['heroine', .55, ''], ['farmer', .55, ''], ['soldier', .55, '']], CW = 320, tris = {};
+cells.forEach(([k, yaw, sub], i) => {
+  const m = PEOPLE[k](); m.rotation.y = yaw; const S = stage(m);
+  const cam = new THREE.PerspectiveCamera(ZOOM ? 9 : 20, CW / 740, .05, 80);
+  if (ZOOM) { cam.position.set(0, 1.62, 3.2); cam.lookAt(0, 1.5, 0) } else { cam.position.set(0, 1.25, 6.4); cam.lookAt(0, .98, 0) }
+  cells[i].push(S, cam);
+  const [th, en] = m.userData.name; el('a', `${th}<span>${en}${sub ? ' · ' + sub : ''}</span>`, { left: i * CW + 'px' });
+  el('n', `${m.userData.tris} สามเหลี่ยม · tris &nbsp;·&nbsp; สูง ${m.userData.h.toFixed(2)} ม.`, { left: i * CW + 'px' }); tris[k] = m.userData.tris;
+  if (i) el('sep' + (i === 1 ? ' d' : ''), '', { left: i * CW + 'px' });
+});
+cells.forEach((c, i) => { const [, , , S, cam] = c, y0 = 128, h = 740; R.setViewport(i * CW, H - y0 - h, CW, h); R.setScissor(i * CW, H - y0 - h, CW, h); R.render(S, cam) });
+window.__tris = tris; window.__done = true;
+</script></body></html>
