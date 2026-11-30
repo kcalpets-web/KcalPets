@@ -1,0 +1,51 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Low-poly dark-cloud monsters</title>
+<style>
+html,body{margin:0;background:#d9d6de;font-family:'Noto Sans Thai','Sarabun',system-ui,sans-serif}
+#w{position:relative;width:1600px;height:900px;overflow:hidden;background:linear-gradient(#e9e7ee,#c9c5d2)}
+canvas{position:absolute;left:0;top:0}
+.t{position:absolute;color:#2a2440;text-align:center;width:533px}
+.t b{display:block;font-size:30px;font-weight:700}
+.t i{display:block;font-style:normal;font-size:17px;color:#5a5270;margin-top:2px;letter-spacing:.5px}
+.v{position:absolute;font-size:13px;color:#7a7290;letter-spacing:1px;text-transform:uppercase}
+#hd{position:absolute;left:32px;top:22px;font-size:20px;color:#2a2440;font-weight:700}
+#hd span{font-weight:400;color:#6a6280;font-size:15px;margin-left:10px}
+.sep{position:absolute;top:90px;bottom:40px;width:1px;background:#b4aec2}
+</style></head><body><div id="w"><div id="hd">มอนสเตอร์เมฆดำ · low-poly test<span>dark-cloud monsters only · animals &amp; pets stay clay</span></div></div>
+<script type="module">
+import * as THREE from '../../../lib/three.module.min.js';
+import { BUILDERS } from './mons.js';
+const W = 1600, H = 900, wrap = document.getElementById('w');
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+R.setPixelRatio(1); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .95;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setScissorTest(true); R.setClearColor(0, 0);
+wrap.appendChild(R.domElement);
+const cols = [['wolf', 1.0], ['slime', .72], ['goblin', 1.0]];
+/* each column: top = front 3/4, bottom = side */
+const cells = [];
+cols.forEach(([k, z], i) => {
+  for (const [row, yaw] of [[0, .42], [1, Math.PI / 2]]) {
+    const S = new THREE.Scene();
+    S.add(new THREE.HemisphereLight('#dfe6ff', '#6a6478', 1.2));
+    const key = new THREE.DirectionalLight('#fff6ea', 2.4); key.position.set(2, 4, 3); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
+    Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5 }); key.shadow.bias = -.0006; S.add(key);
+    const fill = new THREE.DirectionalLight('#c8b8ff', .8); fill.position.set(-3, 2, -2); S.add(fill);
+    const gnd = new THREE.Mesh(new THREE.CircleGeometry(.75, 40), new THREE.ShadowMaterial({ opacity: .28 })); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true; S.add(gnd);
+    const m = BUILDERS[k](); m.rotation.y = yaw; S.add(m);
+    const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+    const cam = new THREE.PerspectiveCamera(24, 533 / 340, .1, 50), U = new THREE.Box3().setFromObject(BUILDERS[k]()).getSize(new THREE.Vector3()), d = Math.max(Math.max(U.x, U.z) * 2.0, U.y * 2.7) + .45;
+    cam.position.set(c.x, c.y + .12 * d, c.z + d); cam.lookAt(c.x, c.y, c.z);
+    cells.push({ S, cam, x: i * 533, y: row ? 445 : 90, w: 533, h: 340 });
+    if (!row) {
+      const t = document.createElement('div'); t.className = 't'; t.style.left = i * 533 + 'px'; t.style.top = '842px';
+      const [th, en] = m.userData.name, u = BUILDERS[k](), ub = new THREE.Box3().setFromObject(u).getSize(new THREE.Vector3()); t.innerHTML = `<b>${th} · ${en}</b>`; wrap.appendChild(t);
+      const n = document.createElement('div'); n.className = 't'; n.style.left = i * 533 + 'px'; n.style.top = '808px';
+      n.innerHTML = `<i>${m.userData.tris} สามเหลี่ยม / tris · ${k === 'goblin' ? 'สูง ' + ub.y.toFixed(2) + ' ม. tall' : k === 'wolf' ? 'ยาว ' + ub.z.toFixed(2) + ' ม. (รวมหาง) long incl. tail' : 'กว้าง ' + ub.x.toFixed(2) + ' · สูง ' + ub.y.toFixed(2) + ' ม. wide · tall'}</i>`; wrap.appendChild(n);
+      window.__tris = window.__tris || {}; window.__tris[k] = { tris: m.userData.tris, size: ub.toArray().map(v => +v.toFixed(2)) };
+    }
+    const v = document.createElement('div'); v.className = 'v'; v.style.left = i * 533 + 20 + 'px'; v.style.top = (row ? 445 : 90) + 8 + 'px'; v.textContent = row ? 'side · ด้านข้าง' : 'front 3/4 · หน้าเฉียง'; wrap.appendChild(v);
+  }
+  if (i) { const s = document.createElement('div'); s.className = 'sep'; s.style.left = i * 533 + 'px'; wrap.appendChild(s) }
+});
+for (const c of cells) { const y = H - c.y - c.h; R.setViewport(c.x, y, c.w, c.h); R.setScissor(c.x, y, c.w, c.h); R.render(c.S, c.cam) }
+window.__done = true;
+</script></body></html>
