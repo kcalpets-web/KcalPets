@@ -1,0 +1,25 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>KEALEE · wolf skins</title>
+<style>body{margin:0;background:#f4efe6}canvas{display:block}</style></head><body>
+<script type="module">
+/* 🐺 wolf SKINS preview: the 5 coats side by side, 3/4 front, same lights as shape.html · #clip=walk&t=.2 to try a pose */
+import * as THREE from '../../../lib/three.module.min.js';
+import { part } from '../../../src/clay.js';
+import { buildWolf } from './wolf.js';
+import { WOLF_SKINS, skinWolf } from './wolf-skins.js';
+const P = new URLSearchParams(location.hash.slice(1)), CLIP = P.get('clip') || 'idle', TT = +(P.get('t') || 0);
+const SK = [['grey', 'หมาป่าเทา', 'Timber wolf · wild'], ['snow', 'หมาป่าหิมะ', 'Frosthelm snow wolf'], ['shadow', 'หมาป่าเงา', 'Shadow wolf · dark cloud'], ['desert', 'หมาป่าทะเลทราย', 'Asrah sand wolf'], ['ember', 'หมาป่าเถ้าถ่าน', 'Valkara ash wolf']];
+const CW = 360, CH = 420, W = CW * SK.length, H = CH + 110;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, CH); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.setScissorTest(true); document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff6ec', '#b8a890', 1.4)); const key = new THREE.DirectionalLight('#fff1dc', 2.3); key.position.set(-2, 4, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5 }); S.add(key); const rim = new THREE.DirectionalLight('#dce8ff', 1); rim.position.set(3, 2, -4); S.add(rim);
+const ground = new THREE.Group(); part(ground, '#d8cbb4', '#efe6d4', [0, -.12, 0], [2.2, .12, 2.2], [0, 0, 0], { A: .03 }); S.add(ground);
+const BG = ['#f4efe6', '#e9eef4', '#e6e2ec', '#f4ead8', '#ede4e0'];
+const wolves = SK.map(([k]) => { const g = new THREE.Group(); buildWolf(g, { cols: WOLF_SKINS[k], clip: CLIP, t: TT }); skinWolf(g, k); g.rotation.y = .6; g.visible = false; S.add(g); return g });
+const cam = new THREE.PerspectiveCamera(30, CW / CH, .05, 40); cam.position.set(0, 1.6, 6.5); cam.lookAt(0, .95, 0);
+wolves.forEach((w, i) => { wolves.forEach(o => o.visible = o === w); R.setViewport(i * CW, 0, CW, CH); R.setScissor(i * CW, 0, CW, CH); R.setClearColor(BG[i]); R.clear(); R.render(S, cam) });
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.fillStyle = '#f4efe6'; x.fillRect(0, 0, W, H); x.drawImage(R.domElement, 0, 60);
+x.font = '800 26px system-ui'; x.fillStyle = '#3a2a30'; x.fillText(`🐺 หมาป่า · SKINS · ท่า ${CLIP}`, 16, 34); x.font = '600 15px system-ui'; x.fillText('buildWolf(g, { cols: WOLF_SKINS[key] }) แล้ว skinWolf(g, key) (ตาเรือง)', 16, 54);
+x.textAlign = 'center'; SK.forEach(([k, th, en], i) => { const cx = i * CW + CW / 2, c = WOLF_SKINS[k];
+  x.font = '800 20px system-ui'; x.fillStyle = '#3a2a30'; x.fillText(th, cx, H - 30); x.font = '600 14px system-ui'; x.fillText(`${en} · ${k}`, cx, H - 10);
+  [c.fur[1], c.fur[0], c.back[0], c.belly[1], c.eye].forEach((s, j) => { x.fillStyle = s; x.beginPath(); x.arc(cx - 48 + j * 24, H - 64, 9, 0, 7); x.fill(); x.strokeStyle = '#3a2a3055'; x.stroke() }) });
+document.body.replaceChildren(cv); window.__done = true;
+</script></body></html>
