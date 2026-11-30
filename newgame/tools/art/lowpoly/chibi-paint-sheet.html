@@ -39,7 +39,7 @@ if (HERO) {
   el('', '<div id="hd">คีลี · นักเดินทางสาว — ตัวละครจิบิ "ลงสีมือ" ทดลอง<span>KEALEE wanderer · hand-painted low-poly chibi · style test (original character) · not in the game</span></div>');
   const views = [[0, 'ด้านหน้า', 'front'], [.68, 'มุม 3/4', '3/4 view'], [Math.PI, 'ด้านหลัง', 'back'], [Math.PI / 2, 'ด้านข้าง', 'side']], CW = 370, X0 = 60;
   views.forEach(([yaw, th, en], i) => {
-    const m = mk(); m.rotation.y = yaw; tris = m.userData.tris; ol = m.userData.olTris; const S = stage(m), cam = new THREE.PerspectiveCamera(17, CW / 700, .05, 30);
+    const m = mk(); m.rotation.y = yaw; tris = m.userData.tris; const S = stage(m), cam = new THREE.PerspectiveCamera(17, CW / 700, .05, 30);
     cam.position.set(0, .98, 3.7); cam.lookAt(0, .54, 0); const x = X0 + i * CW; R.setViewport(x, H - 100 - 700, CW, 700); R.setScissor(x, H - 100 - 700, CW, 700); R.render(S, cam);
     el('a', `${th}<span>${en}</span>`, { left: x + 'px' });
   });

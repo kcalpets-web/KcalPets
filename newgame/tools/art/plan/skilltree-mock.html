@@ -13,13 +13,13 @@ body{margin:0;width:390px;height:844px;font-family:'Noto Sans Thai',Loma,system-
 .stage{position:relative;height:520px}
 .tl{position:absolute;left:0;right:0;font-size:11px;font-weight:700;color:#9a8a7c;border-top:1.5px dashed #0000001a;padding:2px 2px}
 .tl.lock{color:#b0a090}
-.nd{position:absolute;width:62px;height:62px;border-radius:15px;border:3.5px solid var(--col);background:#fff;display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:0 2px 0 #0002}
+.nd{position:absolute;width:56px;height:56px;border-radius:15px;border:3.5px solid var(--col);background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 2px 0 #0002}
 .nd b{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--col);color:#fff;font-size:10.5px;border-radius:8px;padding:0 6px;white-space:nowrap;line-height:16px}
 .nd.full{background:#ffe9e2}.nd.off{filter:grayscale(1);opacity:.45}
 .nd.cap{border-color:#e8a316;background:linear-gradient(#fff6d8,#ffe9a8);box-shadow:0 0 0 4px #ffd76a66}.nd.cap b{background:#d98a00}
 .nd.sel{outline:4px solid #3d8cf0;outline-offset:3px}
 svg{position:absolute;inset:0}
-.dim{position:absolute;inset:0;background:#2a1c1455}
+.dim{position:absolute;inset:0;top:430px;background:#2a1c1455}
 .pop{position:absolute;left:14px;right:14px;bottom:18px;background:#fff;border-radius:22px;padding:14px 14px 14px;box-shadow:0 8px 30px #0005}
 .ph{display:flex;align-items:center;gap:10px}.ph .x{width:36px;height:36px;border-radius:11px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
 .ph .ic{font-size:34px}.ph h3{margin:0;font-size:18px;line-height:1.2}.ph h3 small{display:block;font-size:12px;color:#8a7a70;font-weight:600}
@@ -33,31 +33,28 @@ svg{position:absolute;inset:0}
 <div class="sheet">
  <div class="top"><div class="back">◀</div><h2>🌳 ต้นไม้สกิล</h2><div class="pts">🔸 เหลือ 3 แต้ม</div></div>
  <div class="tabs"><div class="tab on">💪 กายภาพ<small>ใช้ 14</small></div><div class="tab">✨ สกิล<small>ใช้ 3</small></div><div class="tab">🗡️ อุปกรณ์<small>ใช้ 5</small></div></div>
- <div class="spent">Lv 22 · แต้มทั้งหมด 25 (เลเวล 21 + บอส 4) · ใช้แล้ว 22</div>
+ <div class="spent">Lv 24 · แต้มทั้งหมด 25 (เลเวล 23 + บอส 2) · ใช้แล้ว 22</div>
  <div class="stage" id="st"></div>
- <div class="foot">🔄 รีเซ็ตแต้ม: คุยกับ 🧙 นิมบัส · ศาลบนเนินเขา (🪙 50×Lv)</div>
- <div class="dim"></div>
  <div class="pop">
-  <div class="ph"><div class="x">◀</div><div class="ic">❤️</div><h3>หัวใจแกร่ง I<small>ph_hp1 · ชั้น 1 · 1 แต้ม/ขั้น</small></h3></div>
+  <div class="ph"><div class="x">◀</div><div class="ic">❤️</div><h3>หัวใจแกร่ง I<small>ph_hp1 · ขั้น 6/10 · 1 แต้ม/ขั้น</small></h3></div>
   <div class="rk"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
-  <div class="row"><span>ขั้น</span><b>6 / 10</b></div>
   <div class="row"><span>ตอนนี้</span><b>❤️ +300 HP</b></div>
   <div class="row"><span>ขั้นถัดไป</span><b class="up">❤️ +350 HP (+50)</b></div>
-  <div class="row"><span>เลือดรวม</span><b>1,550 → <span class="up">1,600</span></b></div>
+  <div class="row"><span>เลือดรวม</span><b>1,950 → <span class="up">2,000</span></b></div>
   <div class="note">ครบ 10 ขั้น → เปิด ❤️ หัวใจแกร่ง II (ชั้น 3)</div>
   <div class="btn"><div class="b2">ปิด</div><div class="b1">อัป +1 · 🔸1</div></div>
  </div>
 </div>
 <script src="skilltree-data.js"></script>
 <script>
-const B = ST.branches[0], st = document.getElementById('st'), LW = 366 / 5, RH = 128, T0 = 22;
+const B = ST.branches[0], st = document.getElementById('st'), LW = 366 / 5, RH = 98, T0 = 22;
 const have = { ph_hp1: 6, ph_atk1: 4, ph_def1: 2, ph_en1: 1, ph_atk2: 1 }, spent = 14;
 B.gates.forEach((g, i) => st.insertAdjacentHTML('beforeend', `<div class="tl ${spent < g ? 'lock' : ''}" style="top:${i * RH}px">${i === 0 ? 'ชั้น 1' : (i === 3 ? '👑 ปลายสาย' : 'ชั้น ' + (i + 1))}${g ? ` · ${spent < g ? '🔒 ' : '✅ '}ใช้ ${g} แต้มในสาย` : ''}</div>`));
 const P = {}; let svg = '<svg width="366" height="520">';
-for (const n of B.nodes) { P[n.id] = { x: n.lane * LW + (LW - 62) / 2, y: T0 + n.tier * RH + 4 } }
-for (const n of B.nodes) for (const r of n.req || []) { const p = P[r.split(':')[0]], c = P[n.id]; svg += `<path d="M${p.x + 31} ${p.y + 70} C${p.x + 31} ${(p.y + c.y) / 2 + 40} ${c.x + 31} ${(p.y + c.y) / 2 + 30} ${c.x + 31} ${c.y - 2}" stroke="${n.cap ? '#e8a316' : '#d9573f'}" stroke-width="3" fill="none" opacity=".5"/>` }
+for (const n of B.nodes) { P[n.id] = { x: n.lane * LW + (LW - 56) / 2, y: T0 + n.tier * RH + 4 } }
+for (const n of B.nodes) for (const r of n.req || []) { const p = P[r.split(':')[0]], c = P[n.id]; svg += `<path d="M${p.x + 28} ${p.y + 64} C${p.x + 28} ${(p.y + c.y) / 2 + 34} ${c.x + 28} ${(p.y + c.y) / 2 + 26} ${c.x + 28} ${c.y - 2}" stroke="${n.cap ? '#e8a316' : '#d9573f'}" stroke-width="3" fill="none" opacity=".5"/>` }
 st.insertAdjacentHTML('beforeend', svg + '</svg>');
-for (const n of B.nodes) { const h = have[n.id] || 0, open = B.gates[n.tier] <= spent, cls = [n.cap ? 'cap' : '', h === n.max ? 'full' : '', !open ? 'off' : '', n.id === 'ph_hp1' ? 'sel' : ''].join(' ');
+for (const n of B.nodes) { const h = have[n.id] || 0, open = B.gates[n.tier] <= spent && (n.req || []).every(r => (have[r.split(':')[0]] || 0) >= +r.split(':')[1]), cls = [n.cap ? 'cap' : '', h === n.max ? 'full' : '', !open ? 'off' : '', n.id === 'ph_hp1' ? 'sel' : ''].join(' ');
   st.insertAdjacentHTML('beforeend', `<div class="nd ${cls}" style="left:${P[n.id].x}px;top:${P[n.id].y}px">${n.ic}<b>${h}/${n.max}</b></div>`) }
 </script>
 </body></html>
