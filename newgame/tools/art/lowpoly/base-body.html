@@ -23,7 +23,7 @@ const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true
 R.setPixelRatio(2); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping; R.setScissorTest(true); R.setClearColor(0, 0); wrap.appendChild(R.domElement);
 if (MODE === 'overlay') R.domElement.style.opacity = .55;
 const HG = [['top', 'หัว · head top', '#c0392b'], ['chin', 'คาง · chin', '#8e44ad'], ['shoulder', 'ไหล่ · shoulders', '#2471a3'], ['crotch', 'เป้า · crotch', '#1e8449'], ['knee', 'เข่า · knees', '#b9770e'], ['sole', 'ฝ่าเท้า · soles', '#2c3e50']];
-const VC = { hair: '#c0392b', face: '#8e44ad', jaw: '#8e44ad', neck: '#6c3483', shirt: '#2471a3', chest: '#1f618d', waist: '#117a65', hip: '#1e8449', elbow: '#b9770e', hand: '#d35400', legIn: '#7d6608', legOut: '#7d6608', ankleIn: '#5d6d7e', ankleOut: '#5d6d7e', foot: '#2c3e50',
+const VC = { hair: '#c0392b', face: '#8e44ad', jaw: '#8e44ad', neck: '#6c3483', shoulder: '#2471a3', armUp: '#d35400', chest: '#1f618d', waist: '#117a65', hip: '#1e8449', elbow: '#b9770e', hand: '#d35400', legIn: '#7d6608', legOut: '#7d6608', ankleIn: '#5d6d7e', ankleOut: '#5d6d7e', foot: '#2c3e50',
   headF: '#c0392b', headB: '#c0392b', bun: '#922b21', chestF: '#1f618d', chestB: '#1f618d', toe: '#2c3e50' };
 const REFS = window.__refs || [];
 const VIEWS = [[0, 'หน้า · front'], [.66, 'มุม 3/4'], [Math.PI / 2, 'ข้าง · side'], [Math.PI, 'หลัง · back']];
