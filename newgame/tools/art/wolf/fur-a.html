@@ -1,0 +1,30 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>KEALEE · wolf fur A</title>
+<style>body{margin:0;background:#f4efe6}canvas{display:block}</style></head><body>
+<script type="module">
+/* 🐺 fur option A "carved clay fur" · top row = base clay, bottom row = furA · grey + snow · 3/4 close-up + side · same lights as shape.html */
+import * as THREE from '../../../lib/three.module.min.js';
+import { part } from '../../../src/clay.js';
+import { buildWolf } from './wolf.js';
+import { WOLF_SKINS, skinWolf } from './wolf-skins.js';
+import { furA } from './fur-a.js';
+const CW = 400, CH = 380, TOP = 64, LAB = 26, W = CW * 4, H = TOP + (CH + LAB) * 2;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, CH * 2); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.setScissorTest(true); R.info.autoReset = false; document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff6ec', '#b8a890', 1.4)); const key = new THREE.DirectionalLight('#fff1dc', 2.3); key.position.set(-2, 4, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5 }); S.add(key); const rim = new THREE.DirectionalLight('#dce8ff', 1); rim.position.set(3, 2, -4); S.add(rim);
+const ground = new THREE.Group(); part(ground, '#d8cbb4', '#efe6d4', [0, -.12, 0], [2.2, .12, 2.2], [0, 0, 0], { A: .03 }); S.add(ground);
+const mk = (k, fur) => { const g = new THREE.Group(); buildWolf(g, { cols: WOLF_SKINS[k] }); skinWolf(g, k); if (fur) furA(g); g.visible = false; S.add(g); return g };
+const W8 = { base: { grey: mk('grey', 0), snow: mk('snow', 0) }, fur: { grey: mk('grey', 1), snow: mk('snow', 1) } };
+const VIEWS = [{ yaw: .6, cam: [0, 1.55, 4.4], look: [0, 1.0, 0], l: '3/4 ใกล้ · close' }, { yaw: Math.PI / 2, cam: [0, 1.0, 5.6], look: [0, .75, 0], l: 'ด้านข้าง · side' }];
+const cnt = {}; const panels = [];
+['base', 'fur'].forEach((row, r) => ['grey', 'snow'].forEach((k, ki) => VIEWS.forEach((v, vi) => { const col = ki * 2 + vi, w = W8[row][k];
+  for (const rr in W8) for (const kk in W8[rr]) W8[rr][kk].visible = W8[rr][kk] === w; w.rotation.y = v.yaw;
+  const cam = new THREE.PerspectiveCamera(30, CW / CH, .05, 40); cam.position.set(...v.cam); cam.lookAt(...v.look);
+  const y = (1 - r) * CH; R.setViewport(col * CW, y, CW, CH); R.setScissor(col * CW, y, CW, CH); R.setClearColor(k === 'snow' ? '#e9eef4' : '#f4efe6'); R.clear();
+  if (col === 0) { ground.visible = false; R.info.reset(); R.render(S, cam); cnt[row] = { calls: R.info.render.calls, tris: R.info.render.triangles }; ground.visible = true; R.clear() }   /* count one wolf alone (no ground, no shadow pass) */
+  R.render(S, cam); panels.push([col, r, `${k === 'grey' ? 'เทา grey' : 'หิมะ snow'} · ${v.l}`]) })));
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.fillStyle = '#f4efe6'; x.fillRect(0, 0, W, H);
+x.drawImage(R.domElement, 0, 0, W, CH, 0, TOP, W, CH); x.drawImage(R.domElement, 0, CH, W, CH, 0, TOP + CH + LAB, W, CH);
+x.font = '800 26px system-ui'; x.fillStyle = '#3a2a30'; x.fillText('🐺 ขน A · ดินปั้นแกะร่องขน (carved clay fur)', 16, 32); x.font = '600 15px system-ui';
+x.fillText(`แถวบน = ดินเรียบเดิม (${cnt.base.calls} draw · ${cnt.base.tris} tri) · แถวล่าง = ขน A (${cnt.fur.calls} draw · ${cnt.fur.tris} tri) · normal map 256² ใช้ร่วมกันทุกตัว`, 16, 54);
+x.font = '700 15px system-ui'; x.textAlign = 'center'; for (const [c, r, l] of panels) x.fillText((r ? 'ขน A · ' : 'เดิม · ') + l, c * CW + CW / 2, TOP + (r + 1) * (CH + LAB) - 7);
+document.body.replaceChildren(cv); window.__cnt = cnt; window.__done = true;
+</script></body></html>
