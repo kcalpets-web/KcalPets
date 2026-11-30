@@ -5,7 +5,7 @@
 /* 🐺 free showcase: a realistic grey wolf · real.js builds + renders · #grid=.0035&ss=2&noinset */
 import { render } from './real.js';
 const P = new URLSearchParams(location.hash.slice(1)), t0 = performance.now();
-const r = await render({ grid: +(P.get('grid') || .0035), ss: +(P.get('ss') || 2), inset: !P.has('noinset'), cx: P.has('cx') ? +P.get('cx') : undefined, cy: P.has('cy') ? +P.get('cy') : undefined, cz: P.has('cz') ? +P.get('cz') : undefined, fov: +(P.get('fov') || 0), look: P.has('look') ? P.get('look').split(',').map(Number) : undefined });
+const r = await render({ grid: +(P.get('grid') || .0035), ss: +(P.get('ss') || 2), inset: !P.has('noinset'), nofur: P.has('nofur'), cx: P.has('cx') ? +P.get('cx') : undefined, cy: P.has('cy') ? +P.get('cy') : undefined, cz: P.has('cz') ? +P.get('cz') : undefined, fov: +(P.get('fov') || 0), look: P.has('look') ? P.get('look').split(',').map(Number) : undefined });
 r.stats.totalMs = Math.round(performance.now() - t0); document.getElementById('o').src = r.url; document.getElementById('s').textContent = JSON.stringify(r.stats);
 window.__png = r.url; window.__stats = r.stats; window.__done = true;
 </script></body></html>
