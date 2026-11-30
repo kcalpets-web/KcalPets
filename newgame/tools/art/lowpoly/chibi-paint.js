@@ -82,7 +82,7 @@ class Painter {
   constructor(seed) { this.gid = 1; this.R = rng(seed); this.L = {} }
   /* o: base (Color | fn(p,n,t,a) → Color) · y0,y1 gradient · lo,hi · ao [[y, width, amt]] · vr jitter · layer 'b' flat | 's' smooth | 'f' decal · tex brush group · flat / nolight */
   add(T, o) {
-    const key = (o.layer || 'b') + '|' + (o.tex || ''), K = this.L[key] || (this.L[key] = { p: [], c: [], g: [], uv: [] }), vr = o.vr ?? .035, G0 = this.gid++ * 1000, TAU = Math.PI * 2;
+    const key = (o.layer || 'b') + '|' + (o.tex || '') + (o.noShadow ? '|ns' : ''), K = this.L[key] || (this.L[key] = { p: [], c: [], g: [], uv: [] }), vr = o.vr ?? .035, G0 = this.gid++ * 1000, TAU = Math.PI * 2;
     for (const tr of T) { const [A, B, C, io] = tr, grp = G0 + (o.crease ? ((tr.k ?? 999) < 100 && o.crease === 2 ? Math.floor(tr.k / 2) : (tr.k ?? 999)) : 0);
       const n = B.p.clone().sub(A.p).cross(C.p.clone().sub(A.p)); if (n.lengthSq() < 1e-16) continue; n.normalize();
       const cen = A.p.clone().add(B.p).add(C.p).multiplyScalar(1 / 3); let vs = [A, B, C];
@@ -114,7 +114,7 @@ class Painter {
   group(o = {}) {
     const G = new THREE.Group(); let tris = 0;
     for (const key in this.L) {
-      const [layer, tex] = key.split('|'), K = this.L[key]; if (!K.p.length) continue; tris += K.p.length / 9;
+      const [layer, tex, ns] = key.split('|'), K = this.L[key]; if (!K.p.length) continue; tris += K.p.length / 9;
       const map = brushTex(tex), self = SELF_TEX[tex] ?? SELF[layer], rim = (o.rim ?? .22).toFixed(3);
       const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: layer !== 's', roughness: 1, metalness: 0, side: layer === 'f' ? THREE.FrontSide : THREE.DoubleSide, map });
       if (layer === 'f') Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -124,7 +124,7 @@ class Painter {
           gl_FragColor.rgb += vec3(1.0, .93, .82) * fr * (.25 + .75 * up) * ${rim}; }`) };
       m.customProgramCacheKey = () => 'chibi' + key + self;
       let geo = this.geo(key); if (layer === 's') geo = this.smooth(geo, K.g);
-      const mesh = new THREE.Mesh(geo, m); mesh.castShadow = layer !== 'f'; mesh.receiveShadow = true; G.add(mesh);
+      const mesh = new THREE.Mesh(geo, m); mesh.castShadow = layer !== 'f' && !ns; mesh.receiveShadow = true; G.add(mesh);
     }
     G.userData.tris = tris; return G;
   }
@@ -249,6 +249,7 @@ export function girl(o = {}) {
     { g: 'fringe', root: -.13, a: [.5, .95], b: [.62, .25], w: .07, wt: .35, h: .032, lift: .06, bend: .04 },
     { g: 'fringe', root: -.13, a: [-.42, 1.15], b: [-.55, .52], w: .045, wt: .3, h: .03, lift: .07, bend: -.03 },
     { g: 'fringe', root: -.13, a: [-.62, 1.0], b: [-.82, .3], w: .05, wt: .3, h: .03, lift: .07, bend: -.04 },
+    { g: 'fringe', root: -.1, a: [-.3, 1.0], b: [-.05, .55], w: .09, wt: .4, h: .032, lift: .08, bend: .02 },
     /* crown (onion dome) · no curl */
     { g: 'crown', a: [.95, 1.32], b: [1.5, .12], w: .09, h: .036, lift: .03 },
     { g: 'crown', a: [2.1, 1.32], b: [2.5, .0], w: .09, h: .036, lift: .02, curl: 0 },
@@ -339,13 +340,13 @@ export function girl(o = {}) {
   { const a = new V(.08, .343, -.118), b = new V(-.07, .66, -.083), d = b.clone().sub(a).normalize(), side = d.clone().cross(new V(0, 0, -1)).normalize(), Lh = b.distanceTo(a), P = t => a.clone().lerp(b, t);
     const band = t => t < .06 || t > .95;
     B.add(tube([0, .04, .06, .07, .3, .31, .34, .35, .7, .71, .74, .75, .94, .95, 1].map(t => ({ p: P(t).toArray(), f: Math.min(.013, .007 + t * .1) + (band(t) ? .0015 : 0), s: Math.min(.024, .012 + t * .25) + (band(t) ? .002 : 0) })), 6, { ref: new V(0, 0, -1), cap0: .012, cap1: false, R }),
-      { base: (p, n, t, aa, cen) => { const tt = cen.clone().sub(a).dot(d) / Lh; return band(tt) ? C.brass : C.sheath }, y0: .3, y1: .66, lo: .8, hi: 1.08, vr: .02 });
-    for (const t of [.25, .63]) { B.add(tube([-.008, .008].map(u => ({ p: P(t + u / Lh).toArray(), f: .0165, s: .028 })), 8, { ref: new V(0, 0, -1), cap0: false, cap1: false, R }), { tex: 'leather', base: C.belt, y0: .3, y1: .66, lo: .85, hi: 1.05, vr: .01 });
-      if (t > .5) B.add(box(P(t).add(new V(0, 0, -.018)), [.009, .011, .003], side, d, new V(0, 0, -1)), { base: C.brass, y0: .3, y1: .7, lo: .9, hi: 1.1, vr: .01 }) }
+      { noShadow: 1, base: (p, n, t, aa, cen) => { const tt = cen.clone().sub(a).dot(d) / Lh; return band(tt) ? C.brass : C.sheath }, y0: .3, y1: .66, lo: .8, hi: 1.08, vr: .02 });
+    for (const t of [.25, .63]) { B.add(tube([-.008, .008].map(u => ({ p: P(t + u / Lh).toArray(), f: .0165, s: .028 })), 8, { ref: new V(0, 0, -1), cap0: false, cap1: false, R }), { noShadow: 1, tex: 'leather', base: C.belt, y0: .3, y1: .66, lo: .85, hi: 1.05, vr: .01 });
+      if (t > .5) B.add(box(P(t).add(new V(0, 0, -.018)), [.009, .011, .003], side, d, new V(0, 0, -1)), { noShadow: 1, base: C.brass, y0: .3, y1: .7, lo: .9, hi: 1.1, vr: .01 }) }
     const g0 = b.clone().addScaledVector(d, .004);
-    B.add(tube([-.026, -.012, .012, .026].map(u => ({ p: g0.clone().addScaledVector(d, .004).addScaledVector(side, u).toArray(), f: Math.abs(u) > .02 ? .005 : .007, s: Math.abs(u) > .02 ? .005 : .007 })), 6, { ref: d.clone(), cap0: .004, cap1: .004, R }), { base: C.brass, y0: .64, y1: .7, lo: .85, hi: 1.12, vr: .01 });
-    B.add(tube([.01, .025, .04, .052].map(u => ({ p: g0.clone().addScaledVector(d, u).toArray(), f: .008, s: .008, sp: .1 })), 8, { cap0: false, cap1: false, R }), { tex: 'cloth', base: (p, n, t) => (Math.floor(t * 6) % 2 ? C.grip : C.grip.clone().multiplyScalar(.72)), y0: .66, y1: .72, lo: .9, hi: 1.05, vr: .01 });
-    const pm = g0.clone().addScaledVector(d, .056); B.add(tube([[0, .007], [.004, .009], [.01, .012], [.017, .01], [.022, .004]].map(([u, r]) => ({ p: pm.clone().addScaledVector(d, u).toArray(), f: r, s: r })), 10, { cap0: false, cap1: .003, R }), { base: C.brass, y0: .69, y1: .73, lo: .85, hi: 1.12, vr: .01 });
+    B.add(tube([-.026, -.012, .012, .026].map(u => ({ p: g0.clone().addScaledVector(d, .004).addScaledVector(side, u).toArray(), f: Math.abs(u) > .02 ? .005 : .007, s: Math.abs(u) > .02 ? .005 : .007 })), 6, { ref: d.clone(), cap0: .004, cap1: .004, R }), { noShadow: 1, base: C.brass, y0: .64, y1: .7, lo: .85, hi: 1.12, vr: .01 });
+    B.add(tube([.01, .025, .04, .052].map(u => ({ p: g0.clone().addScaledVector(d, u).toArray(), f: .008, s: .008, sp: .1 })), 8, { cap0: false, cap1: false, R }), { noShadow: 1, tex: 'cloth', base: (p, n, t) => (Math.floor(t * 6) % 2 ? C.grip : C.grip.clone().multiplyScalar(.72)), y0: .66, y1: .72, lo: .9, hi: 1.05, vr: .01 });
+    const pm = g0.clone().addScaledVector(d, .056); B.add(tube([[0, .007], [.004, .009], [.01, .012], [.017, .01], [.022, .004]].map(([u, r]) => ({ p: pm.clone().addScaledVector(d, u).toArray(), f: r, s: r })), 10, { cap0: false, cap1: .003, R }), { noShadow: 1, base: C.brass, y0: .69, y1: .73, lo: .85, hi: 1.12, vr: .01 });
     /* baldric: over her right shoulder, across the chest to her left hip · behind, it runs under the sheath */
     const sp2 = [[.082, .6, -.074], [.062, .666, -.04], [.052, .677, .012], [.04, .652, .072], [-.005, .59, .088], [-.06, .528, .088], [-.1, .485, .064]];
     B.add(tube(sp2.map(p => ({ p, f: .003, s: .0085 })), 4, { ref: i => new V(0, .3, sp2[i][2] >= 0 ? 1 : -1).normalize(), cap0: false, cap1: false, R }), { tex: 'leather', base: C.belt, y0: .44, y1: .66, lo: .85, hi: 1.05, vr: .01 });

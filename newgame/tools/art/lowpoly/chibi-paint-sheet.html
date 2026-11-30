@@ -18,13 +18,13 @@ const Q = new URLSearchParams(location.search), HERO = Q.has('hero'); globalThis
 const W = HERO ? 1200 : 1600, H = HERO ? 1200 : 900, el = (c, html, st) => { const d = document.createElement('div'); d.className = c; d.innerHTML = html; Object.assign(d.style, st || {}); wrap.appendChild(d); return d };
 const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
 R.setPixelRatio(2); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setScissorTest(true); R.setClearColor(0, 0); wrap.appendChild(R.domElement);
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.setScissorTest(true); R.setClearColor(0, 0); wrap.appendChild(R.domElement);
 /* soft contact shadow (painted blob) */
 const bc = document.createElement('canvas'); bc.width = bc.height = 128; { const g = bc.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(40,34,30,.55)'); gr.addColorStop(.6, 'rgba(40,34,30,.18)'); gr.addColorStop(1, 'rgba(40,34,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128) }
 const BLOB = new THREE.CanvasTexture(bc);
 function stage(m) {
   const S = new THREE.Scene(); S.add(new THREE.HemisphereLight("#fff6ea", "#bba08c", 2.0));
-  const key = new THREE.DirectionalLight('#fff0dc', 1.25); key.position.set(-1.3, 4.2, 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
+  const key = new THREE.DirectionalLight('#fff0dc', 1.25); key.position.set(-1.3, 4.2, 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.intensity = .6;
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.8, bottom: -1.2, near: .1, far: 20 }); key.shadow.bias = -.0004; key.shadow.normalBias = .004; S.add(key);
   const rim = new THREE.DirectionalLight('#ffe2c0', .35); rim.position.set(2.5, 2.5, -3); S.add(rim); const rc = new THREE.DirectionalLight('#cfe0ff', .45); rc.position.set(-3, 2.2, -2.6); S.add(rc);
   const b = new THREE.Mesh(new THREE.PlaneGeometry(.62, .5), new THREE.MeshBasicMaterial({ map: BLOB, transparent: true, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = .001; S.add(b);
