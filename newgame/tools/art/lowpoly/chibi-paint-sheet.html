@@ -30,7 +30,7 @@ function stage(m) {
   const b = new THREE.Mesh(new THREE.PlaneGeometry(.62, .5), new THREE.MeshBasicMaterial({ map: BLOB, transparent: true, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = .001; S.add(b);
   const g = new THREE.Mesh(new THREE.CircleGeometry(1.0, 48), new THREE.ShadowMaterial({ opacity: .1 })); g.rotation.x = -Math.PI / 2; g.position.y = .002; g.receiveShadow = true; S.add(g); S.add(m); return S;
 }
-const mk = () => CHIBI.girl();
+const mk = () => CHIBI.girl({ v: Q.get('v') || undefined });
 let tris = 0, ol = 0;
 if (HERO) {
   const m = mk(); m.rotation.y = Q.has('back') ? Math.PI : .42; tris = m.userData.tris; const S = stage(m), cam = new THREE.PerspectiveCamera(18, 1, .05, 30); cam.position.set(0, .92, 2.1); cam.lookAt(0, .76, 0);

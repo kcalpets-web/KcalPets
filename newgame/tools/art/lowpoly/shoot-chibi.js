@@ -6,12 +6,12 @@ const ROOT = path.resolve(__dirname, '../../../..'), OUT = __dirname, PORT = 899
   const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' }); await wait(900);
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
-    for (const [k, q, w, h] of [['sheet', '', 1600, 900], ['hero', '?hero=1', 1200, 1200]]) {
-      if (ONLY && ONLY !== k) continue;
+    for (const [k, q, w, h, page] of [['sheet', '', 1600, 900], ['hero', '?hero=1', 1200, 1200], ['variants', '', 1600, 900, 'chibi-variants.html']]) {
+      if (ONLY ? ONLY !== k : k === 'variants') continue;
       const pg = await b.newPage({ viewport: { width: w, height: h } }); pg.on('pageerror', e => console.log('ERR', e.message)); pg.on('console', m => m.type() === 'error' && console.log('console', m.text()));
-      await pg.goto(`http://127.0.0.1:${PORT}/newgame/tools/art/lowpoly/chibi-paint-sheet.html${q}`); await pg.waitForFunction(() => window.__done, null, { timeout: 120000 }); await wait(300);
-      console.log(k, JSON.stringify(await pg.evaluate(() => window.__tris)));
-      await pg.locator('#w').screenshot({ path: OUT + '/chibi-paint-' + k + '.png' }); await pg.close();
+      await pg.goto(`http://127.0.0.1:${PORT}/newgame/tools/art/lowpoly/${page || 'chibi-paint-sheet.html'}${q}`); await pg.waitForFunction(() => window.__done, null, { timeout: 120000 }); await wait(300);
+      console.log(k, JSON.stringify(await pg.evaluate(() => window.__info || window.__tris)));
+      await pg.locator('#w').screenshot({ path: OUT + '/' + (page ? 'chibi-' + k : 'chibi-paint-' + k) + '.png' }); await pg.close();
     }
   } catch (e) { console.log('threw', e.stack) }
   await b.close(); srv.kill();

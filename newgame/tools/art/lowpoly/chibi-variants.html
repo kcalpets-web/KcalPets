@@ -1,0 +1,51 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Chibi variants</title>
+<style>
+html,body{margin:0;background:#9c9c9a;font-family:'Noto Sans Thai','Sarabun',system-ui,sans-serif}
+#w{position:relative;width:1600px;height:900px;overflow:hidden;background:radial-gradient(ellipse 70% 75% at 50% 48%,#c4c4c1 0%,#a9a9a6 55%,#8d8d8a 100%)}
+canvas{position:absolute;left:0;top:0}
+#hd{position:absolute;left:30px;top:18px;font-size:24px;color:#2c2a26;font-weight:700}
+#hd span{display:block;font-weight:400;color:#4e4b44;font-size:14px;margin-top:2px}
+.a{position:absolute;top:80px;color:#2f2d29;font-size:22px;font-weight:800;text-align:center}
+.a span{display:block;font-weight:400;font-size:14px;color:#4e4b44}
+.v{position:absolute;top:842px;font-size:13px;color:#55524b;text-align:center}
+.sep{position:absolute;top:84px;bottom:20px;width:1px;background:#8f8c84;opacity:.5}
+.bar{position:absolute;width:6px;background:#3a3732;border-radius:2px}
+.tk{position:absolute;height:1px;width:14px;background:#3a3732}
+.bl{position:absolute;font-size:12px;color:#3a3732;white-space:nowrap}
+</style></head><body><div id="w"><div id="hd">คีลี · 3 ทางเลือกสัดส่วน — หัวเหลี่ยม ดูเพียว สมส่วน<span>KEALEE wanderer · 3 proportion directions · faceted head · cleaner surfaces · same outfit &amp; palette · art test (not in the game)</span></div></div>
+<script type="module">
+import * as THREE from '../../../lib/three.module.min.js';
+import { CHIBI } from './chibi-paint.js';
+const W = 1600, H = 900, wrap = document.getElementById('w'), el = (c, html, st) => { const d = document.createElement('div'); d.className = c; d.innerHTML = html; Object.assign(d.style, st || {}); wrap.appendChild(d); return d };
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+R.setPixelRatio(2); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.setScissorTest(true); R.setClearColor(0, 0); wrap.appendChild(R.domElement);
+const bc = document.createElement('canvas'); bc.width = bc.height = 128; { const g = bc.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(40,34,30,.5)'); gr.addColorStop(.6, 'rgba(40,34,30,.16)'); gr.addColorStop(1, 'rgba(40,34,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128) }
+const BLOB = new THREE.CanvasTexture(bc);
+function stage(m) {
+  const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff6ea', '#bba08c', 2.0));
+  const key = new THREE.DirectionalLight('#fff0dc', 1.25); key.position.set(-1.3, 4.2, 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.intensity = .6;
+  Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 2.2, bottom: -1.2, near: .1, far: 20 }); key.shadow.bias = -.0004; key.shadow.normalBias = .004; S.add(key);
+  const rim = new THREE.DirectionalLight('#ffe2c0', .35); rim.position.set(2.5, 2.5, -3); S.add(rim); const rc = new THREE.DirectionalLight('#cfe0ff', .45); rc.position.set(-3, 2.2, -2.6); S.add(rc);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(.62, .5), new THREE.MeshBasicMaterial({ map: BLOB, transparent: true, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = .001; S.add(b);
+  const g = new THREE.Mesh(new THREE.CircleGeometry(1.0, 48), new THREE.ShadowMaterial({ opacity: .1 })); g.rotation.x = -Math.PI / 2; g.position.y = .002; g.receiveShadow = true; S.add(g); S.add(m); return S;
+}
+/* one shared orthographic scale for every cell → heights compare directly */
+const VIEW_H = 1.78, Y0 = 130, CH = 700, X0 = 110, GW = 496, CW = GW / 2, PXU = CH / VIEW_H, out = {};
+const names = { A: ['A · หัวเหลี่ยม ~3.5 หัว', 'faceted head · ~3.5 heads'], B: ['B · ~4.5 หัว', 'youthful adventurer · ~4.5 heads'], C: ['C · ~5.5 หัว', 'slim young adult · ~5.5 heads'] };
+['A', 'B', 'C'].forEach((v, gi) => {
+  [[0, 'หน้า · front'], [.68, '3/4']].forEach(([yaw, lab], j) => {
+    const m = CHIBI.girl({ v }); m.rotation.y = yaw; const S = stage(m), x = X0 + gi * GW + j * CW;
+    const cam = new THREE.OrthographicCamera(-CW / PXU / 2, CW / PXU / 2, VIEW_H - .08, -.08, .1, 30); cam.position.set(0, 0, 6); cam.lookAt(0, 0, 0);
+    R.setViewport(x, H - Y0 - CH, CW, CH); R.setScissor(x, H - Y0 - CH, CW, CH); R.render(S, cam);
+    if (!j) { const bb = new THREE.Box3().setFromObject(m), top = bb.max.y, hh = top - m.userData.chinY; out[v] = { tris: m.userData.tris, top: +top.toFixed(3), ratio: +(top / hh).toFixed(2) };
+      el('a', `${names[v][0]}<span>${names[v][1]} · วัดได้ ${out[v].ratio} หัว · ${m.userData.tris.toLocaleString()} tris</span>`, { left: x + 'px', width: GW + 'px' }) }
+    el('v', lab, { left: x + 'px', width: CW + 'px' });
+  });
+  if (gi) el('sep', '', { left: X0 + gi * GW - 4 + 'px' });
+});
+/* reference height bar: 0 → 1.5 units, ticks every 0.25 (ground at the same screen row in every cell; the ortho camera is tilted, so read it as a guide) */
+{ const gy = Y0 + CH * (VIEW_H - .08) / VIEW_H, bx = 40; el('bar', '', { left: bx + 'px', top: gy - 1.5 * PXU + 'px', height: 1.5 * PXU + 'px' });
+  for (let i = 0; i <= 6; i++) { const y = gy - i * .25 * PXU; el('tk', '', { left: bx - 4 + 'px', top: y + 'px' }); if (i % 2 === 0) el('bl', (i * .25).toFixed(1) + (i === 6 ? ' หน่วย' : ''), { left: bx + 16 + 'px', top: y - 8 + 'px' }) } }
+window.__info = out; window.__done = true;
+</script></body></html>

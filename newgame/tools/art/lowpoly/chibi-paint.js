@@ -82,6 +82,7 @@ class Painter {
   constructor(seed) { this.gid = 1; this.R = rng(seed); this.L = {} }
   /* o: base (Color | fn(p,n,t,a) → Color) · y0,y1 gradient · lo,hi · ao [[y, width, amt]] · vr jitter · layer 'b' flat | 's' smooth | 'f' decal · tex brush group · flat / nolight */
   add(T, o) {
+    if (this.pure) { o = Object.assign({}, o, { vr: 0, hj: 0 }); if (o.tex === 'cloth' || o.tex === 'skin' || o.tex === 'leather') o.tex = '' }
     const key = (o.layer || 'b') + '|' + (o.tex || '') + (o.noShadow ? '|ns' : ''), K = this.L[key] || (this.L[key] = { p: [], c: [], g: [], uv: [] }), vr = o.vr ?? .035, G0 = this.gid++ * 1000, TAU = Math.PI * 2;
     for (const tr of T) { const [A, B, C, io] = tr, grp = G0 + (o.crease ? ((tr.k ?? 999) < 100 && o.crease === 2 ? Math.floor(tr.k / 2) : (tr.k ?? 999)) : 0);
       const n = B.p.clone().sub(A.p).cross(C.p.clone().sub(A.p)); if (n.lengthSq() < 1e-16) continue; n.normalize();
@@ -100,7 +101,7 @@ class Painter {
             c.multiplyScalar(.86 + .2 * Math.max(0, l)) }
           const h = (this.R() - .5) * (o.hj ?? .05); c.r *= 1 + h; c.b *= 1 - h;
         }
-        const q = o.xf ? p.clone().applyMatrix4(o.xf) : p; K.p.push(q.x, q.y, q.z); c.toArray(K.c, K.c.length); K.g.push(grp); K.uv.push((v.a || 0) / TAU * (o.uRep || 1), (v.t || 0) * (o.vRep || 1));
+        const q = o.xf ? p.clone().applyMatrix4(o.xf) : this.warp ? this.warp(p) : p; K.p.push(q.x, q.y, q.z); c.toArray(K.c, K.c.length); K.g.push(grp); K.uv.push((v.a || 0) / TAU * (o.uRep || 1), (v.t || 0) * (o.vRep || 1));
       }
     }
   }
@@ -131,20 +132,26 @@ class Painter {
 }
 
 /* ---------------- the head + hair ---------------- */
+/* per-build style settings (set by girl() from o.v): shell size, onion dome, cheek flare, lock lift, eye scale */
+const SHV = { k: 1.1, on: .14, fl: .14, lift: 1, eye: 1 };
 const HC = new V(0, .835, .0), HR = new V(.153, .148, .138);
 /* head profile: dy, side, front, back, cz · a near-sphere, a touch wider than tall, soft round chin */
 const HEADP = [[-.15, .05, .05, .045, .02], [-.13, .09, .09, .075, .018], [-.1, .128, .121, .102, .012], [-.06, .152, .138, .122, .006], [-.015, .162, .137, .134, .002],
   [.03, .158, .135, .138, 0], [.07, .146, .126, .136, -.002], [.105, .126, .108, .124, -.004], [.13, .097, .082, .1, -.006], [.148, .055, .046, .06, -.008]];
+/* faceted head for the variants: planar cheeks, a defined jaw to a softly pointed chin, narrower skull · 10 sides, flat front plane */
+const HEADF = [[-.162, .012, .012, .012, .046], [-.142, .04, .05, .038, .04], [-.112, .086, .086, .074, .03], [-.07, .122, .116, .108, .016], [-.02, .136, .128, .126, .005],
+  [.03, .14, .13, .134, 0], [.075, .132, .12, .132, -.004], [.11, .11, .1, .116, -.006], [.135, .076, .066, .084, -.008], [.149, .034, .03, .04, -.01]];
+function headTrisF(R) { return tube(HEADF.map(([dy, s, f, b, cz]) => ({ p: [0, HC.y + dy, HC.z + cz], f, b, s })), 10, { ref: new V(0, 0, 1), rot: Math.PI / 10, cap0: -.004, cap1: .006, R }) }
 function headTris(R) { return tube(HEADP.map(([dy, s, f, b, cz]) => ({ p: [0, HC.y + dy, HC.z + cz], f, b, s })), 32, { ref: new V(0, 0, 1), rot: Math.PI / 32, cap0: -.006, cap1: .006, R }) }
 /* head + hair are built at 1.0 then scaled 1.1 about the chin (bigger chibi head) */
-const XF = new THREE.Matrix4().makeTranslation(0, .69, 0).multiply(new THREE.Matrix4().makeScale(1.1, 1.1, 1.1)).multiply(new THREE.Matrix4().makeTranslation(0, -.69, 0));
+let XF = new THREE.Matrix4().makeTranslation(0, .69, 0).multiply(new THREE.Matrix4().makeScale(1.1, 1.1, 1.1)).multiply(new THREE.Matrix4().makeTranslation(0, -.69, 0));
 /* point on the hair shell at yaw th (0 = front, + = her left = +x), pitch ph · below the equator the hair falls straight (bob) */
 function shell(th, ph, sc = 1) {
   /* above the equator: an onion dome (crown raised) · below: flares out ~12% at cheek height, then tucks in at the tips */
   let hz, hy;
-  if (ph >= 0) { hz = Math.cos(ph); hy = Math.sin(ph) * (1 + .14 * Math.sin(ph) ** 4) }
-  else { const u = Math.min(1.2, -ph / .7); hz = 1 + .14 * Math.sin(Math.PI * Math.min(u, 1) * .72) - .1 * u ** 3; hy = Math.sin(ph) * 1.25 }
-  return new V(Math.sin(th) * HR.x * 1.1 * .985 * hz * sc, HC.y + .006 + hy * HR.y * 1.1 * .97 * (ph < 0 ? 1 : sc), HC.z + Math.cos(th) * HR.z * 1.12 * (.97 - .03 * sstep(1.3, 1.9, Math.abs(Math.atan2(Math.sin(th), Math.cos(th))))) * hz * sc);
+  if (ph >= 0) { hz = Math.cos(ph); hy = Math.sin(ph) * (1 + SHV.on * Math.sin(ph) ** 4) }
+  else { const u = Math.min(1.2, -ph / .7); hz = 1 + SHV.fl * Math.sin(Math.PI * Math.min(u, 1) * .72) - .1 * u ** 3; hy = Math.sin(ph) * 1.25 }
+  return new V(Math.sin(th) * HR.x * SHV.k * .985 * hz * sc, HC.y + .006 + hy * HR.y * SHV.k * .97 * (ph < 0 ? 1 : sc), HC.z + Math.cos(th) * HR.z * SHV.k * 1.018 * (.97 - .03 * sstep(1.3, 1.9, Math.abs(Math.atan2(Math.sin(th), Math.cos(th))))) * hz * sc);
 }
 const outw = (th, ph) => new V(Math.sin(th) * Math.cos(Math.max(ph, -.2)), Math.sin(Math.max(ph, -.2)) * .8, Math.cos(th) * Math.cos(Math.max(ph, -.2))).normalize();
 /* one BIG planar lock: a diamond section (sharp ridge, flat halves) with 8 verts so strokes can be painted along it · 11 sections */
@@ -153,7 +160,7 @@ function lock(L, R) {
   const N = L.n || 11, secs = [], refs = [];
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1), e = L.ease ? t ** L.ease : t, th = L.a[0] + (L.b[0] - L.a[0]) * e + (L.bend || 0) * Math.sin(Math.PI * t) + (L.sb || 0) * Math.sin(2 * Math.PI * t), ph = L.a[1] + (L.b[1] - L.a[1]) * t;
-    const p = shell(th, ph, 1 + (L.lift ?? .1) * Math.sin(Math.PI * Math.min(1, t * 1.15)) + (L.root ?? -.09) * (1 - t) ** 2);
+    const p = shell(th, ph, 1 + (L.lift ?? .1) * SHV.lift * Math.sin(Math.PI * Math.min(1, t * 1.15)) + (L.root ?? -.09) * (1 - t) ** 2);
     const ow = outw(th, ph); p.addScaledVector(ow, (L.curl || 0) * t ** 2.2);
     const w = (L.wt !== undefined ? L.w * ((1 - t) + L.wt * t) * Math.min(1, .7 + t * 3) : L.w * (1 - .5 * t ** 2.2) * Math.min(1, .5 + t * 2.2)) + .003, h = L.h * (1 - .45 * t) + .003;
     secs.push({ p: p.toArray(), f: h, b: h * .6, s: w }); refs.push(ow);
@@ -178,7 +185,7 @@ function faceOn(headT, th, ph) {
   rc.set(HC.clone().addScaledVector(d, .5), d.clone().negate()); const h = rc.intersectObject(m)[0];
   const n = h.face.normal.clone(); if (n.dot(d) < 0) n.negate(); return { p: h.point, n };
 }
-const onSurf = (at, x, y, off) => { const n = at.n, X = new V(0, 1, 0).cross(n).normalize(), Y = n.clone().cross(X); return vx(at.p.clone().addScaledVector(X, x).addScaledVector(Y, y).addScaledVector(n, off + .0006 * (1 - Math.hypot(x, y) * 30))) };
+const onSurf = (at, x, y, off) => { x *= SHV.eye; y *= SHV.eye; const n = at.n, X = new V(0, 1, 0).cross(n).normalize(), Y = n.clone().cross(X); return vx(at.p.clone().addScaledVector(X, x).addScaledVector(Y, y).addScaledVector(n, off + .0006 * (1 - Math.hypot(x, y) * 30))) };
 /* a flat decal polygon (pts in local 2D [x,y]) sitting on the surface */
 function decal(at, pts, off = .0015) {
   const P = pts.map(([x, y]) => onSurf(at, x, y, off)), c = at.p.clone().addScaledVector(at.n, -.01), T = [];
@@ -205,11 +212,24 @@ const PAL = {
 export function girl(o = {}) {
   const C = {}; for (const k in PAL) C[k] = col(PAL[k]);
   const B = new Painter(7), R = B.R, SKIP = globalThis.__skip || '';
-  /* --- head (smooth, painted top-down gradient, blush under the eyes, fringe shadow on the forehead) --- */
-  const HT = headTris(R);
+  /* variants (o.v): A ≈3.5 heads · B ≈4.5 · C ≈5.5 — faceted head, calmer hair, cleaner colour, longer body via a piecewise y-warp
+     (soles unchanged · boots ×kb · bare legs ×k1 · skirt+torso ×k2 · slimmer x/z · narrower waist) · no v = the approved round-head chibi */
+  const VS = { A: { lr: 1.08, hs: 1.0, kb: 1.1, k1: 1.52, k2: 1.24, sx: 1, wa: .02, k: 1.05, on: .05, fl: .06, lift: .55, eye: 1 },
+    B: { lr: 1.2, hs: .92, kb: 1.25, k1: 2.1, k2: 1.55, sx: .92, wa: .07, k: 1.045, on: .04, fl: .05, lift: .5, eye: .88 },
+    C: { lr: 1.28, hs: .85, kb: 1.35, k1: 2.6, k2: 1.85, sx: .86, wa: .1, k: 1.04, on: .03, fl: .04, lift: .42, eye: .7 } }[o.v];
+  Object.assign(SHV, VS ? { k: VS.k, on: VS.on, fl: VS.fl, lift: VS.lift, eye: VS.eye } : { k: 1.1, on: .14, fl: .14, lift: 1, eye: 1 });
+  if (VS) {
+    B.pure = true;
+    const yb = .03 + .13 * VS.kb, wy = y => y < .03 ? y : y < .16 ? .03 + (y - .03) * VS.kb : y < .31 ? yb + (y - .16) * VS.k1 : yb + .15 * VS.k1 + (y - .31) * VS.k2;
+    B.warp = p => { const s = (p.y > .16 ? VS.sx : 1) * (1 - VS.wa * Math.exp(-(((p.y - .52) / .05) ** 2))); return new V(p.x * s, wy(p.y), p.z * s) };
+    const top = wy(.69); XF = new THREE.Matrix4().makeTranslation(0, top, 0).multiply(new THREE.Matrix4().makeScale(VS.hs, VS.hs, VS.hs)).multiply(new THREE.Matrix4().makeTranslation(0, -.69, 0));
+  } else XF = new THREE.Matrix4().makeTranslation(0, .69, 0).multiply(new THREE.Matrix4().makeScale(1.1, 1.1, 1.1)).multiply(new THREE.Matrix4().makeTranslation(0, -.69, 0));
+  const LR = VS ? VS.lr : 1;
+  /* --- head (round + smooth for the base chibi · faceted + flat for the variants) --- */
+  const HT = VS ? headTrisF(R) : headTris(R);
   B.add(HT, { tex: 'skin', base: (p) => { const c = C.skinB.clone().lerp(C.skinT, sstep(HC.y - .15, HC.y + .06, p.y));
-      const ch = Math.exp(-(((Math.abs(p.x) - .074) / .039) ** 2) - (((p.y - HC.y + .066) / .026) ** 2)) * sstep(.03, .08, p.z); return c.lerp(C.blush, ch * .44) },
-    lo: 1, hi: 1, y0: 0, y1: 1, nolight: true, vr: 0, hj: 0, ao: [[HC.y + .085, .03, .15]], layer: 's', xf: XF });
+      const ch = Math.exp(-(((Math.abs(p.x) - .074) / .039) ** 2) - (((p.y - HC.y + .066) / .026) ** 2)) * sstep(.03, .08, p.z); return c.lerp(C.blush, ch * (VS ? .26 : .44)) },
+    lo: 1, hi: 1, y0: 0, y1: 1, nolight: true, vr: 0, hj: 0, ao: [[HC.y + .085, .03, .15]], layer: VS ? 'b' : 's', xf: XF });
   /* eyes: round dark almonds with a brown iris and a catchlight · a lid stroke flicking up at the outer corner · gentle brows · a tiny smile */
   const F = (T, c) => B.add(T, { base: c, flat: true, layer: 'f', xf: XF });
   for (const s of [-1, 1]) {
@@ -322,7 +342,7 @@ export function girl(o = {}) {
   /* --- legs (tapered) + boots --- */
   for (const s of [-1, 1]) {
     const x = s * .048;
-    B.add(tube([[x, .42, 0, .028, .028], [x, .35, 0, .024, .024], [x, .3, .001, .022, .024], [x, .255, .0, .023, .031], [x, .215, .002, .02, .024], [x, .17, .003, .0175, .018], [x, .14, .003, .018, .018]].map(([x1, y, z, f, b]) => ({ p: [x1, y, z], f, b, s: f })), 10, { cap0: false, cap1: false, R }),
+    B.add(tube([[x, .42, 0, .028, .028], [x, .35, 0, .024, .024], [x, .3, .001, .022, .024], [x, .255, .0, .023, .031], [x, .215, .002, .02, .024], [x, .17, .003, .0175, .018], [x, .14, .003, .018, .018]].map(([x1, y, z, f, b]) => ({ p: [x1, y, z], f: f * LR, b: b * LR, s: f * LR })), 10, { cap0: false, cap1: false, R }),
       { tex: 'cloth', base: (p) => C.leg.clone().lerp(col('#8a7a8c'), .5 * Math.exp(-(((p.y - .31) / .02) ** 2)) * sstep(0, .02, p.z)), y0: .14, y1: .34, lo: .74, hi: 1.0, vr: .015 });
     B.add(tube([[x, .02, .0, .026, .028], [x, .08, .0, .023, .024], [x, .12, 0, .021, .022], [x, .135, 0, .023, .024]].map(([x1, y, z, f, s2]) => ({ p: [x1, y, z], f, b: f, s: s2 })), 10, { cap0: false, cap1: false, R }), { tex: 'leather', base: C.boot, y0: .0, y1: .15, lo: .75, hi: 1.02, vr: .02 });
     B.add(tube([[x, .118, 0, .026, .028, .05], [x, .132, 0, .03, .032, .08], [x, .152, 0, .032, .034, .08], [x, .157, 0, .026, .028]].map(([x1, y, z, f, s2, sp]) => ({ p: [x1, y, z], f, b: f, s: s2, sp })), 12, { cap0: false, cap1: false, R }), { tex: 'leather', base: C.cuff, y0: .13, y1: .178, lo: .8, hi: 1.08, vr: .02 });
@@ -353,6 +373,6 @@ export function girl(o = {}) {
     const bk = [[.082, .6, -.074], [.0, .53, -.074], [-.08, .47, -.086], [-.11, .462, -.05]];
     B.add(tube(bk.map(p => ({ p, f: .003, s: .0085 })), 4, { ref: new V(0, 0, -1), cap0: false, cap1: false, R }), { tex: 'leather', base: C.belt, y0: .44, y1: .66, lo: .85, hi: 1.05, vr: .01 }) }
   const G = B.group({ outline: o.outline ?? 0, rim: .2 });
-  G.userData.name = ['คีลี นักเดินทาง', 'KEALEE wanderer']; G.userData.h = 1.06; return G;
+  G.userData.name = ['คีลี นักเดินทาง', 'KEALEE wanderer']; G.userData.chinY = new V(0, HC.y - (VS ? .162 : .15), 0).applyMatrix4(XF).y; G.userData.v = o.v || ''; return G;
 }
 export const CHIBI = { girl };
