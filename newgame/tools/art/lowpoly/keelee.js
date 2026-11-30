@@ -68,7 +68,7 @@ export function keelee(o = {}) {
   const KH = [[.684, .016, .09, .02], [.69, .03, .099, .035], [.7, .046, .108, .052], [.715, .064, .116, .07], [.735, .084, .124, .09], [.76, .1, .129, .104], [.79, .109, .131, .114], [.82, .111, .13, .119], [.855, .108, .126, .121],
     [.895, .098, .115, .119], [.935, .078, .093, .104], [.96, .044, .055, .066], [.968, .01, .012, .015]];
   const HT = tube(KH.map(([y, sd, f, b]) => ({ p: [0, y, 0], f, b, s: sd })), 18, { ref: new V(0, 0, 1), rot: Math.PI / 18, cap0: false, cap1: .001, R });
-  B.add(HT, { tex: 'skin', layer: 's', nolight: true, vr: 0, hj: 0, lo: 1, hi: 1, y0: 0, y1: 1, ao: [[.85, .018, .15]], base: (p) => { const c = C.skinB.clone().lerp(C.skinT, sstep(.69, .82, p.y)), ch = Math.exp(-(((Math.abs(p.x) - .066) / .028) ** 2) - (((p.y - .768) / .018) ** 2)) * sstep(.06, .1, p.z); return c.lerp(C.blush, ch * .42).multiplyScalar(1 - .1 * sstep(.086, .101, Math.abs(p.x)) * sstep(.86, .82, p.y) * sstep(.7, .74, p.y)) } });
+  B.add(HT, { tex: 'skin', layer: 's', nolight: true, vr: 0, hj: 0, lo: 1, hi: 1, y0: 0, y1: 1, ao: [[.85, .018, .15]], base: (p) => { const c = C.skinB.clone().lerp(C.skinT, sstep(.69, .82, p.y)), ch = Math.exp(-(((Math.abs(p.x) - .066) / .028) ** 2) - (((p.y - .768) / .018) ** 2)) * sstep(.06, .1, p.z); return c.lerp(C.blush, ch * .42).multiplyScalar(1 - .1 * sstep(.07, .088, Math.abs(p.x)) * sstep(.86, .82, p.y) * sstep(.69, .73, p.y)) } });
   /* --- face: big low eyes (y .80, centres ±.045), brown iris + catchlight, lid stroke, gentle brows, small mouth with a lower-lip shade, nose dot --- */
   const F = (T, c) => B.add(T, { base: c, flat: true, layer: 'f' });
   for (const s of [-1, 1]) {
@@ -102,25 +102,27 @@ export function keelee(o = {}) {
     { a: [-.4, .995], b: [.95, .832], w: .085, wt: .2, h: .036, lift: .12, ease: 1.35, sb: .05, curl: .03, root: -.1 },
     { a: [-.3, 1.0], b: [.55, .895], w: .055, wt: .3, h: .03, lift: .17, ease: 1.4, sb: .04, curl: .02, root: -.1 },
     /* short pointed locks on her right side, dipping below the hairline */
-    { a: [-.35, .975], b: [-.42, .832], w: .045, wt: .15, h: .028, lift: .06, root: -.13, bend: -.03 },
-    { a: [-.62, .97], b: [-.72, .815], w: .045, wt: .15, h: .028, lift: .06, root: -.13, bend: .03 },
-    { a: [.7, .96], b: [.82, .82], w: .045, wt: .2, h: .028, lift: .05, root: -.13 },
-    { a: [-.14, .975], b: [-.16, .838], w: .05, wt: .15, h: .028, lift: .05, root: -.13, bend: .03 }, { a: [.14, .965], b: [.2, .83], w: .05, wt: .15, h: .028, lift: .05, root: -.13, bend: -.03 },
+    { a: [-.35, .925], b: [-.42, .832], w: .045, wt: .15, h: .028, lift: .03, root: -.13, bend: -.03 },
+    { a: [-.62, .925], b: [-.72, .815], w: .045, wt: .15, h: .028, lift: .03, root: -.13, bend: .03 },
+    { a: [.7, .92], b: [.82, .82], w: .045, wt: .2, h: .028, lift: .03, root: -.13 },
+    { a: [-.14, .925], b: [-.16, .846], w: .05, wt: .15, h: .028, lift: .03, root: -.13, bend: .03 }, { a: [.14, .92], b: [.2, .84], w: .05, wt: .15, h: .028, lift: .03, root: -.13, bend: -.03 },
     /* crown fan: 3 broad planes radiating from the part over the back, tips alternating */
     { a: [-.2, 1.0], b: [1.35, .84], w: .1, wt: .4, h: .034, lift: .025, root: -.1, bend: .08 }, { a: [-.25, 1.0], b: [-1.5, .84], w: .1, wt: .4, h: .034, lift: .025, root: -.1, bend: -.08 },
   ];
   for (const s of [-1, 1]) {
-    locks.push({ a: [s * .9, .93], b: [s * .97, .69], w: .06, wt: .3, h: .032, lift: .06, curl: .012, bend: s * .02, sb: s * .035 });                   /* face frame, flicks forward */
+    locks.push({ a: [s * .9, .93], b: [s * .97, .69], w: .065, wt: .3, h: .032, lift: .05, curl: .012, bend: s * -.085, ease: .9 });                   /* face frame, flicks forward */
     locks.push({ a: [s * 1.65, .96], b: [s * 2.0, .688], w: .11, wt: .4, h: .032, lift: .05, curl: -.012, bend: s * -.07 });                  /* broad side plane, flicks back */
   }
+  locks.push({ a: [-.1, 1.0], b: [Math.PI, .925], w: .075, wt: .8, h: .032, lift: .02, root: -.1 });
   /* back, 3 layers · top: 3 big planes fanning back from the crown (centre, ±35°) */
   for (const [th, bd, w] of [[Math.PI, .06, .1], [Math.PI - .61, -.08, .095], [Math.PI + .61, .08, .095]]) locks.push({ a: [-.3 + (th - Math.PI) * .3, .998], b: [th + bd, .84], w, wt: .45, h: .034, lift: .02, root: -.1, bend: bd, ease: .8 });
   /* middle: 4 overlapping locks (full widths .12/.18/.15/.10), lengths varied, tips alternating, a cast-shadow band where the layer above overlaps */
   for (const [th, w, y0, y1, bd] of [[Math.PI - .78, .06, .9, .69, -.06], [Math.PI - .26, .09, .88, .695, .07], [Math.PI + .26, .075, .885, .7, -.07], [Math.PI + .78, .05, .9, .69, .06]])
-    locks.push({ a: [th, y0], b: [th + bd * .5, y1], w, wt: .4, h: .03, lift: .05, root: -.1, bend: bd, shade: y0 - .045 });
+    locks.push({ a: [th, y0], b: [th + bd * .5, y1], w, wt: .4, h: .03, lift: Math.abs(th - Math.PI) > .5 ? .02 : .04, root: -.1, bend: bd, shade: 1 });
   /* under: 2 short dark nape locks around the tail */
-  for (const d of [-.32, .32]) locks.push({ a: [Math.PI + d, .78], b: [Math.PI + d * 1.15, .69], w: .045, wt: .3, h: .024, lift: .02, root: -.1, bend: -d * .1, dark: 1 });
-  locks.forEach((L, i) => B.add(lock(L, R), Object.assign({}, H, { base: L.dark ? (p, n, t, a) => hairFor(i + 1)(p, n, t, a).lerp(C.hairD, .45) : L.shade ? (p, n, t, a) => hairFor(i + 1)(p, n, t, a).lerp(C.hairD, .6 * Math.exp(-(((p.y - L.shade) / .01) ** 2))) : hairFor(i + 1) })));
+  for (const d of [-.32, .32]) locks.push({ a: [Math.PI + d, .755], b: [Math.PI + d * 1.15, .7], w: .045, wt: .3, h: .022, lift: 0, root: -.1, bend: -d * .1, dark: 1 });
+  const SKIP = (globalThis.__skip || '').split(',');
+  locks.forEach((L, i) => !SKIP.includes(String(i)) && B.add(lock(L, R), Object.assign({}, H, { base: L.dark ? (p, n, t, a) => hairFor(i + 1)(p, n, t, a).lerp(C.hairD, .45) : L.shade ? (p, n, t, a) => hairFor(i + 1)(p, n, t, a).lerp(C.hairD, .35 * sstep(.6, .97, Math.abs(Math.sin(a))) * sstep(0, .15, t)) : hairFor(i + 1) })));
   /* short tail at the nape with an ochre tie */
   { const z0 = -.168; B.add(tube([[.72, .01, .02, .024], [.695, .0, .022, .026], [.66, -.008, .019, .022], [.63, -.006, .012, .014], [.612, .0, .005, .006]].map(([y, dz, f, s]) => ({ p: [0, y, z0 + dz], f, b: f, s })), 8, { ref: new V(0, 0, -1), cap0: .004, cap1: .008, R }),
       Object.assign({}, H, { crease: false, base: (p, n, t) => C.hair.clone().lerp(C.hairD, .15 + .3 * t) }));
@@ -140,7 +142,7 @@ export function keelee(o = {}) {
     { tex: 'cloth', layer: 's', nolight: true, base: (p) => col('#cdb89a').lerp(col('#f6ebd6'), sstep(.53, .62, p.y)), lo: 1, hi: 1, y0: 0, y1: 1, vr: 0, hj: 0, ao: [[.532, .006, .2]] });
   /* sage vest, open V with laces */
   const VY = [.43, .47, .52, .58, .62, .644], gapOf = y => .05 + Math.max(0, y - .47) * 3.4 + .06 * Math.sin(Math.PI * sstep(.45, .64, y));
-  B.add(tube([[.43, .101, .076, .074], [.47, .088, .069, .067], [.52, .093, .075, .07], [.58, .109, .084, .078], [.62, .114, .08, .074], [.644, .106, .07, .068]].map(([y, s, f, b]) => ({ p: [0, y, 0], f, b, s })), 16, { cap0: false, cap1: false, open: i => gapOf(VY[i]), R }),
+  B.add(tube([[.43, .1, .076, .074], [.47, .09, .07, .068], [.52, .092, .076, .071], [.58, .109, .084, .078], [.62, .114, .08, .074], [.644, .106, .07, .068]].map(([y, s, f, b]) => ({ p: [0, y, 0], f, b, s })), 16, { cap0: false, cap1: false, open: i => gapOf(VY[i]), R }),
     { tex: 'cloth', base: (p) => { const ang = Math.abs(Math.atan2(p.x, p.z)), seam = Math.exp(-(((ang - gapOf(p.y)) / .22) ** 2)) + Math.exp(-(((Math.abs(ang - Math.PI / 2)) / .12) ** 2)) * .5; return C.vest.clone().lerp(C.vestL, sstep(.55, .63, p.y) * .3).multiplyScalar((1 - .18 * Math.min(1, seam)) * (1 - .15 * sstep(.72, .93, Math.abs(Math.sin(ang))))) },
       y0: .43, y1: .64, lo: .8, hi: 1.02, vr: .01, hj: .01, ao: [[.44, .02, .18]], keep: c => !(c.y > .61 && Math.abs(c.x) > .085) });
   for (let i = 0; i < 3; i++) { const y = .49 + i * .03, w = .012 + (y - .47) * .17, z = .078 + .002 * i; B.add(tube([[-w, y + .008, z], [w, y - .006, z]].map(p => ({ p, f: .0022, s: .0022 })), 4, { cap0: .001, cap1: .001, R }), { base: C.lace, flat: true }) }
@@ -162,8 +164,8 @@ export function keelee(o = {}) {
   /* bracers (forearm) + boot shafts + cuffs */
   for (const s of [-1, 1]) {
     const P = (u) => new V(s * (.163 + (.208 - .163) * u), .468 + (.378 - .468) * u, .003 + .018 * u);
-    B.add(tube([0, .05, .15, .8, .95, 1].map((u, i) => ({ p: P(u).toArray(), f: [.0165, .0185, .019, .018, .0175, .0165][i], s: [.0165, .0185, .019, .018, .0175, .0165][i] })), 8, { cap0: false, cap1: false, R }),
-      { tex: 'leather', base: (p, n, t, a, cen) => C.bracer.clone().lerp(C.cuff, cen.y > .455 ? .7 : 0), y0: .38, y1: .47, lo: .82, hi: 1.08, vr: .01 });
+    B.add(tube([.28, .3, .34, .38, .85, .95, 1].map((u, i) => ({ p: P(u).toArray(), f: [.017, .019, .019, .0172, .0168, .0163, .0158][i], s: [.017, .019, .019, .0172, .0168, .0163, .0158][i] })), 8, { cap0: false, cap1: false, R }),
+      { tex: 'leather', base: (p, n, t, a, cen) => cen.y > P(.36).y ? C.cuff.clone().lerp(col('#c99a6a'), .35) : C.bracer, y0: .38, y1: .47, lo: .82, hi: 1.08, vr: .01 });
     const x0 = s * .108, x1 = s * .115;
     B.add(tube([[0, .02, -.044], [.5, .06, -.039], [1, .1, -.029]].map(([u, y, z]) => ({ p: [x0 + (x1 - x0) * (1 - u), y, z], f: .02, s: .021 })), 8, { cap0: false, cap1: false, R }), { tex: 'leather', base: C.boot, y0: 0, y1: .1, lo: .78, hi: 1.02, vr: .01 });
     B.add(tube([[.095, -.03], [.106, -.028], [.112, -.027]].map(([y, z], i) => ({ p: [s * .108, y, z], f: [.022, .025, .023][i], s: [.023, .026, .024][i], sp: .08 })), 10, { cap0: false, cap1: false, R }), { tex: 'leather', base: C.cuff, y0: .09, y1: .115, lo: .85, hi: 1.08, vr: .01 });
