@@ -1,0 +1,30 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>KEALEE · wolf shape</title>
+<style>body{margin:0;background:#f4efe6}canvas{display:block}</style></head><body>
+<script type="module">
+/* 🐺 wolf SHAPE preview: side · 3/4 front · top on a light clay ground (+ the deer for scale in the side view) · #clip=walk&t=.2 to try a pose */
+import * as THREE from '../../../lib/three.module.min.js';
+import { part } from '../../../src/clay.js';
+import { buildQuad, poseQ } from '../../../src/krigq.js';
+import { buildWolf } from './wolf.js';
+const P = new URLSearchParams(location.hash.slice(1)), CLIP = P.get('clip') || 'idle', TT = +(P.get('t') || 0);
+const CW = 480, CH = 440, W = CW * 3, H = CH + 70;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.setScissorTest(true); document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff6ec', '#b8a890', 1.4)); const key = new THREE.DirectionalLight('#fff1dc', 2.3); key.position.set(-2, 4, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5 }); S.add(key); const rim = new THREE.DirectionalLight('#dce8ff', 1); rim.position.set(3, 2, -4); S.add(rim);
+const ground = new THREE.Group(); part(ground, '#d8cbb4', '#efe6d4', [0, -.12, 0], [2.2, .12, 2.2], [0, 0, 0], { A: .03 }); S.add(ground);
+const wolf = new THREE.Group(); buildWolf(wolf, { clip: CLIP, t: TT }); S.add(wolf);
+const deer = new THREE.Group(); { const q = new THREE.Group(); q.scale.setScalar(1.45); deer.add(q); const r = buildQuad(q, 'deer'); poseQ(r, 'idle', 0) } deer.position.set(0, 0, 0); deer.visible = false; S.add(deer);
+const views = [
+  { label: 'ด้านข้าง · side ', yaw: Math.PI / 2, cam: [0, 1.0, 7.2], look: [0, .8, 0] },
+  { label: '3/4 ด้านหน้า · 3/4 front', yaw: .6, cam: [0, 1.5, 6.4], look: [0, .8, 0] },
+  { label: 'ด้านบน · top', yaw: 0, cam: [0, 7.4, .01], look: [0, 0, 0] }];
+views.forEach((v, i) => { wolf.rotation.y = v.yaw;
+  const cam = new THREE.PerspectiveCamera(30, CW / CH, .05, 40); cam.position.set(...v.cam); cam.lookAt(...v.look);
+  R.setViewport(i * CW, 0, CW, CH); R.setScissor(i * CW, 0, CW, CH); R.setClearColor(['#efe8da', '#f4efe6', '#ece4d6'][i]); R.clear(); R.render(S, cam) });
+/* a second pass: the deer side by side for scale (small inset) */
+const IN = 200; R.setViewport(W - IN, CH - IN, IN, IN); R.setScissor(W - IN, CH - IN, IN, IN); R.setClearColor('#e6dccb'); R.clear(); wolf.rotation.y = deer.rotation.y = Math.PI / 2; wolf.position.z = .75; deer.position.set(0, 0, -.9); deer.visible = true; ground.visible = false;
+{ const cam = new THREE.PerspectiveCamera(30, 1, .05, 40); cam.position.set(6.2, 1.1, 0); cam.lookAt(0, .9, 0); R.render(S, cam) }
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.fillStyle = '#f4efe6'; x.fillRect(0, 0, W, H); x.drawImage(R.domElement, 0, 0);
+x.font = '800 26px system-ui'; x.fillStyle = '#3a2a30'; x.fillText(`🐺 หมาป่า · SHAPE · ท่า ${CLIP}`, 16, 34); x.font = '600 15px system-ui'; x.fillText('KRIG-Q rig (ต่อ poseQ ได้เลย) · มุมขวาบน: เทียบขนาดกับกวาง', 16, 58);
+x.font = '700 17px system-ui'; x.textAlign = 'center'; views.forEach((v, i) => x.fillText(v.label, i * CW + CW / 2, H - 6));
+document.body.replaceChildren(cv); window.__done = true;
+</script></body></html>
