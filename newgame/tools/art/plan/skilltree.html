@@ -43,7 +43,7 @@ svg{position:absolute;left:0;top:0}
 const CX = c => 125 + c * 116, RY = r => r < 0 ? 46 : 270 + r * 72;
 const by = Object.fromEntries(ST.nodes.map(n => [n.id, n])), TC = Object.fromEntries(ST.trunks.map(t => [t.k, t])), SC = Object.fromEntries(ST.skills.map(s => [s.k, s]));
 const P = n => [CX(n.pos.col), RY(n.pos.row)], col = n => n.hidden ? '#7a7f88' : n.trunk ? TC[n.trunk].c : n.skill ? SC[n.skill].c : '#d9c79a', IC = n => n.hidden ? '❓' : n.ic;
-const SHORT = { atk: '+12 ⚔️', crit: 'คริ +3%', critd: 'แรงคริ 1.7', def: '+10 🛡️', grit: 'อึดใกล้ตาย', still: 'ไม่สะดุ้ง', hp: '+50 ❤️', en: '+10 ⚡', spd: 'เร็ว +3%', refill: 'ฟื้นไว', light: 'ตัวเบา', tire: 'ไม่เหนื่อย' };
+const SHORT = { atk: '+4 ⚔️', crit: 'คริ +1%', critd: 'แรงคริ +7%', def: '+4 🛡️', grit: 'อึดใกล้ตาย', still: 'ไม่สะดุ้ง', hp: '+20 ❤️', en: '+3 ⚡', spd: 'เร็ว +1%', refill: 'ฟื้นไว', light: 'ตัวเบา', tire: 'ไม่เหนื่อย' };
 const HI = { atk: '⚔️', def: '🛡️', hp: '❤️', en: '⚡' };
 let h = '', HD = '', s = '<svg width="1160" height="1215">';
 ST.rows.forEach((lv, i) => h += `<div class="tag" style="top:${RY(i) - 9}px">Lv${lv}</div>`);
@@ -63,8 +63,8 @@ for (const n of ST.nodes) for (const id of n.links) { const k = [n.id, id].sort(
 h += s + '</svg>' + HD;
 h += `<div class="root" style="left:${CX(4) - 36}px;top:${RY(-1) - 36}px">🌱</div>`;
 for (const n of ST.nodes) { const [x, y] = P(n);
-  if (n.kind === 'stat') { const big = n.maxRank > 1; h += `<div class="st ${big ? 'r2' : ''}" style="left:${x - (big ? 20 : 17)}px;top:${y - (big ? 20 : 17)}px;--c:${col(n)}">${n.ic}</div><div class="lb" style="left:${x - 55}px;top:${y + (big ? 21 : 18)}px"><span>${SHORT[n.stat]}${big ? ' ×' + n.maxRank : ''}</span></div>` }
-  else if (n.kind === 'skill') { const S = SC[n.skill]; h += `<div class="hx k ${n.hidden ? 'hid' : ''}" style="left:${x - 33}px;top:${y - 29}px;--c:${col(n)}"><i>${IC(n)}</i></div><div class="lvb" style="left:${x + 18}px;top:${y - 33}px">Lv${n.sk}</div><div class="need" style="left:${x - 60}px;top:${y + 31}px"><span>${n.need.from.map(f => HI[f]).join('+')} ${n.need.n} ขั้น</span></div>`;
+  if (n.kind === 'stat') { const big = n.maxRank >= 5; h += `<div class="st ${big ? 'r2' : ''}" style="left:${x - (big ? 20 : 17)}px;top:${y - (big ? 20 : 17)}px;--c:${col(n)}">${n.ic}</div><div class="lb" style="left:${x - 55}px;top:${y + (big ? 21 : 18)}px"><span>${SHORT[n.stat]}${n.maxRank > 1 ? ' ×' + n.maxRank : ''}</span></div>` }
+  else if (n.kind === 'skill') { const S = SC[n.skill]; h += `<div class="hx k ${n.hidden ? 'hid' : ''}" style="left:${x - 33}px;top:${y - 29}px;--c:${col(n)}"><i>${IC(n)}</i></div><div class="lvb" style="left:${x + 18}px;top:${y - 33}px">Lv${n.sk}</div><div class="need" style="left:${x - 60}px;top:${y + 31}px"><span>${n.need.from.map(f => HI[f]).join('+')} ${n.need.n}</span></div>`;
     if (n.sk === 1) h += `<div class="sn" style="left:${x - 75}px;top:${y - 66}px;--c:${col(n)}"><span>${n.hidden ? '❓ ???' : S.ic + ' ' + S.n}</span></div>` }
   else if (n.kind === 'branch') h += `<div class="hx br ${n.hidden ? 'hid' : ''}" style="left:${x - 25}px;top:${y - 22}px;--c:${col(n)}"><i>${IC(n)}</i></div><div class="lb" style="left:${x - 55}px;top:${y + 24}px;font-weight:800;color:#fff3d6"><span>${n.hidden ? '???' : n.n.split('· ')[1].replace(/ \(.+\)/, '')}</span></div>`;
   else if (n.kind === 'future' && n.skill) h += `<div class="hx fu" style="left:${x - 16}px;top:${y - 14}px"><i>Lv4</i></div>`;
@@ -73,8 +73,8 @@ for (const k of ST.skills) { const a = by[k.k + '_sk3a'], [x, y] = [CX(Math.roun
 document.getElementById('tree').innerHTML = h;
 const tc = ST.trunks.reduce((a, t) => a + ST.trunkCost(t.k), 0), sc = ST.skills.reduce((a, k) => a + ST.skillCost(k.k), 0);
 document.getElementById('leg').innerHTML = `
-<div class="card"><h3>รูปทรง</h3>○ ค่าพลังบนลำต้น · 1 แต้ม/ขั้น (วงใหญ่ = 2 ขั้น)<br>⬡ สกิล Lv1 (3) · Lv2 (4) · Lv3 คู่ เลือก 1 (4)<br>ป้ายครีม = ต้องลงขั้นในลำต้นที่เกาะ<br>⬡ จาง = สกิลใหม่/ Lv4 (อนาคต)<br>❓ ??? = ซ่อนจนได้ในเรื่อง (🌳 อัญมณี 7 เม็ด)</div>
+<div class="card"><h3>รูปทรง</h3>○ ค่าพลังบนลำต้น · 1 แต้ม/ขั้น (ขั้นละนิด อัปได้ทุกเลเวล)<br>⬡ สกิล Lv1 (8) · Lv2 (10) · Lv3 คู่ เลือก 1 (12)<br>ป้ายครีม = ต้องลงแต้มในลำต้นที่เกาะ<br>⬡ จาง = สกิลใหม่/ Lv4 (อนาคต)<br>❓ ??? = ซ่อนจนได้ในเรื่อง (🌳 อัญมณี 7 เม็ด)</div>
 <div class="card"><h3>ลำต้น ${tc} แต้ม · สกิล ${sc} แต้ม</h3>${ST.trunks.map(t => `<span class="sw" style="background:${t.c}"></span>${t.ic} ${t.n} <b>${ST.trunkCost(t.k)}</b>`).join(' · ')}<br>${ST.skills.map(k => `${k.ic} ${k.n} <b>${ST.skillCost(k.k)}</b>`).join(' · ')}</div>
-<div class="card"><h3>แต้ม</h3>มี <b>${ST.total()}</b> = Lv1→50 (49) + บอสอาณาจักร 7<br>ทั้งต้น = <b>${tc + sc}</b> (${((tc + sc) / ST.total()).toFixed(1)}×) → เลือกลำต้นหลัก ~2 + สกิล 2<br>ซื้อได้เมื่อ เลเวลถึง + ติดกับช่องที่มี + (สกิล) ลงลำต้นครบ<br>🦅 💥 ได้จากต้นไม้อย่างเดียว · ⚡ ต้องชนะปลาไหลก่อน</div>`;
+<div class="card"><h3>แต้ม</h3>มี <b>${ST.total()}</b> = 3 แต้ม/เลเวล (147) + บอสอาณาจักร 7<br>ทั้งต้น = <b>${tc + sc}</b> (${((tc + sc) / ST.total()).toFixed(1)}×) → เลือกลำต้นหลัก ~2 + สกิล 2<br>ซื้อได้เมื่อ เลเวลถึง + ติดกับช่องที่มี + (สกิล) ลงลำต้นครบ<br>🦅 💥 ได้จากต้นไม้อย่างเดียว · ⚡ ต้องชนะปลาไหลก่อน</div>`;
 </script>
 </body></html>

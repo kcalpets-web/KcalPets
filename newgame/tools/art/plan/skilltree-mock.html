@@ -30,25 +30,25 @@ svg{position:absolute;left:0;top:0}
 .b1{background:#4aa84a;color:#fff}.b2{background:#3d434c}
 </style></head><body>
 <div class="sheet">
- <div class="top"><div class="back">◀</div><h2>🌱 ต้นไม้สกิล</h2><div class="pts">🔸 เหลือ 4 แต้ม</div></div>
- <div class="info">Lv 22 · แต้ม 24 (เลเวล 21 + บอส 3) · ⚔️7 🛡️8 ❤️2 · 💥 Lv1</div>
+ <div class="top"><div class="back">◀</div><h2>🌱 ต้นไม้สกิล</h2><div class="pts">🔸 เหลือ 11 แต้ม</div></div>
+ <div class="info">Lv 22 · แต้ม 66 (3×21 + บอส 3) · ⚔️21 🛡️21 ❤️5 · 💥 Lv1</div>
  <div class="view"><div id="pl"></div><div class="heads" id="hd"></div><div class="bar"><i></i></div></div>
  <div class="pop">
-  <div class="ph"><div class="x">◀</div><div class="hx"><i>💥</i></div><h3>ระเบิดพลัง Lv2<small>b_sk2 · Lv20 ✅ · ⚔️+🛡️ 15/14 ขั้น ✅</small></h3></div>
+  <div class="ph"><div class="x">◀</div><div class="hx"><i>💥</i></div><h3>ระเบิดพลัง Lv2<small>b_sk2 · Lv20 ✅ · ⚔️+🛡️ 42/42 แต้ม ✅</small></h3></div>
   <div class="row"><span>ตอนนี้ Lv1</span><b>ATK/DEF +15% · 30 วิ · พัก 3 นาที</b></div>
   <div class="row"><span>อัปเป็น Lv2</span><b class="up">+25% · 40 วิ · พัก 2.5 นาที · ผลัก 3 ม.</b></div>
-  <div class="row"><span>ตอนเปิด</span><b>⚔️ 569 → <span class="up">619</span> · 🛡️ 353 → <span class="up">384</span></b></div>
-  <div class="btn"><div class="b2">ปิด</div><div class="b1">อัป Lv2 · 🔸4</div></div>
+  <div class="row"><span>ตอนเปิด</span><b>⚔️ 569 → <span class="up">619</span> · 🛡️ 355 → <span class="up">386</span></b></div>
+  <div class="btn"><div class="b2">ปิด</div><div class="b1">อัป Lv2 · 🔸10</div></div>
  </div>
 </div>
 <script src="skilltree-data.js"></script>
 <script>
 const CX = c => 27 + c * 39.5, OFF = -60, RY = r => 70 + r * 46 + OFF;
 const by = Object.fromEntries(ST.nodes.map(n => [n.id, n])), TC = Object.fromEntries(ST.trunks.map(t => [t.k, t])), SC = Object.fromEntries(ST.skills.map(s => [s.k, s]));
-const col = n => n.trunk ? TC[n.trunk].c : n.skill ? SC[n.skill].c : '#d9c79a', P = n => [CX(n.pos.col), RY(n.pos.row)];
-const own = { atk_01: 2, atk_02: 1, atk_03: 2, atk_04: 1, atk_05: 1, def_01: 2, def_02: 1, def_03: 1, def_04: 1, def_05: 1, def_06: 1, def_07: 1, hp_01: 2, b_sk1: 1 }, LV = 22;
-const have = h => ST.nodes.filter(n => h.includes(n.trunk)).reduce((a, n) => a + (own[n.id] || 0), 0);
-const can = n => !own[n.id] && n.lv <= LV && (n.links.some(l => own[l]) || (n.trunk && n.pos.row === 0)) && (!n.need || have(n.need.from) >= n.need.n);
+const col = n => n.hidden ? '#7a7f88' : n.trunk ? TC[n.trunk].c : n.skill ? SC[n.skill].c : '#d9c79a', P = n => [CX(n.pos.col), RY(n.pos.row)], IC = n => n.hidden ? '❓' : n.ic;
+const own = { atk_01: 6, atk_02: 3, atk_03: 6, atk_04: 3, atk_05: 3, def_01: 3, def_02: 3, def_03: 3, def_04: 3, def_05: 3, def_06: 3, def_07: 3, hp_01: 5, b_sk1: 1 }, LV = 22;
+const have = h => ST.nodes.filter(n => h.includes(n.trunk)).reduce((a, n) => a + (own[n.id] || 0) * n.cost, 0);
+const can = n => !own[n.id] && !n.hidden && n.lv <= LV && (n.links.some(l => own[l]) || (n.trunk && n.pos.row === 0)) && (!n.need || have(n.need.from) >= n.need.n);
 let h = '', s = '<svg width="366" height="700">';
 for (const t of ST.trunks) s += `<line x1="${CX(t.col)}" y1="0" x2="${CX(t.col)}" y2="700" stroke="${t.c}" stroke-width="4" opacity=".55"/>`;
 const done = new Set();
@@ -62,8 +62,8 @@ h += s + '</svg>';
 h += `<div class="me" style="top:${RY(6) + 30}px"><span>คุณ Lv22</span></div>`;
 for (const n of ST.nodes) { const [x, y] = P(n); if (n.kind === 'root') continue; const off = !own[n.id] && n.lv > LV ? 'off' : '';
   if (n.kind === 'stat') h += `<div class="st ${own[n.id] ? 'own' : ''} ${can(n) ? 'can' : ''} ${off}" style="left:${x - 11}px;top:${y - 11}px;--c:${col(n)}">${n.ic}</div>`;
-  else if (n.kind === 'skill') { h += `<div class="hx k ${off} ${own[n.id] || can(n) ? '' : 'dim'}" style="left:${x - 18}px;top:${y - 16}px;--c:${col(n)}"><i>${n.ic}</i></div><div class="lvb" style="left:${x - 13}px;top:${y - 27}px">${own[n.id] ? '✓' : ''}Lv${n.sk}</div>`; if (n.id === 'b_sk2') h += `<div class="sel" style="left:${x - 24}px;top:${y - 32}px;width:48px;height:53px"></div>` }
-  else if (n.kind === 'branch') h += `<div class="hx br off" style="left:${x - 12}px;top:${y - 10}px;--c:${col(n)}"><i>${n.ic}</i></div>`;
+  else if (n.kind === 'skill') { h += `<div class="hx k ${off} ${own[n.id] || can(n) ? '' : 'dim'}" style="left:${x - 18}px;top:${y - 16}px;--c:${col(n)}${n.hidden ? ';opacity:.7' : ''}"><i>${IC(n)}</i></div><div class="lvb" style="left:${x - 13}px;top:${y - 27}px">${own[n.id] ? '✓' : ''}Lv${n.sk}</div>`; if (n.id === 'b_sk2') h += `<div class="sel" style="left:${x - 24}px;top:${y - 32}px;width:48px;height:53px"></div>` }
+  else if (n.kind === 'branch') h += `<div class="hx br off" style="left:${x - 12}px;top:${y - 10}px;--c:${col(n)}"><i>${IC(n)}</i></div>`;
   else h += `<div class="hx br" style="left:${x - 12}px;top:${y - 10}px;background:#ffffff30"><i style="background:#262a31;color:#ffffff60;font-size:9px">＋</i></div>` }
 document.getElementById('pl').innerHTML = h;
 document.getElementById('hd').innerHTML = ST.trunks.map(t => `<div class="hd" style="left:${CX(t.col) - 30}px;--c:${t.c}">${t.ic} ${t.n}</div>`).join('');
