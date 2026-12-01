@@ -1,6 +1,6 @@
 /* Save state (localStorage) + derived stats. The player has no body: a profile, stats, equipment and the tools.
    The player has ⚡ energy (tools), not Mana. Pets have their own level / HP / Mana / Exp and grow by eating. */
-import { DAY, SAVE_KEY, STARTERS, PLAYER_BASE, PLAYER_GROW, HEART, EN_STEP, PET_BASE, PET_GROW, PET_RAR_MUL, PET_LV_MAX, FORMS, ITEMS, WEAR, RAR_MUL, RAR_BONUS, KIND, OLD_ITEM, expNeed, COIN_PER_PET_H, BOAT_CAP, TEAM_MAX, BEAR, baseStat, LEVEL, BORDER, PETF, PET_EXP, gearAt, ABIL } from './data.js';
+import { DAY, SAVE_KEY, STARTERS, PLAYER_BASE, PLAYER_GROW, HEART, EN_STEP, PET_BASE, PET_GROW, PET_RAR_MUL, PET_LV_MAX, FORMS, ITEMS, WEAR, RAR_MUL, RAR_BONUS, KIND, OLD_ITEM, expNeed, COIN_PER_PET_H, BOAT_CAP, TEAM_MAX, BEAR, baseStat, LEVEL, BORDER, PETF, PET_EXP, gearAt, ABIL, ST, ST_NODES } from './data.js';
 
 export let S = null;
 export function fresh() {
@@ -100,6 +100,7 @@ export function pStats() {
   for (const sl in S.wear || {}) { const w = S.wear[sl], W = WEAR[w]; if (W && W.def && !(wearLv(w) > S.lv)) s.def += wearDef(w) }   /* v3.43 armour · v5.89 its own level */
   for (const slot in S.eq) { if (slot === 'bow' || slot === 'shield' && !kindOf().shield) continue;   /* the bow only counts for arrows */ const it = S.bag.find(x => x.id === S.eq[slot]); if (it && !(itemLv(it) > S.lv)) { const st = itemStats(it); s.atk += st.atk; s.def += st.def } }   /* v5.88 a tool above your level hits like bare hands */
   { const h = armAbV('hardy'); if (h) s.hp += Math.round(B.hp * h) }   /* v5.89 🌈 ❤️ อึด */
+  stApply(s);   /* v5.90 🌳 the skill tree: stat nodes + skills that raise ATK / DEF for a while */
   return s;
 }
 export function pHp() { const m = pStats().hp; if (S.hp == null || S.hp > m) S.hp = m; return S.hp }
@@ -131,3 +132,22 @@ export function boatTick() {
   const h = (now - B.t) / 3600e3; B.t = now;
   B.c = Math.min(BOAT_CAP(B.lv), B.c + S.pets.length * COIN_PER_PET_H * h); return B.c;
 }
+
+/* ================= v5.90 🌳 skill tree state · S.st = { v, r: { nodeId: rank }, bonus, freeReset } · S.stB = timed skill buffs (Date.now() ms) ================= */
+export const ST_BY = Object.fromEntries(ST_NODES.map(n => [n.id, n]));
+export const stR = id => ((S && S.st && S.st.r) || {})[id] || 0;
+export function stSum(kind) { let n = 0; const R = (S && S.st && S.st.r) || {}; for (const id in R) { const N = ST_BY[id]; if (N && N.k === 'stat' && N.s === kind) n += R[id] } return n }
+/* a skill's level: 0 · 1 · 2 · 3 (Lv3 = the a / b pick) */
+export function stLv(k) { const R = (S && S.st && S.st.r) || {}; return R[k + '_sk3a'] || R[k + '_sk3b'] ? 3 : R[k + '_sk2'] ? 2 : R[k + '_sk1'] ? 1 : 0 }
+export const stPick = k => stR(k + '_sk3a') ? 'a' : stR(k + '_sk3b') ? 'b' : null;
+/* the numbers in effect for skill k (Lv1 → Lv2 → the Lv3 pick on top) · null = not learned */
+export function stFx(k) { const L = stLv(k), F = ST.fx[k]; if (!L || !F) return null; const o = Object.assign({ lv: L }, F[1]); if (L >= 2) Object.assign(o, F[2]); const p = stPick(k); if (p) Object.assign(o, F[p], { pick: p }); return o }
+export function stApply(s) { if (!S || !S.st) return s; const F = ST.statFx;
+  s.hp += F.hp.hp * stSum('hp'); s.atk += F.atk.atk * stSum('atk'); s.def += F.def.def * stSum('def'); s.en += F.en.en * stSum('en');
+  const B = S.stB || {}, now = Date.now(); let ap = 0, dp = 0;
+  if (B.b > now) { const x = stFx('b'); if (x) { ap += x.atk; dp += x.def } }                       /* 💥 power burst */
+  if (B.ta > now) { const x = stFx('ta'); if (x) dp += x.def }                                       /* 📢 taunt */
+  if (B.u3 > now) { const x = stFx('u'); if (x && x.def) dp += x.def }                               /* 🌳 ✨ after a revive */
+  if (B.bl && B.bl.length) { const x = stFx('bl'); if (x && x.atk) ap += x.atk * B.bl.filter(t => t > now).length }   /* 🩸 🔥 stacks */
+  const g = stSum('grit'); if (g && typeof S.hp === 'number' && S.hp < s.hp * F.grit.under) dp += F.grit.grit * g;   /* 🧱 */
+  if (ap) s.atk = Math.round(s.atk * (1 + ap)); if (dp) s.def = Math.round(s.def * (1 + dp)); return s }
