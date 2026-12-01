@@ -2,70 +2,75 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;width:1300px;height:1300px;background:radial-gradient(58% 58% at 50% 50%,#353b45,#1a1e24 78%);font-family:'Noto Sans Thai',Loma,system-ui,sans-serif;color:#efe6d8;position:relative;overflow:hidden}
+body{margin:0;width:1440px;height:1440px;background:radial-gradient(58% 58% at 50% 50%,#353b45,#1a1e24 78%);font-family:'Noto Sans Thai',Loma,system-ui,sans-serif;color:#efe6d8;position:relative;overflow:hidden}
 svg{position:absolute;left:0;top:0}
 .title{position:absolute;left:24px;top:16px}.title h1{margin:0;font-size:29px}.title p{margin:2px 0 0;font-size:13px;color:#b8ad9c;line-height:1.45}
 .st{position:absolute;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;background:radial-gradient(circle at 35% 30%,#6b5547,#3b2f29);border:3px solid var(--c);box-shadow:0 2px 0 #0007}
 .st.one{width:24px;height:24px;font-size:10px;border-style:dashed}
 .sq{position:absolute;border-radius:12px;background:linear-gradient(#f3cf6a,#a87a22);padding:4px}
+.sq.new{background:linear-gradient(#e8e0ff,#8a7ac8)}
 .sq i,.hx i{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-style:normal;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 50%,#1c2026))}
 .sq i{border-radius:9px}
 .hx{position:absolute;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#f3cf6a,#a87a22);padding:4px}.hx i{clip-path:inherit}
+.hx.new{background:linear-gradient(#e8e0ff,#8a7ac8)}
 .hid{background:linear-gradient(#9aa0a8,#565b63)!important;opacity:.85}
-.fu{opacity:.38;filter:grayscale(1)}
-.ghost{position:absolute;border:2.5px dashed #ffffff40;border-radius:12px;color:#ffffff70;display:flex;align-items:center;justify-content:center;font-size:18px;background:#ffffff08}
+.fu{opacity:.36;filter:grayscale(1)}
+.ghost{position:absolute;border:2.5px dashed #ffffff48;border-radius:12px;color:#ffffff80;display:flex;align-items:center;justify-content:center;font-size:15px;background:#ffffff08}
 .lvb{position:absolute;font-size:10px;font-weight:800;background:#1c2026;color:#f3cf6a;border:1.5px solid #f3cf6a;border-radius:7px;padding:0 3px;line-height:12px;white-space:nowrap;transform:translate(-50%,-50%)}
 .need{position:absolute;font-size:10.5px;font-weight:800;color:#1c2026;background:#e9dcc2;border-radius:7px;padding:0 5px;white-space:nowrap;line-height:15px;transform:translate(-50%,-50%)}
-.pill{position:absolute;font-size:14px;font-weight:800;color:#fff3d6;background:#1c2026;border:2.5px solid var(--c);border-radius:13px;padding:2px 10px;white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent)}
+.pill{position:absolute;font-size:13.5px;font-weight:800;color:#fff3d6;background:#1c2026;border:2.5px solid var(--c);border-radius:13px;padding:1px 9px;white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent)}
+.pill.nw{border-style:solid;border-color:#a99af0;font-size:12.5px}
 .ring{position:absolute;font-size:10.5px;font-weight:800;color:#d9b45a;background:#22262dd9;border-radius:7px;padding:0 4px;white-space:nowrap;transform:translate(-50%,-50%)}
-.gl{position:absolute;font-size:11px;color:#ffffff70;font-weight:700;white-space:nowrap;transform:translate(-50%,-50%)}
 .core{position:absolute;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#8fd17a,#2f6a34);border:4px solid #f3cf6a;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 0 34px #f3cf6a88}
-.card{position:absolute;background:#2a2f37ea;border:1.5px solid #3d434c;border-radius:16px;padding:9px 13px;font-size:12.5px;line-height:1.55;color:#d8cdbd}
-.card h3{margin:0 0 3px;font-size:14px;color:#fff3d6}.card b{color:#f3cf6a}
+.card{position:absolute;background:#2a2f37ee;border:1.5px solid #3d434c;border-radius:16px;padding:9px 13px;font-size:12.5px;line-height:1.55;color:#d8cdbd}
+.card h3{margin:0 0 4px;font-size:14px;color:#fff3d6}.card b{color:#f3cf6a}
+.grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 6px;align-items:stretch;font-size:12px}
+.grid .h{font-weight:800;color:#fff3d6;text-align:center;font-size:12px}.grid .rh{font-weight:800;color:#fff3d6;writing-mode:horizontal-tb;display:flex;align-items:center;font-size:12px}
+.grid .c{background:#1c2026;border-radius:10px;padding:4px 7px;line-height:1.5}
 </style></head><body>
-<svg id="sv" width="1300" height="1300"></svg>
+<svg id="sv" width="1440" height="1440"></svg>
 <div id="L"></div>
 <script src="skilltree-data.js"></script>
 <script>
-const H = ST.hub, C = [650, 650], D = r => 70 + (r - 1) * 62;
-const LAT = { T: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], C: [0, 0, 0, 0, 0], LR: { 3: 50, 4: 88, 5: 122, 6: 152 }, CC: { 5: 34, 6: 44, 7: 52, 8: 58, 9: 64 } };
-const by = Object.fromEntries(H.nodes.map(n => [n.id, n])), AR = Object.fromEntries(H.arms.map(a => [a.k, a])), SC = Object.fromEntries(ST.skills.map(s => [s.k, s]));
+const H = ST.hub, C = [720, 720], D = r => 70 + (r - 1) * 62;
+const LR = { 3: 50, 4: 88, 5: 122, 6: 152, 7: 175, 8: 194, 9: 208 }, CC = { 5: 34 };
+const by = Object.fromEntries(H.nodes.map(n => [n.id, n])), AR = Object.fromEntries(H.arms.map(a => [a.k, a]));
+const SKC = Object.fromEntries([...ST.skills, ...H.newSkills].map(s => [s.k, s]));
 function P(n) { const p = n.pos, a = p.ang * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]];
   if (n.kind === 'root') return C;
-  if (p.rad != null) { let x = C[0] + u[0] * p.rad, y = C[1] + u[1] * p.rad; if (p.side) { x += v[0] * p.side * 44; y += v[1] * p.side * 44 } return [x, y] }
-  const lat = p.line === 'L' ? -LAT.LR[p.row] : p.line === 'R' ? LAT.LR[p.row] : p.line === 'CL' ? -LAT.CC[p.row] : p.line === 'CR' ? LAT.CC[p.row] : 0;
+  if (p.rad != null) { const l = p.lat || 0; return [C[0] + u[0] * p.rad + v[0] * l, C[1] + u[1] * p.rad + v[1] * l] }
+  const lat = p.line === 'L' ? -LR[p.row] : p.line === 'R' ? LR[p.row] : p.line === 'CL' ? -CC[p.row] : p.line === 'CR' ? CC[p.row] : 0;
   return [C[0] + u[0] * D(p.row) + v[0] * lat, C[1] + u[1] * D(p.row) + v[1] * lat] }
-const col = n => n.hidden ? '#7a7f88' : n.kind === 'stat' ? n.c : n.skill ? SC[n.skill].c : '#d9c79a';
+const col = n => n.hidden ? '#7a7f88' : n.kind === 'stat' ? n.c : n.skill ? SKC[n.skill].c : '#d9c79a';
 let s = '', h = '';
-// level rings + tags
 H.rows.forEach((lv, i) => { const r = D(i + 1); s += `<circle cx="${C[0]}" cy="${C[1]}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".055" stroke-width="1.5"/>`;
   const a = 33 * Math.PI / 180; h += `<div class="ring" style="left:${C[0] + Math.cos(a) * r}px;top:${C[1] + Math.sin(a) * r}px">Lv${lv}</div>` });
-// edges: cross first (thin) then main (bold)
 for (const pass of ['cross', 'main']) for (const [a, b, t] of H.edges) { if (t !== pass) continue; const n = by[a], m = by[b], [x1, y1] = P(n), [x2, y2] = P(m);
   const fu = n.kind === 'future' || m.kind === 'future', arm = n.arm || m.arm, sk = n.skill || m.skill;
-  const c = fu ? '#ffffff3a' : sk && !(n.arm || m.arm) ? SC[sk].c : arm ? AR[arm].c : '#d9c79a';
+  const c = fu ? '#ffffff3a' : sk && !(n.arm || m.arm) ? SKC[sk].c : arm ? AR[arm].c : '#d9c79a';
   s += t === 'main' ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${fu ? 3 : 6}" stroke-linecap="round" ${fu ? 'stroke-dasharray="4 7"' : ''} opacity="${fu ? 1 : .9}"/>`
     : `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${fu ? '#ffffff30' : c}" stroke-width="2.2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".7"/>` }
 document.getElementById('sv').innerHTML = s;
 h += `<div class="core" style="left:${C[0] - 40}px;top:${C[1] - 40}px">🌱</div>`;
 for (const n of H.nodes) { if (n.kind === 'root') continue; const [x, y] = P(n);
   if (n.kind === 'stat') { const w = n.maxRank === 1 ? 12 : 15; h += `<div class="st ${n.maxRank === 1 ? 'one' : ''}" style="left:${x - w}px;top:${y - w}px;--c:${col(n)}">${n.ic}</div>`; continue }
-  if (n.kind === 'future') { const w = n.pos.big ? 30 : 15; h += `<div class="ghost" style="left:${x - w}px;top:${y - w}px;width:${w * 2}px;height:${w * 2}px;font-size:${n.pos.big ? 22 : 13}px">＋</div>`; continue }
-  const shape = n.shape === 'hex' ? 'hx' : 'sq', w = n.sk === 1 ? 33 : n.sk === 2 ? 22 : n.kind === 'branch' ? 19 : 13, fz = n.sk === 1 ? 30 : n.sk === 2 ? 19 : 15;
-  const ic = n.hidden ? '❓' : n.ic, fut = n.kind === 'future';
-  h += `<div class="${shape} ${n.hidden ? 'hid' : ''} ${fut ? 'fu' : ''}" style="left:${x - w}px;top:${y - w * (shape === 'hx' ? .88 : 1)}px;width:${w * 2}px;height:${w * (shape === 'hx' ? 1.76 : 2)}px;--c:${col(n)}"><i style="font-size:${fz}px">${ic}</i></div>`;
-  if (n.sk === 1 || n.sk === 2) h += `<div class="lvb" style="left:${x + w * .8}px;top:${y - w * .9}px">Lv${n.sk}</div><div class="need" style="left:${x}px;top:${y + w + 9}px">${n.need.from.map(f => AR[f].ic).join('+')} ${n.need.n}</div>` }
-// Lv3 tag between the pair · skill name pill outside each cluster
-for (const k of ST.skills) { const a = by[k.k + '_sk3a'], b = by[k.k + '_sk3b'], [x1, y1] = P(a), [x2, y2] = P(b), A = a.pos.ang * Math.PI / 180;
-  h += `<div class="lvb" style="left:${(x1 + x2) / 2 + Math.cos(A) * 34}px;top:${(y1 + y2) / 2 + Math.sin(A) * 34}px">Lv3 · 1/2 · ${a.need.n}</div>`;
-  const [px, py] = [C[0] + Math.cos(A) * 596, C[1] + Math.sin(A) * 596]; h += `<div class="pill" style="left:${px}px;top:${py}px;--c:${col(a)}">${k.hidden ? '❓ ???' : k.ic + ' ' + k.n}</div>` }
-{ const B = by.x_bl, [x, y] = P(B); h += `<div class="gl" style="left:${x}px;top:${y + 46}px">สกิลใหม่ (อนาคต)</div>` }
-for (const A of H.arms) { const a = A.ang * Math.PI / 180, r = A.ang % 180 ? 618 : 600; h += `<div class="pill" style="left:${C[0] + Math.cos(a) * r}px;top:${C[1] + Math.sin(a) * r}px;--c:${A.c};font-size:13px">${A.ic} ${A.n}</div>` }
-const hs = H.nodes.filter(n => n.kind === 'stat'), tc = hs.reduce((a, n) => a + n.maxRank, 0), sc = ST.skills.reduce((a, k) => a + ST.skillCost(k.k), 0);
-h += `<div class="title"><h1>🌱 ต้นไม้สกิล · แบบดุมกลาง</h1><p>4 แขนจากแกนกลาง แตกสายออกเหมือนแม่น้ำ · ไกลออก = เลเวลสูง<br>สายข้างไหลไปกลุ่มสกิล · สายกลางแยกไปช่อง ＋ สกิลใหม่</p></div>
-<div class="card" style="right:18px;top:16px;width:245px"><h3>แต้ม</h3>มี <b>${ST.total()}</b> (3/เลเวล + บอส 7)<br>ทั้งต้น <b>${tc + sc}</b> (${((tc + sc) / ST.total()).toFixed(2)}×) · ค่าพลัง ${tc} · สกิล ${sc}</div>
-<div class="card" style="left:18px;bottom:16px;width:318px"><h3>รูปทรง</h3>○ ค่าพลัง ≤ 3 ขั้น · สีตามค่าพลัง <span style="color:#e0663f">●</span>⚔️ <span style="color:#f29a3a">●</span>💥 <span style="color:#6f9fd8">●</span>🛡️ <span style="color:#e05a7a">●</span>❤️ <span style="color:#e8c040">●</span>⚡ <span style="color:#7cc46a">●</span>👟<br>▢ สกิลกด · ⬡ สกิลติดตัว · 2 แต้ม ซื้อครั้งเดียว<br>ใหญ่ Lv1 → Lv2 → Lv3 เลือก 1 → Lv4 จาง<br>━ สายหลัก · ┄ ทางข้าม · ป้ายครีม = แต้มที่ต้องลงในแขน</div>
-<div class="card" style="right:18px;bottom:16px;width:250px"><h3>กลุ่มสกิล</h3>💥 ⚔️+🛡️ · ❓ 🛡️+❤️<br>⚡ สายฟ้า ⚔️ · 🦅 บิน ⚡<br>＋ ❤️+⚡ และปลายทุกแขน = สกิลใหม่</div>`;
+  if (n.kind === 'future' && !n.skill) { h += `<div class="ghost" style="left:${x - 16}px;top:${y - 16}px;width:32px;height:32px">＋</div>`; continue }
+  const shape = n.shape === 'hex' ? 'hx' : 'sq', w = n.sk === 1 ? 32 : n.sk === 2 ? 21 : n.kind === 'branch' ? 18 : 12, fz = n.sk === 1 ? 29 : n.sk === 2 ? 18 : 14;
+  h += `<div class="${shape} ${n.new ? 'new' : ''} ${n.hidden ? 'hid' : ''} ${n.kind === 'future' ? 'fu' : ''}" style="left:${x - w}px;top:${y - w * (shape === 'hx' ? .88 : 1)}px;width:${w * 2}px;height:${w * (shape === 'hx' ? 1.76 : 2)}px;--c:${col(n)}"><i style="font-size:${fz}px">${n.hidden ? '❓' : n.ic}</i></div>`;
+  if (n.sk === 1 || n.sk === 2) h += `<div class="lvb" style="left:${x + w * .82}px;top:${y - w * .92}px">Lv${n.sk}</div><div class="need" style="left:${x}px;top:${y + w + 9}px">${n.need.from.map(f => AR[f].ic).join('+')} ${n.need.n}</div>` }
+for (const k of [...ST.skills, ...H.newSkills]) { const a = by[k.k + '_sk3a'], b = by[k.k + '_sk3b'], [x1, y1] = P(a), [x2, y2] = P(b), A = a.pos.ang * Math.PI / 180, isNew = !!H.newSkills.includes(k);
+  h += `<div class="lvb" style="left:${(x1 + x2) / 2 + Math.cos(A) * 30}px;top:${(y1 + y2) / 2 + Math.sin(A) * 30}px">Lv3 ${a.need.n}</div>`;
+  const lat = a.pos.lat ? (a.pos.lat + b.pos.lat) / 2 : 0, rr = isNew && k.host.length === 1 ? 664 : 600, v = [-Math.sin(A), Math.cos(A)];
+  h += `<div class="pill ${isNew ? 'nw' : ''}" style="left:${C[0] + Math.cos(A) * rr + v[0] * lat}px;top:${C[1] + Math.sin(A) * rr + v[1] * lat}px;--c:${col(a)}">${k.hidden ? '❓ ???' : k.ic + ' ' + k.n}</div>` }
+const hs = H.nodes.filter(n => n.kind === 'stat'), tc = hs.reduce((a, n) => a + n.maxRank, 0), sc = H.nodes.filter(n => n.kind === 'skill' || (n.kind === 'branch' && n.id.endsWith('3a'))).reduce((a, n) => a + n.cost, 0);
+const all = [...ST.skills, ...H.newSkills], cell = (t, r) => all.filter(k => k.type === t && k.role === r).map(k => `${k.hidden ? '❓' : k.ic} ${k.hidden ? '???' : k.n}`).join('<br>');
+h += `<div class="title"><h1>🌱 ต้นไม้สกิล · แบบดุมกลาง</h1><p>4 แขน ⚔️ บน · 🛡️ ขวา · ❤️ ล่าง · ⚡ ซ้าย แตกสายเหมือนแม่น้ำ · ไกลออก = เลเวลสูง<br>สกิลเดิม 4 (กรอบทอง) ในช่องระหว่างแขน · สกิลใหม่ 9 (กรอบม่วง) ปลายแขน + ซ้ายล่าง</p></div>
+<div class="card" style="right:18px;top:16px;width:262px"><h3>แต้ม</h3>มี <b>${ST.total()}</b> (3/เลเวล + บอส 7)<br>ทั้งต้น <b>${tc + sc}</b> (${((tc + sc) / ST.total()).toFixed(2)}×) · ค่าพลัง ${tc} · สกิล 13 × 6 = ${sc}</div>
+<div class="card" style="left:18px;bottom:16px;width:330px"><h3>รูปทรง</h3>○ ค่าพลัง ≤ 3 ขั้น · สีตามค่าพลัง <span style="color:#e0663f">●</span>⚔️ <span style="color:#f29a3a">●</span>💥 <span style="color:#6f9fd8">●</span>🛡️ <span style="color:#e05a7a">●</span>❤️ <span style="color:#e8c040">●</span>⚡ <span style="color:#7cc46a">●</span>👟<br>▢ สกิลกด · ⬡ สกิลติดตัว · 2 แต้ม ซื้อครั้งเดียว<br>ใหญ่ Lv1 → Lv2 → Lv3 เลือก 1 → Lv4 จาง · ＋ = กิ่งใหม่<br>━ สายหลัก · ┄ ทางข้าม · ป้ายครีม = แต้มที่ต้องลงในแขน</div>
+<div class="card" style="right:18px;bottom:16px;width:340px"><h3>สกิล 13 ตัว</h3><div class="grid"><div></div><div class="h">⚔️ โจมตี</div><div class="h">🛡️ ป้องกัน</div>
+<div class="rh">▢ กด</div><div class="c">${cell('active', 'atk')}</div><div class="c">${cell('active', 'def')}</div>
+<div class="rh">⬡ ติดตัว</div><div class="c">${cell('passive', 'atk')}</div><div class="c">${cell('passive', 'def')}</div></div>
+<div style="margin-top:5px">🎮 วงล้อค้าง X ใส่สกิลกดได้ <b>3</b> ช่อง (X · Y · A) จาก 8 ตัว</div></div>`;
 document.getElementById('L').innerHTML = h;
 </script>
 </body></html>

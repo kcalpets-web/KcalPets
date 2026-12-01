@@ -30,16 +30,16 @@ const T = {
         twig: [[1.5, -1, 'hp'], [4.5, -1, 'atk'], [6.5, -1, 'en'], [8.5, -1, 'def'], [10.5, -1, 'crit']] },
 };
 const SK = [
-  { k: 'l', ic: '⚡', n: 'สายฟ้า', col: 0, host: ['atk'], rows: [3, 6, 10, 12], need: [15, 27, 42], c: '#f3d34a', act: 'กด (วงล้อ X)', story: 'ชนะปลาไหลไฟฟ้า นาวาลี (`S.has.bolt`)',
+  { k: 'l', ic: '⚡', type: 'active', role: 'atk', n: 'สายฟ้า', col: 0, host: ['atk'], rows: [3, 6, 10, 12], need: [15, 27, 42], c: '#f3d34a', act: 'กด (วงล้อ X)', story: 'ชนะปลาไหลไฟฟ้า นาวาลี (`S.has.bolt`)',
     e: ['รอบตัว 10 ม. · ATK×1.5 − DEF×0.6 · มึน 1.5 วิ · พัก 90 วิ', 'ATK×1.9 · 12 ม. · มึน 2 วิ · พัก 75 วิ'],
     a: ['⛓️', 'สายฟ้าลูกโซ่', 'กระโดดต่อ 4 ตัว (ตัวถัดไป −20%) · ไกล 18 ม.'], b: ['⛈️', 'พายุ 3 ฟาด', 'ฟาด 3 ครั้ง ห่าง 1 วิ · ครั้งละ 70% · 12 ม.'] },
-  { k: 'b', ic: '💥', n: 'ระเบิดพลัง', col: 2, host: ['atk', 'def'], rows: [2, 6, 10, 12], need: [18, 42, 66], c: '#f08a3c', act: 'กด (วงล้อ X)',
+  { k: 'b', ic: '💥', type: 'active', role: 'atk', n: 'ระเบิดพลัง', col: 2, host: ['atk', 'def'], rows: [2, 6, 10, 12], need: [18, 42, 66], c: '#f08a3c', act: 'กด (วงล้อ X)',
     e: ['ATK/DEF +15% · 30 วิ · พัก 3 นาที', 'ATK/DEF +25% · 40 วิ · พัก 2.5 นาที · ตอนเปิดผลักศัตรู 3 ม.'],
     a: ['🔥', 'บ้าคลั่ง (บุก)', 'ATK +40% · DEF +10% · ตีโดนระหว่างเปิด ⚡ +3'], b: ['🗿', 'หินผา (รับ)', 'DEF +40% · ATK +10% · ไม่สะดุ้ง · ดาเมจขั้นต่ำที่โดน 15% → 10%'] },
-  { k: 'u', ic: '🌳', n: 'ตายแล้วรีเลือด', col: 4, host: ['def', 'hp'], rows: [3, 6, 10, 12], need: [18, 42, 66], c: '#5cbf6a', act: 'ติดตัว', story: 'อัญมณี 7 เม็ดรอบต้นไม้แห่งฤดูกาล (`S.has.treeBless`)', hidden: 1,
+  { k: 'u', ic: '🌳', type: 'passive', role: 'def', n: 'ตายแล้วรีเลือด', col: 4, host: ['def', 'hp'], rows: [3, 6, 10, 12], need: [18, 42, 66], c: '#5cbf6a', act: 'ติดตัว', story: 'อัญมณี 7 เม็ดรอบต้นไม้แห่งฤดูกาล (`S.has.treeBless`)', hidden: 1,
     e: ['❤️ หมด → ฟื้น 50% · พัก 6 นาที', 'ฟื้น 100% · พัก 4 นาที'],
     a: ['✨', 'อมตะชั่วครู่', 'ฟื้นแล้วไม่โดนดาเมจ 3 วิ + DEF +30% 10 วิ'], b: ['🌊', 'คลื่นชีวิต', 'ฟื้นแล้วผลักศัตรู 5 ม. · มึน 1.5 วิ · ดาเมจ HP สูงสุด×20%'] },
-  { k: 'f', ic: '🦅', n: 'บิน', col: 8, host: ['en'], rows: [2, 6, 10, 12], need: [12, 24, 33], c: '#5fb3e0', act: 'กด (วงล้อ X)',
+  { k: 'f', ic: '🦅', type: 'active', role: 'def', n: 'บิน', col: 8, host: ['en'], rows: [2, 6, 10, 12], need: [12, 24, 33], c: '#5fb3e0', act: 'กด (วงล้อ X)',
     e: ['บินขึ้น 16 ม. · พัก 60 วิ', 'บินขึ้น 24 ม. · พัก 45 วิ · ร่อนต่อ ⚡ −30%'],
     a: ['🦅', 'โฉบโจมตี', 'กลางอากาศกด X = พุ่งลง ATK×2.0 รอบ 3 ม. · มึน 1 วิ'], b: ['🪽', 'บินไกล', 'ลอยค้าง 8 วิ · ร่อน ⚡ −50% · ลมร้อนยกสูง ×2'] },
 ];
@@ -78,8 +78,9 @@ const HROWS = [1, 4, 8, 11, 17, 23, 30, 38];                      // row r (1-ba
 const ARMS = [
   { k: 'atk', ang: -90, ic: '⚔️', n: 'โจมตี', c: '#e0663f' }, { k: 'def', ang: 0, ic: '🛡️', n: 'ป้องกัน', c: '#6f9fd8' },
   { k: 'hp', ang: 90, ic: '❤️', n: 'เลือด', c: '#e05a7a' }, { k: 'en', ang: 180, ic: '⚡', n: 'พลังงาน', c: '#e8c040' }];
-const SLOTS = [['T', 1], ['T', 2], ['L', 3], ['C', 3], ['R', 3], ['L', 4], ['C', 4], ['R', 4], ['L', 5], ['CL', 5], ['CR', 5], ['R', 5], ['L', 6], ['CL', 6], ['CR', 6], ['R', 6], ['CL', 7], ['CR', 7], ['CL', 8]];
-// stat kind per slot (same mix per arm as the trunk layout · L side leans to the previous arm, R side to the next)
+// arm v2 (designer 1 ธ.ค.: 9 new skills): trunk T (r1–r2) → L · C · R · centre splits at r5 into CL/CR → each ends in a NEW arm-end skill cluster
+// side lines L/R run r3–r8 (❤️ L to r9) past the wedge clusters · 3 faint ＋ slots stay at side-line ends
+const SLOTS = [['T', 1], ['T', 2], ['L', 3], ['C', 3], ['R', 3], ['L', 4], ['C', 4], ['R', 4], ['L', 5], ['CL', 5], ['CR', 5], ['R', 5], ['L', 6], ['R', 6], ['L', 7], ['R', 7], ['L', 8], ['R', 8], ['L', 9]];
 const HK = {
   atk: ['atk', 'crit', 'spd', 'atk', 'def', 'crit', 'atk', 'hp', 'hp', 'atk', 'atk', 'def', 'crit', 'critd', 'atk', 'hp', 'atk', 'hp'],
   def: ['def', 'atk', 'crit', 'def', 'hp', 'atk', 'def', 'hp', 'def', 'grit', 'def', 'hp', 'def', 'still', 'def', 'hp', 'def', 'hp'],
@@ -88,35 +89,78 @@ const HK = {
 };
 const hnodes = [{ id: 'root', kind: 'root', lv: 1, pos: { ang: 0, row: 0, line: 'T' }, links: [], cost: 0, maxRank: 0, ic: '🌱', n: 'เริ่มต้น', effect: 'ได้ฟรี · แยก 4 ทาง' }], HE = [];
 const hid = (a, line, r) => `${a}_${line}${r}`.toLowerCase();
-for (const A of ARMS) HK[A.k].forEach((kind, i) => { const [line, row] = SLOTS[i]; hnodes.push(stat({ id: hid(A.k, line, row), arm: A.k, trunk: A.k, lv: HROWS[row - 1], pos: { ang: A.ang, row, line } }, kind)) });
+for (const A of ARMS) HK[A.k].forEach((kind, i) => { const [line, row] = SLOTS[i]; hnodes.push(stat({ id: hid(A.k, line, row), arm: A.k, trunk: A.k, lv: HROWS[Math.min(row, 8) - 1] + (row > 8 ? 7 : 0), pos: { ang: A.ang, row, line } }, kind)) });
 const hby = () => Object.fromEntries(hnodes.map(n => [n.id, n])), has = id => hnodes.some(n => n.id === id);
 const main = (a, b) => HE.push([a, b, 'main']), cross = (a, b) => HE.push([a, b, 'cross']);
 for (const A of ARMS) { const h = (l, r) => hid(A.k, l, r);
   main('root', h('T', 1)); main(h('T', 1), h('T', 2));
   for (const l of ['L', 'C', 'R']) main(h('T', 2), h(l, 3));
-  for (const l of ['L', 'R']) for (let r = 3; r < 6; r++) main(h(l, r), h(l, r + 1));
+  for (const l of ['L', 'R']) for (let r = 3; r < 9; r++) if (has(h(l, r + 1))) main(h(l, r), h(l, r + 1));
   main(h('C', 3), h('C', 4)); main(h('C', 4), h('CL', 5)); main(h('C', 4), h('CR', 5));
-  for (const l of ['CL', 'CR']) for (let r = 5; r < 8; r++) if (has(h(l, r + 1))) main(h(l, r), h(l, r + 1));
-  cross(h('L', 4), h('C', 4)); cross(h('C', 4), h('R', 4)); cross(h('L', 5), h('CL', 5)); cross(h('CR', 5), h('R', 5)); cross(h('CL', 6), h('CR', 6)); }
-// skill clusters in the wedges: Lv1 big · Lv2 · Lv3 pair · Lv4 faint (ang = direction from centre)
+  cross(h('L', 4), h('C', 4)); cross(h('C', 4), h('R', 4)); cross(h('L', 5), h('CL', 5)); cross(h('CR', 5), h('R', 5)); }
+// ---- the 4 original skills: wedge clusters (lat = sideways px)
 const HC = { b: { ang: -45, sq: 1, at: [['atk', 'R', 3], ['def', 'L', 3]], at2: [['atk', 'R', 6], ['def', 'L', 6]] },
   u: { ang: 45, sq: 0, at: [['def', 'R', 4], ['hp', 'L', 4]], at2: [['def', 'R', 6], ['hp', 'L', 6]] },
-  l: { ang: -120, rr: [305, 398, 474, 542], sq: 1, at: [['atk', 'L', 4]], at2: [['atk', 'L', 6]] },
-  f: { ang: -150, rr: [305, 398, 474, 542], sq: 1, at: [['en', 'R', 3]], at2: [['en', 'R', 6]] } };
-for (const s of SK) { const C = HC[s.k], id = j => `${s.k}_sk${j}`, src = nodes.find(n => n.id === id(1)), src2 = nodes.find(n => n.id === id(2));
-  hnodes.push(Object.assign({}, src, { links: [], pos: { ang: C.ang, rad: (C.rr || [270])[0], big: 1 }, shape: C.sq ? 'square' : 'hex' }), Object.assign({}, src2, { links: [], pos: { ang: C.ang, rad: (C.rr || [0, 362])[1] }, shape: C.sq ? 'square' : 'hex' }));
+  l: { ang: -127, rr: [305, 398, 474, 542], sq: 1, at: [['atk', 'L', 4]], at2: [['atk', 'L', 6]] },
+  f: { ang: -143, rr: [305, 398, 474, 542], sq: 1, at: [['en', 'R', 3]], at2: [['en', 'R', 6]] } };
+for (const s of SK) { const C = HC[s.k], id = j => `${s.k}_sk${j}`, src = nodes.find(n => n.id === id(1)), src2 = nodes.find(n => n.id === id(2)), R = C.rr || [270, 362, 446, 520];
+  hnodes.push(Object.assign({}, src, { links: [], pos: { ang: C.ang, rad: R[0], big: 1 }, shape: C.sq ? 'square' : 'hex', type: s.type, role: s.role }), Object.assign({}, src2, { links: [], pos: { ang: C.ang, rad: R[1] }, shape: C.sq ? 'square' : 'hex' }));
   for (const [a, l, r] of C.at) main(hid(a, l, r), id(1)); for (const [a, l, r] of C.at2) cross(hid(a, l, r), id(2));
   main(id(1), id(2));
-  for (const j of ['a', 'b']) { const b3 = nodes.find(n => n.id === id('3' + j)), b4 = nodes.find(n => n.id === id('4' + j)), side = j === 'a' ? -1 : 1;
-    hnodes.push(Object.assign({}, b3, { links: [], pos: { ang: C.ang, rad: (C.rr || [0, 0, 446])[2], side }, shape: C.sq ? 'square' : 'hex' }), Object.assign({}, b4, { links: [], pos: { ang: C.ang, rad: (C.rr || [0, 0, 0, 520])[3], side }, shape: C.sq ? 'square' : 'hex' }));
+  for (const j of ['a', 'b']) { const b3 = nodes.find(n => n.id === id('3' + j)), b4 = nodes.find(n => n.id === id('4' + j)), lat = (j === 'a' ? -1 : 1) * 44;
+    hnodes.push(Object.assign({}, b3, { links: [], pos: { ang: C.ang, rad: R[2], lat }, shape: C.sq ? 'square' : 'hex' }), Object.assign({}, b4, { links: [], pos: { ang: C.ang, rad: R[3], lat }, shape: C.sq ? 'square' : 'hex' }));
     main(id(2), id('3' + j)); main(id('3' + j), id('4' + j)); } }
-// future "+ สกิลใหม่" slots: the BL wedge (❤️+⚡) and the end of every centre split
-hnodes.push({ id: 'x_bl', kind: 'future', lv: 11, pos: { ang: 135, rad: 300, big: 1 }, links: [], cost: 0, maxRank: 0, ic: '＋', n: 'สกิลใหม่ (อนาคต)', effect: 'กิ่งใหม่ ❤️+⚡' });
-main(hid('hp', 'R', 6), 'x_bl'); main(hid('en', 'L', 6), 'x_bl'); cross(hid('hp', 'R', 4), 'x_bl'); cross(hid('en', 'L', 4), 'x_bl');
-for (const A of ARMS) for (const l of ['CL', 'CR']) { const last = [8, 7].map(r => hid(A.k, l, r)).find(has), id = `x_${A.k}_${l}`.toLowerCase();
-  hnodes.push({ id, kind: 'future', lv: 45, pos: { ang: A.ang, row: 9, line: l }, links: [], cost: 0, maxRank: 0, ic: '＋', n: 'สกิลใหม่ (อนาคต)', effect: 'ต่อกิ่งใหม่จากปลายทาง' }); main(last, id) }
+// ---- 9 NEW skills (hub only) · arm-end clusters on CL5/CR5 · 💚 in the ❤️+⚡ wedge
+const NEW = [
+  { k: 'sp', arm: 'atk', end: 'CL', ic: '🌀', n: 'ฟันหมุน', type: 'active', role: 'atk', c: '#e0663f',
+    e: ['หมุนฟันรอบตัว 3 ม. · ATK×1.2 − DEF×0.6 ทุกตัว · ⚡ 10 · พัก 12 วิ', 'ATK×1.5 · 3.5 ม. · พัก 10 วิ'],
+    a: ['🧲', 'ดูดเข้า', 'ก่อนหมุน ดึงศัตรูในระยะ 5 ม. เข้าหา'], b: ['🌪️', 'หมุนนาน', 'หมุน 2 วิ (ตี 4 ครั้ง ครั้งละ ×0.6) เดินได้ระหว่างหมุน'] },
+  { k: 'hu', arm: 'atk', end: 'CR', ic: '🎯', n: 'ล่าเป้า', type: 'passive', role: 'atk', c: '#f29a3a',
+    e: ['ตีศัตรูที่ยังไม่เห็นเรา หรือตีจากด้านหลัง +50%', '+75% · ย่อตัวเดินเร็วขึ้น 20%'],
+    a: ['💥', 'คริแน่นอน', 'ตีลอบ/จากหลัง = คริทุกครั้ง'], b: ['🫥', 'ซ่อนตัวอีกครั้ง', 'ล้มศัตรูด้วยตีลอบ → ศัตรูอื่นมองไม่เห็นเรา 3 วิ'] },
+  { k: 'rf', arm: 'def', end: 'CL', ic: '🔰', n: 'โล่สะท้อน', type: 'active', role: 'def', c: '#6f9fd8',
+    e: ['3 วิ · สะท้อนดาเมจที่โดน 30% กลับใส่ผู้ตี · พัก 45 วิ', '4 วิ · สะท้อน 50% · พัก 35 วิ'],
+    a: ['🪞', 'สะท้อนแรง', 'สะท้อน 100% (บอส 50%)'], b: ['🐾', 'บังน้อง', 'น้องผจญภัยไม่โดนดาเมจระหว่างเปิด'] },
+  { k: 'ta', arm: 'def', end: 'CR', ic: '📢', n: 'ยั่วยุ', type: 'active', role: 'def', c: '#8fb4e8',
+    e: ['ศัตรูรอบ 8 ม. หันมาตีเรา · DEF +20% 6 วิ · พัก 30 วิ', '10 ม. · DEF +30% 8 วิ · พัก 25 วิ'],
+    a: ['📣', 'เสียงดัง', 'ระยะ 15 ม. · ดึงศัตรูที่ไล่น้องมาหาเรา'], b: ['💫', 'ข่มขวัญ', 'ศัตรูที่โดนยั่ว มึน 1.5 วิ'] },
+  { k: 'bl', arm: 'hp', end: 'CL', ic: '🩸', n: 'กระหายเลือด', type: 'passive', role: 'atk', c: '#e05a7a',
+    e: ['ล้มมอนสเตอร์ → ฟื้น 5% HP สูงสุด', 'ฟื้น 8%'],
+    a: ['❤️‍🔥', 'กระหายหนัก', 'ฟื้น 12%'], b: ['🔥', 'เลือดเดือด', 'ล้มแล้ว ATK +15% 8 วิ (ซ้อนได้ 3)'] },
+  { k: 'ir', arm: 'hp', end: 'CR', ic: '🍖', n: 'ท้องเหล็ก', type: 'passive', role: 'def', c: '#e07a8a',
+    e: ['อาหารฟื้น +30% · บัพอาหารนานขึ้น 30%', 'ฟื้น +50% · บัพนาน +50%'],
+    a: ['🍴', 'กินกลางศึก', 'กินระหว่างสู้ได้ (ช้า 1 วิ)'], b: ['🛡️', 'อิ่มแล้วแกร่ง', 'กินแล้วได้โล่ 10% HP สูงสุด 10 วิ'] },
+  { k: 'sh', arm: 'en', end: 'CL', ic: '💨', n: 'ก้าวเงา', type: 'active', role: 'def', c: '#e8c040',
+    e: ['พุ่ง 4 ม. ไม่โดนดาเมจ 0.4 วิ · ⚡ 15 · พัก 8 วิ', '5 ม. · 0.5 วิ · ⚡ 10 · พัก 6 วิ'],
+    a: ['👥', 'เงาล่อ', 'ทิ้งเงา 2 วิ ศัตรูหันไปตีเงา'], b: ['⏩', 'สองก้าว', 'เก็บได้ 2 ครั้ง (2 ชาร์จ)'] },
+  { k: 'ga', arm: 'en', end: 'CR', ic: '🌪️', n: 'ลมกรด', type: 'passive', role: 'atk', c: '#7cc46a',
+    e: ['วิ่ง ≥ 1 วิ แล้วตีครั้งแรก +40% · กระเด็น 2 ม.', '+60% · กระเด็น 3 ม.'],
+    a: ['🌬️', 'พายุพัด', 'กระเด็น 5 ม. · ชนศัตรู/กำแพงโดนดาเมจ 30%'], b: ['🤸', 'ล้มคว่ำ', 'ศัตรูล้ม 1.5 วิ'] },
+  { k: 'he', wedge: 1, ic: '💚', n: 'ฟื้นฟู', type: 'active', role: 'def', c: '#5cbf6a',
+    e: ['ฟื้น 20% HP ใน 5 วิ · พัก 90 วิ', 'ฟื้น 25% · พัก 75 วิ'],
+    a: ['🐾', 'ฟื้นน้องด้วย', 'น้องผจญภัยฟื้น 25% ด้วย'], b: ['🧪', 'ล้างพิษ', 'ล้างพิษ/ไฟไหม้ และกันได้ 5 วิ'] },
+];
+const NEED_END = [21, 33, 45], NEED_WEDGE = [24, 48, 72], NEW_LV = { end: [17, 26, 38], wedge: [14, 26, 38] };
+for (const s of NEW) {
+  const host = s.wedge ? ['hp', 'en'] : [s.arm], need = s.wedge ? NEED_WEDGE : NEED_END, LVS = s.wedge ? NEW_LV.wedge : NEW_LV.end, shape = s.type === 'active' ? 'square' : 'hex', id = j => `${s.k}_sk${j}`;
+  const A = s.wedge ? null : ARMS.find(a => a.k === s.arm), ang = s.wedge ? 135 : A.ang, lat0 = s.wedge ? 0 : (s.end === 'CL' ? -74 : 74), R = s.wedge ? [270, 362, 446, 520] : [398, 476, 552, 616];
+  const base = { skill: s.k, cost: SKILL_COST, maxRank: 1, shape, links: [], need: { from: host, n: 0 }, new: 1 };
+  hnodes.push(Object.assign({}, base, { id: id(1), kind: 'skill', sk: 1, lv: LVS[0], pos: { ang, rad: R[0], lat: lat0, big: 1 }, ic: s.ic, n: `${s.n} Lv1`, effect: s.e[0], need: { from: host, n: need[0] }, type: s.type, role: s.role }),
+    Object.assign({}, base, { id: id(2), kind: 'skill', sk: 2, lv: LVS[1], pos: { ang, rad: R[1], lat: lat0 }, ic: s.ic, n: `${s.n} Lv2`, effect: s.e[1], need: { from: host, n: need[1] } }));
+  main(id(1), id(2));
+  if (s.wedge) { main(hid('hp', 'R', 4), id(1)); main(hid('en', 'L', 4), id(1)); cross(hid('hp', 'R', 6), id(2)); cross(hid('en', 'L', 6), id(2)) }
+  else main(hid(s.arm, s.end, 5), id(1));
+  for (const j of ['a', 'b']) { const d = j === 'a' ? s.a : s.b, sg = j === 'a' ? -1 : 1, lat = lat0 + sg * (s.wedge ? 44 : 32);
+    hnodes.push(Object.assign({}, base, { id: id('3' + j), kind: 'branch', sk: 3, lv: LVS[2], pos: { ang, rad: R[2], lat }, ic: d[0], n: `${s.n} Lv3 · ${d[1]}`, effect: d[2], need: { from: host, n: need[2] }, excl: id('3' + (j === 'a' ? 'b' : 'a')) }),
+      { id: id('4' + j), kind: 'future', skill: s.k, lv: 45, pos: { ang, rad: R[3], lat }, links: [], cost: 0, maxRank: 0, ic: '…', n: `${s.n} Lv4 (อนาคต)`, effect: 'รอผู้ออกแบบ', shape });
+    main(id(2), id('3' + j)); main(id('3' + j), id('4' + j)); }
+}
+// ---- 3 faint ＋ slots kept for future skills (end of side lines)
+for (const [a, l] of [['atk', 'L'], ['def', 'R'], ['en', 'L']]) { const id = `x_${a}_${l}`.toLowerCase(), last = [9, 8].map(r => hid(a, l, r)).find(has), A = ARMS.find(x => x.k === a);
+  hnodes.push({ id, kind: 'future', lv: 45, pos: { ang: A.ang, row: 9, line: l }, links: [], cost: 0, maxRank: 0, ic: '＋', n: 'สกิลใหม่ (อนาคต)', effect: 'ต่อกิ่งใหม่จากปลายสาย' }); main(last, id) }
 { const B = hby(); for (const [a, b, t] of HE) { if (!B[a] || !B[b]) throw new Error('hub ' + a + ' ' + b); B[a].links.push(b); B[b].links.push(a) } }
-const HUB = { rows: HROWS, arms: ARMS, edges: HE, nodes: hnodes };
+const HUB = { rows: HROWS, arms: ARMS, edges: HE, nodes: hnodes, newSkills: NEW.map(s => ({ k: s.k, ic: s.ic, n: s.n, type: s.type, role: s.role, c: s.c, host: s.wedge ? ['hp', 'en'] : [s.arm], need: s.wedge ? NEED_WEDGE : NEED_END, lv: s.wedge ? NEW_LV.wedge : NEW_LV.end, e: s.e, a: s.a, b: s.b })) };
+
 
 const out = `/* KEALEE · ต้นไม้สกิล (ร่าง 1 ธ.ค. 2026 · ยังไม่อนุมัติ) — สร้างจาก skilltree-gen.js (แก้ที่นั่น)
    กติกา: ช่องค่าพลัง ≤ 3 ขั้น (1 แต้ม/ขั้น) · ช่องสกิล 2 แต้ม ซื้อครั้งเดียว · แต้ม 3/เลเวล + 1/บอส = 154
@@ -129,7 +173,7 @@ const ST = {
   rows: ${JSON.stringify(ROWS)},
   kinds: ${JSON.stringify(Object.fromEntries(Object.entries(K).map(([k, v]) => [k, { ic: v[0], n: v[1], e: v[2], c: v[3] }])))},
   trunks: ${JSON.stringify(TRUNKS)},
-  skills: ${JSON.stringify(SK.map(s => ({ k: s.k, ic: s.ic, n: s.n, c: s.c, act: s.act, host: s.host, need: s.need, ...(s.hidden ? { hidden: 1 } : {}) })))},
+  skills: ${JSON.stringify(SK.map(s => ({ k: s.k, ic: s.ic, n: s.n, c: s.c, act: s.act, type: s.type, role: s.role, host: s.host, need: s.need, ...(s.hidden ? { hidden: 1 } : {}) })))},
   nodes: [
 ${nodes.map(n => '    ' + JSON.stringify(n)).join(',\n')},
   ],
@@ -137,6 +181,7 @@ ${nodes.map(n => '    ' + JSON.stringify(n)).join(',\n')},
     rows: ${JSON.stringify(HUB.rows)},
     arms: ${JSON.stringify(HUB.arms)},
     edges: ${JSON.stringify(HUB.edges)},
+    newSkills: ${JSON.stringify(HUB.newSkills)},
     nodes: [
 ${HUB.nodes.map(n => '      ' + JSON.stringify(n)).join(',\n')},
     ],
@@ -165,3 +210,6 @@ const hs = HUB.nodes.filter(n => n.kind === 'stat'), hsum = k => hs.filter(n => 
 console.log('HUB stat nodes', hs.length, 'pts', hs.reduce((a, n) => a + n.maxRank, 0), '· HP', hsum('hp') * 15, 'ATK', hsum('atk') * 3, 'DEF', hsum('def') * 3, 'EN', hsum('en') * 2, 'crit', hsum('crit'), 'spd', hsum('spd'), '· nodes', HUB.nodes.length, 'edges', HUB.edges.length);
 for (const A of ARMS) { const ns = hs.filter(n => n.arm === A.k), T = TRUNKS.find(t => t.k === A.k); console.log('  arm', A.k, ns.length, 'theme', ns.filter(n => T.theme.includes(n.stat)).length) }
 for (const s of SK) [1, 2, 3].forEach(j => { const lvl = [s.rows[0], s.rows[1], s.rows[2]].map(r => ROWS[r])[j - 1]; const have = s.host.reduce((a, h) => a + hs.filter(n => n.arm === h && n.lv <= lvl).reduce((x, n) => x + n.maxRank, 0), 0); console.log('  hub', s.k, 'Lv' + j, 'at Lv' + lvl, 'have', have, 'need', s.need[j - 1], have < s.need[j - 1] ? '!! TOO HIGH' : '') });
+for (const s of HUB.newSkills) s.lv.forEach((lvl, j) => { const have = s.host.reduce((a, h) => a + hs.filter(n => n.arm === h && n.lv <= lvl).reduce((x, n) => x + n.maxRank, 0), 0); console.log('  new', s.k, 'Lv' + (j + 1), 'at Lv' + lvl, 'have', have, 'need', s.need[j], have < s.need[j] ? '!! TOO HIGH' : '') });
+{ const sk = HUB.nodes.filter(n => n.kind === 'skill' || (n.kind === 'branch' && n.id.endsWith('3a'))).reduce((a, n) => a + n.cost, 0), st = hs.reduce((a, n) => a + n.maxRank, 0);
+  console.log('HUB total', st + sk, '= stat', st, '+ skills', sk, (((st + sk) / 154)).toFixed(2) + '×', '· skills', HUB.nodes.filter(n => n.kind === 'skill' && n.sk === 1).length, '· future', HUB.nodes.filter(n => n.kind === 'future').length, '· nodes', HUB.nodes.length) }

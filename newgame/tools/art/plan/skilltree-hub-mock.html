@@ -8,7 +8,7 @@ body{margin:0;width:390px;height:844px;font-family:'Noto Sans Thai',Loma,system-
 .top h2{margin:0;font-size:19px;flex:1;white-space:nowrap}.pts{background:#f3cf6a;color:#2a2117;border-radius:20px;padding:4px 10px;font-weight:800;font-size:14px;white-space:nowrap}
 .info{font-size:12px;color:#b8ad9c;margin:6px 2px;white-space:nowrap}
 .view{position:relative;height:628px;border-radius:16px;background:radial-gradient(90% 70% at 40% 60%,#353b45,#1b1f25);overflow:hidden}
-#pl{position:absolute;left:0;top:0;width:1300px;height:1300px;transform-origin:0 0}
+#pl{position:absolute;left:0;top:0;width:1440px;height:1440px;transform-origin:0 0}
 svg{position:absolute;left:0;top:0}
 .st{position:absolute;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;background:radial-gradient(circle at 35% 30%,#6b5547,#3b2f29);border:3px solid var(--c)}
 .st.one{width:24px;height:24px;font-size:10px;border-style:dashed}
@@ -16,7 +16,7 @@ svg{position:absolute;left:0;top:0}
 .st b{position:absolute;bottom:-9px;font-size:10px;background:#1c2026;color:#fff;border-radius:6px;padding:0 3px;line-height:13px}
 .sq{position:absolute;border-radius:12px;background:linear-gradient(#f3cf6a,#a87a22);padding:4px}.sq i,.hx i{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-style:normal;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 50%,#1c2026))}.sq i{border-radius:9px}
 .hx{position:absolute;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#f3cf6a,#a87a22);padding:4px}.hx i{clip-path:inherit}
-.hid{background:linear-gradient(#9aa0a8,#565b63)!important;opacity:.8}.off{opacity:.35;filter:grayscale(.8)}
+.new{background:linear-gradient(#e8e0ff,#8a7ac8)!important}.hid{background:linear-gradient(#9aa0a8,#565b63)!important;opacity:.8}.off{opacity:.35;filter:grayscale(.8)}
 .ghost{position:absolute;border:2.5px dashed #ffffff40;border-radius:12px;color:#ffffff70;display:flex;align-items:center;justify-content:center;font-size:14px}
 .lvb{position:absolute;font-size:11px;font-weight:800;background:#1c2026;color:#f3cf6a;border:1.5px solid #f3cf6a;border-radius:7px;padding:0 4px;line-height:14px;white-space:nowrap;transform:translate(-50%,-50%)}
 .sel{position:absolute;border:4px solid #6fb4ff;border-radius:16px}
@@ -44,41 +44,41 @@ svg{position:absolute;left:0;top:0}
   <div class="zoom"><div>＋</div><div>－</div><div style="font-size:14px">🌱</div></div>
  </div>
  <div class="pop">
-  <div class="ph"><div class="x">◀</div><div class="sq"><i>💥</i></div><h3>ระเบิดพลัง Lv2<small>b_sk2 · Lv20 ✅ · ⚔️+🛡️ 42/42 ✅</small></h3></div>
-  <div class="row"><span>ตอนนี้ Lv1</span><b>ATK/DEF +15% · 30 วิ · พัก 3 นาที</b></div>
-  <div class="row"><span>อัปเป็น Lv2</span><b class="up">+25% · 40 วิ · พัก 2.5 นาที · ผลัก 3 ม.</b></div>
-  <div class="row"><span>ตอนเปิด</span><b>⚔️ 552 → <span class="up">600</span> · 🛡️ 335 → <span class="up">364</span></b></div>
-  <div class="btn"><div class="b2">ปิด</div><div class="b1">อัป Lv2 · 🔸2</div></div>
+  <div class="ph"><div class="x">◀</div><div class="sq" style="--c:#e0663f;background:linear-gradient(#e8e0ff,#8a7ac8)"><i>🌀</i></div><h3>ฟันหมุน Lv1 <span style="font-size:11px;background:#a99af0;color:#1c2026;border-radius:7px;padding:0 5px">ใหม่ · ▢ กด</span><small>sp_sk1 · Lv17 ✅ · ⚔️ 30/21 ✅</small></h3></div>
+  <div class="row"><span>ผล</span><b>หมุนฟันรอบตัว 3 ม. · ATK×1.2 · ⚡10 · พัก 12 วิ</b></div>
+  <div class="row"><span>ดาเมจ (ATK 489)</span><b>≈ <span class="up">512</span> ทุกตัวในวง</b></div>
+  <div class="row"><span>ถัดไป Lv2</span><b>Lv26 · ⚔️ 33 · ×1.5 · 3.5 ม. · พัก 10 วิ</b></div>
+  <div class="btn"><div class="b2">ปิด</div><div class="b1">เรียนรู้ · 🔸2</div></div>
  </div>
 </div>
 <script src="skilltree-data.js"></script>
 <script>
-const H = ST.hub, C = [650, 650], D = r => 70 + (r - 1) * 62, LR = { 3: 50, 4: 88, 5: 122, 6: 152 }, CC = { 5: 34, 6: 44, 7: 52, 8: 58, 9: 64 };
-const by = Object.fromEntries(H.nodes.map(n => [n.id, n])), AR = Object.fromEntries(H.arms.map(a => [a.k, a])), SC = Object.fromEntries(ST.skills.map(s => [s.k, s]));
+const H = ST.hub, C = [720, 720], D = r => 70 + (r - 1) * 62, LR = { 3: 50, 4: 88, 5: 122, 6: 152, 7: 175, 8: 194, 9: 208 }, CC = { 5: 34 };
+const by = Object.fromEntries(H.nodes.map(n => [n.id, n])), AR = Object.fromEntries(H.arms.map(a => [a.k, a])), SC = Object.fromEntries([...ST.skills, ...H.newSkills].map(s => [s.k, s]));
 function P(n) { const p = n.pos, a = p.ang * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]]; if (n.kind === 'root') return C;
-  if (p.rad != null) { let x = C[0] + u[0] * p.rad, y = C[1] + u[1] * p.rad; if (p.side) { x += v[0] * p.side * 44; y += v[1] * p.side * 44 } return [x, y] }
+  if (p.rad != null) { const l = p.lat || 0; return [C[0] + u[0] * p.rad + v[0] * l, C[1] + u[1] * p.rad + v[1] * l] }
   const lat = p.line === 'L' ? -LR[p.row] : p.line === 'R' ? LR[p.row] : p.line === 'CL' ? -CC[p.row] : p.line === 'CR' ? CC[p.row] : 0; return [C[0] + u[0] * D(p.row) + v[0] * lat, C[1] + u[1] * D(p.row) + v[1] * lat] }
 const col = n => n.hidden ? '#7a7f88' : n.kind === 'stat' ? n.c : n.skill ? SC[n.skill].c : '#d9c79a';
 // Lv22 example · 66 points · used 59
-const own = { atk_t1: 3, atk_t2: 3, atk_c3: 3, atk_r3: 3, atk_c4: 3, atk_r4: 3, atk_r5: 3, def_t1: 3, def_t2: 3, def_c3: 3, def_l3: 3, def_c4: 3, def_l4: 3, def_l5: 3, b_sk1: 1, hp_t1: 3, hp_t2: 3, hp_c3: 3, en_t1: 3, en_t2: 3 }, LV = 22;
+const own = { atk_t1: 3, atk_t2: 3, atk_c3: 3, atk_c4: 3, atk_cl5: 3, atk_cr5: 3, atk_r3: 3, atk_r4: 3, atk_l3: 3, atk_l4: 3, def_t1: 3, def_t2: 3, def_l3: 3, def_c3: 3, def_l4: 3, b_sk1: 1, hp_t1: 3, hp_t2: 3, en_t1: 3, en_t2: 3 }, LV = 22;
 const have = h => H.nodes.filter(n => h.includes(n.arm)).reduce((a, n) => a + (own[n.id] || 0), 0);
 const can = n => !own[n.id] && !n.hidden && n.kind !== 'future' && n.lv <= LV && n.links.some(l => own[l] || l === 'root') && (!n.need || have(n.need.from) >= n.need.n);
-let s = '<svg width="1300" height="1300">', h = '';
-H.rows.forEach((lv, i) => s += `<circle cx="650" cy="650" r="${D(i + 1)}" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/>`);
-s += `<circle cx="650" cy="650" r="${(D(5) + D(6)) / 2}" fill="none" stroke="#6fb4ff" stroke-opacity=".6" stroke-width="2.5" stroke-dasharray="6 6"/>`;
+let s = '<svg width="1440" height="1440">', h = '';
+H.rows.forEach((lv, i) => s += `<circle cx="720" cy="720" r="${D(i + 1)}" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/>`);
+s += `<circle cx="720" cy="720" r="${(D(5) + D(6)) / 2}" fill="none" stroke="#6fb4ff" stroke-opacity=".6" stroke-width="2.5" stroke-dasharray="6 6"/>`;
 for (const pass of ['cross', 'main']) for (const [a, b, t] of H.edges) { if (t !== pass) continue; const n = by[a], m = by[b], [x1, y1] = P(n), [x2, y2] = P(m), on = own[a] && own[b] || (a === 'root' && own[b]);
   const fu = n.kind === 'future' || m.kind === 'future', arm = n.arm || m.arm, sk = n.skill || m.skill, c = on ? '#f3cf6a' : fu ? '#ffffff3a' : sk && !arm ? SC[sk].c : arm ? AR[arm].c : '#d9c79a';
   s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${t === 'main' ? (on ? 8 : 6) : 2.5}" stroke-linecap="round" ${t === 'cross' || fu ? 'stroke-dasharray="3 6"' : ''} opacity="${on ? 1 : .8}"/>` }
 s += '</svg>';
-h += `<div class="core" style="left:610px;top:610px">🌱</div>`;
+h += `<div class="core" style="left:680px;top:680px">🌱</div>`;
 for (const n of H.nodes) { if (n.kind === 'root') continue; const [x, y] = P(n), off = !own[n.id] && n.lv > LV ? 'off' : '';
   if (n.kind === 'stat') { const w = n.maxRank === 1 ? 12 : 15; h += `<div class="st ${n.maxRank === 1 ? 'one' : ''} ${own[n.id] ? 'own' : ''} ${can(n) ? 'can' : ''} ${off}" style="left:${x - w}px;top:${y - w}px;--c:${col(n)}">${n.ic}${own[n.id] ? `<b>${own[n.id]}/${n.maxRank}</b>` : ''}</div>`; continue }
   if (n.kind === 'future') { const w = n.pos.big ? 30 : 15; h += `<div class="ghost" style="left:${x - w}px;top:${y - w}px;width:${w * 2}px;height:${w * 2}px">＋</div>`; continue }
   const shape = n.shape === 'hex' ? 'hx' : 'sq', w = n.sk === 1 ? 33 : n.sk === 2 ? 24 : 19;
-  h += `<div class="${shape} ${n.hidden ? 'hid' : (own[n.id] || can(n) ? '' : 'off')}" style="left:${x - w}px;top:${y - w * (shape === 'hx' ? .88 : 1)}px;width:${w * 2}px;height:${w * (shape === 'hx' ? 1.76 : 2)}px;--c:${col(n)}"><i style="font-size:${n.sk === 1 ? 30 : n.sk === 2 ? 20 : 15}px">${n.hidden ? '❓' : n.ic}</i></div>`;
+  h += `<div class="${shape} ${n.new ? 'new' : ''} ${n.hidden ? 'hid' : (own[n.id] || can(n) ? '' : 'off')}" style="left:${x - w}px;top:${y - w * (shape === 'hx' ? .88 : 1)}px;width:${w * 2}px;height:${w * (shape === 'hx' ? 1.76 : 2)}px;--c:${col(n)}"><i style="font-size:${n.sk === 1 ? 30 : n.sk === 2 ? 20 : 15}px">${n.hidden ? '❓' : n.ic}</i></div>`;
   if (n.sk === 1 || n.sk === 2) h += `<div class="lvb" style="left:${x + w * .8}px;top:${y - w * .95}px">${own[n.id] ? '✓' : ''}Lv${n.sk}</div>`;
-  if (n.id === 'b_sk2') h += `<div class="sel" style="left:${x - 34}px;top:${y - 36}px;width:68px;height:70px"></div>` }
-const pl = document.getElementById('pl'); pl.innerHTML = s + h; const z = .64; pl.style.transform = `translate(${175 - 800 * z}px,${300 - 540 * z}px) scale(${z})`;
-const mini = document.getElementById('mini'); for (const n of H.nodes) { const [x, y] = P(n); mini.insertAdjacentHTML('beforeend', `<i style="left:${x / 1300 * 62}px;top:${y / 1300 * 62}px;background:${own[n.id] ? '#f3cf6a' : col(n)}"></i>`) }
+  if (n.id === 'sp_sk1') h += `<div class="sel" style="left:${x - 44}px;top:${y - 46}px;width:88px;height:90px"></div>` }
+const pl = document.getElementById('pl'); pl.innerHTML = s + h; const z = .66; pl.style.transform = `translate(${183 - 735 * z}px,${255 - 400 * z}px) scale(${z})`;
+const mini = document.getElementById('mini'); for (const n of H.nodes) { const [x, y] = P(n); mini.insertAdjacentHTML('beforeend', `<i style="left:${x / 1440 * 62}px;top:${y / 1440 * 62}px;background:${own[n.id] ? '#f3cf6a' : col(n)}"></i>`) }
 </script>
 </body></html>
