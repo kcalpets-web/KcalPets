@@ -28,13 +28,13 @@ const SK = [
   { k: 'l', ic: '⚡', n: 'สายฟ้า', col: 0, host: ['atk'], rows: [3, 6, 10, 12], need: [5, 10, 14], c: '#e8c040', act: 'กด (วงล้อ X)', story: 'ชนะปลาไหลไฟฟ้า นาวาลี (`S.has.bolt`)',
     e: ['รอบตัว 10 ม. · ATK×1.5 − DEF×0.6 · มึน 1.5 วิ · พัก 90 วิ', 'ATK×1.9 · 12 ม. · มึน 2 วิ · พัก 75 วิ'],
     a: ['⛓️', 'สายฟ้าลูกโซ่', 'กระโดดต่อ 4 ตัว (ตัวถัดไป −20%) · ไกล 18 ม.'], b: ['⛈️', 'พายุ 3 ฟาด', 'ฟาด 3 ครั้ง ห่าง 1 วิ · ครั้งละ 70% · 12 ม.'] },
-  { k: 'b', ic: '💥', n: 'ระเบิดพลัง', col: 2, host: ['atk', 'def'], rows: [2, 6, 10, 12], need: [6, 14, 22], c: '#f08a3c', act: 'กด (วงล้อ X)', story: 'เสนอ: ลานฝึก (`TRAIN`) หลังสอบยศ E (รอผู้ออกแบบ)',
+  { k: 'b', ic: '💥', n: 'ระเบิดพลัง', col: 2, host: ['atk', 'def'], rows: [2, 6, 10, 12], need: [6, 14, 22], c: '#f08a3c', act: 'กด (วงล้อ X)', story: '',
     e: ['ATK/DEF +15% · 30 วิ · พัก 3 นาที', 'ATK/DEF +25% · 40 วิ · พัก 2.5 นาที · ตอนเปิดผลักศัตรู 3 ม.'],
     a: ['🔥', 'บ้าคลั่ง (บุก)', 'ATK +40% · DEF +10% · ตีโดนระหว่างเปิด ⚡ +3'], b: ['🗿', 'หินผา (รับ)', 'DEF +40% · ATK +10% · ไม่สะดุ้ง · ดาเมจขั้นต่ำที่โดน 15% → 10%'] },
-  { k: 'u', ic: '🌳', n: 'ตายแล้วรีเลือด', col: 4, host: ['def', 'hp'], rows: [3, 6, 10, 12], need: [6, 14, 22], c: '#5cbf6a', act: 'ติดตัว', story: 'ต้นไม้แห่งฤดูกาล ซิลวาเรน (`S.has.treeBless`) · ดูคำถามข้อ 2',
+  { k: 'u', ic: '🌳', n: 'ตายแล้วรีเลือด', col: 4, host: ['def', 'hp'], rows: [3, 6, 10, 12], need: [6, 14, 22], c: '#5cbf6a', act: 'ติดตัว', story: 'อัญมณี 7 เม็ดรอบต้นไม้แห่งฤดูกาล (`S.has.treeBless`)', hidden: 1,
     e: ['❤️ หมด → ฟื้น 50% · พัก 6 นาที', 'ฟื้น 100% · พัก 4 นาที'],
     a: ['✨', 'อมตะชั่วครู่', 'ฟื้นแล้วไม่โดนดาเมจ 3 วิ + DEF +30% 10 วิ'], b: ['🌊', 'คลื่นชีวิต', 'ฟื้นแล้วผลักศัตรู 5 ม. · มึน 1.5 วิ · ดาเมจ HP สูงสุด×20%'] },
-  { k: 'f', ic: '🦅', n: 'บิน', col: 8, host: ['en'], rows: [2, 6, 10, 12], need: [4, 8, 11], c: '#5fb3e0', act: 'กด (วงล้อ X)', story: 'เสนอ: เควสเหยี่ยวที่เกาะ (รอผู้ออกแบบ)',
+  { k: 'f', ic: '🦅', n: 'บิน', col: 8, host: ['en'], rows: [2, 6, 10, 12], need: [4, 8, 11], c: '#5fb3e0', act: 'กด (วงล้อ X)', story: '',
     e: ['บินขึ้น 16 ม. · พัก 60 วิ', 'บินขึ้น 24 ม. · พัก 45 วิ · ร่อนต่อ ⚡ −30%'],
     a: ['🦅', 'โฉบโจมตี', 'กลางอากาศกด X = พุ่งลง ATK×2.0 รอบ 3 ม. · มึน 1 วิ'], b: ['🪽', 'บินไกล', 'ลอยค้าง 8 วิ · ร่อน ⚡ −50% · ลมร้อนยกสูง ×2'] },
 ];
@@ -51,28 +51,30 @@ for (const t of TRUNKS) T[t.k].forEach(([kind, r], i) => {
 });
 for (const s of SK) {
   const id = j => `${s.k}_sk${j}`;
-  [1, 2].forEach(j => nodes.push({ id: id(j), kind: 'skill', skill: s.k, sk: j, lv: ROWS[s.rows[j - 1]], pos: { col: s.col, row: s.rows[j - 1] }, links: [], cost: COST[j - 1], maxRank: 1, ic: s.ic, n: `${s.n} Lv${j}`, effect: s.e[j - 1], need: { from: s.host, n: s.need[j - 1] }, ...(j === 1 ? { story: s.story } : {}) }));
+  [1, 2].forEach(j => nodes.push({ id: id(j), kind: 'skill', skill: s.k, sk: j, lv: ROWS[s.rows[j - 1]], pos: { col: s.col, row: s.rows[j - 1] }, links: [], cost: COST[j - 1], maxRank: 1, ic: s.ic, n: `${s.n} Lv${j}`, effect: s.e[j - 1], need: { from: s.host, n: s.need[j - 1] }, ...(j === 1 && s.story ? { story: s.story } : {}), ...(s.hidden ? { hidden: 1 } : {}) }));
   for (const h of s.host) E.push([tid(h, s.rows[0]), id(1)]);
   E.push([id(1), id(2)]);
   for (const [j, d] of [['a', s.a], ['b', s.b]]) {
-    nodes.push({ id: id('3' + j), kind: 'branch', skill: s.k, sk: 3, lv: ROWS[s.rows[2]], pos: { col: s.col + (j === 'a' ? -.34 : .34), row: s.rows[2] }, links: [], cost: COST[2], maxRank: 1, ic: d[0], n: `${s.n} Lv3 · ${d[1]}`, effect: d[2], need: { from: s.host, n: s.need[2] }, excl: id('3' + (j === 'a' ? 'b' : 'a')) });
+    nodes.push({ id: id('3' + j), kind: 'branch', skill: s.k, sk: 3, lv: ROWS[s.rows[2]], pos: { col: s.col + (j === 'a' ? -.34 : .34), row: s.rows[2] }, links: [], cost: COST[2], maxRank: 1, ic: d[0], n: `${s.n} Lv3 · ${d[1]}`, effect: d[2], need: { from: s.host, n: s.need[2] }, excl: id('3' + (j === 'a' ? 'b' : 'a')), ...(s.hidden ? { hidden: 1 } : {}) });
     E.push([id(2), id('3' + j)]);
     nodes.push({ id: id('4' + j), kind: 'future', skill: s.k, lv: ROWS[s.rows[3]], pos: { col: s.col + (j === 'a' ? -.34 : .34), row: s.rows[3] }, links: [], cost: 0, maxRank: 0, ic: '…', n: `${s.n} Lv4 (อนาคต)`, effect: 'รอผู้ออกแบบ' });
     E.push([id('3' + j), id('4' + j)]);
   }
 }
 for (const x of STUBS) { nodes.push({ id: x.id, kind: 'future', lv: ROWS[x.row], pos: { col: x.col, row: x.row }, links: [], cost: 0, maxRank: 0, ic: '＋', n: 'สกิลใหม่ (อนาคต)', effect: 'ต่อได้ทุกลำต้น/ทุกคู่' }); for (const h of x.host) E.push([tid(h, x.row), x.id]) }
+// Lv1 ring: cross-links between neighbouring trunks (radial core ring)
+E.push(['atk_01', 'def_01'], ['def_01', 'hp_01'], ['hp_01', 'en_01'], ['en_01', 'atk_01']);
 const by = Object.fromEntries(nodes.map(n => [n.id, n]));
 for (const [a, b] of E) { if (!by[a] || !by[b]) throw new Error(a + ' ' + b); by[a].links.push(b); by[b].links.push(a) }
 const out = `/* KEALEE · ต้นไม้สกิล: 4 ลำต้นค่าพลัง + สกิลแตกกิ่ง (ร่าง 1 ธ.ค. 2026 · ยังไม่อนุมัติ) — สร้างจาก skilltree-gen.js (แก้ที่นั่น)
    kind: root · stat (○ บนลำต้น) · skill (⬡ Lv1/Lv2) · branch (⬡ Lv3 เลือก 1 ใน 2 · excl) · future (อนาคต)
    pos.col: 0 กิ่งซ้าย · 1 ⚔️ · 2 ระหว่าง ⚔️🛡️ · 3 🛡️ · 4 ระหว่าง 🛡️❤️ · 5 ❤️ · 6 ระหว่าง ❤️⚡ · 7 ⚡ · 8 กิ่งขวา · pos.row = ชั้นเลเวล (rows)
-   lv = เลเวลผู้เล่นขั้นต่ำ · links = ช่องติดกัน · cost = แต้ม/ขั้น · need = ต้องลงขั้นในลำต้น from รวม n ขั้น · story = ต้องปลดล็อกในเรื่องด้วย */
+   lv = เลเวลผู้เล่นขั้นต่ำ · links = ช่องติดกัน · cost = แต้ม/ขั้น · need = ต้องลงขั้นในลำต้น from รวม n ขั้น · story = ต้องปลดล็อกในเรื่องด้วย · hidden = แสดงเป็น ❓ ??? จนกว่าจะได้ในเรื่อง */
 const ST = {
   points: { lv: 49, boss: 7 },
   rows: ${JSON.stringify(ROWS)},
   trunks: ${JSON.stringify(TRUNKS)},
-  skills: ${JSON.stringify(SK.map(s => ({ k: s.k, ic: s.ic, n: s.n, c: s.c, act: s.act, host: s.host, need: s.need })))},
+  skills: ${JSON.stringify(SK.map(s => ({ k: s.k, ic: s.ic, n: s.n, c: s.c, act: s.act, host: s.host, need: s.need, ...(s.hidden ? { hidden: 1 } : {}) })))},
   nodes: [
 ${nodes.map(n => '    ' + JSON.stringify(n)).join(',\n')},
   ],

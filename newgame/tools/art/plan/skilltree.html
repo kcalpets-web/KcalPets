@@ -17,7 +17,7 @@ svg{position:absolute;left:0;top:0}
 .lb span{background:#22262de0;border-radius:6px;padding:0 4px;white-space:nowrap}
 .hx{position:absolute;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#f3cf6a,#a87a22);display:flex;align-items:center;justify-content:center}
 .hx i{position:absolute;inset:5px;clip-path:inherit;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 50%,#1c2026));display:flex;align-items:center;justify-content:center;font-style:normal}
-.hx.k{width:66px;height:58px}.hx.k i{font-size:28px}
+.hx.hid{background:linear-gradient(#9aa0a8,#565b63);opacity:.75}.hx.k{width:66px;height:58px}.hx.k i{font-size:28px}
 .hx.br{width:50px;height:44px}.hx.br i{inset:4px;font-size:20px}
 .hx.fu{width:32px;height:28px;background:#ffffff30}.hx.fu i{inset:2px;background:#22262d;color:#ffffff66;font-size:10px}
 .hx.stub{width:58px;height:50px;background:#ffffff38}.hx.stub i{inset:3px;background:#262a31;color:#ffffff70;font-size:22px}
@@ -42,7 +42,7 @@ svg{position:absolute;left:0;top:0}
 <script>
 const CX = c => 125 + c * 116, RY = r => r < 0 ? 46 : 270 + r * 72;
 const by = Object.fromEntries(ST.nodes.map(n => [n.id, n])), TC = Object.fromEntries(ST.trunks.map(t => [t.k, t])), SC = Object.fromEntries(ST.skills.map(s => [s.k, s]));
-const P = n => [CX(n.pos.col), RY(n.pos.row)], col = n => n.trunk ? TC[n.trunk].c : n.skill ? SC[n.skill].c : '#d9c79a';
+const P = n => [CX(n.pos.col), RY(n.pos.row)], col = n => n.hidden ? '#7a7f88' : n.trunk ? TC[n.trunk].c : n.skill ? SC[n.skill].c : '#d9c79a', IC = n => n.hidden ? '❓' : n.ic;
 const SHORT = { atk: '+12 ⚔️', crit: 'คริ +3%', critd: 'แรงคริ 1.7', def: '+10 🛡️', grit: 'อึดใกล้ตาย', still: 'ไม่สะดุ้ง', hp: '+50 ❤️', en: '+10 ⚡', spd: 'เร็ว +3%', refill: 'ฟื้นไว', light: 'ตัวเบา', tire: 'ไม่เหนื่อย' };
 const HI = { atk: '⚔️', def: '🛡️', hp: '❤️', en: '⚡' };
 let h = '', HD = '', s = '<svg width="1160" height="1215">';
@@ -53,6 +53,7 @@ for (const t of ST.trunks) { const x = CX(t.col); s += `<path d="M${CX(4)} ${RY(
 // skill edges
 const done = new Set();
 for (const n of ST.nodes) for (const id of n.links) { const k = [n.id, id].sort().join(); if (done.has(k)) continue; done.add(k); const m = by[id];
+  if (n.trunk && m.trunk && n.pos.row === m.pos.row) { if (Math.abs(n.pos.col - m.pos.col) === 2) { const [x1, y1] = P(n), [x2] = P(m); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y1}" stroke="#d9c79a" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".75"/>` } continue }
   if (n.kind === 'root' || m.kind === 'root' || (n.trunk && m.trunk)) continue;
   let [x1, y1] = P(n), [x2, y2] = P(m); const fu = n.kind === 'future' || m.kind === 'future', c = fu ? '#ffffff40' : col(n.skill ? n : m);
   if (y1 === y2) { s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${fu ? 2.5 : 4.5}" ${fu ? 'stroke-dasharray="4 6"' : ''}/>`; continue }
@@ -63,17 +64,17 @@ h += s + '</svg>' + HD;
 h += `<div class="root" style="left:${CX(4) - 36}px;top:${RY(-1) - 36}px">🌱</div>`;
 for (const n of ST.nodes) { const [x, y] = P(n);
   if (n.kind === 'stat') { const big = n.maxRank > 1; h += `<div class="st ${big ? 'r2' : ''}" style="left:${x - (big ? 20 : 17)}px;top:${y - (big ? 20 : 17)}px;--c:${col(n)}">${n.ic}</div><div class="lb" style="left:${x - 55}px;top:${y + (big ? 21 : 18)}px"><span>${SHORT[n.stat]}${big ? ' ×' + n.maxRank : ''}</span></div>` }
-  else if (n.kind === 'skill') { const S = SC[n.skill]; h += `<div class="hx k" style="left:${x - 33}px;top:${y - 29}px;--c:${S.c}"><i>${n.ic}</i></div><div class="lvb" style="left:${x + 18}px;top:${y - 33}px">Lv${n.sk}</div><div class="need" style="left:${x - 60}px;top:${y + 31}px"><span>${n.need.from.map(f => HI[f]).join('+')} ${n.need.n} ขั้น</span></div>`;
-    if (n.sk === 1) h += `<div class="sn" style="left:${x - 75}px;top:${y - 66}px;--c:${S.c}"><span>${S.ic} ${S.n}</span></div>` }
-  else if (n.kind === 'branch') h += `<div class="hx br" style="left:${x - 25}px;top:${y - 22}px;--c:${SC[n.skill].c}"><i>${n.ic}</i></div><div class="lb" style="left:${x - 55}px;top:${y + 24}px;font-weight:800;color:#fff3d6"><span>${n.n.split('· ')[1].replace(/ \(.+\)/, '')}</span></div>`;
+  else if (n.kind === 'skill') { const S = SC[n.skill]; h += `<div class="hx k ${n.hidden ? 'hid' : ''}" style="left:${x - 33}px;top:${y - 29}px;--c:${col(n)}"><i>${IC(n)}</i></div><div class="lvb" style="left:${x + 18}px;top:${y - 33}px">Lv${n.sk}</div><div class="need" style="left:${x - 60}px;top:${y + 31}px"><span>${n.need.from.map(f => HI[f]).join('+')} ${n.need.n} ขั้น</span></div>`;
+    if (n.sk === 1) h += `<div class="sn" style="left:${x - 75}px;top:${y - 66}px;--c:${col(n)}"><span>${n.hidden ? '❓ ???' : S.ic + ' ' + S.n}</span></div>` }
+  else if (n.kind === 'branch') h += `<div class="hx br ${n.hidden ? 'hid' : ''}" style="left:${x - 25}px;top:${y - 22}px;--c:${col(n)}"><i>${IC(n)}</i></div><div class="lb" style="left:${x - 55}px;top:${y + 24}px;font-weight:800;color:#fff3d6"><span>${n.hidden ? '???' : n.n.split('· ')[1].replace(/ \(.+\)/, '')}</span></div>`;
   else if (n.kind === 'future' && n.skill) h += `<div class="hx fu" style="left:${x - 16}px;top:${y - 14}px"><i>Lv4</i></div>`;
   else if (n.kind === 'future') h += `<div class="hx stub" style="left:${x - 29}px;top:${y - 25}px"><i>＋</i></div><div class="ghost" style="left:${x - 60}px;top:${y + 27}px">สกิลใหม่ (อนาคต)</div>` }
 for (const k of ST.skills) { const a = by[k.k + '_sk3a'], [x, y] = [CX(Math.round(a.pos.col + .34)), RY(a.pos.row)]; h += `<div class="or" style="left:${x - 52}px;top:${y - 66}px">Lv3 · 1 ใน 2 · ${a.need.from.map(f => HI[f]).join('+')} ${a.need.n}</div>` }
 document.getElementById('tree').innerHTML = h;
 const tc = ST.trunks.reduce((a, t) => a + ST.trunkCost(t.k), 0), sc = ST.skills.reduce((a, k) => a + ST.skillCost(k.k), 0);
 document.getElementById('leg').innerHTML = `
-<div class="card"><h3>รูปทรง</h3>○ ค่าพลังบนลำต้น · 1 แต้ม/ขั้น (วงใหญ่ = 2 ขั้น)<br>⬡ สกิล Lv1 (3) · Lv2 (4) · Lv3 คู่ เลือก 1 (4)<br>ป้ายครีม = ต้องลงขั้นในลำต้นที่เกาะ<br>⬡ จาง = สกิลใหม่/ Lv4 (อนาคต)</div>
+<div class="card"><h3>รูปทรง</h3>○ ค่าพลังบนลำต้น · 1 แต้ม/ขั้น (วงใหญ่ = 2 ขั้น)<br>⬡ สกิล Lv1 (3) · Lv2 (4) · Lv3 คู่ เลือก 1 (4)<br>ป้ายครีม = ต้องลงขั้นในลำต้นที่เกาะ<br>⬡ จาง = สกิลใหม่/ Lv4 (อนาคต)<br>❓ ??? = ซ่อนจนได้ในเรื่อง (🌳 อัญมณี 7 เม็ด)</div>
 <div class="card"><h3>ลำต้น ${tc} แต้ม · สกิล ${sc} แต้ม</h3>${ST.trunks.map(t => `<span class="sw" style="background:${t.c}"></span>${t.ic} ${t.n} <b>${ST.trunkCost(t.k)}</b>`).join(' · ')}<br>${ST.skills.map(k => `${k.ic} ${k.n} <b>${ST.skillCost(k.k)}</b>`).join(' · ')}</div>
-<div class="card"><h3>แต้ม</h3>มี <b>${ST.total()}</b> = Lv1→50 (49) + บอสอาณาจักร 7<br>ทั้งต้น = <b>${tc + sc}</b> (${((tc + sc) / ST.total()).toFixed(1)}×) → เลือกลำต้นหลัก ~2 + สกิล 2<br>ซื้อได้เมื่อ เลเวลถึง + ติดกับช่องที่มี + (สกิล) ลงลำต้นครบ + ปลดในเรื่อง</div>`;
+<div class="card"><h3>แต้ม</h3>มี <b>${ST.total()}</b> = Lv1→50 (49) + บอสอาณาจักร 7<br>ทั้งต้น = <b>${tc + sc}</b> (${((tc + sc) / ST.total()).toFixed(1)}×) → เลือกลำต้นหลัก ~2 + สกิล 2<br>ซื้อได้เมื่อ เลเวลถึง + ติดกับช่องที่มี + (สกิล) ลงลำต้นครบ<br>🦅 💥 ได้จากต้นไม้อย่างเดียว · ⚡ ต้องชนะปลาไหลก่อน</div>`;
 </script>
 </body></html>
