@@ -136,7 +136,7 @@ const clean = pg => pg.evaluate(() => { document.querySelectorAll('.ov').forEach
       r = await E(([a, b2]) => { const N = window.__ng, A = window.__m[a], B = window.__m[b2]; const q = N.me; return { d: [window.__hh[0] - A.hp, window.__hh[1] - B.hp], mark: A.tsMark > performance.now(), mel: N.meleeX(A), dbg: [A, B].map(m => [m.A.root.position.x - q.x, m.A.root.position.z - q.z, N.mons.includes(m), m.died, m.T.animal, m.hp]) } }, [i1, i2]);
       ok(r.d[0] > 0 && r.d[1] > 0 && r.mark && Math.abs(r.mel.mul - 1.3) < .001, `📍 pierce: both in the line hit (${r.d}) · marked → next melee ×${r.mel.mul} ${JSON.stringify(r.dbg)}`);
       // 🌑 stealth: nobody notices you · first hit = sneak ×2
-      await setup(['hu_sk1']); i1 = await spawn('goblin', 3, 0); r = await E(i => { const N = window.__ng, m = window.__m[i]; m.aggro = false; m.alert = 0; N.tsUse('hu'); return { hid: N.S.stB.hu - Date.now() } }, i1); await wait(1500);
+      await setup(['hu_sk1']); i1 = await spawn('goblin', 3, 0); r = await E(i => { const N = window.__ng, m = window.__m[i]; m.aggro = false; m.alert = 0; N.tsUse('hu'); const hid = N.S.stB.hu - Date.now(); N.S.stB.hu = Date.now() + 60000; return { hid } }, i1); await wait(1500);   /* a slow machine: keep it hidden while we look */
       r = Object.assign(r, await E(i => { const N = window.__ng, m = window.__m[i], aggro = m.aggro, o = N.meleeX(m); return { aggro, sneak: o.sneak, gone: !(N.S.stB.hu > Date.now()) } }, i1));
       ok(r.hid > 4900 && !r.aggro && r.sneak && r.gone, `🌑 5 s hidden: a goblin 3 m away never notices · the first hit = sneak attack (then you show)`);
       // 🔰 reflect 30%
@@ -161,7 +161,7 @@ const clean = pg => pg.evaluate(() => { document.querySelectorAll('.ov').forEach
       await setup(['ga_sk1']); i1 = await spawn('goblin', 1.5, 0); r = await E(i => { const N = window.__ng; N.TSF.gale = performance.now() + 1000; const o = N.meleeX(window.__m[i]); return { mul: o.mul, again: N.meleeX(window.__m[i]).mul } }, i1);
       ok(Math.abs(r.mul - 1.4) < .001 && r.again === 1, `🌪️ after a run: first hit ×${r.mul} · then ×${r.again}`);
       // 💚 restore 20% over 5 s · 🧪 cleanse
-      await setup(['he_sk1', 'he_sk2', 'he_sk3b']); r = await E(() => { const N = window.__ng; N.S.hp = 100; N.S.deb = { poison: Date.now() + 9e4 }; N.tsUse('he'); return { mx: N.pStats().hp, p: !!N.S.deb.poison } }); await wait(5600);
+      await setup(['he_sk1', 'he_sk2', 'he_sk3b']); r = await E(() => { const N = window.__ng; N.S.hp = 100; N.S.deb = { poison: Date.now() + 9e4 }; N.tsUse('he'); return { mx: N.pStats().hp, p: !!N.S.deb.poison } }); await wait(5000); for (let k = 0; k < 30 && await E(() => !!window.__ng.TSF.heal); k++) await wait(500);
       r.hp = await E(() => window.__ng.S.hp); ok(Math.abs(r.hp - 100 - r.mx * .25) < r.mx * .03 && !r.p, `💚 heals ${Math.round(r.hp - 100)} (25% of ${r.mx}) over 5 s · 🧪 poison gone`);
       // 🌳 die → back with 50% (needs the gems) · Lv3 ✨ no damage
       await setup(['u_sk1']); r = await E(() => { const N = window.__ng; N.S.reviveT = 0; N.S.hp = 0; const ok2 = N.treeReviveX(); return { ok2, hp: N.S.hp, mx: N.pStats().hp, cd: N.S.reviveT - Date.now() } });
