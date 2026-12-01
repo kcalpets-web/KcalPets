@@ -14,7 +14,8 @@ const ROOT = '/home/user/KcalPets', PORT = 8863, OUT = process.argv[2] || '/tmp/
       window.__keep = setInterval(() => { N.S.hp = 99999 }, 100);
       const M = window.__m = N.monSpawn('boneGiant', q.x + Math.sin(c.yaw) * 7, q.z + Math.cos(c.yaw) * 7, { area: 'wild' }); M.home = [M.A.root.position.x, M.A.root.position.z];
       const acts = new Set(), p0 = [M.A.root.position.x, M.A.root.position.z]; let warned = 0;
-      for (let i = 0; i < 160 && !(i > 70 && acts.has('summon')); i++) { await new Promise(r => setTimeout(r, 200));   /* phase 2 attacks are random: watch until it shows (or 32 s) */ if (M.act) acts.add(M.act.k); if (i === 35) M.hp = M.T.hp * .4 }
+      for (let i = 0; i < 160 && !(i > 70 && ['summon', 'sweep', 'thrust'].every(k => acts.has(k))); i++) { await new Promise(r => setTimeout(r, 200));   /* phase 2 attacks are random: watch until it shows (or 32 s) */ if (M.act) acts.add(M.act.k); if (i === 35) M.hp = M.T.hp * .4 }
+      for (let j = 0; j < 30 && acts.has('summon') && !N.mons.some(x => x.bgMinion); j++) await new Promise(r => setTimeout(r, 200));   /* the skeletons rise 0.9 s after the summon starts (the loop can stop on its first frame) */
       const moved = Math.hypot(M.A.root.position.x - p0[0], M.A.root.position.z - p0[1]);
       return { acts: [...acts], moved: +moved.toFixed(1), arm: !!M.A.body.userData.armR, minions: N.mons.filter(x => x.bgMinion).length, weak: await (async () => { M.act = { k: 'sweep', x: 0, z: 0, at: performance.now() + 5000 }; const h0 = M.hp; N.hurtMon(M, 20, 'dmg'); const a = h0 - M.hp; M.act = null; const h1 = M.hp; N.hurtMon(M, 20, 'dmg'); return [a, h1 - M.hp] })() } });
     log('bone', JSON.stringify(r)); await pg.screenshot({ path: OUT + '/bone.png' });
