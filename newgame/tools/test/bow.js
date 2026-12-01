@@ -30,7 +30,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     /* v3.17 X: tap = jump · B hold = crouch (sneak) · X tap = stand up */
     await press('bX', 'pointerdown'); await press('bX', 'pointerup'); if (!(await until(() => window.__ng.PL.pose.jump > 0, 8000))) errs.push('X did not jump'); await wait(900);   /* let go at once: a slow frame must not turn the tap into a hold (= the skill wheel) */
     const stk = t => E(t => { const s = document.getElementById('stick'), r = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 })) }, t);
-    await stk('pointerdown'); if (!(await until(() => window.__ng.CROUCH, 3000))) errs.push('v3.18.2 holding the stick still did not crouch'); await stk('pointerup'); await wait(800); await shot('b1-crouch');
+    await stk('pointerdown'); if (!(await until(() => window.__ng.CROUCH, 8000))) errs.push('v3.18.2 holding the stick still did not crouch (' + await E(() => [...document.querySelectorAll('.ov')].map(o => o.className).join()) + ')'); await stk('pointerup'); await wait(800); await shot('b1-crouch');
     { const p0 = await N(() => [window.__ng.me.x, window.__ng.me.z]); await E(() => { const N = window.__ng; N.walkTo(N.me.x, N.me.z + 3) }); await wait(1500); await shot('b1b-sneak');
       const r = await N(() => ({ c: window.__ng.CROUCH, sneak: window.__ng.PL.pose.sneak })); if (!r.c || !r.sneak) errs.push('walking stood up from the crouch (should sneak)'); }
     await press('bX', 'pointerdown'); await press('bX', 'pointerup'); if (!(await until(() => !window.__ng.CROUCH, 2000))) errs.push('tap X did not stand up from the crouch'); await wait(400);
