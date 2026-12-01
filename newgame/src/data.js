@@ -1720,5 +1720,5 @@ export const ST = {
    ZGATE: a kingdom is shut by the dark-cloud wall until its chapter is taken at the guild (MQ.order · the one before handed in) ·
    places you have been stay open · the story's end (or the SSS quest) opens everything */
 export const ADV = { noAdv: ['whale', 'duck'], cut: ['shiba', 'cat', 'whale', 'boar', 'hawk', 'bear'] };
-export const ZGATE = { step: 4, r: 56, n: 240, hint: 5000, h: [1.4, 4.6, 8.2, 12], size: [8, 10.5, 12, 10], col: ['#33284f', '#4b3b70', '#65528f', '#8371ad', '#c4aef5'], map: [24, 16, 36], mapA: .74, tele: 8 };   /* the wall: puffs every `step` m along the border within `r` m · layers at heights h (sizes) · colours per layer (the last = a lightning flicker) · the map tint · tele: a jump bigger than this = a teleport (not pushed back) */
+export const ZGATE = { step: 4, r: 56, n: 240, hint: 5000, h: [1.6, 5.2, 9.4, 13.2], size: [8.5, 10, 11, 9], col: ['#3a2d5e', '#4f3f7a', '#665596', '#7f6fae', '#d4c2ff'], map: [24, 16, 36], mapA: .64, tele: 8 };   /* the wall: puffs every `step` m along the border within `r` m · layers at heights h (sizes) · colours per layer (the last = a lightning flicker) · the map tint · tele: a jump bigger than this = a teleport (not pushed back) */
 

@@ -22,7 +22,9 @@ const ROOT = '/home/user/KcalPets', PORT = 8858, OUT = process.argv[2] || '/tmp/
     await E(() => window.__ng.openBag('skill')); await wait(1200); await pg.screenshot({ path: OUT + '/page.png' });
     const pageOk = await E(() => !!document.querySelector('.ov .up2g [data-k="kf"]') && !document.querySelector('.ov .up2g [data-k="kboar"]') && !document.querySelector('.ov .up2g [data-k="kwhale"]')); if (!pageOk) errs.push('the bag should open on the ✨ page (🦅 fly · no 🐗 🐋)');
     await E(() => { document.querySelectorAll('.ov').forEach(o => o.remove()); window.__ng.openBag('pets') }); await wait(1000); await E(() => window.__ng.bagA('pph', () => { })); await wait(800); await pg.screenshot({ path: OUT + '/whale-locked.png' });
-    const why = await E(() => [...document.querySelectorAll('.ov')].pop().textContent); log('pet text', why.slice(0, 160)); if (!/อยู่ในน้ำ/.test(why) || !/Exp ½/.test(why) || /Lv 5/.test(why)) errs.push('v5.91 the whale explains it stays in the water (½ Exp) · no skill / Lv 5 lock any more');
+    const why = await E(() => [...document.querySelectorAll('.ov')].pop().textContent); log('pet text', why.slice(0, 160)); if (/Lv 5/.test(why) || /สกิล/.test(why)) errs.push('v5.91 the pet menu: no skill / Lv 5 lock any more');
+    await E(() => document.querySelectorAll('.ov').forEach(o => o.remove())); await E(() => window.__ng.openBag('pets')); await wait(1000); await E(() => { const c = document.querySelector('.ov .up2g [data-k="pph"]'); c && c.click() }); await wait(800);
+    const det = await E(() => [...document.querySelectorAll('.ov')].pop().textContent); log('pet detail', det.slice(0, 200)); if (!/อยู่ในน้ำ/.test(det) || !/Exp ½/.test(det) || /Lv 5 เพื่อ|🔒 Lv 5/.test(det)) errs.push('v5.91 the whale card: stays in the water (½ Exp) · no skill lock');
     await E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
     await E(() => { const N = window.__ng, p = N.S.pets.find(x => x.id === 'ph'); N.petExp(p, 99999) }); await wait(4500);
     const pop = await E(() => { const o = [...document.querySelectorAll('.ov')].pop(); return o ? o.textContent : '' }); await pg.screenshot({ path: OUT + '/gain.png' });
