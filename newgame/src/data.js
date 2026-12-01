@@ -1476,6 +1476,7 @@ for (const k in ITEMS) { const T = ITEMS[k]; T.lv = ITEM_LV[k] || 1; T.star = IT
 for (const k in WEAR) { const X = WEAR[k]; if (ITEM_LV[k]) { X.lv = ITEM_LV[k]; X.def = gearBase(X, k).def } else if (X.def) X.def = 0 }   /* fashion / ability-only pieces: no DEF, any level */
 /* pets: the same formula × 0.7 × rarity × form · up to Lv50, never above you */
 export const PETF = { k: .7, max: 50 };
+export const HEART_ROWS_MAX = 30;   /* the HUD shows up to 30 ❤️ (3 rows) · above that each ❤️ is a bigger share */
 /* death: back at the last checkpoint · 1–3 random bag things (not worn, not quest items) fall in a 💀 pile where you fell · pick them up within 1 game day */
 export const DEATH = { min: 1, max: 3, days: 1, pickR: 2.2 };
 /* 📦 guild lost-and-found: a pile left a day goes to the harbour guild counter · claim it back for 20% of its value (at least 10) · gone after 7 game days */

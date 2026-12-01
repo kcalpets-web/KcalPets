@@ -2784,7 +2784,7 @@ function invItems(tab) {
   const L = [], st = pStats();
   if (['sword', 'shield', 'bow', 'tools'].includes(tab)) for (const it of S.bag.filter(it => D.ITEMS[it.t] && itemCat(it.t) === tab && !D.ITEMS[it.t].starter).sort((p, q) => gearScore(itemStats(q)) - gearScore(itemStats(p)))) {
     const T = D.ITEMS[it.t], x = itemStats(it), c = gearCmp(it), eq = S.eq[T.slot] === it.id, val = Math.round((x.atk * 30 + x.def * 40) * D.SELL_RATE);
-    L.push({ key: 'i' + it.id, id: it.id, metal: !!T.metal, brk: !!it.br, away: !!it.away, pic: picTag(itemPicIt(it), T.icon), icon: picTag(itemPicIt(it), T.icon) + (it.away ? '<b class="brk">🎯</b>' : '') + lvTag(it), lock: lvLocked(it), n: tab === 'shield' ? x.def : x.atk, nIcon: tab === 'shield' ? '🛡️' : '⚔️', col: D.RAR_COL[it.r], eq, up: !eq && c.better, dur: 1,
+    L.push({ key: 'i' + it.id, id: it.id, metal: !!T.metal, brk: !!it.br, away: !!it.away, pic: picTag(itemPicIt(it), T.icon), icon: picTag(itemPicIt(it), T.icon) + (it.away ? '<b class="brk">🎯</b>' : '') + lvTag(it), lock: lvLocked(it), ilv: itemLv(it), n: tab === 'shield' ? x.def : x.atk, nIcon: tab === 'shield' ? '🛡️' : '⚔️', col: D.RAR_COL[it.r], eq, up: !eq && c.better && !lvLocked(it), dur: 1,
       name: itName(it) + (it.p ? ` <b class="enhP">+${it.p}</b>` : ''), sub: `<span class="tag" style="background:${D.RAR_COL[it.r]}">${D.RAR_NAME[it.r]}</span>${itEl(it) ? ` <span class="tag" style="background:${EL.E[itEl(it)].col};color:#2a1e14">${itEl(it)} ${EL.E[itEl(it)].n}</span>` : ''} ${c.stats} · ${T.starter ? 'ตีมอนสเตอร์ได้ 1' : lvLocked(it) ? `<b class="dn">🔒 ต้อง Lv ${itemLv(it)}</b>` : `Lv ${itemLv(it)}`}${T.kind ? `<br>${D.KIND[T.kind].name}` : (tab === 'shield' && !kindOf().shield ? '<br><span class="dn">อาวุธในมือถือโล่ไม่ได้ (โล่อยู่ที่หลัง)</span>' : '')}`,
       desc: (eq ? 'กำลังสวมอยู่' : `${c.verdict} <span class="mut">${c.vs}</span>`) + '',
       act: it.away ? '<span class="mut">🎯 ปาไว้ · ไปเก็บคืนที่พื้น</span>' : lvLocked(it) ? `<span class="dn">🔒 ใส่ได้เมื่อ Lv ${itemLv(it)}</span>` : it.br ? `<span class="dn">💔 พัง · ฟื้นเองใน ${mmss(Math.max(0, Math.ceil((it.br - Date.now()) / 1000)))} · หรือซ่อมทันทีที่ช่างตีเหล็ก</span>` : (eq ? `<button class="btn" data-un="${tab}">ถอด</button>` : `<button class="btn go" data-eq="${it.id}">สวม</button>`) + (eq || !bagSellMode || D.ITEMS[it.t].starter ? '' : `<button class="btn ghost" data-sell="${it.id}" data-v="${val}">ขาย 🪙${val}</button>`) }) }
@@ -2847,14 +2847,14 @@ function openBag(tab, sell) {   /* v4.65 🐾 น้อง is its own page (the 
   sheet(bagOnly ? '🐾 น้อง' : '🎒 กระเป๋า', (b, redraw) => {   /* v4.50 the side-tab bag: sections on the left · one card per piece (duplicates too) · tap = the detail sheet + one big button */
     const T = INV_TABS().filter(t => bagOnly ? bagOnly.includes(t[0]) : t[0] !== 'pets' && t[0] !== 'skill' && t[0] !== 'tools'),   /* v5.31 (designer) farm tools live on the quick bar, not in the bag */   /* v5.26 (designer) ✨ skills live on the 🐾 page only · 🧰 shows once you own a tool of your own */ cur = T.find(t => t[0] === bagTab) || T[0]; bagTab = cur[0];
     const gearT = ['sword', 'shield', 'bow', 'tools'].includes(bagTab), L0 = invItems(bagTab), f = bagSort[bagTab] || 'top';
-    let L = L0; if (gearT) { if (f === 'new') L = L0.slice().sort((p, q) => (q.id || 0) - (p.id || 0)); else if (f === 'wood') L = L0.filter(x => x.id && !x.metal); else if (f === 'brk') L = L0.filter(x => x.brk) }
+    let L = L0; if (gearT) { if (f === 'new') L = L0.slice().sort((p, q) => (q.id || 0) - (p.id || 0)); else if (f === 'wood') L = L0.filter(x => x.id && !x.metal); else if (f === 'brk') L = L0.filter(x => x.lock) }
     let sel = L.find(x => x.key === bagSel[bagTab]); if (!sel && L.length && !bagSel._none) sel = L[0]; bagSel[bagTab] = sel ? sel.key : ''; bagSel._cur = sel;
-    const tag = x => x.key[0] === 'i' ? (x.eq ? '<span class="up2s hold">✋ ถืออยู่</span>' : x.brk ? upTag(false, '💔 พัง') : x.away ? upTag(false, '🎯 ปาไว้') : upTag(true, `${x.nIcon} ${x.n}`))
+    const tag = x => x.key[0] === 'i' ? (x.eq ? '<span class="up2s hold">✋ ถืออยู่</span>' : x.lock ? upTag(false, `🔒 Lv${x.ilv}`) : x.brk ? upTag(false, '💔 พัง') : x.away ? upTag(false, '🎯 ปาไว้') : upTag(true, `${x.nIcon} ${x.n}`))
       : x.key[0] === 'w' ? (x.eq ? '<span class="up2s hold">✔ ใส่อยู่</span>' : x.n ? upTag(true, '🛡️ ' + x.n) : '') : x.key[0] === 'p' ? (x.eq ? '<span class="up2s hold">🐾 ในทีม</span>' : upTag(true, 'Lv ' + x.n))
       : x.key[0] === 'k' ? (x.eq ? `<span class="up2s hold">ช่อง ${x.n}</span>` : upTag(true, '✅ ได้แล้ว')) : x.n != null ? `<span class="up2s ok">×${fmt(x.n)}</span>` : '';
     const cnt = gearT ? L0.filter(x => x.id).length : bagTab === 'pets' ? S.pets.length : L0.length, used = bagUsed(bagTab), cap = bagCap(bagTab);
     const head = `<div class="up2hd"><b>${cur[1]} ${cur[2]} ${cnt} ${bagTab === 'pets' ? 'ตัว' : 'ชิ้น'}</b>${bagTab !== 'skill' && cap !== Infinity ? ` · <b${used > cap ? ' class="over"' : ''}>🎒 ${used}/${cap}</b>` : ''}<small>🪙 ${fmt(S.coin)}</small>${carryN() ? `<b class="hold">✋ ${S.hold.map(carryIco).join('')} ${carryN()}/${D.CARRY.max}</b>` : ''}</div>`
-      + (gearT && L0.length > 1 ? `<div class="up2f">${[['top', '⬇️ แรงสุด'], ['new', '🆕 ใหม่สุด'], ['wood', '🪵 ไม่ล่อฟ้า'], ['brk', '💔 พัง']].map(([k, n]) => `<button class="${f === k ? 'on' : ''}" data-bs="${k}">${n}</button>`).join('')}</div>` : '');
+      + (gearT && L0.length > 1 ? `<div class="up2f">${[['top', '⬇️ แรงสุด'], ['new', '🆕 ใหม่สุด'], ['wood', '🪵 ไม่ล่อฟ้า'], ['brk', '🔒 เลเวลไม่ถึง']].map(([k, n]) => `<button class="${f === k ? 'on' : ''}" data-bs="${k}">${n}</button>`).join('')}</div>` : '');
     let detail = null;
     if (sel) { const c = sel.key[0], key = sel.key, it = c === 'i' && S.bag.find(x => x.id === sel.id), chips = [];
       let btn = '', small = '';
@@ -3242,7 +3242,7 @@ function eatAnim(icon, done) {
 /* ---------- v1.4 ✨ Spirit of Luthonia: ❤️ +1 heart or ⚡ +20 % energy ---------- */
 let spiritNew = false, spiritT = 0, petGuardT = 0, actT = 0;
 document.addEventListener('pointerdown', () => { actT = performance.now() }, { capture: true });
-const hearts = () => pStats().hp / D.HEART, enMul = () => 1 + D.EN_STEP * S.spirit.en;
+const hearts = () => D.PLAYER_BASE.hp / D.HEART + ((S.spirit || {}).hp || 0), enMul = () => 1 + D.EN_STEP * S.spirit.en;
 const spiritOk = k => k === 'hp' ? hearts() < D.HEARTS_MAX : enMul() < D.EN_MAX_MUL - .01;
 function spiritCard() { const sp = S.spirit;
   return `<div class="card spirit"><div class="row"><b>✨ จิตวิญญาณแห่งลูมิเนีย</b><b>${sp.free > 0 ? '×' + sp.free + ' รอเลือก' : ''}</b></div>
@@ -3259,7 +3259,7 @@ function openSpirit(isNew) {
 }
 /* hearts on the HUD: 1 heart = 20 HP, quarters shown */
 let heartsK = '';
-function heartsHud(st) { const n = Math.round(st.hp / D.HEART), cur = pHp() / D.HEART, k = n + ':' + Math.ceil(cur * 4); if (k === heartsK) return; heartsK = k;
+function heartsHud(st) { const per = Math.max(D.HEART, st.hp / D.HEART_ROWS_MAX), n = Math.round(st.hp / per), cur = pHp() / per,   /* v5.88 the level adds HP: up to 3 rows of ten (1 ❤️ = 100 HP) · more than that = each heart a bigger share */ k = n + ':' + Math.ceil(cur * 4); if (k === heartsK) return; heartsK = k;
   /* v3.97 hearts again (no bar): up to 20 in two rows of ten */
   let h = ''; for (let i = 0; i < n; i++) { const f = Math.max(0, Math.min(1, cur - i)); h += `<i class="hr" style="--f:${Math.ceil(f * 4) * 25}%"></i>` } $('hearts').innerHTML = h }
 /* pets (v1.4): no HP / MP · 🟠 element skill every 8 s · 🔵 special every 25 s (by element) · cast by themselves */
@@ -9062,9 +9062,9 @@ function openStats() { closeSheets(); sfx('tap'); sheet('👤 ค่าพลั
     const slot = (sl, ic0, nm0) => { let it = null, X = null; if (['sword', 'shield', 'bow'].includes(sl)) it = S.bag.find(x => x.id === S.eq[sl]); else X = D.WEAR[(S.wear || {})[sl]];
       const T = it && D.ITEMS[it.t], col = it ? (D.BORDER_COL[it.r] || D.BORDER_COL.B) : D.BORDER_COL.B, lv = T ? T.lv : X && X.lv, lk = it ? lvLocked(it) : X && X.lv > S.lv, ab = it && itEl(it) ? itEl(it) : '';
       const ic = T ? picTag(itemPicIt(it), T.icon) : X ? X.icon : ic0, nm = T ? itName(it) : X ? X.name : nm0, v = it ? itemStats(it) : null, sv = v ? (v.atk ? '⚔️ ' + v.atk : '🛡️ ' + v.def) : X && X.def ? '🛡️ ' + X.def : '';
-      return `<div class="eqc${it || X ? '' : ' none'}" style="--c:${col}">${ab ? `<i class="ab">${ab}</i>` : ''}<div class="ic">${ic}</div><div class="n">${nm}</div><div class="l">${lk ? '🔒 ' : ''}${lv ? 'Lv ' + lv : 'แฟชั่น'}${sv ? ' · ' + sv : ''}</div></div>` };
+      return `<div class="eqc${it || X ? '' : ' none'}" style="--c:${col}">${ab ? `<i class="ab">${ab}</i>` : ''}<div class="ic">${ic}</div><div class="n">${nm}</div><div class="l">${!it && !X ? '—' : (lk ? '🔒 ' : '') + (lv ? 'Lv ' + lv : 'แฟชั่น') + (sv ? ' · ' + sv : '')}</div></div>` };
     b.innerHTML = `<div class="stp"><div class="stpt"><span class="pts">🔸 แต้มสกิล ${S.pts || 0}</span><small>ใช้ได้ที่ต้นไม้สกิล (เร็วๆ นี้)</small></div>
-      <div class="stlv"><div class="av">🧑</div><div class="lvb"><b>Lv ${S.lv}</b> <small>· ${D.RANK.title[r] || ''} (${rkL(r)})</small><div class="bar big"><i style="width:${mx ? 100 : Math.min(100, S.exp / need * 100)}%;background:linear-gradient(90deg,#7ad06a,#4aa84a)"></i></div><small>${mx ? 'เลเวลสูงสุดแล้ว' : `Exp ${fmt(S.exp)} / ${fmt(need)} · อีก ${fmt(need - S.exp)} ถึง Lv ${S.lv + 1}`}</small></div></div>
+      <div class="stlv"><div class="av">🧑</div><div class="lvb"><b>Lv ${S.lv}</b> <small>· ${D.RANK.title[r] || ''} (${rkL(r)})</small><div class="bar big"><i style="width:${mx ? 100 : Math.min(100, S.exp / need * 100)}%;background:linear-gradient(90deg,#7ad06a,#4aa84a)"></i></div><small>${mx ? 'เลเวลสูงสุดแล้ว' : `Exp ${fmt(S.exp)} / ${fmt(need)} · อีก ${fmt(Math.max(0, need - S.exp))} ถึง Lv ${S.lv + 1}`}</small></div></div>
       <div class="stg">${card('❤️', 'เลือด', st.hp, [['พื้นฐาน', P.B.hp], ['❤️ วิญญาณ', P.hearts], ['อื่นๆ', st.hp - P.B.hp - P.hearts]])}${card('⚔️', 'โจมตี', st.atk, [['พื้นฐาน', P.B.atk], ['อาวุธ', P.w], ['อื่นๆ', st.atk - P.B.atk - P.w]])}
         ${card('🛡️', 'ป้องกัน', st.def, [['พื้นฐาน', P.B.def], ['ชุด', P.wd], ['โล่', P.sh], ['อื่นๆ', st.def - P.B.def - P.wd - P.sh]])}${card('⚡', 'พลังงาน', st.en, [['พื้นฐาน', D.PLAYER_BASE.en], ['วิญญาณ', st.en - D.PLAYER_BASE.en]])}</div>
       <h4 class="sth">🎒 อุปกรณ์ที่ใส่</h4><div class="eqg">${slot('sword', '⚔️', 'ไม่มีอาวุธ')}${slot('shield', '🛡️', 'ไม่มีโล่')}${slot('bow', '🏹', 'ไม่มีธนู')}${slot('head', '🪖', 'ไม่มีหมวก')}${slot('body', '👕', 'ไม่มีชุด')}${slot('legs', '👖', 'ไม่มีกางเกง')}</div>
@@ -9117,6 +9117,6 @@ function lvMigrate() { if (!S.lvMig) return; delete S.lvMig; const nk = Object.k
   S.hp = ratio == null ? null : Math.max(1, Math.round(ratio * pStats().hp)); S.en = null; save();
   if (S.story && S.story.intro) setTimeout(() => toast(`🆕 <b>เลเวลกลับมาแล้ว!</b> ตอนนี้ Lv ${S.lv}<br>🔸 แต้มสกิล ${S.pts} (ใช้ได้เร็วๆ นี้)${off.length ? `<br>🔒 ถอดเข้ากระเป๋า: ${off.slice(0, 3).join(' · ')}${off.length > 3 ? ' …' : ''}` : ''}`, 5200), 3800) }
 try { lvMigrate() } catch (e) { console.warn('lvMigrate', e) }
-try { Object.assign(window.__ng, { zoneLv, monLvAt, monTpl, expMul, pExp, killExp, qExp, openStats, statParts, eqGate, lvLocked, itemLv, deathDrop, deathCand, lostTick, pilePick, lostClaim, lostCard, lostFee, lostVal, ckptTick, lvMigrate, bowSt, gMin, openCounter, openMenuPick, MENU_GO, equipA, openBag, get PILES() { return PILES }, faintX: why => faint(why || '😵 test'), handAtkX: () => handAtk(), monAtkX: m => monAtk(m) }) } catch (e) { }
+try { Object.assign(window.__ng, { zoneLv, monLvAt, monTpl, expMul, pExp, killExp, qExp, openStats, statParts, eqGate, lvLocked, itemLv, deathDrop, deathCand, lostTick, pilePick, lostClaim, lostCard, lostFee, lostVal, ckptTick, lvMigrate, bowSt, gMin, openCounter, openMenuPick, MENU_GO, equipA, openBag, itemStats, monGoneX: m => monGone(m), wearItemX: sl => wearItem(sl), get PILES() { return PILES }, faintX: why => faint(why || '😵 test'), handAtkX: () => handAtk(), monAtkX: m => monAtk(m) }) } catch (e) { }
 try { localStorage.removeItem('ng_boot' + D.slotSuf(D.SLOT)) } catch (e) { }   /* v5.64 the whole game script ran = a good start (cleared right here: a quick reload is never counted as a crash) */
 setTimeout(() => { try { if (sessionStorage.getItem('ng_bootfix')) { sessionStorage.removeItem('ng_bootfix'); toast('🛡️ เซฟล่าสุดทำให้เกมเปิดไม่ขึ้น · โหลดเซฟก่อนหน้านั้นแทนแล้ว<br><small>เก็บเซฟที่เสียแยกไว้ในเครื่อง ไม่ได้ลบ</small>', 4200) } } catch (e) { } }, 1500);
