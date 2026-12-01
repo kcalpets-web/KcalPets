@@ -24,14 +24,11 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8838, OUT = process.arg
     const hits = await E(() => { const N = window.__ng, S = N.S; let o = null, bd = 1e9; for (const c of N.W.clear.values()) if (c.g && c.t === 'tree') { const d = Math.hypot(c.x - N.me.x, c.z - N.me.z); if (d < bd) { bd = d; o = c } } if (!o) return null;
       const r = {}; for (const t of ['axe2', 'travelerSword']) { N.equipA(S.bag.find(x => x.t === t)); N.setTool(S.hand === 'w' ? 'sword' : S.hand); o.left = 0; N.placeMe(o.x - .9, o.z); N.toolHit({ kind: 'clear', id: o.id, ok: 1, w: 1 }); r[t] = o.tot; o.left = 0 } return r }); log('hits for a tree', JSON.stringify(hits));
     if (hits && !(hits.axe2 < hits.travelerSword)) errs.push('a tree should take fewer hits with the axe');
-    // 💔 break: bare hands · stays in the bag · not in the picker · repair
-    const br = await E(() => { const N = window.__ng, S = N.S, it = S.bag.find(x => x.t === 'axe2'); N.equipA(it); it.d = 1; N.wearItem('sword', 1); return { br: it.br, inBag: S.bag.includes(it), eq: S.eq.sword, hand: S.hand } }); await wait(500); await pg.screenshot({ path: OUT + '/break.png' }); log('broken', JSON.stringify(br));
-    if (!br.br || !br.inBag || br.eq) errs.push('a broken tool should stay in the bag, unequipped (bare hands)');
-    const pick = await E(() => { window.__ng.openPick('a'); const p = window.__ng.pick(); const b = document.getElementById('bB'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return p && p.L }); await E(() => window.__ng.pickChoose && 0); log('picker', pick); if (pick && pick.some(k => k === 'w:' + br.id)) errs.push('the broken axe is offered in the picker');
-    await close(); const rp = await E(() => { const N = window.__ng, S = N.S, it = S.bag.find(x => x.t === 'axe2'), c0 = S.coin, d = document.createElement('div'); d.innerHTML = N.repairCard(); document.body.appendChild(d); const btn = d.querySelector(`[data-rp="${it.id}"]`); if (btn) btn.click(); d.remove(); return { fixed: !it.br, paid: c0 - S.coin, d: it.d } }); log('repair', JSON.stringify(rp));
-    if (!rp.fixed || !(rp.paid > 0)) errs.push('the blacksmith repair did not fix it');
+    // v5.88 (designer) no durability: a tool never breaks · no repair
+    const br = await E(() => { const N = window.__ng, S = N.S, it = S.bag.find(x => x.t === 'axe2'); N.equipA(it); for (let i = 0; i < 300; i++) N.wearItem('sword', 1); return { br: !!it.br, inBag: S.bag.includes(it), eq: S.eq.sword === it.id } }); log('no wear', JSON.stringify(br));
+    if (br.br || !br.inBag || !br.eq) errs.push('v5.88 a tool should never break');
     // 🏋️ two-handed is heavier
-    const hv = await E(() => { const N = window.__ng, S = N.S, it = N.newItem('greatsword', 'B'); S.bag.push(it); N.equipA(it); const k0 = N.heavyK(); N.drawWeapon(); const k1 = N.heavyK(); const s1 = S.bag.find(x => x.t === 'travelerSword'); N.equipA(s1); return [k0, k1, N.heavyK()] }); log('heavy (on back, in hand, one-handed)', hv); if (!(hv[1] < hv[0] && hv[0] < 1 && hv[2] === 1)) errs.push('a two-handed weapon should slow you (more in hand)');
+    const hv = await E(() => { const N = window.__ng, S = N.S, it = N.newItem('woodAxe', 'B');   /* v5.88 a two-hander you can hold at a low level (greatsword = Lv21) */ S.bag.push(it); N.equipA(it); const k0 = N.heavyK(); N.drawWeapon(); const k1 = N.heavyK(); const s1 = S.bag.find(x => x.t === 'travelerSword'); N.equipA(s1); return [k0, k1, N.heavyK()] }); log('heavy (on back, in hand, one-handed)', hv); if (!(hv[1] < hv[0] && hv[0] < 1 && hv[2] === 1)) errs.push('a two-handed weapon should slow you (more in hand)');
     // 🎯 throw a spear: it flies, lands, then walking over it takes it back
     await E(() => { const N = window.__ng, S = N.S; N.placeMe(20, 2); for (const m of [...N.mons]) N.hurtMon(m, 99999, 'dmg'); const it = N.newItem('woodSpear', 'B'); S.bag.push(it); N.equipA(it); window.__sp = it; N.CAM.yaw = 0; N.CAM.pitch = .3 }); await wait(500);
     // v3.69 hold A = wind up (no first-person aim) · slide onto B = cancel · hold again and let go = throw
@@ -58,7 +55,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8838, OUT = process.arg
     if (dig2.n1 < dig2.n0 + 1) errs.push('the hoe should keep digging the next cell ahead'); if (!sq) errs.push('the green square should stay with the hoe in hand');
     if (!dig || dig.n1 !== dig.n0 + 1) errs.push('the hoe in the A hand did not dig');
     // 👺 monsters carry gear
-    const mg = await E(() => { const N = window.__ng, q = N.me, m = N.monSpawn('goblin', q.x + 6, q.z + 6, { area: 'wild' }); return m && m.gear }); log('goblin carries', mg); if (!mg) errs.push('a goblin should carry gear');
+    const mg = await E(() => { const N = window.__ng, q = N.me, m = N.monSpawn('goblin', q.x + 6, q.z + 6, { area: 'wild', lv: 8 })   /* v5.88 a monster only holds gear up to its own level */; return m && m.gear }); log('goblin carries', mg); if (!mg) errs.push('a goblin should carry gear');
   } catch (e) { errs.push('X ' + e.stack) }
   await b.close(); srv.kill(); if (errs.length) { console.log('ERRORS\n' + errs.join('\n')); process.exit(1) } console.log('no page errors');
 })();
