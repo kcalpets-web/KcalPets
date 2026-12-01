@@ -65,7 +65,7 @@ const SAVE = o => Object.assign({ v: 3, spiritV: 1, titleSeen: 1, profile: { nam
     await pg.screenshot({ path: OUT + '/cloud.png' }); fs.copyFileSync(OUT + '/cloud.png', ART + '/v559-finale-cloud.png');
     await until(() => !window.__ng.FINCS && window.__ng.DG.M && window.__ng.DG.M.kind === 'stormLord', 15000);
     await E(() => { const N = window.__ng; N.hurtMon(N.DG.M, 1e7, 'test') }); if (!await until(() => window.__ng.DG.M && window.__ng.DG.M.kind === 'serpent', 20000)) errs.push('the serpent');
-    await wait(2500); await E(() => { const N = window.__ng; N.hurtMon(N.DG.M, 1e7, 'test') }); await until(() => window.__ng.DG.end, 8000); await wait(3500);
+    await wait(2500); await E(() => { const N = window.__ng; N.hurtMon(N.DG.M, 1e7, 'test') }); await until(() => window.__ng.DG.end, 8000); await wait(3500); await until(() => !!document.querySelector('#tN'), 30000);   /* slow frames: wait for THE END cards before tapping through */
     for (let i = 0; i < 12; i++) { const n = await E(() => { const t = document.querySelector('#tN'); if (t) { t.click(); return 1 } return 0 }); if (!n) break; await wait(500) }
     await pg.waitForEvent('load', { timeout: 40000 }).catch(() => { }); await ready(); await wait(3000);
     const after = await E(() => ({ coin: window.__ng.S.coin, gone: !!window.__ng.S.story.cloudGone, dg: !!localStorage.getItem('ng_save_v3_dg'), x: Math.round(window.__ng.me.x), z: Math.round(window.__ng.me.z), minib: Object.keys(window.__ng.S.minib || {}).length, side: window.__ng.S.side }));
