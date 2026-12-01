@@ -3064,7 +3064,7 @@ function struggleTick(dt) { const g = SG; if (!g) return; const R = D.STRUG;
   if (g.tick) g.tick(inZ, dt);
   if (g.prog <= 0 || g.prog >= 1) { const win = g.prog >= 1; SG = null; sgEl.classList.remove('on'); (win ? g.win : g.lose)() } }
 function catchPet(M, C) { if (M.kind === 'camel') { camelTame(M); return }   /* v5.56 🐪 a caught camel is your camel to ride (not a pet) */ const c = { C }, q = M.A.root.position; cheer(2000);
-  const rar = rollRarity(['B', 'R', 'E', 'L']), p = { id: 'p' + Date.now().toString(36), kind: M.kind, name: M.T.name.replace(/^\S+\s/, ''), rar, el: c.C.el, lv: Math.max(1, Math.min(D.PET_LV_MAX, Math.round(M.T.lv || 1))), exp: 0, hp: null, mp: null, down: 0 };   /* v4.85 (designer) the pet keeps the level it was caught at */
+  const rar = rollRarity(['B', 'R', 'E', 'L']), p = { id: 'p' + Date.now().toString(36), kind: M.kind, name: M.T.name.replace(/^\S+\s/, ''), rar, el: c.C.el, lv: Math.max(1, Math.min(petCap(), Math.round(M.T.lv || 1))), exp: 0, hp: null, mp: null, down: 0 };   /* v4.85 (designer) the pet keeps the level it was caught at */
   VF.burst(q.x, q.y + .6, q.z, '#ffe27a', 24, 4); VF.ring(q.x, q.y, q.z, '#ffe27a', 2.2, .5); const x = q.x, z = M.T.swim ? me().z : q.z; monGone(M);
   const keep = () => {
   S.pets.push(p); bump('catches'); S.team = S.pets.map(x => x.id); petHome(p); if (SKILLS[p.kind] && !S.pets.some(x => x !== p && x.kind === p.kind)) setTimeout(() => askSkSlot(p), 2400);   /* v3.17 a skill pet: which button? */ buildPet(p, M.T.swim ? me().x + 1 : x, z); bump('caught'); if (SKILLS[p.kind] && p.lv >= D.SKILL_LV) setTimeout(() => { try { skCheck() } catch (e) { } }, 2600); sfx('level'); save(); hud(); achCheck();
@@ -3216,7 +3216,7 @@ function tempHud() { const el = $('hTemp'), gz = $('hGauge') || el; if (!gz.quer
 /* ---------- v1.4.4 boss bar: chiefs / big monsters show their name + HP at the top while you fight them ---------- */
 let bossK = '';
 let jNewT = 0;
-function bossHud() { const M = LOCK && (LOCK.chief || LOCK.T.hp >= 100 || /King|Chief/.test(LOCK.kind)) ? LOCK : null, el = $('boss');
+function bossHud() { const M = LOCK && (LOCK.chief || LOCK.T.boss || LOCK.T.mini || LOCK.T.golem || ['tough', 'strong', 'boss'].includes(LOCK.T.role) || /King|Chief/.test(LOCK.kind)) ? LOCK : null   /* v5.88 every monster has 250+ HP now: the big bar = the tough ones */, el = $('boss');
   const k = M ? M.kind + Math.ceil(M.hp) : ''; if (k === bossK) return; bossK = k; el.style.display = M ? 'block' : 'none'; document.body.classList.toggle('bossOn', !!M); if (M) el.innerHTML = `<b>${M.T.name}</b> <small>Lv${M.T.lv}</small><div class="bb2"><i style="width:${Math.max(0, M.hp / M.T.hp * 100)}%"></i></div>` }
 /* ---------- v1.4.1 drowning (energy gone in the water) · eating animation ---------- */
 let DROWN = 0, EAT = null;
@@ -8305,9 +8305,9 @@ const QB = document.createElement('div'); QB.id = 'qbar'; document.body.appendCh
 const foeNear = () => { const q = me(); return mons.some(M => !M.died && M.A && !(M.T && M.T.animal && !M.T.charge) && dist(q.x, q.z, M.A.root.position.x, M.A.root.position.z) < 14) };   /* a foe within throwing range */
 function qbAll() { const L = [];
   const best = {}, rk = x => D.RAR.indexOf(x.r) * 100 + (x.p || 0) * 10 + (x.id === S.eq.sword ? 1000 : 0);   /* v5.17.1 one card per kind of weapon: the one in hand, else the best (designer: 30 swords in the ring) */
-  for (const x of S.bag) { const T = D.ITEMS[x.t]; if (T && T.slot === 'sword' && !T.tool && !x.br && !x.away && (!best[x.t] || rk(x) > rk(best[x.t]))) best[x.t] = x }
+  for (const x of S.bag) { const T = D.ITEMS[x.t]; if (T && T.slot === 'sword' && !T.tool && !x.br && !x.away && !lvLocked(x) && (!best[x.t] || rk(x) > rk(best[x.t]))) best[x.t] = x }
   for (const x of Object.values(best).sort((p, q) => gearScore(itemStats(q)) - gearScore(itemStats(p)))) { const T = D.ITEMS[x.t], n = S.bag.filter(y => y.t === x.t && !y.br && !y.away).length; L.push({ id: 'w:' + x.id, it: x, pic: gpic(itemPic(x.t), T.icon), n: T.name + (x.p ? ' +' + x.p : ''), cnt: n > 1 ? n : 0, cat: 'w' }) }
-  if (S.bag.some(x => D.ITEMS[x.t] && D.ITEMS[x.t].slot === 'bow' && !x.br)) { const b = bowOf(); L.push({ id: 'bow', pic: b ? gpic(itemPic(b.t), '🏹') : emo('🏹'), n: 'ธนู', cat: 'w' }) }
+  if (S.bag.some(x => D.ITEMS[x.t] && D.ITEMS[x.t].slot === 'bow' && !x.br && !lvLocked(x))) { const b = bowOf(); L.push({ id: 'bow', pic: b ? gpic(itemPic(b.t), '🏹') : emo('🏹'), n: 'ธนู', cat: 'w' }) }
   for (const o of farmTools()) L.push(Object.assign({ cat: o.it ? 't' : 'o' }, o)); return L }
 function qbCur() { if (!gFarm()) return gRange() ? 'bow' : 'w:' + S.eq.sword; return farmCur() }
 function qbSlots() { const all = qbAll(), has = id => all.some(o => o.id === id);
@@ -8320,7 +8320,7 @@ function qbPick(o) { if (!o || CUT) return; aimEnd(false);
   sfx('tap'); save(); gearView(); hud(); padExtras(); qbView(true) }
 function qwOpen(slot) { if (CUT) return; gpOpen('qwheel'); GP.slot = slot; gpDraw() }
 function qwGroup(slot) { const o = slot != null ? qbSlots()[slot] : null, id = o ? o.id : slot != null ? null : qbCur(); if (!id) return null; if (id === 'bow') return 'bow'; if (id.startsWith('w:')) { const it = S.bag.find(x => 'w:' + x.id === id); return it && D.ITEMS[it.t] && D.ITEMS[it.t].tool ? 'farm' : 'sword' } return 'farm' }
-function qwBest(slot) { const best = {}, rk = x => D.RAR.indexOf(x.r) * 100 + (x.p || 0) * 10 + (x.id === S.eq[slot] ? 1000 : 0); for (const x of S.bag) { const T = D.ITEMS[x.t]; if (T && T.slot === slot && !T.tool && !x.br && !x.away && (!best[x.t] || rk(x) > rk(best[x.t]))) best[x.t] = x }
+function qwBest(slot) { const best = {}, rk = x => D.RAR.indexOf(x.r) * 100 + (x.p || 0) * 10 + (x.id === S.eq[slot] ? 1000 : 0); for (const x of S.bag) { const T = D.ITEMS[x.t]; if (T && T.slot === slot && !T.tool && !x.br && !x.away && !lvLocked(x) && (!best[x.t] || rk(x) > rk(best[x.t]))) best[x.t] = x }
   return Object.values(best).sort((p, q) => gearScore(itemStats(q)) - gearScore(itemStats(p))).map(x => { const T = D.ITEMS[x.t], n = S.bag.filter(y => y.t === x.t && !y.br && !y.away).length; return { x, T, n } }) }
 function qwSecs(g) { const all = qbAll();
   if (g === 'sword') return [['⚔️ อาวุธ', all.filter(o => o.cat === 'w' && o.id !== 'bow')], ['🛡️ โล่', [{ id: 's:', pic: emo('✋'), n: 'ไม่ใช้โล่', eq: !S.eq.shield }, ...qwBest('shield').map(({ x, T, n }) => ({ id: 's:' + x.id, it: x, pic: gpic(itemPic(x.t), T.icon), n: T.name + (x.p ? ' +' + x.p : ''), cnt: n > 1 ? n : 0, eq: S.eq.shield === x.id }))]]];
@@ -9033,7 +9033,7 @@ try { Object.assign(window.__ng, { CQ, cqAdd, cqTick, cqCancel, cqWhy, cqOrder, 
 try { Object.assign(window.__ng, { KSHOPS, kshopDoor, openKShop, openKGoods, ksGoods, ksBuy, ksSmelt, ksHaggle, ksOff, ksDyes, ksWeave, ksHearth, ksDistill, kshopCtx2, barMini, lcBest, ksFishDay, pearlSwap, iceSell, openPots, herbTea, kshopCtx, canBuildX: (k, x, z, r) => canBuild(k, x, z, r), isleBandX: (x, z) => isleBand(x, z), inIsleX: (x, z) => inIsle(x, z), sbIn, placeSberh, regList, SB, openBrew, innMeal, innKitchen, roomCtx, openCrate, mkBuy, mkCost, mkDeal, openPetCook, stirMini, petBones, petTower, openDarts, dartScore, gOwnedX: g => gOwned(g), gGrantX: g => gGrant(g), gLine, gSpinR, openGachaR, gachaCtx, gRoundKey, gPool, openDye, openSew, sewMini, dyeSet, dyeCost, dyeOk, tailorCtx, wornLook, wearSum, MINI, forgeMini, openSharpen, openBench, shopThingCtx, sharpFix, wornList, itemStatsX: itemStats, openForgeX: m => openForge(m), RK, rkPts, rkR, rkCan, rkExamTake, rkExamDone, rkExOk, BTY, btyAccept, btyClaim, btyReady, openBoard, openCounter, openSpecial, guildFire, guildCtx, rkReadyN, rkClaimAll, gbNotes, rkRows, dlyDraw }) } catch (e) { }   /* v5.69 test hooks */
 /* ================= v5.88 🧱 รากฐาน (designer · docs/plan-progression.md): player level + Exp · one stat formula (player = monsters = pets) · monster level by zone ·
    gear level 🔒 · no durability · 💀 death pile + 📦 guild lost-and-found · 📊 stats page · old saves (lvMigrate) — numbers in data.js (STATF · LEVEL · EXPQ · ROLE · ZONE_LV · GEARF · DEATH · LOSTF · MIGRATE) ================= */
-function zoneLv(x, z) { const B = kingdomAt(x, z), [hx, hz] = D.ISLE_LV.from, n = 1 + Math.floor(Math.max(0, dist(x, z, hx, hz) - 20) / D.ISLE_LV.step), I = D.ZONE_LV.isle;
+function zoneLv(x, z) { const B = kingdomAt(x, z), dh = Math.min(...D.ISLE_LV.from.map(([hx, hz]) => dist(x, z, hx, hz))), n = 1 + Math.floor(Math.max(0, dh - 20) / D.ISLE_LV.step), I = D.ZONE_LV.isle;
   if (!B || B.home >= .5) return Math.max(I[0], Math.min(I[1], n)); const Z = D.ZONE_LV[B.k] || I; if (B.w <= .6) return Math.max(1, Math.min(Z[0], n));   /* a border / the wild between lands: from the harbour outwards, never above the next land's band */
   return Z[0] + Math.floor(Math.random() * (Z[1] - Z[0])) }   /* deep in a kingdom: its band (the top + 1 is its boss) */
 function monLvAt(kind, x, z, o = {}) { const T = D.MON[kind]; if (!T) return 1; if (o.lv) return o.lv; if (T.fixLv || T.dummy || T.boss || T.mini || T.golem || T.camelT) return T.lv; return zoneLv(x, z) }

@@ -1446,7 +1446,7 @@ export const PET_EXP = { share: .6, need: .5 };   /* pets with you get 60% of a 
 /* monsters: level × role (designer) · + the weapon in their hand · bands by zone (bosses = band top + 1) */
 export const ROLE = { small: { hp: .5, atk: .8, def: .8 }, standard: { hp: 1, atk: 1, def: 1 }, tough: { hp: 1.5, atk: .9, def: 1.4 }, strong: { hp: .9, atk: 1.3, def: .8 }, boss: { hp: 6, atk: 1.2, def: 1.3 } };
 export const ZONE_LV = { isle: [1, 8], navalee: [8, 14], sylvaren: [14, 20], valkara: [20, 26], asrah: [26, 32], frosthelm: [32, 38], deadgar: [38, 44], luminia: [44, 50] };
-export const ISLE_LV = { from: [46, 0], step: 30 };   /* the home island + harbour: Lv1 at the harbour, +1 every 30 m out (max 8) */
+export const ISLE_LV = { from: [[0, 0], [185, 20]], step: 30 };   /* the home island + the harbour town (Vaneya): Lv1 at home / the harbour, +1 every 30 m out (max 8) */
 /* [role, home level] · animals get the level of where they spawn too (not hostile unless they charge) · fixed: always this level (bosses / story fights) */
 export const MON_ROLE = {
   slime: ['small', 1], grassSprite: ['small', 2], branchImp: ['standard', 3], goblin: ['standard', 4], rockGolem: ['tough', 5], goblinChief: ['strong', 6, 1], slimeKing: ['tough', 4, 1],
