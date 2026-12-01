@@ -1483,3 +1483,10 @@ export const DEATH = { min: 1, max: 3, days: 1, pickR: 2.2 };
 export const LOSTF = { fee: .2, min: 10, days: 7 };
 /* old saves (designer): level = the higher of kingdoms finished and guild rank · points = 3×(Lv−1) + 1 per kingdom boss beaten */
 export const MIGRATE = { kingdoms: [6, 14, 20, 26, 32, 38, 44, 50], rank: [1, 6, 10, 16, 22, 30, 38] };
+/* ================= v5.89 🎒 ชุดออกผจญภัย (8-slot adventure loadout) · 🎒 ร้านขยายกระเป๋า (ป้ามัลลี · เมืองท่า) — designer 1 ธ.ค. 2026 (plan-progression.md · tools/art/plan/v589-numbers.md) ================= */
+/* the loadout: n slots · what can go in: gear of the 4 weapon sections (sword · bow · shield · tools) + 🎣 the rod · only these are usable while you play */
+export const LOAD = { n: 8, secs: ['sword', 'bow', 'shield', 'tools'], refs: ['y:rod'] };
+/* the bag shop: only the 4 weapon sections grow · +step slots a stage · stages (25 → 50) · price per stage (the same for every section) · 🧣 warm wool cloth stands in for "ผ้า" (designer) */
+export const BAGUP = { secs: ['sword', 'bow', 'shield', 'tools'], step: 5,
+  cost: [{ coin: 500, hide: 3 }, { coin: 1000, hide: 5 }, { coin: 2000, hide: 6, warmCloth: 2 }, { coin: 3500, hide: 8, warmCloth: 4 }, { coin: 6000, hide: 10, warmCloth: 6 }],
+  at: [13 + Math.cos(.93) * 8.6, Math.sin(.93) * 8.6], ry: -.93 - Math.PI / 2 };   // ป้ามัลลี's stall: harbour-local (HB + at) · in the plaza's ring of stalls (between the stall at .55 and the lamp at 1.31) · faces the fountain
