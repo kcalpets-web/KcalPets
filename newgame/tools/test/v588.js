@@ -55,7 +55,7 @@ const clean = pg => pg.evaluate(() => { document.querySelectorAll('.ov').forEach
       // gear level: 🔒 above your level
       r = await E(() => { const N = window.__ng, it = N.S.bag.find(x => x.t === 'kingSword'); const okEq = N.equipA(it); return { okEq, eq: N.S.eq.sword, lock: N.lvLocked(it), lv: N.itemLv(it), ts: N.D.ITEMS.travelerSword.atk, ks: N.D.ITEMS.kingSword.atk, ls: N.D.ITEMS.lightSword.atk, sh: N.D.ITEMS.woodShield.def, rStat: N.itemStats({ t: 'woodShield', r: 'R' }).def, aKn: N.D.WEAR.a_knight.def, aLv: N.D.WEAR.a_knight.lv } });
       ok(!r.okEq && r.eq === 5 && r.lock && r.lv === 46, `the king's sword (Lv${r.lv}) can't be held at Lv4 · still holding #${r.eq}`);
-      ok(r.ts === 30 && r.ks === 300 && r.ls === 359 && r.sh === 6 && r.rStat === 7 && r.aKn === 54 && r.aLv === 41, `item stats from level: traveler 30 · king 300 · light ⭐ 359 · wood shield 6 (🟦 +20% = ${r.rStat}) · knight armour Lv41 DEF 54`);
+      ok(r.ts === 30 && r.ks === 300 && r.ls === 312 && r.sh === 6 && r.rStat === 7 && r.aKn === 54 && r.aLv === 41, `item stats from level: traveler 30 · king 300 · light 312 (v5.89: no ⭐ +15%) · wood shield 6 (🟦 +20% = ${r.rStat}) · knight armour Lv41 DEF 54`);
       await E(() => window.__ng.openBag('sword')); await wait(900);
       const lk = await E(() => [...document.querySelectorAll('.ov')].some(o => /Lv ?46/.test(o.innerText) && /ต้อง Lv 46/.test(o.innerText))); ok(lk, 'the bag shows 🔒 LvN on the locked sword');
       await pg.screenshot({ path: OUT + '/v588-bag-lock.png' }); await clean(pg);
@@ -103,11 +103,11 @@ const clean = pg => pg.evaluate(() => { document.querySelectorAll('.ov').forEach
     /* ---------- an old save (before v5.88): the level from kingdoms / guild rank · points · gear above the level comes off · HP in proportion ---------- */
     { const { ctx, pg, errs } = await boot(b, { ...BASE, hp: 350, spirit: { hp: 2, en: 0, free: 0 }, restored: { navalee: 1, sylvaren: 2 }, has: { sword: 1, bolt: 1 }, minib: { sylvaren: 1 }, rank: { r: 1, bp: 0 },
         bag: [{ id: 5, t: 'kingSword', r: 'B' }, { id: 6, t: 'rootSword', r: 'R' }, { id: 7, t: 'kingShield', r: 'B' }], eq: { sword: 5, shield: 7 }, clothes: { a_knight: 1, s_tank: 1, s_shorts: 1 }, wear: { head: null, body: 'a_knight', legs: 's_shorts' }, wearV: 3, nextItem: 20 });
-      const r = await pg.evaluate(() => { const N = window.__ng; return { lv: N.S.lv, pts: N.S.pts, eq: N.S.eq, body: N.S.wear.body, hp: N.S.hp, max: N.pStats().hp, v: N.S.lvV } });
+      const r = await pg.evaluate(() => { const N = window.__ng; return { lv: N.S.lv, pts: N.S.pts, eq: N.S.eq, body: N.S.wear.body, hp: N.S.hp, max: N.pStats().hp, v: N.S.lvV, lvs: N.S.bag.map(x => x.lv), wl: N.wearLv('a_knight') } });
       console.log(JSON.stringify(r));
       ok(r.lv === 20 && r.v === 1, `2 kingdoms finished → Lv${r.lv} (rank E = 6 is lower)`);
       ok(r.pts === 57 + 2, `points = 3×19 + 2 bosses = ${r.pts}`);
-      ok(r.eq.sword == null && r.eq.shield == null && r.body !== 'a_knight', 'gear above Lv20 (king sword 46 · king shield 31 · knight armour 41) went back to the bag');
+      ok(r.eq.sword === 5 && r.eq.shield === 7 && r.body === 'a_knight' && r.lvs.every(l => l <= 20) && r.wl === 20, `v5.89 (designer) gear above Lv20 is capped at Lv20 and stays on (king sword 46 · king shield 31 · knight armour 41 → ${r.lvs} · ${r.wl})`);
       ok(Math.abs(r.hp - Math.round(350 / 700 * r.max)) <= 1, `HP kept in proportion: 350/700 → ${r.hp}/${r.max}`);
       ok(!errs.length, 'no page errors ' + errs.join(' | ')); await ctx.close() }
   } catch (e) { ok(false, 'threw ' + e.stack) }
