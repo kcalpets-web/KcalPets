@@ -1,6 +1,6 @@
 /* Save state (localStorage) + derived stats. The player has no body: a profile, stats, equipment and the tools.
    The player has ⚡ energy (tools), not Mana. Pets have their own level / HP / Mana / Exp and grow by eating. */
-import { DAY, SAVE_KEY, STARTERS, PLAYER_BASE, PLAYER_GROW, HEART, EN_STEP, PET_BASE, PET_GROW, PET_RAR_MUL, PET_LV_MAX, FORMS, ITEMS, WEAR, RAR_MUL, RAR_BONUS, KIND, OLD_ITEM, expNeed, COIN_PER_PET_H, BOAT_CAP, TEAM_MAX, BEAR, ENH } from './data.js';
+import { DAY, SAVE_KEY, STARTERS, PLAYER_BASE, PLAYER_GROW, HEART, EN_STEP, PET_BASE, PET_GROW, PET_RAR_MUL, PET_LV_MAX, FORMS, ITEMS, WEAR, RAR_MUL, RAR_BONUS, KIND, OLD_ITEM, expNeed, COIN_PER_PET_H, BOAT_CAP, TEAM_MAX, BEAR, ENH, baseStat, LEVEL, BORDER, PETF, PET_EXP } from './data.js';
 
 export let S = null;
 export function fresh() {
@@ -14,7 +14,7 @@ export function fresh() {
     plots: {}, seeds: {},                                   // v1.0 farm: 'x,z' → { c: crop|null, t: planted at (ms) } · seed counts
     mats: {}, potions: { antidote: 1, mpS: 1 }, deb: {}, food: {}, fish: {},
     bag: [], eq: { sword: null, shield: null, bow: null }, clothes: { s_tank: 1, s_shorts: 1 }, wear: { head: null, body: 's_tank', legs: 's_shorts' }, wearV: 3, arrows: 0, shrines: {}, nextItem: 1, itemV: 2,
-    camps: {}, zones: {}, fog: '', bp: {}, wcamps: {}, builds: [], scrolls: {}, ride: null, spirit: { hp: 0, en: 0, free: 0 }, spiritV: 1, hpV: 1, ruins: {},     /* v1.2: blueprints owned · wild monster camps { seen, c: cleared, o: chest opened } */                                         // v0.9: discovered camps (warp) · visited zones · explored map cells
+    camps: {}, zones: {}, fog: '', bp: {}, wcamps: {}, builds: [], scrolls: {}, ride: null, spirit: { hp: 0, en: 0, free: 0 }, spiritV: 1, hpV: 1, lvV: 1, lost: [], lostF: [], ruins: {},     /* v1.2: blueprints owned · wild monster camps { seen, c: cleared, o: chest opened } */                                         // v0.9: discovered camps (warp) · visited zones · explored map cells
     time: DAY.first, ingr: {}, meals: {}, buff: null, ach: {},                // v0.6: game clock (minutes 0–1439) · cooking ingredients · cooked dishes · food buff · claimed achievements
     journal: { recipes: {}, mons: {}, gear: {}, sketch: {} },               // the notebook: discovered recipes · monsters seen/killed · gear collected · sketches drawn (images in localStorage ng_sk_<key>)
     cleared: {}, mon: null, jobs: {},                       // jobs: build/repair → finish time (ms)
@@ -40,6 +40,8 @@ function fromObj(o) {
       if (S.eq && ('weapon' in S.eq || 'armor' in S.eq)) S.eq = { sword: S.eq.weapon || null, shield: S.eq.armor || null };   // v1.4 slots
       if (o.spiritV == null) S.spiritV = 0;
       if (!o.hpV) { if (typeof S.hp === 'number') S.hp = Math.round(S.hp * 5); S.hpV = 1 }   /* v5.87 1 ❤️ = 20 → 100 HP */
+      if (!o.lvV) { S.lvMig = 1; S.lvV = 1 }   /* v5.88 the level comes back: main.js lvMigrate() sets level · points · unequips gear above it · rescales HP */
+      for (const it of S.bag) if (it && it.br) { it.br = 0; it.d = itemStats(it).dur }   /* v5.88 (designer) no more durability: broken gear is whole again */
       if (!o.wearV) { S.wearV = 2; S.wear = S.wear || {}; let refund = 0;   /* v3.43 one outfit: legs pieces → coins · the outfit picked when you were made → a piece in the bag (worn) */
         for (const k of Object.keys(S.clothes || {})) if (WEAR[k] && WEAR[k].gone) { delete S.clothes[k]; if (k !== 'pants') refund += 150 } delete S.wear.legs; S.coin = (S.coin || 0) + refund;
         const lk = S.avatar && S.avatar.wear, it = { farmer: 'o_farmer', sailor: 'o_sailor', mage: 'o_mage', kimono: 'o_kimono', knight: 'a_knight', cape: 'o_cape', vest: 'tank', robe: 'coat' }[lk];
@@ -71,42 +73,46 @@ export function save() { if (NOSAVE || !S) return false;
 export const bump = (k, n = 1) => { S.stat[k] = (S.stat[k] || 0) + n };
 
 /* v2.0 an item = { id, t, r, ba (bonus atk / def), bd (bonus durability), d (durability left) } */
-export function itemStats(it) { const T = ITEMS[it.t] || ITEMS.branch, sh = T.slot === 'shield', ba = it.ba || 0;
-  const m = 1 + (it.p || 0) * ENH.per;   /* v4.77 🔨 +N */
-  return { atk: sh ? 0 : Math.round(((T.atk || 0) + ba) * m), def: Math.round(((T.def || 0) + (sh ? ba : 0)) * m), hp: 0, dur: ((T.dur || 1) + (it.bd || 0)) * 3 } }   // v3.39 gear lasts 3× longer
-export const durLeft = it => it.d == null ? itemStats(it).dur : it.d;
+export function itemStats(it) { const T = ITEMS[it.t] || ITEMS.branch, sh = T.slot === 'shield';
+  const m = (1 + (BORDER[it.r] || 0)) * (1 + (it.p || 0) * ENH.per);   /* v5.88 the level's stats × the border (old rarity) · v4.77 🔨 +N */
+  return { atk: sh ? 0 : Math.round((T.atk || 0) * m), def: Math.round((T.def || 0) * m), hp: 0, dur: ((T.dur || 1) + (it.bd || 0)) * 3, lv: T.lv || 1 } }
+export const durLeft = it => itemStats(it).dur;   /* v5.88 (designer) no durability: always whole */
+export const itemLv = it => (ITEMS[it && it.t] || {}).lv || 1, lvLocked = it => !!it && !(ITEMS[it.t] || {}).tool && itemLv(it) > (S.lv || 1);   /* above your level: kept in the bag, can't be worn (tools: only their hit is locked) */
 export function newItem(t, r = 'B') { const T = ITEMS[t], [A, Dr] = RAR_BONUS[r] || RAR_BONUS.B, R = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
-  const it = { id: S.nextItem++, t, r, ba: T.slot === 'shield' ? Math.ceil(R(A) / 2) : R(A), bd: R(Dr) }; it.d = itemStats(it).dur; return it }
+  const it = { id: S.nextItem++, t, r, ba: 0, bd: 0 }; it.d = itemStats(it).dur; return it }   /* v5.88 the border (r) is the bonus · no rolled extra */
 /* the weapon in hand decides how you fight; two-handed weapons and spears put the shield on your back */
 export const weaponOf = () => S.bag.find(x => x.id === S.eq.sword) || null;
 export const kindOf = () => { const w = weaponOf(); return KIND[w ? ITEMS[w.t].kind : 'one'] };
 export const shieldOn = () => kindOf().shield && !!S.eq.shield;
 /* player = base + growth per level + equipment */
 export function pStats() {
-  const sp = S.spirit || { hp: 0, en: 0 }, s = { hp: PLAYER_BASE.hp + HEART * sp.hp, en: Math.round(PLAYER_BASE.en * (1 + EN_STEP * sp.en)), atk: PLAYER_BASE.atk, def: PLAYER_BASE.def };   // v1.4: ✨ spirits + gear
+  const sp = S.spirit || { hp: 0, en: 0 }, B = baseStat(S.lv), s = { hp: B.hp + HEART * sp.hp, en: Math.round(PLAYER_BASE.en * (1 + EN_STEP * sp.en)), atk: B.atk, def: B.def };   // v5.88 base by level (same formula as monsters) + ❤️ spirits (until v5.90) + gear
   if (S.bearUntil > Date.now()) { s.atk += BEAR.buff; s.def += BEAR.buff }   /* v3.99 🐻 the bear's power */
   if (S.buff && S.buff.until > Date.now()) { s.atk += S.buff.atk || 0; s.def += S.buff.def || 0; s.hp += HEART * (S.buff.heart || 0) }   /* v2.6 💛 extra hearts while the meal lasts */
-  for (const sl in S.wear || {}) { const W = WEAR[S.wear[sl]]; if (W && W.def) s.def += W.def }   /* v3.43 armour */
-  for (const slot in S.eq) { if (slot === 'bow' || slot === 'shield' && !kindOf().shield) continue;   /* the bow only counts for arrows */ const it = S.bag.find(x => x.id === S.eq[slot]); if (it) { const st = itemStats(it); s.atk += st.atk; s.def += st.def } }
+  for (const sl in S.wear || {}) { const W = WEAR[S.wear[sl]]; if (W && W.def && !(W.lv > S.lv)) s.def += W.def }   /* v3.43 armour */
+  for (const slot in S.eq) { if (slot === 'bow' || slot === 'shield' && !kindOf().shield) continue;   /* the bow only counts for arrows */ const it = S.bag.find(x => x.id === S.eq[slot]); if (it && !(itemLv(it) > S.lv)) { const st = itemStats(it); s.atk += st.atk; s.def += st.def } }   /* v5.88 a tool above your level hits like bare hands */
   return s;
 }
 export function pHp() { const m = pStats().hp; if (S.hp == null || S.hp > m) S.hp = m; return S.hp }
 export function pEn() { const m = pStats().en; if (S.en == null || S.en > m) S.en = m; return S.en }
 /* pet = (base + growth per level) × rarity × form */
 export const formOf = p => p.lv >= FORMS[2].lv ? 2 : p.lv >= FORMS[1].lv ? 1 : 0;
-export function petStats(p) {
-  const L = p.lv - 1, k = PET_RAR_MUL[p.rar] * FORMS[formOf(p)].mul, r = v => Math.round(v * k);
-  return { hp: r(PET_BASE.hp + PET_GROW.hp * L), mp: r(PET_BASE.mp + PET_GROW.mp * L), atk: r(PET_BASE.atk + PET_GROW.atk * L), def: r(PET_BASE.def + PET_GROW.def * L) };
+export function petStats(p) {   /* v5.88 (designer) the player's formula × 0.7 × rarity × form */
+  const L = p.lv - 1, k = (PET_RAR_MUL[p.rar] || 1) * FORMS[formOf(p)].mul, r = v => Math.round(v * k), B = baseStat(p.lv), q = v => Math.round(v * k * PETF.k);
+  return { hp: q(B.hp), mp: r(PET_BASE.mp + PET_GROW.mp * L), atk: q(B.atk), def: q(B.def) };
 }
 export function petHp(p) { const m = petStats(p).hp; if (p.hp == null || p.hp > m) p.hp = m; return p.hp }
 export function petMp(p) { const m = petStats(p).mp; if (p.mp == null || p.mp > m) p.mp = m; return p.mp }
 
-export function gainPlayerExp(n) { let up = 0; S.exp += n; while (S.exp >= expNeed(S.lv)) { S.exp -= expNeed(S.lv); S.lv++; S.pts++; up++ } if (up) { pHp(); S.en = null } return up }
+export function gainPlayerExp(n) { let up = 0; if (S.lv >= LEVEL.max) { S.exp = 0; return 0 } S.exp += Math.max(0, Math.round(n));   /* v5.88 +3 points a level · full ❤️ and ⚡ */
+  while (S.lv < LEVEL.max && S.exp >= expNeed(S.lv)) { S.exp -= expNeed(S.lv); S.lv++; S.pts = (S.pts || 0) + LEVEL.pts; up++ } if (S.lv >= LEVEL.max) S.exp = 0; if (up) { S.hp = null; S.en = null; S.tired = false; pHp(); pEn() } return up }
+export const petNeed = lv => Math.max(1, Math.round(expNeed(lv) * PET_EXP.need));
+export const petCap = () => Math.min(PET_LV_MAX, PETF.max, S.lv || 1);
 /* returns { up: levels gained, evolved: true if the form changed } */
 export function gainPetExp(p, n) {
-  const f0 = formOf(p); let up = 0; if (p.lv >= PET_LV_MAX) return { up, evolved: false };
-  p.exp += n; while (p.lv < PET_LV_MAX && p.exp >= expNeed(p.lv)) { p.exp -= expNeed(p.lv); p.lv++; up++ }
-  if (p.lv >= PET_LV_MAX) p.exp = 0; if (up) { p.hp = null; p.mp = null }
+  const f0 = formOf(p), cap = petCap(); let up = 0; if (p.lv >= PET_LV_MAX) return { up, evolved: false };
+  p.exp += n; while (p.lv < cap && p.exp >= petNeed(p.lv)) { p.exp -= petNeed(p.lv); p.lv++; up++ }   /* v5.88 never above the player: the Exp waits (up to one level's worth) */
+  if (p.lv >= cap) p.exp = Math.min(p.exp, petNeed(p.lv) - 1); if (p.lv >= PET_LV_MAX) p.exp = 0; if (up) { p.hp = null; p.mp = null }
   return { up, evolved: formOf(p) !== f0 };
 }
 

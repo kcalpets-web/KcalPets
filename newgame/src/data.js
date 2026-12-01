@@ -413,7 +413,6 @@ export const FIRE_REST = { en: 2, auto: 2500, crackle: 1400 };   // v4.99 🔥 (
 export const PARRY2 = { tell: 380, win: 300, stun: 1100, counter: 2, cwin: 1600, stop: 220 };   // v5.00 🛡️ (designer: game feel) B pressed ≤win ms before a hit = perfect parry: no damage · the foe staggers stun ms · your next hit within cwin ms ×counter
 export const COMBO = { lunge: .4, win: 950, fin: 1.35, kb: .8, finStop: 2.4, finT: .4 };   // v4.99 ⚔️ (designer: game feel) a 3-hit combo: hit again within win ms = next move · the 3rd hits ×fin, pauses longer · kb = metres a normal hit pushes a monster back
 export const HIT_STOP = 55;                                               // ms the world pauses when the sword connects (game-feel)
-export const expNeed = lv => Math.round(40 * Math.pow(1.35, lv - 1));      // exp to go from lv → lv+1 (player and pets)
 export const REGEN = { perSec: 1 / 150 };                                 // share of max HP per second when not hurt for 4 s → full in 2.5 min
 export const SLASH_CD = 220;                                              // ms between two sword hits
 export const MON_ATK_CD = 1400, AGGRO = 3.2;
@@ -423,7 +422,7 @@ export const MON_HIT_PLAYER = .25;                                        // sha
 export const PET_BASE = { hp: 50, mp: 30, atk: 6, def: 2 };
 export const PET_GROW = { hp: 7, mp: 3, atk: 2, def: 1 };
 export const PET_RAR_MUL = { B: 1, R: 1.15, E: 1.35, L: 1.6 };
-export const PET_LV_MAX = 15;
+export const PET_LV_MAX = 50;   // v5.88 (designer) up to Lv50 · never above the player (PETF)
 export const FORMS = [{ lv: 1, name: 'วัยเด็ก', mul: 1, scale: .6 }, { lv: 5, name: 'วัยรุ่น', mul: 1.25, scale: .78 }, { lv: 10, name: 'โตเต็มวัย', mul: 1.55, scale: .95 }];
 export const ELEM_SKILL = { '🔥': 'ลูกไฟ', '⚡': 'สายฟ้าฟาด', '🌱': 'ใบไม้คม', '💧': 'น้ำกระแทก', '❄️': 'เกล็ดน้ำแข็ง', '🪨': 'หินถล่ม' };
 export const PET_SKILL = { mp: 0, mul: 2.2, cd: 8000, basicMul: .4 };   // v1.4: pets have no HP / MP — two skills on cooldown, cast by themselves
@@ -1429,3 +1428,57 @@ Object.assign(ITEMS, { steelSword: { slot: 'sword', kind: 'one', name: 'ดา�
   steelGreat: { slot: 'sword', kind: 'two', name: 'ดาบใหญ่เหล็กกล้า', icon: '⚔️', atk: 54, dur: 60, tier: 4, metal: 1 },
   steelShield: { slot: 'shield', name: 'โล่เหล็กกล้า', icon: '🛡️', def: 17, dur: 60, tier: 4, metal: 1 } });
 FORGE.push({ t: 'steelSword', need: { steel: 3, wood: 1 } }, { t: 'steelGreat', need: { steel: 5, coal: 2 } }, { t: 'steelShield', need: { steel: 4, hide: 1 } });
+
+/* ================= v5.88 🧱 รากฐาน (designer · docs/plan-progression.md "✅ 1 ธ.ค.") · one stat formula for the player, monsters and pets =================
+   base at level L: HP 500+50(L−1) · ATK 50+10(L−1) · DEF 20+5(L−1) · a hit (both ways) = ATK ×(0.9–1.1) − DEF×0.6, at least 15% of ATK · 1 ❤️ = 100 HP */
+export const STATF = { hp: [500, 50], atk: [50, 10], def: [20, 5] };
+export const baseStat = L => { L = Math.max(1, L || 1); return { hp: STATF.hp[0] + STATF.hp[1] * (L - 1), atk: STATF.atk[0] + STATF.atk[1] * (L - 1), def: STATF.def[0] + STATF.def[1] * (L - 1) } };
+export const DMG = { range: .1, defK: .6, min: .15, crit: .08, critMul: 1.6 };
+export const hitDmg = (atk, def, mul = 1) => { if (!(atk > 0)) return 0; const a = atk * (1 - DMG.range + Math.random() * DMG.range * 2); return Math.max(1, Math.round(Math.max(atk * DMG.min, a - (def || 0) * DMG.defK) * mul)) };
+/* player level 1–50 · Exp from monsters (by their level) + quests · each level: +3 skill points (spent on the tree in v5.90) · full ❤️ + ⚡ */
+export const LEVEL = { max: 50, pts: 3, bossPts: 1 };
+export const expNeed = lv => Math.round((20 + 6 * lv) * (6 + .5 * lv));   /* v5.88 Lv1 169 · Lv10 880 · Lv20 2,240 · Lv39 6,477 · Lv49 9,577 (was 40×1.35^lv) */
+/* a kill = (20 + 6×monster Lv) × role · far below you gives less (≤2 below: full · −15% a level after · at least 5%) · above you: +8% a level (max +50%) */
+export const EXPQ = { base: 20, per: 6, role: { small: .6, standard: 1, tough: 1.3, strong: 1.3, boss: 12 }, free: 2, drop: .15, floor: .05, up: .08, upMax: 1.5,
+  /* quests = a share of one level's Exp at the quest's level (its kingdom's band middle · story/daily/starter: your level) */
+  q: { story: .2, starter: .15, daily: .08, side: .1, main: .5, restore: .6 } };
+export const PET_EXP = { share: .6, need: .5 };   /* pets with you get 60% of a kill's Exp · they need half the player's Exp a level */
+/* monsters: level × role (designer) · + the weapon in their hand · bands by zone (bosses = band top + 1) */
+export const ROLE = { small: { hp: .5, atk: .8, def: .8 }, standard: { hp: 1, atk: 1, def: 1 }, tough: { hp: 1.5, atk: .9, def: 1.4 }, strong: { hp: .9, atk: 1.3, def: .8 }, boss: { hp: 6, atk: 1.2, def: 1.3 } };
+export const ZONE_LV = { isle: [1, 8], navalee: [8, 14], sylvaren: [14, 20], valkara: [20, 26], asrah: [26, 32], frosthelm: [32, 38], deadgar: [38, 44], luminia: [44, 50] };
+export const ISLE_LV = { from: [46, 0], step: 30 };   /* the home island + harbour: Lv1 at the harbour, +1 every 30 m out (max 8) */
+/* [role, home level] · animals get the level of where they spawn too (not hostile unless they charge) · fixed: always this level (bosses / story fights) */
+export const MON_ROLE = {
+  slime: ['small', 1], grassSprite: ['small', 2], branchImp: ['standard', 3], goblin: ['standard', 4], rockGolem: ['tough', 5], goblinChief: ['strong', 6, 1], slimeKing: ['tough', 4, 1],
+  marshSprite: ['small', 9], fishman: ['standard', 11], fishChief: ['strong', 14, 1], eelBoss: ['boss', 15, 1], golemAqua: ['boss', 14, 1], mbCrab: ['boss', 15, 1],
+  witherImp: ['standard', 16], demonTree: ['boss', 21, 1], golemEmerald: ['boss', 20, 1], mbTreant: ['boss', 21, 1],
+  lavaSlime: ['small', 21], lavaImp: ['standard', 23], magmaGolem: ['tough', 25], lavaDemon: ['boss', 27, 1], golemLava: ['boss', 26, 1], mbMagma: ['boss', 27, 1],
+  sandSlime: ['small', 27], sandWorm: ['boss', 33, 1], golemGold: ['boss', 32, 1], mbScorp: ['boss', 33, 1],
+  iceSlime: ['small', 33], snowTrooper: ['standard', 35], frostGolem: ['tough', 37], iceGiant: ['boss', 39, 1], golemCrystal: ['boss', 38, 1], mbWolf: ['boss', 39, 1],
+  skeleton: ['small', 39], ghoul: ['standard', 41], boneGiant: ['boss', 45, 1], golemBone: ['boss', 44, 1], mbLich: ['boss', 45, 1],
+  soldier: ['standard', 46], shadeKnight: ['strong', 47], golemDiamond: ['boss', 50, 1],
+  shade: ['small', 48, 1], stormLord: ['boss', 50, 1], serpent: ['boss', 55, 1],
+  bear: ['strong', 6], boar: ['standard', 3], goat: ['standard', 4] };
+export function monStat(kind, lv) { const T = MON[kind] || {}, R = MON_ROLE[kind] || [T.animal ? 'small' : 'standard', T.lv || 1], ro = ROLE[R[0]] || ROLE.standard, L = lv || R[1], B = baseStat(L);
+  return { lv: L, role: R[0], hp: Math.round(B.hp * ro.hp), atk: T.animal && !T.charge ? 0 : Math.round(B.atk * ro.atk), def: Math.round(B.def * ro.def), exp: Math.round((EXPQ.base + EXPQ.per * L) * (EXPQ.role[R[0]] || 1)) } }
+for (const k in MON) { const T = MON[k]; if (T.dummy) continue; const s = monStat(k, (MON_ROLE[k] || [])[1] || T.lv); Object.assign(T, { lv: s.lv, hp: s.hp, atk: s.atk, def: s.def, exp: T.exp === 0 && T.boss ? 0 : s.exp, role: s.role }); if ((MON_ROLE[k] || [])[2]) T.fixLv = 1 }
+/* equipment: a fixed level each (docs/item-levels.md) · stats from the level · ⭐ special +15% · above your level = can't be worn (🔒 LvN in the bag) */
+export const ITEM_LV = { travelerSword: 1, branch: 1, woodClub: 2, boneBit: 2, leafBlade: 2, mallet0: 2, branchSword: 4, boneClub: 5, stoneClub: 6, woodSword: 7, paddleSword: 11, mallet1: 13, rootSword: 17, steelSword: 25, scimitar: 27, moonBlade: 29, boomerang: 29, wormFang: 33, knightSword: 35, northAxe: 35, iceSword: 35, crystalBlade: 36, ghostSword: 41, kingSword: 46, lightSword: 48, woodAxe: 4, stoneHammer: 14, golemCrusher: 15, greatsword: 21, forgeHammer: 23, steelGreat: 25, dragonBlade: 26, magmaAxe: 27, dwarfHammer: 35, frostClub: 39, soulScythe: 41, boneBlade: 45, pitchfork: 2, woodSpear: 3, harpoon: 8, coralHarpoon: 11, soldierSpear: 12, antlerSpear: 17, trident: 18, stoneKnife: 2, ironKnife: 12, rootStaff: 21, salaWhip: 23, woodBow: 1, hunterBow: 3, bellBow: 11, soldierBow: 12, flowerBow: 17, hawkBow: 29, knightBow: 35, crystalBow: 36, boneBow: 41, potLid: 1, leafVest: 1, woodShield: 2, barkArmor: 4, stoneArmor: 6, oakShield: 7, steelShield: 25, kingShield: 31, knightShield: 35, crystalShield: 36, lightShield: 48, sickle0: 1, axe0: 1, pick0: 1, hoe0: 1, sickle1: 5, axe1: 5, pick1: 5, sickle2: 15, axe2: 15, pick2: 15, diamondPick: 23, sickle3: 30, axe3: 30, pick3: 30, h_helmet: 12, h_knight: 41, h_soldier: 45, h_raghood: 50, o_kimono: 10, k_sylvaren: 17, k_valkara: 23, r_rune: 26, a_knight: 41, b_soldier: 45, b_wanderer: 50, L_o_kimono: 10, L_k_sylvaren: 17, L_k_valkara: 23, L_a_knight: 41, l_soldier: 45, L_b_soldier: 45, L_b_wanderer: 50 };
+export const ITEM_STAR = ['rootSword', 'moonBlade', 'boomerang', 'wormFang', 'northAxe', 'iceSword', 'ghostSword', 'lightSword', 'forgeHammer', 'magmaAxe', 'dwarfHammer', 'frostClub', 'boneBlade', 'coralHarpoon', 'rootStaff', 'bellBow', 'flowerBow', 'hawkBow', 'boneBow', 'lightShield', 'diamondPick', 'h_soldier', 'h_raghood', 'b_soldier', 'b_wanderer', 'l_soldier', 'L_b_soldier', 'L_b_wanderer'];
+export const GEARF = { one: [30, 6], kind: { two: 1.4, spear: 1.15, bow: .9, staff: .9, knife: .8, whip: .9 }, tool: .6, star: 1.15, shield: .25, wear: .55, part: { head: .3, body: .45, legs: .25 } };
+export const BORDER = { B: 0, R: .2, E: .35, L: .5 };   /* the old rarity = the border bonus (⬜ +0 · 🟦 +20 · 🟪 +35 · 🟨 +50%) */
+export const BORDER_COL = { B: '#9a9fae', R: '#3d8cf0', E: '#a456f0', L: '#f0b020' };
+export function gearBase(T, k) { const L = ITEM_LV[k] || 1, st = ITEM_STAR.includes(k) ? GEARF.star : 1;
+  if (T.slot === 'shield') return { def: Math.round(GEARF.shield * baseStat(L).def * st) };
+  if (T.slot === 'head' || T.slot === 'body' || T.slot === 'legs') return { def: Math.round(GEARF.wear * baseStat(L).def * GEARF.part[T.slot] * st) };
+  const m = T.tool ? GEARF.tool : T.staff ? GEARF.kind.staff : GEARF.kind[T.kind] || 1; return { atk: Math.round((GEARF.one[0] + GEARF.one[1] * (L - 1)) * m * st) } }
+for (const k in ITEMS) { const T = ITEMS[k]; T.lv = ITEM_LV[k] || 1; T.star = ITEM_STAR.includes(k) ? 1 : 0; const g = gearBase(T, k); if (g.atk != null) T.atk = g.atk; if (g.def != null) T.def = g.def }
+for (const k in WEAR) { const X = WEAR[k]; if (ITEM_LV[k]) { X.lv = ITEM_LV[k]; X.def = gearBase(X, k).def } else if (X.def) X.def = 0 }   /* fashion / ability-only pieces: no DEF, any level */
+/* pets: the same formula × 0.7 × rarity × form · up to Lv50, never above you */
+export const PETF = { k: .7, max: 50 };
+/* death: back at the last checkpoint · 1–3 random bag things (not worn, not quest items) fall in a 💀 pile where you fell · pick them up within 1 game day */
+export const DEATH = { min: 1, max: 3, days: 1, pickR: 2.2 };
+/* 📦 guild lost-and-found: a pile left a day goes to the harbour guild counter · claim it back for 20% of its value (at least 10) · gone after 7 game days */
+export const LOSTF = { fee: .2, min: 10, days: 7 };
+/* old saves (designer): level = the higher of kingdoms finished and guild rank · points = 3×(Lv−1) + 1 per kingdom boss beaten */
+export const MIGRATE = { kingdoms: [6, 14, 20, 26, 32, 38, 44, 50], rank: [1, 6, 10, 16, 22, 30, 38] };
