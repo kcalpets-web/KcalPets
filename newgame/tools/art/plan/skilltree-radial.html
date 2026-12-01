@@ -6,7 +6,7 @@ body{margin:0;width:1300px;height:1300px;background:radial-gradient(60% 60% at 5
 svg{position:absolute;left:0;top:0}
 .title{position:absolute;left:26px;top:18px}.title h1{margin:0;font-size:30px}.title p{margin:2px 0 0;font-size:13.5px;color:#b8ad9c;line-height:1.45}
 .st{position:absolute;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;background:radial-gradient(circle at 35% 30%,#6b5547,#3b2f29);border:3px solid var(--c);box-shadow:0 2px 0 #0006}
-.st.r2{width:34px;height:34px;font-size:16px}
+.st{width:30px;height:30px}.st.one{width:24px;height:24px;font-size:11px;border-style:dashed}
 .hx{position:absolute;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#f3cf6a,#a87a22);display:flex;align-items:center;justify-content:center}
 .hx i{position:absolute;inset:4px;clip-path:inherit;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 50%,#1c2026));display:flex;align-items:center;justify-content:center;font-style:normal}
 .hx.k{width:56px;height:49px}.hx.k i{font-size:24px}
@@ -33,7 +33,7 @@ const C = [650, 640], R = i => 88 + i * 36, ANG = { 0: -160, 1: -135, 2: -90, 3:
 const by = Object.fromEntries(ST.nodes.map(n => [n.id, n])), TC = Object.fromEntries(ST.trunks.map(t => [t.k, t])), SC = Object.fromEntries(ST.skills.map(s => [s.k, s]));
 const ang = n => { const b = Math.round(n.pos.col), d = n.pos.col - b; return ANG[b] * Math.PI / 180 + (d ? Math.sign(d) * 44 / R(n.pos.row) : 0) };
 const XY = (a, r) => [C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)], P = n => XY(ang(n), R(n.pos.row));
-const col = n => n.hidden ? '#7a7f88' : n.trunk ? TC[n.trunk].c : n.skill ? SC[n.skill].c : '#d9c79a', IC = n => n.hidden ? '❓' : n.ic;
+const col = n => n.hidden ? '#7a7f88' : n.kind === 'stat' ? n.c : n.trunk ? TC[n.trunk].c : n.skill ? SC[n.skill].c : '#d9c79a', IC = n => n.hidden ? '❓' : n.ic;
 let s = '', h = '';
 // level rings
 ST.rows.forEach((lv, i) => { s += `<circle cx="${C[0]}" cy="${C[1]}" r="${R(i)}" fill="none" stroke="#ffffff" stroke-opacity="${i % 3 === 0 ? .1 : .05}" stroke-width="1.5"/>`;
@@ -50,8 +50,8 @@ for (const t of ST.trunks) { const a = ANG[t.col] * Math.PI / 180, [x1, y1] = XY
 // edges
 const done = new Set();
 for (const n of ST.nodes) for (const id of n.links) { const k = [n.id, id].sort().join(); if (done.has(k)) continue; done.add(k); const m = by[id];
-  if (n.kind === 'root' || m.kind === 'root') continue; if (n.trunk && m.trunk && n.pos.row !== m.pos.row) continue;
-  const fu = n.kind === 'future' || m.kind === 'future', cross = n.trunk && m.trunk, c = fu ? '#ffffff40' : cross ? '#d9c79a' : col(n.skill ? n : m);
+  if (n.kind === 'root' || m.kind === 'root') continue; if (n.trunk && m.trunk && n.pos.row !== m.pos.row && !n.twig && !m.twig) continue;
+  const fu = n.kind === 'future' || m.kind === 'future', tw = n.twig || m.twig, cross = n.trunk && m.trunk && !tw, c = fu ? '#ffffff40' : tw ? TC[n.trunk].c : cross ? '#d9c79a' : col(n.skill ? n : m);
   const st = `stroke="${c}" stroke-width="${cross ? 3 : fu ? 2.5 : 4}" fill="none" ${fu || cross ? 'stroke-dasharray="3 6"' : ''} stroke-linecap="round" ${cross ? 'opacity=".8"' : ''}`;
   const [x1, y1] = P(n), [x2, y2] = P(m);
   if (n.pos.row === m.pos.row) { let d = ang(m) - ang(n); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const r = R(n.pos.row); s += `<path d="M${x1} ${y1} A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${x2} ${y2}" ${st}/>`; continue }
@@ -60,7 +60,7 @@ document.getElementById('sv').innerHTML = s;
 // nodes
 h += `<div class="core" style="left:${C[0] - 38}px;top:${C[1] - 38}px">🌱</div>`;
 for (const n of ST.nodes) { if (n.kind === 'root') continue; const [x, y] = P(n);
-  if (n.kind === 'stat') { const b = n.maxRank >= 5, w = b ? 17 : 14; h += `<div class="st ${b ? 'r2' : ''}" style="left:${x - w}px;top:${y - w}px;--c:${col(n)}">${n.ic}</div>` }
+  if (n.kind === 'stat') { const b = n.maxRank === 1, w = b ? 12 : 15; h += `<div class="st ${b ? 'one' : ''}" style="left:${x - w}px;top:${y - w}px;--c:${col(n)}">${n.ic}</div>` }
   else if (n.kind === 'skill') h += `<div class="hx k ${n.hidden ? 'hid' : ''}" style="left:${x - 28}px;top:${y - 24}px;--c:${col(n)}"><i>${IC(n)}</i></div><div class="lvb" style="left:${x + 14}px;top:${y - 28}px">Lv${n.sk}</div><div class="need" style="left:${x}px;top:${y + 26}px;transform:translateX(-50%)">${n.need.from.map(f => TC[f].ic).join('+')} ${n.need.n}</div>`;
   else if (n.kind === 'branch') h += `<div class="hx br ${n.hidden ? 'hid' : ''}" style="left:${x - 20}px;top:${y - 17}px;--c:${col(n)}"><i>${IC(n)}</i></div>`;
   else if (n.skill) h += `<div class="hx fu" style="left:${x - 13}px;top:${y - 11}px"><i>Lv4</i></div>`;
@@ -70,9 +70,9 @@ for (const k of ST.skills) { const n = by[k.k + '_sk1'], a = ANG[Math.round(n.po
   h += `<div class="pill" style="left:${px}px;top:${py}px;transform:translate(-50%,-50%);--c:${col(n)}">${n.hidden ? '❓ ???' : k.ic + ' ' + k.n}</div>` }
 { const [x, y] = XY(Math.PI / 2, R(6.5)); h += `<div class="gl" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)">สกิลใหม่ (อนาคต)</div>` }
 const tc = ST.trunks.reduce((a, t) => a + ST.trunkCost(t.k), 0), sc = ST.skills.reduce((a, k) => a + ST.skillCost(k.k), 0);
-h += `<div class="title"><h1>🌱 ต้นไม้สกิล · แบบวงกลม</h1><p>ลำต้นค่าพลัง 4 ซี่ออกจากแกนกลาง · ออกไปไกล = เลเวลสูง<br>สกิลเป็นกลุ่ม ⬡ ระหว่างซี่ · ช่องจาง ＋ = กิ่งใหม่ในอนาคต</p></div>
+h += `<div class="title"><h1>🌱 ต้นไม้สกิล · แบบวงกลม</h1><p>4 ทางออกจากแกนกลาง · แต่ละทางเอียงไปค่าพลังหนึ่ง (~55–60%) แต่ปนค่าอื่น<br>ออกไปไกล = เลเวลสูง · สกิล ⬡ ระหว่างทาง · ＋ จาง = กิ่งใหม่ในอนาคต</p></div>
 <div class="card" style="right:20px;top:18px;width:250px"><h3>แต้ม</h3>มี <b>${ST.total()}</b> (3/เลเวล + บอส 7)<br>ทั้งต้น <b>${tc + sc}</b> (${((tc + sc) / ST.total()).toFixed(1)}×) · ลำต้น ${tc} · สกิล ${sc}</div>
-<div class="card" style="left:20px;bottom:18px;width:330px"><h3>รูปทรง</h3>○ ค่าพลังบนซี่ · 1 แต้ม/ขั้น (วงใหญ่ = 5 ขั้นขึ้นไป)<br>⬡ สกิล Lv1 (8) → Lv2 (10) → Lv3 คู่ เลือก 1 (12) → Lv4<br>ป้ายครีม = ต้องลงแต้มในซี่ที่เกาะ<br>⋯ วงใน Lv1 = ทางข้ามซี่ · ❓ ??? = ซ่อนจนได้ในเรื่อง</div>
+<div class="card" style="left:20px;bottom:18px;width:330px"><h3>รูปทรง</h3>○ ค่าพลัง ≤ 3 ขั้น · 1 แต้ม/ขั้น · สีตามค่าพลัง<br><span style="color:#e0663f">●</span>⚔️ <span style="color:#f29a3a">●</span>💥 <span style="color:#6f9fd8">●</span>🛡️ <span style="color:#e05a7a">●</span>❤️ <span style="color:#e8c040">●</span>⚡ <span style="color:#7cc46a">●</span>👟<br>⬡ สกิล 2 แต้ม ซื้อครั้งเดียว: Lv1 → Lv2 → Lv3 เลือก 1 → Lv4<br>ป้ายครีม = ต้องลงแต้มในทางที่เกาะ<br>⋯ วงใน Lv1 = ทางข้ามซี่ · ❓ ??? = ซ่อนจนได้ในเรื่อง</div>
 <div class="card" style="right:20px;bottom:18px;width:290px"><h3>สกิล</h3>💥 ระหว่าง ⚔️🛡️ · ❓ ระหว่าง 🛡️❤️<br>⚡ สายฟ้า เกาะ ⚔️ · 🦅 บิน เกาะ ⚡<br>ช่องว่าง ❤️⚡ และรอบนอก = สกิลใหม่</div>`;
 document.getElementById('L').innerHTML = h;
 </script>

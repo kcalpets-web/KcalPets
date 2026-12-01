@@ -12,7 +12,7 @@ svg{position:absolute;left:0;top:0}
 .hd{position:absolute;width:112px;text-align:center;border-radius:14px;padding:4px 2px;background:#2b3038;border:2.5px solid var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 40%,transparent)}
 .hd b{display:block;font-size:16px;white-space:nowrap}.hd small{font-size:10.5px;color:#b8ad9c}
 .st{position:absolute;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:radial-gradient(circle at 35% 30%,#6b5547,#3b2f29);border:3px solid var(--c);box-shadow:0 2px 0 #0006}
-.st.r2{width:40px;height:40px;font-size:18px;border-width:3.5px}
+.st.one{width:26px;height:26px;font-size:12px;border-style:dashed}
 .lb{position:absolute;width:110px;text-align:center;font-size:10.5px;color:#d8cdbd;line-height:1.1;pointer-events:none}
 .lb span{background:#22262de0;border-radius:6px;padding:0 4px;white-space:nowrap}
 .hx{position:absolute;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#f3cf6a,#a87a22);display:flex;align-items:center;justify-content:center}
@@ -35,14 +35,14 @@ svg{position:absolute;left:0;top:0}
 .sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
 </style></head><body>
 <h1>🌱 ต้นไม้สกิล · KEALEE</h1>
-<p class="sub">ค่าพลังเป็น <b>ลำต้นหลัก 4 ต้น</b> (ลงลึก = เลเวลสูง) · <b>สกิลแตกกิ่งออกข้าง</b> สกิลที่ใช้ค่าพลัง 2 อย่างอยู่ระหว่าง 2 ลำต้น · ปลดสกิลต้องลงขั้นในลำต้นที่มันเกาะให้ครบ</p>
+<p class="sub"><b>4 ทาง</b> เอียงไปค่าพลังหนึ่ง (~55–60%) แต่ปนค่าอื่น · ลงลึก = เลเวลสูง · <b>สกิลแตกกิ่ง</b> ระหว่างทาง · ปลดสกิลต้องลงแต้มในทางที่เกาะให้ครบ</p>
 <div id="tree"></div>
 <div class="leg" id="leg"></div>
 <script src="skilltree-data.js"></script>
 <script>
 const CX = c => 125 + c * 116, RY = r => r < 0 ? 46 : 270 + r * 72;
 const by = Object.fromEntries(ST.nodes.map(n => [n.id, n])), TC = Object.fromEntries(ST.trunks.map(t => [t.k, t])), SC = Object.fromEntries(ST.skills.map(s => [s.k, s]));
-const P = n => [CX(n.pos.col), RY(n.pos.row)], col = n => n.hidden ? '#7a7f88' : n.trunk ? TC[n.trunk].c : n.skill ? SC[n.skill].c : '#d9c79a', IC = n => n.hidden ? '❓' : n.ic;
+const P = n => [CX(n.pos.col), RY(n.pos.row)], col = n => n.hidden ? '#7a7f88' : n.kind === 'stat' ? n.c : n.trunk ? TC[n.trunk].c : n.skill ? SC[n.skill].c : '#d9c79a', IC = n => n.hidden ? '❓' : n.ic;
 const SHORT = { atk: '+4 ⚔️', crit: 'คริ +1%', critd: 'แรงคริ +7%', def: '+4 🛡️', grit: 'อึดใกล้ตาย', still: 'ไม่สะดุ้ง', hp: '+20 ❤️', en: '+3 ⚡', spd: 'เร็ว +1%', refill: 'ฟื้นไว', light: 'ตัวเบา', tire: 'ไม่เหนื่อย' };
 const HI = { atk: '⚔️', def: '🛡️', hp: '❤️', en: '⚡' };
 let h = '', HD = '', s = '<svg width="1160" height="1215">';
@@ -54,6 +54,7 @@ for (const t of ST.trunks) { const x = CX(t.col); s += `<path d="M${CX(4)} ${RY(
 const done = new Set();
 for (const n of ST.nodes) for (const id of n.links) { const k = [n.id, id].sort().join(); if (done.has(k)) continue; done.add(k); const m = by[id];
   if (n.trunk && m.trunk && n.pos.row === m.pos.row) { if (Math.abs(n.pos.col - m.pos.col) === 2) { const [x1, y1] = P(n), [x2] = P(m); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y1}" stroke="#d9c79a" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".75"/>` } continue }
+  if (n.twig || m.twig) { const [x1, y1] = P(n), [x2, y2] = P(m); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${TC[n.trunk].c}" stroke-width="4" stroke-linecap="round" opacity=".9"/>`; continue }
   if (n.kind === 'root' || m.kind === 'root' || (n.trunk && m.trunk)) continue;
   let [x1, y1] = P(n), [x2, y2] = P(m); const fu = n.kind === 'future' || m.kind === 'future', c = fu ? '#ffffff40' : col(n.skill ? n : m);
   if (y1 === y2) { s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${fu ? 2.5 : 4.5}" ${fu ? 'stroke-dasharray="4 6"' : ''}/>`; continue }
@@ -63,7 +64,7 @@ for (const n of ST.nodes) for (const id of n.links) { const k = [n.id, id].sort(
 h += s + '</svg>' + HD;
 h += `<div class="root" style="left:${CX(4) - 36}px;top:${RY(-1) - 36}px">🌱</div>`;
 for (const n of ST.nodes) { const [x, y] = P(n);
-  if (n.kind === 'stat') { const big = n.maxRank >= 5; h += `<div class="st ${big ? 'r2' : ''}" style="left:${x - (big ? 20 : 17)}px;top:${y - (big ? 20 : 17)}px;--c:${col(n)}">${n.ic}</div><div class="lb" style="left:${x - 55}px;top:${y + (big ? 21 : 18)}px"><span>${SHORT[n.stat]}${n.maxRank > 1 ? ' ×' + n.maxRank : ''}</span></div>` }
+  if (n.kind === 'stat') { const one = n.maxRank === 1, w = one ? 13 : 17; h += `<div class="st ${one ? 'one' : ''}" style="left:${x - w}px;top:${y - w}px;--c:${col(n)}">${n.ic}</div>` }
   else if (n.kind === 'skill') { const S = SC[n.skill]; h += `<div class="hx k ${n.hidden ? 'hid' : ''}" style="left:${x - 33}px;top:${y - 29}px;--c:${col(n)}"><i>${IC(n)}</i></div><div class="lvb" style="left:${x + 18}px;top:${y - 33}px">Lv${n.sk}</div><div class="need" style="left:${x - 60}px;top:${y + 31}px"><span>${n.need.from.map(f => HI[f]).join('+')} ${n.need.n}</span></div>`;
     if (n.sk === 1) h += `<div class="sn" style="left:${x - 75}px;top:${y - 66}px;--c:${col(n)}"><span>${n.hidden ? '❓ ???' : S.ic + ' ' + S.n}</span></div>` }
   else if (n.kind === 'branch') h += `<div class="hx br ${n.hidden ? 'hid' : ''}" style="left:${x - 25}px;top:${y - 22}px;--c:${col(n)}"><i>${IC(n)}</i></div><div class="lb" style="left:${x - 55}px;top:${y + 24}px;font-weight:800;color:#fff3d6"><span>${n.hidden ? '???' : n.n.split('· ')[1].replace(/ \(.+\)/, '')}</span></div>`;
@@ -73,7 +74,7 @@ for (const k of ST.skills) { const a = by[k.k + '_sk3a'], [x, y] = [CX(Math.roun
 document.getElementById('tree').innerHTML = h;
 const tc = ST.trunks.reduce((a, t) => a + ST.trunkCost(t.k), 0), sc = ST.skills.reduce((a, k) => a + ST.skillCost(k.k), 0);
 document.getElementById('leg').innerHTML = `
-<div class="card"><h3>รูปทรง</h3>○ ค่าพลังบนลำต้น · 1 แต้ม/ขั้น (ขั้นละนิด อัปได้ทุกเลเวล)<br>⬡ สกิล Lv1 (8) · Lv2 (10) · Lv3 คู่ เลือก 1 (12)<br>ป้ายครีม = ต้องลงแต้มในลำต้นที่เกาะ<br>⬡ จาง = สกิลใหม่/ Lv4 (อนาคต)<br>❓ ??? = ซ่อนจนได้ในเรื่อง (🌳 อัญมณี 7 เม็ด)</div>
+<div class="card"><h3>รูปทรง</h3>○ ค่าพลัง ≤ 3 ขั้น · 1 แต้ม/ขั้น · สีตามค่าพลัง <span style="color:#e0663f">●</span>⚔️ <span style="color:#f29a3a">●</span>💥 <span style="color:#6f9fd8">●</span>🛡️ <span style="color:#e05a7a">●</span>❤️ <span style="color:#e8c040">●</span>⚡ <span style="color:#7cc46a">●</span>👟<br>⬡ สกิล 2 แต้ม ซื้อครั้งเดียว: Lv1 → Lv2 → Lv3 เลือก 1<br>ป้ายครีม = ต้องลงแต้มในทางที่เกาะ (ค่าอะไรก็ได้)<br>⬡ จาง = สกิลใหม่/ Lv4 (อนาคต)<br>❓ ??? = ซ่อนจนได้ในเรื่อง (🌳 อัญมณี 7 เม็ด)</div>
 <div class="card"><h3>ลำต้น ${tc} แต้ม · สกิล ${sc} แต้ม</h3>${ST.trunks.map(t => `<span class="sw" style="background:${t.c}"></span>${t.ic} ${t.n} <b>${ST.trunkCost(t.k)}</b>`).join(' · ')}<br>${ST.skills.map(k => `${k.ic} ${k.n} <b>${ST.skillCost(k.k)}</b>`).join(' · ')}</div>
 <div class="card"><h3>แต้ม</h3>มี <b>${ST.total()}</b> = 3 แต้ม/เลเวล (147) + บอสอาณาจักร 7<br>ทั้งต้น = <b>${tc + sc}</b> (${((tc + sc) / ST.total()).toFixed(1)}×) → เลือกลำต้นหลัก ~2 + สกิล 2<br>ซื้อได้เมื่อ เลเวลถึง + ติดกับช่องที่มี + (สกิล) ลงลำต้นครบ<br>🦅 💥 ได้จากต้นไม้อย่างเดียว · ⚡ ต้องชนะปลาไหลก่อน</div>`;
 </script>
