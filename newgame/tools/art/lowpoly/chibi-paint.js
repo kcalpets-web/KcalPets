@@ -90,8 +90,11 @@ class Painter {
       if (io && n.dot(cen.clone().sub(io)) < 0) { n.negate(); vs = [A, C, B] }
       if (o.keep && !o.keep(cen, n)) continue;
       const jit = 1 + vr * (this.R() - .5) * 2;
+      /* facet mode (flat low-poly): one region colour per triangle, sampled at the centroid, ± vr value variation */
+      const fc = o.facet ? (typeof o.base === 'function' ? o.base(cen, n, (A.t + B.t + C.t) / 3, A.a, cen) : o.base).clone().multiplyScalar(jit) : null;
       for (const v of vs) {
-        const p = v.p; let c = typeof o.base === 'function' ? o.base(p, n, v.t, v.a, cen) : o.base; c = c.clone();
+        const p = v.p; let c = fc ? fc.clone() : typeof o.base === 'function' ? o.base(p, n, v.t, v.a, cen) : o.base; c = c.clone();
+        if (fc) { const q = o.xf ? p.clone().applyMatrix4(o.xf) : this.warp ? this.warp(p) : p; K.p.push(q.x, q.y, q.z); c.toArray(K.c, K.c.length); K.g.push(grp); K.uv.push(0, 0); continue }
         if (!o.flat) {
           const g = o.y1 !== undefined ? sstep(o.y0, o.y1, p.y) : v.t, gv = (o.lo ?? .8) + ((o.hi ?? 1.06) - (o.lo ?? .8)) * g;
           c.multiplyScalar(gv * jit);

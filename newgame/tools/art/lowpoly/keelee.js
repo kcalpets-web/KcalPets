@@ -6,6 +6,7 @@
 import * as THREE from '../../../lib/three.module.min.js';
 import { tube, box, Painter } from './chibi-paint.js';
 import { buildBase, M } from './base-body.js';
+import { rimMaterial } from '../wolf/free/lowpoly.js';
 const V = THREE.Vector3, col = h => new THREE.Color(h), sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
 const vx = (p, t = 0, a = 0) => ({ p, t, a });
 
@@ -61,7 +62,10 @@ const PAL = {
 };
 export function keelee(o = {}) {
   const C = {}; for (const k in PAL) C[k] = col(PAL[k]);
+  /* style: 'paint' (default · smooth painted gradients + brush textures) | 'lp' (Night Howl: hard flat facets, one region colour per facet ±7%, moon-side fresnel rim) */
+  const LP = o.style === 'lp'; if (LP && !o.eyes) o = Object.assign({}, o, { eyes: 'A' });
   const B = new Painter(11), R = B.R;
+  if (LP) { const add0 = B.add.bind(B); B.add = (T, op) => add0(T, op.flat ? Object.assign({}, op, { layer: 'f' }) : Object.assign({}, op, { facet: true, tex: '', layer: op.layer === 'f' ? 'f' : 'b', crease: false, vr: .07, hj: 0 })) }
   const SK = { nolight: true, vr: 0, hj: 0 };
   /* --- base body: head skin (planar), neck, torso under the clothes, arms, gloved hands, stockinged legs, booted feet --- */
   buildBase(B, part => ({
@@ -74,7 +78,7 @@ export function keelee(o = {}) {
   /* --- our head: same chin (.684) and skull top as the base; wider soft-shield face (cheeks ±.11), rounded jaw to a gentle point, 18 smooth sides --- */
   const KH = [[.684, .016, .09, .02], [.69, .03, .099, .035], [.7, .046, .108, .052], [.715, .064, .116, .07], [.735, .084, .124, .09], [.76, .1, .129, .104], [.79, .109, .131, .114], [.82, .111, .13, .119], [.855, .108, .126, .121],
     [.895, .098, .115, .119], [.935, .078, .093, .104], [.96, .044, .055, .066], [.968, .01, .012, .015]];
-  const HT = tube(KH.map(([y, sd, f, b]) => ({ p: [0, y, 0], f, b, s: sd })), 18, { ref: new V(0, 0, 1), rot: Math.PI / 18, cap0: false, cap1: .001, R });
+  const NH = LP ? 10 : 18, HT = tube(KH.map(([y, sd, f, b]) => ({ p: [0, y, 0], f, b, s: sd })).filter((_, i) => !LP || i % 2 === 0 || i === KH.length - 1), NH, { ref: new V(0, 0, 1), rot: Math.PI / NH, cap0: false, cap1: .001, R });
   B.add(HT, { tex: 'skin', layer: 's', nolight: true, vr: 0, hj: 0, lo: 1, hi: 1, y0: 0, y1: 1, ao: [[.85, .018, .15]], base: (p) => { const c = C.skinB.clone().lerp(C.skinT, sstep(.69, .82, p.y)), ch = Math.exp(-(((Math.abs(p.x) - .066) / .028) ** 2) - (((p.y - .768) / .018) ** 2)) * sstep(.06, .1, p.z); return c.lerp(C.blush, ch * .42).multiplyScalar(1 - .1 * sstep(.07, .088, Math.abs(p.x)) * sstep(.86, .82, p.y) * sstep(.69, .73, p.y)) } });
   /* --- face: big low eyes (y .80, centres ±.045), brown iris + catchlight, lid stroke, gentle brows, small mouth with a lower-lip shade, nose dot --- */
   const F = (T, c) => B.add(T, { base: c, flat: true, layer: 'f' });
@@ -211,5 +215,16 @@ export function keelee(o = {}) {
     B.add(tube([.01, .022, .034, .045].map(u => ({ p: g0.clone().addScaledVector(d, u).toArray(), f: .007, s: .007, sp: .1 })), 8, { cap0: false, cap1: false, R }), { noShadow: 1, tex: 'cloth', base: (p, n, t) => (Math.floor(t * 6) % 2 ? C.grip : C.grip.clone().multiplyScalar(.72)), y0: .63, y1: .68, lo: .9, hi: 1.05, vr: .01 });
     const pm = g0.clone().addScaledVector(d, .048); B.add(tube([[0, .006], [.004, .008], [.009, .01], [.015, .008], [.019, .003]].map(([u, r]) => ({ p: pm.clone().addScaledVector(d, u).toArray(), f: r, s: r })), 10, { cap0: false, cap1: .003, R }), { noShadow: 1, base: C.brass, y0: .66, y1: .7, lo: .85, hi: 1.12, vr: .01 });
     for (const t of [.3, .7]) B.add(tube([-.007, .007].map(u => ({ p: P(t + u / Lh).toArray(), f: .013, s: .023 })), 8, { ref: new V(0, 0, -1), cap0: false, cap1: false, R }), { noShadow: 1, tex: 'leather', base: C.belt, y0: .3, y1: .6, lo: .85, hi: 1.05, vr: .01 }) }
-  const G = B.group({ rim: .18 }); G.userData.name = ['คีลี นักเดินทาง', 'KEELEE adventurer']; return G;
+  const G = LP ? lpGroup(B) : B.group({ rim: .18 }); G.userData.name = ['คีลี นักเดินทาง', 'KEELEE adventurer']; return G;
+}
+/* Night Howl rendering: every layer merged into one flat-shaded mesh with the wolf's moon-side fresnel rim (decals on a polygon-offset layer) */
+function lpGroup(B) {
+  const G = new THREE.Group(), mats = []; let tris = 0;
+  const mk = (keys, matOpt) => { const p = [], c = []; for (const k of keys) { p.push(...B.L[k].p); c.push(...B.L[k].c) } if (!p.length) return;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals();
+    const m = rimMaterial(matOpt); m.side = THREE.DoubleSide; const mesh = new THREE.Mesh(g, m); mesh.castShadow = !matOpt.mat; mesh.receiveShadow = true; G.add(mesh); mats.push(m); tris += p.length / 9 };
+  const keys = Object.keys(B.L);
+  mk(keys.filter(k => !k.startsWith('f|')), { amt: 1.15, pow: 2.0 });
+  mk(keys.filter(k => k.startsWith('f|')), { amt: .3, pow: 2.0, mat: { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } });
+  G.userData.mats = mats; G.userData.tris = tris; return G;
 }
