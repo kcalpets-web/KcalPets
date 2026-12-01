@@ -1,0 +1,107 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Quick Bar Mock</title>
+<!-- mock only (no game code) · 8-slot quick bar options A/B/C on the real l4 HUD · shoot: node shoot-mocks.js -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2030;--paper:#fff8ee;--g:#9a9fae;--gr:#3fae5a;--bl:#3d8cf0;--pu:#a456f0;--go:#f0b020}
+*{box-sizing:border-box}
+body{margin:0;background:#211c20;font-family:'Noto Sans Thai',system-ui,sans-serif;color:#fff;padding:22px 24px 26px;width:max-content}
+h1{margin:0 0 4px;font:900 24px 'Noto Sans Thai';color:#ffd86a}
+.sub{margin:0 0 16px;font:600 13px 'Noto Sans Thai';color:#d8cfc6}
+.row{display:flex;gap:26px;align-items:flex-start}
+.col{width:390px}
+.lab{font:900 19px 'Noto Sans Thai';color:#ffd86a;margin:0 0 8px;height:28px;white-space:nowrap}
+.lab span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#ffd86a;color:#2a2030;margin-right:8px}
+.ph{position:relative;width:390px;height:844px;border-radius:30px;overflow:hidden;background:url(hud-base.png) 0 0/390px 844px;outline:3px solid #000}
+.note{margin-top:10px;font:600 12.5px/1.55 'Noto Sans Thai';color:#e8ddd2}
+.note b{color:#9be08a}.note i{font-style:normal;color:#ff9a8a;font-weight:700}
+/* slot */
+.s{position:absolute;border-radius:12px;background:#2a2030b8;border:3px solid var(--c,#fff9);display:grid;place-items:center}
+.s img{width:62%;height:62%}
+.s small{position:absolute;left:3px;top:0;font:900 10px system-ui;color:#fff;text-shadow:0 1px 2px #000}
+.s.on{background:#fff8ec;box-shadow:0 0 0 3px #ffd23f,0 0 14px #ffd23faa;transform:translateY(-4px)}
+.s.on small{color:#2a2030;text-shadow:none}
+.s.em{border-style:dashed;border-color:#fff7}.s.em::after{content:'+';font:900 18px system-ui;color:#fffa}
+.g{--c:var(--g)}.gr{--c:var(--gr)}.bl{--c:var(--bl)}.pu{--c:var(--pu)}.go{--c:var(--go)}
+.tag{position:absolute;white-space:nowrap;font:800 11px 'Noto Sans Thai';padding:2px 8px;border-radius:9px;background:var(--paper);color:var(--ink);border:2px solid var(--ink)}
+.pad{position:absolute;white-space:nowrap;font:800 10.5px 'Noto Sans Thai';padding:2px 7px;border-radius:9px;background:#2a2030d8;color:#fff}
+.pad kbd{font:900 9.5px system-ui;background:#fff;color:#2a2030;border-radius:4px;padding:0 3px;margin:0 1px}
+.call{position:absolute;font:800 11px/1.35 'Noto Sans Thai';padding:4px 8px;border-radius:10px;background:#ffd86a;color:#2a2030;box-shadow:0 2px 0 #0004;white-space:nowrap}
+.dots{position:absolute;display:flex;gap:6px}.dots i{width:7px;height:7px;border-radius:50%;background:#fff8;box-shadow:0 1px 2px #0008}.dots i.on{background:#fff;width:18px;border-radius:4px}
+/* option C popup */
+.pop{position:absolute;background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 #0004;padding:8px 10px 8px;color:var(--ink)}
+.pop h3{margin:0 0 6px;font:900 14px 'Noto Sans Thai';display:flex;align-items:center;gap:6px}
+.pop h3 em{margin-left:auto;font:700 10.5px 'Noto Sans Thai';color:#7a6a58;font-style:normal}
+.grid{display:grid;grid-template-columns:repeat(4,53px);gap:8px}
+.pop .s{position:relative;width:53px;height:53px;background:#fff;border-width:3px}
+.pop .s small{color:#7a6a58;text-shadow:none}
+.pop .s.on{background:#fffbe6;transform:none}
+.pop .nm{font:700 9.5px 'Noto Sans Thai';color:#7a6a58;text-align:center;margin-top:1px;white-space:nowrap}
+.cell{display:flex;flex-direction:column;align-items:center}
+.pop .ft{margin-top:6px;font:700 10.5px 'Noto Sans Thai';color:#7a6a58}
+.qbtn{position:absolute;width:50px;height:50px;border-radius:15px;background:#fff8ec;border:3px solid #ffd23f;box-shadow:0 0 0 3px #ffd23f66;display:grid;place-items:center}
+.qbtn img{width:34px;height:34px}.qbtn small{position:absolute;right:3px;bottom:0;font:900 10px system-ui;color:#2a2030}
+.qbtn .gd{position:absolute;left:-6px;top:-7px;width:20px;height:20px;border-radius:50%;background:#2a2030;color:#fff;display:grid;place-items:center;font:900 11px system-ui;border:2px solid #fff}
+.dim{position:absolute;inset:0;background:#0003}
+.legend{display:flex;gap:12px;margin:0 0 14px;font:700 12px 'Noto Sans Thai';color:#d8cfc6;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:3px solid var(--c);vertical-align:-2px;margin-right:4px;background:#fff}
+</style></head><body>
+<h1>🎒 แถบด่วน 8 ช่อง · 3 แบบให้เลือก</h1>
+<p class="sub">แทนแถบ 3 ช่องเดิม · แตะช่อง = ถือ · ค้างช่อง = เลือกของใส่ช่อง · ช่องที่ถืออยู่ = กรอบทอง ยกขึ้น · ตัวเลข 1–8 มุมซ้ายบน · สีกรอบ = ความหายาก · วางบนหน้าจอจริง (จอย ปุ่ม หัวใจ แผนที่เล็ก) ขนาด 390×844</p>
+<div class="legend">สีกรอบ: <span><i style="--c:var(--g)"></i>ธรรมดา</span><span><i style="--c:var(--gr)"></i>ดี</span><span><i style="--c:var(--bl)"></i>หายาก</span><span><i style="--c:var(--pu)"></i>เอพิก</span><span><i style="--c:var(--go)"></i>ตำนาน</span><span><i style="--c:#fff9;border-style:dashed;background:#2a2030"></i>ว่าง (แตะ = เลือก)</span></div>
+<div class="row">
+
+<!-- ===== A: one row of 8 above the stick ===== -->
+<div class="col"><div class="lab"><span>A</span>แถวเดียว 8 ช่อง เหนือจอย</div>
+<div class="ph" id="A"></div>
+<div class="note"><b>ข้อดี:</b> เห็นครบ 8 ช่องตลอด แตะครั้งเดียวสลับได้ทันที เหมือนแถบไอเทมเกม PC<br><i>ข้อเสีย:</i> ช่องเล็ก (40 px) นิ้วโป้งขวาเอื้อมช่อง 1–3 ยาก · บังเท้าตัวละครนิดหน่อย</div>
+</div>
+
+<!-- ===== B: 4 visible + page dots ===== -->
+<div class="col"><div class="lab"><span>B</span>4 ช่อง + ปัดดูหน้า 5–8</div>
+<div class="ph" id="B"></div>
+<div class="note"><b>ข้อดี:</b> ช่องใหญ่ (50 px) อยู่ใต้นิ้วโป้งซ้ายพอดี ไม่บังตัวละคร · หน้า 1 = ของสู้ หน้า 2 = ของฟาร์ม<br><i>ข้อเสีย:</i> ช่อง 5–8 ต้องปัดก่อน (2 จังหวะ) · ปัดผิดอาจไปโดนจอยถ้าเร่งรีบ</div>
+</div>
+
+<!-- ===== C: one quick button → 2×4 pop-up ===== -->
+<div class="col"><div class="lab"><span>C</span>ปุ่มด่วนปุ่มเดียว → ตาราง 2×4</div>
+<div class="ph" id="C"></div>
+<div class="note"><b>ข้อดี:</b> หน้าจอสะอาดที่สุด (ปุ่มเดียวตรงที่เดิม) · ช่องใหญ่มีชื่อของ · ใช้กับจอยเกมได้ดี<br><i>ข้อเสีย:</i> สลับของต้อง 2 แตะเสมอ (เปิด → เลือก) · ตารางเปิดบังกลางจอขณะสู้</div>
+</div>
+</div>
+
+<script>
+const I=n=>'../../../assets/icons/'+n+'.svg';
+const SL=[ // icon, rarity, name
+ ['1f5e1','bl','ดาบเหล็ก'],['1f3f9','gr','ธนูไม้'],['26cf','g','อีเต้อ'],['1fa93','g','ขวาน'],
+ ['1f33e','g','เคียว'],['1fa8f','gr','จอบ'],['1faa2','g','เชือก'],['1f3a3','pu','เบ็ดทอง']];
+const slot=(i,x,y,w,on,extra='')=>{const[ic,r]=SL[i];return `<div class="s ${r}${on?' on':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;${extra}"><img src="${I(ic)}"><small>${i+1}</small></div>`};
+// A
+{let h='',w=40,gap=5,x0=(390-(8*w+7*gap))/2,y=566;
+ for(let i=0;i<8;i++)h+=slot(i,x0+i*(w+gap),y,w,i===0);
+ h+=`<div class="tag" style="left:${x0-4}px;top:${y-30}px">⚔️ ดาบเหล็ก</div>`;
+ h+=`<div class="pad" style="left:${x0+232}px;top:${y-25}px"><kbd>L1</kbd><kbd>R1</kbd> / <kbd>◀</kbd><kbd>▶</kbd> เลื่อนช่อง</div>`;
+ h+=`<div class="call" style="left:14px;top:330px">แตะช่อง = ถือ · ค้างช่อง = เลือกของ (ทั้ง 8 ช่อง)</div>`;
+ document.getElementById('A').innerHTML=h}
+// B
+{let h='',w=50,gap=7,x0=14,y=604;
+ for(let i=0;i<4;i++)h+=slot(i,x0+i*(w+gap),y,w,i===0);
+ h+='<div class="dots" style="left:'+(x0+w*2+gap*1.5-16)+'px;top:'+(y+w+6)+'px"><i class="on"></i><i></i></div>';
+ h+=`<div class="tag" style="left:${x0}px;top:${y-30}px">⚔️ ดาบเหล็ก</div>`;
+ h+=`<div class="pad" style="left:${x0+108}px;top:${y-26}px"><kbd>L1</kbd><kbd>R1</kbd> / <kbd>◀</kbd><kbd>▶</kbd> เลื่อนช่อง</div>`;
+ h+=`<div class="call" style="left:14px;top:420px">← ปัดแถบซ้าย = ช่อง 5–8 (ของฟาร์ม)</div>`;
+ // inset: page 2 preview
+ h+=`<div style="position:absolute;left:14px;top:318px;width:236px;padding:6px 8px 8px;border-radius:14px;background:#2a2030d0;border:2px dashed #fff8">
+   <div style="font:800 10.5px 'Noto Sans Thai';color:#ffd86a;margin-bottom:4px">หน้า 2 (หลังปัด)</div>
+   <div style="position:relative;height:46px">${[4,5,6,7].map((i,k)=>slot(i,k*54,0,44,false)).join('')}</div></div>`;
+ document.getElementById('B').innerHTML=h}
+// C
+{let h='<div class="dim"></div>';
+ h+=`<div class="pop" style="left:42px;top:378px;width:274px"><h3>🎒 ช่องด่วน<em>ค้าง = เปลี่ยนของ</em></h3><div class="grid">`+
+   SL.map((s,i)=>`<div class="cell">${slot(i,0,0,53,i===0).replace('position:absolute','')}<div class="nm">${s[2]}</div></div>`).join('')+
+   `</div><div class="ft">🎮 <b>ค้าง L1</b> เปิด · <b>◀▶▲▼</b> เลือก · <b>A</b> ถือ</div></div>`;
+ h+=`<div class="qbtn" style="left:325px;top:557px"><img src="${I('1f5e1')}"><small>1</small></div>`;
+ h+=`<div class="call" style="left:122px;top:597px;padding:2px 7px">ปุ่มด่วน: แตะ = เปิด/ปิด ↗</div>`;
+ h+=`<div class="tag" style="left:42px;top:348px">แตะช่อง = ถือ แล้วปิดเอง</div>`;
+ document.getElementById('C').innerHTML=h}
+</script>
+</body></html>

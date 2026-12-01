@@ -1,0 +1,153 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Bag Shop Mock</title>
+<!-- mock only (no game code) · bag upgrade shop + bag view with the new cap · shoot: node shoot-mocks.js bagshop-mock -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2030;--paper:#fff8ee;--soft:#f1e6d4;--mut:#7a6a58;--g:#9a9fae;--gr:#3fae5a;--bl:#3d8cf0;--pu:#a456f0;--go:#f0b020;--red:#d9443a}
+*{box-sizing:border-box}
+body{margin:0;background:#211c20;font-family:'Noto Sans Thai',system-ui,sans-serif;color:#fff;padding:22px 24px 26px;width:max-content}
+h1{margin:0 0 4px;font:900 24px 'Noto Sans Thai';color:#ffd86a}
+.sub{margin:0 0 16px;font:600 13px 'Noto Sans Thai';color:#d8cfc6}
+.row{display:flex;gap:26px;align-items:flex-start}.col{width:390px}
+.lab{font:900 19px 'Noto Sans Thai';color:#ffd86a;margin:0 0 8px}
+.lab span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#ffd86a;color:#2a2030;margin-right:8px}
+.ph{position:relative;width:390px;height:844px;border-radius:30px;overflow:hidden;outline:3px solid #000;color:var(--ink)}
+.bg{position:absolute;inset:-20px;background:url(hud-base.png) 20px 20px/390px 844px;filter:blur(7px) brightness(.62)}
+.note{margin-top:10px;font:600 12.5px/1.55 'Noto Sans Thai';color:#e8ddd2}
+/* header */
+.hd{position:absolute;left:14px;right:14px;top:14px;display:flex;align-items:center;gap:10px}
+.back{width:44px;height:44px;border-radius:13px;border:3px solid #fffa;background:#ffffff22;display:grid;place-items:center;color:#fff;font:900 22px system-ui}
+.hd h2{margin:0;flex:1;font:900 18px 'Noto Sans Thai';color:#fff;text-shadow:0 1px 2px #0008;white-space:nowrap}
+.coin{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:1px 9px;font:900 13px system-ui;color:var(--ink);white-space:nowrap}
+/* npc */
+.npc{position:absolute;left:14px;right:14px;top:70px;display:flex;gap:10px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:6px 10px 6px 6px;box-shadow:0 3px 0 #0004}
+.npc .pt{width:66px;height:66px;border-radius:14px;background:#f3dcb8;flex-shrink:0;overflow:hidden}
+.npc b{font:900 15px 'Noto Sans Thai'}.npc b small{font:700 11px 'Noto Sans Thai';color:var(--mut);margin-left:4px}
+.npc p{margin:2px 0 0;font:600 11.5px/1.45 'Noto Sans Thai';color:#5a4a48}
+/* list */
+.list{position:absolute;left:14px;right:14px;top:162px;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:4px 8px;box-shadow:0 3px 0 #0004}
+.it{display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:2px dashed #e6d8c2;height:48px}.it:last-child{border-bottom:0}
+.it.sel{background:#fff4d0;border-radius:12px;outline:3px solid #ffd23f;border-bottom-color:transparent;margin:0 -4px;padding:5px 6px}
+.ic{width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.tx{flex:1;min-width:0}
+.tx b{display:block;font:900 13.5px 'Noto Sans Thai';white-space:nowrap}.tx b em{font-style:normal;color:#2f8a4a}
+.tx span{display:block;font:700 11px 'Noto Sans Thai';color:var(--mut);white-space:nowrap}
+.tx span .no{color:var(--red)}
+.pips{display:inline-flex;gap:2px;margin-left:6px;vertical-align:1px}.pips i{width:7px;height:7px;border-radius:2px;background:#e0d2bc}.pips i.f{background:#3fae6a}
+.bt{flex-shrink:0;min-width:56px;height:34px;border-radius:11px;border:2px solid var(--ink);font:900 13px 'Noto Sans Thai';display:grid;place-items:center;padding:0 8px;box-shadow:0 2px 0 #0003}
+.bt.ok{background:#3fae6a;color:#fff}.bt.no{background:#c9beb0;color:#5a4a48}.bt.mx{background:#ffd23f;color:var(--ink)}
+.hide{display:inline-block;width:12px;height:10px;background:#a0643a;border-radius:3px 6px 3px 6px;vertical-align:-1px;margin-right:2px}
+/* detail */
+.det{position:absolute;left:0;right:0;bottom:0;height:206px;background:var(--paper);border-top:3px solid var(--ink);border-radius:22px 22px 0 0;padding:12px 16px}
+.det h3{margin:0;font:900 17px 'Noto Sans Thai';display:flex;align-items:center;gap:8px}.det h3 small{margin-left:auto;font:800 12px 'Noto Sans Thai';color:var(--mut)}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:10px 0 2px}
+.steps i{height:12px;border-radius:6px;background:#e6d8c2;border:2px solid #d4c2a6}.steps i.f{background:#3fae6a;border-color:#2f8a4a}.steps i.n{background:repeating-linear-gradient(45deg,#ffd23f 0 5px,#ffe88a 5px 10px);border-color:#e0a020}
+.stl{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font:800 10.5px system-ui;color:var(--mut);text-align:center}.stl .n{color:#b07a00}
+.cost{display:flex;gap:6px;margin:9px 0}
+.ch{border:2px solid #9ad0a0;background:#eef9ee;border-radius:11px;padding:2px 9px;font:800 12px 'Noto Sans Thai';white-space:nowrap}.ch.bad{border-color:#f0a8a0;background:#fdeeee}
+.big{height:48px;border-radius:15px;border:3px solid var(--ink);background:#3fae6a;color:#fff;font:900 17px 'Noto Sans Thai';display:grid;place-items:center;box-shadow:0 4px 0 #0004}
+/* bag */
+.tabs{position:absolute;left:12px;top:70px;width:70px;display:flex;flex-direction:column;gap:6px}
+.tb{position:relative;height:50px;border-radius:13px;background:var(--paper);border:2px solid #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 10px 'Noto Sans Thai';line-height:1.2}
+.tb .e{font-size:16px}.tb small{font:800 9px system-ui;color:var(--mut)}
+.tb.on{background:#ffd23f;border:3px solid var(--ink)}.tb.on small{color:var(--ink)}
+.tb .fb{position:absolute;right:-7px;top:-6px;background:var(--red);color:#fff;font:900 9px 'Noto Sans Thai';border-radius:8px;padding:0 5px;border:2px solid #fff}
+.tb .fb.w{background:#f08a20}
+.main{position:absolute;left:92px;right:12px;top:70px}
+.mh{display:flex;align-items:center;gap:6px;color:#fff;font:800 13px 'Noto Sans Thai';text-shadow:0 1px 2px #0008;margin-bottom:6px;white-space:nowrap}
+.cap{background:var(--red);color:#fff;border:2px solid #fff;border-radius:10px;padding:0 8px;font:900 13px system-ui;text-shadow:none}
+.full{background:#fdeeee;border:3px solid var(--red);border-radius:14px;padding:6px 8px;color:var(--ink);display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.full b{display:block;font:900 13px 'Noto Sans Thai';color:var(--red)}.full span{display:block;font:700 10.5px/1.35 'Noto Sans Thai';color:#5a4a48}
+.full .go{flex-shrink:0;height:34px;border-radius:11px;border:2px solid var(--ink);background:#ffd23f;font:900 11.5px 'Noto Sans Thai';display:grid;place-items:center;padding:0 7px;line-height:1.15;text-align:center}
+.bg5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.c{aspect-ratio:1;border-radius:11px;background:var(--paper);border:3px solid var(--c);display:grid;place-items:center;position:relative}
+.c img{width:64%;height:64%}.c.on{box-shadow:0 0 0 3px #ffd23f}.c .h{position:absolute;right:1px;top:-2px;font-size:10px}
+.g{--c:var(--g)}.gr{--c:var(--gr)}.bl{--c:var(--bl)}.pu{--c:var(--pu)}.go{--c:var(--go)}
+.pg{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;color:#fff;font:900 13px 'Noto Sans Thai'}
+.pg i{font-style:normal;width:40px;height:32px;border-radius:10px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);display:grid;place-items:center}
+.toast{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--paper);border:3px solid var(--red);border-radius:14px;padding:5px 12px;font:800 12.5px 'Noto Sans Thai';box-shadow:0 4px 0 #0003}
+</style></head><body>
+<h1>🎒 ร้านขยายกระเป๋า · ช่างหนัง</h1>
+<p class="sub">จ่าย 🪙 + หนัง/ผ้า เพื่อเพิ่มช่องกระเป๋าทีละหมวด · หมวดละ 6 ขั้น · หน้ากระเป๋า 5×5 = 25 ช่อง/หน้า (เพิ่มช่องเกิน 25 = มีหน้า 2)</p>
+<div class="row">
+
+<!-- ===== 1: shop sheet ===== -->
+<div class="col"><div class="lab"><span>1</span>หน้าร้าน (เลือกหมวด → ขยาย)</div>
+<div class="ph"><div class="bg"></div>
+ <div class="hd"><div class="back">←</div><h2>🎒 ร้านขยายกระเป๋า</h2><div class="coin">🪙 12,480</div></div>
+ <div class="npc"><div class="pt"><svg viewBox="0 0 66 66" width="66" height="66">
+   <rect x="0" y="0" width="66" height="66" fill="#f3dcb8"/>
+   <circle cx="10" cy="54" r="14" fill="#e8c898"/><circle cx="58" cy="10" r="9" fill="#f8e6c8"/>
+   <!-- body: shirt + leather apron -->
+   <path d="M14 66 Q16 46 33 45 Q50 46 52 66Z" fill="#5f8fb0"/>
+   <path d="M21 66 L23 50 Q33 47 43 50 L45 66Z" fill="#9a5a30" stroke="#6a3a1a" stroke-width="1.5"/>
+   <path d="M25 53 L41 53" stroke="#f4d8a0" stroke-width="1.3" stroke-dasharray="2 2"/>
+   <rect x="28" y="56" width="10" height="7" rx="2" fill="#7a4420" stroke="#f4d8a0" stroke-width="1" stroke-dasharray="1.5 1.5"/>
+   <path d="M23 50 L27 45 M43 50 L39 45" stroke="#6a3a1a" stroke-width="2"/>
+   <!-- head -->
+   <ellipse cx="33" cy="30" rx="15" ry="14" fill="#f2c9a0"/>
+   <path d="M18 27 Q19 13 33 13 Q47 13 48 27 Q41 21 33 22 Q25 21 18 27Z" fill="#c8402a"/>
+   <path d="M46 22 l7 -3 l-2 6Z" fill="#c8402a"/><circle cx="27" cy="18" r="1.4" fill="#fff"/><circle cx="37" cy="17" r="1.4" fill="#fff"/><circle cx="43" cy="21" r="1.2" fill="#fff"/>
+   <path d="M18 28 Q17 38 21 40" stroke="#6a4a2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <circle cx="27" cy="31" r="4.6" fill="#fff8" stroke="#3a2a20" stroke-width="1.6"/><circle cx="39" cy="31" r="4.6" fill="#fff8" stroke="#3a2a20" stroke-width="1.6"/><path d="M31.6 31 h2.8" stroke="#3a2a20" stroke-width="1.6"/>
+   <circle cx="27" cy="31.5" r="1.6" fill="#2a2030"/><circle cx="39" cy="31.5" r="1.6" fill="#2a2030"/>
+   <ellipse cx="22" cy="37" rx="2.6" ry="1.6" fill="#f09a8a"/><ellipse cx="44" cy="37" rx="2.6" ry="1.6" fill="#f09a8a"/>
+   <path d="M29 38 Q33 41 37 38" stroke="#7a3a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+   <!-- needle + thread -->
+   <path d="M52 40 L62 26" stroke="#c8ccd8" stroke-width="2" stroke-linecap="round"/><circle cx="61.5" cy="27" r="1" fill="#f3dcb8"/>
+   <path d="M61 27 Q54 30 56 38 Q58 46 50 50" stroke="#e8b020" stroke-width="1.2" fill="none"/>
+   <circle cx="54" cy="50" r="5" fill="#ffd23f" stroke="#6a3a1a" stroke-width="1.4"/><circle cx="54" cy="50" r="1.6" fill="#6a3a1a"/>
+ </svg></div>
+ <div><b>ป้ามัลลี<small>ช่างหนัง · เย็บกระเป๋า</small></b><p>"กระเป๋าแน่นแล้วใช่ไหมจ๊ะ เอาหนังมาให้ป้า เดี๋ยวเย็บช่องเพิ่มให้"</p></div></div>
+ <div class="list" id="L"></div>
+ <div class="det">
+  <h3>⚔️ ช่องดาบ 25 → 30<small>ขั้น 2/6</small></h3>
+  <div class="steps"><i class="f"></i><i class="n"></i><i></i><i></i><i></i><i></i></div>
+  <div class="stl"><span>25</span><span class="n">30</span><span>35</span><span>40</span><span>45</span><span>50</span></div>
+  <div class="cost"><span class="ch">🪙 800 ✔</span><span class="ch"><i class="hide"></i>หนัง 3 (มี 5) ✔</span></div>
+  <div class="big">🧵 ขยายเป็น 30 ช่อง</div>
+ </div>
+</div>
+<div class="note">แต่ละแถว = หมวด · ตัวเลขช่องตอนนี้ → หลังขยาย · ราคา 🪙 + หนัง/ผ้า · จุดเขียว = ขั้นที่ทำแล้ว · ปุ่มเทา = ของไม่พอ (บอกว่าขาดอะไร) · แตะแถว = ดูรายละเอียดด้านล่าง</div>
+</div>
+
+<!-- ===== 2: bag view with the new cap ===== -->
+<div class="col"><div class="lab"><span>2</span>กระเป๋า: ช่องใหม่ 30/30 · เต็ม</div>
+<div class="ph"><div class="bg"></div>
+ <div class="hd"><div class="back">←</div><h2>🎒 กระเป๋า</h2><div class="coin">🪙 11,680</div></div>
+ <div class="tabs" id="T"></div>
+ <div class="main">
+  <div class="mh">⚔️ ดาบ 30 ชิ้น <span class="cap">30/30</span><span style="color:#ffb0a8">เต็ม</span></div>
+  <div class="full"><div style="flex:1"><b>⚠️ ช่องดาบเต็ม</b><span>ดาบที่ได้ใหม่จะวางไว้บนพื้น · ขาย/ทิ้งที่ไม่ใช้ หรือขยายที่ร้านช่างหนัง</span></div><div class="go">🧭 ไป<br>ร้านขยาย</div></div>
+  <div class="bg5" id="G"></div>
+  <div class="pg"><i>◀</i>หน้า 1/2<i>▶</i></div>
+ </div>
+ <div class="toast" style="top:640px">⚠️ ดาบเต็ม (30/30) · ดาบไฟวางไว้บนพื้น</div>
+ <div class="det" style="height:150px">
+  <h3>🗡️ ดาบเหล็ก<small>✋ ถืออยู่</small></h3>
+  <div class="cost" style="margin-top:8px"><span class="ch">⚔️ 18</span><span class="ch">ทนทาน 52/60</span><span class="ch" style="border-color:#c8b8a0;background:#fff">🗑️ ทิ้ง</span><span class="ch" style="border-color:#c8b8a0;background:#fff">🪙 ขาย</span></div>
+  <div class="big" style="background:#c9beb0;color:#fff">✔ ถืออยู่</div>
+ </div>
+</div>
+<div class="note">ตัวเลขข้างหมวด = ใช้ไป/ทั้งหมด · ป้ายแดง "เต็ม" · ส้ม "ใกล้เต็ม" (≥ 90%) · หน้า 5×5 · ช่องที่ 26–30 อยู่หน้า 2 · ปุ่ม 🧭 พาไปร้านช่างหนัง</div>
+</div>
+</div>
+
+<script>
+const I=n=>'../../../assets/icons/'+n+'.svg';
+const H='<i class="hide"></i>';
+const R=[ // icon, name, from, to, price, step(done), state, sel
+ ['⚔️','ดาบ',25,30,'🪙 800 + '+H+'หนัง ×3',1,'ok',1],
+ ['🏹','ธนู',25,30,'🪙 800 + '+H+'หนัง ×3',1,'ok'],
+ ['🛡️','โล่',25,30,'🪙 800 + '+H+'หนัง ×3',1,'ok'],
+ ['🧰','เครื่องมือ',25,30,'🪙 600 + '+H+'หนัง ×2',1,'ok'],
+ ['👕','ชุด',100,120,'🪙 1,200 + 🧵 ผ้า ×4 <i class="no" style="font-style:normal">· มี 2</i>',1,'no'],
+ ['🪵','วัตถุดิบ',200,250,'🪙 1,500 + '+H+'×4 + 🧵×2',3,'ok'],
+ ['🍲','อาหาร',50,60,'🪙 500 + 🧵 ผ้า ×2',1,'ok'],
+ ['🐾','น้อง',25,30,'🪙 1,000 + '+H+'หนัง ×5',1,'ok']];
+document.getElementById('L').innerHTML=R.map(r=>`<div class="it${r[7]?' sel':''}"><div class="ic">${r[0]}</div><div class="tx"><b>${r[1]} ${r[2]} → <em>${r[3]}</em><span class="pips" style="display:inline-flex">${[0,1,2,3,4,5].map(k=>`<i class="${k<r[5]?'f':''}"></i>`).join('')}</span></b><span>${r[4]}</span></div><div class="bt ${r[6]}">${r[6]=='ok'?'ขยาย':'ขาดผ้า'}</div></div>`).join('');
+const TB=[['⚔️','ดาบ','30/30','fb'],['🏹','ธนู','12/25'],['🛡️','โล่','8/25'],['🧰','เครื่องมือ','5/25'],['👕','ชุด','41/100'],['🪵','วัตถุดิบ','188/200','w'],['🍲','อาหาร','22/50'],['🐾','น้อง','3/25']];
+document.getElementById('T').innerHTML=TB.map((t,i)=>`<div class="tb${i?'':' on'}"><span class="e">${t[0]}</span>${t[1]}<small>${t[2]}</small>${t[3]=='fb'?'<span class="fb">เต็ม</span>':t[3]=='w'?'<span class="fb w">ใกล้เต็ม</span>':''}</div>`).join('');
+const IC=['1f5e1','2694','1f531','1f52a','1f528'],RR=['g','g','gr','g','bl','gr','g','pu','g','gr','bl','g','go','g','gr','g','g','bl','gr','g','pu','g','gr','g','g'];
+document.getElementById('G').innerHTML=RR.map((r,i)=>`<div class="c ${r}${i==4?' on':''}"><img src="${I(i==4?"1f5e1":IC[i%5])}">${i==4?'<span class="h">✋</span>':''}</div>`).join('');
+</script>
+</body></html>
