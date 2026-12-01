@@ -1,0 +1,37 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Keelee eyes</title>
+<style>
+html,body{margin:0;background:#9c9c9a;font-family:'Noto Sans Thai','Sarabun',system-ui,sans-serif}
+#w{position:relative;width:1600px;height:900px;overflow:hidden;background:linear-gradient(#c2c2bf,#a6a6a3)}
+canvas{position:absolute;left:0;top:0}
+.l{position:absolute;font-size:17px;font-weight:800;color:#2c2a26;width:400px;text-align:center}
+.l span{display:block;font-size:12px;font-weight:400;color:#4e4b44}
+#hd{position:absolute;left:20px;top:8px;font-size:18px;color:#2c2a26;font-weight:700}
+#hd span{font-size:12px;font-weight:400;color:#4e4b44;margin-left:8px}
+.r{position:absolute;left:8px;font-size:12px;color:#3a3732}
+</style></head><body><div id="w"><div id="hd">คีลี · เลือกแบบตา<span>KEELEE · eye options · top: hero close-up · bottom: front view at main-sheet scale</span></div></div>
+<script type="module">
+import * as THREE from '../../../lib/three.module.min.js';
+import { keelee } from './keelee.js';
+const W = 1600, H = 900, wrap = document.getElementById('w'), el = (c, html, st) => { const d = document.createElement('div'); d.className = c; d.innerHTML = html; Object.assign(d.style, st || {}); wrap.appendChild(d); return d };
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+R.setPixelRatio(2); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.setScissorTest(true); R.setClearColor(0, 0); wrap.appendChild(R.domElement);
+function stage(m) {
+  const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#fff6ea', '#bba08c', 2.0));
+  const key = new THREE.DirectionalLight('#fff0dc', 1.25); key.position.set(-1.3, 4.2, 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.intensity = .6;
+  Object.assign(key.shadow.camera, { left: -1.2, right: 1.2, top: 1.6, bottom: -.8, near: .1, far: 20 }); key.shadow.bias = -.0004; key.shadow.normalBias = .004; S.add(key);
+  const rim = new THREE.DirectionalLight('#ffe2c0', .35); rim.position.set(2.5, 2.5, -3); S.add(rim); const rc = new THREE.DirectionalLight('#cfe0ff', .45); rc.position.set(-3, 2.2, -2.6); S.add(rc); S.add(m); return S;
+}
+const V = [['A', 'A · ตาเล็กอัลมอนด์เข้ม', 'small dark almond · reference style · no ring / lashes'], ['B', 'B · ตากลางรูปไข่', 'medium oval · soft dark upper edge · 1 lash tick'], ['C', 'C · ยิ้มสงบ', 'like B · narrower · curved top · calm smile'], ['D', 'D · แบบเดิม', 'current eyes (for comparison)']];
+const CW = 400, TOP = 96, TH = 530, BT = 652, BH = 240;
+V.forEach(([k, th, en], i) => {
+  const x = i * CW;
+  { const m = keelee({ eyes: k }); m.rotation.y = .42; const S = stage(m), cam = new THREE.PerspectiveCamera(14, CW / TH, .05, 30); cam.position.set(0, .86, 1.8); cam.lookAt(0, .79, 0);
+    R.setViewport(x + 2, H - TOP - TH, CW - 4, TH); R.setScissor(x + 2, H - TOP - TH, CW - 4, TH); R.render(S, cam) }
+  /* front view at the main sheet's scale (≈624 px per unit) */
+  { const m = keelee({ eyes: k }); const S = stage(m), vh = BH / 624, cam = new THREE.PerspectiveCamera(2 * Math.atan(vh / 2 / 3.75) * 180 / Math.PI, CW / BH, .05, 30); cam.position.set(0, .92, 3.75); cam.lookAt(0, .76, 0);
+    R.setViewport(x, H - BT - BH, CW, BH); R.setScissor(x, H - BT - BH, CW, BH); R.render(S, cam) }
+  el('l', `${th}<span>${en}</span>`, { left: x + 'px', top: '36px' });
+});
+el('r', 'ระยะเดียวกับชีตหลัก · main-sheet scale', { top: BT - 18 + 'px' });
+window.__done = true;
+</script></body></html>

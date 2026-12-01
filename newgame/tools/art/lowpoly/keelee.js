@@ -32,9 +32,16 @@ function lock(L, R) {
 function faceOn(HT, x, y) {
   const g = new THREE.BufferGeometry(), p = []; for (const [a, b, c] of HT) p.push(...a.p.toArray(), ...b.p.toArray(), ...c.p.toArray());
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), rc = new THREE.Raycaster();
-  rc.set(new V(x, y, .5), new V(0, 0, -1)); const h = rc.intersectObject(m)[0]; const n = h.face.normal.clone(); if (n.z < 0) n.negate(); return { p: h.point, n };
+  rc.set(new V(x, y, .5), new V(0, 0, -1)); const h = rc.intersectObject(m)[0]; const n = h.face.normal.clone(); if (n.z < 0) n.negate(); return { p: h.point, n, m };
 }
-const onSurf = (at, x, y, off) => { const n = at.n, X = new V(0, 1, 0).cross(n).normalize(), Y = n.clone().cross(X); return vx(at.p.clone().addScaledVector(X, x).addScaledVector(Y, y).addScaledVector(n, off)) };
+/* a point x,y on the tangent plane at 'at', snapped back onto the curved head surface (so decals wrap the face and foreshorten correctly) */
+const _rc = new THREE.Raycaster();
+function onSurf(at, x, y, off) {
+  const n = at.n, X = new V(0, 1, 0).cross(n).normalize(), Y = n.clone().cross(X), q = at.p.clone().addScaledVector(X, x).addScaledVector(Y, y);
+  if (at.m) { _rc.set(q.clone().addScaledVector(n, .03), n.clone().negate()); const h = _rc.intersectObject(at.m)[0];
+    if (h) { const hn = h.face.normal.clone(); if (hn.dot(n) < 0) hn.negate(); return vx(h.point.clone().addScaledVector(hn, off)) } }
+  return vx(q.addScaledVector(n, off));
+}
 function decal(at, pts, off = .0015) { const P = pts.map(([x, y]) => onSurf(at, x, y, off)), c = at.p.clone().addScaledVector(at.n, -.01), T = []; for (let i = 1; i < P.length - 1; i++) T.push([P[0], P[i], P[i + 1], c]); return T }
 function stroke(at, pts, off = .0018) {
   const T = [], c = at.p.clone().addScaledVector(at.n, -.01), L = [], Rr = [];
@@ -72,13 +79,26 @@ export function keelee(o = {}) {
   /* --- face: big low eyes (y .80, centres ±.045), brown iris + catchlight, lid stroke, gentle brows, small mouth with a lower-lip shade, nose dot --- */
   const F = (T, c) => B.add(T, { base: c, flat: true, layer: 'f' });
   for (const s of [-1, 1]) {
-    const e = faceOn(HT, s * .045, .8);
-    F(decal(e, almond(.0172, .019, .018, 16), .0012), C.eye);
-    F(decal(e, almond(.0108, .0114, .0114, 12).map(([x, y]) => [x, y - .0024]), .002), C.iris);
-    F(decal(e, almond(.0036, .0036, .0036, 8).map(([x, y]) => [x - .0036 * s, y + .0024]), .0028), col('#fff8ee'));
-    const lid = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * (.95 - .9 * i / 8); lid.push([s * Math.cos(a) * .0185, Math.sin(a) * .0202, .0015 + .0007 * Math.sin(Math.PI * i / 8)]) } lid.push([s * .0232, .0108, .0007]);
-    F(stroke(e, lid, .0019), C.eye);
-    const b2 = faceOn(HT, s * .047, .841), br = []; for (let i = 0; i <= 6; i++) { const u = -1 + 2 * i / 6; br.push([u * .012 * s, .0025 * (1 - u * u), .0014 * (1 - .4 * Math.abs(u))]) } F(stroke(b2, br), C.brow);
+    const e = faceOn(HT, s * .045, .8), EY = o.eyes || 'D';
+    if (EY === 'D') {   /* round anime disc (round-3 look) */
+      F(decal(e, almond(.0172, .019, .018, 16), .0012), C.eye);
+      F(decal(e, almond(.0108, .0114, .0114, 12).map(([x, y]) => [x, y - .0024]), .002), C.iris);
+      F(decal(e, almond(.0036, .0036, .0036, 8).map(([x, y]) => [x - .0036 * s, y + .0024]), .0028), col('#fff8ee'));
+      const lid = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * (.95 - .9 * i / 8); lid.push([s * Math.cos(a) * .0185, Math.sin(a) * .0202, .0015 + .0007 * Math.sin(Math.PI * i / 8)]) } lid.push([s * .0232, .0108, .0007]);
+      F(stroke(e, lid, .0019), C.eye);
+    } else if (EY === 'A') {   /* small simple dark almond (reference style): no ring, no lashes, tiny catchlight, soft upper-lid line */
+      F(decal(e, almond(.0104, .0108, .0086, 16).map(([x, y]) => [x, y - .001]), .0012), col('#2b1912'));
+      F(decal(e, almond(.0022, .0022, .0022, 8).map(([x, y]) => [x - .003 * s, y + .003]), .002), col('#fff6ea'));
+      const lid = []; for (let i = 0; i <= 6; i++) { const u = -1 + 2 * i / 6; lid.push([u * .0112, .0104 * Math.sqrt(1 - u * u * .8) + .0002, .0009 * (1 - .6 * Math.abs(u))]) } F(stroke(e, lid, .0017), col('#6e3f2e'));
+    } else {   /* B: medium oval, dark-brown iris with a soft darker upper edge, one catchlight, one small outer lash tick · C: narrower, curved on top (calm smile) */
+      const c = EY === 'C', w = c ? .0115 : .0129, hU = c ? .0128 : .0142, hD = c ? .0062 : .0128;
+      F(decal(e, almond(w, hU, hD, 18), .0012), col('#5b3222'));
+      F(decal(e, almond(w * .98, hU * .99, -hU * .25, 14).map(([x, y]) => [x, y + .0004]), .0018), col('#2a1812'));   /* darker upper half */
+      F(decal(e, almond(.0026, .0026, .0026, 8).map(([x, y]) => [x - .0035 * s, y + hU * .4]), .0024), col('#fff6ea'));
+      const lid = []; for (let i = 0; i <= 8; i++) { const u = -1 + 2 * i / 8; lid.push([u * w * 1.05, hU * Math.sqrt(Math.max(0, 1 - u * u)) * 1.02 + .0008, .0011 * (1 - .5 * Math.abs(u)) + .0003]) } F(stroke(e, lid, .0022), col('#2a1812'));
+      F(stroke(e, [[s * w * 1.0, hU * .35, .0009], [s * (w + .0042), hU * .75, .0004]], .0022), col('#2a1812'));   /* one outer lash tick */
+    }
+    const b2 = faceOn(HT, s * .047, o.eyes ? .829 : .841), br = []; for (let i = 0; i <= 6; i++) { const u = -1 + 2 * i / 6; br.push([u * .012 * s, .003 * (1 - u * u), (o.eyes ? .0011 : .0014) * (1 - .5 * Math.abs(u))]) } F(stroke(b2, br, o.eyes ? .0028 : .0018), o.eyes ? col('#6a3a26') : C.brow);
   }
   { const m = faceOn(HT, 0, .731), sm = []; for (let i = 0; i <= 6; i++) { const u = -1 + 2 * i / 6; sm.push([u * .0085, .0024 * u * u - .001, .0011]) } F(stroke(m, sm, .0014), C.lip);
     F(decal(m, almond(.005, .0001, .0022, 10).map(([x, y]) => [x, y - .0035]), .0012), C.skinB.clone().lerp(C.blush, .6));
