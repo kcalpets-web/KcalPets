@@ -8,7 +8,7 @@ import * as D from './data.js';
 const TSF = { crit: 0, dive: 0, invT: 0, cleanT: 0, decoy: null, run: 0, runEnd: 0, gale: 0, shield: null, heal: null, blades: [], ch: {} }, TS_OLD = { hawk: 'f', bear: 'b', eel: 'l' };   /* v5.90 🌳 skill-tree runtime state (not saved) · old pet skills → tree skills */
 import { KQ, KQUEST, MAIN_Q } from './quests.js';
 import { oldShop } from './masonry.js';
-import { S, load, save, saveOff, bump, pStats, pHp, pEn, petStats, petHp, petMp, formOf, gainPlayerExp, gainPetExp, boatTick, itemStats, newItem, durLeft, weaponOf, kindOf, shieldOn, itemLv, lvLocked, petNeed, petCap, wearLv, wearDef, wearAb, armAb, armAbV, stR, stSum, stLv, stPick, stFx, ST_BY } from './state.js';
+import { S, load, save, saveOff, bump, pStats, pHp, pEn, petStats, petHp, petMp, formOf, gainPlayerExp, gainPetExp, boatTick, itemStats, newItem, durLeft, weaponOf, kindOf, shieldOn, itemLv, lvLocked, petNeed, petCap, petClamp, petUnbank, wearLv, wearDef, wearAb, armAb, armAbV, stR, stSum, stLv, stPick, stFx, ST_BY } from './state.js';
 import { buildQuad, poseQ, QLOOK } from './krigq.js';
 import { CICON, clayEmoji, AUTO_SKIP, garment } from './cicons.js';
 import { greatTree, SEASONS, SEASON_TH } from './greattree.js';
@@ -235,6 +235,7 @@ if (BALD_ON) { const x = STC.x - 11, z = STC.z + 8.5, ry = Math.atan2(STC.x - x,
   const old = TW.shops[0]; if (old) { old.fixed.visible = old.ruin.visible = false } const pk = addPick(W, x, z, 1.6, 3, { kind: 'shop', i: 0 }); pk.position.y += y; addSol({ x, z, hw: 1.15, hd: .85, ry });
   TW.shops[0] = Object.assign(old || {}, { i: 0, x, z, ry, fixed: mk(false), ruin: mk(true), pick: pk }) }   /* v3.50 */
 const mqS = () => S.mq || (S.mq = { i: 0, st: 'none', hb: 'none', sss: 0 });
+const ZG = { ok: null, hintT: 0, kc: new Map() };   /* v5.91 ☁️ the dark-cloud wall's state (zgTick) */
 if (!S.mqV) { S.mqV = 1; const m = mqS(); if (S.story.boatFixed) { m.hb = 'done'; while (m.i < D.MQ.order.length - 1 && mqKDone(D.MQ.order[m.i])) m.i++ } }   /* v5.49 an older save: the harbour is already open · the chain starts at the first kingdom not yet free */
 if (!S.vkV) { S.vkV = 1; if ((S.restored || {}).valkara) (S.has = S.has || {}).fireCrystal = 1 }   /* v5.55 an older save that freed valkara already holds the 🔥 fire crystal */
 function mqKDone(k) { if (k === 'valkara') return vkRest() && (!S.vk || S.vk.ph === 'done' || vkGem());   /* v5.55 freed · with the fire crystal (an older save counts as done) */ if (k === 'sylvaren') return !!(S.restored || {}).sylvaren && (!S.sv || S.sv.ph === 'done' || !!(S.has || {}).treeBless);   /* v5.54 freed · then the altars (an older save that freed it before the chapter counts as done) */ return k === 'luminia' ? !!S.story.cloudGone : !!(S.restored || {})[k] || (k === 'navalee' && !!(S.eel && S.eel.won)) }   /* v5.53 an older save that beat the eel counts as done */
@@ -719,7 +720,7 @@ function walkTick(dt, now) {
 function clampWalk(x, z) { const q = me(); let bx = q.x, bz = q.z; for (let i = 1; i <= 40; i++) { const t = i / 40, px = q.x + (x - q.x) * t, pz = q.z + (z - q.z) * t; if (!walkWorld(px, pz)) break; bx = px; bz = pz } return [bx, bz] }
 /* the player may swim; climbing a steep slope needs stamina (and stops when exhausted) */
 function glideHit(x, z) { const y = me().y, e = solBlock(x, z, y); return !!e && (e.top != null || y - groundH(x, z) < 2.5) }   /* solids with no height (trees) only block low */
-function okMe(x, z) { if (HIN.on) return hinOk(x, z); if (GLIDE) return x > WORLD.x0 && x < WORLD.x1 && z > WORLD.z0 && z < WORLD.z1 && !glideHit(x, z);   /* v3.81 the glider stops at walls too (it flew through castles) */ if (RIDE) return sailable(x, z) && !(S.builds.length && solidAt(x, z)); const w = walkWorld(x, z); if (!w) return false; if (S.builds.length && !solidAt(me().x, me().z) && (solidAt(x, z) || solidAt((x + me().x) / 2, (z + me().z) / 2))) return false; { const y = me().y; if (!solBlock(me().x, me().z, y) && (solBlock(x, z, y) || solBlock((x + me().x) / 2, (z + me().z) / 2, y))) return false }   /* v3.26 tops you can step onto never block · standing on one is not 'inside' */   /* v3.2 high enough (a jump) → step onto a rock */ const q = me(), h0 = Math.max(groundH(q.x, q.z), q.y - .05), st1 = solTop(x, z), h1 = Math.max(groundH(x, z), st1 != null && st1 <= q.y + .45 ? st1 : -99), d = Math.hypot(x - q.x, z - q.z) || .01;   /* v3.65 on a deck / bridge: heights from what you stand on */
+function okMe(x, z) { if (HIN.on) return hinOk(x, z); if (zgBlock(x, z)) return false;   /* v5.91 ☁️ the dark-cloud wall (walking · swimming · horse · raft · glide) */ if (GLIDE) return x > WORLD.x0 && x < WORLD.x1 && z > WORLD.z0 && z < WORLD.z1 && !glideHit(x, z);   /* v3.81 the glider stops at walls too (it flew through castles) */ if (RIDE) return sailable(x, z) && !(S.builds.length && solidAt(x, z)); const w = walkWorld(x, z); if (!w) return false; if (S.builds.length && !solidAt(me().x, me().z) && (solidAt(x, z) || solidAt((x + me().x) / 2, (z + me().z) / 2))) return false; { const y = me().y; if (!solBlock(me().x, me().z, y) && (solBlock(x, z, y) || solBlock((x + me().x) / 2, (z + me().z) / 2, y))) return false }   /* v3.26 tops you can step onto never block · standing on one is not 'inside' */   /* v3.2 high enough (a jump) → step onto a rock */ const q = me(), h0 = Math.max(groundH(q.x, q.z), q.y - .05), st1 = solTop(x, z), h1 = Math.max(groundH(x, z), st1 != null && st1 <= q.y + .45 ? st1 : -99), d = Math.hypot(x - q.x, z - q.z) || .01;   /* v3.65 on a deck / bridge: heights from what you stand on */
   { const pd = Math.min(d, .12), px = q.x + (x - q.x) / d * pd, pz = q.z + (z - q.z) / d * pd, hp = pd < d ? groundH(px, pz) : groundH(x, z);   /* v5.33 (designer screenshot: riding the dog by a small rock said 'cliff') the cliff test reads the ground only · rocks you can step on are handled by solBlock / solTop above */   /* v4.62 the cliff test looks one short step ahead whatever the speed (riding took longer steps → a gentle slope read as a cliff · designer) */
     if (!PL.swim && (hp - h0) / pd > D.CLIFF && hp - h0 > .35) { blocked(x, z, 'cliff'); return false } }   /* v3.48 a sheer cliff is a wall (no more popping up through it) */
   if ((h1 - h0) / d > D.SLOPE && S.tired && !HORSE) { blocked(x, z, 'climb'); return false } return true }
@@ -918,7 +919,7 @@ function monSpawn(kind, x, z, o = {}) {
     if (!o.silent) toast(`⚠️ <b>${T.name}</b> โผล่มาจากที่เพิ่งเคลียร์!<br>⚔️ ลากนิ้วผ่านมันเพื่อฟัน`, 3400); save() }
   return m;
 }
-function callPets(m) { const q = m.A.root.position; for (const e of PA.values()) if (e.mode !== 'down' && !(e.p && D.PET_RIDE.kinds.includes(e.p.kind)) && dist(e.A.root.position.x, e.A.root.position.z, q.x, q.z) < D.HELP_RANGE) { e.mode = 'fight'; e.foe = m } }
+function callPets(m) { const q = m.A.root.position; for (const e of PA.values()) if (e.mode !== 'down' && e.p && e.p === advP() &&   /* v5.91 only the adventure pet fights */ dist(e.A.root.position.x, e.A.root.position.z, q.x, q.z) < D.HELP_RANGE) { e.mode = 'fight'; e.foe = m } }
 function monGone(m) { if (m.T.worm) MOUND.visible = false; scene.remove(m.A.root); freeTree(m.A.root); IDLE && IDLE.delete(m.A); m.tag.remove(); removePick(W, m.pick); mons.splice(mons.indexOf(m), 1); for (const e of PA.values()) if (e.foe === m) { e.mode = 'wander'; e.foe = null }
   if (m.farm) { S.mon = null; setTool(prevTool) } }
 const farmMon = () => mons.find(m => m.farm);
@@ -1012,7 +1013,7 @@ async function openCage() {
   const r = await playPetRescue(R, S.profile.name), pet = r.pet || { kind: 'shiba', name: 'โมจิ' };
   document.body.classList.remove('cut'); CUT = false; last = performance.now();
   const p = { id: 'p1', kind: pet.kind, name: pet.name || (pet.kind === 'cat' ? 'มิว' : 'โมจิ'), rar: D.STARTER_PET.rar, el: D.STARTER_PET.el, lv: 1, exp: 0, hp: null, mp: null, down: 0 };
-  if (!S.pets.some(x => x.id === 'p1')) { S.pets.push(p); S.team = ['p1']; petHome(p); buildPet(p, me().x + 1, me().z + .5) }
+  if (!S.pets.some(x => x.id === 'p1')) { S.pets.push(p); S.team = ['p1']; S.adv = 'p1'; petHome(p); buildPet(p, me().x + 1, me().z + .5) }
   S.story.freed = 1; S.story.pet = 1; storyProps(); ambience(); questCheck(); save(); hud();
   talk([['🧑‍🔬 Sberh', 'ผมจะกลับไปที่หมู่บ้านก่อนนะ… ร้านยาของผมอยู่ที่นั่น'], [`🐾 ${esc(p.name)}`, `${p.kind === 'cat' ? 'เมี้ยว~' : 'โฮ่ง!'} (${esc(p.name)} จะเดินตามและช่วยสู้ให้คุณ · แตะที่น้องเพื่อป้อนอาหาร)`]]);
 }
@@ -1781,7 +1782,7 @@ function frame(now) {
   W.bubble.visible = !!S.story.boatFixed && S.boat.c >= D.BOAT_CAP(S.boat.lv) * .1; W.bubble.position.y = 1.85 + Math.sin(now / 500) * .08;
   TIME.value = now / 1000; gullsUp(now / 1000); W.foam.position.x = -.1 + Math.sin(now / 1000 * Math.PI * 2 / 6.5) * .16;
   W.spark.position.x = Math.sin(now / 2000) * .15; if (TW.sword.visible) TW.sword.children[0].rotation.y = now / 900;
-  fishTick(dt, now); tgTick(dt); try { guardQTick(now) } catch (e) { } try { stTick(now, dt) } catch (e) { console.warn(e) } markTick(now); try { qDoneTick(now) } catch (e) { console.warn(e) } try { szTick(now) } catch (e) { console.warn(e) } try { refLifeTick(dt, now) } catch (e) { console.warn(e) } try { nvTick(dt, now) } catch (e) { console.warn(e) } try { svTick(now) } catch (e) { console.warn(e) } try { vkTick(now) } catch (e) { console.warn(e) } try { fhTick(now) } catch (e) { console.warn(e) } try { dkTick(now) } catch (e) { console.warn(e) } try { asTick(dt, now) } catch (e) { console.warn(e) } eelWorldTick(dt, now); struggleTick(dt); windTick(); torchUpTick(); chgTick(); wxTick(dt, now); trainTick(now); timberTick(dt / speed); bTick(dt, now); airTick(dt, now); stormTick(dt, now); catchTick(dt, now); VF.tick(dt); bossHud(); jobsTick(now); potTick(now); torchLightTick(); bubTick(now); isleTick(now); decayTick(now); edgeTick(now); farmTick(now); farmAnim(now); timeTick(dt); autoGoTick(); aqTick(now); walkTick(dt, now); autoTick(now);
+  fishTick(dt, now); tgTick(dt); try { guardQTick(now) } catch (e) { } try { stTick(now, dt) } catch (e) { console.warn(e) } markTick(now); try { qDoneTick(now) } catch (e) { console.warn(e) } try { szTick(now) } catch (e) { console.warn(e) } try { refLifeTick(dt, now) } catch (e) { console.warn(e) } try { nvTick(dt, now) } catch (e) { console.warn(e) } try { svTick(now) } catch (e) { console.warn(e) } try { vkTick(now) } catch (e) { console.warn(e) } try { fhTick(now) } catch (e) { console.warn(e) } try { dkTick(now) } catch (e) { console.warn(e) } try { asTick(dt, now) } catch (e) { console.warn(e) } eelWorldTick(dt, now); struggleTick(dt); windTick(); torchUpTick(); chgTick(); wxTick(dt, now); trainTick(now); timberTick(dt / speed); bTick(dt, now); airTick(dt, now); stormTick(dt, now); catchTick(dt, now); VF.tick(dt); bossHud(); jobsTick(now); potTick(now); torchLightTick(); bubTick(now); isleTick(now); decayTick(now); edgeTick(now); farmTick(now); farmAnim(now); timeTick(dt); autoGoTick(); aqTick(now); walkTick(dt, now); try { zgTick(now) } catch (e) { console.warn(e) } autoTick(now);
   { const z = zoneOf(me().x, me().z); if (z !== S.area && S.story.intro) enterZone(z) } padTick(dt / speed); mapTick(now); if (now > miniT && !CUT) { miniT = now + 33; drawMini() } chunkTick(now); actorCull(now); FW.fire.scale.y = .85 + Math.sin(now / 70) * .15;
   debTick(now); try { tsTick(dt / (speed || 1), now) } catch (e) { console.warn(e) }   /* v5.90 🌳 */
   /* v3.97 ❤️ no healing by itself any more: only eating brings hearts back */
@@ -1900,9 +1901,9 @@ const SK_INFO = {
   eel: () => ['⚡ สายฟ้าฟาดมอนสเตอร์รอบตัว 10 ม.', 'ได้จากหีบสมบัติหลังชนะบอสปลาไหล', 'โดนหลายตัวพร้อมกัน'],
 };
 for (const s of D.ST_SKILLS) { const k = s.k; SKILLS[k] = { icon: s.ic, name: s.n, cd: () => ((stFx(k) || {}).cd || 0) * 1000, tree: 1 }; SK_INFO[k] = () => tsInfo(k) }   /* v5.90 🌳 the 13 tree skills */
-for (const k of ['hawk', 'bear', 'eel', 'tree']) delete SKILLS[k];   /* v5.90 cut from the pets (🦅 💥 ⚡ 🌳 live in the tree) */
+for (const k of ['hawk', 'bear', 'eel', 'tree', ...D.ADV.cut]) delete SKILLS[k];   /* v5.91 (plan ข้อ 7) no animal skills at all: ride dog / cat / whale · boar bubble gone too */   /* v5.90 cut from the pets (🦅 💥 ⚡ 🌳 live in the tree) */
 const skBest = k => S.pets.filter(p => p.kind === k).sort((a, b) => b.lv - a.lv)[0];
-const skOn = k => TS_OLD[k] ? false : D.ST.fx[k] ? !!stLv(k) && (!D.ST.story[k] || !!(S.has || {})[D.ST.story[k]]) : k === 'tree' ? !!(S.has || {}).treeBless : k === 'glider' ? !!(S.has && S.has.glider) : k === 'eel' ? !!S.has.bolt : !!S.pets.find(p => p.kind === k && p.lv >= D.SKILL_LV);
+const skOn = k => TS_OLD[k] || D.ADV.cut.includes(k) ? false : D.ST.fx[k] ? !!stLv(k) && (!D.ST.story[k] || !!(S.has || {})[D.ST.story[k]]) : k === 'tree' ? !!(S.has || {}).treeBless : k === 'glider' ? !!(S.has && S.has.glider) : k === 'eel' ? !!S.has.bolt : !!S.pets.find(p => p.kind === k && p.lv >= D.SKILL_LV);
 const skWhy = k => { if (k === 'tree') return '🔒 วางหินบูชาครบ 7 แท่นรอบต้นไม้แห่งฤดูกาล'; if (k === 'eel') return '🔒 ชนะบอสปลาไหล แล้วเปิดหีบสมบัติ'; const p = skBest(k); return p ? `🔒 เลี้ยง ${esc(p.name)} ให้ถึง Lv ${D.SKILL_LV} (ตอนนี้ Lv ${p.lv})` : `🔒 จับ${SK_PET[k]} (🪢 เชือก) แล้วเลี้ยงให้ถึง Lv ${D.SKILL_LV}` };
 const skCdTxt = k => { const c = SKILLS[k].cd() / 1000; return c >= 60 ? (c / 60) + ' นาที' : c + ' วิ' };
 const skDesc = k => `<span class="skd">${SK_INFO[k]().map(t => `<span>• ${t}</span>`).join('')}<span>${k === 'glider' || SKILLS[k].tree ? '' : `⏳ พัก ${skCdTxt(k)}`}${SK_WHEEL.includes(k) ? ' · วิธีใช้: กด X ค้าง → วงล้อสกิล → กดปุ่มที่ใส่สกิลไว้' : SKAUTO[k] ? ' · ' + SKAUTO[k] : ''}</span></span>`;
@@ -1916,7 +1917,7 @@ if ((S.skGotV || 0) < 3) { S.skGot = S.skGot || {}; if (S.has && S.has.glider) S
 /* v4.08 🐾 the pet main quest: catch the skill pets and raise them to Lv 5 (one step at a time · a reward each) */
 const PQN = { bear: '🐻 หมี', whale: '🐋 วาฬ', hawk: '🦅 นก', boar: '🐗 หมูป่า', ride: '🐕🐈 หมา/แมว' }, PQW = { bear: 'ป่าและคืนมืด', whale: 'ทะเลลึก (ว่ายน้ำ/แพ)', hawk: 'บนที่สูง หน้าผา', boar: 'ป่า ทุ่งหญ้า' };
 const pqKinds = k => k === 'ride' ? D.PET_RIDE.kinds : [k];
-const pqTxt = st => st[1] === 'c' ? `จับ${PQN[st[0]]}` : `เลี้ยง${PQN[st[0]]}ให้ถึง Lv ${D.SKILL_LV} เพื่อรับสกิล`;
+const pqTxt = st => st[1] === 'c' ? `จับ${PQN[st[0]]}` : `เลี้ยง${PQN[st[0]]}ให้ถึง Lv ${D.SKILL_LV}`;   /* v5.91 no skill from pets any more */
 const pqOk = st => S.pets.some(p => pqKinds(st[0]).includes(p.kind) && (st[1] === 'c' || p.lv >= D.SKILL_LV));
 const pqRw = R => [R.coin ? `🪙 ${fmt(R.coin)}` : '', R.gem ? `💎 ${R.gem}` : ''].filter(Boolean).join(' · ');
 /* v5.10 🐋 where whales are found: the nearest open, deep sea from the harbour (whales come up there by day) */
@@ -2486,8 +2487,8 @@ const DLY_LOCK = { hoe: () => !S.has.hoe && 'ต้องมีจอบแล�
 const dayKey = (t = new Date()) => `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`, dayBefore = k => { const [y, m, d] = k.split('-').map(Number), t = new Date(y, m - 1, d - 1); return dayKey(t) };
 const dlyT = c => D.DAILY.find(T => T.k === c.k) || D.DAILY[0];
 const dlyRaw = T => T.f === 'recipes' ? Object.keys((S.journal || {}).recipes || {}).length : (T.st || []).reduce((a, k) => a + ((S.stat || {})[k] || 0), 0);
-function dlyCard(T) { const c = { k: T.k, base: dlyRaw(T), got: 0 }; if (T.visit) c.kd = Object.keys(KINGDOMS)[Math.floor(Math.random() * Object.keys(KINGDOMS).length)]; if (T.deliver) c.item = T.deliver[Math.floor(Math.random() * T.deliver.length)]; return c }
-function dlyDraw(n, not = []) { const r = S.rank && S.rank.r != null ? S.rank.r : 0; let P = D.DAILY.filter(T => !not.includes(T.k) && (D.RANK.dly[T.d] || 0) <= r); if (P.length < n) P = D.DAILY.filter(T => !not.includes(T.k)); const out = [];   /* v5.69 🎖️ only the cards your rank can take */ while (out.length < n && P.length) out.push(dlyCard(P.splice(Math.floor(Math.random() * P.length), 1)[0])); return out }
+function dlyCard(T) { const c = { k: T.k, base: dlyRaw(T), got: 0 }; if (T.visit) { const KO = Object.keys(KINGDOMS).filter(k => zOpen(k)), KL2 = KO.length ? KO : Object.keys(KINGDOMS); c.kd = KL2[Math.floor(Math.random() * KL2.length)] }   /* v5.91 only a kingdom the cloud lets you into */ if (T.deliver) c.item = T.deliver[Math.floor(Math.random() * T.deliver.length)]; return c }
+function dlyDraw(n, not = []) { const r = S.rank && S.rank.r != null ? S.rank.r : 0; let P = D.DAILY.filter(T => !not.includes(T.k) && (D.RANK.dly[T.d] || 0) <= r && (!T.visit || Object.keys(KINGDOMS).some(k => zOpen(k)))); if (P.length < n) P = D.DAILY.filter(T => !not.includes(T.k)); const out = [];   /* v5.69 🎖️ only the cards your rank can take */ while (out.length < n && P.length) out.push(dlyCard(P.splice(Math.floor(Math.random() * P.length), 1)[0])); return out }
 function DLY() { const today = dayKey(); if (!S.daily || S.daily.day !== today) S.daily = { day: today, list: dlyDraw(3), swap: D.DAILY_REW.swaps, all: 0, av: 1 };
   if (!S.daily.av) { S.daily.av = 1; for (const c of S.daily.list) if (c.got || c.v) c.acc = 1; else { c.acc = 1; if (!dlyHave(c)) c.acc = 0 } }   /* v5.65 old saves: a card already started stays taken */ return S.daily }
 function dlyAccept(i) { const Q = DLY(), c = Q.list[i]; if (!c || c.acc || c.got) return false; const T = dlyT(c); c.acc = 1; trkC = null; if (!T.visit && !T.deliver) c.base = dlyRaw(T); if (T.visit) c.v = 0; sfx('coin'); toast(`📜 รับภารกิจรายวัน · ${dlyText(c)}`, 1800); save(); hud(); return true }   /* v5.65 (designer) taken at the guild · counted from now */
@@ -2730,8 +2731,8 @@ function petRebuild(p) { const e = PA.get(p.id); if (!e) return; buildPet(p, e.A
 function openPet(p) {
   if (!p) return; const e = PA.get(p.id); if (e) look(e.A.root.position.x, e.A.root.position.z);
   sheet(`${PET_ICO[p.kind]} ${esc(p.name)}`, (b, redraw) => {
-        b.innerHTML = `<div class="card">${petCard(p)}</div><div class="card"><b>🍖 ป้อนอาหาร</b><p class="mut">น้องโตจากการกิน · ถึง Lv ${D.FORMS[1].lv} และ Lv ${D.FORMS[2].lv} จะโตขึ้น (วัยรุ่น · โตเต็มวัย) · วัยรุ่นขึ้นไป 🐶🐱 ขี่ได้ · 🐋 พาขี่ในน้ำ</p><div class="wrap">${feedList(p)}</div></div>
-      ${QLOOK[p.kind] ? petStyleCard(p) : ''}<div class="card"><b>🏝️ บ้านของน้อง</b><p class="mut">น้องอยู่บนเกาะวาเนญ่า วิ่งเล่น กินหญ้า ว่ายน้ำ · สกิลของน้องใช้ได้ทุกที่ (กด X ค้าง)</p></div>`;   /* v3.66 no team any more */
+        b.innerHTML = `<div class="card">${petCard(p)}</div><div class="card"><b>🍖 ป้อนอาหาร</b><p class="mut">น้องโตจากการกิน · ถึง Lv ${D.FORMS[1].lv} และ Lv ${D.FORMS[2].lv} จะโตขึ้น (วัยรุ่น · โตเต็มวัย) · โตแล้วตัวใหญ่ขึ้น แรงขึ้น · เลเวลน้องไม่เกินเลเวลคุณ (Lv ${S.lv || 1})</p><div class="wrap">${feedList(p)}</div></div>
+      ${QLOOK[p.kind] ? petStyleCard(p) : ''}<div class="card"><b>${S.adv === p.id ? '🐾 น้องผจญภัย' : '🏝️ บ้านของน้อง'}</b><p class="mut">${S.adv === p.id ? 'ตามคุณไปทุกที่และช่วยสู้ · ได้ Exp จากมอนสเตอร์ที่คุณปราบ' : advOk(p) ? 'อยู่บนเกาะวาเนญ่า วิ่งเล่น กินหญ้า · ได้ Exp ครึ่งหนึ่งของน้องผจญภัย' : 'อยู่ในน้ำรอบเกาะวาเนญ่า · พาไปผจญภัยไม่ได้ · ได้ Exp ครึ่งหนึ่ง'}</p>${advOk(p) && S.adv !== p.id ? '<button class="btn go wide" id="advGo">🐾 พาไปผจญภัย</button>' : ''}</div>`; { const g = b.querySelector('#advGo'); if (g) g.onclick = () => { setAdv(p); redraw() } }   /* v5.91 */   /* v3.66 no team any more */
     b.querySelectorAll('[data-ff]').forEach(x => x.onclick = () => { feed(p, 'food', x.dataset.ff); redraw() });
     b.querySelectorAll('[data-psk]').forEach(x => x.onclick = () => { const v = x.dataset.psk; p.skin = v || null; petRebuild(p); sfx('coin'); save(); redraw() });
     b.querySelectorAll('[data-pac]').forEach(x => x.onclick = () => { const v = x.dataset.pac; p.acc = v || null; petRebuild(p); sfx('coin'); save(); redraw() });
@@ -2741,7 +2742,7 @@ function openPet(p) {
 function openPets() {
   sheet('🐾 น้องๆ', (b, redraw) => {
     if (!S.pets.length) { b.innerHTML = '<div class="card"><b>ยังไม่มีน้อง</b><p class="mut">ได้ยินว่ามีสัตว์ตัวเล็กๆ อาศัยอยู่ในป่าด้านตะวันออกของเมือง… บางทีอาจได้เจอเพื่อนใหม่ที่นั่น</p></div>'; return }
-    b.innerHTML = '<p class="mut">แตะการ์ดเพื่อป้อนอาหาร / จัดทีม</p>' + S.pets.map(p => `<div class="card" data-op="${p.id}">${petCard(p)}${S.team.includes(p.id) ? '<div class="mut">🛡️ อยู่ในทีม</div>' : ''}</div>`).join('');
+    b.innerHTML = '<button class="btn go wide" id="advPk">🐾 เลือกน้องผจญภัย</button><p class="mut">แตะการ์ดเพื่อป้อนอาหาร</p>' + S.pets.map(p => `<div class="card" data-op="${p.id}">${petCard(p)}<div class="mut">${S.adv === p.id ? '🐾 ผจญภัยอยู่กับคุณ' : advOk(p) ? '🏝️ อยู่บ้าน · ได้ Exp ครึ่งหนึ่ง' : '🌊 อยู่ในน้ำ · ได้ Exp ครึ่งหนึ่ง'}</div></div>`).join(''); b.querySelector('#advPk').onclick = () => openAdvPick();   /* v5.91 */
     b.querySelectorAll('[data-op]').forEach(x => x.onclick = () => openPet(S.pets.find(p => p.id === x.dataset.op)));
   });
 }
@@ -2857,15 +2858,15 @@ function openBag(tab, sell) {   /* v4.65 🐾 น้อง is its own page (the 
       else if ('gfms'.includes(c) && bagTab === 'mats') { chips.push('×' + fmt(sel.n)); const h = { k: key.slice(1), b: c }; btn = big('hold', carryN() ? `✋ ถือเพิ่ม (${carryN()}/${D.CARRY.max})` : '✋ ถือ'); if (edible(h)) small += '<button class="btn go" data-im="eat">😋 กิน</button>'; if (c === 'm' && MSRC[key.slice(1)]) { chips.push('🧭 ' + MSRC[key.slice(1)][0]); small += `<button class="btn" data-mgo="${key.slice(1)}">🧭 นำทางไปหา</button>` }   /* v5.26 (designer) where to find it lives here now (not a separate page in 📖) */ if (c === 'm' && bagSellMode) small += `<button class="btn ghost" data-sm="${key.slice(1)}">ขาย 1 · 🪙${Math.round(D.MATS[key.slice(1)][2] * D.SELL_RATE)}</button>`; if (carryN()) small += '<button class="btn" data-cb="1">↩️ คืนที่ถือทั้งหมด</button>'; small += '<button class="btn ghost" data-im="drop">🗑️ ทิ้ง</button>' }
       else if (c === 'r' || c === 'u') { chips.push('×' + fmt(sel.n)); btn = big('use', c === 'r' ? '😋 กิน' : '🧪 ใช้') }
       else if (c === 'o') chips.push('×' + fmt(sel.n), '🐾 ป้อนน้องที่หน้าสัตว์เลี้ยง');
-      else if (c === 'p') { btn = big('feed', '🍖 ให้อาหาร'); const p = sel.pet; if (p) { const C2 = D.CATCH[p.kind] || {}; chips.push(`Lv ${p.lv}`, D.RAR_NAME[p.rar] || '', S.team.includes(p.id) ? '🐾 ในทีม' : '', C2.ability === 'swim' ? '🐋 ขี่ข้ามทะเล' : C2.ability ? '🦅 ร่อนลงจากที่สูง' : '', SKILLS[p.kind] ? `${SKILLS[p.kind].icon} ${SKILLS[p.kind].name}${p.lv >= D.SKILL_LV ? ' ✅' : ` 🔒 Lv ${D.SKILL_LV}`}` : '') }   /* v4.65 the pet at a glance */ if (p && SKILLS[p.kind] && SK_WHEEL.includes(p.kind) && p.lv >= D.SKILL_LV) small += ['X', 'A', 'Y'].map(sl => `<button class="btn sm${skSlot(sl) === p.kind ? ' go' : ''}" data-sks="${sl}:${p.kind}">${SKILLS[p.kind].icon} ${sl}</button>`).join(''); small += p && p.id === 'p1' ? '<span class="mut">💛 เพื่อนตัวแรก · ปล่อยไม่ได้</span>' : '<button class="btn ghost" data-im="free">🌿 ปล่อย</button>' }   /* v5.28 (designer) the first dog/cat stays */
+      else if (c === 'p') { btn = big('feed', '🍖 ให้อาหาร'); const p = sel.pet; if (p) { const C2 = D.CATCH[p.kind] || {}; chips.push(`Lv ${p.lv}`, D.RAR_NAME[p.rar] || '', S.adv === p.id ? '🐾 ผจญภัยอยู่' : advOk(p) ? '🏝️ อยู่บ้าน · Exp ½' : '🌊 อยู่ในน้ำ · Exp ½', C2.ability === 'camel' ? '' : '',   /* v5.91 no ride / glide abilities */ SKILLS[p.kind] ? `${SKILLS[p.kind].icon} ${SKILLS[p.kind].name}${p.lv >= D.SKILL_LV ? ' ✅' : ` 🔒 Lv ${D.SKILL_LV}`}` : '') }   /* v4.65 the pet at a glance */ if (p && SKILLS[p.kind] && SK_WHEEL.includes(p.kind) && p.lv >= D.SKILL_LV) small += ['X', 'A', 'Y'].map(sl => `<button class="btn sm${skSlot(sl) === p.kind ? ' go' : ''}" data-sks="${sl}:${p.kind}">${SKILLS[p.kind].icon} ${sl}</button>`).join(''); if (p && advOk(p) && S.adv !== p.id) small += '<button class="btn go" data-im="adv">🐾 พาไปผจญภัย</button>';   /* v5.91 */ small += p && p.id === 'p1' ? '<span class="mut">💛 เพื่อนตัวแรก · ปล่อยไม่ได้</span>' : '<button class="btn ghost" data-im="free">🌿 ปล่อย</button>' }   /* v5.28 (designer) the first dog/cat stays */
       else if (c === 'k') { const k = key.slice(1); if (!SK_WHEEL.includes(k)) small = `<span class="mut">${SKAUTO[k] || 'ทำงานเอง'}</span>`; else if (skOn(k)) small = '<span class="mut">ใส่ในวงล้อ (ค้าง X):</span>' + ['X', 'A', 'Y'].map(sl => `<button class="btn sm${skSlot(sl) === k ? ' go' : ''}" data-sks="${sl}:${k}">${sl}</button>`).join('') }
       detail = { pic: sel.pic || sel.icon, title: sel.name, desc: sel.sub || '', mid: (chips.filter(Boolean).length ? `<div class="up2m">${chips.filter(Boolean).map(t => `<span class="up2mat">${t}</span>`).join('')}</div>` : '') + (small ? `<div class="up2row">${small}</div>` : ''), btn } }
-    const tp0 = bagTab === 'pets' && S.pets.find(p => S.team.includes(p.id)), top = tp0 ? `<button class="mnext" id="petTop"><i>${PET_ICO[tp0.kind] || '🐾'}</i><span><b>${esc(tp0.name)} · กำลังตามอยู่</b><small>Lv ${tp0.lv} · ${D.FORMS[formOf(tp0)].name}${SKILLS[tp0.kind] ? ` · ${SKILLS[tp0.kind].icon} ${tp0.lv >= D.SKILL_LV ? 'สกิลพร้อม' : 'สกิล Lv ' + D.SKILL_LV}` : ''}</small></span><em class="qgo">🍖 ให้อาหาร</em></button>` : '';
+    const tp0 = bagTab === 'pets' && S.pets.length && advP(), top = bagTab === 'pets' && S.pets.length ? (tp0 ? `<button class="mnext" id="petTop"><i>${PET_ICO[tp0.kind] || '🐾'}</i><span><b>${esc(tp0.name)} · ผจญภัยอยู่</b><small>Lv ${tp0.lv} · ${D.FORMS[formOf(tp0)].name} · ตัวอื่นอยู่บ้าน ได้ Exp ครึ่งหนึ่ง</small></span><em class="qgo">🔄 เปลี่ยนตัว</em></button>` : `<button class="mnext" id="petTop"><i>🐾</i><span><b>เลือกน้องผจญภัย</b><small>พาไปได้ 1 ตัว · ตามคุณไปทุกที่และช่วยสู้</small></span><em class="qgo">🐾 เลือก</em></button>`) : '';   /* v5.91 the adventure pet on top · tap = pick another */
     upPage(b, { tabs: T, top, cur: bagTab, tabAttr: 'data-bt', head, cardAttr: 'data-k', sel: sel && sel.key, cards: L.map(x => ({ k: x.key, pic: x.pic || x.icon, name: x.name, tag: tag(x), bc: x.key[0] === 'i' ? x.col : null, ab: x.ab, dim: x.brk || x.away, mark: x.eq && x.key[0] === 'i' ? '<i class="up2mk">✋</i>' : x.up && !x.eq && x.key[0] === 'i' ? '<i class="up2mk up">⬆️</i>' : '' })),
       detail, hint: L0.length ? 'แตะการ์ดเพื่อดูรายละเอียด' : `ยังไม่มี${cur[2]} · ${{ sword: 'หาได้จากมอนสเตอร์และหีบสมบัติ ⛺', shield: 'หาได้จากมอนสเตอร์และหีบสมบัติ ⛺', bow: 'หาได้จากมอนสเตอร์และหีบสมบัติ ⛺', wear: 'ทำเควสในเมืองหรือซื้อที่ร้าน', mats: 'ตีต้นไม้ ทุบหิน เก็บของบนพื้น', food: 'ทำอาหารที่หม้อ 🍲', pets: 'จับน้องด้วย 🪢 เชือก', skill: `เลี้ยงน้องที่มีสกิลให้ถึง Lv ${D.SKILL_LV}` }[bagTab] || ''}` });
     { const ov = b.closest('.ov'); if (ov) ov._redraw = redraw }
     b.querySelectorAll('[data-bt]').forEach(x => x.onclick = () => { bagTab = x.dataset.bt; bagSel._none = 0; sfx('tap'); redraw() });
-    { const pt = b.querySelector('#petTop'); if (pt) pt.onclick = () => { const p = S.pets.find(q => S.team.includes(q.id)); if (p) { sfx('tap'); openPet(p) } } }
+    { const pt = b.querySelector('#petTop'); if (pt) pt.onclick = () => { sfx('tap'); openAdvPick() } }   /* v5.91 */
     b.querySelectorAll('[data-bs]').forEach(x => x.onclick = () => { bagSort[bagTab] = x.dataset.bs; sfx('tap'); redraw() });
     b.querySelectorAll('.up2g [data-k]').forEach(x => x.onclick = () => { bagSel[bagTab] = x.dataset.k; sfx('tap'); redraw() });
     { const cb = b.querySelector('[data-cb]'); if (cb) cb.onclick = () => { carryBack(); redraw() } }
@@ -2913,6 +2914,7 @@ function bagDo(a, tab, key, sel, done, close, redraw) { const k = key.slice(1), 
       if (a === 'arrow') { S.arrowT = key === 'arw' ? '' : key.slice(2); sfx('tap'); aimHud(); save(); done(); return }
       if (a === 'drop' || a === 'free') { close(); const all = (sel.n || 1) > 1 && !/^[iwpk]/.test(key); confirmBox(`${a === 'free' ? 'ปล่อย' : 'ทิ้ง'} ${sel.name}${all ? ` ทั้งหมด ×${sel.n}` : ''}?`, () => { discardItem(key, all ? Infinity : 1); redraw() }, a === 'free' ? '🌿 ปล่อย' : '🗑️ ทิ้ง'); return }
       if (a === 'feed') { close(); openPet(S.pets.find(p => p.id === k)); return }
+      if (a === 'adv') { setAdv(S.pets.find(p => p.id === k)); done(); return }   /* v5.91 */
       if (a === 'eat') { if (!bagTakeKey(key)) return; carryEat(); done(); return }
       if (a === 'hold') { bagTakeKey(key); done(); return }
       if (a === 'use') { close(); if (c === 'r') { closeSheets(); eatMeal(k) } else { usePotion(k); redraw() } } }
@@ -2920,7 +2922,7 @@ function bagDo(a, tab, key, sel, done, close, redraw) { const k = key.slice(1), 
 function bagBind(b, redraw) {
     b.querySelectorAll('[data-sks]').forEach(x => x.onclick = () => { const [sl, k] = x.dataset.sks.split(':'); setSkSlot(sl, k); redraw() });   /* v3.17 */
     b.querySelectorAll('[data-pf]').forEach(x => x.onclick = () => openPet(S.pets.find(p => p.id === x.dataset.pf)));
-    b.querySelectorAll('[data-pt]').forEach(x => x.onclick = () => { const id = x.dataset.pt; if (S.team.includes(id)) S.team = S.team.filter(i => i !== id); else { if (S.team.length >= D.TEAM_MAX) S.team = S.team.slice(1); S.team.push(id) } save(); hud(); redraw() });
+    b.querySelectorAll('[data-pt]').forEach(x => x.onclick = () => { setAdv(S.pets.find(p => p.id === x.dataset.pt)); redraw() });   /* v5.91 one adventure pet */
     b.querySelectorAll('[data-eq]').forEach(x => x.onclick = () => { const it = S.bag.find(i => i.id === +x.dataset.eq); if (it.br || it.away || eqGate(it) || !loadEnsure(it)) return; if (D.ITEMS[it.t].slot === 'sword') { equipA(it); DRAWN = false; setTool(S.hand === 'w' ? '' : S.hand) } else S.eq[D.ITEMS[it.t].slot] = it.id; bump('equips'); questCheck(); save(); hud(); sfx('knock'); redraw() });
     b.querySelectorAll('[data-un]').forEach(x => x.onclick = () => { S.eq[x.dataset.un] = null; if (x.dataset.un === 'sword' && S.hand !== 'torch') { S.hand = 'w'; DRAWN = false; setTool('') } save(); hud(); redraw() });
     b.querySelectorAll('[data-sell]').forEach(x => x.onclick = () => confirmBox(`ขายชิ้นนี้ได้ 🪙 ${x.dataset.v}?`, () => { S.bag = S.bag.filter(i => i.id !== +x.dataset.sell); S.coin += +x.dataset.v; save(); hud(); redraw() }, 'ขาย'));
@@ -2942,7 +2944,7 @@ function bagItem(tab, key, redrawBag) { const x = invItems(tab).find(o => o.key 
     b.querySelectorAll('[data-dz]').forEach(z => z.onclick = () => { const all = z.dataset.dz === 'all'; confirmBox(`${key.startsWith('p') ? 'ปล่อย' : 'ทิ้ง'} ${x.name}${all ? ` ทั้งหมด ×${x.n}` : ''}?`, () => { discardItem(key, all ? Infinity : 1); after() }, key.startsWith('p') ? 'ปล่อย' : '🗑️ ทิ้ง') }) }) }
 function discardItem(key, n) { const dec = (box, k) => { if (!box || !(box[k] > 0)) return; box[k] = Math.max(0, box[k] - Math.min(n, box[k])) };
   if (key.startsWith('i')) { const id = +key.slice(1); for (const sl in S.eq) if (S.eq[sl] === id) S.eq[sl] = null; S.bag = S.bag.filter(i => i.id !== id); gearView() }
-  else if (key.startsWith('p')) { const id = key.slice(1); if (id === 'p1') { hint('💛 เพื่อนตัวแรก ปล่อยไม่ได้นะ', 1400); return } const e = PA.get(id); if (e) { scene.remove(e.A.root); removePick(W, e.pick); PA.delete(id) } S.pets = S.pets.filter(p => p.id !== id); S.team = S.team.filter(t => t !== id) }
+  else if (key.startsWith('p')) { const id = key.slice(1); if (id === 'p1') { hint('💛 เพื่อนตัวแรก ปล่อยไม่ได้นะ', 1400); return } const e = PA.get(id); if (e) { scene.remove(e.A.root); removePick(W, e.pick); PA.delete(id) } S.pets = S.pets.filter(p => p.id !== id); S.team = S.team.filter(t => t !== id); advFix() }
   else if (key.startsWith('w')) { const k = key.slice(1), X = D.WEAR[k]; if (X && X.starter) return; if (X && S.wear[X.slot] === k) { S.wear[X.slot] = BARE(X.slot); wearView() } if (S.clothes) delete S.clothes[k] }
   else if (key === 'arw') S.arrows = Math.max(0, (S.arrows || 0) - Math.min(n, S.arrows || 0));
   else if (key.startsWith('ax')) dec(S.arrowsX, key.slice(2));
@@ -3006,7 +3008,7 @@ if (S.potions.hpS || S.potions.hpL) { const c = (S.potions.hpS || 0) * D.LV_POTI
   if (S.story.intro) setTimeout(() => toast(`🧪 ยา HP ถูกยกเลิกแล้ว · คืนเป็น 🪙 ${fmt(c)}<br>❤️ ฟื้นด้วยการกินเท่านั้น · ร้านยามียารักษาอาการแทน`, 4000), 8000) }
 /* ================= v1.5 🫳 catching pets (a tug-of-war like fishing · the animal struggles: the screen and the phone shake) · 🐋 ride · 🦅 glide ================= */
 const swimOk = (x, z) => sailable(x, z) && !walkLand(x, z);
-const hasAbility = a => S.team.some(id => { const p = S.pets.find(x => x.id === id); return p && D.CATCH[p.kind] && D.CATCH[p.kind].ability === a && (a === 'ride' || p.lv >= D.SKILL_LV) && (a !== 'swim' || formOf(p) >= 1) });   /* v4.06 every pet skill needs Lv 5 */   /* v3.54 the whale carries you once it is a teen (Lv 5) */
+const hasAbility = a => false;   /* v5.91 (plan ข้อ 7) the pets lend no ability any more (🐋 ride the sea · 🦅 · 🐻 gone · 🦅 💥 live in the tree) */
 const waterNear = r => { const q = me(); for (let a = 0; a < 12; a++) if (swimOk(q.x + Math.cos(a * .52) * r, q.z + Math.sin(a * .52) * r)) return true; return false };
 let CATCHING = null, catchT = 0, catchFor = null;
 function catchTick(dt, now) {
@@ -3056,7 +3058,7 @@ function catchPet(M, C) { if (M.kind === 'camel') { camelTame(M); return }   /* 
   const rar = rollRarity(['B', 'R', 'E', 'L']), p = { id: 'p' + Date.now().toString(36), kind: M.kind, name: M.T.name.replace(/^\S+\s/, ''), rar, el: c.C.el, lv: Math.max(1, Math.min(petCap(), Math.round(M.T.lv || 1))), exp: 0, hp: null, mp: null, down: 0 };   /* v4.85 (designer) the pet keeps the level it was caught at */
   VF.burst(q.x, q.y + .6, q.z, '#ffe27a', 24, 4); VF.ring(q.x, q.y, q.z, '#ffe27a', 2.2, .5); const x = q.x, z = M.T.swim ? me().z : q.z; monGone(M);
   const keep = () => {
-  S.pets.push(p); bump('catches'); S.team = S.pets.map(x => x.id); petHome(p); if (SKILLS[p.kind] && !S.pets.some(x => x !== p && x.kind === p.kind)) setTimeout(() => askSkSlot(p), 2400);   /* v3.17 a skill pet: which button? */ buildPet(p, M.T.swim ? me().x + 1 : x, z); bump('caught'); if (SKILLS[p.kind] && p.lv >= D.SKILL_LV) setTimeout(() => { try { skCheck() } catch (e) { } }, 2600); sfx('level'); save(); hud(); achCheck();
+  S.pets.push(p); bump('catches'); advFix(); petHome(p); if (SKILLS[p.kind] && !S.pets.some(x => x !== p && x.kind === p.kind)) setTimeout(() => askSkSlot(p), 2400);   /* v3.17 a skill pet: which button? */ buildPet(p, M.T.swim ? me().x + 1 : x, z); bump('caught'); if (SKILLS[p.kind] && p.lv >= D.SKILL_LV) setTimeout(() => { try { skCheck() } catch (e) { } }, 2600); sfx('level'); save(); hud(); achCheck();
   sheet('🎉 จับได้แล้ว!', (b, redraw, close) => { b.innerHTML = `<div class="card">${petCard(p)}</div>${c.C.ability ? `<p>✨ ความสามารถพิเศษ: ${c.C.ability === 'swim' ? '🐋 ขี่ข้ามทะเล — ลงน้ำแล้วกด A' : '🦅 ร่อนลงจากที่สูง — ยืนริมผาแล้วกด A'}</p>` : ''}<p class="mut">ตั้งชื่อน้อง</p><input id="pnN" maxlength="12" value="${esc(p.name)}" style="width:100%;font:inherit;font-size:16px;padding:8px;border:3px solid var(--ink);border-radius:12px"><button class="btn go wide" id="pnOk" style="margin-top:10px">ตกลง</button>`;
     b.querySelector('#pnOk').onclick = () => { const n = b.querySelector('#pnN').value.trim(); if (n) p.name = n; save(); hud(); close() } });
 }
@@ -3265,7 +3267,7 @@ function petSpecial(e, M, now) {
   sfx('level'); return true;
 }
 /* v2.0 old saves: the town sword was not an item → a 🗡️ travelling sword (Rare) so the player keeps their strength */
-S.team = S.pets.map(p => p.id);   /* v3.66 no team: every pet you have lends its ability / skill */
+advFix();   /* v5.91 the team = the one adventure pet (S.adv) */
 for (const sl of ['sword', 'shield', 'bow']) if (typeof S.eq[sl] === 'string' && S.eq[sl]) { const it = S.bag.find(x => String(x.id) === S.eq[sl]); S.eq[sl] = it ? it.id : null }   /* v3.12.5 repair saves where the picker stored a text id */
 if (S.needSword) { S.needSword = false; { const it = newItem('travelerSword', 'R'); S.bag.push(it); if (!S.eq.sword) S.eq.sword = it.id } save();
   if (S.story.intro) setTimeout(() => toast('⚔️ ระบบอาวุธใหม่! อาวุธมีความทนทาน ใช้แล้วจะแตก · เก็บอาวุธใหม่จากมอนสเตอร์ หีบสมบัติ และช่างในเมือง', 4200), 12000) }
@@ -4122,7 +4124,6 @@ function ctxTick(now, dt, mv) { whaleAuto(now);
     else if (catchFor && mons.includes(catchFor) && !(t && t.m && !catchFor.T.animal)) { const M = catchFor; CTX = { k: 'catch', at: M.A.root.position, go: () => startCatch(M) } }
     else if (!RIDE && !HORSE && !PL.swim && (hz = nearHorse())) { const H = hz; CTX = (H.T.camelT && asCtx(q)) || { k: H.T.camelT ? 'camel' : 'horse', at: H.A.root.position, h: 1.6, go: () => mountHorse(H) } }
     else if (!RIDE && !HORSE && !PL.swim && !GLIDE && (hz = nearRidePet()) && !rideBehind(t, hz, q)) {   /* v5.35 a tree / person / monster closer than the pet comes first (the dog walks beside you) */ const P = hz; CTX = { k: 'petride', at: P.e.A.root.position, h: 1.2, go: () => petSkillKind(P.p.kind) } }   /* v5.33 (designer) walk up to your dog / cat + ✋ = ride (not in the X wheel) */
-    else if (t && t.k && t.k.kind === 'pet' && !RIDE && !HORSE && !PL.swim && nearMainPet() && MAINP() && t.k.id === MAINP().id) { const E2 = nearMainPet(); CTX = { k: 'pet', at: E2.A.root.position, h: 1.3, go: () => mountPet(E2.p) } }   /* v3.83 the main pet is the nearest thing: A = ride */
     else if (t && t.k) { const k = t.k.kind, ic = TALK.has(k) ? (k === 'knpc' && carryN() ? 'gift' : 'talk') : CTX_ICO[k] ? k : 'use'; CTX = { k: ic, at: t.p ? t.p.position : null, h: 1.2, go: null } }
     else if (t && t.o) { const o = t.o, T = D.CLEAR[o.t];
       if (o.t === 'pebble') CTX = { k: 'fruit', xz: [o.x, o.z], h: .9, go: () => { if (dist(q.x, q.z, o.x, o.z) > D.REACH_TOOL + .4) walkTo(o.x, o.z, () => pebTake(o), 1.1); else pebTake(o) } };   /* v4.56 🪨 A = pick it up (⛏️ still breaks it) */
@@ -4134,7 +4135,7 @@ function ctxTick(now, dt, mv) { whaleAuto(now);
           if (dist(me().x, me().z, o.x, o.z) > D.REACH_TOOL) walkTo(o.x, o.z, hit, 1.1); else hit() } } } }
     else if (t && t.m && !farm) CTX = { k: 'fight', at: t.m.A.root.position, h: 1.8, go: null };
     /* v3.83 A no longer dashes (the stick held 3 s runs) */
-    else if (!RIDE && !HORSE && !PL.swim && !PL.climb && walkS <= .15 && nearMainPet()) { const E2 = nearMainPet(); CTX = { k: 'pet', at: E2.A.root.position, h: 1.3, go: () => mountPet(E2.p) } }   /* A next to the teen pet = ride (after the things at hand) */
+    else if (false) { }   /* v5.91 (plan ข้อ 7) no riding the pet (was: A next to the teen pet = ride) */   /* A next to the teen pet = ride (after the things at hand) */
   }
   /* v2.4.1 the A button keeps its label (no switching) · a bubble floats over the thing once you have stood near it for a while */
   const a = $('bA').querySelector('span'), want = S.mode === 'farm' ? '<b class="fi">🪏</b>' : 'A'; if (a.innerHTML !== want) a.innerHTML = want;
@@ -4665,7 +4666,6 @@ const WHEEL = [                                                  // [icon, name,
   ['🗺️', 'แผนที่', () => openMap(), () => ''], ['🛒', 'ร้านในเมือง', () => openTown(), () => S.story.town ? '' : 'ยังไม่เคยไปเมือง'], ['🛠️', 'ช่างอุปกรณ์', () => $('bTool').click(), () => S.shops.tools ? '' : 'ร้านช่างอุปกรณ์ยังไม่เปิด'],
   ['🎣', 'ตกปลา', () => { setTool('rod'); toast('🎣 หันหน้าไปทางน้ำ แล้วกด A', 2000) }, () => !S.has.rod ? 'ยังไม่มีเบ็ด' : nearWater() ? '' : 'ต้องอยู่ใกล้น้ำก่อน'],
   ['🪏', 'จอบ (ขุดแปลงผัก)', () => { setTool('hoe'); toast('🪏 หันหน้าไปที่พื้นหญ้าใกล้บ้าน แล้วกด A เพื่อขุด', 2200) }, () => !S.has.hoe ? 'ยังไม่มีจอบ' : zoneOf(me().x, me().z) === 'farm' ? '' : 'ขุดได้เฉพาะบนเกาะใกล้บ้าน'],
-  ['🐋', 'ขี่น้องวาฬ', () => rideWhale(), () => !hasAbility('swim') ? 'ต้องมีน้องวาฬในทีม' : RIDE ? 'กำลังขี่อยู่' : (PL.swim || waterNear(3)) ? '' : 'ต้องอยู่ในน้ำหรือริมน้ำ'],
   ['🔨', 'ก่อสร้าง', () => openBuild(), () => Object.keys(S.bp).length ? '' : 'ยังไม่มีแบบแปลน (คุยกับลุงฮาวซิฟ)'],
   ['✏️', 'วาดภาพ', () => { setTool('sketch'); toast('✏️ เข้าใกล้มอนสเตอร์/คน/น้อง แล้วกด A', 2200) }, () => subjectNear() ? '' : 'ไม่มีอะไรให้วาดแถวนี้'],
   ['🍲', 'กินด่วน (❤️)', () => quickEat(), () => !bestMeal() ? 'ไม่มีอาหารที่เพิ่ม ❤️' : pHp() >= pStats().hp ? 'หัวใจเต็มอยู่แล้ว' : ''],
@@ -4954,7 +4954,7 @@ function openMap() {
     for (const c of WC) if (S.wcamps[c.id]) { const [x, y] = P(c.x, c.z); g.fillText(S.wcamps[c.id].c ? '🏕️' : '⛺', x, y) }
     for (const sh of SH) if (S.shrines[sh.id]) { const [x, y] = P(sh.x, sh.z); g.fillText(S.shrines[sh.id].fix ? '⛩️' : '🏚️', x, y) }
     if (kdDraw()) { g.imageSmoothingEnabled = true; g.drawImage(kdCv, 0, 0, CW, CH); for (const k in D.MINIB) if (raided(k) && (S.kseen || {})[k]) { const K = KINGDOMS[k], [ix, iy] = P(K.x + 14, K.z); g.fillText('👹', ix, iy) } }   /* v4.90 captured kingdoms: dark purple + 👹 */
-    g.drawImage(fogCv, 0, 0, CW, CH); g.font = fs(16) + ' sans-serif';   /* unexplored = black, over everything on the paper */
+    g.drawImage(fogCv, 0, 0, CW, CH); g.font = fs(16) + ' sans-serif'; try { zgMapDraw(g, CW, CH, P, fs, kk) } catch (e) { console.warn(e) }   /* v5.91 ☁️ 🔒 */   /* unexplored = black, over everything on the paper */
     if ((S.mapLit || []).length) { const L = S.mapLit.slice(); S.mapLit = []; save(); const ov = document.createElement('canvas'); ov.width = FC; ov.height = FR; kdPaint(ov, L); ov.style.cssText = `position:absolute;left:0;top:0;height:${MAPH[mapZ]}px;width:${MAPH[mapZ] * CW / CH}px;pointer-events:none;opacity:1;transition:opacity ${D.RAIDMAP.fade}ms ease-in`; b.querySelector('.wmap').appendChild(ov); setTimeout(() => { ov.style.opacity = 0; sfx('level') }, 500); setTimeout(() => toast(`🌈 ${L.map(k => KINGDOMS[k].name).join(' · ')} สว่างขึ้นแล้ว!`, 2600), 900) }   /* v4.90 the freed kingdom lights up */
     if (guide) { const p = guide.m ? guide.m.A.root.position : guide; const [x, y] = P(p.x, p.z); g.fillText('⭐', x, y) }   /* the quest star and you stay on top */
     const [px, py] = P(me().x, me().z); g.fillStyle = '#ffd23f'; g.strokeStyle = '#2a2030'; g.lineWidth = 3; g.beginPath(); g.arc(px, py, 7, 0, 7); g.fill(); g.stroke();
@@ -7263,7 +7263,7 @@ function WARPS() {
   if (S.avatar && !near(HOUSE.x, HOUSE.z)) { const [x, z] = spot(HOUSE.x + 2.5, HOUSE.z + 2.5); L.push({ id: 'f:home', icon: '🏡', name: 'เกาะฟาร์ม · บ้านต้นไม้', x, z }) }
   if ((S.story.town || S.story.boatFixed) && !near(HB.x, HB.z)) L.push({ id: 't:harbour', icon: '⚓', name: 'เมืองท่า', x: HB.x + 1.6, z: HB.z - .8 });
   /* v5.48 (designer) a kingdom's town is a warp point only once that kingdom is freed (the 'k:' rows above) — just having reached it is not enough */
-  const isl = (S.side || 'isle') === 'isle'; return L.filter(w => S.story.boatFixed || inIsle(w.x, w.z) === isl);   /* v3.13 no warping across the sea before the boat is fixed · v3.87 after that, anywhere */
+  const isl = (S.side || 'isle') === 'isle'; return L.filter(w => (S.story.boatFixed || inIsle(w.x, w.z) === isl) && !zgLock(w.x, w.z));   /* v3.13 no warping across the sea before the boat is fixed · v3.87 after that, anywhere · v5.91 ☁️ nothing behind the dark-cloud wall (no waking up there either) */
 }
 /* v3.12.1 map stick: the nearest warp point roughly in the pushed direction (repeats while held) */
 function mapNavOn() { if (MAPNAV && !MAPNAV.el.isConnected) { MAPNAV = null; document.body.classList.remove('mapOn') } return !!MAPNAV }   /* the map can be closed by closeSheets (no onClose) */
@@ -7285,7 +7285,7 @@ function warpCard(b, w, close, quiet) {
 /* ✨ the warp: raise a hand · a pillar of light · white out · loading · arrive in light */
 let WARPING = false;
 function warpTo(w) {
-  if (WARPING || CUT) return; if (BOSS) { hint('⛈️ วาปไม่ได้ระหว่างสู้บอส', 1600); return }
+  if (WARPING || CUT) return; if (BOSS) { hint('⛈️ วาปไม่ได้ระหว่างสู้บอส', 1600); return } { const zk = zgLock(w.x, w.z); if (zk) { ZG.hintT = 0; zgHit(zk, true); return } }   /* v5.91 ☁️ no warping behind the wall */
   WARPING = true; walkT = null; work = null; stopAuto(); aimEnd(false); if (RIDE) leaveRaft(); fishEnd(); cheerT = performance.now() + 1600; sfx('level');
   const y = me().y; VF.beam(new THREE.Vector3(me().x, y, me().z), new THREE.Vector3(me().x, y + 16, me().z), '#bff4ff', 1.5, 1.8); VF.rise(me().x, y, me().z, '#bff4ff', 24); VF.ring(me().x, y, me().z, '#9ae8ff', 2.4, .9);
   const fx = $('warpFx'); fx.style.display = 'block'; requestAnimationFrame(() => fx.classList.add('on'));
@@ -7443,14 +7443,14 @@ function mountHorse(M) { if (HORSE || !mons.includes(M)) return; HORSE = M; M.ag
       win: () => { M.A.body.rotation.x = 0; M.A.body.position.y = 0; M.tame = 1; sfx('level'); toast('🐴 ม้าเชื่องแล้ว! ครั้งหน้าขึ้นขี่ได้เลย', 2200); horseTip() },
       lose: () => { M.A.body.rotation.x = 0; M.A.body.position.y = 0; dismount(); spendEn(D.STRUG.horseEn); shakeT = .35; sfx('hurt'); M.fleeT = performance.now() + 6000; toast(`💥 ตกม้า! ⚡ −${D.STRUG.horseEn} · ม้าวิ่งหนีไปแล้ว`, 2200) } }); return }
   horseTip() }
-function mountPet(p) { { const e0 = PA.get(p.id); if (e0) playEnd(e0) } if (inTown(me().x, me().z)) { hint('🏘️ ในเมืองขี่น้องไม่ได้', 1500); return } const e = PA.get(p.id) || buildPet(p, me().x, me().z); const q = me(); e.mode = 'wander'; e.foe = null; e.A.root.position.set(q.x, groundH(q.x, q.z), q.z); VF.ring(q.x, q.y, q.z, '#ffffff', 1.6, .4); VF.burst(q.x, q.y + .5, q.z, '#ffe8b8', 14, 3);
+function mountPet(p) { hint('🐾 ขี่น้องไม่ได้แล้ว · ขี่ 🐴 ม้า หรือ 🐪 อูฐ แทนนะ', 1800); if (!D.ADV) return; return;   /* v5.91 (plan ข้อ 7) the pets are not ridden any more (the code below stays for reference) */ { const e0 = PA.get(p.id); if (e0) playEnd(e0) } if (inTown(me().x, me().z)) { hint('🏘️ ในเมืองขี่น้องไม่ได้', 1500); return } const e = PA.get(p.id) || buildPet(p, me().x, me().z); const q = me(); e.mode = 'wander'; e.foe = null; e.A.root.position.set(q.x, groundH(q.x, q.z), q.z); VF.ring(q.x, q.y, q.z, '#ffffff', 1.6, .4); VF.burst(q.x, q.y + .5, q.z, '#ffe8b8', 14, 3);
   HORSE = e; walkT = null; work = null; RUNON = false; DRAWN = false; setTool(''); sfx('level'); bump('petRide');
   if (!S.story.petRideTip4) { S.story.petRideTip4 = 1; save(); toast(`${PET_ICO[p.kind]} ขี่ ${esc(p.name)} แล้ว! วิ่งเร็ว ไม่เสียพลังงาน<br><small>X กระโดด · Y ฟัน · A เก็บของ/คุย · B ลง</small>`, 3400) } }   /* v3.54 🐶🐱 ride your pet like the horse */
 function horseTip() { if (!S.story.horseTip) { S.story.horseTip = 1; toast('🐴 ขี่ม้าแล้ว! เร็ว ไม่เสียพลังงาน · เดินค้าง 3 วิ = ควบ · B = ลงจากม้า', 3200); save() } }
 function dismount() { if (!HORSE) return; const M = HORSE; HORSE = null; const q = me(), sx = q.x + Math.cos(PL.yaw) * .9, sz = q.z - Math.sin(PL.yaw) * .9; if (walkLand(sx, sz)) placeMe(sx, sz);
   if (M.p) { M.A.root.scale.setScalar(1); M.A.body.rotation.z = 0; const r = M.A.root.position; r.y = groundH(r.x, r.z); M.play = null; M.pclip = null; M.wait = 0; sfx('tap'); hud(); return }   /* v3.78 the main pet stays by you · no cooldown */   /* v3.54 the pet trots home · its skill cools down from now */ M.home = [M.A.root.position.x, M.A.root.position.z]; M.t = M.home.slice(); M.wait = 3; sfx('tap') }
 /* ================= v3.78 🐶🐱 the main pet: always with you · plays when you stand still · helps you fight · ride it (teen+) ================= */
-const MAINP = () => S.pets.find(p => p.id === 'p1' && D.PET_RIDE.kinds.includes(p.kind)) || S.pets.find(p => D.PET_RIDE.kinds.includes(p.kind)) || null;
+const MAINP = () => advP();   /* v5.91 the main pet = the adventure pet you picked (any kind that walks) */
 function nearMainPet() { const p = MAINP(), e = p && PA.get(p.id); if (!e || formOf(p) < 1 || e.mode === 'down' || e === HORSE) return null; const q = me(), r = e.A.root.position; return dist(q.x, q.z, r.x, r.z) < D.MPET.near ? e : null }
 let PIDLE = 0, PIDLEP = null; const _hv = new THREE.Vector3();
 const PBF = (() => { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#ffb0d8', side: THREE.DoubleSide, roughness: .6, emissive: '#3a1a28' }), wg = new THREE.CircleGeometry(.1, 10); for (const sd of [-1, 1]) { const w = new THREE.Mesh(wg, m); w.position.x = sd * .075; w.name = 'w' + sd; g.add(w) } g.visible = false; scene.add(g); return g })();   /* a butterfly to chase */
@@ -7481,7 +7481,7 @@ function playTick(e, dt, now) { const P = e.play, r = e.A.root.position, q = me(
 function mainPetTick(e, dt, now) { const r = e.A.root.position, q = me(), d = dist(r.x, r.z, q.x, q.z); e.graze = false;
   const moved = !PIDLEP || Math.hypot(q.x - PIDLEP[0], q.z - PIDLEP[1]) > .02; PIDLEP = [q.x, q.z]; PIDLE = moved || joy.on ? 0 : PIDLE + dt;
   if (d > D.MPET.tele && !PL.swim && walkLand(q.x, q.z)) { const bx = q.x - Math.sin(PL.yaw) * 1.6, bz = q.z - Math.cos(PL.yaw) * 1.6, [x, z] = walkLand(bx, bz) ? [bx, bz] : [q.x, q.z]; r.set(x, groundH(x, z), z); playEnd(e); VF.burst(x, r.y + .4, z, '#ffffff', 8, 2); return false }   /* fell far behind (a warp · a boat) → it catches up */
-  if (!D.PET_RIDE.kinds.includes(e.p.kind)) { let foe = null, fd = D.MPET.help; for (const M of mons) { if (M === HORSE || M.T.horse || (M.T.animal && !M.T.charge) || !(M.hit || M.aggro) || M.born + 800 > now) continue; const md = dist(q.x, q.z, M.A.root.position.x, M.A.root.position.z); if (md < fd) { fd = md; foe = M } } if (foe) { playEnd(e); e.mode = 'fight'; e.foe = foe; return false } }   /* it helps: what you hit or what comes at you */
+  { let foe = null, fd = D.MPET.help;   /* v5.91 the adventure pet always helps */ for (const M of mons) { if (M === HORSE || M.T.horse || (M.T.animal && !M.T.charge) || !(M.hit || M.aggro) || M.born + 800 > now) continue; const md = dist(q.x, q.z, M.A.root.position.x, M.A.root.position.z); if (md < fd) { fd = md; foe = M } } if (foe) { playEnd(e); e.mode = 'fight'; e.foe = foe; return false } }   /* it helps: what you hit or what comes at you */
   if (PIDLE < D.MPET.idle || PL.swim || PL.climb || GLIDE || RIDE) { playEnd(e);   /* v3.83 it lags: it stays put until you are 5–10 m ahead, then runs up close · if you stop first, it comes over after a moment */
     const M2 = D.MPET, rnd = ([a, b]) => a + Math.random() * (b - a); if (e.lag == null) { e.lag = rnd(M2.lag); e.stayT = now + rnd(M2.wait) * 1000 }
     const tx = q.x - Math.sin(PL.yaw) * M2.back + Math.cos(PL.yaw) * M2.side, tz = q.z - Math.cos(PL.yaw) * M2.back - Math.sin(PL.yaw) * M2.side;
@@ -7944,7 +7944,7 @@ function eelWorldTick(dt, now) { if (!EELW) { if (S.eel) eelWorld(); return } co
 function eelRise() { if (!S.eel) return; eelWorld(); EELW.rise = performance.now(); EELW.sh.position.y = -8; walkT = null; joy.on = false; closeSheets();
   EELCS = { k: 'rise', t0: performance.now(), x: S.eel.x, z: S.eel.z }; document.body.classList.add('cut'); sfx('boom'); shakeT = .8; mood && mood('storm');
   toast('🌊 ท้องทะเลนาวาลีสั่นสะเทือน… <b>ศาลปลาไหลไฟฟ้า</b> โผล่ขึ้นมาแล้ว!', 3000);
-  setTimeout(() => { EELCS = null; document.body.classList.remove('cut'); ambience && ambience(); talk([['⛩️', 'ศาลโบราณโผล่ขึ้นมาจากกลางทะเล… มีแสงไฟฟ้าวิบวับอยู่ที่ประตู'], ['💡 ', 'ว่ายน้ำ / ล่องแพ / ขี่วาฬไปที่ศาล แล้วกด <b>A</b> ที่ประตูเพื่อเข้าไป']]) }, 5200) }
+  setTimeout(() => { EELCS = null; document.body.classList.remove('cut'); ambience && ambience(); talk([['⛩️', 'ศาลโบราณโผล่ขึ้นมาจากกลางทะเล… มีแสงไฟฟ้าวิบวับอยู่ที่ประตู'], ['💡 ', 'ว่ายน้ำ / ล่องแพไปที่ศาล แล้วกด <b>A</b> ที่ประตูเพื่อเข้าไป']]) }, 5200) }
 function eelCam(now) { const C = EELCS, t = (now - C.t0) / 1000;
   if (C.k === 'rise' || C.k === 'reef') { const a = (C.a ?? (C.a = Math.atan2(me().x - C.x, me().z - C.z))) + t * .18, r = C.k === 'reef' ? 12 : 16; cam.position.set(C.x + Math.sin(a) * r, (C.k === 'reef' ? 4 : 5.5) + t * .3, C.z + Math.cos(a) * r); cam.lookAt(C.x, C.k === 'reef' ? -1.5 : 1.6, C.z); cam.fov = 50 }
   else { const M = EELB, p = M ? M.A.root.position : { x: EELA.x, y: 0, z: EELA.z }, a = .6 + t * .25; cam.position.set(p.x + Math.sin(a) * 10, 3.2 + t * .25, p.z + Math.cos(a) * 10); cam.lookAt(p.x, 2.2, p.z); cam.fov = 50 } }
@@ -8714,7 +8714,7 @@ function asZaraLines() { const w = '🧵 ซาร่า', n = D.ASQ.hair;
     [w, 'ลานหน้าปราสาทอัสราห์ตอนนี้แดดแผดเผาจนทรายลุกเป็นไฟ เสื้อผ้าธรรมดาเดินไม่ถึงประตูก็ไหม้แล้ว'],
     [w, `ฉันทอ ☀️ <b>ชุดกันแดด</b>ให้ได้ ถ้ามี 🐪 <b>ขนอูฐ ${n} กำ</b>… ขนอูฐกันแดดได้ดีที่สุด`],
     [w, '🐪 อูฐของฮามีร์หนีเข้าทะเลทรายไปหมดแล้ว · ย่องเข้าไปใกล้แล้วคล้องด้วย 🪢 <b>เชือก</b> (Y) มันจะเชื่องกับเจ้า แล้ว ✋ แปรงขนมันได้'],
-    [w, 'ระวังนะ! ทรายอัสราห์มี 🪱 หนอนทะเลทรายทุกจุด เดินปกติหรือขี่น้องมันจะโผล่มากัด… <b>ย่อง หรือขี่อูฐ หรือเดินบนหิน</b>']] }
+    [w, 'ระวังนะ! ทรายอัสราห์มี 🪱 หนอนทะเลทรายทุกจุด เดินปกติหรือขี่ม้ามันจะโผล่มากัด… <b>ย่อง หรือขี่อูฐ หรือเดินบนหิน</b>']] }
 function asNadiaLines() { const w = '👑 เจ้าหญิงนาเดีย';
   return [[w, 'ชุดกันแดดของซาร่า… เจ้าฝ่าแดดกับหนอนทรายมาถึงที่นี่ได้จริงๆ'], [w, 'พี่ชายข้าสู้จนตัวตายเพื่ออัสราห์ ตอนนี้ข้าจะพาชาวอัสราห์กลับบ้านเอง · ฝากบอกกิลด์ด้วยว่าอัสราห์เป็นอิสระแล้ว']] }
 function asWeave() { S.mats.camelHair = Math.max(0, asHairN() - D.ASQ.hair); S.clothes = S.clothes || {}; S.wear = S.wear || {}; for (const k of D.ASQ.suit) { S.clothes[k] = 1; S.wear[D.WEAR[k].slot] = k } bump('outfits'); wearView();
@@ -8999,11 +8999,11 @@ function monLvAt(kind, x, z, o = {}) { const T = D.MON[kind]; if (!T) return 1; 
 function monTpl(kind, lv) { const T0 = D.MON[kind] || D.MON.slime, T = Object.assign({}, T0); if (!T0.dummy && lv && lv !== T0.lv) { const s = D.monStat(kind, lv); Object.assign(T, { lv: s.lv, hp: s.hp, atk: s.atk, def: s.def, exp: T0.exp ? s.exp : 0 }) } return T }   /* each monster its own copy (its level's stats) */
 function expMul(mlv) { const d = (S.lv || 1) - mlv, E = D.EXPQ; if (d < 0) return Math.min(E.upMax, 1 + E.up * -d); if (d <= E.free) return 1; return Math.max(E.floor, 1 - E.drop * (d - E.free)) }
 function killExp(m, x, z) { const T = m.T; if (m.expd || T.dummy || !(T.exp > 0)) return; m.expd = 1; const n = Math.max(1, Math.round(T.exp * expMul(T.lv || 1))); pExp(n, x - .4, z);
-  const q = me(); for (const e of PA.values()) if (e.p && e.mode !== 'down' && e.A && dist(e.A.root.position.x, e.A.root.position.z, q.x, q.z) < 30) petExp(e.p, Math.max(1, Math.round(n * D.PET_EXP.share)));   /* pets with you grow alongside */
+  petShare(n);   /* v5.91 the adventure pet grows alongside · the ones at home get half */
   bossPt(m.kind) }
 function bossPt(kind) { const K = ['eelBoss', 'stormLord', ...Object.values(D.MINIB).map(v => v[0])]; if (!K.includes(kind)) return; const B = S.bossPt = S.bossPt || {}; if (B[kind]) return; B[kind] = 1; S.pts = (S.pts || 0) + D.LEVEL.bossPts; setTimeout(() => toast(`👑 ปราบบอสได้! 🔸 แต้มสกิลโบนัส +${D.LEVEL.bossPts}`, 2400), 2200) }
 function pExp(n, x, z) { n = Math.round(n); if (!(n > 0) || !S) return 0; const lv0 = S.lv || 1, up = gainPlayerExp(n); if (x != null) floater(`+${fmt(n)} Exp`, 'exp', x, 1.7, z); if (up) lvUp(lv0); return up }
-function lvUp(lv0) { const q = me(); sfx('level'); cheer(2200); try { VF.rise(q.x, q.y + .2, q.z, '#ffe27a', 28); VF.ring(q.x, q.y + .1, q.z, '#fff2a0', 2.6, .7) } catch (e) { } floater(`⬆️ Lv ${S.lv}`, 'crit', q.x, 2.6, q.z);
+function lvUp(lv0) { for (const p of S.pets) if (petUnbank(p)) petRebuild(p);   /* v5.91 a pet waiting at your level catches up */ const q = me(); sfx('level'); cheer(2200); try { VF.rise(q.x, q.y + .2, q.z, '#ffe27a', 28); VF.ring(q.x, q.y + .1, q.z, '#fff2a0', 2.6, .7) } catch (e) { } floater(`⬆️ Lv ${S.lv}`, 'crit', q.x, 2.6, q.z);
   toast(`🎉 <b>เลเวลอัป! Lv ${S.lv}</b><br>❤️ ⚡ เต็ม · 🔸 แต้มสกิล +${(S.lv - lv0) * D.LEVEL.pts} (มี ${S.pts})`, 3400); bump('lvUps'); hud(); save() }
 function qLv(k) { const Z = k && D.ZONE_LV[k]; return Z ? Math.round((Z[0] + Z[1]) / 2) : (S.lv || 1) }
 function qExp(kind, k) { const n = Math.round((D.EXPQ.q[kind] || 0) * D.expNeed(qLv(k))); if (n > 0) setTimeout(() => { try { pExp(n, me().x, me().z) } catch (e) { } }, 700); return n }
@@ -9556,5 +9556,86 @@ function tsTick(dt, now) { if (!S || !PL) return; const q = me(), t = Date.now()
     if (!gone) { B.m.position.set(B.x, groundH(B.x, B.z) + 1, B.z); B.m.rotation.y += dt * 18 } } }
 try { tsMigrate() } catch (e) { console.warn('tsMigrate', e) }
 try { Object.assign(window.__ng, { openTree, tsBuy, tsWhy, tsReset, tsMigrate, tsLeft, tsSpent, tsHave, tsArm, tsUse, tsNimbus, tsWheelSheet, tsSpiritCoin, tsInfo, TSF, TSV, stFx, stLv, stR, stSum, treeReviveX: () => treeRevive(), hitPlayerY: m => hitPlayer(m, performance.now()), eatDoneX: r => eatDone(r), monDieX: m => monDie(m), skwUseX: sl => skwUse(sl), slotSkillX: sl => slotSkill(sl), dmgCalcX: (a, d) => dmgCalc(a, d), tsMonHitX: (a, d) => tsMonHit(a, d), meleeX: m => tsMelee(m) }); Object.defineProperty(window.__ng, 'LIFTX', { get: () => LIFT, configurable: true }) } catch (e) { }
+/* ================= v5.91 🐾 one adventure pet (plan-progression.md สรุปล่าสุด ข้อ 7) =================
+   S.adv = the pet that goes with you (follows · helps fight · mainPetTick) · the others stay home on the isle (½ Exp · PET_EXP.home) · swimmers (🐋 🦆) stay in the water ·
+   no animal skills any more (D.ADV.cut) · a pet never above your level (petClamp / petUnbank in state.js: the old level waits and comes back) */
+function advOk(p) { return !!p && !D.ADV.noAdv.includes(p.kind) }
+function advP() { const p = S.pets.find(x => x.id === S.adv); return advOk(p) ? p : null }
+function advPick() { const L = S.pets.filter(advOk); return L.find(p => p.id === 'p1') || L.sort((a, b) => b.lv - a.lv)[0] || null }   /* the default: your first friend · else the strongest that can walk */
+function advFix() { if (!S) return; if (!advP()) { const p = advPick(); S.adv = p ? p.id : null } S.team = S.adv ? [S.adv] : [] }
+function setAdv(p) { if (!p) return false; if (!advOk(p)) { hint(`🌊 ${esc(p.name)} อยู่ในน้ำ · พาไปผจญภัยไม่ได้`, 1800); return false } const old = advP(); if (old && old.id === p.id) return true;
+  S.adv = p.id; S.team = [p.id];
+  if (old) { const e = PA.get(old.id); if (e) { if (HORSE === e) dismount(); playEnd(e); e.mode = 'wander'; e.foe = null; e.fol = false; const r = e.A.root.position, H = petHome(old); VF.burst(r.x, r.y + .5, r.z, '#ffffff', 10, 2.5); r.set(H[0], groundH(H[0], H[1]), H[1]); e.t = H.slice(); e.wait = 1 } }   /* the old one goes home to the isle */
+  const q = me(), x = q.x + 1, z = q.z + .6, e = PA.get(p.id) || buildPet(p, x, z); if (e) { e.mode = 'wander'; e.foe = null; e.fol = false; e.A.root.position.set(x, groundH(x, z), z); VF.burst(x, groundH(x, z) + .5, z, '#ffe8b8', 14, 3); e.happyT = performance.now() + 2400 }
+  sfx('level'); bump('advSet'); toast(`🐾 <b>${esc(p.name)}</b> ไปผจญภัยกับคุณแล้ว!<br><small>ตามคุณไปทุกที่ · ช่วยสู้ · ตัวอื่นอยู่บ้าน ได้ Exp ครึ่งหนึ่ง</small>`, 2600); save(); hud(); return true }
+function petShare(n) { const a = advP(); for (const p of S.pets) { const e = PA.get(p.id); if (e && e.mode === 'down') continue; petExp(p, Math.max(1, Math.round(n * D.PET_EXP.share * (p === a ? 1 : D.PET_EXP.home)))) } }
+function advTile(p) { const a = S.adv === p.id, ok = advOk(p), ps = petStats(p), bk = p.bank > p.lv;
+  return `<button class="advT${a ? ' on' : ''}${ok ? '' : ' no'}" data-adv="${p.id}" style="--rc:${D.RAR_COL[p.rar]}"><i>${PET_ICO[p.kind] || '🐾'}</i><b>${esc(p.name)}</b><span>Lv ${p.lv}${bk ? ` <em>🔒${p.bank}</em>` : ''} · ${D.FORMS[formOf(p)].name}</span><span>⚔️ ${ps.atk} · 🛡️ ${ps.def}</span><u>${a ? '🐾 ผจญภัยอยู่' : ok ? '🏝️ อยู่บ้าน · Exp ½' : '🌊 อยู่ในน้ำ'}</u></button>` }
+function openAdvPick() { closeSheets(); sfx('tap');
+  sheet('🐾 เลือกน้องผจญภัย', (b, redraw) => { const a = advP();
+    b.innerHTML = `<div class="advH"><div class="advNow"><i>${a ? PET_ICO[a.kind] || '🐾' : '❔'}</i><div><b>${a ? esc(a.name) + ' · ผจญภัยอยู่' : 'ยังไม่ได้เลือก'}</b><small>พาไปได้ 1 ตัว · ตามคุณไปทุกที่และช่วยสู้</small></div></div>
+      <div class="advRule"><span>🏝️ ตัวอื่นอยู่บ้าน ได้ Exp ครึ่งหนึ่ง</span><span>⬆️ เลเวลน้องไม่เกินคุณ (Lv ${S.lv || 1})</span></div></div>
+      ${S.pets.length ? `<div class="advG">${S.pets.slice().sort((x, y) => (y.id === S.adv) - (x.id === S.adv) || advOk(y) - advOk(x) || y.lv - x.lv).map(advTile).join('')}</div>` : '<p class="mut">ยังไม่มีน้อง · จับด้วย 🪢 เชือก</p>'}`;
+    b.querySelectorAll('[data-adv]').forEach(x => x.onclick = () => { setAdv(S.pets.find(p => p.id === x.dataset.adv)); redraw() }) }) }
+function advMigrate() { if (!S || !S.pets) return; const first = S.advV !== 1; let cl = 0; for (const p of S.pets) { if (petUnbank(p)) petRebuild(p); if (petClamp(p)) { cl++; petRebuild(p) } } advFix();
+  if (!first) return; S.advV = 1; if (S.sk) for (const o of ['X', 'A', 'Y']) if (D.ADV.cut.includes(S.sk[o])) S.sk[o] = null;
+  if (S.daily && S.daily.list) for (const c of S.daily.list) if (c.k === 'ride' && !c.got) c.base = dlyRaw(dlyT(c));   /* the ride card counts 🐴 now */ save();
+  const a = advP(); if (S.story && S.story.intro && a && S.pets.length > 1) setTimeout(() => toast(`🐾 <b>น้องผจญภัย</b>: ${esc(a.name)} ตามคุณไปแล้ว<br><small>พาไปได้ 1 ตัว (🎒 → 🐾 → 🔄 เปลี่ยนตัว) · ตัวอื่นอยู่บ้าน ได้ Exp ครึ่งหนึ่ง · สกิลจากสัตว์ (ขี่หมา/แมว/วาฬ · ม่านหมูป่า) ไม่มีแล้ว — ขี่ 🐴 ม้า / 🐪 อูฐ แทน${cl ? ` · น้อง ${cl} ตัวเลเวลเกินคุณ → รอที่ Lv ${S.lv} (เลเวลเดิมกลับมาเมื่อคุณเลเวลขึ้น)` : ''}</small>`, 7000), 7400) }
+try { advMigrate() } catch (e) { console.warn('advMigrate', e) }
+
+/* ================= v5.91 ☁️ the dark-cloud wall (plan-progression.md สรุปล่าสุด ข้อ 4) =================
+   a kingdom (D.MQ.order) opens once its chapter is taken at the guild (the one before handed in) · places you have been stay open (S.zg.been) · the story's end / SSS = all open ·
+   walking · horse · raft · glide stop at the wall (okMe → zgBlock) · warps there are refused · anything else that slips across is pushed back (zgTick) · the map shows 🔒 */
+function zgK(x, z) { if (!(x > WORLD.x0 && x < WORLD.x1 && z > WORLD.z0 && z < WORLD.z1)) return ''; const ck = Math.floor(x / 2) * 8192 + Math.floor(z / 2); let k = ZG.kc.get(ck); if (k !== undefined) return k;
+  const B = kingdomAt(x, z); k = B.home >= .5 ? '' : B.k;
+  if (k && inIsle(x + 30 * (fbm(x / 60 + 3.1, z / 60 - 1.7, 2) - .5), z + 30 * (fbm(x / 60 - 5.3, z / 60 + 2.2, 2) - .5)) && walkWorld(x, z) !== 'land') k = '';   /* Vaneya's home waters (a wavy edge) stay open · the mainland coast in them is its kingdom's */
+  if (ZG.kc.size > 80000) ZG.kc.clear(); ZG.kc.set(ck, k); return k }
+function zgDone() { const m = S.mq || {}; return !!(S.story && S.story.cloudGone) || m.i >= D.MQ.order.length || m.sss === 1 }
+function zOpen(k) { if (!k || zgDone()) return true; if (((S.zg || {}).been || {})[k] || (S.restored || {})[k]) return true; const j = D.MQ.order.indexOf(k); if (j < 0) return true; const m = mqS(); return m.hb === 'done' && (m.i > j || (m.i === j && m.st === 'on')) }
+function zgLock(x, z) { const k = zgK(x, z); return k && !zOpen(k) ? k : '' }
+function zgWhy(k) { const j = D.MQ.order.indexOf(k), m = mqS(), nm = mqName(k); if (m.hb !== 'done') return `⚓ ฟื้นฟูเมืองท่าให้เสร็จ แล้วรับเควส <b>${nm}</b> ที่กิลด์`; if (m.i < j) return `📜 จบบท <b>${mqName(D.MQ.order[j - 1])}</b> ก่อน แล้วรับเควส <b>${nm}</b> ที่กิลด์`;
+  const lk = mqLock(k); return lk ? `🎖️ เลื่อนเป็นแรงค์ ${rkL(lk)} แล้วรับเควส <b>${nm}</b> ที่กิลด์` : `📜 รับเควส <b>${nm}</b> ที่กิลด์ (เมืองท่า) แล้วเมฆจะเปิดทาง` }
+function zgHit(k, warp) { bump('zgHit'); const now = performance.now(); if (now < ZG.hintT) return; ZG.hintT = now + D.ZGATE.hint; const K = KINGDOMS[k], L = D.ZONE_LV[k]; sfx('knock');
+  { const q = me(); VF.burst(q.x, q.y + 1, q.z, '#3d2c5c', 14, 2.5) } toast(`☁️ <b>กำแพงเมฆทมิฬ</b> · ${K.name} ยังปิดอยู่${warp ? ' (วาปไปไม่ได้)' : ''}<br><small>${zgWhy(k)}${L ? ` · 👹 Lv ${L[0]}–${L[1]}` : ''}</small>`, 3600) }
+function zgBlock(x, z) { const k = zgLock(x, z); if (!k) return false; const q = me(); if (zgLock(q.x, q.z)) return false; zgHit(k); return true }   /* from open ground into a shut kingdom = a wall · already inside (an old save, a story scene) = free */
+function zgTick(now) { if (!PL || HIN.on || CUT || WARPING) { ZG.ok = null; return } const q = me(), k = zgLock(q.x, q.z);
+  if (!k) ZG.ok = [q.x, q.z];
+  else if (ZG.ok && dist(q.x, q.z, ZG.ok[0], ZG.ok[1]) < D.ZGATE.tele) { q.x = ZG.ok[0]; q.z = ZG.ok[1]; if (RIDE && !RIDE.whale && RIDE.x != null) { RIDE.x = q.x; RIDE.z = q.z } walkT = null; zgHit(k) }   /* slipped across (a dash, a knock-back) → back */
+  else { ZG.ok = null; (S.zg = S.zg || { v: 1, been: {} }).been = S.zg.been || {}; if (!S.zg.been[k]) { S.zg.been[k] = 1; save() } }   /* you are inside already (a story scene / an old spot): you have been here → it stays open */
+  zgWall(now) }
+/* the wall: dark cloud puffs (one instanced mesh, camera-facing) along the border of a shut kingdom near you */
+const ZGW = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); let sd = 11; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 18; i++) { const x = 26 + R() * 76, y = 30 + R() * 66, r = 18 + R() * 26, gr = g.createRadialGradient(x, y - r * .25, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(.55, 'rgba(225,218,240,.45)'); gr.addColorStop(1, 'rgba(200,190,225,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }   /* soft lumpy cloud (white · tinted per puff) */
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; const n = D.ZGATE.n, m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: true }), n);
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.renderOrder = 3; const c = new THREE.Color(); for (let i = 0; i < n; i++) m.setColorAt(i, c.set(D.ZGATE.col[0])); scene.add(m);
+  return { m, P: [], t: 0, at: null, key: '' } })();
+const _zq = new THREE.Quaternion(), _zr = new THREE.Quaternion(), _zz = new THREE.Vector3(0, 0, 1), _zs = new THREE.Vector3(), _zp = new THREE.Vector3(), _zM = new THREE.Matrix4(), _zc = new THREE.Color();
+function zgWall(now) { const W2 = ZGW, q = me(), Z = D.ZGATE; if (zgDone()) { W2.m.count = 0; return }
+  const key = D.MQ.order.map(k => zOpen(k) ? 1 : 0).join('');
+  if (now > W2.t && (!W2.at || dist(q.x, q.z, W2.at[0], W2.at[1]) > 3 || key !== W2.key)) { W2.t = now + 500; W2.at = [q.x, q.z]; W2.key = key; const st = Z.step, n = Math.ceil(Z.r / st), bx = Math.round(q.x / st) * st, bz = Math.round(q.z / st) * st, L = [];
+    const lk = (x, z) => !!zgLock(x, z);
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const x = bx + i * st, z = bz + j * st, d = Math.hypot(x - q.x, z - q.z); if (d > Z.r || !lk(x, z)) continue; if (lk(x + st, z) && lk(x - st, z) && lk(x, z + st) && lk(x, z - st)) continue; L.push([x, z, d]) }
+    L.sort((a, b) => a[2] - b[2]); const cols = L.slice(0, Math.floor(Z.n / Z.h.length)); W2.P = [];
+    for (const [x, z] of cols) { const h = Math.hypot(x * 12.9898, z * 78.233) % 1, y0 = Math.max(-.6, groundH(x, z)); Z.h.forEach((hy, li) => W2.P.push({ x: x + (h - .5) * 2.4, y: y0 + hy, z: z + ((h * 7) % 1 - .5) * 2.4, s: Z.size[li] * (.8 + ((h * 13) % 1) * .45), ph: h * 6.28 + li, c: Math.min(li, Z.col.length - 2) })) }
+    W2.m.count = W2.P.length }
+  if (!W2.P.length) return; _zq.copy(cam.quaternion); const t = now / 1000, fl = Math.sin(t * 1.7) > .985 ? Math.floor(t * 3) % W2.P.length : -1;   /* now and then a puff flickers (lightning inside) */
+  W2.P.forEach((P, i) => { _zr.setFromAxisAngle(_zz, P.ph + t * .12 * (i % 2 ? 1 : -1)); _zp.set(P.x + Math.sin(t * .3 + P.ph) * .6, P.y + Math.sin(t * .5 + P.ph) * .35, P.z); const s = P.s * (1 + Math.sin(t * .7 + P.ph) * .06); _zs.set(s, s, s); _zM.compose(_zp, _zq.clone().multiply(_zr), _zs); W2.m.setMatrixAt(i, _zM); W2.m.setColorAt(i, _zc.set(i === fl ? Z.col[Z.col.length - 1] : Z.col[P.c])) });
+  W2.m.instanceMatrix.needsUpdate = true; if (W2.m.instanceColor) W2.m.instanceColor.needsUpdate = true }
+/* the map: shut kingdoms under a dark cloud + 🔒 */
+const zgCv = document.createElement('canvas'); zgCv.width = FC; zgCv.height = FR; let zgCk = null;
+function zgMapDraw(g, CW, CH, P, fs, kk) { if (zgDone()) return; const L = D.MQ.order.filter(k => !zOpen(k)); if (!L.length) return; const key = L.join(',');
+  if (zgCk !== key) { zgCk = key; const c2 = zgCv.getContext('2d'), img = c2.createImageData(FC, FR), [r, gg, bb] = D.ZGATE.map;
+    for (let fz = 0; fz < FR; fz++) for (let fx = 0; fx < FC; fx++) { const x = WORLD.x0 + (fx + .5) * FCELL, z = WORLD.z0 + (fz + .5) * FCELL, k = zgK(x, z); if (!k || !L.includes(k)) continue; const j = (fz * FC + fx) * 4, nz = fbm(x / 40, z / 40, 2); img.data[j] = r + nz * 30; img.data[j + 1] = gg + nz * 18; img.data[j + 2] = bb + nz * 40; img.data[j + 3] = Math.round(255 * D.ZGATE.mapA * (.85 + nz * .3)) }
+    c2.putImageData(img, 0, 0) }
+  g.imageSmoothingEnabled = true; g.drawImage(zgCv, 0, 0, CW, CH);
+  for (const k of L) { const K = KINGDOMS[k], [x, y] = P(K.x, K.z), Lv = D.ZONE_LV[k]; g.font = `${fs(34)} sans-serif`; g.fillText('🔒', x, y - 4 / kk); g.font = `900 ${fs(15)} Georgia, serif`; g.lineWidth = 4 / kk; g.strokeStyle = '#120c1ce0'; g.fillStyle = '#e8dcff';
+    const nm = K.name.replace(/^\S+\s/, ''); g.strokeText(nm, x, y + 26 / kk); g.fillText(nm, x, y + 26 / kk); g.font = `800 ${fs(10.5)} system-ui`; g.lineWidth = 3 / kk; const sub = `☁️ เมฆทมิฬปิดอยู่ · Lv ${Lv[0]}–${Lv[1]}`; g.strokeText(sub, x, y + 44 / kk); g.fillStyle = '#cbb8f0'; g.fillText(sub, x, y + 44 / kk) }
+  g.font = fs(16) + ' sans-serif' }
+function zgMigrate() { if (!S || (S.zg && S.zg.v === 1)) return; const old = !!(S.story && S.story.intro); S.zg = { v: 1, been: {} };   /* old saves: never locked out of anywhere they have been */
+  if (old) { const B = S.zg.been; for (const k in S.kseen || {}) if (KINGDOMS[k]) B[k] = 1; for (const k in S.restored || {}) if (S.restored[k]) B[k] = 1; const m = mqS(); if (m.hb === 'done') D.MQ.order.forEach((k, j) => { if (j < m.i || (j === m.i && m.st === 'on')) B[k] = 1 });
+    if (S.pos) { const k = zgK(S.pos[0], S.pos[1]); if (k) B[k] = 1 } const shut = D.MQ.order.filter(k => !zOpen(k)); if (shut.length && !zgDone()) setTimeout(() => toast(`☁️ <b>กำแพงเมฆทมิฬ</b> ปิดอาณาจักรที่ยังไปไม่ถึง (${shut.length} แห่ง · 🗺️ 🔒)<br><small>ที่เคยไปแล้วเปิดอยู่เหมือนเดิม · จบบทแล้วรับเควสใหม่ที่กิลด์ = เมฆเปิดทางให้</small>`, 6000), 15000) }
+  save() }
+try { zgMigrate() } catch (e) { console.warn('zgMigrate', e) }
+try { Object.assign(window.__ng, { advP, advOk, advPick, advFix, setAdv, petShare, openAdvPick, advMigrate, zgK, zOpen, zgLock, zgWhy, zgBlock, zgDone, zgMigrate, zgTick, ZGW, ZG, okMeX: (x, z) => okMe(x, z), walkWorldX: (x, z) => walkWorld(x, z), KX: KINGDOMS, zgMapDraw, zgWall, skOnX: k => skOn(k), SKILLSX: SKILLS, hasAbilityX: a => hasAbility(a), ctxX: () => CTX, mqSX: () => mqS(), dlyCardX: T => dlyCard(T), openShopKindX: k => { guildTab = 'main'; openShopKind(k) }, zgCvX: () => zgCv, worldMapX: () => mapHi || worldMap, closeParaX: () => closePara(), ckptX: () => S.ckpt, pExpX: (n) => pExp(n), petExpX: (p, n) => petExp(p, n), petClampX: p => petClamp(p), petUnbankX: p => petUnbank(p), mainPetX: () => MAINP(), PAX: PA }) } catch (e) { }
 try { localStorage.removeItem('ng_boot' + D.slotSuf(D.SLOT)) } catch (e) { }   /* v5.64 the whole game script ran = a good start (cleared right here: a quick reload is never counted as a crash) */
 setTimeout(() => { try { if (sessionStorage.getItem('ng_bootfix')) { sessionStorage.removeItem('ng_bootfix'); toast('🛡️ เซฟล่าสุดทำให้เกมเปิดไม่ขึ้น · โหลดเซฟก่อนหน้านั้นแทนแล้ว<br><small>เก็บเซฟที่เสียแยกไว้ในเครื่อง ไม่ได้ลบ</small>', 4200) } } catch (e) { } }, 1500);

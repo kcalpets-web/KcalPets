@@ -1,5 +1,5 @@
 /* v3.78 🐶🐱 the main pet: follows you everywhere · plays when you stand still (> 3 s) · helps you fight ·
-   A near it (teen+) = ride · riding: X = it jumps · Y = bite + claw · A = dash that rams · B = get off (it stays by you, no cooldown)
+   v5.91 the main pet = the adventure pet · no riding it any more (A near it does not mount · X = only you jump) · it helps you fight again
    NODE_PATH=$(npm root -g) node newgame/tools/test/mainpet.js outDir   (~3 min) */
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const fs = require('fs');
 const ROOT = '/home/user/KcalPets', PORT = 8881, OUT = process.argv[2] || '/tmp/ng_mainpet', wait = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
@@ -30,25 +30,21 @@ const ROOT = '/home/user/KcalPets', PORT = 8881, OUT = process.argv[2] || '/tmp/
     await E(() => { window.__ng.joy.on = false });
     const lg = await E(async () => { const N = window.__ng, e = N.PA.get('p1'), r = e.A.root.position, x0 = r.x, z0 = r.z; N.placeMe(N.me.x + 3, N.me.z); await new Promise(res => setTimeout(res, 120)); let mx = 0; const t0 = performance.now(); while (performance.now() - t0 < 900) { mx = Math.max(mx, Math.hypot(r.x - x0, r.z - z0)); await new Promise(res => requestAnimationFrame(res)) } return mx });
     log('moved in the first moment', lg.toFixed(2)); if (lg > .4) errs.push('v3.83 the pet should wait a moment before following');
-    // A near it = ride
-    await E(() => { const N = window.__ng, e = N.PA.get('p1'); N.placeMe(300, 300); e.A.root.position.set(301, N.groundH(301, 300), 300); e.fol = false; e.play = null }); await wait(2500);   /* an open field: A = the nearest thing (a rock beats the pet) */
-    const near = await E(() => !!window.__ng.nearMainPet()); log('near the pet', near); if (!near) errs.push('the teen pet is not offered for a ride when near');
-    log('ctx before A', await E(() => { const N = window.__ng, c = N.CTX; return JSON.stringify({ k: c && c.k, go: !!(c && c.go), walkS: N.walkS }) })); await E(() => window.__ng.actA()); await wait(800); P = await pet(); log('A → ride', JSON.stringify(P)); if (!P.horse) errs.push('A near the pet did not mount it');
+    // v5.91 (plan ข้อ 7) no riding the pet any more: A near it does not mount · X = only you jump · A on foot still picks up · the pet stays by you
+    await E(() => { const N = window.__ng, e = N.PA.get('p1'); N.placeMe(300, 300); e.A.root.position.set(301, N.groundH(301, 300), 300); e.fol = false; e.play = null }); await wait(2500);   /* an open field */
+    const near = await E(() => !!window.__ng.nearMainPet()); log('near the pet', near); if (!near) errs.push('the teen pet should be right by you');
+    log('ctx before A', await E(() => { const N = window.__ng, c = N.CTX; return JSON.stringify({ k: c && c.k, go: !!(c && c.go), walkS: N.walkS }) })); await E(() => window.__ng.actA()); await wait(800); P = await pet(); log('A → no ride', JSON.stringify(P)); if (P.horse) errs.push('v5.91 A near the pet must not mount it (no riding pets)');
     await E(() => { window.__ng.CAM.yaw = window.__ng.PL.yaw + Math.PI / 2 }); await wait(1200); await pg.screenshot({ path: OUT + '/ride.png' });
-    // X = the pet jumps with you
-    const y0 = await E(() => window.__ng.PA.get('p1').A.root.position.y); const JR = await E(() => new Promise(res => { const N = window.__ng, e = N.PA.get('p1'); let m = -9, mm = -9, f = 0; N.doJump(); const t0 = performance.now(); const L = () => { f++; m = Math.max(m, e.A.root.position.y); mm = Math.max(mm, N.me.y); if (performance.now() - t0 < (f < 20 ? 3000 : 1200)) requestAnimationFrame(L);   /* slow frames: watch at least ~20 frames (the jump is game time) */ else res([m, mm, f]) }; L() })); const ymax = JR[0]; log('jump frames', JSON.stringify(JR)); log('jump', y0.toFixed(2), '→', ymax.toFixed(2)); if (ymax < y0 + .2) errs.push('X while riding: the pet did not jump');
-    // Y = bite + claw
-    await wait(1200); const hpB = await E(() => { const N = window.__ng, q = N.me, m = N.monSpawn('slime', q.x + Math.sin(N.PL.yaw) * 1.8, q.z + Math.cos(N.PL.yaw) * 1.8, { area: 'wild' }); m.stunT = performance.now() + 20000; window.__m = m; return m.hp });
-    await wait(400); await E(() => window.__ng.petBite()); await wait(1000); for (let i = 0; i < 20 && (await E(() => window.__m.hp)) >= hpB; i++) await wait(250);   /* slow frames: the bite lands on a late timer */ const hpA = await E(() => window.__m.hp); log('bite', hpB, '→', hpA); if (!(hpA < hpB)) errs.push('Y while riding: the bite did no damage');
-    // A = dash that rams
-    await E(() => { const N = window.__ng, m = window.__m; if (N.mons.includes(m)) N.hurtMon(m, 99999, 'dmg') }); await wait(600);
-    const hpR = await E(() => { const N = window.__ng, q = N.me, m = N.monSpawn('slime', q.x + Math.sin(N.PL.yaw) * 1.9, q.z + Math.cos(N.PL.yaw) * 1.9, { area: 'wild' }); m.stunT = performance.now() + 20000; window.__m = m; return m.hp });
-    await wait(300); { const r = await E(async () => { const N = window.__ng, e = N.PA.get('p1'), q = N.me; for (const d of [...N.drops]) N.pickDrop(d);   /* clear what the fight left behind (A picks the nearest) */ const a0 = N.S.ingr.apple || 0; N.dropIngr('apple', 1, q.x + Math.sin(N.PL.yaw) * 1.2, q.z + Math.cos(N.PL.yaw) * 1.2); await new Promise(r => setTimeout(r, 1200));   /* let it land */ const d = N.drops[N.drops.length - 1], dd = d && +Math.hypot(d.g.position.x - N.me.x, d.g.position.z - N.me.z).toFixed(2); const t0 = performance.now(); N.actA(); await new Promise(r => setTimeout(r, 300)); return { dd, lunge: !!(e.lungeT && e.lungeT > t0 - 50), apple: (N.S.ingr.apple || 0) - a0, riding: N.HORSE === e } });
-      log('v4.03 A while riding', JSON.stringify(r)); if (r.lunge) errs.push('v4.03 A while riding should not dash any more'); if (r.apple !== 1) errs.push('v4.03 A while riding should pick up what is in front'); if (!r.riding) errs.push('picking up should not get you off') }
-    // B = get off · it stays by you
-    await E(() => window.__ng.dismount()); await wait(1500); P = await pet(); log('B → off', JSON.stringify(P)); if (P.horse) errs.push('still riding after getting off'); if (P.d > 12) errs.push('the pet went away after you got off');
-    // v4.28 it no longer helps you fight (designer)
-    await E(() => { const N = window.__ng, q = N.me, m = N.monSpawn('slime', q.x + 3, q.z + 1, { area: 'wild' }); m.hit = true; window.__m = m });   /* a fresh one (the ram may have killed the last) */ let fought = false; for (let i = 0; i < 12 && !fought; i++) { await wait(500); fought = (await pet()).mode === 'fight' } log('helps fight', fought); if (fought) errs.push('v4.28 the dog / cat no longer fights');
+    // X = you jump · the pet does not jump with you (not ridden)
+    const y0 = await E(() => window.__ng.PA.get('p1').A.root.position.y), my0 = await E(() => window.__ng.me.y); const JR = await E(() => new Promise(res => { const N = window.__ng, e = N.PA.get('p1'); let m = -9, mm = -9, f = 0; N.doJump(); const t0 = performance.now(); const L = () => { f++; m = Math.max(m, e.A.root.position.y); mm = Math.max(mm, N.me.y); if (performance.now() - t0 < (f < 20 ? 3000 : 1200)) requestAnimationFrame(L);   /* slow frames: watch at least ~20 frames (the jump is game time) */ else res([m, mm, f]) }; L() })); log('jump frames', JSON.stringify(JR)); log('jump pet', y0.toFixed(2), '→', JR[0].toFixed(2), 'you', my0.toFixed(2), '→', JR[1].toFixed(2));
+    if (JR[1] < my0 + .2) errs.push('X: you should jump'); if (JR[0] > y0 + .2) errs.push('v5.91 X: the pet must not jump with you (it is not ridden)');
+    // A on foot = pick up what is in front (no pet dash)
+    await wait(1200); { const r = await E(async () => { const N = window.__ng, e = N.PA.get('p1'), q = N.me; for (const d of [...N.drops]) N.pickDrop(d); const a0 = N.S.ingr.apple || 0; N.dropIngr('apple', 1, q.x + Math.sin(N.PL.yaw) * 1.2, q.z + Math.cos(N.PL.yaw) * 1.2); await new Promise(r => setTimeout(r, 1200)); const t0 = performance.now(); N.actA(); await new Promise(r => setTimeout(r, 300)); return { lunge: !!(e.lungeT && e.lungeT > t0 - 50), apple: (N.S.ingr.apple || 0) - a0, riding: N.HORSE === e } });
+      log('A on foot', JSON.stringify(r)); if (r.lunge) errs.push('A should not make the pet dash'); if (r.apple !== 1) errs.push('A should pick up what is in front'); if (r.riding) errs.push('v5.91 picking up must not mount the pet') }
+    // B = nothing to get off · it stays by you
+    await E(() => window.__ng.dismount()); await wait(1500); P = await pet(); log('B', JSON.stringify(P)); if (P.horse) errs.push('not riding'); if (P.d > 12) errs.push('the pet should stay by you');
+    // v5.91 (plan ข้อ 7: the adventure pet helps you fight · was v4.28 "no longer fights")
+    await E(() => { const N = window.__ng, q = N.me, m = N.monSpawn('slime', q.x + 3, q.z + 1, { area: 'wild' }); m.hit = true; window.__m = m }); let fought = false; for (let i = 0; i < 40 && !fought; i++) { await wait(500); fought = (await pet()).mode === 'fight' } log('helps fight', fought); if (!fought) errs.push('v5.91 the adventure pet should help you fight');
     await pg.screenshot({ path: OUT + '/fight.png' });
   } catch (e) { errs.push('X ' + e.stack) }
   await b.close(); srv.kill();

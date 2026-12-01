@@ -118,9 +118,12 @@ export function gainPlayerExp(n) { let up = 0; if (S.lv >= LEVEL.max) { S.exp = 
   while (S.lv < LEVEL.max && S.exp >= expNeed(S.lv)) { S.exp -= expNeed(S.lv); S.lv++; S.pts = (S.pts || 0) + LEVEL.pts; up++ } if (S.lv >= LEVEL.max) S.exp = 0; if (up) { S.hp = null; S.en = null; S.tired = false; pHp(); pEn() } return up }
 export const petNeed = lv => Math.max(1, Math.round(expNeed(lv) * PET_EXP.need));
 export const petCap = () => Math.min(PET_LV_MAX, PETF.max, S.lv || 1);
+/* v5.91 (plan: เลเวลน้องไม่เกินผู้เล่น) a pet above your level waits at your level · its old level is kept in p.bank and comes back as you level up (never lost) */
+export function petClamp(p) { const cap = petCap(); if (!(p.lv > cap)) return false; p.bank = Math.max(p.bank || 0, p.lv); p.lv = cap; p.exp = 0; p.hp = null; p.mp = null; return true }
+export function petUnbank(p) { if (!(p.bank > p.lv)) { if (p.bank != null && p.bank <= p.lv) delete p.bank; return 0 } const cap = petCap(), lv0 = p.lv; p.lv = Math.max(p.lv, Math.min(p.bank, cap)); if (p.lv >= p.bank) delete p.bank; if (p.lv !== lv0) { p.hp = null; p.mp = null } return p.lv - lv0 }
 /* returns { up: levels gained, evolved: true if the form changed } */
 export function gainPetExp(p, n) {
-  const f0 = formOf(p), cap = petCap(); let up = 0; if (p.lv >= PET_LV_MAX) return { up, evolved: false };
+  const f0 = formOf(p), cap = petCap(); let up = petUnbank(p); if (p.lv >= PET_LV_MAX) return { up, evolved: formOf(p) !== f0 };
   p.exp += n; while (p.lv < cap && p.exp >= petNeed(p.lv)) { p.exp -= petNeed(p.lv); p.lv++; up++ }   /* v5.88 never above the player: the Exp waits (up to one level's worth) */
   if (p.lv >= cap) p.exp = Math.min(p.exp, petNeed(p.lv) - 1); if (p.lv >= PET_LV_MAX) p.exp = 0; if (up) { p.hp = null; p.mp = null }
   return { up, evolved: formOf(p) !== f0 };

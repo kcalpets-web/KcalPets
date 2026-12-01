@@ -1268,7 +1268,7 @@ export const DAILY = [
   { k: 'charge', ic: '💥', t: 'โจมตีแบบชาร์จ', n: 5, st: ['chargeHits'], d: 'm', lock: 'sword' },
   { k: 'camp', ic: '🏕️', t: 'ยึดแคมป์มอนสเตอร์', n: 1, st: ['wcamps'], d: 'h', lock: 'sword' },
   { k: 'feed', ic: '🍖', t: 'ให้อาหารน้อง', n: 3, st: ['feeds'], d: 'e', lock: 'pet' },
-  { k: 'ride', ic: '🐕', t: 'ขี่น้องเดินทาง', n: 3, st: ['petRide'], d: 'e', lock: 'ridepet' },
+  { k: 'ride', ic: '🐴', t: 'ขี่ม้าหรืออูฐเดินทาง', n: 3, st: ['horseRide'], d: 'e', lock: 'horse' },   /* v5.91 pets are not ridden any more (plan ข้อ 7) → the horse / camel */
   { k: 'catch', ic: '🕸️', t: 'จับสัตว์ป่าตัวใหม่', n: 1, st: ['caught'], d: 'h', lock: 'net' },
   { k: 'chest', ic: '📦', t: 'เปิดหีบสมบัติ', n: 2, st: ['chests'], d: 'h' },
   { k: 'visit', ic: '🗺️', t: 'ไปเยือนอาณาจักร', n: 1, visit: 1, d: 'm' },
@@ -1436,7 +1436,7 @@ export const expNeed = lv => Math.round((20 + 6 * lv) * (6 + .5 * lv));   /* v5.
 export const EXPQ = { base: 20, per: 6, role: { small: .6, standard: 1, tough: 1.3, strong: 1.3, boss: 12 }, free: 2, drop: .15, floor: .05, up: .08, upMax: 1.5,
   /* quests = a share of one level's Exp at the quest's level (its kingdom's band middle · story/daily/starter: your level) */
   q: { story: .2, starter: .15, daily: .08, side: .1, main: .5, restore: .6 } };
-export const PET_EXP = { share: .6, need: .5 };   /* pets with you get 60% of a kill's Exp · they need half the player's Exp a level */
+export const PET_EXP = { share: .6, need: .5, home: .5 };   /* the adventure pet gets 60% of a kill's Exp · they need half the player's Exp a level · v5.91 pets at home get half of that (plan: อยู่บ้านได้ Exp ครึ่ง) */
 /* monsters: level × role (designer) · + the weapon in their hand · bands by zone (bosses = band top + 1) */
 export const ROLE = { small: { hp: .5, atk: .8, def: .8 }, standard: { hp: 1, atk: 1, def: 1 }, tough: { hp: 1.5, atk: .9, def: 1.4 }, strong: { hp: .9, atk: 1.3, def: .8 }, boss: { hp: 6, atk: 1.2, def: 1.3 } };
 export const ZONE_LV = { isle: [1, 8], navalee: [8, 14], sylvaren: [14, 20], valkara: [20, 26], asrah: [26, 32], frosthelm: [32, 38], deadgar: [38, 44], luminia: [44, 50] };
@@ -1713,3 +1713,12 @@ export const ST = {
     he: { 1: { hp: .2, s: 5, cd: 90 }, 2: { hp: .25, cd: 75 }, a: { pets: .25 }, b: { clean: 1, guard: 5 } },
   },
 };
+
+/* ================= v5.91 🐾 one adventure pet · ☁️ the dark-cloud wall (plan-progression.md สรุปล่าสุด ข้อ 4 + 7) =================
+   ADV: one pet goes with you (follows · helps fight) · the rest stay home on the isle (PET_EXP.home) · swimmers stay in the water ·
+   cut = the animal skills that are gone (ride dog / cat / whale · hawk · boar · bear) — kept: ⚡ 🌳 🍃 (the tree / the glider) + 🐴 🐪
+   ZGATE: a kingdom is shut by the dark-cloud wall until its chapter is taken at the guild (MQ.order · the one before handed in) ·
+   places you have been stay open · the story's end (or the SSS quest) opens everything */
+export const ADV = { noAdv: ['whale', 'duck'], cut: ['shiba', 'cat', 'whale', 'boar', 'hawk', 'bear'] };
+export const ZGATE = { step: 4, r: 56, n: 240, hint: 5000, h: [1.4, 4.6, 8.2, 12], size: [8, 10.5, 12, 10], col: ['#33284f', '#4b3b70', '#65528f', '#8371ad', '#c4aef5'], map: [24, 16, 36], mapA: .74, tele: 8 };   /* the wall: puffs every `step` m along the border within `r` m · layers at heights h (sizes) · colours per layer (the last = a lightning flicker) · the map tint · tele: a jump bigger than this = a teleport (not pushed back) */
+
