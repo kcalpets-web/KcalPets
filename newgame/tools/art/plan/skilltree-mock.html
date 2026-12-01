@@ -75,9 +75,9 @@ s += '</svg>';
 h += `<div class="core" style="left:${C[0] - 38}px;top:${C[1] - 38}px">🌱</div>`;
 for (const n of ST.nodes) { if (n.kind === 'root') continue; const [x, y] = P(n), off = !own[n.id] && n.lv > LV ? 'off' : '';
   if (n.kind === 'stat') { const w = n.maxRank === 1 ? 12 : 15; h += `<div class="st ${n.maxRank === 1 ? 'one' : ''} ${own[n.id] ? 'own' : ''} ${can(n) ? 'can' : ''} ${off}" style="left:${x - w}px;top:${y - w}px;--c:${col(n)}">${n.ic}${own[n.id] ? `<b>${own[n.id]}/${n.maxRank}</b>` : ''}</div>` }
-  else if (n.kind === 'skill') { h += `<div class="hx k ${n.hidden ? 'hid' : off}" style="left:${x - 28}px;top:${y - 24}px;--c:${col(n)}"><i>${n.hidden ? '❓' : n.ic}</i></div><div class="lvb" style="left:${x + 14}px;top:${y - 30}px">${own[n.id] ? '✓' : ''}Lv${n.sk}</div>`; if (n.id === 'b_sk2') h += `<div class="sel" style="left:${x - 36}px;top:${y - 34}px;width:72px;height:66px"></div>` }
+  else if (n.kind === 'skill') { h += `<div class="hx k ${n.hidden ? 'hid' : off}" style="left:${x - 28}px;top:${y - 24}px;--c:${col(n)}"><i>${n.hidden ? '❓' : n.ic}</i></div><div class="lvb" style="left:${x + 14}px;top:${y - 30}px">${own[n.id] ? '✓' : ''}Lv${n.sk}</div>`; if (n.id === 'b_sk2') h += `<div class="sel" style="left:${x - 38}px;top:${y - 42}px;width:84px;height:76px"></div>` }
   else if (n.kind === 'branch') h += `<div class="hx br ${n.hidden ? 'hid' : 'off'}" style="left:${x - 20}px;top:${y - 17}px;--c:${col(n)}"><i>${n.hidden ? '❓' : n.ic}</i></div>` }
 { const [mx, my] = XY(-62 * Math.PI / 180, R(6.5)); h += `<div class="pill" style="left:${mx}px;top:${my}px;--c:#6fb4ff;font-size:13px;padding:0 8px">คุณ Lv22</div>` }
-const pl = document.getElementById('pl'); pl.innerHTML = s + h; const z = .74; pl.style.transform = `translate(${183 - C[0] * z}px,${300 - C[1] * z}px) scale(${z})`;
+const pl = document.getElementById('pl'); pl.innerHTML = s + h; const z = .74; pl.style.transform = `translate(${183 - C[0] * z}px,${335 - C[1] * z}px) scale(${z})`;
 </script>
 </body></html>
