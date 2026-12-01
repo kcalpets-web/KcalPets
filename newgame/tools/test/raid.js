@@ -14,13 +14,13 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8931, OUT = process.arg
     log('raided', await E(k => window.__ng.raided(k), k));
     await E(k => { const N = window.__ng, c = N.CAPS[k]; document.querySelectorAll('.ov').forEach(o => o.remove()); N.placeMe(c.x + Math.sin(c.ry) * 30, c.z + Math.cos(c.ry) * 30) }, k);
     for (let i = 0; i < 30 && !(await E(k => !!(window.__ng.CAPV[k] && window.__ng.CAPV[k].B), k)); i++) await wait(500);
-    await E(k => window.__ng.capDoor(k), k); await wait(2000);
+    await E(k => window.__ng.capDoor(k), k); await wait(2000); for (let i = 0; i < 40 && !(await E(() => window.__ng.mons.some(M => M.ind))); i++) await wait(400);   /* slow frames: the floor fills a moment later */ 
     let s = await E(() => ({ on: window.__ng.HINON, n: window.__ng.mons.filter(M => M.ind).length, fl: window.__ng.HINC && window.__ng.HINC.fl })); log('floor 1', JSON.stringify(s)); if (!s.on) bad.push('could not enter the captured castle'); if (!s.n) bad.push('no monsters inside');
     await E(() => { const N = window.__ng, M = N.mons.find(M => M.ind); if (M) { N.PL.root && 0; N.placeMe(M.A.root.position.x + 1.5, M.A.root.position.z) } }); await wait(2500); await pg.screenshot({ path: OUT + '/r1-floor1.png' });
     const hit = await E(async () => { const N = window.__ng, M = N.mons.find(M => M.ind); if (!M) return 'none'; const h0 = M.hp; N.placeMe(M.A.root.position.x + 1.2, M.A.root.position.z); for (let i = 0; i < 8; i++) { N.actHit(); await new Promise(r => setTimeout(r, 450)) } return [h0, M.died ? 'died' : M.hp] }); log('player hits indoor monster', JSON.stringify(hit)); if (!Array.isArray(hit) || hit[1] === hit[0]) bad.push('cannot hurt monsters inside the castle');
     const hp0 = await E(() => window.__ng.S.hp); await wait(3000); const hp1 = await E(() => window.__ng.S.hp); log('hp', hp0, '→', hp1);
     await E(() => { const N = window.__ng; for (const M of N.mons.filter(M => M.ind)) N.monDie(M) }); await wait(800); log('cleared', JSON.stringify(await E(k => window.__ng.RDS(k).cl, k)));
-    await E(() => window.__ng.c2Floor(1, [-9, -7])); await wait(1500); s = await E(() => ({ n: window.__ng.mons.filter(M => M.ind).length, fl: window.__ng.HINC.fl })); log('floor 2', JSON.stringify(s)); if (!s.n) bad.push('no monsters on floor 2');
+    await E(() => window.__ng.c2Floor(1, [-9, -7])); await wait(1500); for (let i = 0; i < 40 && !(await E(() => window.__ng.mons.some(M => M.ind))); i++) await wait(400);   /* slow frames: the floor fills a moment later */  s = await E(() => ({ n: window.__ng.mons.filter(M => M.ind).length, fl: window.__ng.HINC.fl })); log('floor 2', JSON.stringify(s)); if (!s.n) bad.push('no monsters on floor 2');
     const locked = await E(() => { const N = window.__ng, R = N.HINC.F.rooms.find(r => r.id === 'gold'), o = window.__ng.HINC; return !!R }); 
     await E(() => { const N = window.__ng; for (const M of N.mons.filter(M => M.ind)) N.monDie(M) }); await wait(800);
     await pg.screenshot({ path: OUT + '/r2-floor2.png' });
