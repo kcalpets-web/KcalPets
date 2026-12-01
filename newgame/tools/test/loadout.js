@@ -68,7 +68,7 @@ const clean = pg => pg.evaluate(() => { document.querySelectorAll('.ov').forEach
       return { k, t: best.t, d: bd, held, after: N.S.eq.sword, msg: (document.getElementById('toast') || {}).innerText || '' } }); console.log(JSON.stringify(r));
     ok(!r.none && /อีเต้อ/.test(r.msg) && /ชุดผจญภัย/.test(r.msg), 'A at a rock with the pickaxe only in the bag → hint: ' + (r.msg || '').replace(/\n/g, ' '));
     ok(r.after === r.held, 'no silent auto-equip from the bag');
-    await shot('v589a-gather-hint');
+    await wait(2800); await E(() => { const t = document.getElementById('toast'); if (t) t.style.display = ''; const c = window.__ng.CTX; if (c && c.go) c.go() }); await wait(350); await shot('v589a-gather-hint');
     /* full loadout: wearing from the bag asks for a free slot first */
     r = await E(() => { const N = window.__ng; N.S.load = [5, 6, 7, 8, 9, 12, 'y:rod', 13]; N.loadFix(); const it = N.S.bag.find(x => x.id === 10), okE = N.loadEnsure(it); return { okE, load: N.S.load } }); ok(!r.okE && !r.load.includes(10), 'full loadout: wearing a non-loadout piece is refused');
     r = await E(() => { const N = window.__ng; N.loadRemove(N.S.load.indexOf(13)); const it = N.S.bag.find(x => x.id === 10), okE = N.loadEnsure(it); return { okE, load: N.S.load } }); ok(r.okE && r.load.includes(10), 'a free slot: it goes in');
