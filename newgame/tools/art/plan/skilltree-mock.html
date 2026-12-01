@@ -6,29 +6,24 @@ body{margin:0;width:390px;height:844px;font-family:'Noto Sans Thai',Loma,system-
 .sheet{position:absolute;left:0;right:0;bottom:0;height:744px;background:#22262d;border-radius:22px 22px 0 0;box-shadow:0 -4px 20px #0005;padding:12px;overflow:hidden}
 .top{display:flex;align-items:center;gap:10px}.back{width:40px;height:40px;border-radius:12px;background:#353b44;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
 .top h2{margin:0;font-size:19px;flex:1;white-space:nowrap}.pts{background:#f3cf6a;color:#2a2117;border-radius:20px;padding:4px 10px;font-weight:800;font-size:14px;white-space:nowrap}
-.info{font-size:12px;color:#b8ad9c;margin:6px 2px}
+.info{font-size:12px;color:#b8ad9c;margin:6px 2px;white-space:nowrap}
 .view{position:relative;height:628px;border-radius:16px;background:radial-gradient(120% 80% at 50% 30%,#323841,#1c2026);overflow:hidden}
-.heads{position:absolute;left:0;right:0;top:0;height:34px;background:#2a2f37f2;border-bottom:1.5px solid #ffffff14;z-index:3}
-.hd{position:absolute;top:5px;width:76px;text-align:center;font-size:12px;font-weight:800;border-bottom:3px solid var(--c);padding-bottom:2px;white-space:nowrap}
-.plane{position:absolute;left:0;top:0}
-.tag{position:absolute;left:4px;width:34px;text-align:center;font-size:9.5px;font-weight:800;color:#d9b45a;background:#2a2f37;border:1px solid #4a4438;border-radius:7px}
-.st{position:absolute;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;background:radial-gradient(circle at 35% 30%,#6b5547,#3b2f29);border:2.5px solid var(--c)}
-.st.own{background:var(--c)}
-.st.can{box-shadow:0 0 0 3px #f3cf6a,0 0 10px #f3cf6a}
-.st.off{opacity:.38;filter:grayscale(.8)}
-.st b{position:absolute;bottom:-7px;font-size:8.5px;background:#1c2026;color:#fff;border-radius:6px;padding:0 3px;line-height:12px}
-.hx{position:absolute;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#f3cf6a,#a87a22);display:flex;align-items:center;justify-content:center}
-.hx i{position:absolute;inset:4px;clip-path:inherit;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 55%,#1c2026));display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px}
-.hx.k{width:54px;height:48px}.hx.br{width:36px;height:32px}.hx.br i{font-size:15px;inset:3px}
-.hx.off{opacity:.38;filter:grayscale(.8)}
-.sel{position:absolute;border:3px solid #6fb4ff;border-radius:14px}
-.lvb{position:absolute;white-space:nowrap;z-index:1;font-size:9px;font-weight:800;background:#1c2026;color:#f3cf6a;border:1px solid #f3cf6a;border-radius:6px;padding:0 3px;line-height:12px}
+.heads{position:absolute;left:0;right:0;top:0;height:30px;background:#2a2f37f2;border-bottom:1.5px solid #ffffff14;z-index:3}
+.hd{position:absolute;top:4px;width:60px;text-align:center;font-size:11px;font-weight:800;border-bottom:3px solid var(--c);padding-bottom:1px;white-space:nowrap}
 svg{position:absolute;left:0;top:0}
-.hint{position:absolute;right:8px;top:42px;font-size:10.5px;color:#b8ad9c;background:#1c2026cc;border-radius:8px;padding:1px 6px;z-index:3}
-.bar{position:absolute;right:3px;top:44px;width:4px;height:120px;border-radius:3px;background:#ffffff30;z-index:3}.bar i{position:absolute;left:0;right:0;top:48px;height:36px;border-radius:3px;background:#f3cf6a}
+.st{position:absolute;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;background:radial-gradient(circle at 35% 30%,#6b5547,#3b2f29);border:2px solid var(--c)}
+.st.own{background:var(--c)}.st.can{box-shadow:0 0 0 2.5px #f3cf6a,0 0 8px #f3cf6a}.st.off{opacity:.35;filter:grayscale(.8)}
+.hx{position:absolute;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#f3cf6a,#a87a22);display:flex;align-items:center;justify-content:center}
+.hx i{position:absolute;inset:3px;clip-path:inherit;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 50%,#1c2026));display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px}
+.hx.k{width:36px;height:32px}.hx.br{width:24px;height:21px}.hx.br i{font-size:10px;inset:2px}.hx.off{opacity:.35;filter:grayscale(.8)}
+.hx.dim{filter:saturate(.45) brightness(.85)}
+.sel{position:absolute;border:2.5px solid #6fb4ff;border-radius:11px}
+.lvb{position:absolute;font-size:8px;font-weight:800;background:#1c2026;color:#f3cf6a;border:1px solid #f3cf6a;border-radius:5px;padding:0 2px;line-height:10px;white-space:nowrap}
+.me{position:absolute;left:0;right:0;border-top:2px dashed #6fb4ff99}.me span{position:absolute;left:4px;top:-9px;font-size:9.5px;font-weight:800;background:#6fb4ff;color:#10233a;border-radius:6px;padding:0 4px}
+.bar{position:absolute;right:3px;top:40px;width:4px;height:120px;border-radius:3px;background:#ffffff30;z-index:3}.bar i{position:absolute;left:0;right:0;top:30px;height:34px;border-radius:3px;background:#f3cf6a}
 .pop{position:absolute;left:12px;right:12px;bottom:14px;background:#2d323b;border:1.5px solid #f3cf6a66;border-radius:22px;padding:13px 14px;box-shadow:0 8px 30px #000a}
 .ph{display:flex;align-items:center;gap:10px}.ph .x{width:36px;height:36px;border-radius:11px;background:#3d434c;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
-.ph .hx{position:relative;width:50px;height:44px;flex:none;--c:#e8c040}
+.ph .hx{position:relative;width:50px;height:44px;flex:none;--c:#f08a3c}.ph .hx i{font-size:24px}
 .ph h3{margin:0;font-size:18px;line-height:1.2;color:#fff3d6}.ph h3 small{display:block;font-size:11.5px;color:#b8ad9c;font-weight:600}
 .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 2px;border-bottom:1px solid #ffffff12}.row span{color:#b8ad9c;white-space:nowrap}.row b{text-align:right}.up{color:#7ad06a}
 .btn{margin-top:10px;display:flex;gap:8px}.btn div{flex:1;text-align:center;padding:11px;border-radius:14px;font-weight:800;font-size:15px}
@@ -36,39 +31,41 @@ svg{position:absolute;left:0;top:0}
 </style></head><body>
 <div class="sheet">
  <div class="top"><div class="back">◀</div><h2>🌱 ต้นไม้สกิล</h2><div class="pts">🔸 เหลือ 4 แต้ม</div></div>
- <div class="info">Lv 22 · แต้ม 23 (เลเวล 21 + บอส 2) · ใช้แล้ว 19</div>
- <div class="view"><div class="plane" id="pl"></div><div class="heads" id="hd"></div><div class="bar"><i></i></div></div>
+ <div class="info">Lv 22 · แต้ม 24 (เลเวล 21 + บอส 3) · ⚔️7 🛡️8 ❤️2 · 💥 Lv1</div>
+ <div class="view"><div id="pl"></div><div class="heads" id="hd"></div><div class="bar"><i></i></div></div>
  <div class="pop">
-  <div class="ph"><div class="x">◀</div><div class="hx"><i>⚡</i></div><h3>สายฟ้า Lv2<small>l_sk2 · Lv20 ✅ · ติดกับ 🎯 คมกริบ ✅</small></h3></div>
-  <div class="row"><span>ตอนนี้ Lv1</span><b>ATK×1.5 · 10 ม. · มึน 1.5 วิ · พัก 90 วิ</b></div>
-  <div class="row"><span>อัปเป็น Lv2</span><b class="up">ATK×1.9 · 12 ม. · มึน 2 วิ · พัก 75 วิ</b></div>
-  <div class="row"><span>ดาเมจ (ATK 507)</span><b>686 → <span class="up">888</span> ทุกตัวในวง</b></div>
+  <div class="ph"><div class="x">◀</div><div class="hx"><i>💥</i></div><h3>ระเบิดพลัง Lv2<small>b_sk2 · Lv20 ✅ · ⚔️+🛡️ 15/14 ขั้น ✅</small></h3></div>
+  <div class="row"><span>ตอนนี้ Lv1</span><b>ATK/DEF +15% · 30 วิ · พัก 3 นาที</b></div>
+  <div class="row"><span>อัปเป็น Lv2</span><b class="up">+25% · 40 วิ · พัก 2.5 นาที · ผลัก 3 ม.</b></div>
+  <div class="row"><span>ตอนเปิด</span><b>⚔️ 569 → <span class="up">619</span> · 🛡️ 353 → <span class="up">384</span></b></div>
   <div class="btn"><div class="b2">ปิด</div><div class="b1">อัป Lv2 · 🔸4</div></div>
  </div>
 </div>
 <script src="skilltree-data.js"></script>
 <script>
-const CX = c => 80 + c * 84, ROWY = { 0: -20, 1: 60, 2: 104, 3: 148, 4: 192, 5: 262, 6: 332, 7: 376, 8: 420, 9: 490, 10: 560, 11: 604, 12: 676, 13: 730 };
-const by = Object.fromEntries(ST.nodes.map(n => [n.id, n])), LC = Object.fromEntries(ST.lines.map(l => [l.k, l.col]));
-const own = { f_s1: 2, f_s2: 1, l_s1: 2, l_s2: 2, l_s3: 2, l_s4: 2, l_sk1: 1, l_s5: 2, l_s6: 2, l_s7: 1, b_s1: 0 }, LV = 22, OFF = -210;
-for (const k in own) if (!own[k]) delete own[k];
-const can = n => !own[n.id] && n.lv <= LV && n.links.some(l => own[l] || l === 'root');
-const P = n => [n.kind === 'root' ? 206 : CX(n.pos.col), ROWY[n.pos.row] + OFF + 34];
-let h = '', s = '<svg width="366" height="900">'; const seen = new Set();
-for (const n of ST.nodes) for (const id of n.links) { const k = [n.id, id].sort().join(); if (seen.has(k)) continue; seen.add(k); const m = by[id];
-  let [x1, y1] = P(n), [x2, y2] = P(m); if (y1 > y2) [x1, y1, x2, y2] = [x2, y2, x1, y1]; const on = own[n.id] && own[id], col = LC[n.line] || '#d9c79a';
-  if (n.line && m.line && n.line !== m.line) { s += `<path d="M${x1} ${y1} H${x2}" stroke="#d9c79a" stroke-width="2" stroke-dasharray="2 5" opacity=".7"/>`; continue }
-  if (n.kind === 'future' || m.kind === 'future' || n.kind === 'root' || m.kind === 'root') continue;
-  if (x1 !== x2) { s += `<path d="M${x1} ${y1} V${y1 + 26} H${x2} V${y2}" stroke="${col}" stroke-width="2.5" fill="none" opacity=".6"/>`; continue }
-  s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? '#f3cf6a' : col}" stroke-width="${on ? 4 : 2.5}" opacity="${on ? 1 : .55}"/>` }
+const CX = c => 27 + c * 39.5, OFF = -60, RY = r => 70 + r * 46 + OFF;
+const by = Object.fromEntries(ST.nodes.map(n => [n.id, n])), TC = Object.fromEntries(ST.trunks.map(t => [t.k, t])), SC = Object.fromEntries(ST.skills.map(s => [s.k, s]));
+const col = n => n.trunk ? TC[n.trunk].c : n.skill ? SC[n.skill].c : '#d9c79a', P = n => [CX(n.pos.col), RY(n.pos.row)];
+const own = { atk_01: 2, atk_02: 1, atk_03: 2, atk_04: 1, atk_05: 1, def_01: 2, def_02: 1, def_03: 1, def_04: 1, def_05: 1, def_06: 1, def_07: 1, hp_01: 2, b_sk1: 1 }, LV = 22;
+const have = h => ST.nodes.filter(n => h.includes(n.trunk)).reduce((a, n) => a + (own[n.id] || 0), 0);
+const can = n => !own[n.id] && n.lv <= LV && (n.links.some(l => own[l]) || (n.trunk && n.pos.row === 0)) && (!n.need || have(n.need.from) >= n.need.n);
+let h = '', s = '<svg width="366" height="700">';
+for (const t of ST.trunks) s += `<line x1="${CX(t.col)}" y1="0" x2="${CX(t.col)}" y2="700" stroke="${t.c}" stroke-width="4" opacity=".55"/>`;
+const done = new Set();
+for (const n of ST.nodes) for (const id of n.links) { const k = [n.id, id].sort().join(); if (done.has(k)) continue; done.add(k); const m = by[id];
+  if (n.kind === 'root' || m.kind === 'root' || (n.trunk && m.trunk)) { if (n.trunk && m.trunk && own[n.id] && own[id]) { const [x1, y1] = P(n), [, y2] = P(m); s += `<line x1="${x1}" y1="${y1}" x2="${x1}" y2="${y2}" stroke="#f3cf6a" stroke-width="4"/>` } continue }
+  let [x1, y1] = P(n), [x2, y2] = P(m); const fu = n.kind === 'future' || m.kind === 'future', c = fu ? '#ffffff38' : col(n.skill ? n : m), on = own[n.id] && own[id];
+  if (y1 > y2) [x1, y1, x2, y2] = [x2, y2, x1, y1];
+  const d = y1 === y2 || x1 === x2 ? `M${x1} ${y1} L${x2} ${y2}` : `M${x1} ${y1} V${y2 - 26} H${x2} V${y2}`;
+  s += `<path d="${d}" stroke="${on ? '#f3cf6a' : c}" stroke-width="${on ? 3.5 : 2.5}" fill="none" ${fu ? 'stroke-dasharray="3 4"' : ''} opacity="${on ? 1 : .8}"/>` }
 h += s + '</svg>';
-for (const [r, t] of Object.entries(ST.rowLv)) { const y = ROWY[r] + OFF + 34; if (+r === 0 || y < 40 || y > 640) continue; h += `<div class="tag" style="top:${y - 7}px">${typeof t === 'number' ? 'Lv' + t : t.replace('Lv8–10', 'Lv8+')}</div>` }
-for (const n of ST.nodes) { const [x, y] = P(n), c = LC[n.line]; if (n.kind === 'root' || n.kind === 'future') continue;
-  const off = !own[n.id] && n.lv > LV ? 'off' : '';
-  if (n.kind === 'stat') h += `<div class="st ${own[n.id] ? 'own' : ''} ${can(n) ? 'can' : ''} ${off}" style="left:${x - 14}px;top:${y - 14}px;--c:${c}">${n.ic}${own[n.id] ? `<b>${own[n.id]}/${n.maxRank}</b>` : ''}</div>`;
-  else if (n.kind === 'skill') { h += `<div class="hx k ${off}" style="left:${x - 27}px;top:${y - 24}px;--c:${c};${own[n.id] ? '' : 'filter:saturate(.55)'}"><i>${n.ic}</i></div><div class="lvb" style="left:${x - 16}px;top:${y - 37}px">${own[n.id] ? '✓' : ''}Lv${n.sk}</div>`; if (n.id === 'l_sk2') h += `<div class="sel" style="left:${x - 33}px;top:${y - 30}px;width:66px;height:60px"></div>` }
-  else h += `<div class="hx br off" style="left:${x - 18}px;top:${y - 16}px;--c:${c}"><i>${n.ic}</i></div>` }
+h += `<div class="me" style="top:${RY(6) + 30}px"><span>คุณ Lv22</span></div>`;
+for (const n of ST.nodes) { const [x, y] = P(n); if (n.kind === 'root') continue; const off = !own[n.id] && n.lv > LV ? 'off' : '';
+  if (n.kind === 'stat') h += `<div class="st ${own[n.id] ? 'own' : ''} ${can(n) ? 'can' : ''} ${off}" style="left:${x - 11}px;top:${y - 11}px;--c:${col(n)}">${n.ic}</div>`;
+  else if (n.kind === 'skill') { h += `<div class="hx k ${off} ${own[n.id] || can(n) ? '' : 'dim'}" style="left:${x - 18}px;top:${y - 16}px;--c:${col(n)}"><i>${n.ic}</i></div><div class="lvb" style="left:${x - 13}px;top:${y - 27}px">${own[n.id] ? '✓' : ''}Lv${n.sk}</div>`; if (n.id === 'b_sk2') h += `<div class="sel" style="left:${x - 24}px;top:${y - 32}px;width:48px;height:53px"></div>` }
+  else if (n.kind === 'branch') h += `<div class="hx br off" style="left:${x - 12}px;top:${y - 10}px;--c:${col(n)}"><i>${n.ic}</i></div>`;
+  else h += `<div class="hx br" style="left:${x - 12}px;top:${y - 10}px;background:#ffffff30"><i style="background:#262a31;color:#ffffff60;font-size:9px">＋</i></div>` }
 document.getElementById('pl').innerHTML = h;
-document.getElementById('hd').innerHTML = ST.lines.map((l, c) => `<div class="hd" style="left:${CX(c) - 38}px;--c:${l.col}">${l.ic} ${['บิน', 'สายฟ้า', 'ระเบิด', 'ฟื้นคืน'][c]}</div>`).join('');
+document.getElementById('hd').innerHTML = ST.trunks.map(t => `<div class="hd" style="left:${CX(t.col) - 30}px;--c:${t.c}">${t.ic} ${t.n}</div>`).join('');
 </script>
 </body></html>
