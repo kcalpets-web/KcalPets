@@ -19,7 +19,7 @@ const outw = (th, y) => { const p = shell(th, y), q = new V(p.x, (y - .83) * .9,
 const DIAMOND = a => 1 / (Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)));
 /* one big planar lock: from (th, y) a → b · w half-width at the root · wt tip ratio · h thickness · lift · bend sideways · sb S-bend · curl tip out */
 function lock(L, R) {
-  const N = 11, secs = [], refs = [];
+  const N = L.n || 11, secs = [], refs = [];
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1), e = L.ease ? t ** L.ease : t, th = L.a[0] + (L.b[0] - L.a[0]) * e + (L.bend || 0) * Math.sin(Math.PI * t) + (L.sb || 0) * Math.sin(2 * Math.PI * t), y = L.a[1] + (L.b[1] - L.a[1]) * t;
     const p = shell(th, y, 1 + (L.lift ?? .07) * Math.sin(Math.PI * Math.min(1, t * 1.15)) + (L.root ?? -.08) * (1 - t) ** 2), ow = outw(th, y);
@@ -146,7 +146,7 @@ export function keelee(o = {}) {
   /* under: 2 short dark nape locks around the tail */
   for (const d of [-.32, .32]) locks.push({ a: [Math.PI + d, .755], b: [Math.PI + d * 1.15, .7], w: .045, wt: .3, h: .022, lift: 0, root: -.1, bend: -d * .1, dark: 1 });
   const SKIP = (globalThis.__skip || '').split(',');
-  locks.forEach((L, i) => !SKIP.includes(String(i)) && B.add(lock(L, R), Object.assign({}, H, { base: L.dark ? (p, n, t, a) => hairFor(i + 1)(p, n, t, a).lerp(C.hairD, .45) : L.shade ? (p, n, t, a) => hairFor(i + 1)(p, n, t, a).lerp(C.hairD, .35 * sstep(.6, .97, Math.abs(Math.sin(a))) * sstep(0, .15, t)) : hairFor(i + 1) })));
+  locks.forEach((L, i) => !SKIP.includes(String(i)) && B.add(lock(LP ? Object.assign({ n: 6 }, L) : L, R), Object.assign({}, H, { base: L.dark ? (p, n, t, a) => hairFor(i + 1)(p, n, t, a).lerp(C.hairD, .45) : L.shade ? (p, n, t, a) => hairFor(i + 1)(p, n, t, a).lerp(C.hairD, .35 * sstep(.6, .97, Math.abs(Math.sin(a))) * sstep(0, .15, t)) : hairFor(i + 1) })));
   /* short tail at the nape with an ochre tie */
   { const z0 = -.168; B.add(tube([[.72, .01, .02, .024], [.695, .0, .022, .026], [.66, -.008, .019, .022], [.63, -.006, .012, .014], [.612, .0, .005, .006]].map(([y, dz, f, s]) => ({ p: [0, y, z0 + dz], f, b: f, s })), 8, { ref: new V(0, 0, -1), cap0: .004, cap1: .008, R }),
       Object.assign({}, H, { crease: false, base: (p, n, t) => C.hair.clone().lerp(C.hairD, .15 + .3 * t) }));

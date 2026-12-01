@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Keelee · night watch</title>
+<style>html,body{margin:0;background:#0b0f26}canvas{display:block}</style></head><body>
+<script type="module">
+/* Faceted low-poly wolf poster · 1600×1000 · background in an ortho pixel scene, wolf + rock in perspective */
+import * as THREE from '../../../lib/three.module.min.js';
+import { buildWolf, blob, Builder, rimMaterial } from '../wolf/free/lowpoly.js';
+import { keelee } from './keelee.js';
+const W = 1600, H = 1000, V = THREE.Vector3;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H); R.outputColorSpace = THREE.SRGBColorSpace; R.autoClear = false;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.info.autoReset = false;
+document.body.appendChild(R.domElement);
+let seed = 5; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 };
+
+/* ---------- wolf scene ---------- */
+const S = new THREE.Scene();
+S.add(new THREE.HemisphereLight('#7f86c8', '#2a2348', 1.1));
+const key = new THREE.DirectionalLight('#f4ecf0', 2.1); key.position.set(-2.5, 2.2, 5); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: .5, far: 20 }); key.shadow.bias = -.0005; S.add(key);
+const moonL = new THREE.DirectionalLight('#b8c8ff', 2.2); moonL.position.set(2, 3, -5); S.add(moonL);
+
+const kee = keelee({ style: 'lp' }); kee.rotation.y = .35; S.add(kee);
+const wolf = buildWolf({ howl: true }); wolf.scale.setScalar(.62); wolf.rotation.y = -.55; S.add(wolf);
+/* rock: stacked jittered icosahedra, flat-topped where the wolf stands */
+const RB = new Builder(21); const rr = RB.R;
+const rockCol = (c, n) => { const t = n.y > .6 ? '#3b416a' : n.y > .25 ? '#2f3458' : n.x > .35 ? '#2a2e4e' : '#1c1f38'; const col = new THREE.Color(t); return col.multiplyScalar(.9 + rr() * .25) };
+const rocks = [[0, -.2, 0, 1.05, .38, .62, 0], [-.55, -.45, .15, .8, .45, .7, -.06], [.65, -.5, -.05, .9, .5, .75, -.1], [.15, -.9, .2, 1.5, .6, 1.0, -.4], [-1.35, -1.1, .1, 1.2, .8, .9, -.7], [1.5, -1.2, -.1, 1.1, .9, .9, -.8]];
+for (const [x, y, z, sx, sy, sz, fb] of rocks) RB.add(blob(1, sx, sy, sz, rr, .2, sy * .55 + fb * 0), rockCol, new THREE.Matrix4().makeTranslation(x, y, z), .06);
+const rock = new THREE.Mesh(RB.geometry(), rimMaterial({ amt: .6, rim: '#9fb4ff' })); rock.receiveShadow = true; rock.castShadow = true;
+rock.position.y = -.2 * .45; S.add(rock);
+/* stand both on the rock top */
+{ rock.updateMatrixWorld(); const rc = new THREE.Raycaster(), topAt = (x, z) => { rc.set(new V(x, 5, z), new V(0, -1, 0)); const h = rc.intersectObject(rock)[0]; return h ? h.point.y : 0 };
+  kee.position.set(-.45, Math.max(topAt(-.5, .05), topAt(-.38, .05)) - .004, .05);
+  let top = -9; for (const [x, z] of [[.4, .1], [.4, -.1], [-.45, .1], [-.45, -.1]]) { const p = new V(x * .62, 0, z * .62).applyAxisAngle(new V(0, 1, 0), wolf.rotation.y); top = Math.max(top, topAt(p.x + .45, p.z - .1)) }
+  wolf.position.set(.45, top - .006, -.1) }
+const cam = new THREE.PerspectiveCamera(26, W / H, .1, 50); cam.position.set(-.55, .55, 5.6); cam.lookAt(-.1, .75, 0);
+cam.setViewOffset(W, H, -150, 60, W, H);   /* push wolf right of centre */
+cam.updateMatrixWorld();
+
+/* ---------- background (pixel ortho) ---------- */
+const B = new THREE.Scene(), bc = new THREE.OrthographicCamera(0, W, H, 0, -10, 10);
+kee.updateMatrixWorld(); const headP = kee.localToWorld(new V(0, .85, 0)).project(cam);
+const moon = { x: (headP.x * .5 + .5) * W + 430, y: (headP.y * .5 + .5) * H + 40, r: 215 };
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.ShaderMaterial({
+  uniforms: { M: { value: new THREE.Vector3(moon.x, moon.y, moon.r) } }, depthWrite: false,
+  vertexShader: 'varying vec2 vP; void main(){ vP = position.xy + vec2(800.,500.); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform vec3 M; varying vec2 vP;
+    vec3 s2l(vec3 c){ return pow(c, vec3(2.2)); }
+    void main(){ float y = vP.y/1000.;
+      vec3 top = s2l(vec3(.03,.04,.13)), mid = s2l(vec3(.13,.11,.33)), low = s2l(vec3(.42,.27,.52));
+      vec3 c = mix(low, mid, smoothstep(.15,.6,y)); c = mix(c, top, smoothstep(.55,1.,y));
+      float d = length(vP - M.xy) / M.z; c += s2l(vec3(.55,.55,.85)) * (.55*exp(-(d-1.)*2.2)*step(1.,d) ) ;
+      c += s2l(vec3(.35,.3,.6)) * .25 * exp(-d*.6);
+      float n = fract(sin(dot(vP, vec2(12.9898,78.233)))*43758.5453); c += (n-.5)/255.;
+      gl_FragColor = vec4(c,1.);
+      #include <colorspace_fragment>
+    }` }));
+sky.position.set(W / 2, H / 2, -5); B.add(sky);
+const flat = (pos, cols, z) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true })); m.position.z = z; B.add(m); return m };
+const C = h => new THREE.Color(h);
+/* stars: 4-point diamonds, a few with 8 points */
+{ const P = [], K = []; let tris = 0;
+  for (let i = 0; i < 70; i++) { const x = rnd() * W, y = 430 + rnd() * 570; if (Math.hypot(x - moon.x, y - moon.y) < moon.r * 1.35) continue;
+    const big = rnd() < .14, s = big ? 5 + rnd() * 3 : 1.2 + rnd() * 2.2, c = C(rnd() < .3 ? '#ffe9c4' : '#dfe6ff').multiplyScalar(.55 + rnd() * .45);
+    const arms = big ? [[0, 3.2], [1.57, 3.2], [3.14, 3.2], [4.71, 3.2]] : [[0, 1.6], [1.57, 1.6], [3.14, 1.6], [4.71, 1.6]];
+    for (const [a, l] of arms) { const tx = x + Math.cos(a) * s * l, ty = y + Math.sin(a) * s * l, w = s * .45;
+      P.push(x + Math.cos(a + 1.57) * w, y + Math.sin(a + 1.57) * w, 0, tx, ty, 0, x - Math.cos(a + 1.57) * w, y - Math.sin(a + 1.57) * w, 0); for (let k = 0; k < 3; k++) K.push(c.r, c.g, c.b) } }
+  flat(P, K, -4); }
+/* moon: faceted disc (outer 24 / mid 12 / centre) + craters */
+{ const P = [], K = [], n = 24, m = 12, ctr = [moon.x, moon.y];
+  const ring = [], mid = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rj = moon.r * (1 + (rnd() - .5) * .015); ring.push([moon.x + Math.cos(a) * rj, moon.y + Math.sin(a) * rj]) }
+  for (let i = 0; i < m; i++) { const a = (i + .5) / m * Math.PI * 2, rj = moon.r * (.62 + (rnd() - .5) * .08); mid.push([moon.x + Math.cos(a) * rj, moon.y + Math.sin(a) * rj]) }
+  const pt = (p, c) => { P.push(p[0], p[1], 0); K.push(c.r, c.g, c.b) };
+  const tri = (a, b, c2) => { const cx = (a[0] + b[0] + c2[0]) / 3, cy = (a[1] + b[1] + c2[1]) / 3, t = ((cx - moon.x) * -.5 + (cy - moon.y) * .7) / moon.r;
+    const col = C('#fff6de').lerp(C('#dccaa6'), Math.min(1, Math.max(0, .45 - t * .55))).multiplyScalar(.95 + rnd() * .07); pt(a, col); pt(b, col); pt(c2, col) };
+  for (let i = 0; i < m; i++) { const q = mid[i], q2 = mid[(i + 1) % m], o0 = ring[2 * i], o1 = ring[(2 * i + 1) % n], o2 = ring[(2 * i + 2) % n];
+    tri(o0, o1, q); tri(o1, o2, q); tri(q, o2, q2); tri(ctr, q, q2) }
+  flat(P, K, -3.5);
+  const P2 = [], K2 = [];
+  for (const [dx, dy, cr] of [[-.35, .25, .17], [.3, -.3, .12], [.15, .4, .08], [-.1, -.45, .1], [.45, .15, .07]]) {
+    const cx = moon.x + dx * moon.r, cy = moon.y + dy * moon.r, rr = cr * moon.r, m = 7, cc = C('#d4c19c');
+    for (let i = 0; i < m; i++) { const a = i / m * 6.283, b = (i + 1) / m * 6.283, col = cc.clone().multiplyScalar(Math.sin(a + .8) > 0 ? .92 : 1.04);
+      P2.push(cx, cy, 0, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 0, cx + Math.cos(b) * rr, cy + Math.sin(b) * rr, 0); for (let k = 0; k < 3; k++) K2.push(col.r, col.g, col.b) } }
+  flat(P2, K2, -3.4); }
+/* mountain layers: each peak = lit face + shadow face, far = lighter (atmospheric) */
+const layer = (base, hMin, hMax, step, lit, sh, z, snow) => { const P = [], K = []; let x = -60, prevY = base + (hMin + hMax) / 4;
+  const push = (pts, c) => { for (const p of pts) { P.push(p[0], p[1], 0); K.push(c.r, c.g, c.b) } };
+  while (x < W + 60) { const w = step * (.6 + rnd() * .8), px = x + w * (.35 + rnd() * .3), py = base + hMin + rnd() * (hMax - hMin), nx = x + w, ny = base + rnd() * hMin * .6;
+    const L = [x, prevY], Pk = [px, py], Rr = [nx, ny], M = [px, 0];
+    const cl = C(lit).multiplyScalar(.92 + rnd() * .14), cs = C(sh).multiplyScalar(.92 + rnd() * .14);
+    const mid = [px + (nx - px) * .45, py - (py - ny) * .55]; /* crease on the shadow side */
+    push([L, Pk, M], cl); push([L, M, [x, 0]], cl);
+    push([Pk, mid, M], cs); push([mid, Rr, M], C(sh).multiplyScalar(.82)); push([Rr, [nx, 0], M], cs);
+    if (snow && py - base > hMax * .7) { const sc = C(snow), t = .22; push([Pk, [px + (L[0] - px) * t, py + (L[1] - py) * t], [px + (mid[0] - px) * t * 1.4, py + (mid[1] - py) * t * 1.1]], sc); }
+    x = nx; prevY = ny }
+  flat(P, K, z) };
+layer(330, 60, 200, 260, '#4d4486', '#3a3270', -3, '#7a72b4');
+layer(250, 40, 130, 190, '#2f2862', '#231e4c', -2.5);
+layer(150, 30, 90, 150, '#1c1840', '#151231', -2);
+/* foreground ground band so the rock sits on something */
+layer(0, 60, 130, 230, '#18152f', '#110f24', -1.5);
+
+/* ---------- draw ---------- */
+const setRim = (mat, camera) => { mat.userData.rimDir.value.set(.8, .55, -1).normalize().transformDirection(camera.matrixWorldInverse) };
+setRim(wolf.userData.mat, cam); setRim(rock.material, cam); for (const m of kee.userData.mats) setRim(m, cam);
+R.setClearColor('#0b0f26'); R.clear(); R.render(B, bc); R.clearDepth();
+R.info.reset(); R.render(S, cam);
+const tris = R.info.render.triangles;
+const out = document.createElement('canvas'); out.width = W; out.height = H; const x = out.getContext('2d'); x.drawImage(R.domElement, 0, 0);
+
+/* title */
+x.font = '300 34px Georgia, serif'; x.fillStyle = 'rgba(235,230,255,.85)'; x.letterSpacing = '12px'; x.textAlign = 'right'; x.fillText('NIGHT WATCH', W - 56, H - 62);
+x.font = '500 12px system-ui, sans-serif'; x.letterSpacing = '4px'; x.fillStyle = 'rgba(200,205,255,.5)'; x.fillText(`KEELEE · LOW-POLY STUDY · ${tris} TRIANGLES`, W - 58, H - 38);
+document.body.replaceChildren(out); out.id = 'out';
+window.__tris = { keelee: kee.userData.tris, wolf: wolf.userData.tris, frame: tris }; window.__done = true;
+</script></body></html>
