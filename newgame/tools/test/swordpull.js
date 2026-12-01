@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8897, OUT = process.arg
     const mid = await E(() => ({ on: window.__ng.PULL.on, t: window.__ng.PULL.t })); await pg.mouse.up(); await wait(400); const rel = await E(() => ({ on: window.__ng.PULL.on, have: !!window.__ng.LSW.g })); log('press', JSON.stringify(mid), 'release', JSON.stringify(rel));
     if (!mid.on || rel.on || !rel.have) errs.push('holding A pulls · letting go stops and the sword stays');
     /* the full pull, stepped */
-    const shots = [0, 3, 7, 11, 14]; const tr = await E(() => { const N = window.__ng; N.S.en = null; N.S.enB = 0; const e0 = N.S.en == null ? 260 : N.S.en; N.pullDown(); return e0 });
+    const shots = [0, 3, 7, 11, 14]; const tr = await E(() => { const N = window.__ng; N.S.en = null; N.S.enB = 0; const e0 = N.S.en == null ? N.pStats().en : N.S.en;   /* v5.90 full ⚡ = base + the 🌳 ⚡ nodes the old ⚡ spirits moved into (was 260) */ N.pullDown(); return e0 });
     let last = 0; const curve = [];
     for (let i = 1; i <= 30; i++) { const st = await E(() => { const N = window.__ng; N.pullTick(performance.now(), .5); return { t: N.PULL.t, en: N.S.en, on: N.PULL.on } }); curve.push([st.t, st.en]); if (shots.includes(Math.round(st.t)) && Math.round(st.t) !== last) { last = Math.round(st.t); await wait(500); await pg.screenshot({ path: OUT + '/pull-' + String(last).padStart(2, '0') + '.png' }) } }
     await wait(800); await pg.screenshot({ path: OUT + '/pull-15.png' });

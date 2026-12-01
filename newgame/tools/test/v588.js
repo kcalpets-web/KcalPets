@@ -65,8 +65,8 @@ const clean = pg => pg.evaluate(() => { document.querySelectorAll('.ov').forEach
       // stats page from ☰
       await E(() => window.__ng.openMenuPick()); await wait(600); const hasBtn = await E(() => !!document.querySelector('[data-mp="stats"]')); ok(hasBtn, 'the ☰ menu has 📊 ค่าพลัง');
       await E(() => { const x = document.querySelector('[data-mp="stats"]'); if (x) x.click(); else window.__ng.openStats() }); await wait(900);
-      r = await E(() => { const o = document.querySelector('.stp'), t = o ? o.innerText : ''; return { on: !!o, cards: document.querySelectorAll('.stp .stc').length, eq: document.querySelectorAll('.stp .eqc').length, back: !!document.querySelector('.ov .back'), lv: /Lv \d+/.test(t), soon: /เร็วๆ นี้/.test(t) } });
-      ok(r.on && r.cards === 4 && r.eq === 6 && r.back && r.lv && r.soon, `the stats page: back button · Lv + Exp · 4 stat cards · 6 gear cards · points "เร็วๆ นี้" ${JSON.stringify(r)}`);
+      r = await E(() => { const o = document.querySelector('.stp'), t = o ? o.innerText : ''; return { on: !!o, cards: document.querySelectorAll('.stp .stc').length, eq: document.querySelectorAll('.stp .eqc').length, back: !!document.querySelector('.ov .back'), lv: /Lv \d+/.test(t), soon: /เร็วๆ นี้/.test(t), tree: /ต้นไม้สกิล/.test(t) } });
+      ok(r.on && r.cards === 4 && r.eq === 6 && r.back && r.lv && r.tree && !r.soon, `the stats page: back button · Lv + Exp · 4 stat cards · 6 gear cards · points → "🌳 ต้นไม้สกิล" (v5.90 · was "เร็วๆ นี้") ${JSON.stringify(r)}`);
       await pg.screenshot({ path: OUT + '/v588-stats.png' }); await clean(pg);
       // a fight with the new numbers
       await E(() => { const N = window.__ng, q = N.me; for (const m of [...N.mons]) if (!m.T.animal) try { N.monGoneX && N.monGoneX(m) } catch (e) { } const m = N.monSpawn('goblin', q.x + 1.6, q.z + .4, { lv: 4, aggro: true }); m.gear = null; window._m = m });
