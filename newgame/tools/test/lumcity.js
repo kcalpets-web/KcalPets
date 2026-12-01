@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8839, OUT = process.arg
   try {
     const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errs.push('PE ' + e.message));
     await pg.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', 1); localStorage.clear(); localStorage.setItem('ng_gfx', 'eco'); localStorage.setItem('ng_nozap', '1');
-      localStorage.setItem('ng_save_v3', JSON.stringify({ v: 3, spiritV: 1, profile: { name: 't', guest: true }, story: { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, boatFixed: 1, titleSeen: 1 }, avatar: { hair: 'pony' }, has: { sword: 1 }, time: 640, quest: 99, side: 'main' })) });
+      localStorage.setItem('ng_save_v3', JSON.stringify({ v: 3, spiritV: 1, profile: { name: 't', guest: true }, story: { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, boatFixed: 1, titleSeen: 1 }, avatar: { hair: 'pony' }, has: { sword: 1 }, lvV: 1, lv: 50, time: 640, quest: 99, side: 'main' })) });
     await pg.goto(`http://127.0.0.1:${PORT}/newgame/index.html`); await pg.waitForFunction(() => window.__ng, null, { timeout: 60000 }); await wait(3000);
     const E = (f, a) => pg.evaluate(f, a); await E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
     const info = await E(() => { const N = window.__ng, C = N.LUMCITY, L = N.KINGDOMS.luminia; return { sols: C.sols.length, door: C.door, plateau: +N.wildH(L.x + 10, L.z + 5).toFixed(2), edge: +N.wildH(L.x + 70, L.z).toFixed(2) } }); log('city', JSON.stringify(info));
@@ -23,7 +23,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8839, OUT = process.arg
     // the gate is open (west side)
     const gate = await E(() => { const N = window.__ng, L = N.KINGDOMS.luminia; return !N.solHit(L.x - 60, L.z, .2) && !N.solHit(L.x - 40, L.z, .2) }); log('gate open', gate); if (!gate) errs.push('the main gate (west) is blocked');
     // go in: guards appear · the door pick opens the storm question
-    await E(() => { const N = window.__ng, L = N.KINGDOMS.luminia; N.placeMe(L.x - 30, L.z); N.CAM.yaw = Math.PI / 2 }); await wait(12000); await pg.screenshot({ path: OUT + '/inside.png' });
+    await E(() => { const N = window.__ng, L = N.KINGDOMS.luminia; window.__keep = window.__keep || setInterval(() => { N.S.hp = N.pStats().hp }, 100); N.placeMe(L.x - 30, L.z); N.CAM.yaw = Math.PI / 2 }); await wait(12000);   /* v5.88 Lv 44–50 monsters here: stay standing (a faint wakes you at a checkpoint far away and the guards go) */ await pg.screenshot({ path: OUT + '/inside.png' });
     const g = await E(() => window.__ng.LUMG.mons.length); log('guards', g); if (g < 6) errs.push('no guards in the ruins');
     const perf = await E(() => window.__ng.info()); log('perf', JSON.stringify(perf)); if (perf.calls > 420) errs.push('too many draw calls in the city ' + perf.calls);
     const walk = await E(async () => { const N = window.__ng, d = N.LUMCITY.door, L = N.KINGDOMS.luminia; for (const m of [...N.mons]) N.hurtMon(m, 99999, 'dmg'); N.placeMe(L.x + 6.5, L.z + .5); N.walkTo(d.x - .5, d.z, null, .6);   /* from the plaza (past the fountain) up the stairs */ for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 500)); if (Math.hypot(N.me.x - d.x, N.me.z - d.z) < 2.2) break } return +Math.hypot(N.me.x - d.x, N.me.z - d.z).toFixed(1) }); log('walked from the plaza to the door, left', walk); if (walk > 2.6) errs.push('you cannot walk from the plaza up to the cathedral door');

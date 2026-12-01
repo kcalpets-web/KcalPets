@@ -15,7 +15,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     ok(await E(() => { window.__ng.kshopDoor('fish'); return !window.__ng.HINON && /เปิดเมื่อฟื้นฟู/.test(document.body.innerText) }), 'locked before navalee is restored');
     await ctx.close();
     ({ ctx, pg, errs } = await open(base({ coin: 9000, restored: { navalee: 1, sylvaren: 1 }, ingr: { pearl: 4, flower: 3 }, fish: { carp: 2 } }))); E = (f, a) => pg.evaluate(f, a);
-    const at = async (lx, lz) => { await E(([lx, lz]) => { const N = window.__ng, o = N.HING.position; N.placeMe(o.x + lx, o.z + lz) }, [lx, lz]); await wait(900); return E(() => window.__ng.CTX && window.__ng.CTX.k) };
+    const at = async (lx, lz) => { await E(([lx, lz]) => { const N = window.__ng, o = N.HING.position; N.placeMe(o.x + lx, o.z + lz) }, [lx, lz]); await wait(900); for (let i = 0; i < 12 && !(await E(() => window.__ng.CTX && window.__ng.CTX.k)); i++) await wait(400);   /* slow frames: the A-context is set on a later tick */ return E(() => window.__ng.CTX && window.__ng.CTX.k) };
     // outside view of the fish market
     await E(async () => { const N = window.__ng, T = N.KSHOPS.find(t => t.k === 'fish'); N.placeMe(T.x + Math.sin(T.ry) * 6, T.z + Math.cos(T.ry) * 6); N.faceTo(T.x, T.z); await new Promise(r => setTimeout(r, 3500)); document.querySelectorAll('.ov').forEach(o => o.remove()) }); await wait(1500); await shot('1-fish-outside');
     const inF = await E(async () => { const N = window.__ng; document.querySelectorAll('.ov').forEach(o => o.remove()); N.kshopDoor('fish'); await new Promise(r => setTimeout(r, 2500)); document.querySelectorAll('.ov').forEach(o => o.remove()); return N.HINON && N.HIN.shop.k });

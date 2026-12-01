@@ -47,7 +47,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     // 7 · the walk-in room: A at the board / fireplace / table / counter
     const room = await E(async () => { const N = window.__ng, gi = N.D.SHOPS.findIndex(s => s.k === 'guild'); document.querySelectorAll('.ov').forEach(o => o.remove()); N.S.time = 600; N.openShopBuilding(gi); await new Promise(r => setTimeout(r, 2500)); document.querySelectorAll('.ov').forEach(o => o.remove()); return { on: N.HINON, k: N.HIN.shop && N.HIN.shop.k } });
     ok(room.on && room.k === 'guild', 'walked into the guild room ' + JSON.stringify(room));
-    if (room.on) { const at = async (lx, lz) => { await pg.evaluate(([lx, lz]) => { const N = window.__ng, o = N.HING.position; N.placeMe(o.x + lx, o.z + lz) }, [lx, lz]); await wait(900); return E(() => window.__ng.CTX && window.__ng.CTX.k) };
+    if (room.on) { const at = async (lx, lz) => { await pg.evaluate(([lx, lz]) => { const N = window.__ng, o = N.HING.position; N.placeMe(o.x + lx, o.z + lz) }, [lx, lz]); await wait(900); for (let i = 0; i < 12 && !(await E(() => window.__ng.CTX && window.__ng.CTX.k)); i++) await wait(400);   /* slow frames: the A-context is set on a later tick */ return E(() => window.__ng.CTX && window.__ng.CTX.k) };
       ok(await at(-1.2, -1.6) === 'gboard', 'room: A at the board = 📌'); await wait(3200); await shot('6-room-board');
       ok(await at(2.6, -.9) === 'gfire', 'room: A at the fireplace = 🔥');
       ok(await at(-1.4, 1.8) === 'gtable' || await at(-.2, .5) === 'gtable', 'room: A at the table = 📜');

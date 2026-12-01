@@ -12,7 +12,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
   try {
     const { ctx, pg, errs } = await open(base({ mats: { wood: 40, stone: 40, iron: 20, copper: 20, coal: 20, fiber: 20, leather: 10, bamboo: 10 } })); const E = (f, a) => pg.evaluate(f, a), shot = async n => { await wait(500); await pg.screenshot({ path: `${OUT}/${n}.png` }) };
     const room = async k => E(async k => { const N = window.__ng, i = N.D.SHOPS.findIndex(s => s.k === k); document.querySelectorAll('.ov').forEach(o => o.remove()); if (N.HINON) N.hinExit(); await new Promise(r => setTimeout(r, 1500)); N.S.time = 600; N.S.shops[k] = N.S.shops[k] || 1; N.openShopBuilding(i); await new Promise(r => setTimeout(r, 2500)); document.querySelectorAll('.ov').forEach(o => o.remove()); return N.HINON && N.HIN.shop && N.HIN.shop.k }, k);
-    const at = async (lx, lz) => { await E(([lx, lz]) => { const N = window.__ng, o = N.HING.position; N.placeMe(o.x + lx, o.z + lz) }, [lx, lz]); await wait(900); return E(() => window.__ng.CTX && window.__ng.CTX.k) };
+    const at = async (lx, lz) => { await E(([lx, lz]) => { const N = window.__ng, o = N.HING.position; N.placeMe(o.x + lx, o.z + lz) }, [lx, lz]); await wait(900); for (let i = 0; i < 12 && !(await E(() => window.__ng.CTX && window.__ng.CTX.k)); i++) await wait(400);   /* slow frames: the A-context is set on a later tick */ return E(() => window.__ng.CTX && window.__ng.CTX.k) };
     // 1 · the smith's room
     ok(await room('smith') === 'smith', 'walked into the smith');
     ok(await at(-.6, .2) === 'sforge', 'smith: A at the anvil = 🔨 forge'); await wait(3200); await shot('1-smith-anvil');

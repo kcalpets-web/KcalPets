@@ -28,7 +28,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     // the room
     const room = await E(async () => { const N = window.__ng, i = N.D.SHOPS.findIndex(s => s.k === 'gacha'); document.querySelectorAll('.ov,.grev').forEach(o => o.remove()); N.S.time = 600; N.S.shops.gacha = N.S.shops.gacha || 1; N.openShopBuilding(i); await new Promise(r => setTimeout(r, 2500)); document.querySelectorAll('.ov').forEach(o => o.remove()); return N.HINON && N.HIN.shop && N.HIN.shop.k });
     ok(room === 'gacha', 'walked into the gacha shop');
-    const at = async (lx, lz) => { await E(([lx, lz]) => { const N = window.__ng, o = N.HING.position; N.placeMe(o.x + lx, o.z + lz) }, [lx, lz]); await wait(900); return E(() => window.__ng.CTX && window.__ng.CTX.k) };
+    const at = async (lx, lz) => { await E(([lx, lz]) => { const N = window.__ng, o = N.HING.position; N.placeMe(o.x + lx, o.z + lz) }, [lx, lz]); await wait(900); for (let i = 0; i < 12 && !(await E(() => window.__ng.CTX && window.__ng.CTX.k)); i++) await wait(400);   /* slow frames: the A-context is set on a later tick */ return E(() => window.__ng.CTX && window.__ng.CTX.k) };
     ok(await at(-2.5, -.9) === 'gday', 'room: machine 1 = 🌞 day'); await wait(3200); await shot('4-room');
     ok(await at(-1.4, -.9) === 'gweek', 'room: machine 2 = 📅 week'); ok(await at(-.3, -.9) === 'gmonth', 'room: machine 3 = 🌙 month'); ok(await at(2.6, -.6) === 'gshelf', 'room: the prize shelf = 🏆');
     await E(() => window.__ng.CTX.go()); await wait(500); ok(await E(() => document.querySelectorAll('.gpi').length >= 12), 'shelf: the catalogue (✨)');
