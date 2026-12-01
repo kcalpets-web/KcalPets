@@ -70,7 +70,7 @@ h += `<div class="title"><h1>🌱 ต้นไม้สกิล · แบบด
 <div class="card" style="right:18px;bottom:16px;width:340px"><h3>สกิล 13 ตัว</h3><div class="grid"><div></div><div class="h">⚔️ โจมตี</div><div class="h">🛡️ ป้องกัน</div>
 <div class="rh">▢ กด</div><div class="c">${cell('active', 'atk')}</div><div class="c">${cell('active', 'def')}</div>
 <div class="rh">⬡ ติดตัว</div><div class="c">${cell('passive', 'atk')}</div><div class="c">${cell('passive', 'def')}</div></div>
-<div style="margin-top:5px">🎮 วงล้อค้าง X ใส่สกิลกดได้ <b>3</b> ช่อง (X · Y · A) จาก 8 ตัว</div></div>`;
+<div style="margin-top:5px">🎮 วงล้อค้าง X ใส่สกิลกดได้ <b>3</b> ช่อง (X · Y · A) จาก ${all.filter(k => k.type === "active").length} ตัว</div></div>`;
 document.getElementById('L').innerHTML = h;
 </script>
 </body></html>
