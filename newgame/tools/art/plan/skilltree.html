@@ -1,72 +1,75 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Skill Web Plan</title>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Skill Tree Plan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f6f1e7;font-family:'Noto Sans Thai',Loma,system-ui,sans-serif;color:#2e2620;width:1680px}
-.head{display:flex;align-items:flex-end;gap:24px;padding:24px 36px 0}
-h1{font-size:38px;margin:0}
-.sub{color:#6d6257;font-size:17px;line-height:1.45;margin:0 0 4px}
-#web{position:relative;margin:10px 20px 0;height:930px;background:#fffdf8;border-radius:26px;box-shadow:0 3px 0 #0001;overflow:hidden}
-.band{position:absolute;top:0;bottom:0;width:164px}
-.band.alt{background:#f7efe2}
-.rl{position:absolute;top:14px;width:164px;text-align:center;font-weight:800;font-size:17px;color:#5a4f45}
-.rl small{display:block;font-weight:600;font-size:12px;color:#9a8c7c}
-.lane{position:absolute;left:18px;width:150px;font-size:13px;font-weight:700;color:#9a8c7c;line-height:1.25}
-svg{position:absolute;inset:0}
-.nd{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--soft);border:4px solid var(--col);box-shadow:0 2px 0 #0002}
-.nd.s{width:48px;height:48px;font-size:20px;border-width:3px}
-.nd.m{width:72px;height:72px;font-size:31px}
-.nd.b{width:96px;height:96px;font-size:42px;border-width:6px}
-.nd.cap{border-color:#e8a316;background:radial-gradient(#fff8dc,#ffe39a);box-shadow:0 0 0 6px #ffd76a77,0 0 26px #f0b420aa}
-.nd.cap::after{content:'👑';position:absolute;top:-22px;font-size:22px}
-.nd.tbd{border:3px dashed #b3a796;background:#f3ede3;box-shadow:none;color:#9a8c7c}
-.nd.X{background:#3b302a;border-color:#3b302a;font-size:40px}
-.nd .ty{position:absolute;right:-6px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--col);font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
-.nd.s .ty{display:none}
-.lb{position:absolute;width:120px;display:flex;justify-content:center;pointer-events:none}.lb span{background:#fffdf8e8;border-radius:8px;padding:0 5px;text-align:center;font-size:12.5px;font-weight:800;line-height:1.15;color:#3a2e26}
-.lb i{display:block;font-style:normal;font-weight:600;font-size:10.5px;color:#8a7d70}
-.lb.s span{font-size:11px}.band.alt~.x{}
-.leg{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.4fr;gap:14px;margin:16px 20px 24px}
-.card{background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 2px 0 #0001;font-size:14.5px;line-height:1.55}
-.card h3{margin:0 0 6px;font-size:17px}
-.sw{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:3px solid}
-.dark{background:#3b302a;color:#f6efe4}
-.dark b{color:#ffd76a}
+body{margin:0;width:850px;background:radial-gradient(120% 70% at 50% 25%,#323841,#1c2026 70%);font-family:'Noto Sans Thai',Loma,system-ui,sans-serif;color:#efe6d8}
+h1{margin:0;padding:26px 0 0;text-align:center;font-size:34px;letter-spacing:.5px}
+.sub{text-align:center;color:#b8ad9c;font-size:15px;margin:4px 40px 0;line-height:1.45}
+#tree{position:relative;height:1205px}
+svg{position:absolute;left:0;top:0}
+.tag{position:absolute;left:12px;width:52px;text-align:center;font-size:12px;font-weight:800;color:#d9b45a;background:#2a2f37;border:1.5px solid #4a4438;border-radius:9px;padding:1px 0}
+.tag.dim{color:#7d756a;border-style:dashed}
+.hd{position:absolute;width:132px;text-align:center;border-radius:14px;padding:5px 4px 4px;background:#2b3038;border:2px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.hd b{display:block;font-size:14.5px;white-space:nowrap}.hd small{font-size:11px;color:#b8ad9c}
+.ghost{position:absolute;width:72px;border:2px dashed #ffffff26;border-radius:18px;color:#ffffff4d;text-align:center;font-size:12.5px;font-weight:700;padding-top:14px}
+.st{position:absolute;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:radial-gradient(circle at 35% 30%,#6b5547,#3b2f29);border:3px solid var(--c);box-shadow:0 2px 0 #0006}
+.lb{position:absolute;width:130px;text-align:center;font-size:10.5px;color:#d8cdbd;line-height:1.1;pointer-events:none}
+.lb span{background:#22262dd9;border-radius:6px;padding:0 4px}
+.lb.big{font-size:13px;font-weight:800;color:#fff3d6}
+.hx{position:absolute;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#f3cf6a,#a87a22);display:flex;align-items:center;justify-content:center}
+.hx i{position:absolute;inset:5px;clip-path:inherit;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 55%,#1c2026));display:flex;align-items:center;justify-content:center;font-style:normal}
+.hx.k{width:84px;height:74px}.hx.k i{font-size:34px}
+.hx.br{width:56px;height:50px}.hx.br i{inset:4px;font-size:22px}
+.hx.fu{width:34px;height:30px;background:#ffffff2a}.hx.fu i{inset:2px;background:#22262d;color:#ffffff55;font-size:11px}
+.lvb{position:absolute;font-size:11px;font-weight:800;background:#1c2026;color:#f3cf6a;border:1.5px solid #f3cf6a;border-radius:8px;padding:0 5px;line-height:15px}
+.or{position:absolute;font-size:10.5px;font-weight:800;color:#1c2026;background:#f3cf6a;border-radius:8px;padding:0 6px;line-height:16px}
+.root{position:absolute;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#8fd17a,#2f6a34);border:4px solid #f3cf6a;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 0 24px #f3cf6a66}
+.leg{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:12px;margin:0 22px 26px}
+.card{background:#2a2f37;border:1.5px solid #3d434c;border-radius:16px;padding:10px 14px;font-size:13px;line-height:1.6;color:#d8cdbd}
+.card h3{margin:0 0 4px;font-size:15px;color:#fff3d6}
+.card b{color:#f3cf6a}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
 </style></head><body>
-<div class="head"><h1>🕸️ ใยพลัง · KEALEE</h1><p class="sub">ต้นไม้สกิลแบบใยเดียว (ร่าง 1 ธ.ค. 2026 · รออนุมัติ) · 💪 กายภาพ ✨ สกิล 🗡️ อุปกรณ์ ปนกันทุกเส้น · ซ้าย→ขวา = เลเวลผู้เล่น · ซื้อช่องได้เมื่อ <b>เลเวลถึง</b> และ <b>ติดกับช่องที่มีแล้ว</b></p></div>
-<div id="web"></div>
+<h1>🌱 ต้นไม้สกิล · KEALEE</h1>
+<p class="sub">1 สาย = 1 สกิล · อัปค่าพลังที่เข้ากับสกิลก่อน → ได้สกิล Lv1 → Lv2 → Lv3 เลือก 1 ใน 2 · ลงลึก = เลเวลสูงขึ้น · ซื้อได้เมื่อ <b style="color:#f3cf6a">เลเวลถึง</b> และ <b style="color:#f3cf6a">ติดกับช่องที่มี</b></p>
+<div id="tree"></div>
 <div class="leg" id="leg"></div>
 <script src="skilltree-data.js"></script>
 <script>
-const web = document.getElementById('web'), X0 = 92, CW = 164, Y0 = 150, RH = 172;
-const R = { s: 24, m: 36, b: 48 }, X = c => X0 + c * CW, Y = r => Y0 + r * RH;
-const by = Object.fromEntries(ST.nodes.map(n => [n.id, n])), T = ST.types;
-let h = '';
-for (let c = 0; c <= 9; c++) h += `<div class="band ${c % 2 ? 'alt' : ''}" style="left:${X(c) - CW / 2}px"></div>`;
-h += `<div class="rl" style="left:${X(0) - CW / 2}px">เริ่ม<small>Lv1</small></div>`;
-const zone = ['เกาะ · เมืองท่า', 'นาวาลี', 'ซิลวาเรน', 'วัลคาร่า', 'อัสราห์', 'ฟรอสต์เฮล์ม', 'เดดการ์', 'ลูมิเนีย', '👑 ปลายทาง'];
-ST.bands.forEach(([c, t], i) => h += `<div class="rl" style="left:${X(c) - CW / 2}px">${t}<small>${zone[i]}</small></div>`);
-ST.lanes.forEach(([r, t]) => { if (r !== 2) h += `<div class="lane" style="top:${Y(r) - 14}px">${t}</div>` });
+const CX = c => 215 + c * 140, ROWY = { 0: 40, 1: 192, 2: 252, 3: 312, 4: 372, 5: 472, 6: 572, 7: 632, 8: 692, 9: 792, 10: 892, 11: 952, 12: 1062, 13: 1148 };
+const LC = Object.fromEntries(ST.lines.map(l => [l.k, l.col])), by = Object.fromEntries(ST.nodes.map(n => [n.id, n]));
+const P = n => [n.kind === 'root' ? 425 : CX(n.pos.col), ROWY[n.pos.row]];
+let h = '', s = '<svg width="850" height="1250"><defs><filter id="gl"><feGaussianBlur stdDeviation="3"/></filter></defs>';
+// ghost columns
+for (const x of [CX(-1) + 34, CX(4) - 34]) { h += `<div class="ghost" style="left:${x - 36}px;top:105px;height:1080px">➕<br>สายใหม่<br>(อนาคต)</div>`; s += `<path d="M425 75 Q${x} 80 ${x} 105" stroke="#ffffff22" stroke-width="2.5" stroke-dasharray="4 6" fill="none"/>` }
+// level tags
+for (const [r, t] of Object.entries(ST.rowLv)) { if (+r === 0) continue; h += `<div class="tag ${r == 13 ? 'dim' : ''}" style="top:${ROWY[r] - 9}px">${typeof t === 'number' ? 'Lv' + t : t}</div>` }
 // wires
-let s = `<svg width="1640" height="930"><g stroke-linecap="round" fill="none">`;
 const done = new Set();
-for (const n of ST.nodes) for (const id of n.links) { const k = [n.id, id].sort().join('|'); if (done.has(k)) continue; done.add(k); const m = by[id];
-  const a = n.pos, b = m.pos, x1 = X(a.col), y1 = Y(a.row), x2 = X(b.col), y2 = Y(b.row);
-  const cross = a.row !== b.row, col = cross ? '#c9a77a' : '#b9ab98';
-  if (n.type === 'X' || m.type === 'X') { const bx = X(0) + 72; s += `<path d="M${x1} ${y1} H${bx} V${y2} H${x2}" stroke="#8a7d70" stroke-width="5"/>`; continue }
-  s += `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${col}" stroke-width="${cross ? 4 : 5}"/>` }
-s += '</g></svg>'; h += s;
-for (const n of ST.nodes) { const r = R[n.size], x = X(n.pos.col), y = Y(n.pos.row), t = T[n.type];
-  h += `<div class="nd ${n.size} ${n.type} ${n.cap ? 'cap' : ''} ${n.tbd ? 'tbd' : ''}" style="left:${x - r}px;top:${y - r}px;--col:${t.col};--soft:${t.col}22">${n.ic}${n.type !== 'X' && !n.tbd ? `<span class="ty">${t.icon}</span>` : ''}</div>`;
-  const sub = n.type === 'X' ? 'ได้ฟรี' : n.tbd ? `รอออกแบบ · ${n.cost} แต้ม` : `×${n.maxRank} · ${n.cost} แต้ม${n.maxRank > 1 ? '/ขั้น' : ''}`;
-  h += `<div class="lb ${n.size}" style="left:${x - 60}px;top:${y + r + 3}px"><span>${n.n}<i>${sub}</i></span></div>` }
-web.innerHTML = h;
-const cnt = t => ST.nodes.filter(n => n.type === t), sz = t => ['s', 'm', 'b'].map(z => cnt(t).filter(n => n.size === z).length).join(' / ');
-const all = ST.cost(), tbd = ST.cost(n => n.tbd);
+for (const n of ST.nodes) for (const id of n.links) { const k = [n.id, id].sort().join(); if (done.has(k)) continue; done.add(k); const m = by[id];
+  let [x1, y1] = P(n), [x2, y2] = P(m); if (y1 > y2) [x1, y1, x2, y2] = [x2, y2, x1, y1];
+  const fu = n.kind === 'future' || m.kind === 'future', col = n.kind === 'root' || m.kind === 'root' ? '#d9c79a' : LC[n.line] || '#d9c79a';
+  if (n.line && m.line && n.line !== m.line) { s += `<path d="M${x1} ${y1} H${x2}" stroke="#d9c79a" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" fill="none" opacity=".8"/>`; continue }
+  if (n.kind === 'root' || m.kind === 'root') { s += `<path d="M${x1} ${y1 + 30} C${x1} ${y1 + 80} ${x2} ${y2 - 95} ${x2} ${y2 - 40}" stroke="${col}" stroke-width="4" fill="none" opacity=".85"/>`; continue }
+  if (x1 !== x2) { const my = y1 + 38; s += `<path d="M${x1} ${y1} V${my} H${x2} V${y2}" stroke="${col}" stroke-width="4" fill="none" stroke-linejoin="round"/>`; continue }
+  s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${fu ? 2 : 4}" ${fu ? 'stroke-dasharray="3 5" opacity=".35"' : 'opacity=".9"'}/>` }
+s += '</svg>'; h += s;
+// headers
+for (const L of ST.lines) { const x = CX(ST.lines.indexOf(L)); h += `<div class="hd" style="left:${x - 66}px;top:100px;--c:${L.col}"><b>${L.ic} ${L.n}</b><small>${L.kind} · ${ST.lineCost(L.k)} แต้ม</small></div>` }
+// nodes
+for (const n of ST.nodes) { const [x, y] = P(n), c = LC[n.line];
+  if (n.kind === 'root') { h += `<div class="root" style="left:${x - 35}px;top:${y - 35}px">🌱</div><div class="lb big" style="left:${x - 65}px;top:${y + 38}px"><span>เริ่มต้น</span></div>`; continue }
+  if (n.kind === 'stat') { const val = n.effect.replace('/ขั้น', ''); h += `<div class="st" style="left:${x - 19}px;top:${y - 19}px;--c:${c}">${n.ic}</div><div class="lb" style="left:${x - 65}px;top:${y + 21}px"><span>${val} ×${n.maxRank}</span></div>`; continue }
+  if (n.kind === 'skill') { h += `<div class="hx k" style="left:${x - 42}px;top:${y - 37}px;--c:${c}"><i>${n.ic}</i></div><div class="lvb" style="left:${x + 22}px;top:${y - 40}px">Lv${n.sk}</div><div class="lb big" style="left:${x - 65}px;top:${y + 39}px"><span>${n.n.replace(/ Lv\d/, '')}</span></div>`; continue }
+  if (n.kind === 'branch') { h += `<div class="hx br" style="left:${x - 28}px;top:${y - 25}px;--c:${c}"><i>${n.ic}</i></div><div class="lb" style="left:${x - 65}px;top:${y + 27}px;font-weight:800;color:#fff3d6"><span>${n.n.split('· ')[1]}</span></div>`; continue }
+  if (n.kind === 'future') h += `<div class="hx fu" style="left:${x - 17}px;top:${y - 15}px"><i>Lv4</i></div>` }
+// fork badges
+ST.lines.forEach((L, c) => { h += `<div class="or" style="left:${CX(c) - 36}px;top:${ROWY[12] - 52}px">Lv3 · 1 ใน 2</div>` });
+document.getElementById('tree').innerHTML = h;
+const tot = ST.lines.reduce((a, l) => a + ST.lineCost(l.k), 0);
 document.getElementById('leg').innerHTML = `
-<div class="card"><h3>ชนิดช่อง (เล็ก / กลาง / ใหญ่)</h3>${['P', 'S', 'E'].map(t => `<div><span class="sw" style="border-color:${T[t].col};background:${T[t].col}22"></span>${T[t].icon} ${T[t].name} · ${cnt(t).length} ช่อง (${sz(t)}) · <b>${ST.cost(n => n.type === t)}</b> แต้ม</div>`).join('')}</div>
-<div class="card"><h3>ขนาด</h3><div><span class="sw" style="width:12px;height:12px;border-color:#8a7d70"></span>เล็ก = ค่าพลัง · 1 แต้ม/ขั้น</div><div><span class="sw" style="width:18px;height:18px;border-color:#8a7d70"></span>กลาง = ผลเด่น · 1–2 แต้ม</div><div><span class="sw" style="width:24px;height:24px;border-color:#8a7d70;vertical-align:-6px"></span>ใหญ่ = ความสามารถหลัก · 2–3 แต้ม</div><div><span class="sw" style="border-color:#e8a316;background:#ffe39a"></span>👑 ปลายทาง · <span class="sw" style="border-style:dashed;border-color:#b3a796"></span>สกิลใหม่ รอผู้ออกแบบ</div></div>
-<div class="card"><h3>เส้น</h3><div>━ เส้นตรงในเลน = ทางหลัก</div><div>╱ │ เส้นสีทราย = ทางข้ามเลน (เปลี่ยนสายได้)</div><div>เลนบน = อึด/ป้องกัน · กลาง = โจมตี/อาวุธ · ล่าง = สกิล/ธนู</div></div>
-<div class="card dark"><h3>แต้ม</h3><div>มี <b>${ST.total()}</b> = Lv1→50 (49) + บอสอาณาจักร 7</div><div>ราคาทุกช่อง <b>${all}</b> (${(all / ST.total()).toFixed(1)}×) · ไม่รวมสกิลใหม่ ${all - tbd}</div><div>❤️ 20 ขั้น = +1,000 HP (หัวใจวิญญาณเดิม) · 🔄 รีเซ็ต 🧙 นิมบัส 🪙 50×Lv</div></div>`;
+<div class="card"><h3>รูปทรง</h3>○ ค่าพลัง · 1 แต้ม/ขั้น<br>⬡ ใหญ่ = สกิล Lv1 (3) · Lv2 (4 แต้ม)<br>⬡ เล็กคู่ = Lv3 เลือก 1 ใน 2 (4 แต้ม)<br>⋯ เส้นจุด = ทางข้ามไปสายข้างๆ</div>
+<div class="card"><h3>4 สาย = 4 สกิล</h3>${ST.lines.map(l => `<div><span class="sw" style="background:${l.col}"></span>${l.ic} ${l.n} · <b>${ST.lineCost(l.k)}</b></div>`).join('')}</div>
+<div class="card"><h3>แต้ม</h3>มี <b>${ST.total()}</b> = Lv1→50 (49) + บอสอาณาจักร 7<br>ครบ 4 สาย = <b>${tot}</b> (${(tot / ST.total()).toFixed(1)}×) → เต็มได้ ~2 สาย<br>สกิลยังต้องปลดล็อกในเรื่องด้วย<br>ขี่ · B โล่ · X ร่อน = ปุ่มพื้นฐาน ไม่ใช่สกิล</div>`;
 </script>
 </body></html>
