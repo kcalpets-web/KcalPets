@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8873, OUT = process.arg
     await pg.goto(`http://127.0.0.1:${PORT}/newgame/index.html`); await pg.waitForFunction(() => window.__ng, null, { timeout: 60000 }); await wait(3000);
     const E = (f, a) => pg.evaluate(f, a); await E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
     await E(() => { const N = window.__ng; N.placeMe(20, 2); const q = N.me; N.stowAll(); N.monSpawn('slime', q.x + Math.sin(N.PL.yaw) * 1.3, q.z + Math.cos(N.PL.yaw) * 1.3); const m = N.mons[N.mons.length - 1]; m.hp = 99999; window.__m = m; N.drawWeapon() });
-    await wait(1800); await E(() => { const N = window.__ng; N.D.COMBO.win = 6000; N.CMB.t = 0 });   /* headless frames are slow: a wide window keeps the three hits one combo */
+    await wait(1800); await E(() => { const N = window.__ng; N.D.COMBO.win = 60000; N.CMB.t = 0; window.__m.stunT = 1e13 });   /* headless frames are slow (3 tests at once: a frame can take ~1 s): a wide window keeps the three hits one combo · the slime stays stunned so it does not walk back while the push plays */
     const steps = await E(async () => { const N = window.__ng, m = window.__m, p = m.A.root.position, out = [], sl = ms => new Promise(r => setTimeout(r, ms));
       for (let i = 0; i < 3; i++) { const x0 = p.x, z0 = p.z, h0 = m.hp; N.actHit(); const n = N.CMB.n; for (let k = 0; k < 40 && N.KB.length; k++) await sl(50); out.push({ n, moved: +Math.hypot(p.x - x0, p.z - z0).toFixed(2), dmg: h0 - m.hp }) } return out });
     await pg.screenshot({ path: OUT + '/fin.png' });
