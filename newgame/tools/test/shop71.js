@@ -17,7 +17,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     ok(await room('smith') === 'smith', 'walked into the smith');
     ok(await at(-.6, .2) === 'sforge', 'smith: A at the anvil = 🔨 forge'); await wait(3200); await shot('1-smith-anvil');
     ok(await at(1.6, -1.7) === 'srack', 'smith: A at the weapon rack = 🗡️ enhance');
-    ok(await at(-2.6, .5) === 'squench', 'smith: A at the barrel = 🪣 quench');
+    ok(await at(-2.6, .5) !== 'squench', 'v5.88 (designer) no durability: the 🪣 quench barrel is hidden');
     ok(await at(1.5, 1.7) === 'talk', 'smith: the counter still talks');
     // 2 · forge it yourself: recipe 0 → heat + 5 strikes (all perfect) → ⭐⭐⭐ → +2
     let r = await E(() => { const N = window.__ng, R = N.D.FORGE[0]; for (const [k, n] of Object.entries(R.need)) N.S.mats[k] = (N.S.mats[k] || 0) + n + 2; document.querySelectorAll('.ov').forEach(o => o.remove()); N.openForgeX(true); const b = document.querySelector('[data-fr="0"]'); if (b) b.click(); return !!b });
@@ -32,15 +32,11 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     await E(() => { const N = window.__ng, R = N.D.FORGE[0]; N.MINI.force = null; for (const [k, n] of Object.entries(R.need)) N.S.mats[k] = (N.S.mats[k] || 0) + n + 2; document.querySelectorAll('.ov').forEach(o => o.remove()); N.openForgeX(true); document.querySelector('[data-fr="0"]').click() }); await wait(300); await E(() => document.querySelector('#fGo').click()); await wait(400); await E(() => document.querySelector('#mSkip').click()); await wait(500);
     ok(await E(() => { const N = window.__ng, it = N.S.bag[N.S.bag.length - 1]; return !it.q }), 'forge: ⏩ skip = an ordinary weapon');
     ok(await E(() => { document.querySelectorAll('.ov').forEach(o => o.remove()); window.__ng.openForgeX(); const R = window.__ng.D.FORGE[0]; return true }), 'menu forge still opens');
-    // 3 · quench / sharpen: a worn item back to full with a perfect stop
-    r = await E(() => { const N = window.__ng, it = N.S.bag.find(i => N.D.ITEMS[i.t] && N.D.ITEMS[i.t].slot === 'sword'); it.d = 2; document.querySelectorAll('.ov').forEach(o => o.remove()); N.openSharpen('quench'); const b = document.querySelector(`[data-sp="${it.id}"]`); b && b.click(); return { id: it.id, ok: !!b } });
-    ok(r.ok, 'quench: the worn weapon is listed'); await wait(300); await E(() => { window.__ng.MINI.force = 2; document.querySelector('#mHit').click() }); await wait(400); await shot('5-quench'); await E(() => document.querySelector('#mHit').click()); await wait(300);
-    ok(await E(id => { const N = window.__ng, it = N.S.bag.find(i => i.id === id); return it.d >= N.itemStatsX(it).dur - .01 }, r.id), 'quench: a perfect stop = full durability (free)'); await shot('6-quench-done');
-    r = await E(() => { const N = window.__ng, it = N.S.bag.find(i => N.D.ITEMS[i.t] && N.D.ITEMS[i.t].slot === 'sword'); it.d = 0; const mx = N.itemStatsX(it).dur, f = N.sharpFix(it, 0); return [it.d / mx, f.f] }); ok(r[0] >= .59 && r[0] <= .61, 'sharpen: the worst stop still gives back 60% (' + r + ')');
+    // 3 · v5.88 quench / sharpen removed with durability (they come back for equipment levels in v5.89)
     // 4 · the tool maker
     ok(await room('tools') === 'tools', 'walked into the tool maker');
     ok(await at(-1.6, .1) === 'tbench', 'tools: A at the workbench = 🪚'); await wait(3200); await shot('7-tools-bench');
-    ok(await at(-2.3, 1.5) === 'tgrind', 'tools: A at the grinding wheel = ⚙️');
+    ok(await at(-2.3, 1.5) !== 'tgrind', 'v5.88 tools: the ⚙️ grinding wheel (sharpen = repair) is hidden');
     ok(await at(-1, -1.6) === 'twall', 'tools: A at the tool wall = 🪓');
     await E(() => { document.querySelectorAll('.ov').forEach(o => o.remove()); window.__ng.openBench() }); await wait(500); await shot('8-bench');
     const bn = await E(() => { const b = document.querySelector('[data-bn]:not([disabled])'); if (b) { b.click(); return b.dataset.bn } return null });

@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8897, OUT = process.arg
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const errs = [], log = (...a) => console.log(...a);
   try { const pg = await b.newPage({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 1 }); pg.setDefaultTimeout(90000); pg.on('pageerror', e => errs.push('PE ' + e.message));
     await pg.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', 1); localStorage.clear(); localStorage.setItem('ng_gfx', 'eco'); localStorage.setItem('ng_nozap', '1'); localStorage.setItem('ng_cam', 'tp');
-      localStorage.setItem('ng_save_v3', JSON.stringify({ v: 3, spiritV: 1, titleSeen: 1, profile: { name: 't', guest: true }, story: { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1 }, avatar: { hair: 'afro' }, has: { sword: 1 }, gear2: 1, itemV: 2, nextItem: 9, bag: [{ id: 5, t: 'travelerSword', r: 'B' }, { id: 6, t: 'woodShield', r: 'B', d: 0, br: Date.now() + 9e5 }], eq: { sword: 5 }, spirit: { hp: 10, en: 8, free: 0 }, time: 640, quest: 99, coin: 500, cycleAt: 1e9, ktip: { navalee: 1, frosthelm: 1 }, kseen: { navalee: 1, frosthelm: 1 }, restored: { frosthelm: 1 } })) });
+      localStorage.setItem('ng_save_v3', JSON.stringify({ v: 3, spiritV: 1, lvV: 1, lv: 48, titleSeen: 1, profile: { name: 't', guest: true }, story: { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1 }, avatar: { hair: 'afro' }, has: { sword: 1 }, gear2: 1, itemV: 2, nextItem: 9, bag: [{ id: 5, t: 'travelerSword', r: 'B' }, { id: 6, t: 'woodShield', r: 'B', d: 0, br: Date.now() + 9e5 }], eq: { sword: 5 }, spirit: { hp: 10, en: 8, free: 0 }, time: 640, quest: 99, coin: 500, cycleAt: 1e9, ktip: { navalee: 1, frosthelm: 1 }, kseen: { navalee: 1, frosthelm: 1 }, restored: { frosthelm: 1 } })) });
     await pg.goto(`http://127.0.0.1:${PORT}/newgame/index.html`); await pg.waitForFunction(() => window.__ng, null, { timeout: 90000 }); await wait(2500);
     const E = (f, a) => pg.evaluate(f, a); await E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
     const r0 = await E(() => { const N = window.__ng, sh = N.S.bag.find(i => i.id === 6); return { shieldBack: !!sh && !sh.br && sh.d > 0, hearts: Math.floor(N.S.hp / N.D.HEART) } }); log('migration', JSON.stringify(r0)); if (!r0.shieldBack) errs.push('old broken gear comes back once');
@@ -24,12 +24,9 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8897, OUT = process.arg
     await wait(800); await pg.screenshot({ path: OUT + '/pull-15.png' });
     const w = await E(() => { const N = window.__ng, it = N.S.bag.find(i => i.t === 'lightSword'); return { hp: N.S.hp, en: N.S.en, got: !!it, eq: it && N.S.eq.sword === it.id, gone: !N.LSW.g, flag: (N.S.magic || {}).sword } }); log('pull curve', JSON.stringify(curve.filter((_, i) => i % 5 === 4)), 'won', JSON.stringify(w));
     if (!w.got || !w.eq || !w.gone || !w.flag) errs.push('×2.6 energy: the sword comes free'); if (curve.some(([t, e]) => t <= 15 && Math.abs(e - (tr - 250 / 15 * t)) > 2)) errs.push('energy drains at ×2.5 per 15 s');
-    /* shattering vs recharging */
+    /* v5.88 (designer) no durability: nothing shatters or runs out */
     const sh = await E(() => { const N = window.__ng, S = N.S, tv = S.bag.find(i => i.t === 'travelerSword'), ls = S.bag.find(i => i.t === 'lightSword');
-      S.eq.sword = tv.id; tv.d = 1; N.wearItem('sword', 2); const tvGone = !S.bag.includes(tv);
-      S.eq.sword = ls.id; ls.d = 1; N.wearItem('sword', 2); const lsStay = S.bag.includes(ls), lsRest = ls.br > Date.now(), mins = Math.round((ls.br - Date.now()) / 6e4);
-      const ax = S.bag.find(i => N.D.ITEMS[i.t].starter); let axOk = true; if (ax) { S.eq.sword = ax.id; ax.d = 1; N.wearItem('sword', 2); axOk = S.bag.includes(ax) }
-      return { tvGone, lsStay, lsRest, mins, axOk } }); log('break', JSON.stringify(sh));
-    if (!sh.tvGone) errs.push('a common sword shatters for good'); if (!sh.lsStay || !sh.lsRest || sh.mins !== 10) errs.push('the sword of light recharges in 10 min'); if (!sh.axOk) errs.push('farm tools stay as they were');
+      S.eq.sword = tv.id; N.wearItem('sword', 999); const tvStay = S.bag.includes(tv) && !tv.br; S.eq.sword = ls.id; N.wearItem('sword', 999); const lsStay = S.bag.includes(ls) && !ls.br; return { tvStay, lsStay } }); log('no break', JSON.stringify(sh));
+    if (!sh.tvStay || !sh.lsStay) errs.push('v5.88 swords never shatter or run out');
   } catch (e) { errs.push('X ' + e.message) } finally { await b.close(); srv.kill() }
   if (errs.length) { console.log('ERRORS'); errs.forEach(e => console.log(e)); process.exit(1) } console.log('PASS') })();

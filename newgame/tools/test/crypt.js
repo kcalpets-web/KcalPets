@@ -23,7 +23,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8898, OUT = process.arg
     await E(() => { const N = window.__ng; for (const M of N.mons.filter(M => M.ind && M.ind.room === 'crypt')) N.monDie(M) }); await wait(800);
     const got = await E(p => { const N = window.__ng; N.cryptCtx(N.HINC, p[0], p[1] + 1).go(); const it = N.S.bag.find(i => i.t === 'lightShield'); return { flag: (N.S.magic || {}).shield, eq: it && N.S.eq.shield === it.id } }, A); log('shield', JSON.stringify(got)); if (!got.flag || !got.eq) errs.push('the shield of light is yours');
     await wait(1200); await pg.screenshot({ path: OUT + '/got.png' });
-    const sh = await E(() => { const N = window.__ng, it = N.S.bag.find(i => i.t === 'lightShield'); it.d = 1; N.wearItem('shield', 2); return { stay: N.S.bag.includes(it), mins: Math.round((it.br - Date.now()) / 6e4) } }); log('shield breaks', JSON.stringify(sh)); if (!sh.stay || sh.mins !== 10) errs.push('the shield recharges in 10 min');
+    const sh = await E(() => { const N = window.__ng, it = N.S.bag.find(i => i.t === 'lightShield'); it.d = 1; N.wearItem('shield', 2); return { stay: N.S.bag.includes(it), mins: Math.round((it.br - Date.now()) / 6e4) } }); log('shield never breaks', JSON.stringify(sh)); if (!sh.stay || sh.mins > 0) errs.push('v5.88 (designer) no durability: the shield of light never runs out');
     const up = await at(await E(() => [window.__ng.CRYPT_IN[0], window.__ng.CRYPT_IN[1] + 1])); if (up.ctx !== 'stairs') errs.push('stairs back up');
   } catch (e) { errs.push('X ' + e.message) } finally { await b.close(); srv.kill() }
   if (errs.length) { console.log('ERRORS'); errs.forEach(e => console.log(e)); process.exit(1) } console.log('PASS') })();

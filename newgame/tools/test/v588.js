@@ -17,14 +17,15 @@ const clean = pg => pg.evaluate(() => { document.querySelectorAll('.ov').forEach
       let r = await E(() => { const N = window.__ng, D = N.D; return { lv: N.S.lv, need1: D.expNeed(1), need39: D.expNeed(39), st: N.pStats() } });
       ok(r.lv === 1 && r.st.hp === 500 && r.st.atk === 50 + 30 && r.st.def === 20 + 6, `Lv1 base 500/50/20 + sword 30 + pot lid 5 (🟦 +20% = 6) → ${JSON.stringify(r.st)}`);
       // level-up: +3 points · full HP and energy · toast
+      await wait(3000); await clean(pg); await pg.evaluate(() => { document.getElementById('toast').style.display = '' }); await wait(600);
       r = await E(() => { const N = window.__ng; N.S.hp = 120; N.S.en = 10; N.pExp(N.D.expNeed(1) + 5); return { lv: N.S.lv, pts: N.S.pts, exp: N.S.exp, hp: N.S.hp, max: N.pStats().hp, en: N.S.en, enMax: N.pStats().en } });
       ok(r.lv === 2 && r.pts === 3 && r.exp === 5, `level up → Lv${r.lv} · 🔸 ${r.pts} points · Exp left ${r.exp}`);
       ok(r.hp === r.max && r.max === 550 && (r.en == null || r.en === r.enMax), `level up = full ❤️ ${r.hp}/${r.max} and ⚡`);
-      await wait(400); await pg.screenshot({ path: OUT + '/v588-levelup.png' });
+      await wait(700); await pg.evaluate(() => document.querySelectorAll('.ov').forEach(o => o.remove())); await pg.screenshot({ path: OUT + '/v588-levelup.png' });
       ok(await E(() => /เลเวลอัป/.test(document.body.innerText)), 'the level-up toast shows');
       r = await E(() => { const N = window.__ng; N.pExp(N.D.expNeed(2) * 3 + N.D.expNeed(3) * 2); return { lv: N.S.lv, pts: N.S.pts } }); ok(r.lv >= 4 && r.pts === (r.lv - 1) * 3, `several levels at once → Lv${r.lv} · ${r.pts} points`);
       // Exp by monster level: far below = little
-      r = await E(() => { const N = window.__ng; N.S.lv = 20; const a = N.expMul(20), b2 = N.expMul(18), c = N.expMul(14), d = N.expMul(5), e = N.expMul(23); N.S.lv = 4; return { a, b2, c, d, e } });
+      r = await E(() => { const N = window.__ng, l0 = N.S.lv; N.S.lv = 20; const a = N.expMul(20), b2 = N.expMul(18), c = N.expMul(14), d = N.expMul(5), e = N.expMul(23); N.S.lv = l0; return { a, b2, c, d, e } });
       ok(r.a === 1 && r.b2 === 1 && r.c < .5 && r.d === .05 && r.e > 1, `Exp × by level gap: same 1 · −2 ${r.b2} · −6 ${r.c.toFixed(2)} · −15 ${r.d} · +3 ${r.e.toFixed(2)}`);
       // damage formula: ATK ±10% − DEF×0.6 · at least 15%
       r = await E(() => { const N = window.__ng, L = [], M = []; for (let i = 0; i < 300; i++) { const d = N.dmgCalcX(100, 50); if (!d.crit) L.push(d.d); const m = N.dmgCalcX(100, 1000); if (!m.crit) M.push(m.d) } return { lo: Math.min(...L), hi: Math.max(...L), mlo: Math.min(...M), mhi: Math.max(...M) } });
@@ -39,12 +40,12 @@ const clean = pg => pg.evaluate(() => { document.querySelectorAll('.ov').forEach
       ok(r.lo >= lo - 1 && r.hi <= Math.round(hi * 1.6) + 1 && r.lo <= hi, `goblin → you: ${r.lo}–${r.hi} (formula ${lo}–${hi} · crits ×1.6)`);
       const plo = Math.round(r.me * .9 - r.T.def * .6), phi = Math.round(r.me * 1.1 - r.T.def * .6); ok(r.plo >= plo - 1 && r.phi <= phi + 1, `you (ATK ${r.me}) → goblin: ${r.plo}–${r.phi} (formula ${plo}–${phi})`);
       // monsters by zone × role
-      r = await E(() => { const N = window.__ng, D = N.D, K = { navalee: [250, -230], frosthelm: [650, -520], luminia: [690, 0] }, o = { harbour: N.zoneLv(46, 0), forest: N.zoneLv(92, -8) };
+      r = await E(() => { const N = window.__ng, D = N.D, K = { navalee: [250, -230], frosthelm: [650, -520], luminia: [690, 0] }, o = { harbour: N.zoneLv(192, 20), forest: N.zoneLv(92, -8) };
         for (const k in K) { const L = []; for (let i = 0; i < 30; i++) L.push(N.zoneLv(K[k][0], K[k][1])); o[k] = [Math.min(...L), Math.max(...L)] }
         const f = N.monSpawn('fishman', 250, -230); o.fish = { lv: f.T.lv, hp: f.T.hp, st: D.monStat('fishman', f.T.lv) }; o.eel = { lv: D.MON.eelBoss.lv, hp: D.MON.eelBoss.hp }; o.slime = { lv: D.MON.slime.lv, hp: D.MON.slime.hp, atk: D.MON.slime.atk };
         o.tough = D.monStat('rockGolem', 10); o.strong = D.monStat('shadeKnight', 10); o.boss = D.monStat('boneGiant', 10); o.std = D.monStat('goblin', 10); o.storm = D.MON.stormLord.lv; o.serp = D.MON.serpent.lv; o.crab = D.MON.crab.atk; o.boar = D.MON.boar.atk; return o });
       console.log(JSON.stringify(r));
-      ok(r.harbour === 1 && r.forest >= 1 && r.forest <= 3, `the harbour Lv${r.harbour} · the forest Lv${r.forest}`);
+      ok(r.harbour === 1 && r.forest >= 2 && r.forest <= 4, `the harbour Lv${r.harbour} · the forest Lv${r.forest}`);
       ok(r.navalee[0] >= 8 && r.navalee[1] <= 13 && r.frosthelm[0] >= 32 && r.frosthelm[1] <= 37 && r.luminia[0] >= 44 && r.luminia[1] <= 49, `kingdom bands: navalee ${r.navalee} · frosthelm ${r.frosthelm} · luminia ${r.luminia}`);
       ok(r.fish.lv >= 8 && r.fish.lv <= 13 && r.fish.hp === r.fish.st.hp, `a fish-man in navalee: Lv${r.fish.lv} · HP ${r.fish.hp}`);
       ok(r.eel.lv === 15 && r.eel.hp === Math.round((500 + 50 * 14) * 6) && r.storm === 50 && r.serp === 55, `bosses: eel Lv15 HP ${r.eel.hp} · storm lord 50 · serpent 55`);

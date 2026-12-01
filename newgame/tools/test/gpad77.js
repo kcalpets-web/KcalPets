@@ -22,8 +22,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     // 🎯 darts: 3 × A
     await E(() => { document.querySelectorAll('.ov').forEach(o => o.remove()); window.__ng.openDarts() }); await wait(400); for (let i = 0; i < 3; i++) await press(A); ok(await E(() => !!document.querySelector('.mres')), 'darts: 3 × A = 3 throws'); await shot('2-darts-pad');
     // ⚙️ sharpen: A start, A stop
-    await E(() => { const N = window.__ng, it = N.S.bag.find(i => N.D.ITEMS[i.t] && N.D.ITEMS[i.t].slot === 'sword'); it.d = 2; document.querySelectorAll('.ov').forEach(o => o.remove()); N.openSharpen('grind'); document.querySelector(`[data-sp="${it.id}"]`).click() }); await wait(300);
-    await press(A); await wait(400); await press(A); ok(await E(() => !!document.querySelector('.mres')), 'sharpen: A start · A stop = done');
+    /* v5.88 ⚙️ sharpen (repair) removed with durability */
     // 🥣 stir: 3 × A
     await E(() => { document.querySelectorAll('.ov').forEach(o => o.remove()); window.__ng.stirMini({ name: 't' }, () => { window.__stirDone = 1 }) }); await wait(300); for (let i = 0; i < 3; i++) await press(A); ok(await E(() => !!document.querySelector('.mres')), 'stir: 3 × A'); await press(A); ok(await E(() => window.__stirDone === 1), 'stir: A on the result = done');
     // B closes a mini-game
