@@ -16,7 +16,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     // 1 · the smith's room
     ok(await room('smith') === 'smith', 'walked into the smith');
     ok(await at(-.6, .2) === 'sforge', 'smith: A at the anvil = 🔨 forge'); await wait(3200); await shot('1-smith-anvil');
-    ok(await at(1.6, -1.7) === 'srack', 'smith: A at the weapon rack = 🗡️ enhance');
+    ok(await at(1.6, -1.7) === 'srack', 'smith: A at the weapon rack = ⬆️ level-up (v5.89 · no 🔨 +N)');
     ok(await at(-2.6, .5) !== 'squench', 'v5.88 (designer) no durability: the 🪣 quench barrel is hidden');
     ok(await at(1.5, 1.7) === 'talk', 'smith: the counter still talks');
     // 2 · forge it yourself: recipe 0 → heat + 5 strikes (all perfect) → ⭐⭐⭐ → +2
@@ -27,7 +27,7 @@ const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, c
     for (let i = 0; i < 3; i++) { await E(() => document.querySelector('#mHit').click()); await wait(150) }
     ok(await E(() => /สมบูรณ์แบบ/.test((document.querySelector('.mres') || {}).textContent || '')), 'forge: 6 perfect taps = ⭐⭐⭐'); await shot('4-forge-result');
     const n0 = await E(() => window.__ng.S.bag.length); await E(() => document.querySelector('#mOk').click()); await wait(500);
-    r = await E(() => { const N = window.__ng, it = N.S.bag[N.S.bag.length - 1]; return { n: N.S.bag.length, q: it.q, t: it.t } }); ok(r.n === n0 + 1 && r.q === 3, 'forge: the weapon is made with ⭐⭐⭐ (+2) ' + JSON.stringify(r));
+    r = await E(() => { const N = window.__ng, it = N.S.bag[N.S.bag.length - 1]; return { n: N.S.bag.length, q: it.q, t: it.t } }); ok(r.n === n0 + 1 && r.q === 3, 'forge: the weapon is made with ⭐⭐⭐ (v5.89: the border one step up) ' + JSON.stringify(r));
     // skip = a plain forge
     await E(() => { const N = window.__ng, R = N.D.FORGE[0]; N.MINI.force = null; for (const [k, n] of Object.entries(R.need)) N.S.mats[k] = (N.S.mats[k] || 0) + n + 2; document.querySelectorAll('.ov').forEach(o => o.remove()); N.openForgeX(true); document.querySelector('[data-fr="0"]').click() }); await wait(300); await E(() => document.querySelector('#fGo').click()); await wait(400); await E(() => document.querySelector('#mSkip').click()); await wait(500);
     ok(await E(() => { const N = window.__ng, it = N.S.bag[N.S.bag.length - 1]; return !it.q }), 'forge: ⏩ skip = an ordinary weapon');

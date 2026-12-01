@@ -1,6 +1,6 @@
 /* Save state (localStorage) + derived stats. The player has no body: a profile, stats, equipment and the tools.
    The player has ⚡ energy (tools), not Mana. Pets have their own level / HP / Mana / Exp and grow by eating. */
-import { DAY, SAVE_KEY, STARTERS, PLAYER_BASE, PLAYER_GROW, HEART, EN_STEP, PET_BASE, PET_GROW, PET_RAR_MUL, PET_LV_MAX, FORMS, ITEMS, WEAR, RAR_MUL, RAR_BONUS, KIND, OLD_ITEM, expNeed, COIN_PER_PET_H, BOAT_CAP, TEAM_MAX, BEAR, ENH, baseStat, LEVEL, BORDER, PETF, PET_EXP } from './data.js';
+import { DAY, SAVE_KEY, STARTERS, PLAYER_BASE, PLAYER_GROW, HEART, EN_STEP, PET_BASE, PET_GROW, PET_RAR_MUL, PET_LV_MAX, FORMS, ITEMS, WEAR, RAR_MUL, RAR_BONUS, KIND, OLD_ITEM, expNeed, COIN_PER_PET_H, BOAT_CAP, TEAM_MAX, BEAR, baseStat, LEVEL, BORDER, PETF, PET_EXP, gearAt, ABIL } from './data.js';
 
 export let S = null;
 export function fresh() {
@@ -73,13 +73,21 @@ export function save() { if (NOSAVE || !S) return false;
 export const bump = (k, n = 1) => { S.stat[k] = (S.stat[k] || 0) + n };
 
 /* v2.0 an item = { id, t, r, ba (bonus atk / def), bd (bonus durability), d (durability left) } */
-export function itemStats(it) { const T = ITEMS[it.t] || ITEMS.branch, sh = T.slot === 'shield';
-  const m = (1 + (BORDER[it.r] || 0)) * (1 + (it.p || 0) * ENH.per);   /* v5.88 the level's stats × the border (old rarity) · v4.77 🔨 +N */
-  return { atk: sh ? 0 : Math.round((T.atk || 0) * m), def: Math.round((T.def || 0) * m), hp: 0, dur: ((T.dur || 1) + (it.bd || 0)) * 3, lv: T.lv || 1 } }
+export function itemStats(it) { const T = ITEMS[it.t] || ITEMS.branch, sh = T.slot === 'shield', L = itemLv(it), g = gearAt(T, L);
+  const m = 1 + (BORDER[it.r] || 0);   /* v5.89 the piece's own level × its border (⬜ +0 · 🟩 +10 · 🟦 +20 · 🟪 +35 · 🟨 +50%) · no +N · no ⭐ */
+  return { atk: sh ? 0 : Math.round((g.atk || 0) * m), def: Math.round((g.def || 0) * m), hp: 0, dur: ((T.dur || 1) + (it.bd || 0)) * 3, lv: L } }
 export const durLeft = it => itemStats(it).dur;   /* v5.88 (designer) no durability: always whole */
-export const itemLv = it => (ITEMS[it && it.t] || {}).lv || 1, lvLocked = it => !!it && !(ITEMS[it.t] || {}).tool && itemLv(it) > (S.lv || 1);   /* above your level: kept in the bag, can't be worn (tools: only their hit is locked) */
+export const itemLv = it => (it && it.lv) || (ITEMS[it && it.t] || {}).lv || 1,   /* v5.89 each piece has its own level (new = the type's level · ⬆️ at the smith / tailor) */ lvLocked = it => !!it && !(ITEMS[it.t] || {}).tool && itemLv(it) > (S.lv || 1);   /* above your level: kept in the bag, can't be worn (tools: only their hit is locked) */
 export function newItem(t, r = 'B') { const T = ITEMS[t], [A, Dr] = RAR_BONUS[r] || RAR_BONUS.B, R = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
-  const it = { id: S.nextItem++, t, r, ba: 0, bd: 0 }; it.d = itemStats(it).dur; return it }   /* v5.88 the border (r) is the bonus · no rolled extra */
+  const it = { id: S.nextItem++, t, r, ba: 0, bd: 0, lv: (T && T.lv) || 1 }; it.d = itemStats(it).dur; return it }   /* v5.88 the border (r) is the bonus · no rolled extra · v5.89 its own level (starts at the type's) */
+/* v5.89 armour (wear) pieces: their own level + ability in S.wearX[k] = { lv, ab, lvC } (fashion: no level) */
+export const wearLv = k => { const X = WEAR[k]; if (!X || !X.lv) return 0; return ((S.wearX || {})[k] || {}).lv || X.lv };
+export const wearDef = k => { const X = WEAR[k]; if (!X || !X.def) return 0; return gearAt(X, wearLv(k)).def };
+export const wearAb = k => ((S.wearX || {})[k] || {}).ab || null;
+/* v5.89 🌈 armour abilities in effect: the shield (when a one-hander lets you hold it) + worn pieces · how many pieces carry ability k */
+export function armAb(k) { let n = 0; for (const sl in S.wear || {}) { const w = S.wear[sl]; if (wearAb(w) === k && !(wearLv(w) > S.lv)) n++ }
+  if (shieldOn()) { const s = S.bag.find(x => x.id === S.eq.shield); if (s && s.ab === k && !lvLocked(s)) n++ } return n }
+export const armAbV = (k, f = 'k') => { const A = ABIL[k], n = armAb(k); return n && A ? Math.min(A.max || 1, n * (A[f] || 0)) : 0 };
 /* the weapon in hand decides how you fight; two-handed weapons and spears put the shield on your back */
 export const weaponOf = () => S.bag.find(x => x.id === S.eq.sword) || null;
 export const kindOf = () => { const w = weaponOf(); return KIND[w ? ITEMS[w.t].kind : 'one'] };
@@ -89,8 +97,9 @@ export function pStats() {
   const sp = S.spirit || { hp: 0, en: 0 }, B = baseStat(S.lv), s = { hp: B.hp + HEART * sp.hp, en: Math.round(PLAYER_BASE.en * (1 + EN_STEP * sp.en)), atk: B.atk, def: B.def };   // v5.88 base by level (same formula as monsters) + ❤️ spirits (until v5.90) + gear
   if (S.bearUntil > Date.now()) { s.atk += BEAR.buff; s.def += BEAR.buff }   /* v3.99 🐻 the bear's power */
   if (S.buff && S.buff.until > Date.now()) { s.atk += S.buff.atk || 0; s.def += S.buff.def || 0; s.hp += HEART * (S.buff.heart || 0) }   /* v2.6 💛 extra hearts while the meal lasts */
-  for (const sl in S.wear || {}) { const W = WEAR[S.wear[sl]]; if (W && W.def && !(W.lv > S.lv)) s.def += W.def }   /* v3.43 armour */
+  for (const sl in S.wear || {}) { const w = S.wear[sl], W = WEAR[w]; if (W && W.def && !(wearLv(w) > S.lv)) s.def += wearDef(w) }   /* v3.43 armour · v5.89 its own level */
   for (const slot in S.eq) { if (slot === 'bow' || slot === 'shield' && !kindOf().shield) continue;   /* the bow only counts for arrows */ const it = S.bag.find(x => x.id === S.eq[slot]); if (it && !(itemLv(it) > S.lv)) { const st = itemStats(it); s.atk += st.atk; s.def += st.def } }   /* v5.88 a tool above your level hits like bare hands */
+  { const h = armAbV('hardy'); if (h) s.hp += Math.round(B.hp * h) }   /* v5.89 🌈 ❤️ อึด */
   return s;
 }
 export function pHp() { const m = pStats().hp; if (S.hp == null || S.hp > m) S.hp = m; return S.hp }

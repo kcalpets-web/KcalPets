@@ -133,10 +133,10 @@ export const MON = {
 };
 /* drop rarity: base 70/20/9/1 — farm monsters can only drop Basic/Rare → renormalised 77.8 / 22.2 */
 export const RAR = ['B', 'R', 'E', 'L'];
-export const RAR_NAME = { B: 'Basic', R: 'Rare', E: 'Epic', L: 'Legendary' };
-export const RAR_COL = { B: '#8a8fa8', R: '#4f9cff', E: '#b45cff', L: '#ffb020' };
-export const RAR_W = { B: 70, R: 20, E: 9, L: 1 };
-export const RAR_OK = { normal: ['B', 'R'], mini: ['B', 'R', 'E'], boss: ['B', 'R', 'E', 'L'] };
+export const RAR_NAME = { B: 'Basic', G: 'Good', R: 'Rare', E: 'Epic', L: 'Legendary' };
+export const RAR_COL = { B: '#8a8fa8', G: '#3cb054', R: '#4f9cff', E: '#b45cff', L: '#ffb020' };
+export const RAR_W = { B: 70, G: 15, R: 20, E: 9, L: 1 };   /* v5.89 🟩 green border: a drop now and then */
+export const RAR_OK = { normal: ['B', 'G', 'R'], mini: ['B', 'G', 'R', 'E'], boss: ['B', 'G', 'R', 'E', 'L'] };
 export const RAR_MUL = { B: 1, R: 1.6, E: 2.5, L: 4 };
 export const ITEM_DROP = .1;   /* v4.77 economy (docs/ECONOMY.md): was .55 → 37–52 free pieces an hour */                  // chance an item drops at all (materials + coins always drop)
 
@@ -1218,12 +1218,6 @@ export const BAR = { open: 18 * 60, close: 2 * 60, rumor: 15, menu: [
 export const WEAR_DROP = { soldier: [['h_soldier', .22], ['b_soldier', .16], ['l_soldier', .2]], shadeKnight: [['a_knight', .08], ['h_knight', .08]], skeleton: [['h_helmet', .07], ['a_knight', .03]], goblinChief: [['a_knight', .1], ['h_helmet', .1]], goblin: [['h_helmet', .025]], ghoul: [['h_hood', .04]] };
 /* v3.43 🎩 the wandering merchant: every `cycle` game days he camps `stay` days at a forest spot in some kingdom, then is gone · stock is drawn per visit (limited)
    · gear: rare weapons (rarity E/L) · wear: pieces no shop sells · mats: [n, price] · prices in coins (🪙) and gems (💎) */
-/* v4.77 🔨 enhancing gear at the blacksmith (designer: +1–3 always works, then less and less · a miss costs only the materials · aura by level, docs/art/aura-mock.png)
-   per = ⚔️/🛡️ gained per level (of the piece's own stats) · ok = chance for +1 … +10 · dupe = a second piece of the same kind adds this much · coin / gem for +1 … +10 · tierMul = the coins × by the piece's tier · mat = per tier (× how many by level) · aura = [from level, colour, sparkles] */
-export const ENH = { max: 10, per: .08, ok: [1, 1, 1, .85, .7, .55, .45, .35, .25, .15], dupe: .15,
-  coin: [1000, 2000, 3500, 5000, 8000, 12000, 18000, 25000, 40000, 60000], gem: [0, 0, 0, 0, 0, 0, 0, 20, 30, 50], tierMul: [.6, .6, .8, 1, 1.3],
-  mat: [null, { wood: 6, stone: 4 }, { copper: 3, stone: 4 }, { ore: 3, coal: 1 }, { silver: 2, crystal: 1 }], matN: lv => 1 + Math.floor((lv - 1) / 3),
-  aura: [[3, '#ffffff', 6, 0], [6, '#5ab4ff', 12, .3], [9, '#c070ff', 20, .42], [10, '#ffc830', 28, .55]] };
 export const MERCH_P = { wear: [5, 6], gear: [2.5, 5] };   /* v4.77 economy: the merchant's coins × / gems × (wear · gear) */
 export const MERCHANT = { cycle: 3, stay: 3, near: 110, n: { gear: 1, wear: 1, mats: 2 }, legend: .3,   // v3.69 moves town every 3 days (never gone) · n = the common picks on top of the town's own
   /* v3.69 each town's own stock: gear (one is the rare piece, legend = chance it is ⭐) · wear [k, coin, gem] · mats {k: [n, coin]} */
@@ -1464,15 +1458,18 @@ export function monStat(kind, lv) { const T = MON[kind] || {}, R = MON_ROLE[kind
 for (const k in MON) { const T = MON[k]; if (T.dummy) continue; const s = monStat(k, (MON_ROLE[k] || [])[1] || T.lv); Object.assign(T, { lv: s.lv, hp: s.hp, atk: s.atk, def: s.def, exp: T.exp === 0 && T.boss ? 0 : s.exp, role: s.role }); if ((MON_ROLE[k] || [])[2]) T.fixLv = 1 }
 /* equipment: a fixed level each (docs/item-levels.md) · stats from the level · ⭐ special +15% · above your level = can't be worn (🔒 LvN in the bag) */
 export const ITEM_LV = { travelerSword: 1, branch: 1, woodClub: 2, boneBit: 2, leafBlade: 2, mallet0: 2, branchSword: 4, boneClub: 5, stoneClub: 6, woodSword: 7, paddleSword: 11, mallet1: 13, rootSword: 17, steelSword: 25, scimitar: 27, moonBlade: 29, boomerang: 29, wormFang: 33, knightSword: 35, northAxe: 35, iceSword: 35, crystalBlade: 36, ghostSword: 41, kingSword: 46, lightSword: 48, woodAxe: 4, stoneHammer: 14, golemCrusher: 15, greatsword: 21, forgeHammer: 23, steelGreat: 25, dragonBlade: 26, magmaAxe: 27, dwarfHammer: 35, frostClub: 39, soulScythe: 41, boneBlade: 45, pitchfork: 2, woodSpear: 3, harpoon: 8, coralHarpoon: 11, soldierSpear: 12, antlerSpear: 17, trident: 18, stoneKnife: 2, ironKnife: 12, rootStaff: 21, salaWhip: 23, woodBow: 1, hunterBow: 3, bellBow: 11, soldierBow: 12, flowerBow: 17, hawkBow: 29, knightBow: 35, crystalBow: 36, boneBow: 41, potLid: 1, leafVest: 1, woodShield: 2, barkArmor: 4, stoneArmor: 6, oakShield: 7, steelShield: 25, kingShield: 31, knightShield: 35, crystalShield: 36, lightShield: 48, sickle0: 1, axe0: 1, pick0: 1, hoe0: 1, sickle1: 5, axe1: 5, pick1: 5, sickle2: 15, axe2: 15, pick2: 15, diamondPick: 23, sickle3: 30, axe3: 30, pick3: 30, h_helmet: 12, h_knight: 41, h_soldier: 45, h_raghood: 50, o_kimono: 10, k_sylvaren: 17, k_valkara: 23, r_rune: 26, a_knight: 41, b_soldier: 45, b_wanderer: 50, L_o_kimono: 10, L_k_sylvaren: 17, L_k_valkara: 23, L_a_knight: 41, l_soldier: 45, L_b_soldier: 45, L_b_wanderer: 50 };
+/* v5.89 (designer 1 ธ.ค.) no ⭐ any more: these were the +15% specials (kept as a list only) */
 export const ITEM_STAR = ['rootSword', 'moonBlade', 'boomerang', 'wormFang', 'northAxe', 'iceSword', 'ghostSword', 'lightSword', 'forgeHammer', 'magmaAxe', 'dwarfHammer', 'frostClub', 'boneBlade', 'coralHarpoon', 'rootStaff', 'bellBow', 'flowerBow', 'hawkBow', 'boneBow', 'lightShield', 'diamondPick', 'h_soldier', 'h_raghood', 'b_soldier', 'b_wanderer', 'l_soldier', 'L_b_soldier', 'L_b_wanderer'];
-export const GEARF = { one: [30, 6], kind: { two: 1.4, spear: 1.15, bow: .9, staff: .9, knife: .8, whip: .9 }, tool: .6, star: 1.15, shield: .25, wear: .55, part: { head: .3, body: .45, legs: .25 } };
-export const BORDER = { B: 0, R: .2, E: .35, L: .5 };   /* the old rarity = the border bonus (⬜ +0 · 🟦 +20 · 🟪 +35 · 🟨 +50%) */
-export const BORDER_COL = { B: '#9a9fae', R: '#3d8cf0', E: '#a456f0', L: '#f0b020' };
-export function gearBase(T, k) { const L = ITEM_LV[k] || 1, st = ITEM_STAR.includes(k) ? GEARF.star : 1;
-  if (T.slot === 'shield') return { def: Math.round(GEARF.shield * baseStat(L).def * st) };
-  if (T.slot === 'head' || T.slot === 'body' || T.slot === 'legs') return { def: Math.round(GEARF.wear * baseStat(L).def * GEARF.part[T.slot] * st) };
-  const m = T.tool ? GEARF.tool : T.staff ? GEARF.kind.staff : GEARF.kind[T.kind] || 1; return { atk: Math.round((GEARF.one[0] + GEARF.one[1] * (L - 1)) * m * st) } }
-for (const k in ITEMS) { const T = ITEMS[k]; T.lv = ITEM_LV[k] || 1; T.star = ITEM_STAR.includes(k) ? 1 : 0; const g = gearBase(T, k); if (g.atk != null) T.atk = g.atk; if (g.def != null) T.def = g.def }
+export const GEARF = { one: [30, 6], kind: { two: 1.4, spear: 1.15, bow: .9, staff: .9, knife: .8, whip: .9 }, tool: .6, shield: .25, wear: .55, part: { head: .3, body: .45, legs: .25 } };
+export const BORDER = { B: 0, G: .1, R: .2, E: .35, L: .5 };   /* the border bonus (⬜ +0 · 🟩 +10 · 🟦 +20 · 🟪 +35 · 🟨 +50%) · old saves keep their letter: B→⬜ R→🟦 E→🟪 L→🟨 */
+export const BORDER_COL = { B: '#9a9fae', G: '#3cb054', R: '#3d8cf0', E: '#a456f0', L: '#f0b020' };
+/* v5.89 a piece's stats at level L (its own level · no ⭐ any more) */
+export function gearAt(T, L) { L = Math.max(1, L || 1);
+  if (T.slot === 'shield') return { def: Math.round(GEARF.shield * baseStat(L).def) };
+  if (T.slot === 'head' || T.slot === 'body' || T.slot === 'legs') return { def: Math.round(GEARF.wear * baseStat(L).def * GEARF.part[T.slot]) };
+  const m = T.tool ? GEARF.tool : T.staff ? GEARF.kind.staff : GEARF.kind[T.kind] || 1; return { atk: Math.round((GEARF.one[0] + GEARF.one[1] * (L - 1)) * m) } }
+export function gearBase(T, k) { return gearAt(T, ITEM_LV[k] || 1) }
+for (const k in ITEMS) { const T = ITEMS[k]; T.lv = ITEM_LV[k] || 1; const g = gearBase(T, k); if (g.atk != null) T.atk = g.atk; if (g.def != null) T.def = g.def }
 for (const k in WEAR) { const X = WEAR[k]; if (ITEM_LV[k]) { X.lv = ITEM_LV[k]; X.def = gearBase(X, k).def } else if (X.def) X.def = 0 }   /* fashion / ability-only pieces: no DEF, any level */
 /* pets: the same formula × 0.7 × rarity × form · up to Lv50, never above you */
 export const PETF = { k: .7, max: 50 };
@@ -1490,3 +1487,43 @@ export const LOAD = { n: 8, secs: ['sword', 'bow', 'shield', 'tools'], refs: ['y
 export const BAGUP = { secs: ['sword', 'bow', 'shield', 'tools'], step: 5,
   cost: [{ coin: 500, hide: 3 }, { coin: 1000, hide: 5 }, { coin: 2000, hide: 6, warmCloth: 2 }, { coin: 3500, hide: 8, warmCloth: 4 }, { coin: 6000, hide: 10, warmCloth: 6 }],
   at: [13 + Math.cos(.93) * 8.6, Math.sin(.93) * 8.6], ry: -.93 - Math.PI / 2 };   // ป้ามัลลี's stall: harbour-local (HB + at) · in the plaza's ring of stalls (between the stall at .55 and the lamp at 1.31) · faces the fountain
+/* ================= v5.89 ⚔️ อุปกรณ์ = เลเวล · ขอบ · ความสามารถ (designer 1 ธ.ค. 2026 · docs/plan-progression.md "✅ 1 ธ.ค." · tools/art/plan/v589-numbers.md) — no ⭐ · no +N · no durability ================= */
+/* borders in order (an item keeps its letter `r`): ⬜ +0 · 🟩 +10 · 🟦 +20 · 🟪 +35 · 🟨 +50% (BORDER above) */
+export const BORDERS = ['B', 'G', 'R', 'E', 'L'];
+export const BORDER_IC = { B: '⬜', G: '🟩', R: '🟦', E: '🟪', L: '🟨' }, BORDER_NAME = { B: 'ธรรมดา', G: 'ดี', R: 'หายาก', E: 'มหากาพย์', L: 'ตำนาน' };
+/* ⬆️ level-up L → L+1: 🪙 30L + 3L² · ore 2 + ⌊L/5⌋ by band (Lv1–14 ⛓️ iron · 15–29 ⚪ silver · 30–44 🟡 gold · 45–49 🔹 crystal) · wear + shields (the tailor): 🟫 hide 2 + ⌊L/5⌋ + 🧣 wool cloth ⌊L/15⌋
+   breaking past Lv 10 / 20 / 30 / 40 also takes a zone guardian's drop · never above your level ("ตัน") */
+export const LVUP = { coin: L => 30 * L + 3 * L * L, n: L => 2 + Math.floor(L / 5), ore: [[14, 'ore'], [29, 'silver'], [44, 'goldOre'], [49, 'crystal']], wool: L => Math.floor(L / 15),
+  brk: { 10: { aquamarine: 1 }, 20: { emerald: 1 }, 30: { goldBar: 1 }, 40: { golemCore: 2 } },
+  brkWhy: { 10: '🔷 โกเลมอความารีน (นาวาลี)', 20: '💚 โกเลมต้นไม้ (ซิลวาเรน)', 30: '🏅 โกเลมทองคำ (อัสราห์)', 40: '🔮 แกนโกเลม (ได้จากโกเลมทุกตัว)' } };
+export function lvUpCost(L, cloth) { const n = LVUP.n(L), c = { coin: LVUP.coin(L) };
+  if (cloth) { c.hide = n; const w = LVUP.wool(L); if (w) c.warmCloth = w } else c[(LVUP.ore.find(([m]) => L <= m) || LVUP.ore[LVUP.ore.length - 1])[1]] = n;
+  Object.assign(c, LVUP.brk[L] || {}); return c }
+export const lvCoins = (a, b) => { let t = 0; for (let L = a; L < b; L++) t += LVUP.coin(L); return t };   /* 🪙 from Lv a to Lv b */
+/* 🔥 reforge at the smith: 5 pieces of one type, any border → 1 · border = the average (floored) +0 70% · +1 25% · +2 5% (above 🟨 stays) · the look = one of the 5 at random · Lv1 · 5% a random ability · 🪙 300 · 30% of the coins spent levelling them back */
+export const REFORGE = { n: 5, fee: 300, odds: [.7, .25, .05], ab: .05, refund: .3 };
+/* 🌈 rainbow stone: one roll of an ability · drops (no pity, no trade-in) */
+export const RAINBOW = { mob: .005, golem: .05, mini: .05, boss: .25, gather: .003, chest: .03 };
+MATS.rainbow = ['🌈', 'หินสีรุ้ง', 400];
+/* 🌈 abilities: one per piece · a roll = one 🌈 · replaces the old at once · no tiers (designer 1 ธ.ค.) · neutral pools: w = weapons · bows · tools / a = shields · head · body · legs
+   p = chance a hit · s = seconds · k = share · m = metres · max = the cap when pieces stack (armour: shield + 3 worn pieces) */
+export const ABIL = {
+  stun:   { g: 'w', ic: '💫', n: 'ตีสตั้น', p: .12, s: 1.2, d: 'ฟันโดน 12% มึน 1.2 วิ (บอส/โกเลมไม่มึน)' },
+  knock:  { g: 'w', ic: '🌀', n: 'ตีกระเด็น', p: .18, m: 2.4, d: 'ฟันโดน 18% กระเด็นไป 2.4 ม.' },
+  leech:  { g: 'w', ic: '🩸', n: 'กระหายเลือด', k: .06, d: 'ฟันโดน = ฟื้นเลือด 6% ของดาเมจ' },
+  bomb:   { g: 'w', ic: '💣', n: 'ติดระเบิด', p: .12, s: 1.2, k: .6, m: 2.4, d: 'ฟันโดน 12% ติดระเบิด · 1.2 วิ ระเบิดรอบตัว 60% ของดาเมจ' },
+  crit:   { g: 'w', ic: '🎯', n: 'คริติคอล', p: .15, d: 'โอกาสคริติคอล +15% (แรง ×1.6)' },
+  twice:  { g: 'w', ic: '⚔️', n: 'ตีซ้ำ', p: .18, k: .5, d: 'ฟันโดน 18% ตีซ้ำอีกครั้ง 50%' },
+  armor:  { g: 'w', ic: '🔨', n: 'ทุบเกราะ', k: .5, d: 'ไม่สนเกราะศัตรูครึ่งหนึ่ง' },
+  slow:   { g: 'w', ic: '🐌', n: 'ตีช้า', p: .3, s: 3, k: .5, d: 'ฟันโดน 30% ศัตรูช้าลงครึ่งหนึ่ง 3 วิ' },
+  reflect: { g: 'a', ic: '🪞', n: 'สะท้อน', k: .15, max: .45, d: 'โดนตี = สะท้อนดาเมจกลับ 15%' },
+  dodge:  { g: 'a', ic: '💨', n: 'หลบหลีก', p: .08, max: .3, d: 'โอกาสหลบการโจมตี 8%' },
+  tough:  { g: 'a', ic: '🧱', n: 'ทนทาน', k: .08, max: .3, d: 'ดาเมจที่โดนลดลง 8%' },
+  guardHeal: { g: 'a', ic: '💚', n: 'ฟื้นเมื่อปัด', k: .03, max: .12, d: 'ปัด/กันการโจมตีได้ = ฟื้นเลือด 3% ของเลือดสูงสุด' },
+  calm:   { g: 'a', ic: '🧘', n: 'กันมึน', d: 'ไม่ติดอาการ 💫 มึน' },
+  swift:  { g: 'a', ic: '👟', n: 'ฝีเท้าไว', k: .08, max: .25, d: 'เดิน/วิ่งเร็วขึ้น 8%' },
+  hardy:  { g: 'a', ic: '❤️', n: 'อึด', k: .08, max: .32, d: 'เลือดสูงสุด +8% (ของพื้นฐาน)' },
+  weather: { g: 'a', ic: '🌡️', n: 'ทนอากาศ', d: 'กันหนาว +1 และกันร้อน +1' } };
+export const ABIL_POOL = { w: Object.keys(ABIL).filter(k => ABIL[k].g === 'w'), a: Object.keys(ABIL).filter(k => ABIL[k].g === 'a') };
+export const BORDER_AURA = { E: [0, '#c070ff', 12, .3], L: [0, '#ffc830', 22, .45] };   /* v5.89 the old +N aura now marks a 🟪 / 🟨 border (rays on 🟨) */
+export const FORGE_STAR2 = .5;   /* v5.89 the smith's forge mini-game: ⭐⭐⭐ = the border one step up · ⭐⭐ = this chance */
