@@ -30,6 +30,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8881, OUT = process.arg
     const sg = await E(() => { const N = window.__ng, s = N.SIGNS.filter(s => s.arms).sort((a, b) => Math.hypot(a.x - N.me.x, a.z - N.me.z) - Math.hypot(b.x - N.me.x, b.z - N.me.z))[0]; N.readSign(s.id); return document.querySelector('.ov') ? document.querySelector('.ov').innerText.slice(0, 160) : '' }); log('sign', sg.replace(/\n/g, ' | '));
     if (!/ตามถนน/.test(sg)) errs.push('the signpost should list the towns down its roads'); await close();
     // 📍 the followed quest: distance on the card + the minimap
+    await E(() => { const N = window.__ng; if (!N.goalRow()) for (const id of Object.keys(N.KQUEST)) { N.qAccept(id); N.S.track = 'kq:' + id; const r = N.trackNow(); if (r && r.x != null) break } });   /* v5.69+ nothing is followed until a quest is taken */
     await wait(1500); const qd = await E(() => (document.getElementById('qDist') || {}).textContent || ''); log('quest card', qd); if (!/ม\.|กม\./.test(qd)) errs.push('the quest card should say how far');
     await pg.screenshot({ path: OUT + '/4-hud.png', clip: { x: 0, y: 0, width: 390, height: 260 } });
     // 🗺️ the big map: roads + the harbour's buildings

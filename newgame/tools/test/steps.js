@@ -12,7 +12,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8879, OUT = process.arg
     await clr(); await pg.mouse.click(195, 300); await wait(300); await clr();   // first tap = the browser lets the sound start
     const st = await (await pg.$('#stick')).boundingBox(), sx = st.x + st.width / 2, sy = st.y + st.height / 2;
     const walk = async ms => { await E(([x, y]) => { const s = document.getElementById('stick'); s.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 9, clientX: x, clientY: y })); s.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 9, clientX: x, clientY: y - 40 })) }, [sx, sy]);
-      const seen = new Set(); const n0 = await E(() => window.__ng.stepSfxN); for (let t = 0; t < ms; t += 250) { await wait(250); seen.add(await E(() => window.__ng.stepKind)) }
+      const seen = new Set(); const n0 = await E(() => window.__ng.stepSfxN); for (let t = 0; t < ms || (t < 12000 && (await E(() => window.__ng.stepSfxN)) === n0); t += 250) { await wait(250); seen.add(await E(() => window.__ng.stepKind)) }   /* slow frames: keep walking until the first step sounds (≤ 12 s) */
       await E(() => document.getElementById('stick').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 9 }))); const n1 = await E(() => window.__ng.stepSfxN); return { n: n1 - n0, kinds: [...seen] } };
     const at = async (x, z) => { await E(([x, z]) => { const N = window.__ng; N.placeMe(x, z) }, [x, z]); await wait(1200); await clr() };
     // grass by home
