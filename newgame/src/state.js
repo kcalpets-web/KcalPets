@@ -13,7 +13,7 @@ export function fresh() {
     tools: { sickle: 0, axe: 0, hammer: 0, rod: 0 }, has: { sword: false, rod: false, hoe: false },
     plots: {}, seeds: {},                                   // v1.0 farm: 'x,z' → { c: crop|null, t: planted at (ms) } · seed counts
     mats: {}, potions: { antidote: 1, mpS: 1 }, deb: {}, food: {}, fish: {},
-    bag: [], eq: { sword: null, shield: null, bow: null }, clothes: { s_tank: 1, s_shorts: 1 }, wear: { head: null, body: 's_tank', legs: 's_shorts' }, wearV: 3, arrows: 0, shrines: {}, nextItem: 1, itemV: 2,
+    bag: [], eq: { sword: null, shield: null, bow: null }, clothes: { s_tank: 1, s_shorts: 1 }, wear: { head: null, body: 's_tank', legs: 's_shorts' }, wearV: 3, bagUpV: 1, arrows: 0, shrines: {}, nextItem: 1, itemV: 2,
     camps: {}, zones: {}, fog: '', bp: {}, wcamps: {}, builds: [], scrolls: {}, ride: null, spirit: { hp: 0, en: 0, free: 0 }, spiritV: 1, hpV: 1, lvV: 1, lost: [], lostF: [], ruins: {},     /* v1.2: blueprints owned · wild monster camps { seen, c: cleared, o: chest opened } */                                         // v0.9: discovered camps (warp) · visited zones · explored map cells
     time: DAY.first, ingr: {}, meals: {}, buff: null, ach: {},                // v0.6: game clock (minutes 0–1439) · cooking ingredients · cooked dishes · food buff · claimed achievements
     journal: { recipes: {}, mons: {}, gear: {}, sketch: {} },               // the notebook: discovered recipes · monsters seen/killed · gear collected · sketches drawn (images in localStorage ng_sk_<key>)
@@ -54,6 +54,7 @@ function fromObj(o) {
     const W = S.wear || {}, C = S.clothes = S.clothes || {}; C.s_tank = 1; C.s_shorts = 1; for (const k of Object.keys(C)) if (WEAR['L_' + k]) C['L_' + k] = 1;
     const body = WEAR[W.body] ? W.body : 's_tank'; let legs = WEAR['L_' + body] ? 'L_' + body : 's_shorts'; if (S.avatar && S.avatar.bottom === 'skirt') { C.s_skirt = 1; legs = 's_skirt' }
     S.wear = { head: W.hat || W.head || null, body, legs }; S.wearV = 3 }
+  if (!o.bagUpV) { S.bagUp = {}; S.bagUpV = 1 }   /* v5.89 (QA) bagUp = ป้ามัลลี's stages now: a bagUp left from before v3.72 (old upgrades, ignored since) must not give free slots */
   if (S.lastT > 1e6) { S.lastPlay = S.lastPlay || S.lastT; S.lastT = S.time }   /* v5.04.1 a save stamp once landed in lastT (the clock of the day/night cycle) and the dark cloud came every frame */
   GEN = S.gen || 0; return S }
 function tryKey(k) { const raw = localStorage.getItem(k); if (!raw) return { raw: null }; let o = null; try { o = JSON.parse(raw) } catch (e) { return { raw, bad: 'json' } }
