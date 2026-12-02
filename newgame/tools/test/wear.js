@@ -13,8 +13,8 @@ const BASE = { v: 3, spiritV: 1, titleSeen: 1, profile: { name: 't', guest: true
   try {
     // 1 · an old save: picked the mage outfit, wore shorts
     let pg = await open({ ...BASE, avatar: { v: 2, sex: 'f', hair: 'long', wear: 'mage', top: '#d84a9a', bottom: 'skirt' }, clothes: { tunic: 1, pants: 1, shorts: 1, coat: 1 }, wear: { head: null, body: 'tunic', legs: 'shorts' } });
-    const m1 = await pg.evaluate(() => { const N = window.__ng; return { clothes: Object.keys(N.S.clothes), wear: N.S.wear, coin: N.S.coin, look: N.wornLook().wear, av: N.S.avatar.wear } }); log('migrated', JSON.stringify(m1));
-    if (!m1.clothes.includes('o_mage') || m1.wear.body !== 'o_mage' || m1.clothes.includes('shorts') || m1.coin !== 250 || m1.look !== 'mage' || m1.av !== 'traveler') errs.push('old save: the mage outfit should be kept + worn, the legs pieces turned into coins');
+    const m1 = await pg.evaluate(() => { const N = window.__ng; return { clothes: Object.keys(N.S.clothes), wear: N.S.wear, coin: N.S.coin, mig: (N.S.stMig || {}).coin || 0, look: N.wornLook().wear, av: N.S.avatar.wear } }); log('migrated', JSON.stringify(m1));
+    if (!m1.clothes.includes('o_mage') || m1.wear.body !== 'o_mage' || m1.clothes.includes('shorts') || m1.coin !== 250 + m1.mig ||   /* v5.90 + the old save's story ✨ → 🪙 150 each */ m1.look !== 'mage' || m1.av !== 'traveler') errs.push('old save: the mage outfit should be kept + worn, the legs pieces turned into coins');
     if (m1.wear.legs !== 's_skirt' || !m1.clothes.includes('L_o_mage') || !m1.clothes.includes('s_tank') || !m1.clothes.includes('s_shorts')) errs.push('v3.87 old skirt save: skirt on the legs + the mage trousers + tank/shorts given');
     await pg.evaluate(() => window.__ng.openWear()); await wait(600); await pg.screenshot({ path: OUT + '/1-wear-menu.png' });
     const slots = await pg.evaluate(() => [...document.querySelectorAll('.ov h3')].map(h => h.innerText)); log('slots', slots.join(' | ')); if (!/หัว.*ตัว.*ขา/.test(slots.join())) errs.push('v3.87 the slots should be head · body · legs');

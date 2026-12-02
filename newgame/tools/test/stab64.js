@@ -4,7 +4,8 @@
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../../..'), PORT = 8976, OUT = process.argv[2] || '/tmp/ng_stab64', wait = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
 const MID = { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, freed: 1, campClear: 1, townClear: 1, town: 1, boatFixed: 1 };
-const base = (more = {}) => Object.assign({ v: 3, spiritV: 1, titleSeen: 1, profile: { name: 'ทดสอบ', guest: true }, story: MID, avatar: { hair: 'afro' }, time: 640, dayN: 3, quest: 99, side: 'main', coin: 2000 }, more);
+/* v5.90 storySpV: 1 — without it the boot turns the story ✨ into 🪙 (+450) and the coin no longer names which save loaded */
+const base = (more = {}) => Object.assign({ v: 3, spiritV: 1, storySpV: 1, titleSeen: 1, profile: { name: 'ทดสอบ', guest: true }, story: MID, avatar: { hair: 'afro' }, time: 640, dayN: 3, quest: 99, side: 'main', coin: 2000 }, more);
 (async () => { const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' }); await wait(900);
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const fails = [], ok = (c, m) => { console.log(c ? 'ok ' : 'FAIL', m); if (!c) fails.push(m) };
   const URL = `http://127.0.0.1:${PORT}/newgame/index.html`;

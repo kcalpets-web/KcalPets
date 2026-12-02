@@ -6,12 +6,12 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8880, OUT = process.arg
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const errs = [], log = (...a) => console.log(...a);
   try { const pg = await b.newPage({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2 }); pg.setDefaultTimeout(90000); pg.on('pageerror', e => errs.push('PE ' + e.message));
     await pg.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', 1); localStorage.clear(); localStorage.setItem('ng_gfx', 'eco'); localStorage.setItem('ng_nozap', '1'); localStorage.setItem('ng_cam', 'tp');
-      localStorage.setItem('ng_save_v3', JSON.stringify({ v: 3, spiritV: 1, titleSeen: 1, profile: { name: 'ภาสกร', guest: true }, story: { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1 }, avatar: { hair: 'afro' }, time: 640, quest: 99, coin: 777, playS: 45000, journal: { sketch: { rabbit: 1 } } }));
+      localStorage.setItem('ng_save_v3', JSON.stringify({ v: 3, spiritV: 1, storySpV: 1, titleSeen: 1, profile: { name: 'ภาสกร', guest: true }, story: { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1 }, avatar: { hair: 'afro' }, time: 640, quest: 99, coin: 777, playS: 45000, journal: { sketch: { rabbit: 1 } } }));
       localStorage.setItem('ng_sk_rabbit', 'data:x'); });
     const go = async () => { await pg.waitForFunction(() => window.__ng, null, { timeout: 90000 }); await wait(2500) };
     const E = (f, a) => pg.evaluate(f, a);
     await pg.goto(`http://127.0.0.1:${PORT}/newgame/index.html`); await go(); await E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
-    const s1 = await E(() => ({ slot: window.__ng.D.SLOT, coin: window.__ng.S.coin })); log('start', JSON.stringify(s1)); if (s1.slot !== 1 || s1.coin !== 777) errs.push('the old save is slot 1');
+    /* v5.90 storySpV in the seed: without it the boot turns the story ✨ into 🪙 (+450) and the coin no longer names the save */ const s1 = await E(() => ({ slot: window.__ng.D.SLOT, coin: window.__ng.S.coin })); log('start', JSON.stringify(s1)); if (s1.slot !== 1 || s1.coin !== 777) errs.push('the old save is slot 1');
     await E(() => window.__ng.openSlots()); await wait(1200); await pg.screenshot({ path: OUT + '/1-slots.png' });
     const cards = await E(() => [...document.querySelectorAll('.svc')].map(x => x.className + '|' + x.innerText.split('\n')[0])); log('cards', JSON.stringify(cards));
     if (cards.length !== 3 || !/svcur/.test(cards[0]) || !/empty/.test(cards[1])) errs.push('3 cards: slot 1 in play · 2 and 3 empty');

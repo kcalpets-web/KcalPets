@@ -25,8 +25,8 @@ const ROOT = '/home/user/KcalPets', PORT = 8857, OUT = process.argv[2] || '/tmp/
     log('altar', JSON.stringify(w)); if (w.wrong.beam) errs.push('a wrong gem should not light up'); if (!w.back) errs.push('A again should take the gem back'); if (!w.right) errs.push('the right gem should light up'); if (!w.bless) errs.push('all seven → the blessing');
     await wait(1500); await pg.screenshot({ path: OUT + '/blessed.png' });
     // 0 ❤️ → back to full · then the cool-down
-    const rv = await E(async () => { const N = window.__ng, S = N.S; S.hp = 0; N.faint('test'); await new Promise(r => setTimeout(r, 500)); const a = S.hp, full = N.pStats().hp, cd = Math.round((S.reviveT - Date.now()) / 1000); return { a, full, cd } });
-    log('revive', JSON.stringify(rv)); if (rv.a !== rv.full) errs.push('the blessing should bring ❤️ back to full'); if (Math.abs(rv.cd - 360) > 5) errs.push('cool-down 6 min');
+    const rv = await E(async () => { const N = window.__ng, S = N.S; S.st.r.u_sk1 = 1; S.hp = 0;   /* v5.90 the blessing unlocks 🌳 ตายแล้วรีเลือด in the skill tree: bought (Lv1 = 50% · 6 min) */ N.faint('test'); await new Promise(r => setTimeout(r, 500)); const a = S.hp, full = N.pStats().hp, cd = Math.round((S.reviveT - Date.now()) / 1000); return { a, full, cd } });
+    log('revive', JSON.stringify(rv)); if (rv.a !== Math.max(1, Math.round(rv.full * .5))) errs.push('the blessing + 🌳 Lv1 in the tree should bring ❤️ back to 50% (v5.90 · was full)'); if (Math.abs(rv.cd - 360) > 5) errs.push('cool-down 6 min');
   } catch (e) { errs.push('X ' + e.stack) }
   await b.close(); srv.kill();
   if (errs.length) { console.log('ERRORS\n' + errs.join('\n')); process.exit(1) } console.log('no page errors') })();

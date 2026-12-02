@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8876, OUT = process.arg
     await pg.screenshot({ path: OUT + '/explore.png' });
     await E(() => document.querySelector('.ov [data-pk="hero"]').click()); await wait(600); await pg.screenshot({ path: OUT + '/hero.png' });
     const ready = await E(() => document.querySelectorAll('.ov .up2mat.rdy').length);   /* v4.82 one 🎁 button · the ready steps are marked 🎁 */ log('hero ready', ready); if (ready !== 4) errs.push('hero: steps 1–4 are ready to claim');
-    for (let i = 0; i < 4; i++) { await E(() => document.querySelector('.ov [data-pc]').click()); await wait(300) } const c1 = await E(() => ({ coin: window.__ng.S.coin, gem: window.__ng.S.gem })); log('rewards', JSON.stringify(c1)); if (c1.coin !== 1100 || c1.gem !== 130) errs.push('rewards should be 1100 coins + 130 gems');
+    for (let i = 0; i < 4; i++) { await E(() => document.querySelector('.ov [data-pc]').click()); await wait(300) } const c1 = await E(() => ({ coin: window.__ng.S.coin, gem: window.__ng.S.gem, mig: (window.__ng.S.stMig || {}).coin || 0 })); log('rewards', JSON.stringify(c1)); if (c1.coin !== 1100 + c1.mig || c1.gem !== 130)   /* v5.90 + the old save's story ✨ → 🪙 150 each (c1.mig) */ errs.push('rewards should be 1100 coins + 130 gems');
     await E(() => { window.__ng.S.stat.kills = 200 }); await E(() => document.querySelector('.ov [data-pk="hero"]').click()); await E(() => { const N = window.__ng; N.openPaths('hero') }); await wait(600); await E(() => document.querySelector('.ov [data-pc]').click()); await wait(400);
     const t = await E(() => window.__ng.S.title); log('title', t); if (!/ฮีโร่/.test(t || '')) errs.push('finishing a path gives its title');
   } catch (e) { errs.push('X ' + e.stack) }

@@ -11,17 +11,18 @@ const BASE = { v: 3, spiritV: 1, titleSeen: 1, profile: { name: 't', guest: true
     if (pe.length) errs.push(name + ': page errors ' + pe.join(' | ').slice(0, 300)); return { ctx, pg, ok, E: (f, a) => pg.evaluate(f, a) } };
   const keys = E => E(() => Object.keys(localStorage).sort());
   try {
+    /* v5.90 coin checks add r.mig: an old save (no storySpV) gets its story ✨ → 🪙 150 each on boot · v5.89 the sold sword is taken out of the 🎒 loadout first (loadout gear has no sell button) */
     // 1. a broken save + a good copy from before → the copy loads · the broken one is kept aside
     { const prev = JSON.stringify(Object.assign({}, BASE, { coin: 555 })); const { ctx, ok, E } = await boot({ ng_save_v3: '{"v":3,"coin":777,', ng_save_v3_prev: prev }, 'broken+prev');
-      const r = ok && await E(() => ({ coin: window.__ng.S.coin })); const k = await keys(E); log('broken + prev', JSON.stringify(r), k.filter(x => x.startsWith('ng_save')));
-      if (!ok || r.coin !== 555) errs.push('a broken save did not fall back to the copy before it'); if (!k.some(x => x.startsWith('ng_save_bad_'))) errs.push('the broken save was not kept aside'); await ctx.close() }
+      const r = ok && await E(() => ({ coin: window.__ng.S.coin, mig: (window.__ng.S.stMig || {}).coin || 0 })); const k = await keys(E); log('broken + prev', JSON.stringify(r), k.filter(x => x.startsWith('ng_save')));
+      if (!ok || r.coin !== 555 + r.mig) errs.push('a broken save did not fall back to the copy before it'); if (!k.some(x => x.startsWith('ng_save_bad_'))) errs.push('the broken save was not kept aside'); await ctx.close() }
     // 2. a broken save, no copy → a fresh game, but the broken text is kept
     { const { ctx, ok, E } = await boot({ ng_save_v3: '{"v":3,"coin":777,' }, 'broken'); const k = await keys(E); const bad = await E(() => { const k = Object.keys(localStorage).find(x => x.startsWith('ng_save_bad_')); return k && localStorage.getItem(k) }); log('broken alone', ok, bad);
       if (!ok) errs.push('a broken save stopped the game booting'); if (bad !== '{"v":3,"coin":777,') errs.push('the broken save text was not kept'); await ctx.close() }
     // 3. null fields + an item removed by an update → boots · data kept
     { const o = Object.assign({}, BASE, { story: null, mats: null, pets: null, bag: [{ id: 5, t: 'travelerSword', r: 'B' }, { id: 6, t: 'goneSword', r: 'R' }], eq: { sword: 6 } }); const { ctx, ok, E } = await boot({ ng_save_v3: JSON.stringify(o) }, 'nulls');
-      const r = ok && await E(() => { const S = window.__ng.S; return { coin: S.coin, bag: S.bag.map(x => x.t), lost: (S.lostItems || []).map(x => x.t), eq: S.eq.sword, story: typeof S.story } }); log('nulls + unknown item', JSON.stringify(r));
-      if (!ok || !r || r.coin !== 777) errs.push('a save with null fields did not boot with its coins'); else { if (!r.lost.includes('goneSword')) errs.push('an unknown item was not kept aside'); if (r.eq === 6) errs.push('equipped slot still points at the unknown item') } await ctx.close() }
+      const r = ok && await E(() => { const S = window.__ng.S; return { coin: S.coin, mig: (S.stMig || {}).coin || 0, bag: S.bag.map(x => x.t), lost: (S.lostItems || []).map(x => x.t), eq: S.eq.sword, story: typeof S.story } }); log('nulls + unknown item', JSON.stringify(r));
+      if (!ok || !r || r.coin !== 777 + r.mig) errs.push('a save with null fields did not boot with its coins'); else { if (!r.lost.includes('goneSword')) errs.push('an unknown item was not kept aside'); if (r.eq === 6) errs.push('equipped slot still points at the unknown item') } await ctx.close() }
     // 4. reset really resets · 5. two tabs: the older stops saving
     { const { ctx, pg, ok, E } = await boot({ ng_save_v3: JSON.stringify(BASE) }, 'reset');
       await E(() => { const o = JSON.parse(localStorage.getItem('ng_save_v3')); o.coin = 4242; o.gen = (o.gen || 0) + 50; localStorage.setItem('ng_save_v3', JSON.stringify(o)) });   /* another tab saved newer progress */
@@ -32,7 +33,7 @@ const BASE = { v: 3, spiritV: 1, titleSeen: 1, profile: { name: 't', guest: true
     // 6. Enter repeated on a sale cannot pay twice
     { const o = Object.assign({}, BASE, { coin: 500, bag: [{ id: 5, t: 'travelerSword', r: 'B' }, { id: 7, t: 'knightSword', r: 'B' }] }); const { ctx, pg, E } = await boot({ ng_save_v3: JSON.stringify(o) }, 'sell');
       await E(() => { document.querySelectorAll('.ov').forEach(x => x.remove()); window.__ng.openBag('sword', true) }); await wait(800);
-      const c0 = await E(() => window.__ng.S.coin); await E(() => { const N = window.__ng; N.bagSel.sword = 'i7'; N.bagA('i7', () => {}) }); await wait(500);
+      const c0 = await E(() => window.__ng.S.coin); await E(() => { const N = window.__ng; if (N.S.load) N.S.load = N.S.load.map(x => x === 7 ? null : x); N.bagSel.sword = 'i7'; N.bagA('i7', () => {}) }); await wait(500);
       const sv = await E(() => { const b = document.querySelector('.ov.dlg [data-sell]'); return b ? +b.dataset.v : 0 }), sb = sv > 0;   /* v5.88 one sale = the button's own price (gear ATK by level: a knight sword sells for more than 1000 now) */ if (sb) { await pg.click('.ov.dlg [data-sell]'); await wait(300) }
       for (let i = 0; i < 3; i++) { await pg.keyboard.press('Enter'); await wait(250) } for (let i = 0; i < 4; i++) { const y = await E(() => { const y = document.querySelector('#cfY'); if (y) { y.click(); return 1 } return 0 }); if (!y) break; await wait(300) }
       const c1 = await E(() => window.__ng.S.coin); log('sell + Enter×3', sb, c0, '→', c1); if (!sb) errs.push('no sell button found'); if (sb && c1 - c0 > sv) errs.push('Enter repeated the sale (coins ' + c0 + ' → ' + c1 + ')'); await ctx.close() }
