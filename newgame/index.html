@@ -52,8 +52,8 @@
   .fl{position:fixed;left:0;top:0;pointer-events:none;font:900 17px system-ui;white-space:nowrap;color:#fff;text-shadow:0 2px 0 #0007;will-change:transform}
   .fl.dmg{color:#fff;text-shadow:0 0 3px #c0303a,0 2px 0 #c0303a}.fl.crit{color:#ffe14a;font-size:22px;text-shadow:0 0 3px #a0401a,0 2px 0 #a0401a}
   .fl.hurt{color:#ff6a78}.fl.mat,.fl.coin,.fl.exp,.fl.item,.fl.heal{font-size:13px;background:#2a2030cc;border-radius:8px;padding:1px 6px}.fl.tool{font-size:20px;text-shadow:none}
-  #toast{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 120px);transform:translate(-50%,-10px);background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:8px 14px;max-width:88vw;text-align:center;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 4px 0 #0003;line-height:1.5;z-index:30}
-  #toast.on{opacity:1;transform:translate(-50%,0)}
+  #toast{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 178px);transform:translate(-50%,-10px);background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:8px 14px;max-width:88vw;text-align:center;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 4px 0 #0003;line-height:1.5;z-index:30}
+  #toast.on{opacity:1;transform:translate(-50%,0)}   /* v5.91 (QA) toasts start under the 🎯 goal button (top right · was +120px: the ☁️ wall card covered it on 390×844) */
   #joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:#fff3;border:3px solid #fff8;display:none;pointer-events:none}
   #joyK{position:absolute;left:35px;top:35px;width:44px;height:44px;border-radius:50%;background:#fffc;border:3px solid var(--ink)}
   .ov{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:40}
