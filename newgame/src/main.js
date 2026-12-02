@@ -5461,7 +5461,7 @@ function openAltar(k) { S.altars = S.altars || {}; S.gems = S.gems || {}; const 
   const have = GEM_ORDER.filter(g => S.gems[g]); if (!have.length) { hint('🪨 แท่นหินว่างเปล่า · มีรอยสลักรูปทรงอยู่ด้านหน้า', 1800); return }
   sheet('🪨 แท่นบูชา', (b, r2, close) => { b.innerHTML = `<p class="mut">วางของบูชาบนแท่นนี้</p><div class="mpick">${have.map(g => `<button class="mpt" data-gm="${g}"><b>${picTag(gemPic(g), '💎')}</b><span>${GEMS[g].name}</span></button>`).join('')}</div>`;
     b.querySelectorAll('[data-gm]').forEach(x => x.onclick = () => { const g = x.dataset.gm; close(); delete S.gems[g]; S.altars[k] = g; altarView(k); sfx(g === k ? 'level' : 'tap'); if (g === k) { const it = ALT.items[k], p = it && it.g.position; if (p) { VF.ring(p.x, p.y + 1.3, p.z, GEMS[k].glow, 1.6, .6); VF.burst(p.x, p.y + 1.3, p.z, GEMS[k].glow, 18, 3) } }
-      if (gemsAll() && !(S.has || {}).treeBless) { S.has.treeBless = 1; bump('treeBless'); setTimeout(() => { sfx('level'); cheer(2400); if (GT) look(GTREE.x, GTREE.z); toast('🌳✨ ต้นไม้แห่งฤดูกาลอวยพร!<br>เมื่อ ❤️ หมด จะฟื้นเต็มทันที (พัก 6 นาที)', 4200); setTimeout(() => skGain('tree'), 2200) }, 700) }   /* v5.54 ✨ a passive skill on the skills page */ save(); hud() }) }, { cls: 'dlg' }) }
+      if (gemsAll() && !(S.has || {}).treeBless) { S.has.treeBless = 1; bump('treeBless'); setTimeout(() => { sfx('level'); cheer(2400); if (GT) look(GTREE.x, GTREE.z); toast('🌳✨ ต้นไม้แห่งฤดูกาลอวยพร!<br>🌳 <b>ตายแล้วรีเลือด</b> เปิดในต้นไม้สกิลแล้ว<br><small>ลงแต้มได้ที่ ☰ → 📊 → 🌳 (❤️ หมด → ฟื้นเอง)</small>', 5200) }, 700) }   /* v5.54 ✨ a passive skill on the skills page · v5.90 (QA) → it unlocks 🌳 'u' in the skill tree (the old 'new skill' window had no skill left to show) */ save(); hud() }) }, { cls: 'dlg' }) }
 const gemPic = g => thumb('gem:' + g, w => gemMesh(w, g, true, 1), [0, .4, 0]);
 /* the hidden gems: one spot per kingdom (a fixed place on land, 40–70 m from its centre) · a glint you see up close */
 const GSPOT = {}; function gemSpot(g) { if (GSPOT[g]) return GSPOT[g]; const K = KINGDOMS[D.GEMQ.home[g]]; let h = 0; for (const c of g) h = (h * 31 + c.charCodeAt(0)) % 997;
@@ -8949,6 +8949,7 @@ function dkRow() { if (!dkCh()) return null; const v = DK(), k = 'deadgar', R = 
 /* ---------- 🌳 the blessing as a passive skill (no button) ---------- */
 const treeCdTxt = () => { const l = (S.reviveT || 0) - Date.now(); return l > 0 ? `⏳ ฟื้นพลังอีก ${mmss(Math.ceil(l / 1000))}` : '🟢 พร้อมทำงาน' };
 Object.defineProperty(SKAUTO, 'tree', { get: () => `✨ สกิลติดตัว · ทำงานเอง · ${treeCdTxt()}`, enumerable: true });
+Object.defineProperty(SKAUTO, 'u', { get: () => `✨ สกิลติดตัว · ทำงานเองเมื่อ ❤️ หมด · ${treeCdTxt()}`, enumerable: true });   /* v5.90 (QA) the 🌳 tree skill on the ✨ page shows its cool-down again (the old blessing row did) */
 /* ================= v5.54 💠 local stones (the old hidden gem spots): one kind per kingdom (D.LSTN) · a few spots each · they grow back · sell at 🧺 · 🔨 enhance · 🔮 infusion ================= */
 const lcIs = k => Object.values(D.LSTN.k).includes(k);
 const lcEl = k => { const kd = Object.keys(D.LSTN.k).find(x => D.LSTN.k[x] === k); return kd ? EL.kingdom[kd] || null : null };   /* the element a local stone stands for (luminia: none) */
