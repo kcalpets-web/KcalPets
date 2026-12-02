@@ -3,7 +3,7 @@
    a slip across is pushed back · the map shows 🔒 · old saves keep every kingdom they have been to · the story's end opens all ·
    one adventure pet follows + fights · pet level ≤ player level (the old level waits in p.bank) · pets at home ½ Exp · migration idempotent ·
    ride dog / cat / whale + boar bubble gone · horse / camel kept
-   NODE_PATH=$(npm root -g) node newgame/tools/test/v591.js outDir  (screens: v591-*.png in outDir · copy to docs/art for the designer) */
+   NODE_PATH=$(npm root -g) node newgame/tools/test/v591.js outDir  (~5 min · ONLY1=1 = the wall part only · ONLY2=1 = the pet / old-save parts only · mockups: tools/art/shoot-v591.js) */
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../../..'), PORT = 8910, OUT = process.argv[2] || '/tmp/ng_v591', wait = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
 const BASE = { v: 3, spiritV: 1, storySpV: 1, hpV: 1, titleSeen: 1, profile: { name: 't', guest: true }, avatar: { hair: 'afro' }, story: { intro: 1, built: 1, slept: 1, howsif: 1, spiritTip: 1, town: 1, townClear: 1, sword: 1, boatFixed: 1, campClear: 1, freed: 1, horseTip: 1, petRideTip4: 1, cookVeg: 1 },
@@ -32,7 +32,7 @@ const BORDERS = (pg, w = 'land') => pg.evaluate(w => { const N = window.__ng, L 
   try {
     /* ================= ☁️ the wall ================= */
     if (!process.env.ONLY2) { const { ctx, pg, errs } = await boot(b, BASE); const E = (f, a) => pg.evaluate(f, a); await clean(pg);
-      await wait(1500); console.log('diag', JSON.stringify(await E(() => { const N = window.__ng; return { ov: [...document.querySelectorAll('.ov')].map(o => o.textContent.slice(0, 50)), paused: N.paused && N.paused(), ok: N.ZG.ok, cut: N.CUT } }))); await clean(pg);
+      await wait(1500); await clean(pg);   /* a pop-up after boot (a quest done) would pause the game */
       let r = await E(() => { const N = window.__ng; return { open: N.D.MQ.order.map(k => N.zOpen(k)), hb: N.zgK(179, 20), isle: N.zgK(20, 0), zg: N.S.zg, done: N.zgDone() } });
       ok(r.open.every(o => !o) && r.hb === '' && r.isle === '' && !r.done, `harbour handed in, navalee not taken: all 7 kingdoms shut · the harbour / isle are home ground ${JSON.stringify(r.open)}`);
       ok(r.zg && r.zg.v === 1 && Object.keys(r.zg.been).length === 0, `S.zg made (nothing been to yet) ${JSON.stringify(r.zg)}`);
