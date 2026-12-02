@@ -68,12 +68,12 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = +(process.env.PORT || 8
     /* 🔄 reload mid-altars */
     await E(() => window.__ng.save()); await pg.reload(); await boot(); s = await sv(); log('after reload 2', JSON.stringify(s)); if (s.ph !== 'altars' || s.bless) errs.push('reload: the altars phase is kept');
     await E(() => { const N = window.__ng; N.placeMe(N.GTREE.x + 24, N.GTREE.z + 3) }); await until(() => Object.keys(window.__ng.ALT.items).length === 7, null, 30000); await clr();
-    { const u0 = await E(() => window.__ng.tsWhy('u_sk1')); log('u_sk1 before the blessing', u0); if (!/ต้องได้ในเรื่อง/.test(u0 || '')) errs.push('v5.90 before the blessing 🌳 ตายแล้วรีเลือด is story-locked in the skill tree') }
+    { const u0 = await E(() => window.__ng.tsWhy('u_sk1')); log('u_sk1 before the blessing', u0); if (!/ต้องได้ในเรื่อง|ยังไม่รู้/.test(u0 || '')) errs.push('v5.90 before the blessing 🌳 ตายแล้วรีเลือด is hidden / story-locked in the skill tree') }
     await E(async () => { const N = window.__ng, P = ms => new Promise(r => setTimeout(r, ms)); for (const k of ['diamond', 'aquamarine']) { N.openAltar(k); await P(350); const x = document.querySelector(`[data-gm="${k}"]`); x && x.click(); await P(250) } });
     const bl = await until(() => window.__ng.S.has.treeBless, null, 5000); if (!bl) errs.push('all seven → the blessing');
     /* v5.90 the blessing no longer is a skill by itself: it unlocks 🌳 ตายแล้วรีเลือด in the skill tree (was: a "new skill" window for the passive) */
     const gain = await until(() => /ตายแล้วรีเลือด/.test((document.getElementById('toast') || {}).textContent || ''), null, 10000); log('blessing notice', !!gain); if (!gain) errs.push('the blessing: a notice that 🌳 ตายแล้วรีเลือด is open in the skill tree');
-    { const u1 = await E(() => window.__ng.tsWhy('u_sk1')); log('u_sk1 after the blessing', u1); if (/ต้องได้ในเรื่อง/.test(u1 || '')) errs.push('v5.90 the blessing unlocks 🌳 ตายแล้วรีเลือด in the skill tree') }
+    { const u1 = await E(() => window.__ng.tsWhy('u_sk1')); log('u_sk1 after the blessing', u1); if (u1 == null || /ต้องได้ในเรื่อง|ยังไม่รู้/.test(u1)) errs.push('v5.90 the blessing unlocks 🌳 ตายแล้วรีเลือด in the skill tree') }
     await clr(); await E(() => { const N = window.__ng, G = N.GTREE, a = N.ALT.items.ruby.g.position; window.__ngCam = { p: [G.x + (a.x - G.x) * 1.55, a.y + 6.5, G.z + (a.z - G.z) * 1.55], l: [G.x + (a.x - G.x) * .45, a.y + 1, G.z + (a.z - G.z) * .45] } }); await wait(2500); await shot('2-altars', 'altars'); await E(() => { window.__ngCam = null });
     s = await until(() => window.__ng.SV().ph === 'done', null, 8000); if (!s) errs.push('blessed: the chapter is done'); r = await row(); log('row after the altars', JSON.stringify(r)); if (!r || !/รายงาน/.test(r.text)) errs.push('done: back to the guild');
     /* ✨ the passive skill on the skills page */
