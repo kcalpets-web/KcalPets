@@ -18,11 +18,11 @@ const clean = pg => pg.evaluate(() => { document.querySelectorAll('.ov').forEach
       ok(r.lv === 1 && r.st.hp === 500 && r.st.atk === 50 + 30 && r.st.def === 20 + 6, `Lv1 base 500/50/20 + sword 30 + pot lid 5 (🟦 +20% = 6) → ${JSON.stringify(r.st)}`);
       // level-up: +3 points · full HP and energy · toast
       await wait(3000); await clean(pg); await pg.evaluate(() => { document.getElementById('toast').style.display = '' }); await wait(600);
-      r = await E(() => { const N = window.__ng; N.S.hp = 120; N.S.en = 10; N.pExp(N.D.expNeed(1) + 5); return { lv: N.S.lv, pts: N.S.pts, exp: N.S.exp, hp: N.S.hp, max: N.pStats().hp, en: N.S.en, enMax: N.pStats().en } });
+      r = await E(() => { const N = window.__ng; N.S.hp = 120; N.S.en = 10; N.pExp(N.D.expNeed(1) + 5); return { toast: /เลเวลอัป/.test(document.getElementById('toast').innerText), lv: N.S.lv, pts: N.S.pts, exp: N.S.exp, hp: N.S.hp, max: N.pStats().hp, en: N.S.en, enMax: N.pStats().en } });
       ok(r.lv === 2 && r.pts === 3 && r.exp === 5, `level up → Lv${r.lv} · 🔸 ${r.pts} points · Exp left ${r.exp}`);
       ok(r.hp === r.max && r.max === 550 && (r.en == null || r.en === r.enMax), `level up = full ❤️ ${r.hp}/${r.max} and ⚡`);
       await wait(700); await pg.evaluate(() => document.querySelectorAll('.ov').forEach(o => o.remove())); await pg.screenshot({ path: OUT + '/v588-levelup.png' });
-      ok(await E(() => /เลเวลอัป/.test(document.body.innerText)), 'the level-up toast shows');
+      ok(r.toast, 'the level-up toast shows');   /* v5.91 (QA) read when it comes: the one-time ☁️ wall notice (15 s after the boot) can replace the toast before a slow screenshot ends */
       r = await E(() => { const N = window.__ng; N.pExp(N.D.expNeed(2) * 3 + N.D.expNeed(3) * 2); return { lv: N.S.lv, pts: N.S.pts } }); ok(r.lv >= 4 && r.pts === (r.lv - 1) * 3, `several levels at once → Lv${r.lv} · ${r.pts} points`);
       // Exp by monster level: far below = little
       r = await E(() => { const N = window.__ng, l0 = N.S.lv; N.S.lv = 20; const a = N.expMul(20), b2 = N.expMul(18), c = N.expMul(14), d = N.expMul(5), e = N.expMul(23); N.S.lv = l0; return { a, b2, c, d, e } });
