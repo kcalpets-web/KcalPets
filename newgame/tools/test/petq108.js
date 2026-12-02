@@ -1,4 +1,4 @@
-/* v4.08 🐾 the pet main quest (catch bear → Lv 5 → whale → … → dog/cat Lv 5 · a reward each step) · v5.91 the steps give their rewards, but no skill (no dog ride on the ✨ page · no ride by the dog)
+/* v4.08 🐾 the pet main quest (catch bear → Lv 5 → whale → … → dog/cat Lv 5 · a reward each step) · riding the dog / cat is a skill (✨ page · ✋ by it) · v5.91 no 🐻 skill · v5.91b riding is back
    NODE_PATH=$(npm root -g) node newgame/tools/test/petq108.js outDir   (~1 min) */
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const fs = require('fs');
 const ROOT = '/home/user/KcalPets', PORT = 8859, OUT = process.argv[2] || '/tmp/ng_petq', wait = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
@@ -15,11 +15,11 @@ const ROOT = '/home/user/KcalPets', PORT = 8859, OUT = process.argv[2] || '/tmp/
     if (r.done !== '0,1,2,8' || r.coin !== 600 + r.mig || r.gem !== 8)   /* v5.90 + the old save's story ✨ (no storySpV) → 🪙 150 each (r.mig) */ errs.push('any order: bear caught + Lv 5 + whale caught + dog Lv 6 = 4 quests done (🪙 600 · 💎 8)');
     if (r.pq.length !== 5 || !/วาฬ/.test(r.t3 || '')) errs.push('v4.08 each pet step is its own row (5 left · whale Lv 5 among them)');
     if (r.rs < 5 || r.bs !== 6) errs.push('v4.08 one row per kingdom to restore and per boss');
-    if (r.sk.includes('kshiba') || r.sk.includes('kbear')) errs.push('v5.91 (plan ข้อ 7) no pet skills on the ✨ page (no dog ride · no bear)'); if (r.pop) errs.push('a dog already Lv 6: no pop-up');
+    if (!r.sk.includes('kshiba') || r.sk.includes('kbear')) errs.push('riding the dog should be on the ✨ page (v5.91b) · v5.90 no 🐻 bear skill (it is 💥 in the tree)'); if (r.pop) errs.push('a dog already Lv 6: no pop-up');
     await E(() => window.__ng.openQuests()); await wait(1000); await pg.screenshot({ path: OUT + '/quests.png' });   /* v5.65 (designer) the quest page lists only taken quests: finished ones are no longer listed there */
     { const ic = await E(() => ['bA', 'bB', 'bX', 'bY', 'bSwap', 'bFarm'].map(id => { const im = document.querySelector('#' + id + ' img.emo'); return id + ':' + (im ? im.complete && im.naturalWidth > 0 : 'none') })); log('icons', ic.join(' ')); if (ic.some(x => x.endsWith('false'))) errs.push('v4.14 a drawn button icon failed to load') } await E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
     const ride = await E(async () => { const N = window.__ng, p = N.S.pets.find(x => N.D.PET_RIDE.kinds.includes(x.kind)); N.buildPet(p, N.me.x + 1.1, N.me.z); await new Promise(r => setTimeout(r, 900)); const c = N.CTX; c && c.k === 'petride' && c.go(); await new Promise(r => setTimeout(r, 900)); const on = !!(N.HORSE && N.HORSE.p); N.dismount(); await new Promise(r => setTimeout(r, 600)); return [on, !!N.HORSE] });   /* v5.33 riding = ✋ by the pet (not the wheel) */ log('ride', JSON.stringify(ride));
-    if (ride[0] || ride[1]) errs.push('v5.91 ✋ by the dog: no ride any more');
+    if (!ride[0] || ride[1]) errs.push('✋ by the dog should mount it · dismount gets off');
     await E(() => { const N = window.__ng, p = N.S.pets.find(x => x.id === 'pw'); p.lv = 5 }); await wait(1500); const r2 = await E(() => { const N = window.__ng; N.petQuestTick(); return Object.keys(N.pqDone()).length }); log('dbg', JSON.stringify(await E(() => { const N = window.__ng; return { pets: N.S.pets.map(p => p.kind + p.lv), cut: N.cut, petq: N.pqDone() } }))); log('after whale Lv5', r2); if (r2 !== 5) errs.push('whale Lv 5 should finish its quest too');
     await pg.screenshot({ path: OUT + '/toast.png' });
   } catch (e) { errs.push('X ' + e.stack) }
