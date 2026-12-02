@@ -1302,7 +1302,8 @@ export const ROOMS = { crates: ['apple', 'carrot', 'corn', 'cabbage', 'mushroom'
   dartRounds: 3, dartWin: [100, 150], dartSpd: 1.6,
   innMeal: { coin: 150, hearts: 4 }, innKit: [60, 120, 200] };   // v5.76 🍲 the inn's hot meal (once a day) · 🍳 helping in its kitchen: 🪙 by ⭐ / ⭐⭐ / ⭐⭐⭐ (once a day)   // 🎯 the bar's darts: rounds a day · totals for 🎟️1 / 🎟️2 · how fast the aim drifts
 export const KSHOP = [   // v5.79 🏘️ the kingdoms' own shops (designer · docs/art/kingdom-shops-mock.png): at = from the kingdom's centre · open once it is restored
-  { k: 'fish', kd: 'navalee', icon: '🐟', name: 'ตลาดปลานาวาลี', owner: 'มารีน', at: [-14, -52.2], roof: '#3a7ab0', old: 'wood' },
+  /* v5.91 (designer: "ย้ายได้") the fish market stood in the capital's gate (local 0, 31) and blocked the way in → beside the road, right of the gate (local 11, 32.5 · in the town ring, clear of the wall and gate tower) */
+  { k: 'fish', kd: 'navalee', icon: '🐟', name: 'ตลาดปลานาวาลี', owner: 'มารีน', at: [-3, -53.6], roof: '#3a7ab0', old: 'wood' },
   { k: 'herb', kd: 'sylvaren', icon: '🌿', name: 'ร้านสมุนไพรซิลวาเรน', owner: 'ใบตอง', at: [19.8, 5.3], roof: '#4a8a3a', old: 'half' },
   /* v5.81 the other four (designer: "ทำให้เสร็จครบทุกอัน") */
   { k: 'lava', kd: 'valkara', icon: '🌋', name: 'โรงหลอมวัลคาร่า', owner: 'โบรัก', at: [-24, 41.6], roof: '#8a3a2a', old: 'stone' },

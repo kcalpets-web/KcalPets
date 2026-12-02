@@ -5742,8 +5742,17 @@ function actorCull(now) {
   for (const o of scene.children) { if (!o.userData.actor || (PL && o === PL.root)) continue; const dx = o.position.x - c.x, dz = o.position.z - c.z, far = dx * dx + dz * dz > F2;
     if (far && o.visible) { o.visible = false; o.userData.farHid = 1 } else if (!far && o.userData.farHid) { o.visible = true; o.userData.farHid = 0 } }
 }
+/* v5.91 the harbour's later fixtures stand outside HARB.g (🐄 animal shop · 🔨 carpenter · …): from far away (the same 330 m) they are not drawn either — caps.js: ~100 draw calls of fully fogged harbour props in view from Frosthelm
+   only small (r ≤ 60 m) groups whose box sits by the harbour now · never actors / lights / no-fog markers (quest beams) · only what this hid is shown again */
+const FARH = { t: 0, hid: [] }, _fhB = new THREE.Box3(), _fhS = new THREE.Sphere();
+function farHome(now) { if (dist(me().x, me().z, HB.x, HB.z) < 330) { if (FARH.hid.length) { for (const o of FARH.hid) if (o.userData.farHome) { o.visible = true; o.userData.farHome = 0 } FARH.hid = [] } return }
+  if (now < FARH.t) return; FARH.t = now + 2000;
+  for (const o of scene.children) { if (!o.visible || o.isLight || o === HARB.g || o === SKY || (PL && o === PL.root) || o.userData.actor || Math.hypot(o.position.x - HB.x, o.position.z - HB.z) > 300) continue;
+    let nofog = false; o.traverse(m => { if (m.material && [].concat(m.material).some(t => t.fog === false)) nofog = true }); if (nofog) continue;
+    _fhB.setFromObject(o); if (_fhB.isEmpty()) continue; _fhB.getBoundingSphere(_fhS); if (_fhS.radius > 60 || Math.hypot(_fhS.center.x - HB.x, _fhS.center.z - HB.z) > 90) continue;
+    o.visible = false; o.userData.farHome = 1; FARH.hid.push(o) } }
 function chunkTick(now) {
-  if (now < chunkT) return; chunkT = now + 220; cycleSwap(); HARB.g.visible = dist(me().x, me().z, HB.x, HB.z) < 330;   /* v3.42 the harbour town is not drawn from far away */ const q = me(), ccx = Math.floor(q.x / CHUNK), ccz = Math.floor(q.z / CHUNK), R2 = 3, near = 1;
+  if (now < chunkT) return; chunkT = now + 220; cycleSwap(); HARB.g.visible = dist(me().x, me().z, HB.x, HB.z) < 330;   /* v3.42 the harbour town is not drawn from far away */ farHome(now); const q = me(), ccx = Math.floor(q.x / CHUNK), ccz = Math.floor(q.z / CHUNK), R2 = 3, near = 1;
   let built = false;
   for (let dz = -R2; dz <= R2 && !built; dz++) for (let dx = -R2; dx <= R2 && !built; dx++) { const cx = ccx + dx, cz = ccz + dz, key = cx + ',' + cz;
     if (CHUNKS.has(key) || Math.hypot(dx, dz) > R2 + .2 || (cx + 1) * CHUNK < WORLD.x0 || cx * CHUNK > WORLD.x1 || (cz + 1) * CHUNK < WORLD.z0 || cz * CHUNK > WORLD.z1) continue;
