@@ -1268,7 +1268,7 @@ export const DAILY = [
   { k: 'charge', ic: '💥', t: 'โจมตีแบบชาร์จ', n: 5, st: ['chargeHits'], d: 'm', lock: 'sword' },
   { k: 'camp', ic: '🏕️', t: 'ยึดแคมป์มอนสเตอร์', n: 1, st: ['wcamps'], d: 'h', lock: 'sword' },
   { k: 'feed', ic: '🍖', t: 'ให้อาหารน้อง', n: 3, st: ['feeds'], d: 'e', lock: 'pet' },
-  { k: 'ride', ic: '🐴', t: 'ขี่ม้าหรืออูฐเดินทาง', n: 3, st: ['horseRide'], d: 'e', lock: 'horse' },   /* v5.91 pets are not ridden any more (plan ข้อ 7) → the horse / camel */
+  { k: 'ride', ic: '🐕', t: 'ขี่น้องเดินทาง', n: 3, st: ['petRide'], d: 'e', lock: 'ridepet' },   /* v5.91 (designer 2 ธ.ค. "ให้แค่ขี่ได้ไปก่อน") riding pets is back → the card is back too */
   { k: 'catch', ic: '🕸️', t: 'จับสัตว์ป่าตัวใหม่', n: 1, st: ['caught'], d: 'h', lock: 'net' },
   { k: 'chest', ic: '📦', t: 'เปิดหีบสมบัติ', n: 2, st: ['chests'], d: 'h' },
   { k: 'visit', ic: '🗺️', t: 'ไปเยือนอาณาจักร', n: 1, visit: 1, d: 'm' },
@@ -1716,10 +1716,10 @@ export const ST = {
 };
 
 /* ================= v5.91 🐾 one adventure pet · ☁️ the dark-cloud wall (plan-progression.md สรุปล่าสุด ข้อ 4 + 7) =================
-   ADV: one pet goes with you (follows · helps fight) · the rest stay home on the isle (PET_EXP.home) · swimmers stay in the water ·
-   cut = the animal skills that are gone (ride dog / cat / whale · hawk · boar · bear) — kept: ⚡ 🌳 🍃 (the tree / the glider) + 🐴 🐪
+   ADV: one pet goes with you (follows · does NOT fight · designer 2 ธ.ค. "ให้แค่ขี่ได้ไปก่อน") · the rest stay home on the isle (PET_EXP.home) · swimmers stay in the water ·
+   cut = the animal skills that are gone (hawk · boar · bear) — riding is back (🐕🐈 the adventure pet on land · 🐋 any whale you own in the water) · kept: ⚡ 🌳 🍃 (the tree / the glider) + 🐴 🐪
    ZGATE: a kingdom is shut by the dark-cloud wall until its chapter is taken at the guild (MQ.order · the one before handed in) ·
    places you have been stay open · the story's end (or the SSS quest) opens everything */
-export const ADV = { noAdv: ['whale', 'duck'], cut: ['shiba', 'cat', 'whale', 'boar', 'hawk', 'bear'] };
+export const ADV = { noAdv: ['whale', 'duck'], cut: ['boar', 'hawk', 'bear'] };
 export const ZGATE = { step: 4, r: 56, n: 240, hint: 5000, h: [1.6, 5.2, 9.4, 13.2], size: [8.5, 10, 11, 9], col: ['#3a2d5e', '#4f3f7a', '#665596', '#7f6fae', '#d4c2ff'], map: [24, 16, 36], mapA: .64, tele: 8 };   /* the wall: puffs every `step` m along the border within `r` m · layers at heights h (sizes) · colours per layer (the last = a lightning flicker) · the map tint · tele: a jump bigger than this = a teleport (not pushed back) */
 

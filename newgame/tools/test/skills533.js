@@ -19,12 +19,12 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8957, OUT = process.arg
     /* the wheel: only pressed skills (v5.90 the tree's 🦅 💥 ⚡) */
     let r = await E(() => { const N = window.__ng; N.setSkSlot('X', 'shiba'); N.setSkSlot('Y', 'whale'); return { X: N.skSlot('X'), A: N.skSlot('A'), Y: N.skSlot('Y') } }); log('wheel', JSON.stringify(r));
     if (r.X !== 'f' || r.A !== 'b' || r.Y !== 'l') errs.push('the X wheel = 🦅 💥 ⚡ (tree) and refuses ride / whale');
-    /* 🐕 ✋ by the dog — v5.91 (plan ข้อ 7) no ride any more */
+    /* 🐕 ✋ by the dog = ride (v5.91b back · the dog is the adventure pet) */
     await E(() => { const N = window.__ng; N.placeMe(300, 300) }); await wait(2500); await clean();
     await E(() => { const N = window.__ng, p = N.S.pets.find(x => x.id === 'p1'); N.buildPet(p, N.me.x + 1.1, N.me.z) }); await wait(900);
-    r = await E(() => ({ ctx: window.__ng.CTX && window.__ng.CTX.k })); log('by the dog', JSON.stringify(r)); if (r.ctx === 'petride') errs.push('v5.91 next to your dog: no ✋ ride (ctx ' + r.ctx + ')');
+    r = await E(() => ({ ctx: window.__ng.CTX && window.__ng.CTX.k })); log('by the dog', JSON.stringify(r)); if (r.ctx !== 'petride') errs.push('next to your dog ✋ = ride (ctx ' + r.ctx + ')');
     await E(() => { const c = window.__ng.CTX; c && c.go && c.go() }); await wait(1200);
-    r = await E(() => ({ ride: !!(window.__ng.HORSE && window.__ng.HORSE.p) })); log('riding', JSON.stringify(r)); if (r.ride) errs.push('v5.91 ✋ by the dog must not mount it'); await clean();
+    r = await E(() => ({ ride: !!(window.__ng.HORSE && window.__ng.HORSE.p) })); log('riding', JSON.stringify(r)); if (!r.ride) errs.push('✋ by the dog should mount it');
     await pg.screenshot({ path: OUT + '/1-ride.png' });
     await E(() => { const N = window.__ng; if (N.HORSE && N.dismount) N.dismount() }); await wait(800);
     /* 🦅 🐻 ⚡ from the wheel */
@@ -40,9 +40,9 @@ const ROOT = path.resolve(__dirname, '../../..'), PORT = 8957, OUT = process.arg
       r = await E(() => { const N = window.__ng; return { bub: !!(N.BUB && N.BUB.on), cd: (N.PSK.boar || 0) - Date.now(), horse: !!N.HORSE, ride: !!N.RIDE } }); await pg.mouse.up(); log('boar', JSON.stringify(r)); if (r.bub) break; await wait(1000) }
     if (r.bub) errs.push('v5.91 holding B: no 🐗 bubble any more (the boar gives no skill)');
     for (let i = 0; i < 20 && await E(() => !!window.__ng.GLIDE); i++) await wait(1000);
-    /* 🐋 deep water — v5.91 no whale ride */
+    /* 🐋 deep water = the whale comes (v5.91b back) */
     await E(() => { const N = window.__ng; if (N.HORSE && N.dismount) N.dismount(); N.placeMe(-12, 0) }); await wait(3000);
-    r = await E(() => ({ swim: !!window.__ng.PL.swim, ride: !!(window.__ng.RIDE && window.__ng.RIDE.whale) })); log('whale', JSON.stringify(r)); if (r.ride || !r.swim) errs.push('v5.91 🐋 in deep water you swim: no whale picks you up');
+    r = await E(() => ({ swim: !!window.__ng.PL.swim, ride: !!(window.__ng.RIDE && window.__ng.RIDE.whale) })); log('whale', JSON.stringify(r)); if (!r.ride) errs.push('🐋 in deep water the whale should pick you up');
     await pg.screenshot({ path: OUT + '/2-whale.png' });
   } catch (e) { errs.push('X ' + e.stack) } finally { await b.close(); srv.kill() }
   if (errs.length) { console.log('ERRORS'); errs.forEach(e => console.log(e)); process.exit(1) } console.log('PASS') })();

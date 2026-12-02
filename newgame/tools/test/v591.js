@@ -1,8 +1,8 @@
 /* v5.91 🐾 one adventure pet · ☁️ the dark-cloud wall (plan-progression.md สรุปล่าสุด ข้อ 4 + 7)
    gate shut → opens after the chapter is handed in + the next guild quest taken · walking / horse / raft / glide stop at the wall · a warp there is refused ·
    a slip across is pushed back · the map shows 🔒 · old saves keep every kingdom they have been to · the story's end opens all ·
-   one adventure pet follows + fights · pet level ≤ player level (the old level waits in p.bank) · pets at home ½ Exp · migration idempotent ·
-   ride dog / cat / whale + boar bubble gone · horse / camel kept
+   one adventure pet follows (v5.91b: does NOT fight) · pet level ≤ player level (the old level waits in p.bank) · pets at home ½ Exp · migration idempotent ·
+   v5.91b (designer 2 ธ.ค. "ให้แค่ขี่ได้ไปก่อน"): riding 🐕🐈 (the adventure pet) / 🐋 (any whale you own, in the water) is back · the wall stops pet riding too · boar bubble / hawk / bear stay gone · horse / camel kept
    NODE_PATH=$(npm root -g) node newgame/tools/test/v591.js outDir  (~5 min · ONLY1=1 = the wall part only · ONLY2=1 = the pet / old-save parts only · mockups: tools/art/shoot-v591.js) */
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../../..'), PORT = 8910, OUT = process.argv[2] || '/tmp/ng_v591', wait = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
@@ -57,6 +57,11 @@ const BORDERS = (pg, w = 'land') => pg.evaluate(w => { const N = window.__ng, L 
       h = await drive(pg, B.yaw, 7000); ok(!h.worst && dB(B, h.last.x, h.last.z) < 2.5, `🐴 riding: up to the wall and stopped (${dB(B, h.last.x, h.last.z).toFixed(1)} m from it)`);
       await E(() => { const N = window.__ng; N.dismount(); N.hurtMon(window.__h, 99999, 'dmg') });
       await clean(pg);
+      // 🐕 riding the adventure pet (v5.91b)
+      r = await E(async B => { const N = window.__ng; N.placeMe(B.ox, B.oz); await new Promise(r => setTimeout(r, 900)); N.mountPet(N.S.pets.find(p => p.id === 'p1')); await new Promise(r => setTimeout(r, 500)); return !!(N.HORSE && N.HORSE.p) }, B); ok(r, '🐕 riding the dog by the wall');
+      h = await drive(pg, B.yaw, 7000); ok(!h.worst && dB(B, h.last.x, h.last.z) < 2.5, `🐕 riding the dog: up to the wall and stopped (${dB(B, h.last.x, h.last.z).toFixed(1)} m from it)`);
+      r = await E(async B => { const N = window.__ng, q = N.me; N.PL.yaw = N.PL.yawT = N.CAM.yaw = B.yaw; for (let i = 0; i < 3; i++) { N.dash(); await new Promise(r => setTimeout(r, 900)) } return { k: N.zgLock(N.me.x, N.me.z), x: N.me.x, z: N.me.z } }, B); ok(!r.k, `🐕 dashing into the wall on the dog: still outside ${JSON.stringify(r)}`);
+      await E(() => window.__ng.dismount()); await clean(pg);
       // 🍃 the glider
       r = await E(async B => { const N = window.__ng; N.placeMe(B.ox, B.oz); await new Promise(r => setTimeout(r, 400)); N.me.y = N.groundH(N.me.x, N.me.z) + 12; N.S.hp = null; N.PL.yaw = N.PL.yawT = N.CAM.yaw = B.yaw; N.S.en = null; N.S.tired = false; N.startPara(); return !!N.GLIDE }, B);
       ok(r, '🍃 gliding toward the wall'); h = await drive(pg, B.yaw, 9000);
@@ -66,6 +71,9 @@ const BORDERS = (pg, w = 'land') => pg.evaluate(w => { const N = window.__ng, L 
       ok(r.hit && !r.lk, `🍃 folded the leaf, landed on the open side (${JSON.stringify(r.v)})`);
       // 🛶 the raft on deep water
       const BWL = await BORDERS(pg, 'water'); ok(BWL.length > 0, `sea borders (deep water) round Vaneya: ${BWL.length}`); const BW = BWL[Math.floor(BWL.length / 2)];
+      if (BW) { r = await E(async B => { const N = window.__ng; N.PSK.whale = 0; N.placeMe(B.ox, B.oz); const t0 = performance.now(); while (performance.now() - t0 < 6000 && !(N.RIDE && N.RIDE.whale)) await new Promise(r => setTimeout(r, 300)); if (!N.RIDE) N.rideWhale(); await new Promise(r => setTimeout(r, 500)); return !!(N.RIDE && N.RIDE.whale) }, BW);
+        ok(r, '🐋 on the whale by the sea wall (it came by itself in deep water)'); h = await drive(pg, BW.yaw, 9000);
+        ok(!h.worst && dB(BW, h.last.x, h.last.z) < 3, `🐋 whale: swam up to the wall and stopped (${dB(BW, h.last.x, h.last.z).toFixed(1)} m from it)`); await E(() => { const N = window.__ng; N.leaveRaft(); N.PSK.whale = Date.now() + 120000 }); await wait(500) }   /* its cool-down keeps it away for the raft */
       if (BW) { r = await E(async B => { const N = window.__ng; N.placeMe(B.ox, B.oz); await new Promise(r => setTimeout(r, 1200)); const b = { id: 'rt591', k: 'raft', done: true, x: B.ox, z: B.oz, r: 0, t0: Date.now() }; N.S.builds.push(b); N.bView(b); N.board(b); await new Promise(r => setTimeout(r, 700)); N.PL.yaw = N.PL.yawT = N.CAM.yaw = B.yaw; return !!N.RIDE }, BW);
         ok(r, '🛶 on the raft by the wall'); h = await drive(pg, BW.yaw, 9000);
         ok(!h.worst && dB(BW, h.last.x, h.last.z) < 3, `🛶 raft: paddled up to the wall and stopped (${dB(BW, h.last.x, h.last.z).toFixed(1)} m from it)`); await E(() => { const N = window.__ng; N.leaveRaft(); N.placeMe(179, 30) }); await wait(800) }
@@ -104,20 +112,20 @@ const BORDERS = (pg, w = 'land') => pg.evaluate(w => { const N = window.__ng, L 
       const op = Object.fromEntries(r.open); ok(op.navalee && op.frosthelm && !op.sylvaren && !op.valkara && !op.luminia, `old save: kingdoms it has been to stay open (navalee · frosthelm) · the rest shut ${JSON.stringify(r.open)}`);
       ok(r.adv === 'p1' && JSON.stringify(r.team) === '["p1"]' && r.advV === 1, `old save: the first friend 🐶 is the adventure pet · team = [p1] (was all 4) ${r.adv} ${JSON.stringify(r.team)}`);
       const p1 = r.pets.find(p => p[0] === 'p1'); ok(p1[1] === 8 && p1[2] === 12, `pet Lv12 > player Lv8 → waits at Lv8 (Lv12 kept in bank) ${JSON.stringify(p1)}`);
-      ok(r.sk.X == null && r.sk.Y == null && r.sk.A === 'f', `old wheel 🐕 🐋 cleared · tree skill kept ${JSON.stringify(r.sk)}`);
-      ok(r.daily && r.daily.base === 2, `daily ride card now counts 🐴 (base rebased to the horse count) ${JSON.stringify(r.daily)}`);
+      ok(r.sk.X == null && r.sk.Y == null && r.sk.A === 'f', `old wheel 🐕 🐋 cleared (they set themselves: ✋ by the pet · deep water) · tree skill kept ${JSON.stringify(r.sk)}`);
+      ok(r.daily && r.daily.base === 4, `daily ride card still counts 🐕 pet rides (v5.91b · not rebased) ${JSON.stringify(r.daily)}`);
       const snap = await E(() => { const S = window.__ng.S; return JSON.stringify([S.zg, S.adv, S.team, S.pets.map(p => [p.id, p.lv, p.bank, p.exp])]) });
       await E(() => { const N = window.__ng; N.advMigrate(); N.zgMigrate(); N.advMigrate(); N.zgMigrate(); N.advFix() }); const snap2 = await E(() => { const S = window.__ng.S; return JSON.stringify([S.zg, S.adv, S.team, S.pets.map(p => [p.id, p.lv, p.bank, p.exp])]) });
       ok(snap === snap2, 'migration run again (advMigrate · zgMigrate): nothing changes');
       await E(() => window.__ng.save && window.__ng.save()); await pg.reload(); await pg.waitForFunction(() => window.__ng && window.__ng.PL, null, { timeout: 120000 }); await wait(2500); await clean(pg);
       const snap3 = await E(() => { const S = window.__ng.S; return JSON.stringify([S.zg, S.adv, S.team, S.pets.map(p => [p.id, p.lv, p.bank, p.exp])]) }); ok(snap3 === snap, 'migration after a reload: the same');
-      // ---- riding is gone · horse / camel kept ----
+      // ---- v5.91b riding is back (🐕🐈🐋) · 🐗 🦅 🐻 stay gone · horse / camel kept ----
       r = await E(() => { const N = window.__ng, K = N.SKILLSX; return { sk: ['shiba', 'cat', 'whale', 'boar', 'hawk', 'bear'].filter(k => K[k]), on: ['shiba', 'cat', 'whale', 'boar'].filter(k => N.skOnX(k)), keep: ['l', 'u', 'glider'].filter(k => K[k]), swim: N.hasAbilityX('swim'), ride: N.D.DAILY.find(t => t.k === 'ride') } });
-      ok(!r.sk.length && !r.on.length && !r.swim, `no animal skills: ride 🐕🐈🐋 · 🐗 bubble · 🦅 🐻 gone ${JSON.stringify(r.sk)} ${JSON.stringify(r.on)}`);
+      ok(JSON.stringify(r.sk) === '["shiba","cat","whale"]' && JSON.stringify(r.on) === '["shiba","whale"]' && r.swim, `riding skills back: 🐕🐈🐋 (🐕 Lv8 · 🐋 Lv6 on · 🐈 Lv3 locked) · 🐗 🦅 🐻 gone · any whale you own rides (not the adventure pet) ${JSON.stringify(r.sk)} ${JSON.stringify(r.on)}`);
       ok(r.keep.length === 3, `kept: ⚡ lightning · 🌳 tree blessing (tree skills) · 🍃 glider ${JSON.stringify(r.keep)}`);
-      ok(r.ride.st[0] === 'horseRide' && r.ride.lock === 'horse', `daily "ride" card = 🐴 horse / 🐪 camel ${JSON.stringify(r.ride)}`);
+      ok(r.ride.st[0] === 'petRide' && r.ride.lock === 'ridepet', `daily "ride" card = ride your pet again ${JSON.stringify(r.ride)}`);
       r = await E(async () => { const N = window.__ng; N.placeMe(20, 2); await new Promise(r => setTimeout(r, 1200)); const e = N.PAX.get('p1'), q = N.me; e.A.root.position.set(q.x + .8, N.groundH(q.x + .8, q.z), q.z); await new Promise(r => setTimeout(r, 400)); const c = N.ctxX(); try { if (c && c.go) c.go() } catch (er) { } await new Promise(r => setTimeout(r, 600)); return { ctx: c && c.k, horse: !!N.HORSE } });
-      ok(r.ctx !== 'petride' && !r.horse, `by the dog + A: no ride (${r.ctx})`); await clean(pg);
+      ok((r.ctx === 'petride' || r.ctx === 'pet') && r.horse, `by the dog + A: ride (${r.ctx})`); await E(() => window.__ng.dismount()); await wait(600); await clean(pg);
       r = await E(async () => { const N = window.__ng, q = N.me; const h = N.monSpawn('horse', q.x + 1.4, q.z, { area: 'wild' }); await new Promise(r => setTimeout(r, 700)); h.tame = 1; N.mountHorse(h); await new Promise(r => setTimeout(r, 400)); const a = N.HORSE === h; N.dismount(); N.hurtMon(h, 99999, 'dmg');
         const c = N.monSpawn('camel', q.x + 1.4, q.z, { area: 'wild' }); await new Promise(r => setTimeout(r, 700)); c.tame = 1; N.mountHorse(c); await new Promise(r => setTimeout(r, 400)); const b2 = N.HORSE === c; N.dismount(); N.hurtMon(c, 99999, 'dmg'); return { a, b: b2 } });
       ok(r.a && r.b, `🐴 horse and 🐪 camel still ride ${JSON.stringify(r)}`);
@@ -125,10 +133,11 @@ const BORDERS = (pg, w = 'land') => pg.evaluate(w => { const N = window.__ng, L 
       await clean(pg); await E(async () => { const N = window.__ng; N.placeMe(20, 2); await new Promise(r => setTimeout(r, 4000)); N.placeMe(33, 4) }); const pp0 = await E(() => { const p = window.__ng.PAX.get('p1').A.root.position; return [p.x, p.z] });
       r = await until(pg, () => { const N = window.__ng, q = N.me, e = N.PAX.get('p1'), p = e.A.root.position; return { ok: Math.hypot(p.x - q.x, p.z - q.z) < 4, d: Math.hypot(p.x - q.x, p.z - q.z), p: [p.x, p.z] } }, null, 45000, 500);
       ok(r.hit && Math.hypot(r.v.p[0] - pp0[0], r.v.p[1] - pp0[1]) > 6, `🐶 the adventure pet follows you 13 m over (it is ${r.v.d.toFixed(1)} m from you · ran ${Math.hypot(r.v.p[0] - pp0[0], r.v.p[1] - pp0[1]).toFixed(1)} m)`);
-      // ---- it fights ----
+      // ---- v5.91b it does NOT fight (v4.28 rule back) ----
       r = await E(async () => { const N = window.__ng, q = N.me; N.S.hp = null; const m = N.monSpawn('slime', q.x + 3, q.z + 1, { area: 'wild', lv: 1 }); m.T.atk = 0; await new Promise(r => setTimeout(r, 600)); m.hit = true; m.aggro = true; window.__m = m; m.hp = 9999; window.__mh0 = m.hp; return true });
-      r = await until(pg, () => { const N = window.__ng, e = N.PAX.get('p1'), m = window.__m; return { ok: e.mode === 'fight' && e.foe === m && m.hp < window.__mh0, mode: e.mode, hp: m.hp } }, null, 25000, 300);
-      ok(r.hit, `🐶 it runs in and fights what you hit (${r.v.mode} · slime HP ${r.v.hp})`); await E(() => { const N = window.__ng; if (N.mons.includes(window.__m)) N.hurtMon(window.__m, 999999, 'dmg') });
+      r = await until(pg, () => { const N = window.__ng, e = N.PAX.get('p1'), m = window.__m; return { ok: e.mode === 'fight' || m.hp < window.__mh0, mode: e.mode, hp: m.hp } }, null, 10000, 300);
+      ok(!r.hit && r.v.hp === 9999, `🐶 the adventure pet does not fight what you hit (${r.v.mode} · slime HP ${r.v.hp})`);
+      r = await E(() => { const N = window.__ng; N.setAdv(N.S.pets.find(p => p.id === 'p3')); N.callPetsX && N.callPetsX(window.__m); return { mode: N.PAX.get('p3').mode } }); ok(r.mode !== 'fight', `🐻 a bear as the adventure pet does not fight either (called in: ${r.mode})`); await E(() => { const N = window.__ng; N.setAdv(N.S.pets.find(p => p.id === 'p1')) }); await wait(800); await E(() => { const N = window.__ng; if (N.mons.includes(window.__m)) N.hurtMon(window.__m, 999999, 'dmg') });
       // ---- level ≤ yours · home pets ½ Exp ----
       r = await E(() => { const N = window.__ng, S = N.S; const P = id => S.pets.find(p => p.id === id); P('p3').lv = 5; P('p3').exp = 0; P('p4').lv = 3; P('p4').exp = 0; P('p2').lv = 6; P('p2').exp = 0; P('p1').exp = 0; P('p1').bank = 12; P('p1').lv = 8;
         const e0 = ['p1', 'p3', 'p4', 'p2'].map(id => P(id).exp); N.petShare(100); const e1 = ['p1', 'p3', 'p4', 'p2'].map(id => P(id).exp); return { e0, e1, cap: P('p1').lv, lv: S.lv } });
@@ -146,8 +155,8 @@ const BORDERS = (pg, w = 'land') => pg.evaluate(w => { const N = window.__ng, L 
       r = await E(() => { const N = window.__ng; return { w: N.setAdv(N.S.pets.find(p => p.id === 'p2')), adv: N.S.adv } }); ok(r.w === false && r.adv === 'p3', `🐋 a swimmer can't be the adventure pet ${JSON.stringify(r)}`);
       await clean(pg); await E(() => window.__ng.openBag('pets')); await wait(1500); r = await E(() => { const t = document.querySelector('#petTop'); return t && t.textContent }); ok(/ผจญภัยอยู่/.test(r || '') && /เปลี่ยนตัว/.test(r || ''), `🎒 → 🐾: the adventure pet on top · 🔄 เปลี่ยนตัว (${(r || '').slice(0, 40)})`);
       await pg.screenshot({ path: OUT + '/v591-bag-pets.png' }); await clean(pg);
-      // swim to a far island spot: no whale comes
-      r = await E(async () => { const N = window.__ng; N.placeMe(-30, 0); await new Promise(r => setTimeout(r, 3000)); return { ride: !!N.RIDE, swim: N.PL.swim } }); ok(!r.ride, `🏊 swimming out to sea: no whale ride ${JSON.stringify(r)}`);
+      // swim out to sea: your whale (at home in the water · not the adventure pet) comes and carries you (v5.91b)
+      r = await E(async () => { const N = window.__ng; N.PSK.whale = 0; N.placeMe(-30, 0); const t0 = performance.now(); while (performance.now() - t0 < 8000 && !(N.RIDE && N.RIDE.whale)) await new Promise(r => setTimeout(r, 300)); return { ride: !!(N.RIDE && N.RIDE.whale), adv: N.S.adv } }); ok(r.ride && r.adv !== 'p2', `🏊 swimming out to sea: the 🐋 picks you up (the adventure pet stays ${r.adv}) ${JSON.stringify(r)}`); await E(() => window.__ng.leaveRaft());
       // old save standing inside a shut kingdom (S.pos) → that kingdom counts as been
       ok(!errs.length, 'no page errors (pets) ' + errs.slice(0, 3).join(' | ')); await ctx.close() }
 

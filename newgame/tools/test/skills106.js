@@ -1,5 +1,6 @@
 /* v4.06 (v4.07: only the skills you have · the pet explains its own) ✨ the bag's skill page · a pet's skill works only from Lv 5 · reaching Lv 5 pops up "you got a skill" (once) · skills you already had: no pop-up
    v5.90 🦅 hawk / 🐻 bear skills left the pets (→ 🌳 tree: 🦅 fly · 💥 burst) · the test uses 🐗 boar (Lv6 = on) + 🐋 whale (Lv4 = locked) · a learned tree skill shows on the ✨ page
+   v5.91 the 🐗 boar bubble is gone (no skill) · v5.91b (designer 2 ธ.ค.) the 🐋 whale ride is back: locked at Lv4 · Lv5 pops up the skill
    NODE_PATH=$(npm root -g) node newgame/tools/test/skills106.js outDir   (~1 min) */
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const fs = require('fs');
 const ROOT = '/home/user/KcalPets', PORT = 8858, OUT = process.argv[2] || '/tmp/ng_skills', wait = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
@@ -15,21 +16,21 @@ const ROOT = '/home/user/KcalPets', PORT = 8858, OUT = process.argv[2] || '/tmp/
       N.petSkillKind('hawk'); await new Promise(r => setTimeout(r, 300)); const lift = !!N.LIFT || (N.PSK.pk || 0) > Date.now(); const L = N.invItems('skill').map(x => x.key), toastT = document.getElementById('toast').textContent, sk = N.skSlot('X');
       return { got0, on, lift, L, toastT, sk } });
     log('start', JSON.stringify(r));
-    if (r.got0.boar || r.got0.whale) errs.push('v5.91 the pets give no skill: nothing marked got (no pop-up)');
-    if (r.on.boar || r.on.whale || r.on.hawk || !r.on.f) errs.push('v5.91 (plan ข้อ 7) boar / whale / hawk = no pet skill · 🌳 🦅 fly learned = on'); if (r.lift) errs.push('v5.90 a hawk pet should not lift you any more');
+    if (r.got0.boar || r.got0.whale) errs.push('v5.91 the boar gives no skill · the Lv4 whale is still locked: nothing marked got (no pop-up)');
+    if (r.on.boar || r.on.whale || r.on.hawk || !r.on.f) errs.push('v5.91 boar / hawk = no pet skill · whale Lv4 = locked · 🌳 🦅 fly learned = on'); if (r.lift) errs.push('v5.90 a hawk pet should not lift you any more');
     if (!/ต้นไม้สกิล/.test(r.toastT)) errs.push('v5.90 the old hawk skill says it moved to the tree'); if (r.sk !== 'f') errs.push('v5.90 the old hawk slot → 🦅 fly');
     if (JSON.stringify(r.L.filter(k => k !== 'kglider')) !== '["kf"]') errs.push('v4.07 the ✨ page lists only the skills you have (v5.90: tree first · v5.91 no 🐗) ' + JSON.stringify(r.L));
     await E(() => window.__ng.openBag('skill')); await wait(1200); await pg.screenshot({ path: OUT + '/page.png' });
     const pageOk = await E(() => !!document.querySelector('.ov .up2g [data-k="kf"]') && !document.querySelector('.ov .up2g [data-k="kboar"]') && !document.querySelector('.ov .up2g [data-k="kwhale"]')); if (!pageOk) errs.push('the bag should open on the ✨ page (🦅 fly · no 🐗 🐋)');
     await E(() => { document.querySelectorAll('.ov').forEach(o => o.remove()); window.__ng.openBag('pets') }); await wait(1000); await E(() => window.__ng.bagA('pph', () => { })); await wait(800); await pg.screenshot({ path: OUT + '/whale-locked.png' });
-    const why = await E(() => [...document.querySelectorAll('.ov')].pop().textContent); log('pet text', why.slice(0, 160)); if (/Lv 5/.test(why) || /สกิล/.test(why)) errs.push('v5.91 the pet menu: no skill / Lv 5 lock any more');
+    const why = await E(() => [...document.querySelectorAll('.ov')].pop().textContent); log('pet text', why.slice(0, 160)); if (!/Lv 5/.test(why)) errs.push('v4.07 the pet should explain its skill and the Lv 5 lock (v5.91b 🐋 ride is back)');
     await E(() => document.querySelectorAll('.ov').forEach(o => o.remove())); await E(() => window.__ng.openBag('pets')); await wait(1000); await E(() => { const c = document.querySelector('.ov .up2g [data-k="pph"]'); c && c.click() }); await wait(800);
-    const det = await E(() => [...document.querySelectorAll('.ov')].pop().textContent); log('pet detail', det.slice(0, 200)); if (!/อยู่ในน้ำ/.test(det) || !/Exp ½/.test(det) || /Lv 5 เพื่อ|🔒 Lv 5/.test(det)) errs.push('v5.91 the whale card: stays in the water (½ Exp) · no skill lock');
+    const det = await E(() => [...document.querySelectorAll('.ov')].pop().textContent); log('pet detail', det.slice(0, 200)); if (!/อยู่ในน้ำ/.test(det) || !/Exp ½/.test(det) || !/🔒 Lv 5/.test(det)) errs.push('v5.91 the whale card: stays in the water (½ Exp) · v5.91b its 🐋 skill locked till Lv 5');
     await E(() => document.querySelectorAll('.ov').forEach(o => o.remove()));
     await E(() => { const N = window.__ng, p = N.S.pets.find(x => x.id === 'ph'); N.petExp(p, 99999) }); await wait(4500);
     const pop = await E(() => { const o = [...document.querySelectorAll('.ov')].pop(); return o ? o.textContent : '' }); await pg.screenshot({ path: OUT + '/gain.png' });
-    log('pop', pop.slice(0, 160)); if (/ได้รับสกิลใหม่/.test(pop)) errs.push('v5.91 reaching Lv 5 gives no pet skill (no pop-up)');
-    const on2 = await E(() => window.__ng.skOn('whale')); log('after', JSON.stringify(await E(() => { const N = window.__ng, p = N.S.pets.find(x => x.id === 'ph'); return { lv: p.lv, on: N.skOn('whale') } }))); if (on2) errs.push('v5.91 the Lv 5 whale has no skill');
+    log('pop', pop.slice(0, 160)); if (!/ได้รับสกิลใหม่/.test(pop)) errs.push('reaching Lv 5 should pop up the new skill (v5.91b 🐋 ride)');
+    const on2 = await E(() => window.__ng.skOn('whale')); log('after', JSON.stringify(await E(() => { const N = window.__ng, p = N.S.pets.find(x => x.id === 'ph'); return { lv: p.lv, on: N.skOn('whale') } }))); if (!on2) errs.push('the Lv 5 whale skill should be on (v5.91b)');
   } catch (e) { errs.push('X ' + e.stack) }
   await b.close(); srv.kill();
   if (errs.length) { console.log('ERRORS\n' + errs.join('\n')); process.exit(1) } console.log('no page errors') })();
