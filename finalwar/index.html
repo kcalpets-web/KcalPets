@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#171225"><title>Final War</title>
+<style>
+@font-face{font-family:fwth;src:url(assets/font-th.ttf)}
+@font-face{font-family:fwnum;src:url(assets/font-num.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0914;color:#f3ead8;font-family:fwth,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#stage{position:absolute;left:50%;top:50%;width:390px;height:844px;transform-origin:50% 50%;background:#171225;overflow:hidden}
+.scr{position:absolute;inset:0;display:none}.scr.on{display:block}
+.n{font-family:fwnum,fwth,sans-serif}
+.ic{image-rendering:pixelated;vertical-align:middle}
+.px{position:absolute;background:#3a2f55;border:3px solid #0c0914;box-shadow:inset 0 3px 0 rgba(255,255,255,.14);
+ clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px)}
+.btn{cursor:pointer;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;text-shadow:0 2px 0 #000;transition:transform .05s}
+.btn:active{transform:translateY(2px)}
+.btn.off{filter:grayscale(.8) brightness(.6);pointer-events:none}
+.t{position:absolute;white-space:nowrap;text-shadow:0 2px 0 #000;line-height:1.25}
+/* title */
+#title{background:linear-gradient(#1d1530,#2a1a24)}
+#logo{position:absolute;left:0;right:0;top:130px;text-align:center}
+#logo h1{margin:0;font-family:fwnum,fwth;font-size:58px;letter-spacing:4px;color:#ffd84a;text-shadow:0 4px 0 #8a2a25,0 8px 0 #000}
+#logo p{margin:10px 0 0;color:#b8acd0;font-size:16px}
+#heroes{position:absolute;left:0;right:0;top:290px;height:120px;display:flex;justify-content:center;align-items:flex-end;gap:4px}
+#heroes img{width:56px;height:56px;image-rendering:pixelated}
+.tbtn{position:absolute;left:70px;width:250px;height:58px;font-size:20px}
+#langBtn{position:absolute;right:14px;top:14px;width:70px;height:40px;font-size:15px}
+#helpBox{position:absolute;left:16px;right:16px;top:70px;bottom:70px;padding:16px;font-size:14px;line-height:1.55;overflow:auto;display:none;z-index:5;touch-action:pan-y}
+#helpBox h3{margin:6px 0;color:#ffd84a;font-size:17px}
+/* game */
+#bcv{position:absolute;left:11px;top:86px;width:368px;height:368px;image-rendering:pixelated}
+#traits{position:absolute;left:8px;right:8px;top:56px;height:26px;display:flex;gap:3px;overflow:hidden}
+.chip{flex:none;height:24px;padding:0 4px 0 3px;display:flex;align-items:center;gap:4px;font-size:12px;background:#241c36;border:2px solid #0c0914;color:#8a7ea8;cursor:pointer}
+.chip i{width:10px;height:10px;display:block;border:2px solid #0c0914}
+.chip.on{background:#3a3058;color:#fff2a8}.chip.on2{background:#5a4a20;color:#ffe27a}
+.slot{position:absolute;width:42px;height:42px;background:#2a2238;border:2px solid #0c0914;box-shadow:inset 0 3px 0 #3a3050}
+.slot img.u,.card img.u{position:absolute;left:1px;top:-2px;width:38px;height:38px;image-rendering:pixelated;pointer-events:none}
+.stars{position:absolute;left:0;right:0;bottom:-3px;display:flex;justify-content:center;pointer-events:none}
+.stars img{width:9px;height:9px;margin:0 -1px}
+.card{position:absolute;top:30px;width:66px;height:96px;background:#0c0914;cursor:pointer}
+.card .in{position:absolute;inset:2px;background:#8a9aa8}
+.card .pic{position:absolute;left:2px;right:2px;top:2px;height:58px;background:#2a2238}
+.card img.u{left:7px;top:6px;width:48px;height:48px}
+.card .nm{position:absolute;left:4px;top:60px;font-size:11px;line-height:14px}
+.card .rc{position:absolute;left:4px;top:76px;font-size:10px;line-height:14px;color:#cfc4e8}
+.card .cs{position:absolute;right:4px;top:76px;font-size:13px;color:#ffd84a;display:flex;align-items:center;gap:2px}
+.card .mg{position:absolute;left:2px;right:2px;top:2px;background:#ffe27a;color:#3a2a10;font-size:10px;text-align:center;text-shadow:none}
+.card.empty{background:#0c0914;opacity:.5;cursor:default}.card.empty .in{background:#1b1424}
+.card.poor{filter:brightness(.55)}
+#drag{position:absolute;width:48px;height:48px;image-rendering:pixelated;pointer-events:none;display:none;z-index:20;filter:drop-shadow(0 6px 0 rgba(0,0,0,.4))}
+.ov{position:absolute;inset:0;background:rgba(8,6,14,.72);display:none;z-index:30}
+.ov.on{display:block}
+.ov .box{left:24px;right:24px;padding:16px}
+.row{display:flex;align-items:center;gap:8px}
+#toast{position:absolute;left:0;right:0;top:420px;text-align:center;z-index:40;pointer-events:none;opacity:0;transition:opacity .2s}
+#toast span{display:inline-block;background:#0c0914;border:2px solid #ffd84a;padding:6px 12px;font-size:14px}
+.sbtn{height:34px;padding:0 10px;font-size:14px}
+.stand{display:flex;align-items:center;gap:6px;padding:4px 6px;margin:3px 0;background:#241c36;border:2px solid #0c0914;font-size:14px}
+.stand.me{background:#2e3d6a}.stand.dead{opacity:.45}
+.stand .hpb{width:70px;height:8px;background:#0c0914;position:relative}.stand .hpb i{position:absolute;left:1px;top:1px;bottom:1px;background:#e0503f}
+.stand img.mini{width:20px;height:20px;image-rendering:pixelated;margin-right:-4px}
+</style></head><body>
+<div id="stage">
+  <!-- title -->
+  <div id="title" class="scr on">
+    <div id="langBtn" class="px btn" data-act="lang">EN</div>
+    <div id="logo"><h1>FINAL WAR</h1><p id="tSub"></p></div>
+    <div id="heroes"></div>
+    <div id="tNew" class="px btn tbtn" style="top:470px;background:#c2402e" data-act="new"></div>
+    <div id="tCont" class="px btn tbtn" style="top:542px;background:#2e5a8a" data-act="cont"></div>
+    <div id="tHelp" class="px btn tbtn" style="top:614px;background:#3a2f55" data-act="help"></div>
+    <div id="helpBox" class="px"></div>
+    <div class="t" id="tVer" style="left:0;right:0;bottom:14px;text-align:center;font-size:12px;color:#6a5e88"></div>
+  </div>
+  <!-- game -->
+  <div id="game" class="scr">
+    <div class="px btn" style="left:8px;top:8px;width:44px;height:42px" data-act="back" id="gBack"></div>
+    <div class="px" style="left:58px;top:8px;width:212px;height:42px" id="oppBox"></div>
+    <div class="px" style="left:274px;top:8px;width:56px;height:42px;background:#5a2a2a" id="roundBox"></div>
+    <div class="px btn" style="left:334px;top:8px;width:48px;height:42px;background:#4a3a20" data-act="stand" id="rankBtn"></div>
+    <div id="traits"></div>
+    <canvas id="bcv" width="736" height="736"></canvas>
+    <div class="px" style="left:8px;top:462px;width:374px;height:46px;background:#2e3d6a" id="pbar"></div>
+    <div class="t" style="left:12px;top:510px;font-size:12px;color:#b8acd0" id="benchLbl"></div>
+    <div id="bench"></div>
+    <div class="px" style="left:8px;top:578px;width:374px;height:134px;background:#3b2a1e" id="shop"></div>
+    <div id="actions"></div>
+    <div class="t" style="left:10px;top:808px;font-size:11px;color:#9a8eb8;white-space:normal;width:370px" id="hint"></div>
+    <img id="drag" alt="">
+  </div>
+  <div id="ovInfo" class="ov"></div>
+  <div id="ovStand" class="ov"></div>
+  <div id="ovRes" class="ov"></div>
+  <div id="toast"><span></span></div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/ui.js"></script>
+</body></html>
