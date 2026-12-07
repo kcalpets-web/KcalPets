@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:kth;src:url(../../../src/assets/font-kpd-thai.ttf)}
+@font-face{font-family:knum;src:url(../../../src/assets/font-kpd-num.ttf)}
+html,body{margin:0;background:#120e1c}
+#app{position:relative;width:390px;height:844px;overflow:hidden;font-family:kth,sans-serif;color:#f3ead8}
+canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+.t{position:absolute;white-space:nowrap;text-shadow:0 2px 0 #000}
+.n{font-family:knum,kth,sans-serif}
+</style></head><body>
+<div id="app"><canvas id="c" width="390" height="844"></canvas></div>
+<script>
+const W=390,H=844,cv=document.getElementById('c'),x=cv.getContext('2d'),app=document.getElementById('app');
+x.imageSmoothingEnabled=false;
+function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(a,b,w,h)}
+function T(s,l,t,sz,col,extra){const d=document.createElement('div');d.className='t'+(extra||'');d.textContent=s;d.style.cssText+=`left:${l}px;top:${t}px;font-size:${sz}px;color:${col||'#f3ead8'}`;app.appendChild(d);return d}
+// pixel panel (9-slice style, chunky border)
+function panel(a,b,w,h,fill,edge,hi){R(a+3,b,w-6,h,edge);R(a,b+3,w,h-6,edge);R(a+3,b+3,w-6,h-6,fill);R(a+6,b+3,w-12,3,hi||'rgba(255,255,255,.14)')}
+const P={k:'#1b1424',g:'#c3ccd6',G:'#7b8796',s:'#f2c9a0',S:'#c98f68',b:'#3d6fd1',B:'#263f88',r:'#d24a3c',R:'#8a2a25',y:'#f2c14e',Y:'#b07a1c',w:'#eef3f8',h:'#7a4a2a',d:'#3a2a20',p:'#8a4fd1',P:'#4e2a86',n:'#55b05e',N:'#2d6b3a',o:'#e0782f',x:'#3a3550',X:'#24202f',c:'#8ff0ff',m:'#a35a3a',e:'#ffffff'};
+const SP={
+knight:[
+"....kkkk....",
+"...kggggk...",
+"..kgGggGgk..",
+"..kgkkkkgk.k",
+"..kgseesgkkw",
+"...kgggGk.kw",
+"..kbbybbbk.w",
+".kgbbybbbgkh",
+".kskbbbbksky",
+"..kBbbbbBk..",
+"..kgk..kgk..",
+"..kdk..kdk.."],
+archer:[
+"....kkkk..h.",
+"...kNnnNk.hk",
+"..kNnnnnNkh.",
+"..kNseesNk.h",
+"..kNssssNk.h",
+"...kNNNNk..h",
+"..knnynnnk.h",
+".ksknnynnkkh",
+"..kNnnnnNkh.",
+"..kNNkkNNk..",
+"..kmk..kmk..",
+"..kdk..kdk.."],
+mage:[
+".....kk.....",
+"....kPPk....",
+"...kPpPPk..c",
+"..kPpPPPPk.k",
+".kPPPPPPPPkh",
+"..kseessk..h",
+"..kpPyyPpk.h",
+".kspPPPPpskh",
+"..kpPppPpk.h",
+"..kPpppppPkh",
+".kPPPPPPPPk.",
+"..kkkkkkkk.."],
+berserker:[
+"..kkk..kkk..",
+"...krkkrk...",
+"..kmmmmmmk..",
+"..kmeSSemk.k",
+"..kSSSSSSkkg",
+"..kSmrrmSkgG",
+".kSSkRRkSSkh",
+"kSSkRRRRkSSk",
+".kkRRrrRRkh.",
+"..kRRRRRRk..",
+"..kmk..kmk..",
+"..kdk..kdk.."],
+assassin:[
+"....kkkk....",
+"...kxxxxk...",
+"..kxXXXXxk..",
+"..kxkrrkxk..",
+"..kxXXXXxk..",
+"...kxxxxk...",
+"..kXxxxxXk..",
+".kwkXrrXkwk.",
+".kgkXXXXkgk.",
+"..kXXxxXXk..",
+"..kxk..kxk..",
+"..kXk..kXk.."],
+defender:[
+"...kkkkkk...",
+"..kYyyyyYk..",
+".kYykkkkyYk.",
+".kYkseeskYk.",
+"kkkYyyyyYk..",
+"kyYkkkkkkYk.",
+"kyyYkyyykYk.",
+"kyrrykyYYYk.",
+"kyyYkyyykYk.",
+"kyYkYYYYkk..",
+"kkk.kYkYk...",
+"....kdkdk..."]};
+function spr(name,px,py,sc,team){const m=SP[name];for(let j=0;j<12;j++)for(let i=0;i<12;i++){let ch=m[j][i];if(ch==='.')continue;let c=P[ch];
+ if(team==='e'){if(ch==='b')c='#c23a3a';if(ch==='B')c='#7a1f22';if(ch==='n')c='#c25a3a';if(ch==='N')c='#7a3022';if(ch==='p')c='#c2485a';if(ch==='P')c='#6e2033';}
+ R(px+i*sc,py+j*sc,sc,sc,c)}}
+// coin & heart icons
+const COIN=["..kkkk..",".kyyyyk.","kyyeYyyk","kyyYyyYk","kyyYyyYk","kyyyYYyk",".kYyyYk.","..kkkk.."];
+const HEART=[".kk..kk.","krrkkrrk","krerrrrk","krrrrrrk",".krrrrk.","..krrk..","...kk...","........"];
+const STAR=["...k...","..kyk..","kkyyykk",".kyyyk.","kyk.kyk","k.....k"];
+function ico(m,px,py,sc){m.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.')R(px+i*sc,py+j*sc,sc,sc,P[ch])}))}
+
+// ===== background
+R(0,0,W,H,'#171225');
+for(let i=0;i<40;i++)R((i*97)%W,(i*53)%120,2,2,'#2a2340');
+
+// ===== top bar
+panel(8,10,44,40,'#3a2f55','#0c0914');           // back
+x.fillStyle='#f3ead8';[[0,0],[1,-1],[1,1],[2,-2],[2,2]].forEach(()=>{});
+R(20,28,20,4,'#f3ead8');R(22,24,4,4,'#f3ead8');R(22,32,4,4,'#f3ead8');R(26,20,4,4,'#f3ead8');R(26,36,4,4,'#f3ead8');
+panel(60,10,322,40,'#3a2f55','#0c0914');
+spr('mage',66,14,2.6,'e');
+T('คู่แข่ง AI',102,13,15,'#ff9a8a');
+ico(HEART,102,33,1.6);R(118,36,150,8,'#0c0914');R(120,38,146*0.86,4,'#e0503f');T('86',272,27,15,'#ff9a8a',' n');
+panel(306,14,70,32,'#5a2a2a','#0c0914','rgba(255,200,150,.2)');T('รอบ 4',318,18,15,'#ffd28a');
+
+// ===== board
+const BX=19,BY=66,CS=44;
+panel(BX-8,BY-8,CS*8+16,CS*8+16,'#2a2238','#0c0914');
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){const px=BX+c*CS,py=BY+r*CS,ev=(r+c)%2;
+ let a,b;if(r<4){a=ev?'#5a7a3a':'#527034';b='#46622c'}else{a=ev?'#6a9a44':'#62903e';b='#527e33'}
+ R(px,py,CS,CS,a);R(px,py+CS-3,CS,3,b);
+ if((r*7+c*3)%5===0){R(px+8,py+10,2,4,'#7fb556');R(px+11,py+8,2,6,'#7fb556')}
+ if((r*5+c)%7===0){R(px+30,py+28,3,3,'#e8d98a')}}
+// enemy half tint & midline
+x.fillStyle='rgba(120,20,30,.18)';x.fillRect(BX,BY,CS*8,CS*4);
+R(BX,BY+CS*4-2,CS*8,4,'#f3ead8');for(let i=0;i<CS*8;i+=12)R(BX+i,BY+CS*4-2,6,4,'#b8a888');
+// placeable zone (rows 5-7) highlight
+x.strokeStyle='rgba(143,240,255,.85)';x.lineWidth=2;x.setLineDash([6,4]);x.strokeRect(BX+1,BY+CS*5+1,CS*8-2,CS*3-2);x.setLineDash([]);
+// enemy units
+function unit(name,c,r,team,stars,hp){const px=BX+c*CS+4,py=BY+r*CS+1;
+ R(px+6,py+36,24,4,'rgba(0,0,0,.35)');spr(name,px,py+2,3,team);
+ R(px+2,py-3,32,5,'#0c0914');R(px+3,py-2,30*hp,3,team==='e'?'#e0503f':'#5fd36a');
+ for(let s=0;s<stars;s++)ico(STAR,px+4+s*9,py+36,1.2);}
+unit('defender',3,1,'e',1,1);unit('archer',1,0,'e',2,1);unit('mage',5,0,'e',1,1);unit('berserker',4,2,'e',1,1);
+// our units (Lv.3 -> 3 placed)
+unit('knight',3,5,'a',2,1);unit('assassin',1,6,'a',1,1);
+// drag ghost
+x.globalAlpha=.5;spr('mage',BX+6*CS+4,BY+6*CS+3,3,'a');x.globalAlpha=1;
+x.strokeStyle='#ffe27a';x.lineWidth=3;x.strokeRect(BX+6*CS+2,BY+6*CS+2,CS-4,CS-4);
+// slots count tag
+
+
+// ===== player bar
+const PB=BY+CS*8+20;
+panel(8,PB,374,46,'#2e3d6a','#0c0914');
+ico(HEART,18,PB+15,2);T('100',38,PB+10,18,'#ffb0a0',' n');
+panel(90,PB+8,58,30,'#4a3a80','#0c0914');T('Lv.3',100,PB+11,16,'#fff2a8',' n');
+R(156,PB+12,100,10,'#0c0914');R(158,PB+14,96*6/16,6,'#7fd0ff');T('exp 6/16',156,PB+24,10,'#d8f0ff',' n');T('วาง 3/3',224,PB+21,11,'#8ff0ff');
+ico(COIN,282,PB+13,2.4);T('12',306,PB+10,20,'#ffd84a',' n');T('+1',336,PB+14,12,'#9be08a',' n');
+
+// ===== bench
+const BB=PB+66;
+T('สำรอง',12,BB-2,13,'#b8acd0');
+for(let i=0;i<8;i++){const px=12+i*46,py=BB+16;R(px,py,42,42,'#0c0914');R(px+2,py+2,38,38,'#2a2238');R(px+2,py+2,38,3,'#3a3050')}
+x.globalAlpha=.3;spr('mage',12+6,BB+19,3,'a');x.globalAlpha=1;ico(STAR,22,BB+50,1.2);
+spr('knight',12+46+6,BB+19,3,'a');ico(STAR,68,BB+50,1.2);spr('archer',12+92+6,BB+19,3,'a');ico(STAR,114,BB+50,1.2);
+
+// ===== shop
+const SB=BB+80;
+panel(8,SB,374,132,'#3b2a1e','#0c0914','rgba(255,220,160,.15)');
+T('ร้าน',20,SB+4,15,'#ffd28a');T('สุ่มใหม่ทุกรอบ',64,SB+7,12,'#b89a7a');
+const shop=[['berserker','Berserker',2],['defender','Defender',2],['knight','Knight',1],['assassin','Assassin',3],['archer','Archer',1]];
+const rc={1:'#8a9aa8',2:'#4aa0e0',3:'#c070f0'};
+shop.forEach(([k,nm,cost],i)=>{const px=16+i*72,py=SB+30;
+ R(px,py,66,94,'#0c0914');R(px+2,py+2,62,90,rc[cost]);R(px+4,py+4,58,60,'#2a2238');
+ spr(k,px+15,py+10,3,'a');
+ R(px+4,py+66,58,24,'#1b1424');
+ T(nm,px+6,py+63,11,'#f3ead8');ico(COIN,px+6,py+80,1.3);T(String(cost),px+18,py+74,12,'#ffd84a',' n');
+ if(i===2){R(px+2,py+2,62,4,'#ffe27a');T('×2 → ★★',px+4,py+46,11,'#ffe27a')}
+});
+
+// ===== buttons
+const UB=SB+150;
+panel(8,UB,120,58,'#2e5a8a','#0c0914');T('ซื้อ EXP',30,UB+5,16,'#e8f4ff');ico(COIN,30,UB+35,1.6);T('2 = +2 exp',46,UB+31,12,'#ffd84a',' n');
+// mode toggle
+panel(136,UB,118,58,'#1b1424','#0c0914');
+panel(140,UB+4,56,50,'#4fb05a','#0c0914','rgba(255,255,255,.25)');T('เล่นเอง',146,UB+15,14,'#0c1a0e');
+T('ออโต้',206,UB+15,14,'#8a7ea8');R(196,UB+8,2,42,'#3a3050');
+T('AI วางให้',198,UB+36,10,'#6a5e88');
+panel(262,UB,120,58,'#c2402e','#0c0914','rgba(255,220,180,.3)');T('เริ่มสู้!',290,UB+12,20,'#fff2d8');
+// sword icon
+const SW=["......kk","....kwwk","...kwwk.",".kkwwk..","kyykk...",".kyk....","kkyk...."];ico(SW,270,UB+18,2.4);
+
+// mode caption
+T('เล่นเอง: ลากยูนิตจากสำรองลงช่องเส้นประ · ออโต้: AI ซื้อและวางให้',12,UB+64,11,'#9a8eb8');
+</script></body></html>
