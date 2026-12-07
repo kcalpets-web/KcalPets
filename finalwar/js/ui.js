@@ -474,7 +474,7 @@
     if (a === 'help') { $('helpBox').innerHTML = helpHTML(); $('helpBox').style.display = 'block'; return; }
     if (a === 'helpClose') { $('helpBox').style.display = 'none'; return; }
     if (a === 'title') { save(); showTitle(); return; }
-    if (a === 'back') { if (fight || confirm(L('backQ'))) { if (fight) return; save(); showTitle(); } return; }
+    if (a === 'back') { if (fight) return; save(); showTitle(); return; }
     if (a === 'stand') { showStand(); return; }
     if (a === 'closeStand') { $('ovStand').classList.remove('on'); return; }
     if (a === 'closeInfo') { $('ovInfo').classList.remove('on'); return; }
