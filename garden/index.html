@@ -117,7 +117,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <script>
 {
 'use strict';
-const VER='0.5.1';
+const VER='0.5.3';
 const KEY='tinygarden_save_v1';
 const COLS=12, ROWS=10, TS=16;
 const GXT=7, GYT=10;
@@ -185,6 +185,7 @@ const ART={
  apple:["....kk..","...kGk..",".kkkgkk.","krrwrrrk","krwrrrrk","krrrrrRk","kRrrrRRk",".kkkkkk."],
  orange:["....gk..","...kgGk.",".kkkkkk.","kooyoook","koyooook","koooooOk","kOoooOOk",".kkkkkk."],
  peach:["...kg...","..kgGk..",".kkkkkk.","kppwpppk","kpwppPpk","kpppPPpk","kPpppPPk",".kkkkkk."],
+ pin:[".kkkkk.","kpppppk","kpwpppk",".kpppk.","..kpk..","...k..."],
  arrow:["....k....","...kyk...","..kyyyk..",".kyyyyyk.","kkkyyykkk","..kyyyk..","..kyyyk..","..kkkkk.."],
  stone:["..kkkk..",".ksssSk.","ksssssSk","kSsssSSk","kSSSSSSk",".kkkkkk."],
  ore:["..kkkk..",".ksyySk.","kssssySk","kSyssSSk","kSSSySSk",".kkkkkk."],
@@ -675,8 +676,8 @@ function render(){
   if(SCN==='village')npcs.forEach(n=>{if(inView(n.x,n.y,30))list.push([n.y,()=>drawNpc(n)])});
   if(SCN==='beach')crabs.forEach(c=>{if(c.on&&inView(c.x,c.y,20))list.push([c.y,()=>ds(SP.crab,c.x,c.y-((c.vx&&Math.sin(T*20)>0)?1:0))])});
   list.push([P.y,drawKid]);if(SCN==='farm')list.push([pet.y,drawPet]);
-  list.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
-  EXITS.forEach(drawExit);
+  drawMark(false);list.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
+  EXITS.forEach(drawExit);drawMark(true);
   const home=farm&&props.find(p=>p.k==='home');if(home&&((T*1.2)%1)<0.02)part('smoke',home.tx*TS+32,home.ty*TS+6,{vx:4,vy:-6,life:3});
   const dk=darkness();
   flies.forEach((f,k)=>{f.a+=0.016;const x=Math.round(f.x+Math.sin(f.a*.7+k)*20),y=Math.round(f.y+Math.sin(f.a*1.3+k*2)*10);if(!inView(x,y,4)||dk>=.4)return;
@@ -863,6 +864,9 @@ function deliver(id){const o=S.orders[id];if(!canDo(o))return;o.items.forEach(([
   if(S.tut===3)S.tut=4;save();hud()}
 
 /* ================= input ================= */
+/* ลูกศรบอกจุดที่แตะเดิน: ถ้าการแตะครั้งนี้สร้างทางเดินใหม่ ให้ปักหมุดที่ช่องที่แตะ (หรือปลายทางถ้าไปไม่ถึง) */
+let mark=null,pathB=null;
+cv.addEventListener('pointerdown',()=>{pathB=P.path});
 cv.addEventListener('pointerdown',e=>{
   audioInit();if(dlgOpen||fading)return;
   if(fish.phase){fishTap();return}
@@ -888,6 +892,13 @@ cv.addEventListener('pointerdown',e=>{
   queue=[];P.act=null;const ex=exitAt(tx,ty);if(ex&&Math.floor(P.x/TS)===tx&&Math.floor(P.y/TS)===ty){goScene(ex.to,ARRIVE[SCN+'>'+ex.to]);return}
   const p=plan(tx,ty,false);if(p){P.path=p;if(p.far)toast(t('cantReach'))}
 });
+cv.addEventListener('pointerdown',e=>{if(P.path===pathB||!P.path.length)return;const r=cv.getBoundingClientRect(),wx=cam.x+(e.clientX-r.left)/r.width*VW,wy=cam.y+(e.clientY-r.top)/r.height*VH;
+  let x=Math.floor(wx/TS)*TS+8,y=Math.floor(wy/TS)*TS+12;if(P.path.far||!P.act){const q=P.path[P.path.length-1];x=q[0];y=q[1]}mark={x,y,a:1}});
+function drawMark(top){if(!mark)return;if(!P.path.length&&top){mark.a-=.08;if(mark.a<=0){mark=null;return}}g.globalAlpha=mark.a;
+  const x=Math.round(mark.x),y=Math.round(mark.y);
+  if(!top){const k=(T*3)%1,rw=3+Math.round(k*3);g.fillStyle=PAL.w;g.globalAlpha=mark.a*(1-k*.7);g.fillRect(x-rw,y-1,rw*2+1,1);g.fillRect(x-rw+1,y-2,rw*2-1,1);g.fillRect(x-rw+1,y,rw*2-1,1)}
+  else ds(SP.pin,x,y-5-Math.round(Math.abs(Math.sin(T*5))*3));
+  g.globalAlpha=1}
 
 /* ================= sound ================= */
 let AC=null;
