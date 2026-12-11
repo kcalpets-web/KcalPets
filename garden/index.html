@@ -27,6 +27,10 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 .ib img{width:24px;height:24px;image-rendering:pixelated}
 #stage{flex:1;position:relative;min-height:0;margin:2px 8px 0;border-radius:16px;box-shadow:0 0 0 3px var(--ink),0 6px 0 3px var(--ink);overflow:hidden;background:#5fb7e6}
 #cv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;display:block;touch-action:none;-webkit-touch-callout:none}
+#zoomb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+#zoomb button{width:38px;height:38px;border-radius:12px;border:2px solid var(--ink);background:rgba(255,248,239,.94);box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;padding:0}
+#zoomb button:disabled{opacity:.4;box-shadow:none}#zoomb button:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
+#zoomb img{width:27px;height:27px;image-rendering:pixelated}
 #zone{position:absolute;left:10px;top:10px;background:rgba(255,248,239,.92);border:2px solid var(--ink);border-radius:12px;padding:2px 10px;font-weight:700;font-size:13px;pointer-events:none}
 #toast{position:absolute;top:44px;left:50%;transform:translate(-50%,-6px);background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:6px 14px;font-weight:700;font-size:14px;box-shadow:0 3px 0 var(--ink);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:88%;text-align:center;z-index:3}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -121,7 +125,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
     <div class="sp"></div>
     <div class="pill" style="padding:2px 6px"><img id="i-wx" alt=""></div>
   </div>
-  <div id="stage"><canvas id="cv"></canvas><div id="fade"></div><div id="zone"></div><div id="toast"></div><div id="tip"></div><div id="pop"></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="fade"></div><div id="zone"></div><div id="toast"></div><div id="tip"></div><div id="zoomb"><button id="zin" aria-label="zoom in"><img id="i-zin" alt=""></button><button id="zout" aria-label="zoom out"><img id="i-zout" alt=""></button></div><div id="pop"></div>
     <div id="fishui"><div id="ftext"></div><div class="flab"><span id="fl1"></span><div id="fbar"><div id="fzone"></div></div></div><div class="flab"><span id="fl2"></span><div id="ften"><div id="ftfill"></div></div></div></div></div>
   <nav id="dock">
     <button id="chip" aria-label="seeds"><img id="chipimg" alt=""><span id="chipn">0</span></button>
@@ -139,7 +143,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <script>
 {
 'use strict';
-const VER='0.5.8';
+const VER='0.5.9';
 const KEY='tinygarden_save_v1';
 const COLS=12, ROWS=10, TS=16;
 const GXT=7, GYT=10;
@@ -220,6 +224,8 @@ const ART={
  birdhouse:["....kk....","...krrk...","..krrrrk..",".krrrrrrk.","krrrrrrrrk","kkmmmmmmkk",".kmmkkmmk.",".kmkeekmk.",".kmmkkmmk.",".kmmmmmmk.",".kkkkkkkk.","....kBk...","....kBk...","....kBk...","....kBk...","...kkkkk.."],
  planter:[".p..y...u..p..","pyp.yoy.uyu.py",".pG..G...G..p.","..G..G...G..G.","kkkkkkkkkkkkkk","knnnnnnnnnnnnk","kbbbbbbbbbbbbk","knnnnnnnnnnnnk","kbbbbbbbbbbbbk","kkkkkkkkkkkkkk"],
  stonelamp:["...kkkk...","..kSSSSk..",".kSSSSSSk.","kkkkkkkkkk",".kShhhhSk.",".kSyyyySk.",".kShhhhSk.","kkkkkkkkkk","..kSSSSk..","...kSSk...","...kSSk...","...kSSk...","..kSSSSk..",".kSssssSk.","kSSSSSSSSk","kkkkkkkkkk"],
+ zin:["..kkkk...",".kwwwwk..","kwwkkwwk.","kwkkkkwk.","kwwkkwwk.",".kwwwwk..","..kkkkkk.","......kkk",".......kk"],
+ zout:["..kkkk...",".kwwwwk..","kwwwwwwk.","kwkkkkwk.","kwwwwwwk.",".kwwwwk..","..kkkkkk.","......kkk",".......kk"],
  bulb:["..kkkk..",".khhyyk.","khyyyyyk","kyyyyyyk","kyyyyyyk",".kyyyYk.","..kyYk..","..kSSk..","..kssk..","...kk..."],
  excl:[".kk.",".kyk","kyyk","kyyk",".kk.",".kk."]
 };
@@ -645,10 +651,14 @@ let buf=mk(VW,VH),g=buf.getContext('2d');
 const cam={x:0,y:0};let paint=null;  // paint = กำลังลากนิ้วผ่านแปลง (ดู input)
 function layout(){
   const st=$('stage');const aw=st.clientWidth,ah=st.clientHeight;
-  SCALE=aw>=600?4:3;VW=Math.ceil(aw/SCALE);VH=Math.ceil(ah/SCALE);
-  buf=mk(VW,VH);g=buf.getContext('2d');const dpr=window.devicePixelRatio||1;
-  cv.style.width=VW*SCALE+'px';cv.style.height=VH*SCALE+'px';cv.width=Math.round(VW*SCALE*dpr);cv.height=Math.round(VH*SCALE*dpr);cx.imageSmoothingEnabled=false;
-  camTo(true)}
+  const dpr=window.devicePixelRatio||1,zd=Math.max(2,Math.round((aw>=600?4:3)*dpr*ZL[zoomI]));SCALE=zd/dpr;VW=Math.ceil(aw/SCALE);VH=Math.ceil(ah/SCALE);
+  buf=mk(VW,VH);g=buf.getContext('2d');
+  cv.style.width=VW*SCALE+'px';cv.style.height=VH*SCALE+'px';cv.width=VW*zd;cv.height=VH*zd;cx.imageSmoothingEnabled=false;
+  camTo(true);zoomUI()}
+/* ซูม: 3 ระดับ (ใกล้ · กลาง · กว้าง) · หนีบนิ้ว / ปุ่ม +− / ล้อเมาส์ */
+const ZL=[1,2/3,.45];let zoomI=0;
+function setZoom(i){i=Math.max(0,Math.min(ZL.length-1,i));if(i===zoomI)return;zoomI=i;S.zoom=i;closePop();layout();sfx('pop')}
+function zoomUI(){const a=$('zin'),b=$('zout');if(!a)return;a.disabled=zoomI===0;b.disabled=zoomI===ZL.length-1}
 function camTo(snap){const cl=(v,m,view)=>m<view?Math.round((m-view)/2):Math.max(0,Math.min(m-view,v));
   // กล้องเป็นจำนวนเต็มและผูกกับตำแหน่งที่ปัดแล้วของตัวละคร → ตัวละครไม่สั่นตอนเดิน
   const tx=cl(Math.round(P.x)-(VW>>1),MW*TS,VW),ty=cl(Math.round(P.y)-(VH>>1)-8,MH*TS,VH);
@@ -972,6 +982,13 @@ function deliver(id){const o=S.orders[id];if(!canDo(o))return;o.items.forEach(([
   if(S.tut===3)S.tut=4;save();hud()}
 
 /* ================= input ================= */
+const PT=new Map();let pinch0=0,wheelT=0;
+cv.addEventListener('pointerdown',e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size>=2){e.stopImmediatePropagation();const [a,b]=[...PT.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  paint=null;P.path=[];P.act=null;queue=[];mark=null;closePop()}});
+cv.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size<2)return;e.stopImmediatePropagation();
+  const [a,b]=[...PT.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(!pinch0)return;if(d/pinch0>1.3){setZoom(zoomI-1);pinch0=d}else if(d/pinch0<.77){setZoom(zoomI+1);pinch0=d}});
+const ptUp=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch0=0};addEventListener('pointerup',ptUp);addEventListener('pointercancel',ptUp);
+cv.addEventListener('wheel',e=>{e.preventDefault();const now=Date.now();if(now-wheelT<250)return;wheelT=now;setZoom(zoomI+(e.deltaY>0?1:-1))},{passive:false});
 /* ลากนิ้วผ่านแปลงผัก = ทำทุกช่องที่ลากผ่าน (ปลูก/รดน้ำ/เก็บ/ถาง) · แตะดินว่างช่องเดียว = เมนูเลือกเมล็ดเด้งตรงนั้น */
 let popOn=false,popAt=null,popFn=null;
 function qTile(i){if(queue.indexOf(i)<0&&!(P.act&&P.act.k==='tile'&&P.act.i===i)){if(!P.act&&!P.path.length&&!queue.length)goDo({k:'tile',i},twx(i),twy(i),true);else queue.push(i)}}
@@ -1179,17 +1196,18 @@ function frame(now){
   render();requestAnimationFrame(frame)}
 
 /* ================= boot ================= */
-['coin','star','heart','gear','basket','mail','decor','map'].forEach(k=>{const el=$('i-'+k);if(el)el.src=icon(k,4)});
+['coin','star','heart','gear','basket','mail','decor','map','zin','zout'].forEach(k=>{const el=$('i-'+k);if(el)el.src=icon(k,4)});
+$('zin').onclick=()=>{audioInit();setZoom(zoomI-1)};$('zout').onclick=()=>{audioInit();setZoom(zoomI+1)};
 document.documentElement.lang=S.lang;
 loadScene(GEN[S.scene]?S.scene:'farm');
 if(!walkable(Math.floor(P.x/TS),Math.floor(P.y/TS))){const e=ENTRY[SCN];P.x=e[0]*TS+8;P.y=e[1]*TS+12}
 petHome();
-catchUp();layout();hud();
+zoomI=Math.max(0,Math.min(ZL.length-1,S.zoom|0));catchUp();layout();hud();
 window.addEventListener('resize',layout);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{catchUp();lastF=performance.now()}});
 window.addEventListener('pagehide',save);
 window.__garden={get S(){return S},get SCN(){return SCN},get MAP(){return MAP},get SPOTS(){return SPOTS},get EXITS(){return EXITS},P,pet,cam,addXp,npcs,crabs,GATES,ENTRY,
-  openSheet,doTile,patPet,growAll,layout,plan,walkable,fish,fishTap,startFish,seedPop,closePop,get popOn(){return popOn},fishUp,reelTick,arrive,goScene,loadScene,tryPlace,canPlace,startPlacing,rebuildOcc,
+  openSheet,doTile,patPet,growAll,layout,plan,walkable,fish,fishTap,startFish,setZoom,get zoomI(){return zoomI},seedPop,closePop,get popOn(){return popOn},fishUp,reelTick,arrive,goScene,loadScene,tryPlace,canPlace,startPlacing,rebuildOcc,
   toScreen(wx,wy){const r=cv.getBoundingClientRect();return [r.left+(wx-cam.x)/VW*r.width,r.top+(wy-cam.y)/VH*r.height]},
   tapWorld(wx,wy){const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+(wx-cam.x)/VW*r.width,clientY:r.top+(wy-cam.y)/VH*r.height,bubbles:true}))},
   warp(x,y){P.x=x;P.y=y;P.path=[];P.act=null;camTo(true)}};
