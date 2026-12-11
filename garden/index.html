@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#cfeaa9">
 <title>สวนจิ๋ว · Tiny Garden</title>
-<meta name="claude:search" content="A cozy pixel-art island life game for phones. Tap to walk a little gardener around an island with a vegetable garden, a flower village, a lily pond, a mushroom wood and a shell beach: plant and harvest crops, fish with a timing mini-game, forage, catch crabs and deliver orders to animal neighbours while a bunny follows you. Soft pastel pixel art with day and night and rain; Thai and English.">
+<meta name="claude:search" content="A cozy pixel-art island life game for phones. Tap to walk a little gardener around an island with a vegetable garden, a flower village, a lily pond, a mushroom wood and a shell beach: plant and harvest crops, fish with a timing mini-game, forage, catch crabs and deliver orders to animal neighbours; a bunny keeps the farm. Tools unlock as you level up. Soft pastel pixel art with day and night and rain; Thai and English.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: soft, cozy, storybook
@@ -115,7 +115,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <script>
 {
 'use strict';
-const VER='0.4';
+const VER='0.5';
 const KEY='tinygarden_save_v1';
 const COLS=12, ROWS=10, TS=16;
 const GXT=7, GYT=10;
@@ -331,6 +331,10 @@ const GATES={
  forest:{th:'สะพานไปป่าเห็ด',     en:'Bridge to Mushroom Wood',lv:3,coins:100,mats:{wood:10,stone:4}, tiles:[[24,14],[25,14],[24,15],[25,15]]},
  beach: {th:'สะพานไปหาดเปลือกหอย',en:'Bridge to Shell Beach',  lv:4,coins:180,mats:{wood:15,stone:10}, tiles:[[12,28],[13,28],[12,29],[13,29]]}
 };
+const FEAT={
+ rod:   {lv:2,ic:'rod',      th:'คันเบ็ด',en:'Fishing rod',dth:'แตะที่น้ำเพื่อตกปลาได้ทุกที่',      den:'Tap any water to fish'},
+ hammer:{lv:3,ic:'hammer',   th:'ค้อน',   en:'Hammer',     dth:'ทุบหินได้หิน แร่ทอง และอัญมณี',  den:'Break rocks for stone, ore and gems'},
+ bench: {lv:4,ic:'workbench',th:'โต๊ะช่าง',en:'Workbench', dth:'สร้างของแต่งจากไม้และหิน',      den:'Make decor from wood and stone'}};
 const ZONES={farm:['ฟาร์มของเรา','Our Farm'],village:['หมู่บ้านดอกไม้','Flower Village'],pond:['บึงใบบัว','Lily Pond'],forest:['ป่าเห็ด','Mushroom Wood'],beach:['หาดเปลือกหอย','Shell Beach']};
 
 const TX={
@@ -350,7 +354,7 @@ const TX={
  tut1:['แตะต้นที่มีหยดน้ำเพื่อรดน้ำ (แตะหลายต้นต่อกันได้)','Tap plants with a drop to water them (tap several in a row)'],
  tut2:['รดน้ำทุกขั้นจนโต แล้วแตะเพื่อเก็บ','Water each stage until grown, then tap to harvest'],
  tut3:['เดินไปลูกศรทางเหนือ เข้าหมู่บ้านไปขายผักที่แผงตลาด','Walk to the north arrow, then sell at the village market stall'],
- tut4:['ลองแตะลูบหัวน้องโมจิดูสิ','Try giving Mochi a pat!'],
+ tut4:['น้องโมจิเฝ้าบ้านอยู่ที่ฟาร์ม ลองแตะลูบหัวดูสิ','Mochi waits at the farm. Try a pat!'],
  placing:['แตะพื้นหญ้าในฟาร์มเพื่อวาง','Tap farm grass to place'],placingTree:['แตะพื้นหญ้าในฟาร์มเพื่อปลูก','Tap farm grass to plant'],done:['เสร็จ','Done'],
  lvup:['เลเวลอัป!','Level up!'],unlock:['ปลดล็อก','Unlocked'],
  poor:['เหรียญไม่พอ','Not enough coins'],cozyInfo:['ความอบอุ่นของสวน: ขายของได้ราคาเพิ่ม','Cozy bonus: everything sells for more'],
@@ -370,7 +374,7 @@ const TX={
  fishGone:['ปลาหนีไปแล้ว','It got away'],fishCancel:['เก็บเบ็ดแล้ว','Reeled in'],
  caught:['ตกได้','You caught'],biggest:['ใหญ่สุด','Best'],
  
- craft:['โต๊ะช่าง','Workbench'],make:['สร้าง','Make'],mats:['วัตถุดิบ','Materials'],regrow:['งอกใหม่อีก','Regrows in'],
+ craft:['โต๊ะช่าง','Workbench'],lockedAt:['ปลดล็อกที่เลเวล','unlocks at Lv'],newTool:['ปลดล็อกแล้ว!','Unlocked!'],make:['สร้าง','Make'],mats:['วัตถุดิบ','Materials'],regrow:['งอกใหม่อีก','Regrows in'],
  craftNote:['ใช้ไม้กับหินสร้างของแต่ง สร้างแล้วไปวางได้ที่เมนูของแต่ง','Turn wood and stone into decor, then place it from the Decor menu'],
  noMats:['วัตถุดิบไม่พอ — ตัดต้นไม้ ทุบหินได้เลย','Not enough materials — chop trees and break rocks'],
  mapNote:['แตะที่ที่ไปได้เพื่อเดินทางไปเลย หรือเดินไปที่ลูกศรตรงขอบฉาก','Tap an open area to travel there, or walk to an arrow at the edge'],zoneLocked:['ต้องซ่อมสะพานที่ฟาร์มก่อน','Repair the bridge on the farm first'],here:['อยู่ที่นี่แล้ว','You are here'],
@@ -464,13 +468,15 @@ let OCC=new Set();
 function rebuildOcc(){OCC=new Set();if(SCN!=='farm')return;S.deco.forEach(d=>{if(!DEC[d.d].walk)OCC.add(d.x+d.y*MW)});S.trees.forEach(t=>OCC.add(t.x+t.y*MW))}
 function walkable(x,y){if(x<0||y<0||x>=MW||y>=MH)return false;const c=MAP[y][x];if(c==='B'){const id=gateAt(x,y);return !!(id&&S.gates[id])}if(OCC.has(x+y*MW))return false;if(c==='R'&&S.chop[SCN+':'+x+','+y])return true;return walkCh.has(c)}
 const exitAt=(x,y)=>EXITS.find(e=>x>=e.x&&x<e.x+e.w&&y>=e.y&&y<e.y+e.h);
-const zoneOpen=z=>z==='farm'||z==='village'||!!S.gates[z];
+const zoneOpen=z=>true;
+const featOn=k=>S.lv>=FEAT[k].lv;
+function lockMsg(k){const f=FEAT[k];toast(`${nm(f)} · ${t('lockedAt')} ${f.lv}`,2200);sfx('no')}
 function loadScene(id){const o=SC[id]||(SC[id]=GEN[id]());SCN=id;MW=o.w;MH=o.h;MAP=o.MAP;props=o.props;SPOTS=o.SPOTS;EXITS=o.EXITS;if(!o.world)o.world=paintWorld();world=o.world;
   flies=[];for(let i=0;i<8;i++)flies.push({x:Math.random()*MW*TS,y:Math.random()*MH*TS,a:Math.random()*6,c:['#ffa6c4','#fff8ef','#ffd75e'][i%3]});
   rebuildOcc();parts=[];$('zone').textContent=ZONES[id][S.lang==='en'?1:0]}
 let fading=0;
 function goScene(id,at,after){if(fading)return;fading=1;P.path=[];P.act=null;P.work=null;P.tool=null;queue=[];if(fish.phase)endFish();$('fade').classList.add('on');sfx('pop');
-  setTimeout(()=>{loadScene(id);const a=at||ENTRY[id];P.x=a[0]*TS+8;P.y=a[1]*TS+12;pet.x=P.x-12;pet.y=P.y+4;pet.mode='follow';pet.job=-1;trail.length=0;camTo(true);save();hud();
+  setTimeout(()=>{loadScene(id);const a=at||ENTRY[id];P.x=a[0]*TS+8;P.y=a[1]*TS+12;if(id==='farm'&&pet.mode!=='job')petHome();trail.length=0;camTo(true);save();hud();
     $('fade').classList.remove('on');setTimeout(()=>{fading=0;if(after)after()},220)},280)}
 
 /* ================= state ================= */
@@ -478,7 +484,7 @@ function fresh(){
   const tiles=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)tiles.push({t:(r<2&&c>=4&&c<=7)?'soil':'wild',w:(Math.random()*1e6)|0,crop:null,wet:false});
   return {v:3,coins:40,xp:0,lv:1,seeds:{turnip:6},basket:{},dinv:{},tiles,cleared:0,orders:{duck:null,cat:null,bear:null,frog:null},ocd:{duck:0,cat:0,bear:Date.now()+40000,frog:Date.now()+90000},
     pet:{aff:0,gift:''},lang:'th',sound:true,tut:0,sel:'turnip',last:Date.now(),rain:0,stats:{harv:0,sold:0,orders:0,fish:0,craft:0},
-    gates:{pond:false,forest:false,beach:false},forage:{},fishMax:{},deco:[],trees:[],sap:{},chop:{},scene:'farm',pos:[12*TS+8,8*TS+12]}}
+    gates:{pond:true,forest:true,beach:true},forage:{},fishMax:{},deco:[],trees:[],sap:{},chop:{},scene:'farm',pos:[12*TS+8,8*TS+12]}}
 function migrate(s){
   if(s.v===1){const o={duck:null,cat:null,bear:null,frog:null};(s.orders||[]).forEach(x=>{if(x&&o[x.f]===null)o[x.f]=x});
     s.orders=o;s.ocd={duck:0,cat:0,bear:Date.now()+30000,frog:Date.now()+60000};s.gates={pond:false,forest:false,beach:false};s.forage={};s.fishMax={};
@@ -486,7 +492,7 @@ function migrate(s){
   if(s.v===2){const nt=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)nt.push({t:'wild',w:(Math.random()*1e6)|0,crop:null,wet:false});s.deco=[];
     s.tiles.forEach((tl,i)=>{const r=(i/6)|0,c=i%6,n=nt[r*COLS+c+3];if(tl.t==='wild')return;n.t='soil';n.crop=tl.crop||null;n.wet=!!tl.wet;if(tl.t==='decor'&&tl.d)s.deco.push({d:tl.d,x:GXT+c+3,y:GYT+r})});
     s.tiles=nt;s.trees=[];s.sap={};s.forage={};s.scene='farm';s.pos=[12*TS+8,8*TS+12];s.v=3}
-  s.chop=s.chop||{};s.stats.craft=s.stats.craft||0;
+  s.chop=s.chop||{};s.gates={pond:true,forest:true,beach:true};s.stats.craft=s.stats.craft||0;
   return s}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tiles&&((s.v<3&&s.tiles.length===36)||(s.v===3&&s.tiles.length===COLS*ROWS)))return migrate(s)}catch(e){}return null}
 function save(){S.last=Date.now();S.pos=[Math.round(P.x),Math.round(P.y)];S.scene=SCN;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -518,7 +524,9 @@ function catchUp(){let el=(Date.now()-(S.last||Date.now()))/1000;if(el<3)return;
 
 /* ================= actors ================= */
 const P={x:S.pos[0],y:S.pos[1],dir:'d',path:[],anim:0,busy:0,act:null,tool:null};
-const pet={x:P.x-14,y:P.y,mode:'follow',job:-1,waterT:60,bob:0};
+const PET_HOME=[9*TS+8,7*TS+12];
+const pet={x:PET_HOME[0],y:PET_HOME[1],mode:'home',job:-1,waterT:60,bob:0,wt:2,tx:PET_HOME[0],ty:PET_HOME[1]};
+function petHome(){pet.x=pet.tx=PET_HOME[0];pet.y=pet.ty=PET_HOME[1];pet.mode='home';pet.job=-1;pet.bob=0}
 const trail=[];
 const npcs=FOLK.map(f=>{const x=NPC_SPOT[f.id][0]*TS+8,y=NPC_SPOT[f.id][1]*TS+14;return {id:f.id,hx:x,hy:y,x,y,tx:x,ty:y,w:2}});
 const crabs=[0,1,2].map(i=>({x:0,y:0,on:false,cd:i*6,vx:0,vy:0,t:0}));
@@ -662,7 +670,7 @@ function render(){
   SPOTS.forEach(sp=>{const f=S.forage[sp.id];if(f&&f.at>now)return;const it=f?f.it:sp.pool[0];const x=sp.x*TS+8,y=sp.y*TS+13;if(inView(x,y,20))list.push([y,()=>{ds(SP[it],x,y);if(((T+sp.x*.3)%2.5)<.2){g.fillStyle='#fff';g.fillRect(x+3,y-8,1,1)}}])});
   if(SCN==='village')npcs.forEach(n=>{if(inView(n.x,n.y,30))list.push([n.y,()=>drawNpc(n)])});
   if(SCN==='beach')crabs.forEach(c=>{if(c.on&&inView(c.x,c.y,20))list.push([c.y,()=>ds(SP.crab,c.x,c.y-((c.vx&&Math.sin(T*20)>0)?1:0))])});
-  list.push([P.y,drawKid]);list.push([pet.y,drawPet]);
+  list.push([P.y,drawKid]);if(SCN==='farm')list.push([pet.y,drawPet]);
   list.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
   EXITS.forEach(drawExit);
   const home=farm&&props.find(p=>p.k==='home');if(home&&((T*1.2)%1)<0.02)part('smoke',home.tx*TS+32,home.ty*TS+6,{vx:4,vy:-6,life:3});
@@ -701,14 +709,14 @@ function playerUpdate(dt){
   else if(!P.act&&queue.length)nextQueued()}
 function faceTo(tx,ty){const dx=tx-P.x,dy=ty-P.y;if(Math.abs(dx)>Math.abs(dy))P.dir=dx>0?'r':'l';else P.dir=dy>0?'d':'u'}
 function petUpdate(dt){
-  let tx,ty;if(pet.mode==='job'){tx=tpx(pet.job)+8;ty=tpy(pet.job)+15}else{const tp=trail.length>6?trail[trail.length-7]:[P.x-12,P.y];tx=tp[0];ty=tp[1]}
-  const dx=tx-pet.x,dy=ty-pet.y,d=Math.hypot(dx,dy);
-  if(d>160&&pet.mode!=='job'){pet.x=P.x-10;pet.y=P.y+2;for(let k=0;k<3;k++)part('heart',pet.x,pet.y-12,{vy:-12,life:.6})}
-  else if(d>(pet.mode==='job'?1:6)){const sp=(pet.mode==='job'?40:Math.min(90,30+d))*dt;pet.x+=dx/d*Math.min(d,sp);pet.y+=dy/d*Math.min(d,sp);pet.bob+=dt*12}
-  else{pet.bob=0;if(pet.mode==='job'){const tl=S.tiles[pet.job];if(tl&&tl.crop&&tl.crop.st<3&&!tl.wet){tl.wet=true;splash(pet.job);sfx('water');if(Math.random()<.4)toast(t('petWater'))}pet.mode='follow'}}
   pet.waterT-=dt;
-  if(pet.waterT<=0&&pet.mode!=='job'){pet.waterT=70+Math.random()*40;if(SCN==='farm'){const dry=S.tiles.map((tl,i)=>i).filter(i=>S.tiles[i].crop&&S.tiles[i].crop.st<3&&!S.tiles[i].wet&&queue.indexOf(i)<0);
-    if(dry.length){pet.job=dry[(Math.random()*dry.length)|0];pet.mode='job'}}}}
+  if(pet.waterT<=0&&pet.mode!=='job'){pet.waterT=70+Math.random()*40;const dry=S.tiles.map((tl,i)=>i).filter(i=>S.tiles[i].crop&&S.tiles[i].crop.st<3&&!S.tiles[i].wet&&queue.indexOf(i)<0);
+    if(dry.length){const k=dry[(Math.random()*dry.length)|0];if(SCN==='farm'){pet.job=k;pet.mode='job'}else S.tiles[k].wet=true}}
+  if(SCN!=='farm')return;
+  let tx,ty;if(pet.mode==='job'){tx=tpx(pet.job)+8;ty=tpy(pet.job)+15}else{pet.wt-=dt;if(pet.wt<=0){pet.wt=2+Math.random()*4;pet.tx=PET_HOME[0]+(Math.random()*2-1)*24;pet.ty=PET_HOME[1]+(Math.random()*2-1)*12}tx=pet.tx;ty=pet.ty}
+  const dx=tx-pet.x,dy=ty-pet.y,d=Math.hypot(dx,dy);
+  if(d>1){const sp=(pet.mode==='job'?40:20)*dt;pet.x+=dx/d*Math.min(d,sp);pet.y+=dy/d*Math.min(d,sp);pet.bob+=dt*12}
+  else{pet.bob=0;if(pet.mode==='job'){const tl=S.tiles[pet.job];if(tl&&tl.crop&&tl.crop.st<3&&!tl.wet){tl.wet=true;splash(pet.job);sfx('water');if(Math.random()<.4)toast(t('petWater'))}pet.mode='home';pet.job=-1;pet.wt=1}}}
 function npcUpdate(dt){npcs.forEach(n=>{const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);if(d>.5){n.x+=dx/d*Math.min(d,10*dt);n.y+=dy/d*Math.min(d,10*dt)}else{n.w-=dt;if(n.w<=0){n.w=2+Math.random()*4;n.tx=n.hx+(Math.random()-.5)*16;n.ty=n.hy+(Math.random()-.5)*6}}})}
 function crabUpdate(dt){if(SCN!=='beach')return;
   crabs.forEach(c=>{if(!c.on){c.cd-=dt;if(c.cd<=0)spawnCrab(c);return}
@@ -726,7 +734,7 @@ let placing=null;
 function arrive(a){
   if(a.k==='tile'){faceTo(tpx(a.i)+8,tpy(a.i)+8);doTile(a.i);return}
   if(a.k==='npc'){const n=npcs.find(x=>x.id===a.id);faceTo(n.x,n.y);talk(a.id);return}
-  if(a.k==='bld'){const act=a.act;P.dir='u';if(act==='shop')openSheet('shop');else if(act==='stall')openSheet('sell');else if(act==='mail')openSheet('orders');else if(act==='craft')openSheet('craft');
+  if(a.k==='bld'){const act=a.act;P.dir='u';if(act==='shop')openSheet('shop');else if(act==='stall')openSheet('sell');else if(act==='mail')openSheet('orders');else if(act==='craft'){if(featOn('bench'))openSheet('craft');else lockMsg('bench')}
     else if(act==='home'){toast(t('cottage'));for(let k=0;k<3;k++)part('heart',P.x+(k-1)*5,P.y-20,{vy:-14,vx:(k-1)*6,life:1.2})}else if(FK[act])talk(act);return}
   if(a.k==='forage'){pickSpot(a.sp);return}
   if(a.k==='fish'){startFish(a.x,a.y);return}
@@ -751,7 +759,7 @@ function chopTick(){const now=Date.now(),pre=SCN+':';for(const k in S.chop){if(S
   delete S.chop[k]}}
 function doTile(i){
   const tl=S.tiles[i];const dd=decoAt(twx(i),twy(i));if(dd){queue=[];decoDialog(dd);return}
-  if(tl.t==='wild'){const wk=wildKind(tl);startWork({kind:'wild',i,wk,n:2,tool:wk==='rock'?'hammer':wk==='stump'?'axe':null});return}
+  if(tl.t==='wild'){const wk=wildKind(tl);if(wk==='rock'&&!featOn('hammer')){lockMsg('hammer');return}startWork({kind:'wild',i,wk,n:2,tool:wk==='rock'?'hammer':wk==='stump'?'axe':null});return}
   const c=tl.crop;
   if(!c){if(!(S.seeds[S.sel]>0)){const any=CROPS.find(k=>S.seeds[k.id]>0);if(any)S.sel=any.id;else{queue=[];openSheet('pick');return}}
     S.seeds[S.sel]--;tl.crop={id:S.sel,st:0,p:0};sfx('plant');busy(.25);for(let k=0;k<4;k++)part('leaf',tpx(i)+8,tpy(i)+12,{vx:(Math.random()-.5)*30,vy:-14,g:50,life:.5});if(S.tut===0)S.tut=1;save();hud();return}
@@ -774,8 +782,9 @@ function harvest(i){const tl=S.tiles[i],id=tl.crop.id;let n=1;
   tl.crop=null;S.stats.harv+=n;busy(.2);addItem(id,n,tpx(i)+8,tpy(i)+12);if(S.tut===2)S.tut=3;save()}
 function addItem(id,n,x,y){S.basket[id]=(S.basket[id]||0)+n;part('item',x,y,{id,vy:-22,life:.9});if(n>1)part('item',x+4,y+2,{id,vy:-18,life:.9});part('star',x-5,y-4,{vy:-16,vx:-6,life:.8});
   sfx('harvest');addXp((ITEMS[id].xp||1)*n);hud()}
-function addXp(n){S.xp+=n;let up=false;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;up=true}
-  if(up){sfx('level');const un=CROPS.filter(c=>c.lv===S.lv).map(nm).concat(FRUITS.filter(f=>f.lv===S.lv).map(sapName)).concat(DECOR.filter(d=>d.lv===S.lv).map(nm)).concat(Object.keys(GATES).filter(k=>GATES[k].lv===S.lv).map(k=>nm(GATES[k])));
+function addXp(n){S.xp+=n;let up=false;const lv0=S.lv;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;up=true}
+  if(up){sfx('level');const un=CROPS.filter(c=>c.lv===S.lv).map(nm).concat(FRUITS.filter(f=>f.lv===S.lv).map(sapName)).concat(DECOR.filter(d=>d.lv===S.lv).map(nm)).concat(Object.keys(FEAT).filter(k=>FEAT[k].lv===S.lv).map(k=>nm(FEAT[k])));const nf=Object.keys(FEAT).filter(k=>FEAT[k].lv>lv0&&FEAT[k].lv<=S.lv).pop();
+    if(nf){const f=FEAT[nf];setTimeout(()=>dialog(`<img class="big" src="${icon(f.ic,6)}"><p><b>${t('newTool')}</b><br>${nm(f)}<br><small>${S.lang==='en'?f.den:f.dth}</small></p>`,[[t('ok'),'y',null]]),700)}
     toast(`${t('lvup')} Lv.${S.lv}${un.length?' · '+t('unlock')+': '+un.join(', '):''}`,3600);for(let k=0;k<14;k++)part('star',P.x,P.y-20,{vx:(Math.random()-.5)*90,vy:-30-Math.random()*50,g:70,life:1.4})}}
 function patPet(){sfx('pet');for(let k=0;k<3;k++)part('heart',pet.x+(k-1)*5,pet.y-14,{vy:-18-k*3,vx:(k-1)*5,life:1.1});S.pet.aff++;
   const today=new Date().toDateString();if(S.pet.gift!==today){S.pet.gift=today;const pool=CROPS.filter(c=>c.lv<=S.lv);const c=pool[(Math.random()*pool.length)|0];const n=2+((Math.random()*3)|0);
@@ -817,8 +826,8 @@ function fishTap(){
     else{fish.tries--;sfx('no');if(fish.tries<=0)endFish(t('fishGone'));else ftext.textContent=t('fishReel')+L(' (อีก 1 ครั้ง)',' (1 more try)')}}}
 
 /* ================= orders ================= */
-function itemPool(){const p=CROPS.filter(c=>c.lv<=S.lv).map(c=>c.id);p.push('minnow','carp');FRUITS.forEach(f=>{if(S.trees.some(tr=>tr.id===f.id))p.push(f.id)});
-  if(S.gates.pond)p.push('catfish','berry');if(S.gates.forest)p.push('redshroom','brownshroom');if(S.gates.beach)p.push('shell','starfish','crab','sardine','puffer');return p}
+function itemPool(){const p=CROPS.filter(c=>c.lv<=S.lv).map(c=>c.id);p.push('berry','redshroom','brownshroom','shell','starfish');if(featOn('rod'))p.push('minnow','carp','catfish','sardine','puffer');FRUITS.forEach(f=>{if(S.trees.some(tr=>tr.id===f.id))p.push(f.id)});
+  if(S.lv>=3)p.push('crab');return p}
 
 function newOrder(fid){const pool=itemPool().sort((a,b)=>ITEMS[a].sell-ITEMS[b].sell);const k=Math.random()<.45&&pool.length>1?2:1;const items=[];const used=new Set();
   for(let a=0;a<k;a++){let id,g2=0;do{id=pool[Math.min(pool.length-1,Math.floor(Math.pow(Math.random(),1.5)*pool.length))]}while(used.has(id)&&g2++<20);if(used.has(id))continue;used.add(id);
@@ -839,7 +848,7 @@ cv.addEventListener('pointerdown',e=>{
   if(P.work){P.work=null;P.tool=null}
   const r=cv.getBoundingClientRect(),wx=cam.x+(e.clientX-r.left)/r.width*VW,wy=cam.y+(e.clientY-r.top)/r.height*VH;
   const tx=Math.floor(wx/TS),ty=Math.floor(wy/TS);
-  if(Math.abs(wx-pet.x)<8&&wy>pet.y-15&&wy<pet.y+2){patPet();return}
+  if(SCN==='farm'&&Math.abs(wx-pet.x)<8&&wy>pet.y-15&&wy<pet.y+2){patPet();return}
   if(placing){if(SCN==='farm')tryPlace(tx,ty);return}
   if(SCN==='village')for(const n of npcs)if(Math.abs(wx-n.x)<9&&wy>n.y-22&&wy<n.y+2){queue=[];goDo({k:'npc',id:n.id},Math.floor(n.x/TS),Math.floor((n.y-4)/TS),'on');return}
   if(SCN==='beach')for(const c of crabs)if(c.on&&Math.abs(wx-c.x)<11&&Math.abs(wy-c.y+4)<10){queue=[];P.act={k:'crab',c,re:0};return}
@@ -847,14 +856,14 @@ cv.addEventListener('pointerdown',e=>{
   for(const sp of SPOTS){const f=S.forage[sp.id];if(f&&f.at>now)continue;if(Math.abs(wx-(sp.x*TS+8))<10&&Math.abs(wy-(sp.y*TS+8))<10){queue=[];goDo({k:'forage',sp},sp.x,sp.y,'on');return}}
   for(const p of props){if(!p.act)continue;const s=p.spr;if(wx>p.x-s.width/2&&wx<p.x+s.width/2&&wy>p.y-s.height&&wy<p.y){queue=[];goDo({k:'bld',act:p.act},p.door?p.door[0]:p.tx,p.door?p.door[1]:p.ty+1,'on');return}}
   for(const p of props){if(p.k!=='tree'&&p.k!=='rock')continue;const key=SCN+':'+p.tx+','+p.ty,ch=S.chop[key];if(ch&&p.k==='rock')continue;
-    const s=ch?SP.stump:p.spr;if(wx>p.x-s.width/2&&wx<p.x+s.width/2&&wy>p.y-s.height-1&&wy<p.y+1){queue=[];if(ch){toast(`${t('regrow')} ${fmtT((ch-Date.now())/1000)}`);return}goDo({k:'chop',p},p.tx,p.ty,true);return}}
+    const s=ch?SP.stump:p.spr;if(wx>p.x-s.width/2&&wx<p.x+s.width/2&&wy>p.y-s.height-1&&wy<p.y+1){queue=[];if(ch){toast(`${t('regrow')} ${fmtT((ch-Date.now())/1000)}`);return}if(p.k==='rock'&&!featOn('hammer')){lockMsg('hammer');return}goDo({k:'chop',p},p.tx,p.ty,true);return}}
   if(SCN==='farm'){const tr=treeAt(tx,ty)||treeAt(tx,ty+1);if(tr){queue=[];goOrDo({k:'tree',tr},tr.x,tr.y);return}
     const dd=decoAt(tx,ty);if(dd&&tileRaw(tx,ty)<0){queue=[];goOrDo({k:'deco',d:dd},dd.x,dd.y);return}}
   const gid=gateAt(tx,ty);if(gid&&!S.gates[gid]){queue=[];goDo({k:'gate',id:gid},tx,ty,true);return}
   const i=tileIdx(tx,ty);
   if(i>=0){if(queue.indexOf(i)<0&&!(P.act&&P.act.k==='tile'&&P.act.i===i)){if(!P.act&&!P.path.length&&!queue.length)goDo({k:'tile',i},tx,ty,true);else queue.push(i)}sfx('tap');return}
   const c=MAP[ty]&&MAP[ty][tx];
-  if(c&&isWater(c)){queue=[];const f=planFish(tx,ty);if(!f){toast(t('cantReach'));return}P.path=f.path;P.act={k:'fish',x:f.wx,y:f.wy};return}
+  if(c&&isWater(c)){queue=[];if(!featOn('rod')){lockMsg('rod');return}const f=planFish(tx,ty);if(!f){toast(t('cantReach'));return}P.path=f.path;P.act={k:'fish',x:f.wx,y:f.wy};return}
   queue=[];P.act=null;const ex=exitAt(tx,ty);if(ex&&Math.floor(P.x/TS)===tx&&Math.floor(P.y/TS)===ty){goScene(ex.to,ARRIVE[SCN+'>'+ex.to]);return}
   const p=plan(tx,ty,false);if(p){P.path=p;if(p.far)toast(t('cantReach'))}
 });
@@ -889,11 +898,11 @@ function hud(){
   $('zone').textContent=ZONES[SCN][S.lang==='en'?1:0]}
 function tipNow(){const ready=S.tiles.filter(tl=>tl.crop&&tl.crop.st===3).length,dry=S.tiles.filter(tl=>tl.crop&&tl.crop.st<3&&!tl.wet).length,fruit=S.trees.reduce((a,tr)=>a+tr.fr,0);
   if(readyOrders())return L('มีของครบสำหรับออร์เดอร์ ไปส่งที่หมู่บ้านได้เลย','An order is ready — deliver it in the village');
-  for(const id in GATES){const G=GATES[id];if(!S.gates[id]&&S.lv>=G.lv)return L(`ซ่อม${G.th}ที่ฟาร์มได้แล้ว (${G.coins} เหรียญ + ${Object.keys(G.mats).map(m=>ITEMS[m].th+' '+G.mats[m]).join(' + ')})`,`You can repair the ${G.en.toLowerCase()} on the farm (${G.coins} coins + ${Object.keys(G.mats).map(m=>G.mats[m]+' '+ITEMS[m].en.toLowerCase()).join(' + ')})`)}
-  if((S.basket.wood||0)>=3&&!S.stats.craft)return L('มีไม้แล้ว ลองไปโต๊ะช่างข้างบ้าน สร้างของแต่งดูสิ','You have wood! Try the workbench next to your house');
+  if(featOn('bench')&&(S.basket.wood||0)>=3&&!S.stats.craft)return L('มีไม้แล้ว ลองไปโต๊ะช่างข้างบ้าน สร้างของแต่งดูสิ','You have wood! Try the workbench next to your house');
   if(ready)return L(`มี ${ready} ต้นพร้อมเก็บแล้ว`,`${ready} ready to harvest`);
   if(fruit)return L(`ต้นไม้ผลมีผลให้เก็บ ${fruit} ลูก`,`${fruit} fruit ready on your trees`);
   if(dry)return L(`มี ${dry} ต้นรอรดน้ำ`,`${dry} plant(s) thirsty`);
+  const nx=Object.keys(FEAT).find(k=>!featOn(k));if(nx&&Math.random()<.5)return L(`เลเวล ${FEAT[nx].lv} จะได้${FEAT[nx].th}`,`Reach Lv ${FEAT[nx].lv} to get the ${FEAT[nx].en.toLowerCase()}`);
   return L('เดินไปลูกศรที่ขอบฉากเพื่อไปที่อื่น หรือเปิดแผนที่','Walk to an arrow at the edge to travel, or open the map')}
 let sheetKind=null,shopTab='seeds',lastHTML='';
 function openSheet(k){sheetKind=k;lastHTML='';$('sheet').classList.add('open');$('shade').classList.add('on');refreshSheet();sfx('tap')}
@@ -982,7 +991,7 @@ $('shbody').addEventListener('click',e=>{
   else if(d.plant){startPlacing('tree',d.plant);return}
   else if(d.lang){S.lang=d.lang;document.documentElement.lang=d.lang;$('hint').dataset.pl=''}
   else if(d.snd){S.sound=d.snd==='1';if(S.sound)audioInit()}
-  else if(d.reset){dialog(`<p>${t('resetQ')}</p>`,[[t('cancel'),'w',null],[t('ok'),'pink',()=>{try{localStorage.removeItem(KEY)}catch(e){}const lang=S.lang;S=fresh();S.lang=lang;P.path=[];P.act=null;queue=[];placing=null;loadScene('farm');P.x=S.pos[0];P.y=S.pos[1];pet.x=P.x-12;pet.y=P.y;save();closeSheet();hud();camTo(true)}]]);return}
+  else if(d.reset){dialog(`<p>${t('resetQ')}</p>`,[[t('cancel'),'w',null],[t('ok'),'pink',()=>{try{localStorage.removeItem(KEY)}catch(e){}const lang=S.lang;S=fresh();S.lang=lang;P.path=[];P.act=null;queue=[];placing=null;loadScene('farm');P.x=S.pos[0];P.y=S.pos[1];petHome();save();closeSheet();hud();camTo(true)}]]);return}
   save();hud();refreshSheet()});
 let dlgOpen=false;
 function dialog(html,acts){const el=$('dlg');el.innerHTML=html+`<div class="acts">${acts.map((a,i)=>`<button class="btn ${a[1]}" data-i="${i}">${a[0]}</button>`).join('')}</div>`;el.classList.add('on');$('shade').classList.add('on');dlgOpen=true;
@@ -1007,12 +1016,12 @@ function frame(now){
 document.documentElement.lang=S.lang;
 loadScene(GEN[S.scene]?S.scene:'farm');
 if(!walkable(Math.floor(P.x/TS),Math.floor(P.y/TS))){const e=ENTRY[SCN];P.x=e[0]*TS+8;P.y=e[1]*TS+12}
-pet.x=P.x-14;pet.y=P.y;
+petHome();
 catchUp();layout();hud();
 window.addEventListener('resize',layout);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{catchUp();lastF=performance.now()}});
 window.addEventListener('pagehide',save);
-window.__garden={get S(){return S},get SCN(){return SCN},get MAP(){return MAP},get SPOTS(){return SPOTS},get EXITS(){return EXITS},P,pet,cam,npcs,crabs,GATES,ENTRY,
+window.__garden={get S(){return S},get SCN(){return SCN},get MAP(){return MAP},get SPOTS(){return SPOTS},get EXITS(){return EXITS},P,pet,cam,addXp,npcs,crabs,GATES,ENTRY,
   openSheet,doTile,patPet,growAll,layout,plan,walkable,fish,fishTap,startFish,arrive,goScene,loadScene,tryPlace,canPlace,startPlacing,rebuildOcc,
   tapWorld(wx,wy){const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+(wx-cam.x)/VW*r.width,clientY:r.top+(wy-cam.y)/VH*r.height,bubbles:true}))},
   warp(x,y){P.x=x;P.y=y;P.path=[];P.act=null;camTo(true)}};
