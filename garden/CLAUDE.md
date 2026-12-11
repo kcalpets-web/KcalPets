@@ -35,7 +35,15 @@
   - วัตถุดิบ `MATS`: branch กิ่งไม้ · pebble หิน · fiber เส้นใย · wood ไม้ · leaf ใบไม้ · clay ดินเหนียว · กิ่งไม้/หินตกตามพื้นทุกวัน (`spawnDaily`/`spawnIsle`)
   - สูตร `RECIPES` (มือ: axe sickle bench · โต๊ะช่าง: pick shovel) → `S.tools` · โต๊ะช่าง `S.made.bench` วางด้วยพู่กัน (O_BENCH 22 · `benchLeft()`) แตะโต๊ะ = เปิดแท็บประดิษฐ์ · `nearBench()` ระยะ 2 ช่อง
   - เก็บจากฉาก (`gatherTap` → `P.work` → `doGather`) เฉพาะเกาะอื่น: ต้นไม้/ขอน=ขวาน · หิน=อีเตอร์ · หญ้าสูง=มือ (ใกล้ตัว) · กก=เคียว · พุ่ม=ใบไม้วันละครั้ง · หลุมโคลน O_CLAY 23 = พลั่ว · งอกใหม่ 8 ชม. (`S.cut[เกาะ]` · `applyCuts`)
-- ต่อไป (ตามลำดับที่ตกลง): ที่อยู่อาศัย → อาหาร (ป้อนน้อง/ช่วยสัตว์) → เครื่องนุ่งห่ม → ยา · เควสรอผู้ออกแบบสั่ง · เกาะหาดทราย (ล็อก)
+- **v0.11 (VER 2.0.0-m7) สมุดคราฟ · ที่พัก · 3 เกาะใหม่ · เบาะแส** (โค้ดอยู่บล็อก `v0.11` ก่อนส่วน sound · ฟังก์ชันที่ประกาศซ้ำในบล็อกนี้ทับของเดิม: useScene genSea bagHTML bookHTML doCraft gatherKind gatherTap startWork workTick doGather gainMat buildCraft drawSeaMist)
+  - สมุด (`bookHTML`) แบ่ง 2 โหมด `bookMode` บันทึก (`logHTML` + แท็บเบาะแส) | คราฟ (`craftHTML` · หมวด `craftCat`: tool/home/food/cloth/med · 3 หมวดหลัง = "เร็ว ๆ นี้" `CSOON`) · แต่ละหน้า: รูป วิธีทำ (มือ/โต๊ะช่าง) วัตถุดิบ + จำนวน + แหล่งที่หา (`MSRC`/`srcOf`) · ยังไม่เคยเห็น = เงา + ??? · แตะโต๊ะช่าง = `openCraft('tool')` · กระเป๋าเหลือแท็บ วัตถุดิบ/ของที่เก็บ
+  - วัตถุดิบเฉพาะเกาะ: resin ยางสน (ป่าเห็ด ตัดสน) · coral (หาดทราย มือ) · bone (ทะเลทราย กองกระดูก พลั่ว) · cactus (ทะเลทราย เคียว) · brick (เมืองร้าง กองอิฐ อีเตอร์ +scrap 35%) · scrap (เมืองร้าง มือ) · `gainMat` ตั้ง S.found[mat] ด้วย · ของในกระเป๋า (shell driftwood …) ใช้เป็นวัตถุดิบได้
+  - ที่พัก (cc 'home', วางที่เกาะบ้านด้วยพู่กัน เหมือนโต๊ะช่าง `S.made` − `placedN`): campfire กองไฟ · tent เต็นท์ 2×1 · chime กระดิ่งลม · bed เตียงฟาง 2×1 · lantern โคมไฟ · hut กระท่อม 3×2 · brickh บ้านอิฐ 3×2 · ช่องที่เหลือของสิ่งก่อสร้าง = O_FOOT 30 (กันทาง ไม่วาด) · ยุดที่ช่องไหนก็ลบทั้งหลัง (`eraseStruct`/`anchorOf`) · ไฟ/โคม/หน้าต่างสว่างตอนกลางคืน (`drawGlows`)
+  - OBJ ใหม่ 24–44: FIRE TENT LAMP HUT BED BRICKH FOOT CHIME CACTUS RIBS SKULL BONEP PILLAR WALL RUBBLE SCRAP WELL CORAL WRECK DRY ASH · วาดใน `drawObj11` · พู่กันใหม่: ปะการัง (ได้ coral) กระบองเพชร (ได้ cactus) เสาหิน (ได้ brick)
+  - ทะเล 136×120 (`ISZ`) · เกาะใหม่ (เปิดทั้งหมด): shore หาดทราย 72×64 `genShore` (แอ่งน้ำขึ้นน้ำลง ซากเรือ O_WRECK 4×2 กองไฟเก่า) · desert ทะเลทราย 90×80 `genDesert` (ริ้วทราย เนินหิน โอเอซิส โครงกระดูก O_RIBS 4×1 กะโหลก เสาจมทราย) · ruins เมืองร้าง 80×80 `genRuins` (ถนน/ลานหินปู ซากบ้าน กำแพง เสา บ่อน้ำ ลานวิหารยกสูง) · ทุกเกาะมีจุดชมวิว + หมอก · ตัวช่วย `raiseHill` `pathToView` `pickFinds` `putBig` · สีหน้าผา/ลายพื้นตาม `GEN` (`tileDecor11`)
+  - ของค้นพบใหม่ 14 (`FINDS11`) · สัตว์ใหม่ 12 (`ANIMALS11` พฤติกรรม `beh`: still circle curl scuttle dart shy walk cat flock perch · `spawnG` `animalTick11` `drawAnimal11`)
+  - เนื้อเรื่อง "ตามหาคนอื่น": จดหมาย 3 ฉบับของ "ม." (`CLUES` cat 'clue' · หาดทราย→ทะเลทราย→เมืองร้าง · `gainClue`/`showClue` · แท็บเบาะแสในสมุด) ชี้ไปเกาะประภาคาร `light` (ล็อกในหมอก มีแสงกะพริบกลางคืน · ต้องมีเรือใหญ่ — ยังไม่ทำ)
+- ต่อไป (ตามลำดับที่ตกลง): อาหาร (ป้อนน้อง/ช่วยสัตว์) → เครื่องนุ่งห่ม → ยา · เรือใหญ่ไปเกาะประภาคาร (เจอ ม.) · เควสรอผู้ออกแบบสั่ง
 
 ## สถานะ (เกมเก่า)
 | เวอร์ชัน | วันที่ | สรุป |
