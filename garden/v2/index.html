@@ -15,7 +15,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-behavior:none;background:#cfeaa9;color:var(--ink);font-family:'Mali','Sarabun','Noto Sans Thai',system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
-#hud{display:flex;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 10px 6px;align-items:center}
+#hud{display:flex;gap:5px;padding:calc(env(safe-area-inset-top) + 10px) 10px 6px;align-items:center}
 .pill{display:flex;align-items:center;gap:5px;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:2px 12px 2px 6px;font-weight:700;font-size:14px;box-shadow:0 2px 0 var(--ink);height:34px;white-space:nowrap}
 .pill img{width:22px;height:22px;image-rendering:pixelated}
 .sp{flex:1}
@@ -81,7 +81,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 #dockb.on{display:inline-flex}
 #dockb img{width:22px;height:22px}
 .mapc{width:100%;image-rendering:pixelated;border:2px solid var(--ink);border-radius:12px;display:block;margin-bottom:8px;background:#efe3c8}
-#hud .pill:first-child{cursor:pointer}
+#hud .pill:first-child{cursor:pointer;min-width:0;flex-shrink:1}#hud .pill:first-child span{overflow:hidden;text-overflow:ellipsis}#hud .ib{flex-shrink:0}
 /* สมุด / ค้นพบ / ตกปลา */
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .bm{margin-bottom:10px}.bm .btn{flex:1;font-size:14px}.bm img,.tabs img{width:20px;height:20px;image-rendering:pixelated}
@@ -140,10 +140,10 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
   <div id="hud">
     <div class="pill"><img id="i-zone" alt=""><span id="zone"></span></div>
     <div class="sp"></div>
-    <div class="pill" style="padding:2px 6px"><img id="i-wx" alt=""></div>
     <button class="ib" id="book" aria-label="journal"><img id="i-book" alt=""></button>
     <button class="ib" id="bag" aria-label="bag"><img id="i-bag" alt=""></button>
     <button class="ib" id="brush" aria-label="paint"><img id="i-brush" alt=""></button>
+    <button class="ib" id="craftb" aria-label="craft"><img id="i-craft" alt=""></button>
     <button class="ib" id="gear" aria-label="settings"><img id="i-gear" alt=""></button>
   </div>
   <div id="stage"><canvas id="cv"></canvas><div id="toast"></div><div id="tip"></div><div id="fade"></div><button class="btn y" id="dockb"></button>
@@ -2040,17 +2040,17 @@ function craftHTML(){let h=`<div class="tabs">${CCATS.map(([k,th,en])=>`<button 
       <div class="pf"><small>${r.place?L(`มีอยู่ ${(S.made&&S.made[r.id])||0} · ยังไม่ได้วาง ${Math.max(0,pl)} · วางที่เกาะบ้านด้วยพู่กัน`,`Owned ${(S.made&&S.made[r.id])||0} · not placed ${Math.max(0,pl)} · place it at home with the brush`):food?L(`มีอยู่ ${inv(r.id)}`,`You have ${inv(r.id)}`):''}</small>
       ${own?`<span class="done">${L('มีแล้ว','Owned')}</span>`:`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${food?L('ทำอาหาร','Cook'):L('ทำ','Make')}</button>`}</div></div>`}
   return h}
-function logHTMLf(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ปลา','Fish')],['find',L('ของที่เก็บได้','Finds')],['animal',L('สัตว์','Animals')],['friend',L('เพื่อน','Friends')],['clue',L('เบาะแส','Clues')]];
+function logHTMLf(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ปลา','Fish')],['find',L('ของที่เก็บได้','Finds')],['animal',L('สัตว์','Animals')],['friend',L('สัตว์ที่ช่วย','Helped')],['clue',L('เบาะแส','Clues')]];
   const fr=Object.keys(LIKE),nf=fr.filter(a=>S.friends&&S.friends[a]).length;
   let h=`<div class="tabs">${tabs.map(([k,n])=>`<button class="btn ${bookTab===k?'y':'w'}" data-tab="${k}">${n}</button>`).join('')}</div>
-    <div class="note">${L('สัตว์บางตัวบาดเจ็บอยู่ตามเกาะ (วันละตัว) ป้อนอาหารที่มันชอบแล้วจะเป็นเพื่อน มาอยู่ที่เกาะบ้าน','Each day an animal somewhere is hurt · feed it something it loves and it becomes your friend at home')} · ${nf} / ${fr.length}</div><div class="cards">`;
+    <div class="note">${L('ทุกวันจะมีสัตว์บาดเจ็บอยู่บนเกาะสักแห่ง ป้อนอาหารที่มันชอบเพื่อช่วยให้หายดี','Each day an animal somewhere is hurt · feed it something it loves to help it get better')} · ${nf} / ${fr.length}</div><div class="cards">`;
   for(const a of fr){const o=ITEM[a],f=S.friends&&S.friends[a],seen=found(a);
-    h+=`<div class="card ${f?'':'un'}"><img src="${seen?iconOf(a,4):silURL(a,4)}" alt=""><b>${seen?nm(o):'???'}</b><small>${f?L('เพื่อนที่เกาะบ้าน ♥','Friend at home ♥'):L('ชอบ: ','Loves: ')+LIKE[a].map(x=>knowR(x)?nm(MAT[x]):'???').join(L(' · ',', '))}</small></div>`}
+    h+=`<div class="card ${f?'':'un'}"><img src="${seen?iconOf(a,4):silURL(a,4)}" alt=""><b>${seen?nm(o):'???'}</b><small>${f?L('ช่วยแล้ว ♥','Helped ♥'):L('ชอบ: ','Loves: ')+LIKE[a].map(x=>knowR(x)?nm(MAT[x]):'???').join(L(' · ',', '))}</small></div>`}
   return h+'</div>'}
 function bookHTML(){let h=`<div class="seg bm"><button class="btn ${bookMode==='log'?'y':'w'}" data-bmode="log"><img src="${icon('book',2)}" alt="">${L('บันทึกการค้นพบ','Discoveries')}</button><button class="btn ${bookMode==='craft'?'y':'w'}" data-bmode="craft"><img src="${bigURL(MSP.axe,2)}" alt="">${L('สมุดคราฟ','Craft book')}</button></div>`;
   if(bookMode==='craft')return h+craftHTML();
   if(bookTab==='friend')return h+logHTMLf();
-  return h+logHTML().replace(`data-tab="animal">${L('สัตว์','Animals')}</button>`,`data-tab="animal">${L('สัตว์','Animals')}</button><button class="btn w" data-tab="friend">${L('เพื่อน','Friends')}</button>`)}
+  return h+logHTML().replace(`data-tab="animal">${L('สัตว์','Animals')}</button>`,`data-tab="animal">${L('สัตว์','Animals')}</button><button class="btn w" data-tab="friend">${L('สัตว์ที่ช่วย','Helped')}</button>`)}
 // ---- กระเป๋า: แท็บอาหาร + ป้อนน้อง ----
 function bagHTML(){if(bagTab==='craft')bagTab='mat';const tabs=[['mat',L('วัตถุดิบ','Materials')],['food',L('อาหาร','Food')],['item',L('ของที่เก็บ','Collected')]];
   let h=`<div class="tabs">${tabs.map(([k,n])=>`<button class="btn ${bagTab===k?'y':'w'}" data-bag="${k}">${n}</button>`).join('')}<button class="btn w" data-openc="1"><img src="${icon('book',2)}" alt="">${L('สมุดคราฟ','Craft book')}</button></div>`;
@@ -2069,7 +2069,7 @@ function feedPet(fid){if(inv(fid)<1)return;addInv(fid,-1);closeSheet();S.fedPet=
   if(fav){S.petBoost=dayKey();toast(L(`${S.pet.name}ชอบมาก! วันนี้ดมหาของได้ไกลขึ้น`,`${S.pet.name} loves it! Their nose reaches further today`),3000)}else toast(L(`${S.pet.name}กินอร่อยเลย`,`${S.pet.name} enjoyed that`));save()}
 // ---- สัตว์บาดเจ็บ (วันละตัว บนเกาะที่เคยไป) ----
 function hurtToday(){const k=dayKey();if(S.hurt&&S.hurt.day===k)return S.hurt;
-  const vis=S.visited||{},c=Object.keys(LIKE).filter(a=>vis[ITEM[a].isl]&&!(S.friends&&S.friends[a]));
+  const vis=S.visited||{},c0=Object.keys(LIKE).filter(a=>vis[ITEM[a].isl]),c1=c0.filter(a=>!(S.friends&&S.friends[a])),c=c1.length?c1:c0;
   S.hurt=c.length?{day:k,id:c[hh(Math.floor(Date.now()/864e5)*7+13)%c.length],done:0}:{day:k,id:null};if(S.hurt.id)S.hurt.isl=ITEM[S.hurt.id].isl;return S.hurt}
 let hurtKey='';
 function markHurt(){const h=hurtToday();hurtKey=h.day+SCN+(h.done?1:0);let set=false;for(const a of AN){if(a.friend)continue;a.hurt=0;if(!set&&h.id&&!h.done&&SCN===h.isl&&a.id===h.id){a.hurt=1;set=true;a.st='idle';a.z=a.pz||0;a.hide=false}}}
@@ -2081,7 +2081,7 @@ function helpDialog(a){const D=ITEM[a.id],likes=LIKE[a.id]||[],have=likes.filter
     have.length?[[t('cancel'),'w',null],...have.map(f=>[L('ให้','Give ')+nm(MAT[f]),'y',()=>helpAnimal(a,f)])]:[[t('ok'),'y',null]])}
 function helpAnimal(a,f){addInv(f,-1);S.friends=S.friends||{};S.friends[a.id]=1;if(S.hurt)S.hurt.done=1;a.hurt=0;a.love=2.5;sfx('found');
   for(let k=0;k<6;k++)part('heart',a.x+(k%3-1)*6,a.y-12,{vy:-16-k*4,vx:(k%3-1)*6,life:1.4});save();
-  setTimeout(()=>dialog(`<div class="found"><small>${L('เพื่อนใหม่!','A new friend!')}</small><img src="${iconOf(a.id,6)}" alt=""><b>${nm(ITEM[a.id])}</b><p>${L('หายดีแล้ว! มันอยากไปอยู่ด้วย · ไปรอที่เกาะบ้านนะ','All better! It wants to come with you · it\'ll be waiting on your home island')}</p></div>`,[[t('ok'),'y',null]]),500)}
+  setTimeout(()=>dialog(`<div class="found"><small>${L('หายดีแล้ว!','All better!')}</small><img src="${iconOf(a.id,6)}" alt=""><b>${nm(ITEM[a.id])}</b><p>${L('ขอบคุณนะ! มันกลับไปวิ่งเล่นได้แล้ว','Thank you! It can run and play again')}</p></div>`,[[t('ok'),'y',null]]),500)}
 // ---- เพื่อนที่เกาะบ้าน ----
 function spawnFriends(){const ids=Object.keys(S.friends||{});if(!ids.length)return [];const sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS);
   const pool=reachSet(sx,sy).filter(i=>!OBJ[i]&&(MAP[i]===GRASS||MAP[i]===SAND||MAP[i]===PATH)).map(i=>[i%MW,(i/MW)|0]);EXTRA.fpool=pool;
@@ -2092,7 +2092,7 @@ function friendTick(a,dt){const d=Math.hypot(a.x-P.x,a.y-P.y);if(a.love>0)a.love
   else if(a.t<=0){const pool=EXTRA.fpool||[];const c=pool.filter(([x,y])=>Math.abs(x*TS+8-a.x)<48&&Math.abs(y*TS+12-a.y)<48);if(c.length){const [x,y]=c[(Math.random()*c.length)|0];a.tx=x*TS+8;a.ty=y*TS+12;a.st='walk';a.t=8}else a.t=3}}
 function loveFriend(a){a.love=1.8;a.st='idle';a.t=3;sfx(a.id==='cat'?'meow':'pet');for(let k=0;k<3;k++)part('heart',a.x+(k-1)*5,a.y-12,{vy:-18-k*3,vx:(k-1)*5,life:1.1});
   if(!a.said||Date.now()-a.said>8000){a.said=Date.now();toast(L(`${nm(ITEM[a.id])}ดีใจที่ได้เจอ`,`${nm(ITEM[a.id])} is happy to see you`))}}
-function sceneHook12(id){if(id==='home'){const want=Object.keys(S.friends||{}).join();if(SCX.home.fk!==want){AN=SCX.home.AN=spawnFriends();SCX.home.fk=want}}
+function sceneHook12(id){
   hurtKey='';markHurt();recipeDropFix();const h=S.hurt;if(h&&h.id&&!h.done&&h.isl===id)setTimeout(()=>{if(SCN===id&&S.hurt&&!S.hurt.done)toast(L('ได้ยินเสียงร้องเบา ๆ… มีสัตว์บาดเจ็บอยู่บนเกาะนี้','A faint cry… an injured animal is somewhere on this island'),3600)},4300)}
 function addRecipeFinds(id){const sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS);const R=rng(id.length*977+31);
   for(const f of FOODS)if(f.isl===id){const p=pickFinds(sx,sy,R,[['r_'+f.id]]);EXTRA.finds=(EXTRA.finds||[]).concat(p)}}
@@ -2122,13 +2122,15 @@ function sfx(k){if(!AC)return;({tap:()=>tone(700,.05,'triangle',.05),pet:()=>{to
 /* ================= UI ================= */
 let toastTm=0;
 function toast(m,ms){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>el.classList.remove('on'),ms||1900)}
-function hud(){const Lt=light();$('lb-pull').textContent=L('ดึง','Reel');$('lb-ten').textContent=L('เอ็น','Line');$('zone').textContent=sceneName(SCN||'home');$('i-wx').src=icon(rainNow()?'rain':Lt.phase==='night'?'moon':Lt.phase==='dawn'?'dawn':'sun',3);spawnDaily();
+let hudWx='',hudCr=0;
+function hud(){const Lt=light();$('lb-pull').textContent=L('ดึง','Reel');$('lb-ten').textContent=L('เอ็น','Line');$('zone').textContent=sceneName(SCN||'home');{const w=rainNow()?'rain':Lt.phase==='night'?'moon':Lt.phase==='dawn'?'dawn':'sun';if(hudWx!==w){hudWx=w;$('i-zone').src=icon(w,3)}}if(!hudCr&&MSP.axe){hudCr=1;$('i-craft').src=bigURL(MSP.axe,3)}0;spawnDaily();
   const tp=$('tip'),msg=S.tip>=3?(!S.sailed&&SCN==='home'&&found('rod')?t('tipBoat'):''):t('tip'+Math.min(2,S.tip||0)),key=msg;if(tp.dataset.k!==key){tp.dataset.k=key;tp.innerHTML=`<img src="${icon('bulb',3)}"><span>${msg}</span>`;tp.dataset.at=Date.now()}
   tp.className=msg&&!PM.on&&Date.now()-(+tp.dataset.at)<(S.tip<2?20000:12000)?'on':'';if(PM.on)paintUI()}
 let sheetKind=null;
 function openSheet(k){sheetKind=k;$('sheet').classList.add('open');$('shade').classList.add('on');refreshSheet();sfx('tap')}
 function closeSheet(){sheetKind=null;$('sheet').classList.remove('open');if(!dlgOpen)$('shade').classList.remove('on')}
 $('book').onclick=()=>{audioInit();openSheet('book')};$('bag').onclick=()=>{audioInit();openSheet('bag')};
+$('craftb').onclick=()=>{audioInit();openCraft()};
 $('brush').onclick=()=>{audioInit();if((S.tip||0)<3)S.tip=3;paintMode(!PM.on)};
 $('ptools').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;PM.tool=b.dataset.tool;sfx('tap');paintUI()});
 $('pundo').onclick=undoPaint;$('pdone').onclick=()=>paintMode(false);$('psize').onclick=()=>{PM.size=PM.size>1?1:3;sfx('tap');paintUI()};
@@ -2221,7 +2223,7 @@ function enterGame(){buildKid();buildPet();if(!S.inv){S.inv={};for(const k in S.
   pet.x=P.x+14;pet.y=P.y+4;pet.mode='sit';pet.t=2;trail.length=0;zoomI=S.zoom===undefined?99:Math.max(0,S.zoom|0);layout();hud();
   spawnDaily();if(!running){running=true;requestAnimationFrame(frame)}}
 buildObjs();buildObjs3();buildObjs8();buildObjs9();buildItems();buildCraft();buildAnimals();buildBoat();useScene('home');
-SP.zone=SP.isle;$('i-zone').src=icon('isle',3);$('i-gear').src=icon('gear',4);$('i-brush').src=icon('t_brush',4);$('i-book').src=icon('book',4);$('i-bag').src=icon('bag',4);
+SP.zone=SP.isle;$('i-gear').src=icon('gear',4);$('i-brush').src=icon('t_brush',4);$('i-book').src=icon('book',4);$('i-bag').src=icon('bag',4);
 SP.t_lotus=ISP.lotus;SP.t_willow=ISP.willow;SP.t_reeds=ISP.reed;SP.t_stones=ISP.stone;SP.t_pine=ISP.pinecone;SP.t_giant=ISP.giantcap;SP.t_moss=ISP.moss;SP.t_bells=ISP.bluebell;$('zone').parentElement.onclick=()=>{audioInit();openSheet('map')};$('dockb').onclick=()=>{if(SAIL.near){$('dockb').classList.remove('on');landAt(SAIL.near.id,SAIL.ang);SAIL.near=null}};
 SP.t_palm=ISP.coconut;SP.t_shells=ISP.shell;SP.t_log=ISP.driftwood;SP.t_mush=ISP.mushroom;
 $('lb-pull').textContent='';$('lb-ten').textContent='';
