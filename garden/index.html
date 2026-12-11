@@ -57,6 +57,13 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 #tip img{width:24px;height:24px;image-rendering:pixelated;flex:none}
 #tip .btn{margin-left:auto;pointer-events:auto}
 #tip.pl{pointer-events:auto}
+/* เมนูเด้งตรงจุดที่แตะ */
+#pop{position:absolute;z-index:3;background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:6px;display:none;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:272px;transform:translate(-50%,-100%)}
+#pop.on{display:flex}#pop.below{transform:translate(-50%,0)}
+.pb{width:50px;height:54px;border:2px solid var(--ink);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;font-size:12px;font-weight:700;padding:0;color:var(--ink)}
+.pb.on{background:var(--yel)}.pb:active{transform:translateY(2px)}
+.pb img{width:30px;height:30px;image-rendering:pixelated}
+.ptx{font-size:13px;font-weight:700;padding:0 4px;text-align:center;line-height:1.35}.ptx small{display:block;font-weight:400;opacity:.8;font-size:12px}
 #shade{position:fixed;inset:0;background:rgba(74,52,40,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #shade.on{opacity:1;pointer-events:auto}
 #sheet{position:fixed;left:0;right:0;bottom:0;height:66vh;max-width:560px;margin:0 auto;background:var(--bg);border:3px solid var(--ink);border-bottom:0;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .22s ease;display:flex;flex-direction:column;z-index:10}
@@ -114,7 +121,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
     <div class="sp"></div>
     <div class="pill" style="padding:2px 6px"><img id="i-wx" alt=""></div>
   </div>
-  <div id="stage"><canvas id="cv"></canvas><div id="fade"></div><div id="zone"></div><div id="toast"></div><div id="tip"></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="fade"></div><div id="zone"></div><div id="toast"></div><div id="tip"></div><div id="pop"></div>
     <div id="fishui"><div id="ftext"></div><div class="flab"><span id="fl1"></span><div id="fbar"><div id="fzone"></div></div></div><div class="flab"><span id="fl2"></span><div id="ften"><div id="ftfill"></div></div></div></div></div>
   <nav id="dock">
     <button id="chip" aria-label="seeds"><img id="chipimg" alt=""><span id="chipn">0</span></button>
@@ -132,7 +139,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <script>
 {
 'use strict';
-const VER='0.5.5';
+const VER='0.5.6';
 const KEY='tinygarden_save_v1';
 const COLS=12, ROWS=10, TS=16;
 const GXT=7, GYT=10;
@@ -542,7 +549,7 @@ function loadScene(id){const o=SC[id]||(SC[id]=GEN[id]());SCN=id;MW=o.w;MH=o.h;M
   flies=[];for(let i=0;i<8;i++)flies.push({x:Math.random()*MW*TS,y:Math.random()*MH*TS,a:Math.random()*6,c:['#ffa6c4','#fff8ef','#ffd75e'][i%3]});
   rebuildOcc();parts=[];$('zone').textContent=ZONES[id][S.lang==='en'?1:0]}
 let fading=0;
-function goScene(id,at,after){if(fading)return;fading=1;P.path=[];P.act=null;P.work=null;P.tool=null;queue=[];if(fish.phase)endFish();$('fade').classList.add('on');sfx('pop');
+function goScene(id,at,after){if(fading)return;closePop();fading=1;P.path=[];P.act=null;P.work=null;P.tool=null;queue=[];if(fish.phase)endFish();$('fade').classList.add('on');sfx('pop');
   setTimeout(()=>{loadScene(id);const a=at||ENTRY[id];P.x=a[0]*TS+8;P.y=a[1]*TS+12;if(id==='farm'&&pet.mode!=='job')petHome();trail.length=0;camTo(true);save();hud();
     $('fade').classList.remove('on');setTimeout(()=>{fading=0;if(after)after()},220)},280)}
 
@@ -627,7 +634,7 @@ function nextQueued(){while(queue.length){const q=queue.shift();if(goDo({k:'tile
 /* ================= canvas ================= */
 const cv=$('cv'),cx=cv.getContext('2d');
 let buf=mk(VW,VH),g=buf.getContext('2d');
-const cam={x:0,y:0};
+const cam={x:0,y:0};let paint=null;  // paint = กำลังลากนิ้วผ่านแปลง (ดู input)
 function layout(){
   const st=$('stage');const aw=st.clientWidth,ah=st.clientHeight;
   SCALE=aw>=600?4:3;VW=Math.ceil(aw/SCALE);VH=Math.ceil(ah/SCALE);
@@ -636,7 +643,9 @@ function layout(){
   camTo(true)}
 function camTo(snap){const cl=(v,m,view)=>m<view?Math.round((m-view)/2):Math.max(0,Math.min(m-view,v));
   // กล้องเป็นจำนวนเต็มและผูกกับตำแหน่งที่ปัดแล้วของตัวละคร → ตัวละครไม่สั่นตอนเดิน
-  cam.x=cl(Math.round(P.x)-(VW>>1),MW*TS,VW);cam.y=cl(Math.round(P.y)-(VH>>1)-8,MH*TS,VH)}
+  const tx=cl(Math.round(P.x)-(VW>>1),MW*TS,VW),ty=cl(Math.round(P.y)-(VH>>1)-8,MH*TS,VH);
+  if(snap){cam.x=tx;cam.y=ty;return}if(paint)return;  // ล็อกกล้องตอนลากนิ้ว ไม่ให้แปลงเลื่อนหนีนิ้ว
+  const st=(c,t)=>{const d=t-c;return Math.abs(d)<=2?t:c+Math.round(d*.18)||Math.sign(d)};cam.x=st(cam.x,tx);cam.y=st(cam.y,ty)}
 function paintWorld(){
   const W=mk(MW*TS,MH*TS);const b=W.getContext('2d'),R=rng(9+SCN.length);
   const at=(x,y)=>(x<0||y<0||x>=MW||y>=MH)?'#':MAP[y][x];
@@ -760,7 +769,7 @@ function render(){
     flies.forEach((f,k)=>{const x=Math.round(f.x+Math.sin(f.a*.5+k)*24),y=Math.round(f.y+Math.cos(f.a*.8+k)*12);g.fillStyle=`rgba(230,255,140,${.5+.5*Math.sin(T*2+k)})`;g.fillRect(x,y,1,1);g.fillRect(x+40,y+30,1,1);g.fillRect(x-30,y+60,1,1)})}
   if(S.rain>now){g.fillStyle='rgba(90,110,140,.12)';g.fillRect(cxp,cyp,VW,VH)}
   g.restore();
-  cx.drawImage(buf,0,0,cv.width,cv.height)}
+  cx.drawImage(buf,0,0,cv.width,cv.height);placePop()}
 function darkness(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;if(h>=7&&h<17)return 0;if(h>=17&&h<19.5)return (h-17)/2.5*.75;if(h>=19.5||h<5)return .75;return .75*(1-(h-5)/2)}
 
 /* ================= update ================= */
@@ -834,12 +843,12 @@ function doTile(i){
   if(c.st===3){harvest(i);return}
   if(!tl.wet){tl.wet=true;busy(.4,'can');splash(i);sfx('water');if(S.tut===1)S.tut=2;hud();return}
   toast(`${nm(CROP[c.id])} · ${c.st}/3 · ${fmtT(CROP[c.id].grow/3-c.p)}`)}
-function decoDialog(dd){const d=DEC[dd.d];dialog(`<img class="big" src="${icon(dd.d,5)}"><p><b>${nm(d)}</b><br><small>${S.lang==='en'?d.den:d.dth}</small></p>`,[[t('cancel'),'w',null],[t('remove'),'pink',()=>{
-  S.dinv[dd.d]=(S.dinv[dd.d]||0)+1;S.deco.splice(S.deco.indexOf(dd),1);rebuildOcc();sfx('pop');save();hud()}]])}
+function decoDialog(dd){const d=DEC[dd.d];showPop(dd.x*TS+8,dd.y*TS-6,`<div class="ptx">${nm(d)}<small>${S.lang==='en'?d.den:d.dth}</small></div><button class="btn pink" data-v="rm">${t('remove')}</button>`,()=>{
+  S.dinv[dd.d]=(S.dinv[dd.d]||0)+1;S.deco.splice(S.deco.indexOf(dd),1);rebuildOcc();sfx('pop');save();hud()})}
 function treeTap(tr){const F=FRUIT[tr.id];
   if(tr.fr>0){const n=tr.fr;tr.fr=0;tr.f=0;busy(.3);for(let k=0;k<5;k++)part('leaf',tr.x*TS+8,tr.y*TS,{vx:(Math.random()-.5)*30,vy:-10,g:50,life:.7});addItem(tr.id,n,tr.x*TS+8,tr.y*TS+4);S.stats.harv+=n;save();return}
   const st=tr.g<F.grow?`${t('treeGrow')} ${Math.floor(tr.g/F.grow*100)}% · ${fmtT(F.grow-tr.g)}`:`${t('nextFruit')} ${fmtT(F.cyc-tr.f)}`;
-  dialog(`<img class="big" src="${icon(tr.g<F.grow?'sapling':tr.id,5)}"><p><b>${sapName(F)}</b><br><small>${st}</small></p>`,[[t('dig'),'pink',()=>{S.sap[tr.id]=(S.sap[tr.id]||0)+1;S.trees.splice(S.trees.indexOf(tr),1);rebuildOcc();sfx('pop');save();hud()}],[t('ok'),'y',null]])}
+  showPop(tr.x*TS+8,tr.y*TS-14,`<div class="ptx">${sapName(F)}<small>${st}</small></div><button class="btn pink" data-v="dig">${t('dig')}</button>`,()=>{S.sap[tr.id]=(S.sap[tr.id]||0)+1;S.trees.splice(S.trees.indexOf(tr),1);rebuildOcc();sfx('pop');save();hud()})}
 function tryPlace(x,y){if(!placing)return;const k=placing.k,id=placing.id;if(!canPlace(x,y,k)){sfx('no');return}
   if(k==='deco'){S.deco.push({d:id,x,y});S.dinv[id]--;if(!S.dinv[id])placing=null}
   else{S.trees.push({id,x,y,g:0,f:0,fr:0});S.sap[id]--;if(!S.sap[id])placing=null}
@@ -927,11 +936,29 @@ function deliver(id){const o=S.orders[id];if(!canDo(o))return;o.items.forEach(([
   if(S.tut===3)S.tut=4;save();hud()}
 
 /* ================= input ================= */
+/* ลากนิ้วผ่านแปลงผัก = ทำทุกช่องที่ลากผ่าน (ปลูก/รดน้ำ/เก็บ/ถาง) · แตะดินว่างช่องเดียว = เมนูเลือกเมล็ดเด้งตรงนั้น */
+let popOn=false,popAt=null,popFn=null;
+function qTile(i){if(queue.indexOf(i)<0&&!(P.act&&P.act.k==='tile'&&P.act.i===i)){if(!P.act&&!P.path.length&&!queue.length)goDo({k:'tile',i},twx(i),twy(i),true);else queue.push(i)}}
+cv.addEventListener('pointermove',e=>{if(!paint)return;const r=cv.getBoundingClientRect(),wx=cam.x+(e.clientX-r.left)/r.width*VW,wy=cam.y+(e.clientY-r.top)/r.height*VH;
+  const i=tileIdx(Math.floor(wx/TS),Math.floor(wy/TS));if(i<0||i===paint.last)return;
+  if(!paint.moved){paint.moved=true;if(paint.soil)qTile(paint.start)}paint.last=i;qTile(i);sfx('tap')});
+addEventListener('pointerup',()=>{if(!paint)return;const pt=paint;paint=null;if(!pt.moved&&pt.soil)seedPop(pt.start)});
+addEventListener('pointercancel',()=>{paint=null});
+function showPop(wx,wy,html,fn){const el=$('pop');el.innerHTML=html;popAt=[wx,wy];popFn=fn;popOn=true;el.className='on';placePop();sfx('pop')}
+function placePop(){if(!popOn)return;const el=$('pop'),st=$('stage');const x=(popAt[0]-cam.x)*SCALE,y=(popAt[1]-cam.y)*SCALE,w=el.offsetWidth,h=el.offsetHeight;
+  const below=y-h<8;el.classList.toggle('below',below);el.style.left=Math.max(w/2+6,Math.min(st.clientWidth-w/2-6,x))+'px';el.style.top=(below?y+TS*SCALE+6:y-6)+'px'}
+function closePop(){popOn=false;popFn=null;$('pop').className=''}
+$('pop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!popFn)return;const fn=popFn;closePop();fn(b.dataset.v)});
+function seedPop(i){const own=CROPS.filter(c=>S.seeds[c.id]>0);
+  if(own.length===1){S.sel=own[0].id;qTile(i);return}
+  if(!own.length){showPop(tpx(i)+8,tpy(i),`<div class="ptx">${t('noSeeds')}</div>`,null);return}
+  showPop(tpx(i)+8,tpy(i),own.map(c=>`<button class="pb ${S.sel===c.id?'on':''}" data-v="${c.id}"><img src="${icon(c.id,3)}" alt="">×${S.seeds[c.id]}</button>`).join(''),id=>{S.sel=id;qTile(i);hud()})}
 /* ลูกศรบอกจุดที่แตะเดิน: ถ้าการแตะครั้งนี้สร้างทางเดินใหม่ ให้ปักหมุดที่ช่องที่แตะ (หรือปลายทางถ้าไปไม่ถึง) */
 let mark=null,pathB=null;
 cv.addEventListener('pointerdown',()=>{pathB=P.path});
 cv.addEventListener('pointerdown',e=>{
   audioInit();if(dlgOpen||fading)return;
+  if(popOn){closePop();return}
   if(fish.phase){fishTap();return}
   if(P.work){P.work=null;P.tool=null}
   const r=cv.getBoundingClientRect(),wx=cam.x+(e.clientX-r.left)/r.width*VW,wy=cam.y+(e.clientY-r.top)/r.height*VH;
@@ -949,7 +976,7 @@ cv.addEventListener('pointerdown',e=>{
     const dd=decoAt(tx,ty);if(dd&&tileRaw(tx,ty)<0){queue=[];goOrDo({k:'deco',d:dd},dd.x,dd.y);return}}
   const gid=gateAt(tx,ty);if(gid&&!S.gates[gid]){queue=[];goDo({k:'gate',id:gid},tx,ty,true);return}
   const i=tileIdx(tx,ty);
-  if(i>=0){if(queue.indexOf(i)<0&&!(P.act&&P.act.k==='tile'&&P.act.i===i)){if(!P.act&&!P.path.length&&!queue.length)goDo({k:'tile',i},tx,ty,true);else queue.push(i)}sfx('tap');return}
+  if(i>=0){const tl=S.tiles[i];paint={last:i,start:i,moved:false,soil:tl.t==='soil'&&!tl.crop&&!decoAt(tx,ty)};if(!paint.soil)qTile(i);sfx('tap');return}
   const c=MAP[ty]&&MAP[ty][tx];
   if(c&&isWater(c)){queue=[];if(!featOn('rod')){lockMsg('rod');return}const f=planFish(tx,ty);if(!f){toast(t('cantReach'));return}P.path=f.path;P.act={k:'fish',x:f.wx,y:f.wy};return}
   queue=[];P.act=null;const ex=exitAt(tx,ty);if(ex&&Math.floor(P.x/TS)===tx&&Math.floor(P.y/TS)===ty){goScene(ex.to,ARRIVE[SCN+'>'+ex.to]);return}
@@ -996,15 +1023,15 @@ function hud(){
 function tipNow(){const ready=S.tiles.filter(tl=>tl.crop&&tl.crop.st===3).length,dry=S.tiles.filter(tl=>tl.crop&&tl.crop.st<3&&!tl.wet).length,fruit=S.trees.reduce((a,tr)=>a+tr.fr,0);
   if(readyOrders())return L('มีของครบสำหรับออร์เดอร์ ไปส่งที่หมู่บ้านได้เลย','An order is ready — deliver it in the village');
   if(featOn('bench')&&(S.basket.wood||0)>=3&&!S.stats.craft)return L('มีไม้แล้ว ลองไปโต๊ะช่างข้างบ้าน สร้างของแต่งดูสิ','You have wood! Try the workbench next to your house');
-  if(ready)return L(`มี ${ready} ต้นพร้อมเก็บแล้ว`,`${ready} ready to harvest`);
+  if(ready)return ready>1?L(`มี ${ready} ต้นพร้อมเก็บ · ลากนิ้วผ่านแปลงเก็บทีเดียวได้`,`${ready} ready · drag across plots to harvest them all`):L('มี 1 ต้นพร้อมเก็บแล้ว','1 ready to harvest');
   if(fruit)return L(`ต้นไม้ผลมีผลให้เก็บ ${fruit} ลูก`,`${fruit} fruit ready on your trees`);
-  if(dry)return L(`มี ${dry} ต้นรอรดน้ำ`,`${dry} plant(s) thirsty`);
+  if(dry)return dry>1?L(`มี ${dry} ต้นรอรดน้ำ · ลากนิ้วผ่านแปลงรดทีเดียวได้`,`${dry} thirsty · drag across plots to water them all`):L('มี 1 ต้นรอรดน้ำ','1 plant is thirsty');
   const nx=Object.keys(FEAT).find(k=>!featOn(k));if(nx&&Math.floor(Date.now()/30000)%2)return L(`เลเวล ${FEAT[nx].lv} จะได้${FEAT[nx].th}`,`Reach Lv ${FEAT[nx].lv} to get the ${FEAT[nx].en.toLowerCase()}`);
   return L('เดินไปลูกศรที่ขอบฉากเพื่อไปที่อื่น หรือเปิดแผนที่','Walk to an arrow at the edge to travel, or open the map')}
 let sheetKind=null,shopTab='seeds',lastHTML='';
 const MENU=[['bag','basket'],['orders','mail'],['decor','decor'],['map','map'],['settings','gear']];
 const SHICON={shop:'h_shop',sell:'coin',craft:'workbench'};
-function openSheet(k){if(k==='pick')k='bag';sheetKind=k;lastHTML='';$('sheet').classList.add('open');$('shade').classList.add('on');refreshSheet();sfx('tap')}
+function openSheet(k){closePop();if(k==='pick')k='bag';sheetKind=k;lastHTML='';$('sheet').classList.add('open');$('shade').classList.add('on');refreshSheet();sfx('tap')}
 function closeSheet(){sheetKind=null;$('sheet').classList.remove('open');if(!dlgOpen)$('shade').classList.remove('on')}
 $('backb').onclick=closeSheet;$('shade').onclick=()=>{if(!dlgOpen)closeSheet()};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{audioInit();openSheet(b.dataset.open)});
@@ -1126,7 +1153,8 @@ window.addEventListener('resize',layout);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{catchUp();lastF=performance.now()}});
 window.addEventListener('pagehide',save);
 window.__garden={get S(){return S},get SCN(){return SCN},get MAP(){return MAP},get SPOTS(){return SPOTS},get EXITS(){return EXITS},P,pet,cam,addXp,npcs,crabs,GATES,ENTRY,
-  openSheet,doTile,patPet,growAll,layout,plan,walkable,fish,fishTap,startFish,fishUp,reelTick,arrive,goScene,loadScene,tryPlace,canPlace,startPlacing,rebuildOcc,
+  openSheet,doTile,patPet,growAll,layout,plan,walkable,fish,fishTap,startFish,seedPop,closePop,get popOn(){return popOn},fishUp,reelTick,arrive,goScene,loadScene,tryPlace,canPlace,startPlacing,rebuildOcc,
+  toScreen(wx,wy){const r=cv.getBoundingClientRect();return [r.left+(wx-cam.x)/VW*r.width,r.top+(wy-cam.y)/VH*r.height]},
   tapWorld(wx,wy){const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+(wx-cam.x)/VW*r.width,clientY:r.top+(wy-cam.y)/VH*r.height,bubbles:true}))},
   warp(x,y){P.x=x;P.y=y;P.path=[];P.act=null;camTo(true)}};
 requestAnimationFrame(frame);
