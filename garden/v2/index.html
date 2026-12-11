@@ -1030,7 +1030,7 @@ function drawCrops(){if(SCN!=='home')return;for(const k in S.crops||{}){const i=
 function soilTap(x,y){const i=x+y*MW,c=(S.crops||{})[i];
   if(!c){seedPick(x,y);return}
   if(c.st===3){let n=0;for(const j of plotOf(x,y)){const d=S.crops[j];if(d&&d.st===3){delete S.crops[j];n++;gainQuiet(d.c,(j%MW)*TS+8,((j/MW)|0)*TS+10)}}P.joy=.5;return}
-  if(!c.w){let n=0;for(const j of plotOf(x,y)){const d=S.crops[j];if(d&&!d.w&&d.st<3){d.w=1;n++;for(let k=0;k<3;k++)part('drop',(j%MW)*TS+4+Math.random()*8,((j/MW)|0)*TS+2,{vy:30,vx:0,g:60,life:.35})}}sfx('water');toast(L(`รดน้ำ ${n} ต้น`,`Watered ${n}`));save();return}
+  if(!c.w){c.w=1;for(let k=0;k<4;k++)part('drop',x*TS+4+Math.random()*8,y*TS+2,{vy:30,vx:0,g:60,life:.35});sfx('water');save();return}
   const left=Math.ceil((stageMs(c.c)*(3-c.st)-c.p)/60000);toast(L(`${ITEM[c.c].th}กำลังโต · อีกราว ${left} นาที`,`${ITEM[c.c].en} is growing · about ${left} min`))}
 // เก็บผักหลายต้นพร้อมกัน: ค้นพบใหม่ขึ้นหน้าต่าง · ที่เคยเจอแล้วรวมเป็นข้อความเดียว
 let harvestN={},harvestTm=0;
