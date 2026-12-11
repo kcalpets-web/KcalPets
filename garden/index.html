@@ -129,6 +129,15 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 .fc.on{background:var(--yel)}
 .fc img{width:100%;image-rendering:pixelated;border-radius:8px;border:2px solid var(--ink);display:block}
 .fc b{display:block;font-size:15px;margin-top:5px}.fc small{display:block;font-size:11px;opacity:.8;line-height:1.3;margin-top:2px}
+.hd2{font-weight:700;font-size:14px;margin:10px 2px 4px}
+.cyc{display:flex;align-items:stretch;gap:8px}
+.ar{width:48px;flex:none;font:inherit;font-weight:700;font-size:28px;line-height:1;color:var(--ink);background:var(--yel);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:0}
+.ar img{width:24px;height:24px;image-rendering:pixelated;vertical-align:middle}
+.ar:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.cvb{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:4px 10px}
+.cvb img{width:48px;height:48px;image-rendering:pixelated;flex:none}
+.cvb b{display:block;font-size:15px;line-height:1.25}.cvb small{display:block;font-size:12px;opacity:.7}
+.pv{touch-action:pan-y}
 .nbar{display:flex;gap:8px;margin-top:auto;padding:12px 0 4px;position:sticky;bottom:0;background:var(--bg)}
 .nbar .btn{flex:1;font-size:16px;padding:10px}
 @media (prefers-reduced-motion:reduce){#sheet,#dlg,#toast{transition:none}}
@@ -162,7 +171,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <script>
 {
 'use strict';
-const VER='0.6';
+const VER='0.6.1';
 const KEY='tinygarden_save_v1';
 const TS=16, FW=52, FH=60;  // ฟาร์ม 52×60 ช่อง (4 เท่าของเดิม)
 let VW=128, VH=200, SCALE=3;
@@ -249,16 +258,36 @@ const SP={};for(const k in ART)SP[k]=spr(ART[k]);
 SP.brownshroom=spr(ART.redshroom,{r:'#c08a58',w:'#f3dca2'});
 const PINE_ROWS=[".......kk.......","......kggk......",".....kgglGk.....","....kgglgGGk....",".....kggGGk.....","....kgglgGGk....","...kgglggGGGk...","....kgggGGGk....","...kgglggGGGk...","..kgglgggGGGGk..",".kgggggggGGGGGk.","..kkkkGGGGkkkk..","......kbBk......","......kbBk......",".....kkkkkk....."];SP.pine=spr(PINE_ROWS,{g:'#4f9e46',G:'#2f6e3a',l:'#6cc36b'});
 /* คนสวน: แต่งได้ (สีผิว ทรงผม สีผม หมวก เสื้อ กางเกง/กระโปรง) · 12×16 · S.look */
-const LOOKS={skin:[['#f7cfa6','#e3a982'],['#fde0c8','#efb896'],['#e2ac7e','#c78c5e'],['#b87a50','#97603c'],['#7f5236','#643f28']],
- hair:[['#6e4a32','#4f3424'],['#2b2230','#17121c'],['#ffd75e','#e0a92e'],['#e07a48','#b85a30'],['#f5a3c4','#d97aa0']],
- shirt:[['#79cff2','#3d86c6'],['#ffa6c4','#e06c96'],['#ffd75e','#e0a92e'],['#8fd27a','#3f8f4a'],['#fff8ef','#d9c7a6'],['#b48ae6','#7350b0']],
- bot:[['#3d86c6','#2a6298'],['#a8744c','#7d5437'],['#ef5b63','#b33845'],['#3f8f4a','#2c6a35'],['#e06c96','#b04d74'],['#8a8378','#625c53']]};
-const DEFLOOK={skin:0,hs:0,hc:0,hat:1,sh:0,bt:1,bc:0};
-function lookPal(L){const s=LOOKS.skin[L.skin],h=LOOKS.hair[L.hc],c=LOOKS.shirt[L.sh],v=LOOKS.bot[L.bc];return {q:s[0],Q:s[1],h:h[0],H:h[1],c:c[0],C:c[1],v:v[0],V:v[1]}}
-function kidRows(dir,step,L){L=L||DEFLOOK;
-  const top=L.hat?["...kkkkkk...","..kyyyyyyk..",".kyYyyyyYyk.","kkkkkkkkkkkk"]:["............","...kkkkkk...","..khhhhhhk..",".khhHhhhhhk."];
+/* ชุดสำเร็จรูป: ผู้เล่นกด ‹ › เลื่อนเลือก · S.look = {skin, hair, fit} (index) → lookFull() ขยายเป็นค่าวาดจริง */
+const SKINS=[['#f7cfa6','#e3a982'],['#fde0c8','#efb896'],['#e2ac7e','#c78c5e'],['#b87a50','#97603c'],['#7f5236','#643f28']];
+const HC={brown:['#6e4a32','#4f3424'],black:['#2b2230','#17121c'],blonde:['#ffd75e','#e0a92e'],ginger:['#e07a48','#b85a30'],pink:['#f5a3c4','#d97aa0']};
+const HATC={straw:['#ffd75e','#e0a92e'],red:['#ef5b63','#b33845'],blue:['#79cff2','#3d86c6']};
+// hs: 0 สั้น 1 บ็อบ 2 หางม้า 3 จุก · hat: 0 ไม่มี 1 หมวกฟาง 2 แก๊ป
+const HAIRS=[{hs:0,c:'brown',hat:1,hc:'straw'},{hs:1,c:'black',hat:0},{hs:2,c:'ginger',hat:0},{hs:3,c:'pink',hat:0},{hs:0,c:'blonde',hat:2,hc:'red'},
+ {hs:1,c:'brown',hat:1,hc:'straw'},{hs:2,c:'black',hat:2,hc:'blue'},{hs:3,c:'brown',hat:0},{hs:0,c:'black',hat:0},{hs:2,c:'blonde',hat:1,hc:'straw'}];
+const HSN=[['ผมสั้น','Short'],['ผมบ็อบ','Bob'],['หางม้า','Ponytail'],['ผมจุก','Buns']];
+const HCN={brown:['น้ำตาล','brown'],black:['ดำ','black'],blonde:['ทอง','blonde'],ginger:['ส้ม','ginger'],pink:['ชมพู','pink']};
+const HATN=['',['หมวกฟาง','straw hat'],['หมวกแก๊ป','cap']];
+// pat: plain · straps (เอี๊ยม) · stripe (ลายทาง) · dress (เดรส มีปก) · bt: 0 ขาสั้น 1 ขายาว 2 กระโปรง
+const FITS=[
+ {th:'ชาวสวน',en:'Gardener',pat:'straps',c:['#79cff2','#3d86c6'],v:['#3d86c6','#2a6298'],bt:1},
+ {th:'ชุดดอกไม้',en:'Blossom',pat:'plain',c:['#ffa6c4','#e06c96'],v:['#ef5b63','#b33845'],bt:2},
+ {th:'เดรสทานตะวัน',en:'Sunflower dress',pat:'dress',c:['#ffd75e','#e0a92e'],v:['#ffd75e','#e0a92e'],z:'#fff8ef',bt:2},
+ {th:'กะลาสี',en:'Sailor',pat:'stripe',c:['#fff8ef','#d9c7a6'],z:'#3d86c6',v:['#3d86c6','#2a6298'],bt:0},
+ {th:'นักสำรวจ',en:'Explorer',pat:'plain',c:['#8fd27a','#3f8f4a'],v:['#a8744c','#7d5437'],bt:1},
+ {th:'เดรสลาเวนเดอร์',en:'Lavender dress',pat:'dress',c:['#b48ae6','#7350b0'],v:['#b48ae6','#7350b0'],z:'#fff8ef',bt:2},
+ {th:'เอี๊ยมพีช',en:'Peach overalls',pat:'straps',c:['#fff8ef','#d9c7a6'],v:['#f7a08a','#d9775f'],bt:0},
+ {th:'ชาวประมง',en:'Fisher',pat:'stripe',c:['#79cff2','#3d86c6'],z:'#fff8ef',v:['#8a8378','#625c53'],bt:1},
+ {th:'สบายๆ',en:'Comfy',pat:'plain',c:['#fff8ef','#d9c7a6'],v:['#3f8f4a','#2c6a35'],bt:0},
+ {th:'ส้มสดใส',en:'Tangerine',pat:'plain',c:['#f59a3c','#c96f22'],v:['#a8744c','#7d5437'],bt:0}];
+const DEFLOOK={skin:0,hair:0,fit:0};
+const fixLook=L=>(L&&L.fit!==undefined&&L.hair!==undefined)?L:{skin:(L&&L.skin)|0,hair:0,fit:0};
+function lookFull(L){L=fixLook(L);const H=HAIRS[L.hair]||HAIRS[0],F=FITS[L.fit]||FITS[0];return {skin:SKINS[L.skin]||SKINS[0],hs:H.hs,hcol:HC[H.c],hat:H.hat,hatc:HATC[H.hc||'straw'],c:F.c,v:F.v,z:F.z||'#fff8ef',bt:F.bt,pat:F.pat}}
+function lookPal(L){const F=L&&L.pat?L:lookFull(L);return {q:F.skin[0],Q:F.skin[1],h:F.hcol[0],H:F.hcol[1],y:F.hatc[0],Y:F.hatc[1],c:F.c[0],C:F.c[1],v:F.v[0],V:F.v[1],z:F.z}}
+function kidRows(dir,step,L){L=L&&L.pat?L:lookFull(L);
+  const top=L.hat===2?["............","...kkkkkk...","..kyyYyyyk..",dir==='u'?".kkkkkkkkkk.":dir==='s'?".kkkkkkkkkkk":"kkkkkkkkkkkk"]:L.hat?["...kkkkkk...","..kyyyyyyk..",".kyYyyyyYyk.","kkkkkkkkkkkk"]:["............","...kkkkkk...","..khhhhhhk..",".khhhhhhhhk."];
   const head={d:[".khqqqqqqhk.",".kqeqqqqeqk.",".kpqqqqqqpk.","..kqqqqqqk.."],u:[".khhhhhhhhk.",".khhhhhhhhk.",".kHhhhhhhHk.","..kqqqqqqk.."],s:[".khhqqqqqqk.",".khqqqqqeqk.",".khqqqqqpqk.","..kqqqqqqk.."]}[dir];
-  const body=["...kkkkkk...","..kCccccCk..",".kqCccccCqk.","..kkcccckk..","...kvvvvk..."];
+  const body={straps:["...kkkkkk...","..kCvccvCk..",".kqCvvvvCqk.","..kkvvvvkk..","...kvvvvk..."],stripe:["...kkkkkk...","..kCccccCk..",".kqCzzzzCqk.","..kkcccckk..","...kvvvvk..."],dress:["...kkkkkk...","..kCzzzzCk..",".kqCccccCqk.","..kkcccckk..","...kvvvvk..."]}[L.pat]||["...kkkkkk...","..kCccccCk..",".kqCccccCqk.","..kkcccckk..","...kvvvvk..."];
   const X=L.bt===1?'v':'q',a=L.bt===2?"..kVvvvvVk..":"...kvkkvk...";
   const legs=[[a,`...k${X}kk${X}k...`,"...kBkkBk..."],[a,`...k${X}kkBk...`,"...kBk......"],[a,`...kBkk${X}k...`,"......kBk..."]][step];
   const R=top.concat(head,body,legs).map(r=>r.split(''));const put=(r,c,ch)=>{R[r][c]=ch};
@@ -266,11 +295,11 @@ function kidRows(dir,step,L){L=L||DEFLOOK;
   if(L.hs===2){if(dir==='d'){put(3,11,'k');put(4,11,'h');put(5,11,'h');put(6,11,'k')}                                   // หางม้า
     else if(dir==='s'){put(3,0,'k');put(4,0,'h');put(5,0,'h');put(6,0,'k')}
     else{put(7,5,'H');put(7,6,'H');put(8,5,'h');put(8,6,'h');put(9,5,'H');put(9,6,'H')}}
-  if(L.hs===3&&!L.hat){const bun=(c0,c1,c2)=>{put(0,c1,'k');put(0,c2,'k');put(1,c0,'k');put(1,c1,'h');put(1,c2,'h');put(2,c0,'k');put(2,c1,'H');put(2,c2,'h')};  // จุก 2 ข้าง
+  if(L.hs===3&&L.hat!==1){const bun=(c0,c1,c2)=>{put(0,c1,'k');put(0,c2,'k');put(1,c0,'k');put(1,c1,'h');put(1,c2,'h');put(2,c0,'k');put(2,c1,'H');put(2,c2,'h')};  // จุก 2 ข้าง
     bun(0,1,2);if(dir!=='s'){put(0,9,'k');put(0,10,'k');put(1,9,'h');put(1,10,'h');put(1,11,'k');put(2,9,'h');put(2,10,'H');put(2,11,'k')}}
   return R.map(r=>r.join(''))}
 const KID={};
-function buildKid(){const L=S.look||DEFLOOK,pal=lookPal(L);
+function buildKid(){const L=lookFull(S.look),pal=lookPal(L);
   for(const d of['d','u','s'])for(let s=0;s<3;s++)KID[d+s]=spr(kidRows(d,s,L),pal);
   for(let s=0;s<3;s++)KID['l'+s]=flip(KID['s'+s]);
   for(const d of['d','s']){const r=kidRows(d,0,L);r[5]=r[5].replace(/e/g,'Q');KID[d+'b']=spr(r,pal)}KID.lb=flip(KID.sb)}
@@ -1278,23 +1307,22 @@ function enterGame(){loadScene(GEN[S.scene]?S.scene:'farm');if(!S.pos)S.pos=[ENT
 let NW={step:0,mode:'',look:null,farm:'meadow'};
 function kidIcon(L){const c=mk(12,12),b=c.getContext('2d');b.drawImage(spr(kidRows('d',0,L||S.look||DEFLOOK),lookPal(L||S.look||DEFLOOK)),0,0);const o=mk(48,48),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,48,48);return o.toDataURL()}
 function partIcon(L,r0,r1){const s=spr(kidRows('d',0,L),lookPal(L)),h=r1-r0,o=mk(48,48),x=o.getContext('2d');x.imageSmoothingEnabled=false;const k=Math.floor(Math.min(48/12,48/h));x.drawImage(s,0,r0,12,h,(48-12*k)>>1,(48-h*k)>>1,12*k,h*k);return o.toDataURL()}
-function openNew(mode){NW={step:0,mode,look:Object.assign({},S.look||DEFLOOK),farm:S.farm||'meadow'};$('new').classList.add('on');drawNew()}
+function openNew(mode){NW={step:0,mode,look:Object.assign({},fixLook(S.look)),farm:S.farm||'meadow'};$('new').classList.add('on');drawNew()}
 function closeNew(){$('new').classList.remove('on')}
 function pickFarm(F,look){if(look)S.look=look;S.farm=F;S.tiles=makeTiles(F);delete SC.farm;world=null;S.scene='farm';S.pos=null;S.moved=0;
   P.path=[];P.act=null;queue=[];placing=null;buildKid();closeNew();enterGame();save();sfx('coin');setTimeout(()=>toast(L(`ยินดีต้อนรับสู่${FARMS[F].th}!`,`Welcome to your ${FARMS[F].en}!`),2600),400)}
+const hairName=H=>`${L(...HSN[H.hs])} · ${L(...HCN[H.c])}${H.hat?' · '+L(...HATN[H.hat]):''}`;
+const cyc=(key,n,img,name)=>`<div class="cyc"><button class="ar" data-cy="${key}" data-d="-1" aria-label="prev"><img src="${icon('arr_l',3)}" alt=""></button><div class="cvb"><img src="${img}" alt=""><div><b>${name}</b><small>${NW.look[key]+1} / ${n}</small></div></div><button class="ar" data-cy="${key}" data-d="1" aria-label="next"><img src="${icon('arr_r',3)}" alt=""></button></div>`;
 const SWN=(arr,key)=>arr.map((c,i)=>`<button class="sw ${NW.look[key]===i?'on':''}" data-k="${key}" data-v="${i}" style="background:${c[0]}" aria-label="${key} ${i+1}"></button>`).join('');
 function drawNew(){const el=$('new'),lk=NW.look,en=S.lang==='en';let h=`<div class="ntop">${NW.step===1||NW.mode==='edit'?`<button class="backb" data-nv="back">‹ ${NW.step===1?L('ตัวละคร','Character'):L('กลับ','Back')}</button>`:'<span></span>'}
     <div class="seg"><button class="btn ${!en?'y':'w'}" data-nl="th">ไทย</button><button class="btn ${en?'y':'w'}" data-nl="en">EN</button></div></div>`;
   if(NW.step===0){h+=`<h1>${L('สร้างคนสวนของคุณ','Create your gardener')}</h1>`;
     if(NW.mode==='moved')h+=`<div class="sub">${L('ฟาร์มใหม่ใหญ่ขึ้น 4 เท่า! ของแต่ง ต้นไม้ผล และผักที่ปลูกไว้ เก็บเข้ากระเป๋าให้แล้ว','Farms are now 4× bigger! Your decor, fruit trees and planted crops are safe in your bag')}</div>`;
     h+=`<div class="pv"><canvas id="pv0"></canvas><canvas id="pv1"></canvas><canvas id="pv2"></canvas></div>
-    <div class="opt"><b>${L('สีผิว','Skin')}</b><div class="sws">${SWN(LOOKS.skin,'skin')}</div></div>
-    <div class="opt"><b>${L('ทรงผม','Hair')}</b><div class="sws">${[0,1,2,3].map(i=>`<button class="ob ${lk.hs===i?'on':''}" data-k="hs" data-v="${i}"><img src="${partIcon(Object.assign({},lk,{hs:i,hat:0}),0,8)}" alt=""><span>${[L('สั้น','Short'),L('บ็อบ','Bob'),L('หางม้า','Ponytail'),L('จุก','Buns')][i]}</span></button>`).join('')}</div></div>
-    <div class="opt"><b>${L('สีผม','Hair colour')}</b><div class="sws">${SWN(LOOKS.hair,'hc')}</div></div>
-    <div class="opt"><b>${L('หมวก','Hat')}</b><div class="sws">${[1,0].map(i=>`<button class="ob ${lk.hat===i?'on':''}" data-k="hat" data-v="${i}"><img src="${partIcon(Object.assign({},lk,{hat:i}),0,8)}" alt=""><span>${i?L('หมวกฟาง','Straw hat'):L('ไม่ใส่','None')}</span></button>`).join('')}</div></div>
-    <div class="opt"><b>${L('เสื้อ','Shirt')}</b><div class="sws">${SWN(LOOKS.shirt,'sh')}</div></div>
-    <div class="opt"><b>${L('ท่อนล่าง','Bottoms')}</b><div class="sws">${[0,1,2].map(i=>`<button class="ob ${lk.bt===i?'on':''}" data-k="bt" data-v="${i}"><img src="${partIcon(Object.assign({},lk,{bt:i}),11,16)}" alt=""><span>${[L('ขาสั้น','Shorts'),L('ขายาว','Trousers'),L('กระโปรง','Skirt')][i]}</span></button>`).join('')}</div></div>
-    <div class="opt"><b>${L('สี','Colour')}</b><div class="sws">${SWN(LOOKS.bot,'bc')}</div></div>
+    <div class="opt"><b>${L('สีผิว','Skin')}</b><div class="sws">${SWN(SKINS,'skin')}</div></div>
+    <div class="hd2">${L('ทรงผม','Hair')}</div>${cyc('hair',HAIRS.length,partIcon(lk,0,8),hairName(HAIRS[lk.hair]))}
+    <div class="hd2">${L('ชุด','Outfit')}</div>${cyc('fit',FITS.length,partIcon(lk,8,16),nm(FITS[lk.fit]))}
+    <div class="note" style="text-align:center;margin-top:8px">${L('กดลูกศร หรือปัดที่ตัวละครเพื่อเปลี่ยนชุด','Tap the arrows or swipe the gardener to change outfit')}</div>
     <div class="nbar"><button class="btn w" data-nv="rnd"><img src="${icon('star',3)}" alt="">${L('สุ่ม','Random')}</button><button class="btn" data-nv="next">${NW.mode==='edit'?L('บันทึก','Save'):L('ต่อไป','Next')} ›</button></div>`}
   else{h+=`<h1>${L('เลือกฟาร์มของคุณ','Choose your farm')}</h1><div class="sub">${L('ทุกแบบขนาดเท่ากัน 52×60 ช่อง · เลือกได้ครั้งเดียว','All farms are the same size, 52×60 tiles · you choose once')}</div><div class="farms">`;
     FARM_IDS.forEach(F=>{const f=FARMS[F];h+=`<button class="fc ${NW.farm===F?'on':''}" data-farm="${F}"><img src="${farmThumb(F)}" alt=""><b>${nm(f)}</b><small>${en?f.den:f.dth}</small><small>${L('แปลงผัก','Garden plots')} ${f.plots.reduce((a,p)=>a+p[2]*p[3],0)} ${L('ช่อง','tiles')}</small></button>`});
@@ -1302,10 +1330,13 @@ function drawNew(){const el=$('new'),lk=NW.look,en=S.lang==='en';let h=`<div cla
   el.innerHTML=h;
   if(NW.step===0){const pal=lookPal(lk);[['d',0],['s',1],['u',0]].forEach(([d,st],i)=>{const c=$('pv'+i),s=spr(kidRows(d,st,lk),pal),k=6;c.width=12*k;c.height=16*k;const b=c.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(s,0,0,12*k,16*k)})}
   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{NW.look[b.dataset.k]=+b.dataset.v;sfx('tap');drawNew()});
+  const step=(k,d)=>{const n=k==='hair'?HAIRS.length:FITS.length;NW.look[k]=(NW.look[k]+d+n)%n;sfx('tap');drawNew()};
+  el.querySelectorAll('[data-cy]').forEach(b=>b.onclick=()=>step(b.dataset.cy,+b.dataset.d));
+  const pv=el.querySelector('.pv');if(pv){let sx=null;pv.onpointerdown=e=>{sx=e.clientX};pv.onpointerup=e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>30)step('fit',dx<0?1:-1)}}
   el.querySelectorAll('[data-nl]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.nl;document.documentElement.lang=S.lang;hud();drawNew()});
   el.querySelectorAll('[data-farm]').forEach(b=>b.onclick=()=>{NW.farm=b.dataset.farm;sfx('tap');drawNew()});
   el.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{const v=b.dataset.nv;sfx('tap');
-    if(v==='rnd'){const r=n=>(Math.random()*n)|0;NW.look={skin:r(5),hs:r(4),hc:r(5),hat:r(2),sh:r(6),bt:r(3),bc:r(6)};drawNew()}
+    if(v==='rnd'){const r=n=>(Math.random()*n)|0;NW.look={skin:r(SKINS.length),hair:r(HAIRS.length),fit:r(FITS.length)};drawNew()}
     else if(v==='next'){if(NW.mode==='edit'){S.look=NW.look;buildKid();save();closeNew();toast(L('แต่งตัวเรียบร้อย','New look saved!'))}else{NW.step=1;drawNew();el.scrollTop=0}}
     else if(v==='back'){if(NW.step===1){NW.step=0;drawNew()}else closeNew()}
     else if(v==='go')pickFarm(NW.farm,NW.look)})}
@@ -1318,7 +1349,7 @@ if(S.farm&&S.look)enterGame();else openNew(S.moved?'moved':'');
 window.addEventListener('resize',layout);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{catchUp();lastF=performance.now()}});
 window.addEventListener('pagehide',save);
-window.__garden={get S(){return S},openNew,pickFarm,enterGame,FARMS,genFarmType,kidRows,buildKid,KID,get GX(){return GX},get GY(){return GY},tileRaw,get SCN(){return SCN},get MAP(){return MAP},get SPOTS(){return SPOTS},get EXITS(){return EXITS},P,pet,cam,addXp,npcs,crabs,GATES,ENTRY,
+window.__garden={get S(){return S},openNew,pickFarm,enterGame,FARMS,genFarmType,kidRows,lookPal,spr,HAIRS,FITS,buildKid,KID,get GX(){return GX},get GY(){return GY},tileRaw,get SCN(){return SCN},get MAP(){return MAP},get SPOTS(){return SPOTS},get EXITS(){return EXITS},P,pet,cam,addXp,npcs,crabs,GATES,ENTRY,
   openSheet,doTile,patPet,growAll,layout,plan,walkable,fish,fishTap,startFish,setZoom,get zoomI(){return zoomI},seedPop,closePop,get popOn(){return popOn},fishUp,reelTick,arrive,goScene,loadScene,tryPlace,canPlace,startPlacing,rebuildOcc,
   toScreen(wx,wy){const r=cv.getBoundingClientRect();return [r.left+(wx-cam.x)/VW*r.width,r.top+(wy-cam.y)/VH*r.height]},
   tapWorld(wx,wy){const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+(wx-cam.x)/VW*r.width,clientY:r.top+(wy-cam.y)/VH*r.height,bubbles:true}))},
