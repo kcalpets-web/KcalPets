@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#cfeaa9">
 <title>สวนจิ๋ว · Tiny Garden</title>
-<meta name="claude:search" content="A cozy pixel-art nature exploration game for phones. Live alone on a little home island: grow vegetables and fruit trees, fish with a hold-to-reel mini-game, chop trees, break rocks and forage in a lily pond, a mushroom wood and a shell beach. Every new thing you find is discovered once and then yours to use forever, recorded in your field book. No money, no levels. Soft pastel pixel art with day, night and rain; Thai and English.">
+<meta name="claude:search" content="A cozy pixel-art island life game for phones. Tap to walk a little gardener around an island with a vegetable garden, a flower village, a lily pond, a mushroom wood and a shell beach: plant and harvest crops, fish with a timing mini-game, forage, catch crabs and deliver orders to village neighbours; a bunny keeps the farm. Tools unlock as you level up. Soft pastel pixel art with day and night and rain; Thai and English.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: soft, cozy, storybook
@@ -20,6 +20,8 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 #hud{display:flex;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 10px 6px;align-items:center}
 .pill{display:flex;align-items:center;gap:5px;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:2px 10px 2px 4px;font-weight:700;font-size:15px;box-shadow:0 2px 0 var(--ink);height:32px;white-space:nowrap}
 .pill img{width:22px;height:22px;image-rendering:pixelated}
+#lvbar{width:40px;height:9px;border:2px solid var(--ink);border-radius:6px;background:#f3e3c4;overflow:hidden}
+#lvbar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
 .sp{flex:1}
 .ib{width:36px;height:36px;border-radius:12px;border:2px solid var(--ink);background:var(--card);box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;padding:0}
 .ib img{width:24px;height:24px;image-rendering:pixelated}
@@ -42,7 +44,6 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 #dock{display:flex;align-items:stretch;gap:8px;padding:12px 10px calc(env(safe-area-inset-bottom) + 10px)}
 #chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:var(--yel);border:2px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:3px 8px;font:inherit;font-weight:700;font-size:12px;color:var(--ink);min-width:62px}
 #chip img{width:30px;height:30px;image-rendering:pixelated}
-#chip span{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dk{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:4px}
 .bb{background:none;border:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 0 2px;font:inherit;font-weight:700;font-size:11px;color:var(--ink);position:relative;min-height:50px}
 .bb:active{background:#f3e3c4}
@@ -69,7 +70,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 #sheet.open{transform:none}
 .sh-head{display:flex;align-items:center;gap:10px;padding:12px 12px 8px}
 .sh-head img{width:28px;height:28px;image-rendering:pixelated}
-#shtabs{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 12px 10px;border-bottom:2px solid var(--line);margin-bottom:8px}
+#shtabs{display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 12px 10px;border-bottom:2px solid var(--line);margin-bottom:8px}
 #shtabs.on{display:grid}
 .tabi{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:0 2px 0 var(--ink);display:flex;flex-direction:column;align-items:center;padding:3px 0 2px;font:inherit;font-weight:700;font-size:11px;color:var(--ink);position:relative}
 .tabi img{width:26px;height:26px;image-rendering:pixelated}
@@ -123,8 +124,11 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 .ob{font:inherit;font-weight:700;font-size:11px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:0 2px 0 var(--ink);padding:2px 4px;display:flex;flex-direction:column;align-items:center;min-width:54px}
 .ob img{width:32px;height:32px;image-rendering:pixelated}
 .ob.on{background:var(--yel)}
-.row.unk b{opacity:.55}
-.prog{height:10px;border:2px solid var(--ink);border-radius:6px;background:#f3e3c4;overflow:hidden;margin:2px 2px 10px}.prog i{display:block;height:100%;background:var(--green)}
+.farms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fc{background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:6px;text-align:center;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:stretch}
+.fc.on{background:var(--yel)}
+.fc img{width:100%;image-rendering:pixelated;border-radius:8px;border:2px solid var(--ink);display:block}
+.fc b{display:block;font-size:15px;margin-top:5px}.fc small{display:block;font-size:11px;opacity:.8;line-height:1.3;margin-top:2px}
 .hd2{font-weight:700;font-size:14px;margin:10px 2px 4px}
 .cyc{display:flex;align-items:stretch;gap:8px}
 .ar{width:48px;flex:none;font:inherit;font-weight:700;font-size:28px;line-height:1;color:var(--ink);background:var(--yel);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:0}
@@ -142,19 +146,21 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <body>
 <div id="app">
   <div id="hud">
-    <div class="pill"><img id="i-book" alt=""><span id="found">0</span></div>
+    <div class="pill"><img id="i-coin" alt=""><span id="coins">0</span></div>
+    <div class="pill"><img id="i-star" alt=""><span id="lv">1</span><div id="lvbar"><i></i></div></div>
+    <div class="pill"><img id="i-heart" alt=""><span id="cozy">0%</span></div>
     <div class="sp"></div>
     <div class="pill" style="padding:2px 6px"><img id="i-wx" alt=""></div>
   </div>
   <div id="stage"><canvas id="cv"></canvas><div id="fade"></div><div id="zone"></div><div id="toast"></div><div id="tip"></div><div id="pop"></div>
     <div id="fishui"><div id="ftext"></div><div class="flab"><span id="fl1"></span><div id="fbar"><div id="fzone"></div></div></div><div class="flab"><span id="fl2"></span><div id="ften"><div id="ftfill"></div></div></div></div></div>
   <nav id="dock">
-    <button id="chip" aria-label="seeds"><img id="chipimg" alt=""><span id="chipn"></span></button>
+    <button id="chip" aria-label="seeds"><img id="chipimg" alt=""><span id="chipn">0</span></button>
     <div class="dk">
-      <button class="bb" data-open="book"><img id="i-book2" alt=""><span data-t="book"></span><b class="badge" id="bdg-book"></b></button>
+      <button class="bb" data-open="bag"><img id="i-basket" alt=""><span data-t="bag"></span><b class="badge" id="bdg-bag"></b></button>
+      <button class="bb" data-open="orders"><img id="i-mail" alt=""><span data-t="orders"></span><b class="badge" id="bdg-orders"></b></button>
       <button class="bb" data-open="decor"><img id="i-decor" alt=""><span data-t="decor"></span></button>
       <button class="bb" data-open="map"><img id="i-map" alt=""><span data-t="map"></span></button>
-      <button class="bb" data-open="settings"><img id="i-gear" alt=""><span data-t="settings"></span></button>
     </div>
   </nav>
 </div>
@@ -165,9 +171,9 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <script>
 {
 'use strict';
-const VER='0.7.0';
+const VER='0.6.3';
 const KEY='tinygarden_save_v1';
-const TS=16, FW=52, FH=60;  // เกาะบ้าน 52×60 ช่อง
+const TS=16, FW=52, FH=60;  // ฟาร์ม 52×60 ช่อง (4 เท่าของเดิม)
 let VW=128, VH=200, SCALE=3;
 
 /* ================= palette & sprites ================= */
@@ -177,6 +183,8 @@ function spr(rows,pal){const h=rows.length,w=Math.max(...rows.map(r=>r.length));
   rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.')continue;x.fillStyle=(pal&&pal[ch])||PAL[ch]||'#f0f';x.fillRect(i,j,1,1)}});return c}
 function flip(c){const o=mk(c.width,c.height),x=o.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(c,0,0);return o}
 const ART={
+ bunny:["..kk....kk..",".kwwk..kwwk.",".kwpk..kwpk.",".kwpk..kwpk.",".kwwkkkkwwk.","kwwwwwwwwwwk","kwwewwwwewwk","kwpwwkkwwpwk","kwwwwwwwwwwk",".kwwwwwwwwk.","kwwwwwwwwwwk","kwwwwwwwwwwk",".kwkkkkkkwk.","..k......k.."],
+ bunny2:["..kk....kk..",".kwwk..kwwk.",".kwpk..kwpk.",".kwpk..kwpk.",".kwwkkkkwwk.","kwwwwwwwwwwk","kwwkwwwwkwwk","kwpwwkkwwpwk","kwwwwwwwwwwk",".kwwwwwwwwk.","kwwwwwwwwwwk","kwwwwwwwwwwk",".kwkkkkkkwk.","..k......k.."],
  seed0:["..kk..kk..",".kBBkkBBk."],
  sprout:["gg...gg","gGg.gGg",".gGgGg.","...G...","...G..."],
  young:["....gg....",".gg.gG.gg.","gGggGgggGg",".gGgGgGgg.","..ggGggg..","....G.....","....G....."],
@@ -244,9 +252,7 @@ const ART={
  planter:[".p..y...u..p..","pyp.yoy.uyu.py",".pG..G...G..p.","..G..G...G..G.","kkkkkkkkkkkkkk","knnnnnnnnnnnnk","kbbbbbbbbbbbbk","knnnnnnnnnnnnk","kbbbbbbbbbbbbk","kkkkkkkkkkkkkk"],
  stonelamp:["...kkkk...","..kSSSSk..",".kSSSSSSk.","kkkkkkkkkk",".kShhhhSk.",".kSyyyySk.",".kShhhhSk.","kkkkkkkkkk","..kSSSSk..","...kSSk...","...kSSk...","...kSSk...","..kSSSSk..",".kSssssSk.","kSSSSSSSSk","kkkkkkkkkk"],
  bulb:["..kkkk..",".khhyyk.","khyyyyyk","kyyyyyyk","kyyyyyyk",".kyyyYk.","..kyYk..","..kSSk..","..kssk..","...kk..."],
- excl:[".kk.",".kyk","kyyk","kyyk",".kk.",".kk."],
- book:["..........",".kkkk.kkkk.","kmmmmkmmmmk","kmSSmkmSSmk","kmmmmkmmmmk","kmSSmkmSSmk","kmmmmkmmmmk","kkkkkkkkkkk",".kRRRRRRRk.","..kkkkkkk.."],
- qm:["..kkkk..",".kmmmmk.","kmmkkmmk",".kk.kmmk","...kmmk.","...kmk..","...kk...","...kmk..","...kk..."]
+ excl:[".kk.",".kyk","kyyk","kyyk",".kk.",".kk."]
 };
 const SP={};for(const k in ART)SP[k]=spr(ART[k]);
 SP.brownshroom=spr(ART.redshroom,{r:'#c08a58',w:'#f3dca2'});
@@ -311,6 +317,78 @@ function buildKid(){const L=lookFull(S.look),pal=lookPal(L);
   for(const d of['d','u','s'])for(let s=0;s<3;s++)KID[d+s]=spr(kidRows(d,s,L),pal);
   for(let s=0;s<3;s++)KID['l'+s]=flip(KID['s'+s]);
   for(const d of['d','s']){const r=kidRows(d,0,L);r[5]=r[5].replace(/e/g,'Q');KID[d+'b']=spr(r,pal)}KID.lb=flip(KID.sb)}
+// เพื่อนบ้าน (คน) · กว้าง 12 สูง 16 ทรงเดียวกับคนสวน · id เดิมของเซฟ: duck=โรส bear=บรูโน่ cat=ลิลลี่ frog=ฟินน์
+const PEOPLE={
+ duck:[
+  "....kkkk....",
+  "...ksssSk...",
+  "..kkksssSkk.",
+  ".ksssssssSSk",
+  ".kSqqqqqqSk.",
+  ".kqeqqqqeqk.",
+  ".kpqqrrqqpk.",
+  "..kqqqqqqk..",
+  "..kcwwwwck..",
+  ".kqcwwwwcqk.",
+  ".kqcwwwwcqk.",
+  "..kcwwwwck..",
+  "..kcccccck..",
+  "..kCCCCCCk..",
+  "...kBk.kBk..",
+  "...kk..kk..."],
+ bear:[
+  "..kkkkkkkk..",
+  ".kBBBBBBBBk.",
+  ".kBBqqqqBBk.",
+  ".kqqqqqqqqk.",
+  ".kqeqqqqeqk.",
+  ".kbqqqqqqbk.",
+  ".kbbbbbbbbk.",
+  "..kbbbbbbk..",
+  ".kkRrRrRrRk.",
+  "kqRrRbbRrRqk",
+  "kqrRrbbrRrqk",
+  ".kkRrbbRrkk.",
+  "..kCCCCCCk..",
+  "..kCCkkCCk..",
+  "..kBBk.kBBk.",
+  "..kkk..kkk.."],
+ cat:[
+  ".kk......kk.",
+  "kook.kkkkook",
+  "kook.kooook.",
+  ".kkkooooook.",
+  "..koqqqqqok.",
+  "..kqeqqeqqk.",
+  "..kpqqqqpqk.",
+  "...kqqqqk...",
+  "...kppppk...",
+  "..kqpPPpqk..",
+  "...kppppk...",
+  "..kppppppk..",
+  ".kPPPPPPPPk.",
+  "..kkkkkkkk..",
+  "....kq.kq...",
+  "....kk.kk..."],
+ frog:[
+  "...kkkkkk...",
+  "..kgggggGk..",
+  ".kkggggggGkk",
+  "kGGGGGGGGGGk",
+  ".kkkkkkkkkk.",
+  ".kBqqqqqqBk.",
+  ".kqeqqqqeqk.",
+  ".kpqqqqqqpk.",
+  "..kqqqqqqk..",
+  "..kycwwcyk..",
+  ".kqycwwcyqk.",
+  "..kyccccyk..",
+  "..kyyyyyyk..",
+  "..kbbbbbbk..",
+  "...kBk.kBk..",
+  "...kk..kk..."]
+};
+for(const k in PEOPLE){SP['n_'+k]=spr(PEOPLE[k]);const f=mk(14,14),x=f.getContext('2d');x.drawImage(SP['n_'+k],0,0,12,11,1,3,12,11);SP['f_'+k]=f}
 function fishSpr(body,belly,len,ht,opt){opt=opt||{};const W=len+5,H=ht+3,c=mk(W,H),g=c.getContext('2d');const m=[];for(let y=0;y<H;y++)m.push(new Array(W).fill(0));
   const cx=4+len/2,cy=H/2-.5,rx=len/2,ry=ht/2;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(((x+.5-cx)/rx)**2+((y+.5-cy-.5)/ry)**2<=1)m[y][x]=1;
@@ -332,102 +410,133 @@ function house(roof,roofD,sign){const c=mk(44,46),b=c.getContext('2d');const r=(
   for(const wx of[6,26]){r(wx,22,7,7,PAL.k);r(wx+1,23,5,5,'#bfe6f5');r(wx+3,23,1,5,PAL.k);r(wx+1,25,5,1,PAL.k);r(wx,29,7,2,PAL.B);r(wx+1,28,1,1,PAL.p);r(wx+3,28,1,1,PAL.y);r(wx+5,28,1,1,PAL.p)}
   if(sign){r(13,8,12,9,PAL.k);r(14,9,10,7,PAL.n);b.drawImage(SP[sign],3+15,4+8)}
   return c}
-SP.h_home=house('#f08aa0','#d9667b');
+SP.h_home=house('#f08aa0','#d9667b');SP.h_shop=house('#8fd27a','#5fae55','bag');SP.h_duck=house('#ffd75e','#e0a92e');SP.h_bear=house('#c08a58','#8a5a34');SP.h_cat=house('#f59a3c','#c96f22');SP.h_frog=house('#79cff2','#3d86c6');
+SP.stall=(()=>{const c=mk(40,40),b=c.getContext('2d');const r=(x,y,w,h,cl)=>{b.fillStyle=cl;b.fillRect(x+3,y+4,w,h)};
+  r(1,6,3,26,PAL.k);r(2,6,1,26,PAL.b);r(31,6,3,26,PAL.k);r(32,6,1,26,PAL.b);
+  r(-1,0,36,9,PAL.k);for(let i=0;i<34;i+=4){r(i,1,4,7,(i/4)%2?PAL.w:PAL.r);r(i+1,8,2,1,(i/4)%2?PAL.w:PAL.r);r(i,8,1,1,PAL.k);r(i+3,8,1,1,PAL.k)}
+  r(-1,22,36,12,PAL.k);r(0,23,34,10,PAL.n);r(0,27,34,1,PAL.b);r(0,31,34,1,PAL.b);
+  const crate=(x,c1,c2)=>{r(x,16,9,7,PAL.k);r(x+1,19,7,3,PAL.b);for(let i=0;i<3;i++)r(x+2+i*2,17,2,2,i%2?c2:c1)};
+  crate(3,PAL.o,PAL.O);crate(13,PAL.r,PAL.R);crate(23,PAL.u,PAL.U);return c})();
+SP.fountain=(()=>{const c=mk(32,26),b=c.getContext('2d');const r=(x,y,w,h,cl)=>{b.fillStyle=cl;b.fillRect(x,y,w,h)};
+  r(1,12,30,13,PAL.k);r(2,13,28,11,PAL.s);r(4,14,24,7,'#79cff2');r(4,14,24,1,'#bfe9fb');r(2,22,28,2,PAL.S);
+  r(14,3,4,12,PAL.k);r(15,4,2,10,PAL.s);r(10,2,12,3,PAL.k);r(11,3,10,1,'#79cff2');return c})();
+SP.mailbox=(()=>{const c=mk(14,20),b=c.getContext('2d');const r=(x,y,w,h,cl)=>{b.fillStyle=cl;b.fillRect(x,y,w,h)};
+  r(4,11,3,9,PAL.k);r(5,11,1,8,PAL.b);r(1,4,10,8,PAL.k);r(2,5,8,6,'#79cff2');r(2,10,8,1,'#3d86c6');return c})();
 const IC={};
-function icon(name,s,sil){s=s||4;const k=name+'@'+s+(sil?'s':'');if(IC[k])return IC[k];const sp=SP[name];const c=mk(sp.width*s,sp.height*s),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(sp,0,0,c.width,c.height);
-  if(sil){g.globalCompositeOperation='source-in';g.fillStyle='rgba(74,52,40,.35)';g.fillRect(0,0,c.width,c.height)}return IC[k]=c.toDataURL()}  // sil = เงาของที่ยังไม่ค้นพบ
+function icon(name,s){s=s||4;const k=name+'@'+s;if(IC[k])return IC[k];const sp=SP[name];const c=mk(sp.width*s,sp.height*s),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(sp,0,0,c.width,c.height);return IC[k]=c.toDataURL()}
 
 /* ================= data ================= */
-/* v0.7: ไม่มีเงิน/เลเวล · ค้นพบครั้งแรก (S.found) = ใช้ได้ไม่จำกัด · S.got = จำนวนที่เคยเก็บ (สถิติในสมุดเท่านั้น) */
 const CROPS=[
- {id:'turnip',    th:'หัวผักกาด',     en:'Turnip',     grow:30},
- {id:'carrot',    th:'แครอท',         en:'Carrot',     grow:60},
- {id:'strawberry',th:'สตรอว์เบอร์รี', en:'Strawberry', grow:120},
- {id:'tomato',    th:'มะเขือเทศ',     en:'Tomato',     grow:180},
- {id:'blueberry', th:'บลูเบอร์รี',    en:'Blueberry',  grow:300},
- {id:'sunflower', th:'ทานตะวัน',      en:'Sunflower',  grow:420},
- {id:'eggplant',  th:'มะเขือม่วง',    en:'Eggplant',   grow:600},
- {id:'pumpkin',   th:'ฟักทอง',        en:'Pumpkin',    grow:900}
+ {id:'turnip',    th:'หัวผักกาด',     en:'Turnip',     seed:5,  grow:30,  sell:12, xp:2,  lv:1},
+ {id:'carrot',    th:'แครอท',         en:'Carrot',     seed:10, grow:60,  sell:25, xp:4,  lv:2},
+ {id:'strawberry',th:'สตรอว์เบอร์รี', en:'Strawberry', seed:20, grow:120, sell:50, xp:7,  lv:3},
+ {id:'tomato',    th:'มะเขือเทศ',     en:'Tomato',     seed:30, grow:180, sell:75, xp:10, lv:4},
+ {id:'blueberry', th:'บลูเบอร์รี',    en:'Blueberry',  seed:45, grow:300, sell:115,xp:14, lv:5},
+ {id:'sunflower', th:'ทานตะวัน',      en:'Sunflower',  seed:60, grow:420, sell:160,xp:18, lv:6},
+ {id:'eggplant',  th:'มะเขือม่วง',    en:'Eggplant',   seed:80, grow:600, sell:220,xp:24, lv:7},
+ {id:'pumpkin',   th:'ฟักทอง',        en:'Pumpkin',    seed:120,grow:900, sell:340,xp:32, lv:8}
 ];
-const START_FOUND=['turnip','carrot','strawberry'];
 const CROP={};CROPS.forEach(c=>CROP[c.id]=c);
 const ITEMS={};
-CROPS.forEach(c=>ITEMS[c.id]={th:c.th,en:c.en,kind:'crop'});
+CROPS.forEach(c=>ITEMS[c.id]={th:c.th,en:c.en,sell:c.sell,kind:'crop',xp:c.xp});
 const FISH=[
- {id:'minnow', th:'ปลาซิว',      en:'Minnow',    w:50,cm:[4,9],   diff:.2, at:'pond farm'},
- {id:'carp',   th:'ปลาตะเพียน',  en:'Carp',      w:30,cm:[15,40], diff:.4, at:'pond farm'},
- {id:'goldfish',th:'ปลาทอง',     en:'Goldfish',  w:8, cm:[5,15],  diff:.6, at:'farm'},
- {id:'catfish',th:'ปลาดุก',      en:'Catfish',   w:15,cm:[25,60], diff:.6, at:'pond'},
- {id:'koi',    th:'ปลาคาร์ปสี',  en:'Koi',       w:5, cm:[30,70], diff:.85,at:'pond'},
- {id:'sardine',th:'ปลาซาร์ดีน',  en:'Sardine',   w:45,cm:[10,20], diff:.3, at:'sea'},
- {id:'puffer', th:'ปลาปักเป้า',  en:'Pufferfish',w:25,cm:[10,30], diff:.55,at:'sea'},
- {id:'squid',  th:'ปลาหมึก',     en:'Squid',     w:20,cm:[15,45], diff:.6, at:'sea'},
- {id:'tuna',   th:'ปลาทูน่า',    en:'Tuna',      w:6, cm:[60,150],diff:.9, at:'sea'}
+ {id:'minnow', th:'ปลาซิว',      en:'Minnow',    sell:15, xp:3, w:50,cm:[4,9],   diff:.2, at:'pond farm'},
+ {id:'carp',   th:'ปลาตะเพียน',  en:'Carp',      sell:35, xp:6, w:30,cm:[15,40], diff:.4, at:'pond farm'},
+ {id:'goldfish',th:'ปลาทอง',     en:'Goldfish',  sell:80, xp:10,w:8, cm:[5,15],  diff:.6, at:'farm'},
+ {id:'catfish',th:'ปลาดุก',      en:'Catfish',   sell:55, xp:9, w:15,cm:[25,60], diff:.6, at:'pond'},
+ {id:'koi',    th:'ปลาคาร์ปสี',  en:'Koi',       sell:160,xp:20,w:5, cm:[30,70], diff:.85,at:'pond'},
+ {id:'sardine',th:'ปลาซาร์ดีน',  en:'Sardine',   sell:30, xp:5, w:45,cm:[10,20], diff:.3, at:'sea'},
+ {id:'puffer', th:'ปลาปักเป้า',  en:'Pufferfish',sell:70, xp:10,w:25,cm:[10,30], diff:.55,at:'sea'},
+ {id:'squid',  th:'ปลาหมึก',     en:'Squid',     sell:90, xp:12,w:20,cm:[15,45], diff:.6, at:'sea'},
+ {id:'tuna',   th:'ปลาทูน่า',    en:'Tuna',      sell:220,xp:28,w:6, cm:[60,150],diff:.9, at:'sea'}
 ];
-FISH.forEach(f=>ITEMS[f.id]={th:f.th,en:f.en,kind:'fish'});
-const FORAGE={redshroom:{th:'เห็ดแดง',en:'Red mushroom'},brownshroom:{th:'เห็ดหอม',en:'Shiitake'},berry:{th:'เบอร์รีป่า',en:'Wild berries'},
-  shell:{th:'เปลือกหอย',en:'Seashell'},starfish:{th:'ปลาดาว',en:'Starfish'},crab:{th:'ปู',en:'Crab'}};
+FISH.forEach(f=>ITEMS[f.id]={th:f.th,en:f.en,sell:f.sell,kind:'fish',xp:f.xp});
+const FORAGE={redshroom:{th:'เห็ดแดง',en:'Red mushroom',sell:25,xp:2},brownshroom:{th:'เห็ดหอม',en:'Shiitake',sell:35,xp:3},berry:{th:'เบอร์รีป่า',en:'Wild berries',sell:30,xp:2},wood:{th:'ไม้',en:'Wood',sell:4,xp:1},
+  shell:{th:'เปลือกหอย',en:'Seashell',sell:25,xp:2},starfish:{th:'ปลาดาว',en:'Starfish',sell:45,xp:3},crab:{th:'ปู',en:'Crab',sell:60,xp:6}};
 for(const k in FORAGE)ITEMS[k]=Object.assign({kind:'forage'},FORAGE[k]);
-ITEMS.wood={th:'ไม้',en:'Wood',kind:'mat'};ITEMS.stone={th:'หิน',en:'Stone',kind:'mat'};ITEMS.ore={th:'แร่ทอง',en:'Gold ore',kind:'mat'};ITEMS.gem={th:'อัญมณี',en:'Gem',kind:'mat'};
+ITEMS.wood.kind='mat';ITEMS.stone={th:'หิน',en:'Stone',sell:3,xp:1,kind:'mat'};ITEMS.ore={th:'แร่ทอง',en:'Gold ore',sell:40,xp:4,kind:'mat'};ITEMS.gem={th:'อัญมณี',en:'Gem',sell:150,xp:10,kind:'mat'};
 const FRUITS=[
- {id:'apple', th:'แอปเปิล',en:'Apple', grow:300,cyc:150,c:'#ef5b63'},
- {id:'orange',th:'ส้ม',    en:'Orange',grow:480,cyc:180,c:'#f59a3c'},
- {id:'peach', th:'พีช',    en:'Peach', grow:720,cyc:240,c:'#ffa6c4'}];
-const FRUIT={};FRUITS.forEach(f=>{FRUIT[f.id]=f;ITEMS[f.id]={th:f.th,en:f.en,kind:'fruit'}});
-/* ของแต่ง: rec = ของที่ต้อง "เคยค้นพบ" ครบ แล้ววางได้ไม่จำกัด (ไม่ใช้วัตถุดิบ) */
+ {id:'apple', th:'แอปเปิล',en:'Apple', sap:120,lv:2,grow:300,cyc:150,sell:30,xp:4,c:'#ef5b63'},
+ {id:'orange',th:'ส้ม',    en:'Orange',sap:260,lv:4,grow:480,cyc:180,sell:50,xp:6,c:'#f59a3c'},
+ {id:'peach', th:'พีช',    en:'Peach', sap:450,lv:6,grow:720,cyc:240,sell:75,xp:9,c:'#ffa6c4'}];
+const FRUIT={};FRUITS.forEach(f=>{FRUIT[f.id]=f;ITEMS[f.id]={th:f.th,en:f.en,sell:f.sell,kind:'fruit',xp:f.xp}});
 const DECOR=[
- {id:'flowers',  th:'แปลงดอกไม้',  en:'Flower bed', rec:[],                 dth:'สดใส น่ามอง',               den:'Bright and cheerful'},
- {id:'fence',    th:'รั้วไม้',      en:'Wood fence', rec:['wood'],           dth:'รั้วเล็กๆ กั้นแปลงสวย',    den:'A little fence'},
- {id:'stonepath',th:'ทางเดินหิน',   en:'Stone path', rec:['stone'],          walk:1, dth:'เดินผ่านได้',          den:'You can walk on it'},
- {id:'bench',    th:'ม้านั่งไม้',   en:'Bench',      rec:['wood'],           dth:'นั่งพักชมสวน',              den:'A seat to enjoy the view'},
- {id:'birdhouse',th:'บ้านนก',       en:'Birdhouse',  rec:['wood','berry'],   dth:'นกน้อยมาเยี่ยม',           den:'Little birds visit'},
- {id:'planter',  th:'กระบะดอกไม้',  en:'Planter',    rec:['wood','stone'],   dth:'ดอกไม้หลากสี',             den:'Colourful flowers'},
- {id:'scarecrow',th:'หุ่นไล่กา',    en:'Scarecrow',  rec:['wood','carrot'],  dth:'ช่องรอบตัว 25% เก็บได้ 2 ผล', den:'Tiles around it: 25% double harvest'},
- {id:'lantern',  th:'โคมไฟสวน',    en:'Garden lamp',rec:['wood','ore'],     dth:'ส่องแสงอุ่นๆ ตอนกลางคืน',   den:'Warm glow at night'},
- {id:'stonelamp',th:'โคมหิน',       en:'Stone lamp', rec:['stone','ore'],    dth:'ส่องแสงตอนกลางคืน',        den:'Glows at night'},
- {id:'sprinkler',th:'สปริงเกลอร์',  en:'Sprinkler',  rec:['stone','ore','shell'],dth:'รดน้ำ 8 ช่องรอบตัวให้เอง',  den:'Waters the 8 tiles around it'},
- {id:'mushroom', th:'บ้านเห็ด',     en:'Mushroom hut',rec:['redshroom','brownshroom','wood'],dth:'บ้านจิ๋วของใครกันนะ',den:'Who lives in there?'}
+ {id:'flowers',  th:'แปลงดอกไม้',  en:'Flower bed', cost:40, lv:1, cozy:2, dth:'สดใส น่ามอง',               den:'Bright and cheerful'},
+ {id:'lantern',  th:'โคมไฟสวน',    en:'Garden lamp',cost:80, lv:2, cozy:3, dth:'ส่องแสงอุ่นๆ ตอนกลางคืน',   den:'Warm glow at night'},
+ {id:'bench',    th:'ม้านั่งไม้',   en:'Bench',      cost:120,lv:3, cozy:4, dth:'นั่งพักชมสวน',              den:'A seat to enjoy the view'},
+ {id:'mushroom', th:'บ้านเห็ด',     en:'Mushroom hut',cost:200,lv:4,cozy:6, dth:'บ้านจิ๋วของใครกันนะ',        den:'Who lives in there?'},
+ {id:'sprinkler',th:'สปริงเกลอร์',  en:'Sprinkler',  cost:400,lv:5, cozy:2, dth:'รดน้ำ 8 ช่องรอบตัวให้เอง',  den:'Waters the 8 tiles around it'},
+ {id:'scarecrow',th:'หุ่นไล่กา',    en:'Scarecrow',  cost:300,lv:6, cozy:3, dth:'ช่องรอบตัว 25% เก็บได้ 2 ผล', den:'Tiles around it: 25% double harvest'},
+ {id:'fence',    th:'รั้วไม้',      en:'Wood fence', rec:{wood:3},        lv:1, cozy:1, dth:'รั้วเล็กๆ กั้นแปลงสวย',    den:'A little fence'},
+ {id:'stonepath',th:'ทางเดินหิน',   en:'Stone path', rec:{stone:3},       lv:1, cozy:1, walk:1, dth:'เดินผ่านได้',          den:'You can walk on it'},
+ {id:'birdhouse',th:'บ้านนก',       en:'Birdhouse',  rec:{wood:6},        lv:2, cozy:3, dth:'นกน้อยมาเยี่ยม',           den:'Little birds visit'},
+ {id:'planter',  th:'กระบะดอกไม้',  en:'Planter',    rec:{wood:4,stone:2},lv:3, cozy:3, dth:'ดอกไม้หลากสี',             den:'Colourful flowers'},
+ {id:'stonelamp',th:'โคมหิน',       en:'Stone lamp', rec:{stone:6,ore:1}, lv:4, cozy:4, dth:'ส่องแสงตอนกลางคืน',        den:'Glows at night'}
 ];
 const DEC={};DECOR.forEach(d=>DEC[d.id]=d);
-/* สมุดบันทึก: หมวด → รายการของที่ค้นพบได้ (ลำดับที่แสดง) */
-const BOOK=[['crops',CROPS.map(c=>c.id)],['fruits',FRUITS.map(f=>f.id)],['fishes',FISH.map(f=>f.id)],['forages',Object.keys(FORAGE)],['mats',['wood','stone','ore','gem']]];
-const ALL_FIND=BOOK.reduce((a,b)=>a.concat(b[1]),[]);
-const ZONES={farm:['เกาะบ้าน','Home Island'],pond:['บึงใบบัว','Lily Pond'],forest:['ป่าเห็ด','Mushroom Wood'],beach:['หาดเปลือกหอย','Shell Beach']};
+const FOLK=[
+ {id:'duck',th:'ป้าโรส',en:'Auntie Rose',lines:[['วันนี้อากาศดีจังเลยนะ','Lovely weather today, dear.'],['ป้าชอบทำซุปผักที่สุด','Veggie soup is my speciality.'],['ระวังลื่นแถวบึงนะจ๊ะ','Mind the slippery pond bank!']]},
+ {id:'bear',th:'ลุงบรูโน่',en:'Uncle Bruno',lines:[['ฮึ่ม… ลุงหิวอีกแล้ว','Hmm… hungry again.'],['ในป่ามีเห็ดหอมอร่อยมาก','The wood has the tastiest shiitake.'],['ปลาตัวใหญ่ชอบออกมาตอนกลางคืน','Big fish bite at night.']]},
+ {id:'cat',th:'น้องลิลลี่',en:'Little Lily',lines:[['ไปเล่นด้วยกันไหม!','Wanna play?'],['หนูชอบปลาซาร์ดีนที่สุดเลย','Sardines are the best!'],['โมจิน่ารักจัง','Mochi is so cute.']]},
+ {id:'frog',th:'พี่ฟินน์',en:'Finn',lines:[['พี่ชอบวันฝนตกที่สุด','I love rainy days.'],['ที่หาดมีปูวิ่งเร็วมากนะ','The beach crabs are speedy!'],['บึงใบบัวคือที่ตกปลาประจำของพี่','Lily Pond is my favourite fishing spot.']]}
+];
+const FK={};FOLK.forEach(f=>FK[f.id]=f);
+const GATES={
+ pond:  {th:'สะพานไปบึงใบบัว',    en:'Bridge to Lily Pond',    lv:2,coins:40, mats:{wood:6}, tiles:[]},
+ forest:{th:'สะพานไปป่าเห็ด',     en:'Bridge to Mushroom Wood',lv:3,coins:100,mats:{wood:10,stone:4}, tiles:[]},
+ beach: {th:'สะพานไปหาดเปลือกหอย',en:'Bridge to Shell Beach',  lv:4,coins:180,mats:{wood:15,stone:10}, tiles:[]}
+};
+const FEAT={
+ rod:   {lv:2,ic:'rod',      th:'คันเบ็ด',en:'Fishing rod',dth:'แตะที่น้ำเพื่อตกปลาได้ทุกที่',      den:'Tap any water to fish'},
+ hammer:{lv:3,ic:'hammer',   th:'ค้อน',   en:'Hammer',     dth:'ทุบหินได้หิน แร่ทอง และอัญมณี',  den:'Break rocks for stone, ore and gems'},
+ bench: {lv:4,ic:'workbench',th:'โต๊ะช่าง',en:'Workbench', dth:'สร้างของแต่งจากไม้และหิน',      den:'Make decor from wood and stone'}};
+const ZONES={farm:['ฟาร์มของเรา','Our Farm'],village:['หมู่บ้านดอกไม้','Flower Village'],pond:['บึงใบบัว','Lily Pond'],forest:['ป่าเห็ด','Mushroom Wood'],beach:['หาดเปลือกหอย','Shell Beach']};
 
 const TX={
- use:['ปลูก','Plant'],using:['กำลังปลูก','Planting'],
- book:['สมุด','Journal'],decor:['ของแต่ง','Decor'],map:['แผนที่','Map'],back:['‹ กลับ','‹ Back'],
- settings:['ตั้งค่า','Settings'],
+ use:['ใช้','Use'],using:['ใช้อยู่','In use'],
+ bag:['กระเป๋า','Bag'],orders:['ออร์เดอร์','Orders'],decor:['ของแต่ง','Decor'],map:['แผนที่','Map'],back:['‹ กลับ','‹ Back'],
+ shop:['ร้านเมล็ดพันธุ์','Seed shop'],market:['แผงตลาด','Market stall'],
+ seeds:['เมล็ดพันธุ์','Seeds'],settings:['ตั้งค่า','Settings'],pick:['ปลูกอะไรดี?','What to plant?'],
  lang:['ภาษา','Language'],sound:['เสียง','Sound'],on:['เปิด','On'],off:['ปิด','Off'],reset:['เริ่มใหม่','Start over'],
- place:['วาง','Place'],placed:['วางแล้ว','Placed'],planted:['ปลูกแล้ว','Planted'],trees:['ต้นไม้ผล','Fruit trees'],plant:['ปลูก','Plant'],dig:['ขุดออก','Dig up'],treeGrow:['กำลังโต','Growing'],nextFruit:['ผลถัดไปอีก','Next fruit in'],
- treeInfo:['ปลูกครั้งเดียว ออกผลซ้ำได้เรื่อยๆ (สูงสุด 3 ลูก) ไม่ต้องรดน้ำ','Plant once, fruits again and again (up to 3). No watering needed'],
- decorEmpty:['ยังไม่มีของแต่ง ออกไปสำรวจ ค้นพบไม้ หิน และของป่าก่อนนะ','No decor yet — go exploring and discover wood, stone and wild things'],
- cancel:['ยกเลิก','Cancel'],ok:['ตกลง','OK'],remove:['เก็บกลับ','Pick up'],
- noSeeds:['ยังไม่มีเมล็ด','No seeds yet'],
+ sellAll:['ขายทั้งหมด','Sell all'],sell1:['ขาย 1','Sell 1'],sellN:['ขายหมด','Sell all'],
+ bagEmpty:['กระเป๋ายังว่างอยู่ ลองเก็บผัก ตกปลา หรือเก็บของในป่าดูนะ','Your bag is empty. Harvest, fish or forage!'],
+ sellHere:['ขายของได้ที่แผงตลาดในหมู่บ้าน (ออกทางเหนือของฟาร์ม)','Sell things at the market stall in the village (north of the farm)'],
+ goto:['เดินไปหา','Go'],skip:['ขอแบบอื่น','Another'],waiting:['กำลังคิดอยู่…','Thinking…'],
+ place:['วาง','Place'],placed:['วางแล้ว','Placed'],planted:['ปลูกแล้ว','Planted'],trees:['ต้นไม้ผล','Fruit trees'],plant:['ปลูก','Plant'],dig:['ขุดย้าย','Dig up'],treeGrow:['กำลังโต','Growing'],nextFruit:['ผลถัดไปอีก','Next fruit in'],treeInfo:['ปลูกครั้งเดียว ออกผลซ้ำได้เรื่อยๆ (สูงสุด 3 ลูก) ไม่ต้องรดน้ำ','Plant once, fruits again and again (up to 3). No watering needed'],have:['มี','Own'],
+ decorEmpty:['ยังไม่มีของแต่ง ซื้อได้ที่ร้านเมล็ดพันธุ์ในหมู่บ้าน','No decorations yet — visit the seed shop in the village'],
+ cancel:['ยกเลิก','Cancel'],ok:['ตกลง','OK'],clear:['ถางหญ้า','Clear'],remove:['เก็บกลับ','Pick up'],repair:['ซ่อม','Repair'],
+ noSeeds:['ไม่มีเมล็ดเลย ไปซื้อที่ร้านเมล็ดพันธุ์ในหมู่บ้านนะ','No seeds — buy some at the village seed shop'],
  tut0:['แตะแปลงดิน ตัวเราจะเดินไปปลูกให้ (ช่องหญ้ารก แตะเพื่อถางได้เลย)','Tap a soil patch to plant (tap overgrown patches to clear them)'],
  tut1:['แตะต้นที่มีหยดน้ำเพื่อรดน้ำ (แตะหลายต้นต่อกันได้)','Tap plants with a drop to water them (tap several in a row)'],
  tut2:['รดน้ำทุกขั้นจนโต แล้วแตะเพื่อเก็บ','Water each stage until grown, then tap to harvest'],
- placing:['แตะพื้นหญ้าบนเกาะบ้านเพื่อวาง','Tap grass on your home island to place'],placingTree:['แตะพื้นหญ้าบนเกาะบ้านเพื่อปลูก','Tap grass on your home island to plant'],done:['เสร็จ','Done'],
+ tut3:['เดินไปลูกศรทางเหนือ เข้าหมู่บ้านไปขายผักที่แผงตลาด','Walk to the north arrow, then sell at the village market stall'],
+ tut4:['น้องโมจิเฝ้าบ้านอยู่ที่ฟาร์ม ลองแตะลูบหัวดูสิ','Mochi waits at the farm. Try a pat!'],
+ placing:['แตะพื้นหญ้าในฟาร์มเพื่อวาง','Tap farm grass to place'],placingTree:['แตะพื้นหญ้าในฟาร์มเพื่อปลูก','Tap farm grass to plant'],done:['เสร็จ','Done'],
+ lvup:['เลเวลอัป!','Level up!'],unlock:['ปลดล็อก','Unlocked'],
+ poor:['เหรียญไม่พอ','Not enough coins'],cozyInfo:['ความอบอุ่นของสวน: ขายของได้ราคาเพิ่ม','Cozy bonus: everything sells for more'],
  rainStart:['ฝนตกแล้ว ต้นไม้ชุ่มฉ่ำ','Rain! Every plant gets a drink'],
+ petWater:['โมจิช่วยรดน้ำให้','Mochi watered a plant'],
  welcome:['ยินดีต้อนรับกลับ ต้นไม้โตขึ้นระหว่างที่ไม่อยู่','Welcome back! Your plants grew while you were away'],
  cottage:['บ้านอบอุ่นของเรา','Home, sweet home'],
  resetQ:['ลบเซฟทั้งหมดแล้วเริ่มใหม่?','Erase everything and start over?'],
- grows:['โต','Grows'],min:['นาที','min'],sec:['วิ','s'],
- decorNote:['ค้นพบของครบตามที่บอก แล้ววางได้ไม่จำกัด · วางบนพื้นหญ้าบนเกาะบ้าน (ของแต่งวางบนแปลงดินว่างได้ด้วย) · แตะของที่วางแล้วเพื่อเก็บกลับ','Discover everything listed, then place as many as you like on home-island grass (decor also fits on empty soil). Tap a placed item to pick it up'],
+ needLv:['ต้องเลเวล','Needs Lv'],grows:['โต','Grows'],sells:['ขาย','Sells'],min:['นาที','min'],sec:['วิ','s'],
+ ordersNote:['เพื่อนบ้านในหมู่บ้านอยากได้ของ เดินไปส่งให้ถึงตัว ได้เหรียญมากกว่าขายเอง','Neighbours in the village want things — walk over to deliver for extra coins'],
+ decorNote:['สร้างของแต่งเองได้ที่โต๊ะช่างข้างบ้าน · วางได้ทุกที่บนพื้นหญ้าในฟาร์ม (ของแต่งวางบนแปลงดินว่างได้ด้วย) แตะของที่วางแล้วเพื่อเก็บกลับ','Make your own at the workbench by the house. Place anywhere on farm grass (decor also fits on empty soil). Tap a placed item to pick it up'],
+ gift:['โมจิมีของขวัญให้','Mochi found a gift for you'],
  cantReach:['ไปตรงนั้นไม่ได้','Can\'t get there'],
+ 
  fishWait:['รอปลากินเบ็ด… (แตะเพื่อเก็บเบ็ด)','Waiting for a bite… (tap to reel in)'],
  fishBite:['ปลากินเบ็ด! กดค้างไว้เพื่อดึง','A bite! Press and hold to reel'],fishReel:['กดค้างไว้เพื่อดึง · ปล่อยนิ้วถ้าเอ็นตึง','Hold to reel · let go when the line gets tight'],
  fishDash:['ปลาดิ้น! ปล่อยนิ้วก่อน','It’s thrashing! Let go!'],fishSnap:['เอ็นขาด ปลาหนีไปแล้ว','The line snapped!'],fProg:['ดึง','Reel'],fTen:['เอ็น','Line'],
  fishGone:['ปลาหนีไปแล้ว','It got away'],fishCancel:['เก็บเบ็ดแล้ว','Reeled in'],
  caught:['ตกได้','You caught'],biggest:['ใหญ่สุด','Best'],
- regrow:['งอกใหม่อีก','Regrows in'],
- mapNote:['แตะที่ที่อยากไปเพื่อเดินทางไปเลย หรือเดินไปที่ลูกศรตรงขอบฉาก','Tap a place to travel there, or walk to an arrow at the edge'],here:['อยู่ที่นี่แล้ว','You are here'],
- crops:['ผัก','Vegetables'],fruits:['ผลไม้','Fruit'],fishes:['ปลา','Fish'],forages:['ของป่า & ชายหาด','Forage'],mats:['ไม้ หิน แร่','Wood, stone & ore'],
- found:['ค้นพบใหม่!','New discovery!'],unknown:['???','???'],times:['เก็บได้','Collected'],
- bookNote:['ของที่เก็บได้ครั้งแรกจะบันทึกลงสมุด แล้วใช้ปลูก/วางได้ไม่จำกัด · เงาสีเทา = ยังไม่เจอ','Everything you find is recorded here and becomes yours to use forever · grey shadows = not found yet'],
- needFind:['ต้องค้นพบ','Discover'],
- useCrop:['ปลูกได้ไม่จำกัดแล้ว','Now you can plant it any time'],useFruit:['ปลูกต้นไม้ผลได้ที่เมนูของแต่ง','Plant its tree from the Decor menu'],
- useFish:['บันทึกลงสมุดแล้ว','Recorded in your journal'],useNew:['ของแต่งใหม่','New decor']
+ 
+ craft:['โต๊ะช่าง','Workbench'],lockedAt:['ปลดล็อกที่เลเวล','unlocks at Lv'],newTool:['ปลดล็อกแล้ว!','Unlocked!'],make:['สร้าง','Make'],mats:['วัตถุดิบ','Materials'],regrow:['งอกใหม่อีก','Regrows in'],
+ craftNote:['ใช้ไม้กับหินสร้างของแต่ง สร้างแล้วไปวางได้ที่เมนูของแต่ง','Turn wood and stone into decor, then place it from the Decor menu'],
+ noMats:['วัตถุดิบไม่พอ — ตัดต้นไม้ ทุบหินได้เลย','Not enough materials — chop trees and break rocks'],
+ mapNote:['แตะที่ที่ไปได้เพื่อเดินทางไปเลย หรือเดินไปที่ลูกศรตรงขอบฉาก','Tap an open area to travel there, or walk to an arrow at the edge'],zoneLocked:['ต้องซ่อมสะพานที่ฟาร์มก่อน','Repair the bridge on the farm first'],here:['อยู่ที่นี่แล้ว','You are here'],
+ crops:['ผัก & ผลไม้','Crops & fruit'],fishes:['ปลา','Fish'],forages:['ของป่า & ชายหาด','Forage'],
+ thanks:['ขอบใจมากนะ!','Thank you so much!']
 };
 let S=null;
 const t=k=>(TX[k]||[k,k])[S&&S.lang==='en'?1:0];
@@ -444,8 +553,9 @@ const SC={};
 const walkCh=new Set(['s','g','f','p','P','d','G']);
 const isWater=c=>c==='~'||c==='w'||c==='r';
 const SCENE_FISH={farm:'farm',pond:'pond',beach:'sea'};
-const ENTRY={farm:[29,7],pond:[15,8],forest:[2,10],beach:[10,2]};
-const ARRIVE={'farm>pond':[16,8],'pond>farm':[2,29],'farm>forest':[1,10],'forest>farm':[49,29],'farm>beach':[10,1],'beach>farm':[25,57]};
+const ENTRY={farm:[29,7],village:[8,17],pond:[15,8],forest:[2,10],beach:[10,2]};
+const ARRIVE={'farm>village':[8,18],'village>farm':[25,2],'farm>pond':[16,8],'pond>farm':[2,29],'farm>forest':[1,10],'forest>farm':[49,29],'farm>beach':[10,1],'beach>farm':[25,57]};
+const NPC_SPOT={cat:[6,8],frog:[11,8],duck:[4,16],bear:[13,16]};
 function mkScene(id,w,h,base,seed){const M=[];for(let y=0;y<h;y++)M.push(new Array(w).fill(base));
   const o={id,w,h,MAP:M,props:[],SPOTS:[],EXITS:[],R:rng(seed)};
   o.at=(x,y)=>(x<0||y<0||x>=w||y>=h)?'#':M[y][x];
@@ -468,85 +578,136 @@ function finish(o){const M=o.MAP;for(let y=0;y<o.h;y++)for(let x=0;x<o.w;x++){co
   if(c==='L')o.props.push({k:'palm',spr:SP.palm,x:x*TS+8,y:(y+1)*TS-1,tx:x,ty:y,w:1,h:1});
   if(c==='R')o.props.push({k:'rock',spr:SP.bigrock,x:x*TS+8,y:(y+1)*TS-2,tx:x,ty:y,w:1,h:1})}
   return o}
-/* เกาะบ้าน 52×60 (v0.7): หญ้าเปล่า + บ้าน + แปลงผักเล็กหน้าบ้าน · ทางไปบึง (ตต.) ป่า (ตอ.) หาด (ใต้) ใช้ชั่วคราวจนกว่าจะมีเรือ (v0.8)
-   แปลงผัก = HOME_PLOTS [x,y,กว้าง,สูง] · v0.7.2 จะเปลี่ยนเป็นวาดเองด้วยนิ้ว */
-const HOME_PLOTS=[[30,10,12,8]];
-function genFarm(){const o=mkScene('farm',FW,FH,'g',42),{set,rect,R,at}=o;
+/* ฟาร์ม 4 แบบ ขนาดเท่ากัน 52×60 · ถนนสี่แยก (เหนือ→หมู่บ้าน ตต.→บึง ตอ.→ป่า ใต้→หาด) · บ้านมุมขวาบน · แปลงผัก = plots [x,y,กว้าง,สูง] (แปลงแรกอยู่หน้าบ้าน) */
+const FARMS={
+ meadow:{th:'ทุ่งกว้าง',en:'Open Meadow',dth:'แปลงผักเยอะสุด ทุ่งดอกไม้ บ่อเล็ก',den:'Most garden plots, flower fields and a small pond',plots:[[30,10,18,10],[4,10,18,10],[30,34,18,10]]},
+ river:{th:'ริมแม่น้ำ',en:'Riverside',dth:'แม่น้ำคดเคี้ยว เกาะกลางน้ำ ตกปลาใหญ่ได้ในฟาร์ม',den:'A winding river with islets · big fish at home',plots:[[30,10,18,10],[30,34,18,10]]},
+ woods:{th:'ชายป่า',en:'Forest Edge',dth:'ต้นไม้ หิน แร่ และเห็ดเยอะ',den:'Lots of trees, rocks, ore and mushrooms',plots:[[30,10,16,10],[6,36,16,10]]},
+ coast:{th:'ริมทะเล',en:'Seaside',dth:'หาดทราย มะพร้าว เปลือกหอย ตกปลาทะเล',den:'Sandy beach, palms, shells and sea fishing',plots:[[30,10,18,10],[4,10,18,10]]}};
+const FARM_IDS=Object.keys(FARMS);
+function genFarm(){return genFarmType(FARMS[S.farm]?S.farm:'meadow')}
+function genFarmType(F){const o=mkScene('farm',FW,FH,'g',{meadow:42,river:57,woods:73,coast:91}[F]),{set,rect,R,at}=o;
   for(let x=0;x<FW;x++){set(x,0,'T');set(x,FH-1,'T');if(R()<.5)set(x,1,'T');if(R()<.5)set(x,FH-2,'T')}
   for(let y=0;y<FH;y++){set(0,y,'T');set(FW-1,y,'T');if(R()<.5)set(1,y,'T');if(R()<.5)set(FW-2,y,'T')}
-  rect(25,9,26,FH-1,'p');rect(0,29,FW-1,30,'p');rect(26,8,29,8,'p');
-  o.exit(0,29,1,2,'pond');o.exit(FW-1,29,1,2,'forest');o.exit(25,FH-1,2,1,'beach');
+  rect(25,0,26,FH-1,'p');rect(0,29,FW-1,30,'p');
+  o.exit(25,0,2,1,'village');o.exit(0,29,1,2,'pond');o.exit(FW-1,29,1,2,'forest');o.exit(25,FH-1,2,1,'beach');
   const flora=(fx,fy,sp)=>o.props.push({k:'flora',spr:SP[sp],x:fx*TS+8,y:(fy+1)*TS-1,tx:fx,ty:fy,w:1,h:1});
-  o.bld('home',28,3,'home');rect(29,6,29,8,'p');
-  flora(28,6,'flowers');flora(30,6,'flowers');flora(31,5,'lantern');
-  for(const [x0,y0,w,h] of HOME_PLOTS){for(let y=y0-1;y<=y0+h;y++)for(let x=x0-1;x<=x0+w;x++){const e=y===y0-1||y===y0+h||x===x0-1||x===x0+w;set(x,y,e?'F':'G')}
+  const spots=(n,pool,ok)=>{let k=0,guard=0;while(k<n&&guard++<2000){const x=3+((R()*(FW-6))|0),y=3+((R()*(FH-6))|0);
+    if(!ok(at(x,y),x,y)||o.near(x,y,'pGFHMKd',1)||o.SPOTS.some(s=>Math.abs(s.x-x)+Math.abs(s.y-y)<4))continue;o.clear(x,y);o.SPOTS.push({id:'farm-'+k,x,y,pool});k++}};
+  // ภูมิประเทศเฉพาะแบบ (ก่อนวางแปลง)
+  if(F==='meadow')o.ellipse(13,47,6,3.6,'w');
+  if(F==='river'){for(let y=0;y<FH;y++){const cx=12+3.5*Math.sin(y*.13)+1.6*Math.sin(y*.41+1);for(let x=0;x<25;x++)if(Math.abs(x+.5-cx)<1.9)set(x,y,'r')}
+    o.ellipse(12,45,6.5,4.5,'r');o.ellipse(12,45,3,1.8,'g');o.ellipse(14,14,5,3.5,'r');o.ellipse(14,14,2.2,1.4,'g');
+    for(let x=0;x<25;x++)for(const y of[29,30])if(at(x,y)==='r')set(x,y,'d');
+    for(let y=38;y<=41;y++)if(at(12,y)==='r')set(12,y,'d')}
+  if(F==='woods')o.ellipse(13,17,4.5,3.2,'w');
+  if(F==='coast'){for(let x=0;x<FW;x++){const sh=50+Math.round(1.5*Math.sin(x*.3)+Math.sin(x*.11));for(let y=sh-6;y<FH;y++)set(x,y,y>=sh?'~':'s');if(x===25||x===26)for(let y=sh-6;y<FH;y++)set(x,y,y>=sh?'d':'p')}
+    for(let y=48;y<=54;y++)if(at(12,y)==='~')set(12,y,'d');for(let y=48;y<=54;y++)if(at(40,y)==='~')set(40,y,'d')}
+  // บ้าน + ตู้จดหมาย + โต๊ะช่าง
+  o.bld('home',28,3,'home');rect(29,6,29,8,'p');rect(27,7,28,7,'p');
+  set(31,7,'M');o.props.push({k:'mailbox',spr:SP.mailbox,x:31*TS+8,y:8*TS,tx:31,ty:7,w:1,h:1,act:'mail'});
+  set(33,5,'K');o.props.push({k:'workbench',spr:SP.workbench,x:33*TS+8,y:6*TS-1,tx:33,ty:5,w:1,h:1,act:'craft',door:[33,6]});
+  flora(28,6,'flowers');flora(30,6,'flowers');flora(27,6,'planter');flora(31,5,'lantern');
+  // แปลงผัก (รั้วรอบ มีช่องเข้า 4 ด้าน)
+  for(const [x0,y0,w,h] of FARMS[F].plots){for(let y=y0-1;y<=y0+h;y++)for(let x=x0-1;x<=x0+w;x++){const e=y===y0-1||y===y0+h||x===x0-1||x===x0+w;set(x,y,e?'F':'G')}
     const mx=x0+(w>>1)-1,my=y0+(h>>1)-1;for(const d of[0,1]){set(mx+d,y0-1,'p');set(mx+d,y0+h,'p');set(x0-1,my+d,'p');set(x0+w,my+d,'p')}}
-  rect(29,8,36,8,'p');
-  o.scatter(.012,'g','pGFH',2);[[8,6],[44,50],[14,44]].forEach(([x,y])=>set(x,y,'R'));
+  rect(29,8,39,8,'p');
+  // ต้นไม้ หิน ของป่า
+  if(F==='woods'){for(let y=2;y<FH-2;y++)for(let x=2;x<FW-2;x++){if(at(x,y)!=='g'||R()>.32||o.near(x,y,'pGFHMKw',1))continue;const r=R();set(x,y,r<.14?'R':r<.3?'U':'T')}o.pine=1}
+  else o.scatter({meadow:.025,river:.06,coast:.045}[F],'g','pGFHMKdwr~s',1);
+  if(F==='meadow'){for(let k=0;k<70;k++){const x=3+((R()*(FW-6))|0),y=3+((R()*(FH-6))|0);if(at(x,y)==='g'&&!o.near(x,y,'pGFHMKw',0))flora(x,y,R()<.8?'flowers':'planter')}
+    [[6,4],[17,25],[44,50],[34,26]].forEach(([x,y])=>set(x,y,'R'))}
+  if(F==='river')[[20,4],[21,22],[19,52],[45,26]].forEach(([x,y])=>{if(at(x,y)==='g')set(x,y,'R')});
+  if(F==='coast'){let n=0,guard=0;while(n<16&&guard++<600){const x=2+((R()*(FW-4))|0),y=40+((R()*12)|0);const c=at(x,y);if((c!=='s'&&c!=='g')||o.near(x,y,'LRpd',1))continue;set(x,y,'L');n++}}
   for(const [x,y] of[[29,7],[35,7],[27,7],[33,6]])o.clear(x,y);
+  if(F==='woods')spots(12,['redshroom','brownshroom','berry','wood'],c=>c==='g');
+  else if(F==='coast')spots(9,['shell','shell','starfish'],c=>c==='s');
+  else spots(6,['berry','berry','redshroom'],c=>c==='g');
+  return finish(o)}
+const TCOL={g:'#96d67e',p:'#e6c38f',r:'#6cc3ea',w:'#6cc3ea','~':'#5fb7e6',s:'#f3dca2',T:'#3f8f4a',U:'#5aa04e',L:'#79b85e',R:'#a9a296',G:'#9b6b45',F:'#6e4a32',H:'#ef5b63',d:'#c08a5c',M:'#96d67e',K:'#96d67e'};
+const THUMB={};
+function farmThumb(F){if(THUMB[F])return THUMB[F];const o=genFarmType(F),k=3,c=mk(FW*k,FH*k),b=c.getContext('2d');
+  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){b.fillStyle=TCOL[o.MAP[y][x]]||'#96d67e';b.fillRect(x*k,y*k,k,k)}
+  b.fillStyle='#4a3428';b.fillRect(28*k,3*k,3*k,1);b.fillStyle='#fff8ef';b.fillRect(29*k,5*k,k,k);
+  return THUMB[F]=c.toDataURL()}
+function genVillage(){const o=mkScene('village',18,20,'g',7),{set,rect}=o;
+  rect(0,0,17,0,'T');rect(0,0,0,19,'T');rect(17,0,17,19,'T');rect(0,19,17,19,'T');
+  rect(6,6,11,10,'P');rect(2,5,15,5,'p');set(7,4,'p');set(10,4,'p');rect(2,14,15,14,'p');rect(8,11,9,19,'p');o.exit(8,19,2,1,'farm');
+  o.bld('shop',2,2,'shop');o.bld('cat',6,1,'cat');o.bld('frog',9,1,'frog');o.bld('stall',13,2,'stall');o.bld('duck',2,11,'duck');o.bld('bear',13,11,'bear');
+  rect(8,7,9,8,'W');o.props.push({k:'fountain',spr:SP.fountain,x:9*TS,y:9*TS+1,tx:8,ty:7,w:2,h:2});
+  o.scatter(.08,'g','pPHW',1);for(const k in NPC_SPOT)o.clear(...NPC_SPOT[k]);
   return finish(o)}
 function genPond(){const o=mkScene('pond',18,18,'g',11),{set,rect}=o;
   rect(0,0,17,0,'T');rect(0,17,17,17,'T');rect(0,0,0,17,'T');rect(17,0,17,17,'T');
   o.ellipse(7,9,5.3,6,'w');rect(13,8,17,9,'p');o.exit(17,8,1,2,'farm');
   for(let x=6;x<=12;x++)if(o.at(x,9)==='w')set(x,9,'d');
   o.scatter(.12,'g','pwd',1);[[14,6],[13,13],[2,1]].forEach(([x,y])=>set(x,y,'R'));
-  [[14,3],[15,14],[3,16],[2,2],[12,15]].forEach(([x,y],i)=>{set(x,y,'g');o.clear(x,y);o.SPOTS.push({id:'pond-'+i,x,y,pool:['berry','redshroom','tomato','apple','blueberry']})});
+  [[14,3],[15,14],[3,16],[2,2],[12,15]].forEach(([x,y],i)=>{set(x,y,'g');o.clear(x,y);o.SPOTS.push({id:'pond-'+i,x,y,pool:['berry','redshroom']})});
   return finish(o)}
 function genForest(){const o=mkScene('forest',16,22,'f',23),{set,rect,R}=o;
   rect(0,0,15,0,'T');rect(0,21,15,21,'T');rect(0,0,0,21,'T');rect(15,0,15,21,'T');
   rect(0,10,7,11,'p');rect(7,2,8,19,'p');o.exit(0,10,1,2,'farm');
   for(let y=1;y<21;y++)for(let x=1;x<15;x++)if(o.MAP[y][x]==='f'&&R()<.42&&!o.near(x,y,'p',0)){const r=R();set(x,y,r<.1?'R':r<.22?'U':'T')}
   let n=0,guard=0;while(n<12&&guard++<500){const x=1+((R()*14)|0),y=2+((R()*18)|0);if(o.at(x,y)==='p'||x===7||x===8)continue;if(o.SPOTS.some(s=>Math.abs(s.x-x)+Math.abs(s.y-y)<3))continue;
-    set(x,y,'f');const d=x<7?1:-1;for(let i=x+d;i!==7&&i!==8;i+=d)if('TU'.includes(o.at(i,y)))set(i,y,'f');o.SPOTS.push({id:'forest-'+n,x,y,pool:['redshroom','brownshroom','berry','peach','eggplant','pumpkin']});n++}
+    set(x,y,'f');const d=x<7?1:-1;for(let i=x+d;i!==7&&i!==8;i+=d)if('TU'.includes(o.at(i,y)))set(i,y,'f');o.SPOTS.push({id:'forest-'+n,x,y,pool:['redshroom','brownshroom','berry','wood','wood']});n++}
   return finish(o)}
 function genBeach(){const o=mkScene('beach',22,16,'s',31),{set,rect,R}=o;
   rect(0,0,21,2,'g');rect(0,0,21,0,'T');rect(0,11,21,15,'~');for(let x=0;x<22;x++)if(R()<.35)set(x,11,'s');
   rect(10,0,11,4,'p');o.exit(10,0,2,1,'farm');rect(11,11,11,14,'d');
   [[3,1],[7,2],[15,1],[19,2]].forEach(([x,y])=>set(x,y,'U'));
   let n=0,guard=0;while(n<9&&guard++<400){const x=1+((R()*20)|0),y=3+((R()*7)|0);if(o.at(x,y)!=='s'||Math.abs(x-10.5)<2.5||o.near(x,y,'LR',1))continue;set(x,y,R()<.65?'L':'R');n++}
-  n=0;guard=0;while(n<8&&guard++<400){const x=1+((R()*20)|0),y=4+((R()*7)|0);if(o.at(x,y)!=='s'||o.near(x,y,'LR',0)||o.SPOTS.some(s=>Math.abs(s.x-x)+Math.abs(s.y-y)<3))continue;o.SPOTS.push({id:'beach-'+n,x,y,pool:['shell','starfish','orange','sunflower']});n++}
+  n=0;guard=0;while(n<8&&guard++<400){const x=1+((R()*20)|0),y=4+((R()*7)|0);if(o.at(x,y)!=='s'||o.near(x,y,'LR',0)||o.SPOTS.some(s=>Math.abs(s.x-x)+Math.abs(s.y-y)<3))continue;o.SPOTS.push({id:'beach-'+n,x,y,pool:['shell','shell','starfish']});n++}
   return finish(o)}
-const GEN={farm:genFarm,pond:genPond,forest:genForest,beach:genBeach};
+const GEN={farm:genFarm,village:genVillage,pond:genPond,forest:genForest,beach:genBeach};
+const gateAt=(x,y)=>{if(SCN!=='farm')return null;for(const id in GATES)if(GATES[id].tiles.some(p=>p[0]===x&&p[1]===y))return id;return null};
 let OCC=new Set();
 function rebuildOcc(){OCC=new Set();if(SCN!=='farm')return;S.deco.forEach(d=>{if(!DEC[d.d].walk)OCC.add(d.x+d.y*MW)});S.trees.forEach(t=>OCC.add(t.x+t.y*MW))}
-function walkable(x,y){if(x<0||y<0||x>=MW||y>=MH)return false;const c=MAP[y][x];if(OCC.has(x+y*MW))return false;if(c==='R'&&S.chop[SCN+':'+x+','+y])return true;return walkCh.has(c)}
+function walkable(x,y){if(x<0||y<0||x>=MW||y>=MH)return false;const c=MAP[y][x];if(c==='B'){const id=gateAt(x,y);return !!(id&&S.gates[id])}if(OCC.has(x+y*MW))return false;if(c==='R'&&S.chop[SCN+':'+x+','+y])return true;return walkCh.has(c)}
 const exitAt=(x,y)=>EXITS.find(e=>x>=e.x&&x<e.x+e.w&&y>=e.y&&y<e.y+e.h);
+const zoneOpen=z=>true;
+const featOn=k=>S.lv>=FEAT[k].lv;
+function lockMsg(k){const f=FEAT[k];toast(`${nm(f)} · ${t('lockedAt')} ${f.lv}`,2200);sfx('no')}
 function loadScene(id){const o=SC[id]||(SC[id]=GEN[id]());SCN=id;MW=o.w;MH=o.h;MAP=o.MAP;props=o.props;SPOTS=o.SPOTS;EXITS=o.EXITS;if(!o.world)o.world=paintWorld();world=o.world;
   flies=[];for(let i=0;i<8;i++)flies.push({x:Math.random()*MW*TS,y:Math.random()*MH*TS,a:Math.random()*6,c:['#ffa6c4','#fff8ef','#ffd75e'][i%3]});
   rebuildOcc();parts=[];$('zone').textContent=ZONES[id][S.lang==='en'?1:0]}
 let fading=0;
 function goScene(id,at,after){if(fading)return;closePop();fading=1;P.path=[];P.act=null;P.work=null;P.tool=null;queue=[];if(fish.phase)endFish();$('fade').classList.add('on');sfx('pop');
-  setTimeout(()=>{loadScene(id);const a=at||ENTRY[id];P.x=a[0]*TS+8;P.y=a[1]*TS+12;trail.length=0;camTo(true);save();hud();
+  setTimeout(()=>{loadScene(id);const a=at||ENTRY[id];P.x=a[0]*TS+8;P.y=a[1]*TS+12;if(id==='farm'&&pet.mode!=='job')petHome();trail.length=0;camTo(true);save();hud();
     $('fade').classList.remove('on');setTimeout(()=>{fading=0;if(after)after()},220)},280)}
 
 /* ================= state ================= */
-/* ช่องแปลงผัก: index ↔ (x,y) ตาม HOME_PLOTS */
+/* ช่องแปลงผัก: index ↔ (x,y) ตามแบบฟาร์ม */
 let GX=[],GY=[];const GIX=new Int16Array(FW*FH);
-function setLayout(){GX=[];GY=[];GIX.fill(-1);for(const [x0,y0,w,h] of HOME_PLOTS)for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){GIX[y*FW+x]=GX.length;GX.push(x);GY.push(y)}}
-setLayout();
-function makeTiles(){const [x0,y0]=HOME_PLOTS[0];return GX.map((x,i)=>{const y=GY[i];return {t:(y<y0+2&&x>=x0+4&&x<=x0+7)?'soil':'wild',w:(Math.random()*1e6)|0,crop:null,wet:false}})}
-function fresh(){const found={};START_FOUND.forEach(k=>found[k]=1);
-  return {v:5,look:null,found,got:{},tiles:makeTiles(),cleared:0,lang:'th',sound:true,tut:0,sel:'turnip',last:Date.now(),rain:0,stats:{harv:0,fish:0},
-    forage:{},fishMax:{},deco:[],trees:[],chop:{},scene:'farm',pos:null}}
+function setLayout(F){GX=[];GY=[];GIX.fill(-1);if(!FARMS[F])return;for(const [x0,y0,w,h] of FARMS[F].plots)for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){GIX[y*FW+x]=GX.length;GX.push(x);GY.push(y)}}
+setLayout('');
+function makeTiles(F){setLayout(F);const [x0,y0]=FARMS[F].plots[0];return GX.map((x,i)=>{const y=GY[i];return {t:(y<y0+2&&x>=x0+4&&x<=x0+7)?'soil':'wild',w:(Math.random()*1e6)|0,crop:null,wet:false}})}
+function fresh(){
+  return {v:4,farm:null,look:null,coins:40,xp:0,lv:1,seeds:{turnip:6},basket:{},dinv:{},tiles:[],cleared:0,orders:{duck:null,cat:null,bear:null,frog:null},ocd:{duck:0,cat:0,bear:Date.now()+40000,frog:Date.now()+90000},
+    pet:{aff:0,gift:''},lang:'th',sound:true,tut:0,sel:'turnip',last:Date.now(),rain:0,stats:{harv:0,sold:0,orders:0,fish:0,craft:0},
+    gates:{pond:true,forest:true,beach:true},forage:{},fishMax:{},deco:[],trees:[],sap:{},chop:{},scene:'farm',pos:null}}
 function migrate(s){
-  if(s.v===1){s.stats=Object.assign({harv:0},s.stats||{},{fish:0});s.fishMax={};if(s.tut>=3)s.tut=5;s.v=2}
-  if(s.v===2){s.deco=[];s.trees=[];s.sap={};s.v=3}
-  if(s.v===3){(s.tiles||[]).forEach(tl=>{if(tl.crop){s.seeds=s.seeds||{};s.seeds[tl.crop.id]=1}});s.look=null;s.v=4}
-  if(s.v===4){  // v0.7: ตัวนับทุกอย่าง → "ค้นพบแล้ว" · ฟาร์มเดิม → เกาะบ้านเปล่า · เหรียญ/เลเวล/ออร์เดอร์ทิ้ง
-    const found={};START_FOUND.forEach(k=>found[k]=1);const add=o=>{for(const k in o||{})if(o[k]>0&&(ITEMS[k]||DEC[k]))found[k]=1};
-    add(s.seeds);add(s.basket);add(s.dinv);add(s.sap);(s.deco||[]).forEach(d=>{if(DEC[d.d])found[d.d]=1});(s.trees||[]).forEach(t=>{if(FRUIT[t.id])found[t.id]=1});
-    (s.tiles||[]).forEach(tl=>{if(tl.crop&&CROP[tl.crop.id])found[tl.crop.id]=1});
-    const chop={};for(const k in s.chop||{})if(!k.startsWith('farm:'))chop[k]=s.chop[k];
-    s={v:5,look:s.look||null,found,got:Object.assign({},s.basket||{}),tiles:makeTiles(),cleared:0,lang:s.lang||'th',sound:s.sound!==false,tut:s.tut>=3?5:0,sel:'turnip',last:Date.now(),rain:0,
-      stats:{harv:(s.stats&&s.stats.harv)||0,fish:(s.stats&&s.stats.fish)||0},forage:s.forage||{},fishMax:s.fishMax||{},deco:[],trees:[],chop,scene:'farm',pos:null,zoom:s.zoom,moved:'v7'}}
+  if(s.v===1){const o={duck:null,cat:null,bear:null,frog:null};(s.orders||[]).forEach(x=>{if(x&&o[x.f]===null)o[x.f]=x});
+    s.orders=o;s.ocd={duck:0,cat:0,bear:Date.now()+30000,frog:Date.now()+60000};s.gates={pond:false,forest:false,beach:false};s.forage={};s.fishMax={};
+    s.stats=Object.assign({harv:0,sold:0,orders:0},s.stats||{},{fish:0});if(s.tut>=3)s.tut=5;s.v=2}
+  if(s.v===2){const nt=[];for(let r=0;r<10;r++)for(let c=0;c<12;c++)nt.push({t:'wild',w:(Math.random()*1e6)|0,crop:null,wet:false});s.deco=[];
+    s.tiles.forEach((tl,i)=>{const r=(i/6)|0,c=i%6,n=nt[r*12+c+3];if(tl.t==='wild')return;n.t='soil';n.crop=tl.crop||null;n.wet=!!tl.wet;if(tl.t==='decor'&&tl.d)s.deco.push({d:tl.d,x:7+c+3,y:10+r})});
+    s.tiles=nt;s.trees=[];s.sap={};s.forage={};s.scene='farm';s.v=3}
+  if(s.v===3){s.dinv=s.dinv||{};s.sap=s.sap||{};s.seeds=s.seeds||{};  // ฟาร์มใหม่: ของที่วางไว้กลับเข้ากระเป๋า · ผักที่ปลูกคืนเป็นเมล็ด
+    (s.deco||[]).forEach(d=>s.dinv[d.d]=(s.dinv[d.d]||0)+1);(s.trees||[]).forEach(t=>s.sap[t.id]=(s.sap[t.id]||0)+1);
+    (s.tiles||[]).forEach(tl=>{if(tl.crop)s.seeds[tl.crop.id]=(s.seeds[tl.crop.id]||0)+1});
+    s.deco=[];s.trees=[];s.tiles=[];s.chop=s.chop||{};for(const k in s.chop)if(k.startsWith('farm:'))delete s.chop[k];
+    s.farm=null;s.look=null;s.scene='farm';s.pos=null;s.moved=1;s.v=4}
+  s.chop=s.chop||{};s.gates={pond:true,forest:true,beach:true};s.stats.craft=s.stats.craft||0;
   return s}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||!s.v)return null;if(s.v<5)return migrate(s);if(s.v===5&&s.found&&s.tiles&&s.tiles.length===GX.length)return s}catch(e){}return null}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tiles&&((s.v<3&&s.tiles.length===36)||(s.v===3&&s.tiles.length===120)))return migrate(s);if(s&&s.v===4&&s.tiles){if(s.farm){setLayout(s.farm);if(s.tiles.length!==GX.length)return null}return migrate(s)}}catch(e){}return null}
 function save(){S.last=Date.now();S.pos=[Math.round(P.x),Math.round(P.y)];S.scene=SCN;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S=load()||fresh();
 
-const isFound=k=>!!S.found[k];
-const foundN=()=>ALL_FIND.filter(isFound).length;
-const decoOn=d=>!!S.found[d.id]||d.rec.every(isFound);
+const need=lv=>Math.round(10*Math.pow(lv,1.5)+10);
+const cozy=()=>S.deco.reduce((a,d)=>a+DEC[d.d].cozy,0);
+const bonus=()=>Math.min(30,cozy());
+const price=id=>Math.round(ITEMS[id].sell*(1+bonus()/100));
+const clearCost=()=>Math.min(300,25+10*S.cleared);
 const tileRaw=(x,y)=>(x<0||y<0||x>=FW||y>=FH)?-1:GIX[y*FW+x];
 const tileIdx=(x,y)=>SCN==='farm'?tileRaw(x,y):-1;
 const twx=i=>GX[i], twy=i=>GY[i];
@@ -568,7 +729,11 @@ function catchUp(){let el=(Date.now()-(S.last||Date.now()))/1000;if(el<3)return;
 
 /* ================= actors ================= */
 const P={x:S.pos?S.pos[0]:0,y:S.pos?S.pos[1]:0,dir:'d',path:[],anim:0,busy:0,act:null,tool:null,joy:0};
+const PET_HOME=[35*TS+8,7*TS+12];
+const pet={x:PET_HOME[0],y:PET_HOME[1],mode:'home',job:-1,waterT:60,bob:0,wt:2,tx:PET_HOME[0],ty:PET_HOME[1]};
+function petHome(){pet.x=pet.tx=PET_HOME[0];pet.y=pet.ty=PET_HOME[1];pet.mode='home';pet.job=-1;pet.bob=0}
 const trail=[];
+const npcs=FOLK.map(f=>{const x=NPC_SPOT[f.id][0]*TS+8,y=NPC_SPOT[f.id][1]*TS+14;return {id:f.id,hx:x,hy:y,x,y,tx:x,ty:y,w:2}});
 const crabs=[0,1,2].map(i=>({x:0,y:0,on:false,cd:i*6,vx:0,vy:0,t:0}));
 function spawnCrab(c){for(let k=0;k<60;k++){const x=1+((Math.random()*20)|0),y=4+((Math.random()*7)|0);if(MAP[y][x]==='s'){c.x=x*TS+8;c.y=y*TS+12;c.on=true;return}}}
 let parts=[];
@@ -682,7 +847,16 @@ function drawTree(tr){const F=FRUIT[tr.id],x=tr.x*TS+8,y=(tr.y+1)*TS;
   if(tr.g<F.grow/2){ds(SP.sapling,x,y-1);return}if(tr.g<F.grow){ds(SP.ytree,x,y);return}
   const s=SP.tree,sw=Math.sin(T*1.5+tr.x)>.85?1:0;ds(s,x,y);const ox=Math.round(x-s.width/2),oy=y-s.height;
   for(let k=0;k<tr.fr;k++){const [fx,fy]=FRUIT_AT[k];g.fillStyle=PAL.k;g.fillRect(ox+fx-1,oy+fy-1+sw,4,4);g.fillStyle=F.c;g.fillRect(ox+fx,oy+fy+sw,2,2);g.fillStyle='#fff';g.fillRect(ox+fx,oy+fy+sw,1,1)}}
-function drawExit(e){
+function drawBridge(id){const G=GATES[id],ok=S.gates[id];if(!G.tiles.length)return;const xs=G.tiles.map(p=>p[0]),ys=G.tiles.map(p=>p[1]);const x0=Math.min(...xs)*TS,y0=Math.min(...ys)*TS,x1=(Math.max(...xs)+1)*TS,y1=(Math.max(...ys)+1)*TS;
+  if(!inView((x0+x1)/2,(y0+y1)/2,40))return;
+  if(id==='beach'){g.fillStyle=PAL.k;g.fillRect(x0+2,y0-2,x1-x0-4,y1-y0+4);g.fillStyle='#6cc3ea';g.fillRect(x0+3,y0-1,x1-x0-6,y1-y0+2);
+    for(let y=y0-1;y<y1+1;y+=4){if(!ok&&y>y0+6&&y<y1-8)continue;g.fillStyle='#c08a5c';g.fillRect(x0+3,y,x1-x0-6,3)}
+    g.fillStyle=PAL.B;g.fillRect(x0+2,y0-2,2,y1-y0+4);g.fillRect(x1-4,y0-2,2,y1-y0+4)}
+  else{g.fillStyle=PAL.k;g.fillRect(x0-2,y0+2,x1-x0+4,y1-y0-4);g.fillStyle='#6cc3ea';g.fillRect(x0-1,y0+3,x1-x0+2,y1-y0-6);
+    for(let x=x0-1;x<x1+1;x+=4){if(!ok&&x>x0+6&&x<x1-8)continue;g.fillStyle='#c08a5c';g.fillRect(x,y0+3,3,y1-y0-6)}
+    g.fillStyle=PAL.B;g.fillRect(x0-2,y0+2,x1-x0+4,2);g.fillRect(x0-2,y1-4,x1-x0+4,2)}
+  if(!ok)ds(SP.lock,(x0+x1)/2,(y0+y1)/2+4+Math.round(Math.sin(T*2)))}
+function drawExit(e){if(SCN==='farm'&&e.to!=='village'&&!S.gates[e.to])return;
   const v={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[e.dir],b=Math.round((Math.sin(T*4)+1)*1.5);
   const cxp=(e.x+e.w/2)*TS-v[0]*10+v[0]*b,cyp=(e.y+e.h/2)*TS-v[1]*10+v[1]*b;const s=SP['arr_'+e.dir];g.drawImage(s,Math.round(cxp-s.width/2),Math.round(cyp-s.height/2))}
 function drawKid(){const moving=P.path.length>0;const f=Math.floor(P.anim*9)%4,st=moving?[1,0,2,0][f]:0;const d=P.dir==='r'?'s':P.dir;
@@ -690,6 +864,12 @@ function drawKid(){const moving=P.path.length>0;const f=Math.floor(P.anim*9)%4,s
   g.fillStyle='rgba(40,60,30,.25)';g.fillRect(Math.round(P.x)-4,Math.round(P.y)-1,9,2);ds(blink?KID[d+'b']:KID[d+st],P.x,P.y-lift);
   if(P.joy>0&&((T*8)|0)%2){g.fillStyle='#ffd75e';g.fillRect(Math.round(P.x)-8,Math.round(P.y)-20-lift,1,1);g.fillRect(Math.round(P.x)+7,Math.round(P.y)-22-lift,1,1)}
   if(P.tool)ds(SP[P.tool],P.x+(P.dir==='l'?-8:8),P.y-4+(P.work?(P.work.t>.16?-4:1):0))}
+function drawPet(){const hop=pet.bob?Math.abs(Math.sin(pet.bob))*3:0;g.fillStyle='rgba(40,60,30,.25)';g.fillRect(Math.round(pet.x)-4,Math.round(pet.y)-1,9,2);
+  ds(((T%4)<.12)?SP.bunny2:SP.bunny,pet.x,pet.y-hop);if(pet.mode==='job')ds(SP.can,pet.x+9,pet.y-4-hop)}
+function drawNpc(n){const s=SP['n_'+n.id];g.fillStyle='rgba(40,60,30,.25)';g.fillRect(Math.round(n.x)-5,Math.round(n.y)-1,11,2);
+  const bob=Math.sin(T*2+n.hx)>.85?1:0;ds(s,n.x,n.y-bob);const o=S.orders[n.id];
+  if(o){const ok=canDo(o);const by=Math.round(n.y-19+Math.sin(T*3+n.hx));const bx=Math.round(n.x);g.fillStyle=PAL.k;g.fillRect(bx-7,by-11,14,12);g.fillRect(bx-1,by+1,2,1);g.fillStyle=ok?'#d9f2c9':PAL.w;g.fillRect(bx-6,by-10,12,10);
+    const it=SP[o.items[0][0]];const sc=Math.min(1,9/Math.max(it.width,it.height));g.drawImage(it,Math.round(bx-it.width*sc/2),Math.round(by-5-it.height*sc/2),Math.round(it.width*sc),Math.round(it.height*sc))}}
 function shadow(x,y,w){w=Math.min(Math.round(w*.75),40);if(w<6)return;const X=Math.round(x),Y=Math.round(y);g.fillStyle='rgba(46,84,40,.2)';g.fillRect(X-(w>>1),Y-2,w,3);g.fillRect(X-(w>>1)+2,Y-3,w-4,1);g.fillRect(X-(w>>1)+2,Y+1,w-4,1)}
 function drawSway(s,x,by,seed){const v=Math.sin(T*1.1+seed*.9),dx=v>.55?1:v<-.55?-1:0,cut=s.height-5,X=Math.round(x)-(s.width>>1),Y=Math.round(by)-s.height;
   g.drawImage(s,0,cut,s.width,5,X,Y+cut,s.width,5);g.drawImage(s,0,0,s.width,cut,X+dx,Y,s.width,cut)}
@@ -704,7 +884,8 @@ function render(){
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(MAP[y][x]!=='g'||(x*31+y*17)%7)continue;const X=x*TS+((x*5+y*3)%9)+3,Y=y*TS+12,sw=Math.sin(T*1.6+x*.8+y*.5)>.3?1:0;
     g.fillStyle='#5f9e4c';g.fillRect(X,Y-3,1,4);g.fillRect(X+2,Y-2,1,3);g.fillRect(X-2,Y-2,1,3);g.fillStyle='#7cbe66';g.fillRect(X+sw,Y-5,1,2);g.fillRect(X+2+sw,Y-4,1,2);g.fillRect(X-2+sw,Y-4,1,2)}
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(!isWater(MAP[y][x]))continue;const h=(x*73+y*151)%97;const ph=(T*.8+h/13)%4;if(ph<.6){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x*TS+(h%11)+2,y*TS+(h%7)+4,ph<.3?2:3,1)}}
-  if(farm){for(let i=0;i<S.tiles.length;i++)if(inView(tpx(i)+8,tpy(i)+8,20))drawGardenTile(i);
+  if(farm){for(const id in GATES)drawBridge(id);
+    for(let i=0;i<S.tiles.length;i++)if(inView(tpx(i)+8,tpy(i)+8,20))drawGardenTile(i);
     g.fillStyle='#fff';queue.concat(P.act&&P.act.k==='tile'?[P.act.i]:[]).forEach(i=>{const x=tpx(i),y=tpy(i);g.fillRect(x,y,3,1);g.fillRect(x,y,1,3);g.fillRect(x+13,y,3,1);g.fillRect(x+15,y,1,3);g.fillRect(x,y+15,3,1);g.fillRect(x,y+13,1,3);g.fillRect(x+13,y+15,3,1);g.fillRect(x+15,y+13,1,3)});
     if(placing){g.fillStyle=`rgba(255,255,255,${.25+.12*Math.sin(T*4)})`;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(canPlace(x,y,placing.k))g.fillRect(x*TS+2,y*TS+2,12,12)}}
   if(fish.phase){const bx=fish.bx,by=fish.by+(fish.phase==='bite'||(fish.phase==='reel'&&fish.dash>0)?Math.round(Math.sin(T*30)):Math.round(Math.sin(T*3)));
@@ -719,8 +900,9 @@ function render(){
     S.trees.forEach(tr=>{if(inView(tr.x*TS+8,tr.y*TS+8,30)){shadow(tr.x*TS+8,(tr.y+1)*TS,18);list.push([(tr.y+1)*TS,()=>drawTree(tr)])}})}
   const now=Date.now();
   SPOTS.forEach(sp=>{const f=S.forage[sp.id];if(f&&f.at>now)return;const it=f?f.it:sp.pool[0];const x=sp.x*TS+8,y=sp.y*TS+13;if(inView(x,y,20))list.push([y,()=>{ds(SP[it],x,y);if(((T+sp.x*.3)%2.5)<.2){g.fillStyle='#fff';g.fillRect(x+3,y-8,1,1)}}])});
+  if(SCN==='village')npcs.forEach(n=>{if(inView(n.x,n.y,30))list.push([n.y,()=>drawNpc(n)])});
   if(SCN==='beach')crabs.forEach(c=>{if(c.on&&inView(c.x,c.y,20))list.push([c.y,()=>ds(SP.crab,c.x,c.y-((c.vx&&Math.sin(T*20)>0)?1:0))])});
-  list.push([P.y,drawKid]);
+  list.push([P.y,drawKid]);if(SCN==='farm')list.push([pet.y,drawPet]);
   drawMark(false);list.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
   EXITS.forEach(drawExit);drawMark(true);
   if(darkness()<.4){for(let k=0;k<4;k++){const ax=((k*137+SCN.length*41)%(MW*TS-40))+20,ay=((k*211+77)%(MH*TS-40))+20;
@@ -733,7 +915,7 @@ function render(){
   flies.forEach((f,k)=>{f.a+=0.016;const x=Math.round(f.x+Math.sin(f.a*.7+k)*20),y=Math.round(f.y+Math.sin(f.a*1.3+k*2)*10);if(!inView(x,y,4)||dk>=.4)return;
     const fl=Math.sin(T*14+k)>0;g.fillStyle=f.c;g.fillRect(x-1,y-(fl?0:1),1,1);g.fillRect(x+1,y-(fl?0:1),1,1);g.fillStyle=PAL.k;g.fillRect(x,y,1,1)});
   parts.forEach(p=>{const x=Math.round(p.x),y=Math.round(p.y);g.globalAlpha=Math.min(1,p.life*2);
-    if(p.k==='heart')ds(SP.heart,x,y);else if(p.k==='star')ds(SP.star,x,y);else if(p.k==='drop')ds(SP.drop,x,y);else if(p.k==='item')ds(SP[p.id],x,y);
+    if(p.k==='heart')ds(SP.heart,x,y);else if(p.k==='coin')ds(SP.coin,x,y);else if(p.k==='star')ds(SP.star,x,y);else if(p.k==='drop')ds(SP.drop,x,y);else if(p.k==='item')ds(SP[p.id],x,y);
     else if(p.k==='spark'){g.fillStyle='#fff';g.fillRect(x,y,1,1)}else if(p.k==='splash'){g.fillStyle=PAL.c;g.fillRect(x,y,1,1)}else if(p.k==='leaf'){g.fillStyle=PAL.g;g.fillRect(x,y,2,1)}else if(p.k==='chip'){g.fillStyle=p.c;g.fillRect(x,y,2,2)}
     else if(p.k==='smoke'){g.globalAlpha=Math.min(.6,p.life*.3);g.fillStyle='#e8e2d8';g.fillRect(x,y,2,2)}else if(p.k==='rain'){g.fillStyle='rgba(180,220,255,.8)';g.fillRect(x,y,1,3)}
     g.globalAlpha=1});
@@ -765,6 +947,16 @@ function playerUpdate(dt){
   else if(P.act&&P.act.k!=='crab'){const a=P.act;P.act=null;arrive(a)}
   else if(!P.act&&queue.length)nextQueued()}
 function faceTo(tx,ty){const dx=tx-P.x,dy=ty-P.y;if(Math.abs(dx)>Math.abs(dy))P.dir=dx>0?'r':'l';else P.dir=dy>0?'d':'u'}
+function petUpdate(dt){
+  pet.waterT-=dt;
+  if(pet.waterT<=0&&pet.mode!=='job'){pet.waterT=70+Math.random()*40;const dry=S.tiles.map((tl,i)=>i).filter(i=>S.tiles[i].crop&&S.tiles[i].crop.st<3&&!S.tiles[i].wet&&queue.indexOf(i)<0);
+    if(dry.length){const k=dry[(Math.random()*dry.length)|0];if(SCN==='farm'){pet.job=k;pet.mode='job'}else S.tiles[k].wet=true}}
+  if(SCN!=='farm')return;
+  let tx,ty;if(pet.mode==='job'){tx=tpx(pet.job)+8;ty=tpy(pet.job)+15}else{pet.wt-=dt;if(pet.wt<=0){pet.wt=2+Math.random()*4;pet.tx=PET_HOME[0]+(Math.random()*2-1)*24;pet.ty=PET_HOME[1]+(Math.random()*2-1)*12}tx=pet.tx;ty=pet.ty}
+  const dx=tx-pet.x,dy=ty-pet.y,d=Math.hypot(dx,dy);
+  if(d>1){const sp=(pet.mode==='job'?40:20)*dt;pet.x+=dx/d*Math.min(d,sp);pet.y+=dy/d*Math.min(d,sp);pet.bob+=dt*12}
+  else{pet.bob=0;if(pet.mode==='job'){const tl=S.tiles[pet.job];if(tl&&tl.crop&&tl.crop.st<3&&!tl.wet){tl.wet=true;splash(pet.job);sfx('water');if(Math.random()<.4)toast(t('petWater'))}pet.mode='home';pet.job=-1;pet.wt=1}}}
+function npcUpdate(dt){npcs.forEach(n=>{const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);if(d>.5){n.x+=dx/d*Math.min(d,10*dt);n.y+=dy/d*Math.min(d,10*dt)}else{n.w-=dt;if(n.w<=0){n.w=2+Math.random()*4;n.tx=n.hx+(Math.random()-.5)*16;n.ty=n.hy+(Math.random()-.5)*6}}})}
 function crabUpdate(dt){if(SCN!=='beach')return;
   crabs.forEach(c=>{if(!c.on){c.cd-=dt;if(c.cd<=0)spawnCrab(c);return}
     const dx=c.x-P.x,dy=c.y-P.y,d=Math.hypot(dx,dy);c.t-=dt;
@@ -780,9 +972,12 @@ function catchCrab(c){c.on=false;c.cd=60+Math.random()*60;P.act=null;P.path=[];b
 let placing=null;
 function arrive(a){
   if(a.k==='tile'){faceTo(tpx(a.i)+8,tpy(a.i)+8);doTile(a.i);return}
-  if(a.k==='bld'){P.dir='u';if(a.act==='home'){toast(t('cottage'));for(let k=0;k<3;k++)part('heart',P.x+(k-1)*5,P.y-20,{vy:-14,vx:(k-1)*6,life:1.2})}return}
+  if(a.k==='npc'){const n=npcs.find(x=>x.id===a.id);faceTo(n.x,n.y);talk(a.id);return}
+  if(a.k==='bld'){const act=a.act;P.dir='u';if(act==='shop')openSheet('shop');else if(act==='stall')openSheet('sell');else if(act==='mail')openSheet('orders');else if(act==='craft'){if(featOn('bench'))openSheet('craft');else lockMsg('bench')}
+    else if(act==='home'){toast(t('cottage'));for(let k=0;k<3;k++)part('heart',P.x+(k-1)*5,P.y-20,{vy:-14,vx:(k-1)*6,life:1.2})}else if(FK[act])talk(act);return}
   if(a.k==='forage'){pickSpot(a.sp);return}
   if(a.k==='fish'){startFish(a.x,a.y);return}
+  if(a.k==='gate'){gateDialog(a.id);return}
   if(a.k==='deco'){faceTo(a.d.x*TS+8,a.d.y*TS+8);decoDialog(a.d);return}
   if(a.k==='tree'){faceTo(a.tr.x*TS+8,a.tr.y*TS+8);treeTap(a.tr);return}
   if(a.k==='chop'){const p=a.p;if(S.chop[SCN+':'+p.tx+','+p.ty])return;faceTo(p.tx*TS+8,p.ty*TS+8);startWork({kind:p.k,p,n:3,tool:p.k==='rock'?'hammer':'axe'});return}}
@@ -791,51 +986,63 @@ function startWork(w){w.t=.22;P.work=w;P.tool=w.tool||null;P.path=[]}
 function hitFx(w){const rock=w.kind==='rock'||w.wk==='rock';let x,y;if(w.p){x=w.p.tx*TS+8;y=w.p.ty*TS+(rock?10:4);w.p.sh=.15}else{x=tpx(w.i)+8;y=tpy(w.i)+10}
   for(let k=0;k<4;k++)part(rock?'chip':(w.kind==='tree'&&k%2?'leaf':'chip'),x+(Math.random()-.5)*8,y,{c:rock?'#c9c2b6':w.wk==='weed'?'#6cc36b':'#a8744c',vx:(Math.random()-.5)*40,vy:-20-Math.random()*20,g:90,life:.6});sfx(rock?'rock':'chop')}
 function finishWork(w){const now=Date.now(),rnd=(a,b)=>a+((Math.random()*(b-a+1))|0);
-  if(w.kind==='tree'){S.chop[SCN+':'+w.p.tx+','+w.p.ty]=now+600000;addItem('wood',1,w.p.tx*TS+8,w.p.ty*TS+4)}
-  else if(w.kind==='rock'){S.chop[SCN+':'+w.p.tx+','+w.p.ty]=now+600000;const x=w.p.tx*TS+8,y=w.p.ty*TS+8;addItem('stone',1,x,y);const bch=SCN==='beach';
+  if(w.kind==='tree'){S.chop[SCN+':'+w.p.tx+','+w.p.ty]=now+600000;addItem('wood',SCN==='forest'?rnd(3,4):rnd(2,3),w.p.tx*TS+8,w.p.ty*TS+4)}
+  else if(w.kind==='rock'){S.chop[SCN+':'+w.p.tx+','+w.p.ty]=now+600000;const x=w.p.tx*TS+8,y=w.p.ty*TS+8;addItem('stone',rnd(1,2),x,y);const bch=SCN==='beach';
     if(Math.random()<(bch?.06:.03)){addItem('gem',1,x+6,y);toast(L('เจออัญมณี!','You found a gem!'))}else if(Math.random()<(bch?.22:.12))addItem('ore',1,x+6,y)}
   else if(w.kind==='wild'){const tl=S.tiles[w.i];tl.t='soil';S.cleared++;const x=tpx(w.i)+8,y=tpy(w.i)+8;
-    if(w.wk==='rock')addItem('stone',1,x,y);else if(w.wk==='stump')addItem('wood',1,x,y);
-    else if(Math.random()<.2){const c=CROPS.find(c=>!isFound(c.id));if(c){toast(L(`เจอเมล็ด${c.th}ในกอหญ้า!`,`Found ${c.en.toLowerCase()} seeds in the weeds!`),2400);discover(c.id)}}}
+    if(w.wk==='rock')addItem('stone',1,x,y);else if(w.wk==='stump')addItem('wood',1,x,y);else if(Math.random()<.25){S.seeds.turnip=(S.seeds.turnip||0)+1;toast(L('เจอเมล็ดหัวผักกาด 1 เม็ด','Found a turnip seed'))}}
   if(w.p)rebuildOcc();save();hud()}
 function chopTick(){const now=Date.now(),pre=SCN+':';for(const k in S.chop){if(S.chop[k]>now)continue;
-  if(k.startsWith(pre)){const [x,y]=k.slice(pre.length).split(',').map(Number);if(MAP[y][x]==='R'&&(Math.floor(P.x/TS)===x&&Math.floor(P.y/TS)===y))continue;
+  if(k.startsWith(pre)){const [x,y]=k.slice(pre.length).split(',').map(Number);if(MAP[y][x]==='R'&&((Math.floor(P.x/TS)===x&&Math.floor(P.y/TS)===y)||(Math.floor(pet.x/TS)===x&&Math.floor(pet.y/TS)===y)))continue;
     for(let j=0;j<5;j++)part('leaf',x*TS+8,y*TS+8,{vx:(Math.random()-.5)*30,vy:-15,g:40,life:.6})}
   delete S.chop[k]}}
 function doTile(i){
   const tl=S.tiles[i];const dd=decoAt(twx(i),twy(i));if(dd){queue=[];decoDialog(dd);return}
-  if(tl.t==='wild'){const wk=wildKind(tl);startWork({kind:'wild',i,wk,n:2,tool:wk==='rock'?'hammer':wk==='stump'?'axe':null});return}
+  if(tl.t==='wild'){const wk=wildKind(tl);if(wk==='rock'&&!featOn('hammer')){lockMsg('hammer');return}startWork({kind:'wild',i,wk,n:2,tool:wk==='rock'?'hammer':wk==='stump'?'axe':null});return}
   const c=tl.crop;
-  if(!c){if(!isFound(S.sel))S.sel=CROPS.find(k=>isFound(k.id)).id;
-    tl.crop={id:S.sel,st:0,p:0};sfx('plant');busy(.25);for(let k=0;k<4;k++)part('leaf',tpx(i)+8,tpy(i)+12,{vx:(Math.random()-.5)*30,vy:-14,g:50,life:.5});if(S.tut===0)S.tut=1;save();hud();return}
+  if(!c){if(!(S.seeds[S.sel]>0)){const any=CROPS.find(k=>S.seeds[k.id]>0);if(any)S.sel=any.id;else{queue=[];openSheet('pick');return}}
+    S.seeds[S.sel]--;tl.crop={id:S.sel,st:0,p:0};sfx('plant');busy(.25);for(let k=0;k<4;k++)part('leaf',tpx(i)+8,tpy(i)+12,{vx:(Math.random()-.5)*30,vy:-14,g:50,life:.5});if(S.tut===0)S.tut=1;save();hud();return}
   if(c.st===3){harvest(i);return}
   if(!tl.wet){tl.wet=true;busy(.4,'can');splash(i);sfx('water');if(S.tut===1)S.tut=2;hud();return}
   toast(`${nm(CROP[c.id])} · ${c.st}/3 · ${fmtT(CROP[c.id].grow/3-c.p)}`)}
 function decoDialog(dd){const d=DEC[dd.d];showPop(dd.x*TS+8,dd.y*TS-6,`<div class="ptx">${nm(d)}<small>${S.lang==='en'?d.den:d.dth}</small></div><button class="btn pink" data-v="rm">${t('remove')}</button>`,()=>{
-  S.deco.splice(S.deco.indexOf(dd),1);rebuildOcc();sfx('pop');save();hud()})}
+  S.dinv[dd.d]=(S.dinv[dd.d]||0)+1;S.deco.splice(S.deco.indexOf(dd),1);rebuildOcc();sfx('pop');save();hud()})}
 function treeTap(tr){const F=FRUIT[tr.id];
   if(tr.fr>0){const n=tr.fr;tr.fr=0;tr.f=0;busy(.3);for(let k=0;k<5;k++)part('leaf',tr.x*TS+8,tr.y*TS,{vx:(Math.random()-.5)*30,vy:-10,g:50,life:.7});addItem(tr.id,n,tr.x*TS+8,tr.y*TS+4);S.stats.harv+=n;save();return}
   const st=tr.g<F.grow?`${t('treeGrow')} ${Math.floor(tr.g/F.grow*100)}% · ${fmtT(F.grow-tr.g)}`:`${t('nextFruit')} ${fmtT(F.cyc-tr.f)}`;
-  showPop(tr.x*TS+8,tr.y*TS-14,`<div class="ptx">${sapName(F)}<small>${st}</small></div><button class="btn pink" data-v="dig">${t('dig')}</button>`,()=>{S.trees.splice(S.trees.indexOf(tr),1);rebuildOcc();sfx('pop');save();hud()})}
+  showPop(tr.x*TS+8,tr.y*TS-14,`<div class="ptx">${sapName(F)}<small>${st}</small></div><button class="btn pink" data-v="dig">${t('dig')}</button>`,()=>{S.sap[tr.id]=(S.sap[tr.id]||0)+1;S.trees.splice(S.trees.indexOf(tr),1);rebuildOcc();sfx('pop');save();hud()})}
 function tryPlace(x,y){if(!placing)return;const k=placing.k,id=placing.id;if(!canPlace(x,y,k)){sfx('no');return}
-  if(k==='deco')S.deco.push({d:id,x,y});else S.trees.push({id,x,y,g:0,f:0,fr:0});
+  if(k==='deco'){S.deco.push({d:id,x,y});S.dinv[id]--;if(!S.dinv[id])placing=null}
+  else{S.trees.push({id,x,y,g:0,f:0,fr:0});S.sap[id]--;if(!S.sap[id])placing=null}
   rebuildOcc();sfx('plant');for(let k2=0;k2<5;k2++)part('star',x*TS+8,y*TS+8,{vx:(Math.random()-.5)*30,vy:-20,life:.8});save();hud()}
 function busy(s,tool){P.busy=s;P.tool=tool||null}
 function harvest(i){const tl=S.tiles[i],id=tl.crop.id;let n=1;
   if(nearDeco(twx(i),twy(i),'scarecrow')&&Math.random()<.25)n=2;
-  tl.crop=null;S.stats.harv+=n;busy(.2);P.joy=.45;addItem(id,n,tpx(i)+8,tpy(i)+12);if(S.tut===2)S.tut=5;save()}
-function addItem(id,n,x,y){S.got[id]=(S.got[id]||0)+n;part('item',x,y,{id,vy:-22,life:.9});if(n>1)part('item',x+4,y+2,{id,vy:-18,life:.9});part('star',x-5,y-4,{vy:-16,vx:-6,life:.8});
-  sfx('harvest');discover(id);hud()}
-/* ค้นพบ: ครั้งแรกที่ได้ของ → บันทึก S.found + ป๊อปอัป (ต่อคิวถ้ามีหน้าต่างอื่นเปิดอยู่) */
-let discQ=[];
-function discover(id){if(S.found[id])return false;S.found[id]=1;discQ.push(id);setTimeout(nextDisc,350);
-  for(let k=0;k<14;k++)part('star',P.x,P.y-20,{vx:(Math.random()-.5)*90,vy:-30-Math.random()*50,g:70,life:1.4});sfx('level');save();return true}
-function nextDisc(){if(dlgOpen||!discQ.length)return;const id=discQ.shift(),it=ITEMS[id];
-  const nd=DECOR.filter(d=>d.rec.includes(id)&&d.rec.every(isFound));
-  const use=it.kind==='crop'?t('useCrop'):it.kind==='fruit'?t('useFruit'):t('useFish');
-  dialog(`<img class="big" src="${icon(id,6)}"><p><b>${t('found')}</b><br>${nm(it)}<br><small>${use}${nd.length?`<br>${t('useNew')}: ${nd.map(nm).join(', ')}`:''}<br>${t('book')} ${foundN()}/${ALL_FIND.length}</small></p>`,[[t('ok'),'y',null]])}
+  tl.crop=null;S.stats.harv+=n;busy(.2);P.joy=.45;addItem(id,n,tpx(i)+8,tpy(i)+12);if(S.tut===2)S.tut=3;save()}
+function addItem(id,n,x,y){S.basket[id]=(S.basket[id]||0)+n;part('item',x,y,{id,vy:-22,life:.9});if(n>1)part('item',x+4,y+2,{id,vy:-18,life:.9});part('star',x-5,y-4,{vy:-16,vx:-6,life:.8});
+  sfx('harvest');addXp((ITEMS[id].xp||1)*n);hud()}
+function addXp(n){S.xp+=n;let up=false;const lv0=S.lv;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;up=true}
+  if(up){sfx('level');const un=CROPS.filter(c=>c.lv===S.lv).map(nm).concat(FRUITS.filter(f=>f.lv===S.lv).map(sapName)).concat(DECOR.filter(d=>d.lv===S.lv).map(nm)).concat(Object.keys(FEAT).filter(k=>FEAT[k].lv===S.lv).map(k=>nm(FEAT[k])));const nf=Object.keys(FEAT).filter(k=>FEAT[k].lv>lv0&&FEAT[k].lv<=S.lv).pop();
+    if(nf){const f=FEAT[nf];setTimeout(()=>dialog(`<img class="big" src="${icon(f.ic,6)}"><p><b>${t('newTool')}</b><br>${nm(f)}<br><small>${S.lang==='en'?f.den:f.dth}</small></p>`,[[t('ok'),'y',null]]),700)}
+    toast(`${t('lvup')} Lv.${S.lv}${un.length?' · '+t('unlock')+': '+un.join(', '):''}`,3600);for(let k=0;k<14;k++)part('star',P.x,P.y-20,{vx:(Math.random()-.5)*90,vy:-30-Math.random()*50,g:70,life:1.4})}}
+function patPet(){sfx('pet');for(let k=0;k<3;k++)part('heart',pet.x+(k-1)*5,pet.y-14,{vy:-18-k*3,vx:(k-1)*5,life:1.1});S.pet.aff++;
+  const today=new Date().toDateString();if(S.pet.gift!==today){S.pet.gift=today;const pool=CROPS.filter(c=>c.lv<=S.lv);const c=pool[(Math.random()*pool.length)|0];const n=2+((Math.random()*3)|0);
+    S.seeds[c.id]=(S.seeds[c.id]||0)+n;setTimeout(()=>{toast(`${t('gift')}: ${nm(c)} ×${n}`,2600);sfx('coin')},400)}
+  if(S.tut===4)S.tut=5;save();hud()}
 function pickSpot(sp){const f=S.forage[sp.id];if(f&&f.at>Date.now())return;const it=f?f.it:sp.pool[0];
   S.forage[sp.id]={at:Date.now()+(240+Math.random()*240)*1000,it:sp.pool[(Math.random()*sp.pool.length)|0]};busy(.3);addItem(it,1,sp.x*TS+8,sp.y*TS+10);save()}
+function talk(id){const o=S.orders[id],f=FK[id];
+  if(o&&canDo(o)){deliver(id);return}
+  const line=f.lines[(Math.random()*f.lines.length)|0];sfx('tap');
+  const n=npcs.find(x=>x.id===id);for(let k=0;k<2;k++)part('heart',n.x+(k?4:-4),n.y-22,{vy:-12,life:.9});
+  dialog(`<img class="big" src="${icon('f_'+id,5)}"><p><b>${nm(f)}</b><br>${L(line[0],line[1])}${o?`<br><small>${L('อยากได้','Wants')}: ${o.items.map(([i,q])=>nm(ITEMS[i])+' ×'+q).join(', ')}</small>`:''}</p>`,[[t('ok'),'y',null]])}
+function gateDialog(id){const G=GATES[id];if(S.gates[id])return;const okLv=S.lv>=G.lv,okC=S.coins>=G.coins,okW=Object.keys(G.mats).every(m=>(S.basket[m]||0)>=G.mats[m]);
+  const req=`${t('needLv')} ${G.lv}${okLv?' ✓':''}<br><img src="${icon('coin',3)}" style="width:18px;vertical-align:-3px"> ${G.coins}${Object.keys(G.mats).map(m=>` · <img src="${icon(m,3)}" style="height:16px;vertical-align:-2px"> ${S.basket[m]||0}/${G.mats[m]}`).join('')}`;
+  dialog(`<img class="big" src="${icon('lock',8)}"><p><b>${nm(G)}</b><br><small>${req}</small></p>`,[[t('cancel'),'w',null],[t('repair'),'y',()=>{
+    if(!okLv){toast(`${t('needLv')} ${G.lv}`);sfx('no');return}if(!okC){toast(t('poor'));sfx('no');return}if(!okW){toast(t('noMats'),2600);sfx('no');return}
+    S.coins-=G.coins;for(const m in G.mats)S.basket[m]-=G.mats[m];S.gates[id]=true;sfx('level');G.tiles.forEach(([x,y])=>{for(let k=0;k<3;k++)part('star',x*TS+8,y*TS+8,{vx:(Math.random()-.5)*50,vy:-20-Math.random()*30,g:60,life:1})});
+    toast(L('ซ่อมสะพานเสร็จแล้ว! เดินข้ามไปได้เลย','Bridge repaired! Walk across to explore'),2600);save();hud()}]])}
+
 /* ================= fishing ================= */
 const fish={phase:null,t:0,bx:0,by:0,at:'pond',id:null,hold:false,prog:0,ten:0,dash:0,dashT:2,idle:0,diff:.3};
 const fui=$('fishui'),ftext=$('ftext'),fbar=$('fbar'),fzone=$('fzone'),ften=$('ften'),ftfill=$('ftfill');
@@ -869,10 +1076,26 @@ function fishTap(){
     $('fl1').textContent=t('fProg');$('fl2').textContent=t('fTen');ftext.textContent=t('fishReel');sfx('tap');return}
   if(fish.phase==='reel')fish.hold=true}
 function landFish(){const f=FISH.find(x=>x.id===fish.id);const cm=Math.round(f.cm[0]+Math.random()**1.5*(f.cm[1]-f.cm[0]));
-  const best=!S.fishMax[f.id]||cm>S.fishMax[f.id];if(best)S.fishMax[f.id]=cm;S.stats.fish++;const bx=fish.bx,by=fish.by;endFish();const nw=!isFound(f.id);S.found[f.id]=1;addItem(f.id,1,bx,by);
-  dialog(`<img class="big" src="${icon(f.id,6)}"><p>${t('caught')} <b>${nm(f)}</b>!<br>${cm} ${L('ซม.','cm')}${best&&!nw?` · <b>${L('ตัวใหญ่สุด!','New best!')}</b>`:''}${nw?`<br><b>${t('found')}</b> <small>${t('book')} ${foundN()}/${ALL_FIND.length}</small>`:''}</p>`,[[t('ok'),'y',null]]);save()}
+  const best=!S.fishMax[f.id]||cm>S.fishMax[f.id];if(best)S.fishMax[f.id]=cm;S.stats.fish++;const bx=fish.bx,by=fish.by;endFish();addItem(f.id,1,bx,by);
+  dialog(`<img class="big" src="${icon(f.id,6)}"><p>${t('caught')} <b>${nm(f)}</b>!<br>${cm} ${L('ซม.','cm')}${best?` · <b>${L('ตัวใหญ่สุด!','New best!')}</b>`:''}</p>`,[[t('ok'),'y',null]]);save()}
 const fishUp=()=>{fish.hold=false};addEventListener('pointerup',fishUp);addEventListener('pointercancel',fishUp);addEventListener('blur',fishUp);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ================= orders ================= */
+function itemPool(){const p=CROPS.filter(c=>c.lv<=S.lv).map(c=>c.id);p.push('berry','redshroom','brownshroom','shell','starfish');if(featOn('rod'))p.push('minnow','carp','catfish','sardine','puffer');FRUITS.forEach(f=>{if(S.trees.some(tr=>tr.id===f.id))p.push(f.id)});
+  if(S.lv>=3)p.push('crab');return p}
+
+function newOrder(fid){const pool=itemPool().sort((a,b)=>ITEMS[a].sell-ITEMS[b].sell);const k=Math.random()<.45&&pool.length>1?2:1;const items=[];const used=new Set();
+  for(let a=0;a<k;a++){let id,g2=0;do{id=pool[Math.min(pool.length-1,Math.floor(Math.pow(Math.random(),1.5)*pool.length))]}while(used.has(id)&&g2++<20);if(used.has(id))continue;used.add(id);
+    items.push([id,Math.max(1,Math.round(ITEMS[id].kind==='crop'?2+Math.random()*3:1+Math.random()*2))])}
+  const val=items.reduce((a,[id,q])=>a+ITEMS[id].sell*q,0);return {f:fid,items,coins:Math.round(val*1.6),xp:Math.round(val/6)+3}}
+function orderTick(){const now=Date.now();for(const f of FOLK)if(!S.orders[f.id]&&now>=(S.ocd[f.id]||0))S.orders[f.id]=newOrder(f.id)}
+function canDo(o){return !!o&&o.items.every(([id,q])=>(S.basket[id]||0)>=q)}
+function readyOrders(){return FOLK.filter(f=>canDo(S.orders[f.id])).length}
+function deliver(id){const o=S.orders[id];if(!canDo(o))return;o.items.forEach(([i,q])=>S.basket[i]-=q);S.coins+=o.coins;S.stats.orders++;S.orders[id]=null;S.ocd[id]=Date.now()+50000;sfx('coin');addXp(o.xp);
+  const n=npcs.find(x=>x.id===id);for(let k=0;k<8;k++)part('coin',n.x,n.y-14,{vx:(Math.random()-.5)*60,vy:-30-Math.random()*30,g:80,life:1});
+  dialog(`<img class="big" src="${icon('f_'+id,5)}"><p><b>${nm(FK[id])}</b><br>${t('thanks')}<br>+${o.coins} <img src="${icon('coin',3)}" style="width:18px;vertical-align:-3px"> · Exp +${o.xp}</p>`,[[t('ok'),'y',null]]);
+  if(S.tut===3)S.tut=4;save();hud()}
 
 /* ================= input ================= */
 const PT=new Map();let pinch0=0,wheelT=0;
@@ -895,10 +1118,10 @@ function placePop(){if(!popOn)return;const el=$('pop'),st=$('stage');const x=(po
   const below=y-h<8;el.classList.toggle('below',below);el.style.left=Math.max(w/2+6,Math.min(st.clientWidth-w/2-6,x))+'px';el.style.top=(below?y+TS*SCALE+6:y-6)+'px'}
 function closePop(){popOn=false;popFn=null;$('pop').className=''}
 $('pop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!popFn)return;const fn=popFn;closePop();fn(b.dataset.v)});
-function seedPop(i){const own=CROPS.filter(c=>isFound(c.id));
+function seedPop(i){const own=CROPS.filter(c=>S.seeds[c.id]>0);
   if(own.length===1){S.sel=own[0].id;qTile(i);return}
   if(!own.length){showPop(tpx(i)+8,tpy(i),`<div class="ptx">${t('noSeeds')}</div>`,null);return}
-  showPop(tpx(i)+8,tpy(i),own.map(c=>`<button class="pb ${S.sel===c.id?'on':''}" data-v="${c.id}"><img src="${icon(c.id,3)}" alt=""></button>`).join(''),id=>{S.sel=id;qTile(i);hud()})}
+  showPop(tpx(i)+8,tpy(i),own.map(c=>`<button class="pb ${S.sel===c.id?'on':''}" data-v="${c.id}"><img src="${icon(c.id,3)}" alt="">×${S.seeds[c.id]}</button>`).join(''),id=>{S.sel=id;qTile(i);hud()})}
 /* ลูกศรบอกจุดที่แตะเดิน: ถ้าการแตะครั้งนี้สร้างทางเดินใหม่ ให้ปักหมุดที่ช่องที่แตะ (หรือปลายทางถ้าไปไม่ถึง) */
 let mark=null,pathB=null;
 cv.addEventListener('pointerdown',()=>{pathB=P.path});
@@ -909,19 +1132,22 @@ cv.addEventListener('pointerdown',e=>{
   if(P.work){P.work=null;P.tool=null}
   const r=cv.getBoundingClientRect(),wx=cam.x+(e.clientX-r.left)/r.width*VW,wy=cam.y+(e.clientY-r.top)/r.height*VH;
   const tx=Math.floor(wx/TS),ty=Math.floor(wy/TS);
+  if(SCN==='farm'&&Math.abs(wx-pet.x)<8&&wy>pet.y-15&&wy<pet.y+2){patPet();return}
   if(placing){if(SCN==='farm')tryPlace(tx,ty);return}
+  if(SCN==='village')for(const n of npcs)if(Math.abs(wx-n.x)<9&&wy>n.y-22&&wy<n.y+2){queue=[];goDo({k:'npc',id:n.id},Math.floor(n.x/TS),Math.floor((n.y-4)/TS),'on');return}
   if(SCN==='beach')for(const c of crabs)if(c.on&&Math.abs(wx-c.x)<11&&Math.abs(wy-c.y+4)<10){queue=[];P.act={k:'crab',c,re:0};return}
   const now=Date.now();
   for(const sp of SPOTS){const f=S.forage[sp.id];if(f&&f.at>now)continue;if(Math.abs(wx-(sp.x*TS+8))<10&&Math.abs(wy-(sp.y*TS+8))<10){queue=[];goDo({k:'forage',sp},sp.x,sp.y,'on');return}}
   for(const p of props){if(!p.act)continue;const s=p.spr;if(wx>p.x-s.width/2&&wx<p.x+s.width/2&&wy>p.y-s.height&&wy<p.y){queue=[];goDo({k:'bld',act:p.act},p.door?p.door[0]:p.tx,p.door?p.door[1]:p.ty+1,'on');return}}
   for(const p of props){if(p.k!=='tree'&&p.k!=='rock')continue;const key=SCN+':'+p.tx+','+p.ty,ch=S.chop[key];if(ch&&p.k==='rock')continue;
-    const s=ch?SP.stump:p.spr;if(wx>p.x-s.width/2&&wx<p.x+s.width/2&&wy>p.y-s.height-1&&wy<p.y+1){queue=[];if(ch){toast(`${t('regrow')} ${fmtT((ch-Date.now())/1000)}`);return}goDo({k:'chop',p},p.tx,p.ty,true);return}}
+    const s=ch?SP.stump:p.spr;if(wx>p.x-s.width/2&&wx<p.x+s.width/2&&wy>p.y-s.height-1&&wy<p.y+1){queue=[];if(ch){toast(`${t('regrow')} ${fmtT((ch-Date.now())/1000)}`);return}if(p.k==='rock'&&!featOn('hammer')){lockMsg('hammer');return}goDo({k:'chop',p},p.tx,p.ty,true);return}}
   if(SCN==='farm'){const tr=treeAt(tx,ty)||treeAt(tx,ty+1);if(tr){queue=[];goOrDo({k:'tree',tr},tr.x,tr.y);return}
     const dd=decoAt(tx,ty);if(dd&&tileRaw(tx,ty)<0){queue=[];goOrDo({k:'deco',d:dd},dd.x,dd.y);return}}
+  const gid=gateAt(tx,ty);if(gid&&!S.gates[gid]){queue=[];goDo({k:'gate',id:gid},tx,ty,true);return}
   const i=tileIdx(tx,ty);
   if(i>=0){const tl=S.tiles[i];paint={last:i,start:i,moved:false,soil:tl.t==='soil'&&!tl.crop&&!decoAt(tx,ty)};if(!paint.soil)qTile(i);sfx('tap');return}
   const c=MAP[ty]&&MAP[ty][tx];
-  if(c&&isWater(c)){queue=[];const f=planFish(tx,ty);if(!f){toast(t('cantReach'));return}P.path=f.path;P.act={k:'fish',x:f.wx,y:f.wy};return}
+  if(c&&isWater(c)){queue=[];if(!featOn('rod')){lockMsg('rod');return}const f=planFish(tx,ty);if(!f){toast(t('cantReach'));return}P.path=f.path;P.act={k:'fish',x:f.wx,y:f.wy};return}
   queue=[];P.act=null;const ex=exitAt(tx,ty);if(ex&&Math.floor(P.x/TS)===tx&&Math.floor(P.y/TS)===ty){goScene(ex.to,ARRIVE[SCN+'>'+ex.to]);return}
   const p=plan(tx,ty,false);if(p){P.path=p;if(p.far)toast(t('cantReach'))}
 });
@@ -951,141 +1177,170 @@ let toastTm=0;
 function toast(m,ms){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>el.classList.remove('on'),ms||1900)}
 const sapName=f=>L('ต้น'+f.th,f.en+' tree');
 function hud(){
-  $('found').textContent=foundN()+'/'+ALL_FIND.length;
+  $('coins').textContent=S.coins;$('lv').textContent=S.lv;$('lvbar').firstChild.style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('cozy').textContent='+'+bonus()+'%';
   $('i-wx').src=icon(S.rain>Date.now()?'rain':darkness()>.5?'moon':'sun',3);
-  $('chipimg').src=icon(S.sel,3);$('chipn').textContent=nm(CROP[S.sel]);
+  const bc=Object.values(S.basket).reduce((a,b)=>a+b,0);$('bdg-bag').textContent=bc;$('bdg-bag').classList.toggle('on',bc>0);
+  const ro=readyOrders();$('bdg-orders').textContent=ro;$('bdg-orders').classList.toggle('on',ro>0);
+  $('chipimg').src=icon(S.sel,3);$('chipn').textContent='×'+(S.seeds[S.sel]||0);
   const tp=$('tip');
-  if(placing){const key=placing.k+placing.id+S.lang;if(tp.dataset.k!==key){tp.dataset.k=key;tp.innerHTML=`<img src="${icon(placing.id,3)}"><span>${placing.k==='tree'?t('placingTree'):t('placing')} · ${placing.k==='tree'?sapName(FRUIT[placing.id]):nm(DEC[placing.id])}</span><button class="btn y" id="cancelPlace">${t('done')}</button>`;$('cancelPlace').onclick=()=>{placing=null;hud()}}tp.className='on pl'}
+  if(placing){const key=placing.k+placing.id+S.lang;if(tp.dataset.k!==key){tp.dataset.k=key;tp.innerHTML=`<img src="${icon(placing.k==='tree'?placing.id:placing.id,3)}"><span>${placing.k==='tree'?t('placingTree'):t('placing')} · ${placing.k==='tree'?sapName(FRUIT[placing.id]):nm(DEC[placing.id])}</span><button class="btn y" id="cancelPlace">${t('done')}</button>`;$('cancelPlace').onclick=()=>{placing=null;hud()}}tp.className='on pl'}
   else{const msg=S.tut<5?t('tut'+S.tut):tipNow(),key='m'+msg;
     if(tp.dataset.k!==key){tp.dataset.k=key;tp.innerHTML=`<img src="${icon('bulb',3)}"><span>${msg}</span>`;tp.dataset.at=Date.now()}
     const show=!fish.phase&&(S.tut<5||Date.now()-(+tp.dataset.at)<6000);tp.className=show?'on':''}
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
   $('zone').textContent=ZONES[SCN][S.lang==='en'?1:0]}
 function tipNow(){const ready=S.tiles.filter(tl=>tl.crop&&tl.crop.st===3).length,dry=S.tiles.filter(tl=>tl.crop&&tl.crop.st<3&&!tl.wet).length,fruit=S.trees.reduce((a,tr)=>a+tr.fr,0);
+  if(readyOrders())return L('มีของครบสำหรับออร์เดอร์ ไปส่งที่หมู่บ้านได้เลย','An order is ready — deliver it in the village');
+  if(featOn('bench')&&(S.basket.wood||0)>=3&&!S.stats.craft)return L('มีไม้แล้ว ลองไปโต๊ะช่างข้างบ้าน สร้างของแต่งดูสิ','You have wood! Try the workbench next to your house');
   if(ready)return ready>1?L(`มี ${ready} ต้นพร้อมเก็บ · ลากนิ้วผ่านแปลงเก็บทีเดียวได้`,`${ready} ready · drag across plots to harvest them all`):L('มี 1 ต้นพร้อมเก็บแล้ว','1 ready to harvest');
   if(fruit)return L(`ต้นไม้ผลมีผลให้เก็บ ${fruit} ลูก`,`${fruit} fruit ready on your trees`);
   if(dry)return dry>1?L(`มี ${dry} ต้นรอรดน้ำ · ลากนิ้วผ่านแปลงรดทีเดียวได้`,`${dry} thirsty · drag across plots to water them all`):L('มี 1 ต้นรอรดน้ำ','1 plant is thirsty');
-  const n=foundN();if(n<ALL_FIND.length&&Math.floor(Date.now()/30000)%2)return L(`สำรวจบึง ป่า และหาด หาของใหม่ลงสมุด (${n}/${ALL_FIND.length})`,`Explore the pond, wood and beach for new finds (${n}/${ALL_FIND.length})`);
+  const nx=Object.keys(FEAT).find(k=>!featOn(k));if(nx&&Math.floor(Date.now()/30000)%2)return L(`เลเวล ${FEAT[nx].lv} จะได้${FEAT[nx].th}`,`Reach Lv ${FEAT[nx].lv} to get the ${FEAT[nx].en.toLowerCase()}`);
   return L('เดินไปลูกศรที่ขอบฉากเพื่อไปที่อื่น หรือเปิดแผนที่','Walk to an arrow at the edge to travel, or open the map')}
-let sheetKind=null,lastHTML='';
-const MENU=[['book','book'],['decor','decor'],['map','map'],['settings','gear']];
-function openSheet(k){closePop();if(k==='pick')k='book';sheetKind=k;lastHTML='';$('sheet').classList.add('open');$('shade').classList.add('on');refreshSheet();sfx('tap')}
-function closeSheet(){sheetKind=null;$('sheet').classList.remove('open');if(!dlgOpen)$('shade').classList.remove('on');setTimeout(nextDisc,250)}
+let sheetKind=null,shopTab='seeds',lastHTML='';
+const MENU=[['bag','basket'],['orders','mail'],['decor','decor'],['map','map'],['settings','gear']];
+const SHICON={shop:'h_shop',sell:'coin',craft:'workbench'};
+function openSheet(k){closePop();if(k==='pick')k='bag';sheetKind=k;lastHTML='';$('sheet').classList.add('open');$('shade').classList.add('on');refreshSheet();sfx('tap')}
+function closeSheet(){sheetKind=null;$('sheet').classList.remove('open');if(!dlgOpen)$('shade').classList.remove('on')}
 $('backb').onclick=closeSheet;$('shade').onclick=()=>{if(!dlgOpen)closeSheet()};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{audioInit();openSheet(b.dataset.open)});
-$('chip').onclick=()=>{audioInit();openSheet('book')};
+$('chip').onclick=()=>{audioInit();openSheet('bag')};
 $('shtabs').addEventListener('click',e=>{const b=e.target.closest('[data-tabk]');if(!b||b.dataset.tabk===sheetKind)return;sheetKind=b.dataset.tabk;lastHTML='';$('shbody').scrollTop=0;refreshSheet();sfx('tap')});
-/* คำใบ้ในสมุด: ของที่ยังไม่เจอ บอกว่าลองหาที่ไหน */
-const Z=z=>ZONES[z][S.lang==='en'?1:0];
-function hint(id){const it=ITEMS[id];
-  if(it.kind==='crop')return ({tomato:Z('pond'),blueberry:Z('pond'),eggplant:Z('forest'),pumpkin:Z('forest'),sunflower:Z('beach')}[id]||'')+L(' · หรือถางหญ้าในแปลง',' · or clear weeds in your plot');
-  if(it.kind==='fruit')return {apple:Z('pond'),peach:Z('forest'),orange:Z('beach')}[id];
-  if(it.kind==='fish'){const f=FISH.find(x=>x.id===id);return f.at.split(' ').map(a=>a==='farm'?L('น้ำบนเกาะบ้าน','home-island water'):a==='sea'?Z('beach'):Z('pond')).join(' · ')}
-  return {redshroom:Z('pond')+' · '+Z('forest'),brownshroom:Z('forest'),berry:Z('pond')+' · '+Z('forest'),shell:Z('beach'),starfish:Z('beach'),crab:Z('beach'),
-    wood:L('ตัดต้นไม้','Chop a tree'),stone:L('ทุบหิน','Break a rock'),ore:L('ทุบหิน (ไม่บ่อย)','Break rocks (uncommon)'),gem:L('ทุบหิน (หายากมาก)','Break rocks (very rare)')}[id]||''}
-function bookRow(id){const it=ITEMS[id];
-  if(!isFound(id))return `<div class="row unk"><img class="ic" src="${icon(id,4,1)}"><div class="tx"><b>${t('unknown')}</b><small>${hint(id)}</small></div></div>`;
-  const n=S.got[id]||0;let sm=`${t('times')} ${n}`,btn='';
-  if(it.kind==='crop'){const c=CROP[id];sm=`${t('grows')} ${fmtGrow(c.grow)} · `+sm;btn=`<button class="btn ${S.sel===id?'y':'w'}" data-sel="${id}">${S.sel===id?t('using'):t('use')}</button>`}
-  if(it.kind==='fish'&&S.fishMax[id])sm+=` · ${t('biggest')} ${S.fishMax[id]} ${L('ซม.','cm')}`;
-  if(it.kind==='fruit')btn=`<button class="btn w" data-plant="${id}">${t('plant')}</button>`;
-  return `<div class="row"><img class="ic" src="${icon(id,4)}"><div class="tx"><b>${nm(it)}</b><small>${sm}</small></div>${btn}</div>`}
-const needRow=rec=>`<div class="need">${rec.map(m=>isFound(m)?`<span class="ok"><img src="${icon(m,3)}">${nm(ITEMS[m])}</span>`:`<span><img src="${icon('qm',3)}">???</span>`).join('')}</div>`;
-const MAPBOX={pond:[6,100,82,104],farm:[96,90,108,122],forest:[212,100,82,104],beach:[44,226,212,68]};
-const MAPICON={farm:['h_home'],pond:['carp','berry'],forest:['pine','redshroom'],beach:['palm','shell']};
-const MAPCOL={farm:'#96d67e',pond:'#79cff2',forest:'#6aa957',beach:'#f3dca2'};
+const cimg=s=>`<img src="${icon('coin',s||3)}" alt="">`;
+function itemRows(ids,sell){return ids.map(id=>{const n=S.basket[id],it=ITEMS[id];const mx=S.fishMax[id]?` · ${t('biggest')} ${S.fishMax[id]} ${L('ซม.','cm')}`:'';
+  return `<div class="row"><img class="ic" src="${icon(id,4)}"><div class="tx"><b>${nm(it)} ×${n}</b><small>${price(id)} ${L('เหรียญ','coins')} / ${L('ชิ้น','each')}${mx}</small></div>${sell?`<div class="btns"><button class="btn" data-sell="${id}" data-n="1">${t('sell1')}</button><button class="btn y" data-sell="${id}" data-n="${n}">${t('sellN')}</button></div>`:''}</div>`}).join('')}
+function grouped(sell){const ids=Object.keys(S.basket).filter(k=>S.basket[k]>0&&ITEMS[k]);const grp=[['crops',ids.filter(i=>ITEMS[i].kind==='crop'||ITEMS[i].kind==='fruit')],['fishes',ids.filter(i=>ITEMS[i].kind==='fish')],['forages',ids.filter(i=>ITEMS[i].kind==='forage')],['mats',ids.filter(i=>ITEMS[i].kind==='mat')]];
+  return grp.filter(x=>x[1].length).map(([k,l])=>`<div class="hd">${t(k)}</div>`+itemRows(l,sell)).join('')}
+const MAPBOX={village:[96,6,108,80],pond:[6,100,82,104],farm:[96,96,108,116],forest:[212,100,82,104],beach:[44,226,212,68]};
+const MAPICON={village:['h_shop'],farm:['h_home'],pond:['carp','berry'],forest:['pine','redshroom'],beach:['palm','shell']};
+const MAPCOL={village:'#eadcc4',farm:'#96d67e',pond:'#79cff2',forest:'#6aa957',beach:'#f3dca2'};
 function drawIsland(){const c=$('mapc');if(!c)return;const W=300,H=300,s=2;c.width=W*s;c.height=H*s;const b=c.getContext('2d');b.scale(s,s);b.imageSmoothingEnabled=false;
   b.fillStyle='#5fb7e6';b.fillRect(0,0,W,H);b.fillStyle='#6cc3ea';for(let i=0;i<40;i++)b.fillRect((i*67)%W,(i*131)%H,6,1);
   const rr=(x,y,w,h,r)=>{b.beginPath();b.moveTo(x+r,y);b.arcTo(x+w,y,x+w,y+h,r);b.arcTo(x+w,y+h,x,y+h,r);b.arcTo(x,y+h,x,y,r);b.arcTo(x,y,x+w,y,r);b.closePath()};
-  const road=(x0,y0,x1,y1)=>{b.fillStyle='#4a3428';b.fillRect(Math.min(x0,x1)-5,Math.min(y0,y1)-5,Math.abs(x1-x0)+10,Math.abs(y1-y0)+10);b.fillStyle='#e6c38f';b.fillRect(Math.min(x0,x1)-3,Math.min(y0,y1)-3,Math.abs(x1-x0)+6,Math.abs(y1-y0)+6)};
-  road(84,152,100,152);road(200,152,216,152);road(150,208,150,230);
-  for(const z in MAPBOX){const [x,y,w,h]=MAPBOX[z];
+  b.fillStyle='#4a3428';const road=(x0,y0,x1,y1)=>{b.fillStyle='#4a3428';b.fillRect(Math.min(x0,x1)-5,Math.min(y0,y1)-5,Math.abs(x1-x0)+10,Math.abs(y1-y0)+10);b.fillStyle='#e6c38f';b.fillRect(Math.min(x0,x1)-3,Math.min(y0,y1)-3,Math.abs(x1-x0)+6,Math.abs(y1-y0)+6)};
+  road(150,80,150,100);road(84,152,100,152);road(200,152,216,152);road(150,208,150,230);
+  for(const z in MAPBOX){const [x,y,w,h]=MAPBOX[z],open=zoneOpen(z);
     rr(x,y,w,h,14);b.fillStyle='#4a3428';b.fill();rr(x+3,y+3,w-6,h-6,11);b.fillStyle=MAPCOL[z];b.fill();
     const ics=MAPICON[z].map(k=>SP[k]);const tw=ics.reduce((a,sp)=>a+sp.width*(sp.width>30?1:2)+4,-4);let ix=x+w/2-tw/2;
     ics.forEach(sp=>{const k=sp.width>30?1:2;b.drawImage(sp,Math.round(ix),Math.round(y+h/2-6-sp.height*k/2),sp.width*k,sp.height*k);ix+=sp.width*k+4});
-    const lb=Z(z);let fs=13;b.font=`bold ${fs}px Mali, sans-serif`;while(fs>9&&b.measureText(lb).width>w-14){fs--;b.font=`bold ${fs}px Mali, sans-serif`}b.textAlign='center';b.lineWidth=4;b.strokeStyle='#fff8ef';b.fillStyle='#4a3428';b.strokeText(lb,x+w/2,y+h-9);b.fillText(lb,x+w/2,y+h-9);
+    const lb=ZONES[z][S.lang==='en'?1:0];let fs=13;b.font=`bold ${fs}px Mali, sans-serif`;while(fs>9&&b.measureText(lb).width>w-14){fs--;b.font=`bold ${fs}px Mali, sans-serif`}b.textAlign='center';b.lineWidth=4;b.strokeStyle='#fff8ef';b.fillStyle='#4a3428';b.strokeText(lb,x+w/2,y+h-9);b.fillText(lb,x+w/2,y+h-9);
+    if(!open){rr(x+3,y+3,w-6,h-6,11);b.fillStyle='rgba(74,52,40,.55)';b.fill();b.drawImage(SP.lock,Math.round(x+w/2-7),Math.round(y+h/2-16),14,16);
+      b.font='bold 11px Mali, sans-serif';b.fillStyle='#fff8ef';b.fillText(`Lv.${GATES[z].lv}`,x+w/2,y+h/2+14)}
     if(z===SCN){b.fillStyle='#4a3428';b.beginPath();b.arc(x+w-14,y+14,8,0,7);b.fill();b.fillStyle='#ef5b63';b.beginPath();b.arc(x+w-14,y+14,6,0,7);b.fill()}}
   c.onclick=e=>{const r=c.getBoundingClientRect();const mx=(e.clientX-r.left)/r.width*W,my=(e.clientY-r.top)/r.height*H;
     for(const z in MAPBOX){const [x,y,w,h]=MAPBOX[z];if(mx<x||my<y||mx>x+w||my>y+h)continue;
-      if(z===SCN){toast(t('here'));return}closeSheet();goScene(z,ENTRY[z]);return}}}
+      if(!zoneOpen(z)){toast(t('zoneLocked'));sfx('no');return}if(z===SCN){toast(t('here'));return}closeSheet();goScene(z,ENTRY[z]);return}}}
 function refreshSheet(soft){
   if(!sheetKind)return;const b=$('shbody');let h='',title='';const en=S.lang==='en';$('backb').textContent=t('back');
-  if(sheetKind==='book'){title=t('book');const n=foundN();
-    h+=`<div class="note">${t('bookNote')}</div><div class="hd"><img src="${icon('book',3)}">${n} / ${ALL_FIND.length}</div><div class="prog"><i style="width:${n/ALL_FIND.length*100}%"></i></div>`;
-    BOOK.forEach(([k,ids])=>{h+=`<div class="hd">${t(k)} · ${ids.filter(isFound).length}/${ids.length}</div>`+ids.map(bookRow).join('')})}
-  else if(sheetKind==='decor'){title=t('decor');h+=`<div class="note">${t('decorNote')}</div><div class="hd">${t('decor')}</div>`;
-    DECOR.forEach(d=>{const on=decoOn(d),pl=S.deco.filter(x=>x.d===d.id).length;
-      h+=on?`<div class="row"><img class="ic" src="${icon(d.id,4)}"><div class="tx"><b>${nm(d)}</b><small>${en?d.den:d.dth}${pl?` · ${t('placed')} ${pl}`:''}</small></div><button class="btn" data-place="${d.id}">${t('place')}</button></div>`
-        :`<div class="row unk"><img class="ic" src="${icon(d.id,4,1)}"><div class="tx"><b>${nm(d)}</b><small>${t('needFind')}:</small>${needRow(d.rec)}</div></div>`});
-    h+=`<div class="hd">${t('trees')}</div><div class="note">${t('treeInfo')}</div>`;
-    FRUITS.forEach(f=>{const pl=S.trees.filter(x=>x.id===f.id).length;
-      h+=isFound(f.id)?`<div class="row"><img class="ic" src="${icon(f.id,4)}"><div class="tx"><b>${sapName(f)}</b><small>${t('grows')} ${fmtGrow(f.grow)}${pl?` · ${t('planted')} ${pl}`:''}</small></div><button class="btn" data-plant="${f.id}">${t('plant')}</button></div>`
-        :`<div class="row unk"><img class="ic" src="${icon(f.id,4,1)}"><div class="tx"><b>${t('unknown')}</b><small>${t('needFind')}: ${hint(f.id)}</small></div></div>`})}
+  if(sheetKind==='shop'){title=t('shop');
+    h+=`<div class="tabs">${['seeds','trees','decor'].map(k=>`<button class="tab ${shopTab===k?'on':''}" data-tab="${k}">${t(k)}</button>`).join('')}</div>`;
+    if(shopTab==='seeds')CROPS.forEach(c=>{const lk=c.lv>S.lv;h+=`<div class="row ${lk?'lock':''}"><img class="ic" src="${icon(lk?'lock':c.id,4)}"><div class="tx"><b>${nm(c)}</b><small>${t('grows')} ${fmtGrow(c.grow)} · ${t('sells')} ${c.sell} · ${t('have')} ${S.seeds[c.id]||0}</small></div>
+      ${lk?`<small>${t('needLv')} ${c.lv}</small>`:`<div class="btns"><button class="btn" data-buy="${c.id}" data-n="1" ${S.coins<c.seed?'disabled':''}>${cimg()}${c.seed}</button><button class="btn y" data-buy="${c.id}" data-n="5" ${S.coins<c.seed*5?'disabled':''}>×5</button></div>`}</div>`});
+    else if(shopTab==='trees'){h+=`<div class="note">${t('treeInfo')}</div>`;FRUITS.forEach(f=>{const lk=f.lv>S.lv;h+=`<div class="row ${lk?'lock':''}"><img class="ic" src="${icon(lk?'lock':f.id,4)}"><div class="tx"><b>${sapName(f)}</b><small>${t('grows')} ${fmtGrow(f.grow)} · ${L('ออกผลทุก','fruit every')} ${fmtGrow(f.cyc)} · ${t('sells')} ${f.sell} · ${t('have')} ${S.sap[f.id]||0}</small></div>
+      ${lk?`<small>${t('needLv')} ${f.lv}</small>`:`<button class="btn" data-buyt="${f.id}" ${S.coins<f.sap?'disabled':''}>${cimg()}${f.sap}</button>`}</div>`})}
+    else{h+=`<div class="note">${t('cozyInfo')} (${en?'max':'สูงสุด'} +30%)</div>`;DECOR.filter(d=>!d.rec).forEach(d=>{const lk=d.lv>S.lv;h+=`<div class="row ${lk?'lock':''}"><img class="ic" src="${icon(lk?'lock':d.id,4)}"><div class="tx"><b>${nm(d)}</b><small>${en?d.den:d.dth} · +${d.cozy}%</small></div>
+      ${lk?`<small>${t('needLv')} ${d.lv}</small>`:`<button class="btn" data-buyd="${d.id}" ${S.coins<d.cost?'disabled':''}>${cimg()}${d.cost}</button>`}</div>`})}}
+  else if(sheetKind==='pick'){title=t('pick');const own=CROPS.filter(c=>S.seeds[c.id]>0);
+    if(!own.length)h+=`<div class="empty"><img src="${icon('bag',8)}">${t('noSeeds')}</div>`;
+    own.forEach(c=>{h+=`<div class="row"><img class="ic" src="${icon(c.id,4)}"><div class="tx"><b>${nm(c)} ×${S.seeds[c.id]}</b><small>${t('grows')} ${fmtGrow(c.grow)} · ${t('sells')} ${price(c.id)}</small></div><button class="btn ${S.sel===c.id?'y':''}" data-sel="${c.id}">${S.sel===c.id?'✓':L('เลือก','Pick')}</button></div>`})}
+  else if(sheetKind==='bag'||sheetKind==='sell'){const sell=sheetKind==='sell';title=sell?t('market'):t('bag');const any=Object.keys(S.basket).some(k=>S.basket[k]>0);
+    if(!sell){const own=CROPS.filter(c=>S.seeds[c.id]>0);h+=`<div class="hd"><img src="${icon('turnip',3)}">${t('seeds')}</div>`;
+      if(!own.length)h+=`<div class="note">${t('noSeeds')}</div>`;
+      own.forEach(c=>{h+=`<div class="row"><img class="ic" src="${icon(c.id,4)}"><div class="tx"><b>${nm(c)} ×${S.seeds[c.id]}</b><small>${t('grows')} ${fmtGrow(c.grow)} · ${t('sells')} ${price(c.id)}</small></div><button class="btn ${S.sel===c.id?'y':'w'}" data-sel="${c.id}">${S.sel===c.id?t('using'):t('use')}</button></div>`})}
+    if(!any)h+=`<div class="empty"><img src="${icon('basket',8)}">${t('bagEmpty')}</div>`;
+    else{if(sell){const tot=Object.keys(S.basket).filter(k=>S.basket[k]>0&&ITEMS[k]&&ITEMS[k].kind!=='mat').reduce((a,k)=>a+price(k)*S.basket[k],0);h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div class="note" style="margin:0;flex:1">${bonus()?`${L('โบนัสความอบอุ่น','Cozy bonus')} +${bonus()}%`:''}</div><button class="btn y" data-sellall="1" ${tot?'':'disabled'}>${t('sellAll')} ${cimg()}${tot}</button></div>`}
+      else h+=`<div class="note">${t('sellHere')}</div>`;h+=grouped(sell)}}
+  else if(sheetKind==='orders'){title=t('orders');h+=`<div class="note">${t('ordersNote')}</div>`;
+    FOLK.forEach(f=>{const o=S.orders[f.id];if(!o){h+=`<div class="row" style="opacity:.6"><img class="ic" src="${icon('f_'+f.id,4)}"><div class="tx"><b>${nm(f)}</b><small>${t('waiting')} <span data-cd="${f.id}"></span></small></div></div>`;return}
+      const ok=canDo(o);h+=`<div class="row"><img class="ic" src="${icon('f_'+f.id,4)}"><div class="tx"><b>${nm(f)}</b><div class="need">${o.items.map(([id,q])=>`<span class="${(S.basket[id]||0)>=q?'ok':''}"><img src="${icon(id,3)}">${Math.min(S.basket[id]||0,q)}/${q}</span>`).join('')}</div><small style="margin-top:3px">${o.coins} ${L('เหรียญ','coins')} · Exp ${o.xp}</small></div>
+        <div class="btns"><button class="btn ${ok?'y':''}" data-goto="${f.id}">${t('goto')}</button><button class="btn w" data-skip="${f.id}">${t('skip')}</button></div></div>`})}
+  else if(sheetKind==='decor'){title=t('decor');h+=`<div class="note">${t('decorNote')}</div>`;
+    const own=DECOR.filter(d=>(S.dinv[d.id]||0)>0||S.deco.some(x=>x.d===d.id)),trees=FRUITS.filter(f=>(S.sap[f.id]||0)>0||S.trees.some(x=>x.id===f.id));
+    if(!own.length&&!trees.length)h+=`<div class="empty"><img src="${icon('decor',6)}">${t('decorEmpty')}</div>`;
+    if(own.length)h+=`<div class="hd">${t('decor')}</div>`;
+    own.forEach(d=>{const inv=S.dinv[d.id]||0,pl=S.deco.filter(x=>x.d===d.id).length;h+=`<div class="row"><img class="ic" src="${icon(d.id,4)}"><div class="tx"><b>${nm(d)}</b><small>${t('have')} ${inv} · ${t('placed')} ${pl} · +${d.cozy}%</small></div><button class="btn" data-place="${d.id}" ${inv?'':'disabled'}>${t('place')}</button></div>`});
+    if(trees.length)h+=`<div class="hd">${t('trees')}</div>`;
+    trees.forEach(f=>{const inv=S.sap[f.id]||0,pl=S.trees.filter(x=>x.id===f.id).length;h+=`<div class="row"><img class="ic" src="${icon(f.id,4)}"><div class="tx"><b>${sapName(f)}</b><small>${t('have')} ${inv} · ${t('planted')} ${pl}</small></div><button class="btn" data-plant="${f.id}" ${inv?'':'disabled'}>${t('plant')}</button></div>`})}
+  else if(sheetKind==='craft'){title=t('craft');h+=`<div class="note">${t('craftNote')}</div><div class="need" style="margin-bottom:8px">${['wood','stone','ore'].map(m=>`<span><img src="${icon(m,3)}">${S.basket[m]||0}</span>`).join('')}</div>`;
+    DECOR.filter(d=>d.rec).forEach(d=>{const lk=d.lv>S.lv,ok=Object.keys(d.rec).every(m=>(S.basket[m]||0)>=d.rec[m]);h+=`<div class="row ${lk?'lock':''}"><img class="ic" src="${icon(lk?'lock':d.id,4)}"><div class="tx"><b>${nm(d)}</b><small>${en?d.den:d.dth} · +${d.cozy}% · ${t('have')} ${S.dinv[d.id]||0}</small>${lk?'':`<div class="need">${Object.keys(d.rec).map(m=>`<span class="${(S.basket[m]||0)>=d.rec[m]?'ok':''}"><img src="${icon(m,3)}">${d.rec[m]}</span>`).join('')}</div>`}</div>
+      ${lk?`<small>${t('needLv')} ${d.lv}</small>`:`<button class="btn ${ok?'y':''}" data-craft="${d.id}" ${ok?'':'disabled'}>${t('make')}</button>`}</div>`})}
   else if(sheetKind==='map'){title=t('map');h+=`<div class="note">${t('mapNote')}</div><canvas id="mapc"></canvas>`}
   else if(sheetKind==='settings'){title=t('settings');
     h+=`<div class="row"><div class="tx"><b>${t('lang')}</b></div><div class="seg"><button class="btn ${S.lang==='th'?'y':'w'}" data-lang="th">ไทย</button><button class="btn ${S.lang==='en'?'y':'w'}" data-lang="en">English</button></div></div>
       <div class="row"><div class="tx"><b>${t('sound')}</b></div><div class="seg"><button class="btn ${S.sound?'y':'w'}" data-snd="1">${t('on')}</button><button class="btn ${!S.sound?'y':'w'}" data-snd="0">${t('off')}</button></div></div>
-      <div class="row"><img class="ic" src="${icon('book',4)}"><div class="tx"><b>${L('การสำรวจ','Exploring')}</b><small>${L('ค้นพบ','Discovered')} ${foundN()}/${ALL_FIND.length} · ${L('เก็บผัก','Harvested')} ${S.stats.harv} · ${L('ตกปลา','Fish')} ${S.stats.fish}</small></div></div>
+      <div class="row"><img class="ic" src="${icon('bunny',3)}"><div class="tx"><b>${L('น้องโมจิ','Mochi')}</b><small>${L('ลูบหัว','Pats')} ${S.pet.aff} · ${L('เก็บผัก','Harvested')} ${S.stats.harv} · ${L('ตกปลา','Fish')} ${S.stats.fish} · ${L('ออร์เดอร์','Orders')} ${S.stats.orders}</small></div></div>
       <div class="row"><img class="ic" src="${kidIcon()}"><div class="tx"><b>${L('แต่งตัว','Outfit')}</b><small>${L('เปลี่ยนสีผิว ทรงผม และชุด','Change skin, hair and clothes')}</small></div><button class="btn y" data-look="1">${L('แต่งตัว','Change')}</button></div>
+      ${FARMS[S.farm]?`<div class="row"><img class="ic" src="${farmThumb(S.farm)}" style="border-radius:8px"><div class="tx"><b>${nm(FARMS[S.farm])}</b><small>${S.lang==='en'?FARMS[S.farm].den:FARMS[S.farm].dth}</small></div></div>`:''}
       <div class="row"><div class="tx"><b>${t('reset')}</b><small>v${VER}</small></div><button class="btn pink" data-reset="1">${t('reset')}</button></div>`}
-  $('shtitle').textContent=title;const mi=MENU.find(m=>m[0]===sheetKind);$('shicon').src=icon(mi?mi[1]:'book',3);
-  const tb=$('shtabs');tb.classList.toggle('on',!!mi);if(mi){const th=MENU.map(([k,ic])=>`<button class="tabi ${k===sheetKind?'on':''}" data-tabk="${k}"><img src="${icon(ic,3)}" alt=""><span>${t(k)}</span></button>`).join('');if(tb.dataset.h!==th){tb.dataset.h=th;tb.innerHTML=th}}
-  if(!(soft&&h===lastHTML)){lastHTML=h;const sc=b.scrollTop;b.innerHTML=h;b.scrollTop=sc;if(sheetKind==='map')drawIsland()}}
+  $('shtitle').textContent=title;const menu=MENU.some(m=>m[0]===sheetKind);const mi=MENU.find(m=>m[0]===sheetKind);$('shicon').src=icon(mi?mi[1]:(SHICON[sheetKind]||'basket'),3);
+  const tb=$('shtabs');tb.classList.toggle('on',menu);if(menu){const ro=readyOrders();const th=MENU.map(([k,ic])=>`<button class="tabi ${k===sheetKind?'on':''}" data-tabk="${k}"><img src="${icon(ic,3)}" alt=""><span>${t(k)}</span>${k==='orders'&&ro?`<b class="badge on">${ro}</b>`:''}</button>`).join('');if(tb.dataset.h!==th){tb.dataset.h=th;tb.innerHTML=th}}
+  if(!(soft&&h===lastHTML)){lastHTML=h;const sc=b.scrollTop;b.innerHTML=h;b.scrollTop=sc;if(sheetKind==='map')drawIsland()}
+  b.querySelectorAll('[data-cd]').forEach(el=>el.textContent=fmtT(((S.ocd[el.dataset.cd]||0)-Date.now())/1000))}
 function startPlacing(k,id){placing={k,id};closeSheet();sfx('tap');if(SCN!=='farm')goScene('farm',ENTRY.farm);hud()}
 $('shbody').addEventListener('click',e=>{
   const el=e.target.closest('button');if(!el)return;const d=el.dataset;
-  if(d.sel){S.sel=d.sel;sfx('tap');closeSheet()}
+  if(d.tab){shopTab=d.tab;sfx('tap')}
+  else if(d.buy){const c=CROP[d.buy],n=+d.n;if(S.coins<c.seed*n){toast(t('poor'));sfx('no');return}S.coins-=c.seed*n;S.seeds[c.id]=(S.seeds[c.id]||0)+n;S.sel=c.id;sfx('coin')}
+  else if(d.buyt){const f=FRUIT[d.buyt];if(S.coins<f.sap){toast(t('poor'));sfx('no');return}S.coins-=f.sap;S.sap[f.id]=(S.sap[f.id]||0)+1;sfx('coin');toast(`${sapName(f)} → ${t('decor')}`)}
+  else if(d.buyd){const dd=DEC[d.buyd];if(S.coins<dd.cost){toast(t('poor'));sfx('no');return}S.coins-=dd.cost;S.dinv[dd.id]=(S.dinv[dd.id]||0)+1;sfx('coin');toast(`${nm(dd)} → ${t('decor')}`)}
+  else if(d.sel){S.sel=d.sel;sfx('tap');closeSheet()}
+  else if(d.sell){const n=Math.min(+d.n,S.basket[d.sell]||0);S.basket[d.sell]-=n;S.coins+=price(d.sell)*n;S.stats.sold+=n;sfx('coin');if(S.tut===3)S.tut=4}
+  else if(d.sellall){Object.keys(S.basket).forEach(k=>{const n=S.basket[k]||0;if(n&&ITEMS[k]&&ITEMS[k].kind!=='mat'){S.coins+=price(k)*n;S.basket[k]=0;S.stats.sold+=n}});sfx('coin');if(S.tut===3)S.tut=4}
+  else if(d.goto){const id=d.goto;closeSheet();queue=[];const go=()=>{const n=npcs.find(x=>x.id===id);goDo({k:'npc',id},Math.floor(n.x/TS),Math.floor((n.y-4)/TS),'on')};if(SCN!=='village')goScene('village',ENTRY.village,go);else go();return}
+  else if(d.skip){S.orders[d.skip]=null;S.ocd[d.skip]=Date.now()+20000;sfx('pop')}
+  else if(d.craft){const dd=DEC[d.craft];if(!Object.keys(dd.rec).every(m=>(S.basket[m]||0)>=dd.rec[m])){toast(t('noMats'));sfx('no');return}for(const m in dd.rec)S.basket[m]-=dd.rec[m];S.dinv[dd.id]=(S.dinv[dd.id]||0)+1;S.stats.craft++;sfx('level');toast(`${nm(dd)} → ${t('decor')}`)}
   else if(d.place){startPlacing('deco',d.place);return}
   else if(d.plant){startPlacing('tree',d.plant);return}
   else if(d.lang){S.lang=d.lang;document.documentElement.lang=d.lang;$('tip').dataset.k=''}
   else if(d.snd){S.sound=d.snd==='1';if(S.sound)audioInit()}
   else if(d.look){closeSheet();openNew('edit');return}
-  else if(d.reset){dialog(`<p>${t('resetQ')}</p>`,[[t('cancel'),'w',null],[t('ok'),'pink',()=>{try{localStorage.removeItem(KEY)}catch(e){}const lang=S.lang;S=fresh();S.lang=lang;P.path=[];P.act=null;queue=[];placing=null;discQ=[];delete SC.farm;world=null;buildKid();save();closeSheet();openNew('');hud();camTo(true)}]]);return}
+  else if(d.reset){dialog(`<p>${t('resetQ')}</p>`,[[t('cancel'),'w',null],[t('ok'),'pink',()=>{try{localStorage.removeItem(KEY)}catch(e){}const lang=S.lang;S=fresh();S.lang=lang;P.path=[];P.act=null;queue=[];placing=null;setLayout('');delete SC.farm;world=null;buildKid();save();closeSheet();openNew('');hud();camTo(true)}]]);return}
   save();hud();refreshSheet()});
 let dlgOpen=false;
 function dialog(html,acts){const el=$('dlg');el.innerHTML=html+`<div class="acts">${acts.map((a,i)=>`<button class="btn ${a[1]}" data-i="${i}">${a[0]}</button>`).join('')}</div>`;el.classList.add('on');$('shade').classList.add('on');dlgOpen=true;
-  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{el.classList.remove('on');dlgOpen=false;if(!sheetKind)$('shade').classList.remove('on');const f=acts[+b.dataset.i][2];if(f)f();setTimeout(nextDisc,250)})}
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{el.classList.remove('on');dlgOpen=false;if(!sheetKind)$('shade').classList.remove('on');const f=acts[+b.dataset.i][2];if(f)f()})}
 
 /* ================= loop ================= */
 let lastF=performance.now(),acc=0,saveT=0,uiT=0,wxT=30;
 function frame(now){
   const dt=Math.min(.1,(now-lastF)/1000);lastF=now;T+=dt;if(!world){requestAnimationFrame(frame);return}
   acc+=dt;if(acc>=.25){growAll(acc,true);acc=0}
-  playerUpdate(dt);crabUpdate(dt);fishTick(dt);camTo(false);
+  playerUpdate(dt);petUpdate(dt);npcUpdate(dt);crabUpdate(dt);fishTick(dt);camTo(false);
   parts.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g)p.vy+=p.g*dt});parts=parts.filter(p=>p.life>0);
   if(S.rain>Date.now())for(let k=0;k<3;k++)part('rain',cam.x+Math.random()*VW,cam.y-4,{vx:-8,vy:140,life:VH/140});
-  wxT-=dt;if(wxT<=0){wxT=60;if(S.rain<Date.now()&&Math.random()<.08){S.rain=Date.now()+(40+Math.random()*40)*1000;toast(t('rainStart'))}}
+  orderTick();wxT-=dt;if(wxT<=0){wxT=60;if(S.rain<Date.now()&&Math.random()<.08){S.rain=Date.now()+(40+Math.random()*40)*1000;toast(t('rainStart'))}}
   saveT+=dt;if(saveT>5){saveT=0;save()}
   props.forEach(p=>{if(p.sh>0)p.sh-=dt});
-  uiT+=dt;if(uiT>.5){uiT=0;chopTick();hud()}
+  uiT+=dt;if(uiT>.5){uiT=0;chopTick();hud();if(sheetKind==='orders')refreshSheet(true)}
   render();requestAnimationFrame(frame)}
 
-/* ================= สร้างตัวละคร (เริ่มเกม / แต่งตัวใหม่) ================= */
+/* ================= สร้างตัวละคร + เลือกฟาร์ม ================= */
 function enterGame(){loadScene(GEN[S.scene]?S.scene:'farm');if(!S.pos)S.pos=[ENTRY.farm[0]*TS+8,ENTRY.farm[1]*TS+12];P.x=S.pos[0];P.y=S.pos[1];P.path=[];P.act=null;
   if(!walkable(Math.floor(P.x/TS),Math.floor(P.y/TS))){const e=ENTRY[SCN];P.x=e[0]*TS+8;P.y=e[1]*TS+12}
-  catchUp();layout();hud()}
-let NW={step:0,mode:'',look:null};
+  petHome();catchUp();layout();hud()}
+let NW={step:0,mode:'',look:null,farm:'meadow'};
 function kidIcon(L){const c=mk(12,12),b=c.getContext('2d');b.drawImage(spr(kidRows('d',0,L||S.look||DEFLOOK),lookPal(L||S.look||DEFLOOK)),0,0);const o=mk(48,48),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,48,48);return o.toDataURL()}
 function partIcon(L,r0,r1){const s=spr(kidRows('d',0,L),lookPal(L)),h=r1-r0,o=mk(48,48),x=o.getContext('2d');x.imageSmoothingEnabled=false;const k=Math.floor(Math.min(48/12,48/h));x.drawImage(s,0,r0,12,h,(48-12*k)>>1,(48-h*k)>>1,12*k,h*k);return o.toDataURL()}
-function openNew(mode){NW={step:0,mode,look:Object.assign({},fixLook(S.look))};$('new').classList.add('on');drawNew()}
+function openNew(mode){NW={step:0,mode,look:Object.assign({},fixLook(S.look)),farm:S.farm||'meadow'};$('new').classList.add('on');drawNew()}
 function closeNew(){$('new').classList.remove('on')}
-/* เริ่มเกมใหม่ → เกาะบ้านเปล่า */
-function startHome(look){S.look=look;S.tiles=makeTiles();delete SC.farm;world=null;S.scene='farm';S.pos=null;delete S.moved;
-  P.path=[];P.act=null;queue=[];placing=null;buildKid();closeNew();enterGame();save();sfx('level');setTimeout(()=>toast(L('ยินดีต้อนรับสู่เกาะบ้าน!','Welcome to your home island!'),2600),400)}
-function movedNote(){delete S.moved;save();dialog(`<img class="big" src="${icon('book',6)}"><p><b>${L('สวนจิ๋ว v0.7','Tiny Garden v0.7')}</b><br><small>${L('ตอนนี้เป็นเกมสำรวจแล้ว ไม่มีเงินและเลเวล · ของทุกอย่างที่เคยมีบันทึกลงสมุดเป็น "ค้นพบแล้ว" ใช้ปลูก/วางได้ไม่จำกัด · ฟาร์มเดิมกลายเป็นเกาะบ้านเปล่าให้แต่งใหม่','Tiny Garden is now about exploring — no money, no levels. Everything you owned is recorded in your journal as discovered and can be planted or placed without limit. Your old farm is now an empty home island to make your own')}</small></p>`,[[t('ok'),'y',null]])}
+function pickFarm(F,look){if(look)S.look=look;S.farm=F;S.tiles=makeTiles(F);delete SC.farm;world=null;S.scene='farm';S.pos=null;S.moved=0;
+  P.path=[];P.act=null;queue=[];placing=null;buildKid();closeNew();enterGame();save();sfx('coin');setTimeout(()=>toast(L(`ยินดีต้อนรับสู่${FARMS[F].th}!`,`Welcome to your ${FARMS[F].en}!`),2600),400)}
 const hairName=H=>`${L(...HSN[H.hs])} · ${L(...HCN[H.c])}${H.hat?' · '+L(...HATN[H.hat]):''}`;
 const cyc=(key,n,img,name)=>`<div class="cyc"><button class="ar" data-cy="${key}" data-d="-1" aria-label="prev"><img src="${icon('arr_l',3)}" alt=""></button><div class="cvb"><img src="${img}" alt=""><div><b>${name}</b><small>${NW.look[key]+1} / ${n}</small></div></div><button class="ar" data-cy="${key}" data-d="1" aria-label="next"><img src="${icon('arr_r',3)}" alt=""></button></div>`;
 const SWN=(arr,key)=>arr.map((c,i)=>`<button class="sw ${NW.look[key]===i?'on':''}" data-k="${key}" data-v="${i}" style="background:${c[0]}" aria-label="${key} ${i+1}"></button>`).join('');
-function drawNew(){const el=$('new'),lk=NW.look,en=S.lang==='en';let h=`<div class="ntop">${NW.mode==='edit'?`<button class="backb" data-nv="back">‹ ${L('กลับ','Back')}</button>`:'<span></span>'}
+function drawNew(){const el=$('new'),lk=NW.look,en=S.lang==='en';let h=`<div class="ntop">${NW.step===1||NW.mode==='edit'?`<button class="backb" data-nv="back">‹ ${NW.step===1?L('ตัวละคร','Character'):L('กลับ','Back')}</button>`:'<span></span>'}
     <div class="seg"><button class="btn ${!en?'y':'w'}" data-nl="th">ไทย</button><button class="btn ${en?'y':'w'}" data-nl="en">EN</button></div></div>`;
   if(NW.step===0){h+=`<h1>${L('สร้างคนสวนของคุณ','Create your gardener')}</h1>`;
-    if(NW.mode==='moved')h+=`<div class="sub">${L('สวนจิ๋วเป็นเกมสำรวจแล้ว! ของที่เคยมีทั้งหมดบันทึกลงสมุดให้แล้ว ใช้ได้ไม่จำกัด','Tiny Garden is now an exploring game! Everything you had is recorded in your journal, free to use')}</div>`;
+    if(NW.mode==='moved')h+=`<div class="sub">${L('ฟาร์มใหม่ใหญ่ขึ้น 4 เท่า! ของแต่ง ต้นไม้ผล และผักที่ปลูกไว้ เก็บเข้ากระเป๋าให้แล้ว','Farms are now 4× bigger! Your decor, fruit trees and planted crops are safe in your bag')}</div>`;
     h+=`<div class="pv"><canvas id="pv0"></canvas><canvas id="pv1"></canvas><canvas id="pv2"></canvas></div>
     <div class="hd2">${L('สีผิว','Skin')}</div>${cyc('skin',SKINS.length,partIcon(lk,0,16),L(...SKINN[lk.skin]))}
     <div class="hd2">${L('ทรงผม','Hair')}</div>${cyc('hair',HAIRS.length,partIcon(lk,0,8),hairName(HAIRS[lk.hair]))}
     <div class="hd2">${L('ชุด','Outfit')}</div>${cyc('fit',FITS.length,partIcon(lk,8,16),nm(FITS[lk.fit]))}
     <div class="note" style="text-align:center;margin-top:8px">${L('กดลูกศร หรือปัดที่ตัวละครเพื่อเปลี่ยนชุด','Tap the arrows or swipe the gardener to change outfit')}</div>
-    <div class="nbar"><button class="btn w" data-nv="rnd"><img src="${icon('star',3)}" alt="">${L('สุ่ม','Random')}</button><button class="btn" data-nv="next">${NW.mode==='edit'?L('บันทึก','Save'):L('เริ่มเลย','Start')} ›</button></div>`}
+    <div class="nbar"><button class="btn w" data-nv="rnd"><img src="${icon('star',3)}" alt="">${L('สุ่ม','Random')}</button><button class="btn" data-nv="next">${NW.mode==='edit'?L('บันทึก','Save'):L('ต่อไป','Next')} ›</button></div>`}
+  else{h+=`<h1>${L('เลือกฟาร์มของคุณ','Choose your farm')}</h1><div class="sub">${L('ทุกแบบขนาดเท่ากัน 52×60 ช่อง · เลือกได้ครั้งเดียว','All farms are the same size, 52×60 tiles · you choose once')}</div><div class="farms">`;
+    FARM_IDS.forEach(F=>{const f=FARMS[F];h+=`<button class="fc ${NW.farm===F?'on':''}" data-farm="${F}"><img src="${farmThumb(F)}" alt=""><b>${nm(f)}</b><small>${en?f.den:f.dth}</small><small>${L('แปลงผัก','Garden plots')} ${f.plots.reduce((a,p)=>a+p[2]*p[3],0)} ${L('ช่อง','tiles')}</small></button>`});
+    h+=`</div><div class="nbar"><button class="btn y" data-nv="go">${L('เริ่มเลย','Start')} ›</button></div>`}
   el.innerHTML=h;
   if(NW.step===0){const pal=lookPal(lk);[['d',0],['s',1],['u',0]].forEach(([d,st],i)=>{const c=$('pv'+i),s=spr(kidRows(d,st,lk),pal),k=6;c.width=12*k;c.height=16*k;const b=c.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(s,0,0,12*k,16*k)})}
   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{NW.look[b.dataset.k]=+b.dataset.v;sfx('tap');drawNew()});
@@ -1093,21 +1348,23 @@ function drawNew(){const el=$('new'),lk=NW.look,en=S.lang==='en';let h=`<div cla
   el.querySelectorAll('[data-cy]').forEach(b=>b.onclick=()=>step(b.dataset.cy,+b.dataset.d));
   const pv=el.querySelector('.pv');if(pv){let sx=null;pv.onpointerdown=e=>{sx=e.clientX};pv.onpointerup=e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>30)step('fit',dx<0?1:-1)}}
   el.querySelectorAll('[data-nl]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.nl;document.documentElement.lang=S.lang;hud();drawNew()});
+  el.querySelectorAll('[data-farm]').forEach(b=>b.onclick=()=>{NW.farm=b.dataset.farm;sfx('tap');drawNew()});
   el.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{const v=b.dataset.nv;sfx('tap');
     if(v==='rnd'){const r=n=>(Math.random()*n)|0;NW.look={skin:r(SKINS.length),hair:r(HAIRS.length),fit:r(FITS.length)};drawNew()}
-    else if(v==='next'){if(NW.mode==='edit'){S.look=NW.look;buildKid();save();closeNew();toast(L('แต่งตัวเรียบร้อย','New look saved!'))}else startHome(NW.look)}
-    else if(v==='back')closeNew()})}
+    else if(v==='next'){if(NW.mode==='edit'){S.look=NW.look;buildKid();save();closeNew();toast(L('แต่งตัวเรียบร้อย','New look saved!'))}else{NW.step=1;drawNew();el.scrollTop=0}}
+    else if(v==='back'){if(NW.step===1){NW.step=0;drawNew()}else closeNew()}
+    else if(v==='go')pickFarm(NW.farm,NW.look)})}
 
 /* ================= boot ================= */
-['gear','decor','map','book'].forEach(k=>{const el=$('i-'+k);if(el)el.src=icon(k,4)});$('i-book2').src=icon('book',4);
+['coin','star','heart','gear','basket','mail','decor','map'].forEach(k=>{const el=$('i-'+k);if(el)el.src=icon(k,4)});
 document.documentElement.lang=S.lang;
 buildKid();zoomI=Math.max(0,S.zoom|0);layout();
-if(S.look){enterGame();if(S.moved)setTimeout(movedNote,500)}else openNew(S.moved?'moved':'');
+if(S.farm&&S.look)enterGame();else openNew(S.moved?'moved':'');
 window.addEventListener('resize',layout);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{catchUp();lastF=performance.now()}});
 window.addEventListener('pagehide',save);
-window.__garden={get S(){return S},openNew,startHome,enterGame,discover,isFound,foundN,ALL_FIND,DECOR,kidRows,lookPal,spr,HAIRS,FITS,buildKid,KID,get GX(){return GX},get GY(){return GY},tileRaw,get SCN(){return SCN},get MAP(){return MAP},get SPOTS(){return SPOTS},get EXITS(){return EXITS},P,cam,crabs,ENTRY,
-  openSheet,doTile,growAll,layout,plan,walkable,fish,fishTap,startFish,setZoom,get zoomI(){return zoomI},seedPop,closePop,get popOn(){return popOn},fishUp,reelTick,arrive,goScene,loadScene,tryPlace,canPlace,startPlacing,rebuildOcc,
+window.__garden={get S(){return S},openNew,pickFarm,enterGame,FARMS,genFarmType,kidRows,lookPal,spr,HAIRS,FITS,buildKid,KID,get GX(){return GX},get GY(){return GY},tileRaw,get SCN(){return SCN},get MAP(){return MAP},get SPOTS(){return SPOTS},get EXITS(){return EXITS},P,pet,cam,addXp,npcs,crabs,GATES,ENTRY,
+  openSheet,doTile,patPet,growAll,layout,plan,walkable,fish,fishTap,startFish,setZoom,get zoomI(){return zoomI},seedPop,closePop,get popOn(){return popOn},fishUp,reelTick,arrive,goScene,loadScene,tryPlace,canPlace,startPlacing,rebuildOcc,
   toScreen(wx,wy){const r=cv.getBoundingClientRect();return [r.left+(wx-cam.x)/VW*r.width,r.top+(wy-cam.y)/VH*r.height]},
   tapWorld(wx,wy){const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+(wx-cam.x)/VW*r.width,clientY:r.top+(wy-cam.y)/VH*r.height,bubbles:true}))},
   warp(x,y){P.x=x;P.y=y;P.path=[];P.act=null;camTo(true)},
