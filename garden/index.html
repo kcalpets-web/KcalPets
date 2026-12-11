@@ -26,7 +26,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 .ib{width:36px;height:36px;border-radius:12px;border:2px solid var(--ink);background:var(--card);box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;padding:0}
 .ib img{width:24px;height:24px;image-rendering:pixelated}
 #stage{flex:1;position:relative;min-height:0;margin:2px 8px 0;border-radius:16px;box-shadow:0 0 0 3px var(--ink),0 6px 0 3px var(--ink);overflow:hidden;background:#5fb7e6}
-#cv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;display:block;touch-action:none}
+#cv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;display:block;touch-action:none;-webkit-touch-callout:none}
 #zone{position:absolute;left:10px;top:10px;background:rgba(255,248,239,.92);border:2px solid var(--ink);border-radius:12px;padding:2px 10px;font-weight:700;font-size:13px;pointer-events:none}
 #toast{position:absolute;top:44px;left:50%;transform:translate(-50%,-6px);background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:6px 14px;font-weight:700;font-size:14px;box-shadow:0 3px 0 var(--ink);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:88%;text-align:center;z-index:3}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -36,8 +36,10 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 #fishui.on{display:block}
 #fbar{position:relative;height:22px;border:2px solid var(--ink);border-radius:10px;background:#f3e3c4;margin-top:6px;display:none;overflow:hidden}
 #fbar.on{display:block}
-#fzone{position:absolute;top:0;bottom:0;background:#8fd27a}
-#fcur{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:var(--ink);border-radius:2px}
+#fzone{position:absolute;left:0;top:0;bottom:0;background:#8fd27a}
+.flab{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px}.flab span{width:40px;text-align:left}.flab #fbar,.flab #ften{flex:1;margin-top:0}
+#ften{position:relative;height:14px;border:2px solid var(--ink);border-radius:8px;background:#f3e3c4;overflow:hidden;display:none}#ften.on{display:block}
+#ftfill{position:absolute;left:0;top:0;bottom:0;background:#f2c94c}
 #tray{display:flex;align-items:center;gap:8px;padding:12px 10px 2px;min-height:50px}
 #chip{display:flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:0 2px 0 var(--ink);padding:3px 8px 3px 4px;font:inherit;font-weight:700;font-size:14px;color:var(--ink)}
 #chip img{width:30px;height:30px;image-rendering:pixelated}
@@ -100,7 +102,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
     <button class="ib" id="setb" aria-label="settings"><img id="i-gear" alt=""></button>
   </div>
   <div id="stage"><canvas id="cv"></canvas><div id="fade"></div><div id="zone"></div><div id="toast"></div>
-    <div id="fishui"><div id="ftext"></div><div id="fbar"><div id="fzone"></div><div id="fcur"></div></div></div></div>
+    <div id="fishui"><div id="ftext"></div><div class="flab"><span id="fl1"></span><div id="fbar"><div id="fzone"></div></div></div><div class="flab"><span id="fl2"></span><div id="ften"><div id="ftfill"></div></div></div></div></div>
   <div id="tray"><button id="chip"><img id="chipimg" alt=""><span id="chipn">0</span></button><div id="hint"></div></div>
   <nav id="bar">
     <button class="bb" data-open="bag"><img id="i-basket" alt=""><span data-t="bag"></span><b class="badge" id="bdg-bag"></b></button>
@@ -370,7 +372,8 @@ const TX={
  cantReach:['ไปตรงนั้นไม่ได้','Can\'t get there'],
  
  fishWait:['รอปลากินเบ็ด… (แตะเพื่อเก็บเบ็ด)','Waiting for a bite… (tap to reel in)'],
- fishBite:['ปลากินเบ็ด! แตะเลย!','A bite! Tap now!'],fishReel:['แตะตอนเส้นอยู่ในช่องเขียว','Tap when the line is in the green'],
+ fishBite:['ปลากินเบ็ด! กดค้างไว้เพื่อดึง','A bite! Press and hold to reel'],fishReel:['กดค้างไว้เพื่อดึง · ปล่อยนิ้วถ้าเอ็นตึง','Hold to reel · let go when the line gets tight'],
+ fishDash:['ปลาดิ้น! ปล่อยนิ้วก่อน','It’s thrashing! Let go!'],fishSnap:['เอ็นขาด ปลาหนีไปแล้ว','The line snapped!'],fProg:['ดึง','Reel'],fTen:['เอ็น','Line'],
  fishGone:['ปลาหนีไปแล้ว','It got away'],fishCancel:['เก็บเบ็ดแล้ว','Reeled in'],
  caught:['ตกได้','You caught'],biggest:['ใหญ่สุด','Best'],
  
@@ -657,7 +660,7 @@ function render(){
     for(let i=0;i<S.tiles.length;i++)if(inView(tpx(i)+8,tpy(i)+8,20))drawGardenTile(i);
     g.fillStyle='#fff';queue.concat(P.act&&P.act.k==='tile'?[P.act.i]:[]).forEach(i=>{const x=tpx(i),y=tpy(i);g.fillRect(x,y,3,1);g.fillRect(x,y,1,3);g.fillRect(x+13,y,3,1);g.fillRect(x+15,y,1,3);g.fillRect(x,y+15,3,1);g.fillRect(x,y+13,1,3);g.fillRect(x+13,y+15,3,1);g.fillRect(x+15,y+13,1,3)});
     if(placing){g.fillStyle=`rgba(255,255,255,${.25+.12*Math.sin(T*4)})`;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(canPlace(x,y,placing.k))g.fillRect(x*TS+2,y*TS+2,12,12)}}
-  if(fish.phase){const bx=fish.bx,by=fish.by+(fish.phase==='bite'?Math.round(Math.sin(T*30)):Math.round(Math.sin(T*3)));
+  if(fish.phase){const bx=fish.bx,by=fish.by+(fish.phase==='bite'||(fish.phase==='reel'&&fish.dash>0)?Math.round(Math.sin(T*30)):Math.round(Math.sin(T*3)));
     g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1;g.beginPath();g.moveTo(P.x+(P.dir==='l'?-12:12)+.5,P.y-13.5);g.lineTo(bx+.5,by-1.5);g.stroke();
     g.fillStyle=PAL.k;g.fillRect(bx-2,by-3,4,4);g.fillStyle=PAL.r;g.fillRect(bx-1,by-3,2,2);g.fillStyle='#fff';g.fillRect(bx-1,by-1,2,1);
     if(fish.phase==='bite')ds(SP.excl,bx,by-6)}
@@ -806,25 +809,42 @@ function gateDialog(id){const G=GATES[id];if(S.gates[id])return;const okLv=S.lv>
     toast(L('ซ่อมสะพานเสร็จแล้ว! เดินข้ามไปได้เลย','Bridge repaired! Walk across to explore'),2600);save();hud()}]])}
 
 /* ================= fishing ================= */
-const fish={phase:null,t:0,bx:0,by:0,at:'pond',id:null,pos:0,dir:1,spd:1,z0:0,zw:.3,tries:2};
-const fui=$('fishui'),ftext=$('ftext'),fbar=$('fbar'),fzone=$('fzone'),fcur=$('fcur');
+const fish={phase:null,t:0,bx:0,by:0,at:'pond',id:null,hold:false,prog:0,ten:0,dash:0,dashT:2,idle:0,diff:.3};
+const fui=$('fishui'),ftext=$('ftext'),fbar=$('fbar'),fzone=$('fzone'),ften=$('ften'),ftfill=$('ftfill');
 function startFish(x,y){fish.phase='wait';fish.t=1.5+Math.random()*3.5;fish.bx=x*TS+8;fish.by=y*TS+10;fish.at=SCENE_FISH[SCN]||'pond';faceTo(fish.bx,fish.by);P.tool='rod';P.busy=0;
-  fui.classList.add('on');fbar.classList.remove('on');ftext.textContent=t('fishWait');sfx('pop')}
-function endFish(msg){fish.phase=null;P.tool=null;fui.classList.remove('on');if(msg)toast(msg)}
+  fui.classList.add('on');fbar.parentNode.style.display='none';ften.parentNode.style.display='none';ftext.textContent=t('fishWait');sfx('pop')}
+function endFish(msg){fish.phase=null;fish.hold=false;P.tool=null;fui.classList.remove('on');if(msg)toast(msg)}
 function fishTick(dt){if(!fish.phase)return;fish.t-=dt;
-  if(fish.phase==='wait'&&fish.t<=0){fish.phase='bite';fish.t=1.1;ftext.textContent=t('fishBite');sfx('bite');try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
+  if(fish.phase==='wait'&&fish.t<=0){fish.phase='bite';fish.t=2.5;ftext.textContent=t('fishBite');sfx('bite');try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
   else if(fish.phase==='bite'&&fish.t<=0)endFish(t('fishGone'));
-  else if(fish.phase==='reel'){fish.pos+=fish.dir*fish.spd*dt;if(fish.pos>1){fish.pos=1;fish.dir=-1}if(fish.pos<0){fish.pos=0;fish.dir=1}fcur.style.left=(fish.pos*100)+'%'}}
+  else if(fish.phase==='reel')reelTick(dt)}
+/* ตกปลาแบบกดค้าง: กดค้าง = แถบดึงขึ้นแต่เอ็นตึงขึ้น · ปล่อย = เอ็นคลาย · ปลาดิ้นเป็นช่วงๆ (กดค้างตอนนั้นเอ็นตึงเร็ว ดึงไม่ขึ้น) */
+function reelTick(dt){const d=fish.diff;
+  fish.dashT-=dt;if(fish.dash>0)fish.dash-=dt;
+  else if(fish.dashT<=0){fish.dash=.5+d*.4;fish.dashT=1.4+Math.random()*(2.4-d*1.2);sfx('bite');try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}}
+  const dash=fish.dash>0;
+  if(fish.hold){fish.idle=0;fish.ten+=(dash?.9+d*1.6:.2+d*.35)*dt;if(!dash)fish.prog+=(.32-d*.1)*dt}
+  else{fish.idle+=dt;fish.ten-=.75*dt;fish.prog-=(.04+d*.06)*dt}
+  fish.ten=Math.max(0,fish.ten);fish.prog=Math.max(0,fish.prog);
+  if(fish.ten>=1){sfx('no');endFish(t('fishSnap'));return}
+  if(fish.prog>=1){landFish();return}
+  if(fish.idle>4&&fish.prog<=0){endFish(t('fishGone'));return}
+  fzone.style.width=(fish.prog*100)+'%';ftfill.style.width=(Math.min(1,fish.ten)*100)+'%';
+  ftfill.style.background=fish.ten>.75?'#e5604d':fish.ten>.45?'#f2994a':'#f2c94c';
+  ftext.textContent=dash?t('fishDash'):t('fishReel')}
 function fishTap(){
   if(fish.phase==='wait'){endFish(t('fishCancel'));return}
   if(fish.phase==='bite'){const night=darkness()>.4;const wt=f=>f.w*(f.w<10&&night?2:1);const pool=FISH.filter(f=>f.at.includes(fish.at));let r=Math.random()*pool.reduce((a,f)=>a+wt(f),0),pick=pool[0];
     for(const f of pool){r-=wt(f);if(r<=0){pick=f;break}}
-    fish.id=pick.id;fish.phase='reel';fish.zw=.42-pick.diff*.28;fish.z0=.1+Math.random()*(.8-fish.zw);fish.spd=.7+pick.diff*1.1;fish.pos=0;fish.dir=1;fish.tries=2;
-    fzone.style.left=(fish.z0*100)+'%';fzone.style.width=(fish.zw*100)+'%';fcur.style.left='0%';fbar.classList.add('on');ftext.textContent=t('fishReel');sfx('tap');return}
-  if(fish.phase==='reel'){if(fish.pos>=fish.z0-.02&&fish.pos<=fish.z0+fish.zw+.02){const f=FISH.find(x=>x.id===fish.id);const cm=Math.round(f.cm[0]+Math.random()**1.5*(f.cm[1]-f.cm[0]));
-      const best=!S.fishMax[f.id]||cm>S.fishMax[f.id];if(best)S.fishMax[f.id]=cm;S.stats.fish++;const bx=fish.bx,by=fish.by;endFish();addItem(f.id,1,bx,by);
-      dialog(`<img class="big" src="${icon(f.id,6)}"><p>${t('caught')} <b>${nm(f)}</b>!<br>${cm} ${L('ซม.','cm')}${best?` · <b>${L('ตัวใหญ่สุด!','New best!')}</b>`:''}</p>`,[[t('ok'),'y',null]]);save()}
-    else{fish.tries--;sfx('no');if(fish.tries<=0)endFish(t('fishGone'));else ftext.textContent=t('fishReel')+L(' (อีก 1 ครั้ง)',' (1 more try)')}}}
+    fish.id=pick.id;fish.diff=pick.diff;fish.phase='reel';fish.prog=.08;fish.ten=0;fish.dash=0;fish.dashT=1.2+Math.random();fish.idle=0;fish.hold=true;
+    fzone.style.width='8%';ftfill.style.width='0%';fbar.classList.add('on');ften.classList.add('on');fbar.parentNode.style.display='';ften.parentNode.style.display='';
+    $('fl1').textContent=t('fProg');$('fl2').textContent=t('fTen');ftext.textContent=t('fishReel');sfx('tap');return}
+  if(fish.phase==='reel')fish.hold=true}
+function landFish(){const f=FISH.find(x=>x.id===fish.id);const cm=Math.round(f.cm[0]+Math.random()**1.5*(f.cm[1]-f.cm[0]));
+  const best=!S.fishMax[f.id]||cm>S.fishMax[f.id];if(best)S.fishMax[f.id]=cm;S.stats.fish++;const bx=fish.bx,by=fish.by;endFish();addItem(f.id,1,bx,by);
+  dialog(`<img class="big" src="${icon(f.id,6)}"><p>${t('caught')} <b>${nm(f)}</b>!<br>${cm} ${L('ซม.','cm')}${best?` · <b>${L('ตัวใหญ่สุด!','New best!')}</b>`:''}</p>`,[[t('ok'),'y',null]]);save()}
+const fishUp=()=>{fish.hold=false};addEventListener('pointerup',fishUp);addEventListener('pointercancel',fishUp);addEventListener('blur',fishUp);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ================= orders ================= */
 function itemPool(){const p=CROPS.filter(c=>c.lv<=S.lv).map(c=>c.id);p.push('berry','redshroom','brownshroom','shell','starfish');if(featOn('rod'))p.push('minnow','carp','catfish','sardine','puffer');FRUITS.forEach(f=>{if(S.trees.some(tr=>tr.id===f.id))p.push(f.id)});
@@ -1023,7 +1043,7 @@ window.addEventListener('resize',layout);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{catchUp();lastF=performance.now()}});
 window.addEventListener('pagehide',save);
 window.__garden={get S(){return S},get SCN(){return SCN},get MAP(){return MAP},get SPOTS(){return SPOTS},get EXITS(){return EXITS},P,pet,cam,addXp,npcs,crabs,GATES,ENTRY,
-  openSheet,doTile,patPet,growAll,layout,plan,walkable,fish,fishTap,startFish,arrive,goScene,loadScene,tryPlace,canPlace,startPlacing,rebuildOcc,
+  openSheet,doTile,patPet,growAll,layout,plan,walkable,fish,fishTap,startFish,fishUp,reelTick,arrive,goScene,loadScene,tryPlace,canPlace,startPlacing,rebuildOcc,
   tapWorld(wx,wy){const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+(wx-cam.x)/VW*r.width,clientY:r.top+(wy-cam.y)/VH*r.height,bubbles:true}))},
   warp(x,y){P.x=x;P.y=y;P.path=[];P.act=null;camTo(true)}};
 requestAnimationFrame(frame);
