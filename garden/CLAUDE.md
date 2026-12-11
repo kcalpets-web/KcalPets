@@ -54,4 +54,4 @@
 - ลูบหัวโมจิครั้งแรกของวัน = ได้เมล็ดฟรี
 
 ## ข้อควรระวัง
-- `sw.js` ที่ราก (ของ Luthonia) ยัง**ไม่ได้**ข้าม path `/garden` → ก่อนเปิดเกมนี้บน GitHub Pages ต้องเพิ่ม `/garden` ในบรรทัดข้าม path ของ sw.js (ขออนุญาตผู้ออกแบบก่อน เพราะเป็นไฟล์ Luthonia)
+- `sw.js` ที่ราก (ของ Luthonia) ข้าม path `/garden` แล้ว (11 ธ.ค. 2026) · เว็บจริง: https://kcalpets-web.github.io/KcalPets/garden/ (อัปเดตเมื่อ push ขึ้น main) · ลิงก์ผู้เล่น claude.ai: https://claude.ai/artifact/2jFJxm8eJ3uRTmUTt1b53D
