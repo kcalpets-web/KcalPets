@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#cfeaa9">
 <title>สวนจิ๋ว · Tiny Garden</title>
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="A cozy pixel-art island game for phones. You start on an empty island with a dog or cat you pick, then paint the land with your finger: ponds, trees, paths, fences, bridges, cliffs and stairs. Find things washed up on the beach, grow vegetables, fish with a hold-to-reel rod and fill a journal; light follows the real time of day. Thai and English.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -622,11 +623,27 @@ function drawMush(x,y){const R=hrng(x*71+y*733),X=x*TS,Y=y*TS;for(let k=0;k<3;k+
 function drawPalm(x,y,Lt){const bx=x*TS+8,by=y*TS+14,s=Math.sin(T*.9+x*.5),sw=s>.75?1:s<-.75?-1:0;castShadow(bx,by-1,10,30,Lt);ds(OS.palm,bx+sw*0,by)}
 
 /* ของจากบึงบัว: ต้นหลิว · กก · บัว · หินก้าวข้ามน้ำ · จุดชมวิว */
-function buildObjs8(){const W=blob(24,15,{ln:'#4f7f2e',dk:'#6a9a3c',base:'#8cbf52',lt:'#a8d468',hi:'#c4e68a',spk:1},3.3,.1);
-  const c=mk(26,30),b=c.getContext('2d');b.drawImage(W,1,0);for(let x=2;x<24;x+=2){const L2=5+hh(x*7)%8,top=8+Math.round(Math.abs(x-12)*.25);b.fillStyle='#4f7f2e';b.fillRect(x,top,1,L2+1);b.fillStyle=x%4?'#8cbf52':'#a8d468';b.fillRect(x,top,1,L2)}
-  b.fillStyle='#4a3428';b.fillRect(11,20,5,10);b.fillStyle='#a8744c';b.fillRect(12,20,2,10);b.fillStyle='#6e4a32';b.fillRect(14,20,1,10);OS.willow=c;
+/* ต้นหลิว: โดมด้านบน + ม่านกิ่งห้อยเป็นกลุ่ม ปลายแหลม */
+function mkWillow(seed){const w=30,h=32,c=mk(w,h),b=c.getContext('2d'),M=new Array(w*h).fill(null);
+  const P={ln:'#3a6324',dk:'#5a8a34',base:'#7ab048',lt:'#9acb5c',hi:'#c0e284'};
+  const cx=14.5,R=hrng(seed*97+5);
+  const domeTop=x=>{const d=(x-cx)/13;return d*d>=1?99:Math.round(1+8*(1-Math.sqrt(1-d*d)))};
+  // ม่านกิ่งห้อย เป็นกลุ่ม ๆ ละ 3 เส้น ปลายแหลม
+  const bot=[];for(let g0=1;g0<w-1;g0+=3){const d=Math.abs(g0+1-cx)/13;let L=Math.round(29-11*d*d+((R()*4)|0)-2);if(Math.abs(g0+1-cx)<3)L-=8;
+    for(let k=0;k<3;k++){const x=g0+k;bot[x]=L-(k===1?0:1+((R()*2)|0));bot[x]=Math.min(bot[x],h-2)}}
+  for(let x=1;x<w-1;x++){const t=domeTop(x);if(t>30)continue;const grp=((x-1)/3|0),edge=(x-1)%3===2;
+    for(let y=t;y<=bot[x];y++){const l=-(x-cx)/13*.7-(y-6)/16*1.1;let col;
+      if(y<11){col=l>.75?P.hi:l>.3?P.lt:l<-.25?P.dk:P.base;if(hh(x*31+y*17+seed)%7===0)col=col===P.base?P.lt:col===P.lt?P.hi:P.base}
+      else{if(edge){if(y>bot[x]-5)continue;col=P.dk}else col=l>.05?P.lt:l<-.55?P.dk:P.base;}
+      M[x+y*w]=col}}
+  b.fillStyle='#4a3428';b.fillRect(12,13,6,19);b.fillStyle='#a8744c';b.fillRect(13,13,2,18);b.fillStyle='#7a5236';b.fillRect(15,13,2,18);b.fillStyle='#4a3428';b.fillRect(11,30,8,2);
+  const ins=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&M[x+y*w];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!ins(x,y))continue;let col=M[x+y*w];
+    if(!ins(x-1,y)||!ins(x+1,y)||!ins(x,y-1)||!ins(x,y+1))col=P.ln;b.fillStyle=col;b.fillRect(x,y,1,1)}
+  return c}
+function buildObjs8(){OS.willows=[1,2,3].map(mkWillow);
   OS.view=spr(["..kkkkkkk..",".knnnnnnnk.",".knkkkkknk.",".knkwekknk.",".knkkkkknk.",".knnnnnnnk.","..kkkbkkk..","....kbk....","....kbk....","....kbk....","...kbbBk...","...kkkkk..."])}
-function drawWillow(x,y,Lt){const bx=x*TS+8,by=y*TS+14,s=Math.sin(T*1.2+x*.6+y*.2),sw=s>.6?1:s<-.6?-1:0;castShadow(bx,by-1,16,26,Lt);ds(OS.willow,bx+sw,by)}
+function drawWillow(x,y,Lt){const bx=x*TS+8,by=y*TS+14,s=Math.sin(T*1.2+x*.6+y*.2),sw=s>.6?1:s<-.6?-1:0;castShadow(bx,by-1,16,26,Lt);ds(OS.willows[hh(x*7+y*13)%3],bx+sw,by)}
 function drawReeds(x,y){const R=hrng(x*911+y*37),X=x*TS,Y=y*TS+(at(x,y)===WATER?13:14),inW=at(x,y)===WATER;
   for(let k=0;k<5;k++){const bx=X+2+((R()*12)|0),h=8+((R()*6)|0),sw=Math.sin(T*1.4-x*.3+k)>.45?1:0;g.fillStyle=k%2?'#5f9e4c':'#4f8f3e';g.fillRect(bx,Y-h+3,1,h-3);g.fillRect(bx+sw,Y-h+1,1,2);
     if(k%2===0){g.fillStyle='#4a3428';g.fillRect(bx-1+sw,Y-h-3,3,5);g.fillStyle='#8a5a3a';g.fillRect(bx+sw,Y-h-2,1,3)}}
