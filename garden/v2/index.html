@@ -823,7 +823,7 @@ cv.addEventListener('pointerdown',e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);
   if(FISH.st==='bite'||FISH.st==='reel'){FISH.hold=true;return}
   if(FISH.st!=='idle')endFish();
   const an=animalAt(wx,wy);if(an){gain(an.id,an.x,an.y-10);return}
-  if(DOCK&&S.boatAt===SCN&&Math.abs(wx-DOCK[0])<16&&wy>DOCK[1]-22&&wy<DOCK[1]+6){const p=plan(Math.floor(SPAWN[0]/TS),Math.floor(SPAWN[1]/TS));if(p){P.path=p;P.act={k:'boat'};mark={x:SPAWN[0],y:SPAWN[1],a:1};sfx('tap');return}}
+  if(DOCK&&S.boatAt===SCN&&Math.abs(wx-DOCK[0])<16&&wy>DOCK[1]-22&&wy<DOCK[1]+6){const p=plan(Math.floor(LAND[0]/TS),Math.floor(LAND[1]/TS));if(p){P.path=p;P.act={k:'boat'};mark={x:LAND[0],y:LAND[1],a:1};sfx('tap');return}}
   P.act=null;
   const dr=dropsHere().find(d=>Math.abs(d.x*TS+8-wx)<9&&wy>d.y*TS&&wy<d.y*TS+16);
   if(!dr&&Math.abs(wx-pet.x)<10&&wy>pet.y-14&&wy<pet.y+3){patPet();return}
@@ -1008,7 +1008,7 @@ function spawnDaily(force){if(SCN!=='home'){spawnIsle();return}const k=dayKey();
   const nw=2+((Math.random()*2)|0);for(let k=0;k<nw;k++){const id=pickW([['mushroom',30],['feather',30],['clover',4],['acorn',nearTree.length?30:0],['berry',nearBush.length?30:0]]);
     put(id,id==='acorn'?nearTree:id==='berry'?nearBush:id==='mushroom'&&nearTree.length&&Math.random()<.7?nearTree:grass)}
   if(S.drops.length>14)S.drops=S.drops.slice(-14);save()}
-function drawDrops(){for(const d of S.drops||[]){const x=d.x*TS+8,y=d.y*TS+13;if(!inView(x,y,16))continue;const s=ISP[d.id],bob=Math.round(Math.sin(T*2+d.x)*1);
+function drawDrops(){for(const d of dropsHere()){const x=d.x*TS+8,y=d.y*TS+13;if(!inView(x,y,16))continue;const s=ISP[d.id],bob=Math.round(Math.sin(T*2+d.x)*1);
   g.fillStyle='rgba(36,70,40,.2)';g.fillRect(x-4,y-1,9,2);ds(s,x,y-1+bob);if(((T*1.3+d.x*.7+d.y)%3)<.25){g.fillStyle='#fff';g.fillRect(x+3,y-s.height+bob,1,1);g.fillRect(x+2,y-s.height+1+bob,3,1);g.fillRect(x+3,y-s.height+2+bob,1,1)}}}
 /* ผัก: S.crops[ช่อง] = {c ชนิด, st ขั้น 0–3, p เวลาในขั้น (ms), w รดน้ำแล้ว} · ต้องรดน้ำทุกขั้น · ไม่เหี่ยวตาย */
 const stageMs=c=>ITEM[c].min*60000/3;
@@ -1088,7 +1088,7 @@ function bookHTML(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ป�
   return h+'</div>'}
 
 /* ================= v0.8: ฉาก (เกาะบ้าน · ทะเล · บึงบัว) · เรือ · สัตว์ · แผนที่หมอก · น้องดมหาของ ================= */
-let SCN='',FOG=null,AN=[],EXTRA={},DOCK=null,DEEPT=null;const SCX={};
+let SCN='',FOG=null,AN=[],EXTRA={},DOCK=null,LAND=null,DEEPT=null;const SCX={};
 const ISLES=[
  {id:'home',th:'เกาะบ้าน',en:'Home Island',cx:50,cy:96,rx:7,ry:6,open:1},
  {id:'marsh',th:'บึงบัว',en:'Lotus Marsh',cx:26,cy:42,rx:10,ry:9,open:1},
@@ -1155,14 +1155,22 @@ function genSea(){const R=rng(99);for(const I of ISLES){shapeIsle(I.cx,I.cy,I.rx
       if(I.id==='marsh'&&r<.18&&Math.hypot(x-I.cx,y-I.cy)<I.rx*.55)MAP[x+y*MW]=WATER;else if(r<(I.id==='shroom'?.35:.14))OBJ[x+y*MW]=I.id==='marsh'?O_WILLOW:I.id==='shore'?O_PALM:I.id==='shroom'&&r<.22?O_PINE:O_TREE}
     let y=I.cy+I.ry+3;while(y>I.cy&&at(I.cx,y)===SEA)y--;I.dock=[I.cx*TS+8,(y+1)*TS+12]}
   BASE.set(MAP);SPAWN=[ISLE.home.dock[0],ISLE.home.dock[1]+24]}
-function findDock(){const x=Math.floor(SPAWN[0]/TS);let y=Math.floor(SPAWN[1]/TS);while(y<MH-1&&at(x,y)!==SEA)y++;DOCK=[x*TS+8,y*TS+12]}
-function useScene(id){if(SCN&&SCX[SCN])Object.assign(SCX[SCN],{SPAWN,AN,FOG});
+function findDock(){const x=Math.floor(SPAWN[0]/TS);let y=Math.floor(SPAWN[1]/TS);while(y<MH-1&&at(x,y)!==SEA)y++;DOCK=[x*TS+8,y*TS+12];LAND=SPAWN.slice()}
+// ขึ้นฝั่งตรงไหนก็ได้: ทิศจากกลางเกาะในทะเล → หาดที่ทิศเดียวกันบนเกาะจริง (เดินถึงจุดเกิดได้) · เรือจอดช่องทะเลข้าง ๆ
+function dockAt(ang){const cx=MW/2,cy=MH/2,ca=Math.cos(ang),sa=Math.sin(ang);let r=Math.max(MW,MH);while(r>0&&at(Math.round(cx+ca*r),Math.round(cy+sa*r))===SEA)r-=.5;
+  const tx=cx+ca*r,ty=cy+sa*r,rs=reachSet(Math.floor(SPAWN[0]/TS),Math.floor(SPAWN[1]/TS));let best=-1,bd=1e9;
+  for(const i of rs){const x=i%MW,y=(i/MW)|0;if(HGT[i]||OBJ[i]===O_STONES||OBJ[i]===O_BRIDGE||MAP[i]===WATER)continue;
+    let sea=false;for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1]])if(at(x+a,y+b)===SEA)sea=true;if(!sea)continue;const d=Math.hypot(x-tx,y-ty);if(d<bd){bd=d;best=i}}
+  if(best<0){findDock();return}const x=best%MW,y=(best/MW)|0;LAND=[x*TS+8,y*TS+12];
+  let dx=0,dy=1;for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1]])if(at(x+a,y+b)===SEA&&(a*ca+b*sa)>(dx*ca+dy*sa)){dx=a;dy=b}if(at(x+dx,y+dy)!==SEA)for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1]])if(at(x+a,y+b)===SEA){dx=a;dy=b}
+  DOCK=dy!==0?[x*TS+8,(y+dy)*TS+(dy>0?12:4)]:[(x+dx)*TS+8+dx*8,y*TS+12]}
+function useScene(id){if(SCN&&SCX[SCN])Object.assign(SCX[SCN],{SPAWN,AN,FOG,DOCK,LAND});
   if(!SCX[id]){EXTRA={};if(id==='home'){alloc(50,56);genIsland();findSpawn();loadMap()}else if(id==='marsh'){alloc(80,80);genMarsh()}else if(id==='shroom'){alloc(80,80);genShroom()}else{alloc(96,120);genSea()}
     if(id!=='sea')findDock();else DOCK=null;paintWorld();
     FOG=new Uint8Array(MW*MH);const fs=S.fog&&S.fog[id];if(id==='home'||id==='sea')FOG.fill(1);else if(fs&&fs.length===MW*MH)for(let i=0;i<MW*MH;i++)FOG[i]=fs.charCodeAt(i)-48;
     AN=id==='marsh'?spawnAnimals():id==='shroom'?spawnShroomAnimals():[];
-    SCX[id]={MW,MH,MAP,BASE,HGT,OBJ,DEPTH,COAST,world,WB,DEEPT,SPAWN,DOCK,AN,FOG,EXTRA}}
-  const c=SCX[id];({MW,MH,MAP,BASE,HGT,OBJ,DEPTH,COAST,world,WB,DEEPT,SPAWN,DOCK,AN,FOG,EXTRA}=c);SCN=id;SAIL.near=null;$("dockb").classList.remove("on");parts=[];trail.length=0;mark=null;P.path=[];P.act=null;
+    SCX[id]={MW,MH,MAP,BASE,HGT,OBJ,DEPTH,COAST,world,WB,DEEPT,SPAWN,DOCK,LAND,AN,FOG,EXTRA};const da=(S.dockBy||{})[id];if(da!=null&&id!=='sea'){dockAt(da);Object.assign(SCX[id],{DOCK,LAND})}}
+  const c=SCX[id];({MW,MH,MAP,BASE,HGT,OBJ,DEPTH,COAST,world,WB,DEEPT,SPAWN,DOCK,LAND,AN,FOG,EXTRA}=c);SCN=id;SAIL.near=null;$("dockb").classList.remove("on");parts=[];trail.length=0;mark=null;P.path=[];P.act=null;
   if(FISH.st!=='idle')endFish();$('brush').style.display=id==='home'?'':'none';if(PM.on&&id!=='home')paintMode(false)}
 function fogStr(){let o='';for(let i=0;i<FOG.length;i+=1000)o+=String.fromCharCode.apply(null,Array.from(FOG.subarray(i,i+1000),v=>48+v));return o}
 function reveal(r){if(SCN==='home'||SCN==='sea')return;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);let ch=false;
@@ -1176,9 +1184,11 @@ const isleItems=id=>Object.values(ITEM).filter(o=>o.isl===id);
 let fading=false;
 function goScene(id,place){if(fading)return;fading=true;$('fade').classList.add('on');setTimeout(()=>{useScene(id);place();pet.x=P.x+12;pet.y=P.y+3;pet.mode='sit';pet.t=2;
   camTo(true);hud();spawnDaily();save();setTimeout(()=>{$('fade').classList.remove('on');fading=false},60)},320)}
-function setSail(){const from=SCN;S.sailed=1;goScene('sea',()=>{const I=ISLE[from];P.x=I.dock[0];P.y=I.dock[1]+22;P.dir='d';SAIL.vx=0;SAIL.vy=0;S.boatAt='sea'});
+function setSail(){const from=SCN,ang=Math.atan2(DOCK[1]/TS-MH/2,DOCK[0]/TS-MW/2),moved=(S.dockBy||{})[from]!=null;S.sailed=1;goScene('sea',()=>{const I=ISLE[from];
+    if(!moved){P.x=I.dock[0];P.y=I.dock[1]+22}else{const ca=Math.cos(ang),sa=Math.sin(ang);let r=1;while(r<20&&at(Math.round(I.cx+ca*r*I.rx/8),Math.round(I.cy+sa*r*I.ry/8))!==SEA)r+=.25;r+=2.2;P.x=(I.cx+ca*r*I.rx/8)*TS+8;P.y=(I.cy+sa*r*I.ry/8)*TS+8}
+    P.dir='d';SAIL.vx=0;SAIL.vy=0;S.boatAt='sea'});
   if(!S.seaTip){S.seaTip=1;setTimeout(()=>toast(L('แตะค้างที่ทะเลเพื่อแล่นเรือไปทางนั้น','Hold a finger on the sea to sail that way'),3600),700)}}
-function landAt(id){goScene(id,()=>{P.x=SPAWN[0];P.y=SPAWN[1];P.dir='d';S.boatAt=id});
+function landAt(id,ang){goScene(id,()=>{S.dockBy=S.dockBy||{};if(ang!=null){S.dockBy[id]=ang;dockAt(ang);Object.assign(SCX[id],{DOCK,LAND})}P.x=LAND[0];P.y=LAND[1];P.dir='d';S.boatAt=id});
   if(id!=='home'&&!(S.visited&&S.visited[id])){S.visited=S.visited||{};S.visited[id]=1;setTimeout(()=>toast(L(`มาถึง${nm(ISLE[id])}! เกาะนี้มีของให้ค้นพบ ${isleItems(id).length} อย่าง`,`Welcome to ${nm(ISLE[id])}! ${isleItems(id).length} things to discover here`),3600),700)}}
 /* เรือ */
 const SAIL={hold:false,tx:0,ty:0,vx:0,vy:0,near:null,warned:{}};
@@ -1200,7 +1210,9 @@ function sailUpdate(dt){if(SAIL.hold){const dx=SAIL.tx-P.x,dy=SAIL.ty-P.y,d=Math
   if(free(P.x,ny+Math.sign(SAIL.vy)*3)&&free(P.x,ny))P.y=ny;else SAIL.vy*=-.2;
   if(Math.abs(SAIL.vx)>4)P.dir=SAIL.vx>0?'r':'l';
   if(sp>12&&Math.random()<dt*24)part('foam',P.x-(P.dir==='l'?-12:12)+(Math.random()-.5)*3,P.y+1+(Math.random()-.5)*3,{vy:0,vx:0,life:.9});
-  let near=null;for(const I of ISLES){if(I.open&&Math.hypot(I.dock[0]-P.x,I.dock[1]-P.y)<44)near=I;
+  let near=null;{const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);let coast=false;for(let j=-2;j<=2&&!coast;j++)for(let i=-2;i<=2;i++)if(inb(tx+i,ty+j)&&MAP[tx+i+(ty+j)*MW]!==SEA){coast=true;break}
+    if(coast){let bd=1e9;for(const I of ISLES){if(!I.open)continue;const d=Math.hypot((P.x/TS-I.cx)/I.rx,(P.y/TS-I.cy)/I.ry);if(d<bd&&d<1.9){bd=d;near=I}}if(near)SAIL.ang=Math.atan2(P.y/TS-near.cy,P.x/TS-near.cx)}}
+  for(const I of ISLES){
     if(!I.open&&Math.hypot((I.cx*TS+8-P.x)/(I.rx+4),(I.cy*TS+8-P.y)/(I.ry+4))<TS*1.2&&!SAIL.warned[I.id]){SAIL.warned[I.id]=1;toast(L(`หมอกรอบ${I.th}หนาเกินไป… ยังไปไม่ได้`,`The fog around ${I.en} is too thick… not yet`),3000)}}
   if(near!==SAIL.near){SAIL.near=near;const b=$('dockb');if(near){b.innerHTML=`<img src="${icon('anchor',3)}" alt="">${L('ขึ้นฝั่ง','Go ashore')}: ${nm(near)}`;b.classList.add('on')}else b.classList.remove('on')}}
 // หมอกรอบเกาะที่ยังไปไม่ได้ (ในทะเล)
@@ -1491,7 +1503,7 @@ function enterGame(){buildKid();buildPet();S.boatAt=S.boatAt||'home';useScene(S.
   spawnDaily();if(!running){running=true;requestAnimationFrame(frame)}}
 buildObjs();buildObjs3();buildObjs8();buildObjs9();buildItems();buildAnimals();buildBoat();useScene('home');
 SP.zone=SP.isle;$('i-zone').src=icon('isle',3);$('i-gear').src=icon('gear',4);$('i-brush').src=icon('t_brush',4);$('i-book').src=icon('book',4);
-SP.t_lotus=ISP.lotus;SP.t_willow=ISP.willow;SP.t_reeds=ISP.reed;SP.t_stones=ISP.stone;SP.t_pine=ISP.pinecone;SP.t_giant=ISP.giantcap;SP.t_moss=ISP.moss;SP.t_bells=ISP.bluebell;$('zone').parentElement.onclick=()=>{audioInit();openSheet('map')};$('dockb').onclick=()=>{if(SAIL.near){$('dockb').classList.remove('on');landAt(SAIL.near.id);SAIL.near=null}};
+SP.t_lotus=ISP.lotus;SP.t_willow=ISP.willow;SP.t_reeds=ISP.reed;SP.t_stones=ISP.stone;SP.t_pine=ISP.pinecone;SP.t_giant=ISP.giantcap;SP.t_moss=ISP.moss;SP.t_bells=ISP.bluebell;$('zone').parentElement.onclick=()=>{audioInit();openSheet('map')};$('dockb').onclick=()=>{if(SAIL.near){$('dockb').classList.remove('on');landAt(SAIL.near.id,SAIL.ang);SAIL.near=null}};
 SP.t_palm=ISP.coconut;SP.t_shells=ISP.shell;SP.t_log=ISP.driftwood;SP.t_mush=ISP.mushroom;
 $('lb-pull').textContent='';$('lb-ten').textContent='';
 document.documentElement.lang=S.lang;
