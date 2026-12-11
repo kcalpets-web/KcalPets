@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#cfeaa9">
 <title>สวนจิ๋ว · Tiny Garden</title>
-<meta name="claude:search" content="A cozy pixel-art island life game for phones. Tap to walk a little gardener around an island with a vegetable garden, a flower village, a lily pond, a mushroom wood and a shell beach: plant and harvest crops, fish with a timing mini-game, forage, catch crabs and deliver orders to animal neighbours; a bunny keeps the farm. Tools unlock as you level up. Soft pastel pixel art with day and night and rain; Thai and English.">
+<meta name="claude:search" content="A cozy pixel-art island life game for phones. Tap to walk a little gardener around an island with a vegetable garden, a flower village, a lily pond, a mushroom wood and a shell beach: plant and harvest crops, fish with a timing mini-game, forage, catch crabs and deliver orders to village neighbours; a bunny keeps the farm. Tools unlock as you level up. Soft pastel pixel art with day and night and rain; Thai and English.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: soft, cozy, storybook
@@ -117,7 +117,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <script>
 {
 'use strict';
-const VER='0.5.3';
+const VER='0.5.4';
 const KEY='tinygarden_save_v1';
 const COLS=12, ROWS=10, TS=16;
 const GXT=7, GYT=10;
@@ -211,32 +211,78 @@ function kid(dir,step){
   return spr(hat.concat(head,body,legs))}
 const KID={};for(const d of['d','u','s'])for(let s=0;s<3;s++)KID[d+s]=kid(d,s);
 for(let s=0;s<3;s++)KID['l'+s]=flip(KID['s'+s]);
-const FCOL={cat:['#f59a3c','#c96f22'],bear:['#c08a58','#8a5a34'],duck:['#fff3b0','#e8c84a'],frog:['#8edb6e','#4f9e46']};
-function face(kind){
-  const col=FCOL[kind];const N=14,m=[];for(let y=0;y<N;y++)m.push(new Array(N).fill(0));
-  const set=(x,y)=>{if(x>=0&&y>=0&&x<N&&y<N)m[y][x]=1};
-  for(let y=4;y<13;y++)for(let x=1;x<13;x++){const ins=(y===4||y===12)?2:(y===5||y===11)?1:0;if(x>=1+ins&&x<=12-ins)set(x,y)}
-  if(kind==='cat')for(let y=1;y<5;y++)for(let x=0;x<=y-1;x++){set(2+x,y);set(11-x,y)}
-  if(kind==='bear')for(const cx of[3,10])for(let y=1;y<5;y++)for(let x=cx-2;x<=cx+2;x++)if((x-cx)**2+(y-3)**2<=4.5)set(x,y);
-  if(kind==='frog')for(const cx of[3,10])for(let y=1;y<6;y++)for(let x=cx-2;x<=cx+2;x++)if((x-cx)**2+(y-3.5)**2<=4.5)set(x,y);
-  if(kind==='duck'){set(6,3);set(7,2);set(6,2)}
-  const c=mk(N,N),g=c.getContext('2d');
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!m[y][x])continue;const edge=!(m[y-1]&&m[y-1][x])||!(m[y+1]&&m[y+1][x])||!m[y][x-1]||!m[y][x+1];g.fillStyle=edge?PAL.k:(y>=10?col[1]:col[0]);g.fillRect(x,y,1,1)}
-  const px=(x,y,cl)=>{g.fillStyle=cl;g.fillRect(x,y,1,1)};
-  if(kind==='bear'){g.fillStyle='#e8c49a';g.fillRect(5,8,4,3)}
-  if(kind==='frog'){px(3,3,PAL.e);px(10,3,PAL.e);px(3,2,'#fff');px(10,2,'#fff');px(5,9,PAL.k);px(6,10,PAL.k);px(7,10,PAL.k);px(8,9,PAL.k)}
-  else{px(4,7,PAL.e);px(9,7,PAL.e);px(4,6,'#fff')}
-  px(3,9,PAL.p);px(10,9,PAL.p);
-  if(kind==='duck'){g.fillStyle=PAL.o;g.fillRect(5,9,4,2);px(5,10,PAL.O);px(8,10,PAL.O)}
-  else if(kind!=='frog'){px(6,9,PAL.k);px(7,9,PAL.k)}
-  if(kind==='cat'){px(3,2,PAL.p);px(10,2,PAL.p)}
-  return c}
-function npcSprite(kind,cloth,dark){const f=face(kind);const c=mk(14,20),g=c.getContext('2d');
-  const R=(x,y,w,h,cl)=>{g.fillStyle=cl;g.fillRect(x,y,w,h)};
-  R(3,13,8,5,PAL.k);R(4,13,6,4,cloth);R(4,16,6,1,dark);R(2,14,1,2,PAL.k);R(11,14,1,2,PAL.k);R(1,14,1,2,FCOL[kind][0]);R(12,14,1,2,FCOL[kind][0]);
-  R(4,18,2,2,PAL.k);R(8,18,2,2,PAL.k);g.drawImage(f,0,0);return c}
-const CLOTH={duck:['#79cff2','#3d86c6'],bear:['#8fd27a','#3f8f4a'],cat:['#ffa6c4','#e06c96'],frog:['#ffd75e','#e0a92e']};
-for(const k in FCOL){SP['f_'+k]=face(k);SP['n_'+k]=npcSprite(k,CLOTH[k][0],CLOTH[k][1])}
+// เพื่อนบ้าน (คน) · กว้าง 12 สูง 16 ทรงเดียวกับคนสวน · id เดิมของเซฟ: duck=โรส bear=บรูโน่ cat=ลิลลี่ frog=ฟินน์
+const PEOPLE={
+ duck:[
+  "....kkkk....",
+  "...ksssSk...",
+  "..kkksssSkk.",
+  ".ksssssssSSk",
+  ".kSqqqqqqSk.",
+  ".kqeqqqqeqk.",
+  ".kpqqrrqqpk.",
+  "..kqqqqqqk..",
+  "..kcwwwwck..",
+  ".kqcwwwwcqk.",
+  ".kqcwwwwcqk.",
+  "..kcwwwwck..",
+  "..kcccccck..",
+  "..kCCCCCCk..",
+  "...kBk.kBk..",
+  "...kk..kk..."],
+ bear:[
+  "..kkkkkkkk..",
+  ".kBBBBBBBBk.",
+  ".kBBqqqqBBk.",
+  ".kqqqqqqqqk.",
+  ".kqeqqqqeqk.",
+  ".kbqqqqqqbk.",
+  ".kbbbbbbbbk.",
+  "..kbbbbbbk..",
+  ".kkRrRrRrRk.",
+  "kqRrRbbRrRqk",
+  "kqrRrbbrRrqk",
+  ".kkRrbbRrkk.",
+  "..kCCCCCCk..",
+  "..kCCkkCCk..",
+  "..kBBk.kBBk.",
+  "..kkk..kkk.."],
+ cat:[
+  ".kk......kk.",
+  "kook.kkkkook",
+  "kook.kooook.",
+  ".kkkooooook.",
+  "..koqqqqqok.",
+  "..kqeqqeqqk.",
+  "..kpqqqqpqk.",
+  "...kqqqqk...",
+  "...kppppk...",
+  "..kqpPPpqk..",
+  "...kppppk...",
+  "..kppppppk..",
+  ".kPPPPPPPPk.",
+  "..kkkkkkkk..",
+  "....kq.kq...",
+  "....kk.kk..."],
+ frog:[
+  "...kkkkkk...",
+  "..kgggggGk..",
+  ".kkggggggGkk",
+  "kGGGGGGGGGGk",
+  ".kkkkkkkkkk.",
+  ".kBqqqqqqBk.",
+  ".kqeqqqqeqk.",
+  ".kpqqqqqqpk.",
+  "..kqqqqqqk..",
+  "..kycwwcyk..",
+  ".kqycwwcyqk.",
+  "..kyccccyk..",
+  "..kyyyyyyk..",
+  "..kbbbbbbk..",
+  "...kBk.kBk..",
+  "...kk..kk..."]
+};
+for(const k in PEOPLE){SP['n_'+k]=spr(PEOPLE[k]);const f=mk(14,14),x=f.getContext('2d');x.drawImage(SP['n_'+k],0,0,12,11,1,3,12,11);SP['f_'+k]=f}
 function fishSpr(body,belly,len,ht,opt){opt=opt||{};const W=len+5,H=ht+3,c=mk(W,H),g=c.getContext('2d');const m=[];for(let y=0;y<H;y++)m.push(new Array(W).fill(0));
   const cx=4+len/2,cy=H/2-.5,rx=len/2,ry=ht/2;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(((x+.5-cx)/rx)**2+((y+.5-cy-.5)/ry)**2<=1)m[y][x]=1;
@@ -323,10 +369,10 @@ const DECOR=[
 ];
 const DEC={};DECOR.forEach(d=>DEC[d.id]=d);
 const FOLK=[
- {id:'duck',th:'ป้าเป็ด',en:'Auntie Duck',lines:[['วันนี้อากาศดีจังเลยนะ','Lovely weather today, dear.'],['ป้าชอบทำซุปผักที่สุด','Veggie soup is my speciality.'],['ระวังลื่นแถวบึงนะจ๊ะ','Mind the slippery pond bank!']]},
- {id:'bear',th:'ลุงหมี',en:'Uncle Bear',lines:[['ฮึ่ม… ลุงหิวอีกแล้ว','Hmm… hungry again.'],['ในป่ามีเห็ดหอมอร่อยมาก','The wood has the tastiest shiitake.'],['ปลาตัวใหญ่ชอบออกมาตอนกลางคืน','Big fish bite at night.']]},
- {id:'cat',th:'น้องแมวส้ม',en:'Little Ginger',lines:[['เมี้ยว! เล่นด้วยกันไหม','Meow! Wanna play?'],['หนูชอบปลาซาร์ดีนที่สุดเลย','Sardines are the best!'],['โมจิน่ารักจัง','Mochi is so cute.']]},
- {id:'frog',th:'พี่กบ',en:'Froggy',lines:[['อ๊บ อ๊บ ฝนตกเมื่อไหร่พี่ชอบ','Ribbit! I love rainy days.'],['ที่หาดมีปูวิ่งเร็วมากนะ','The beach crabs are speedy!'],['บึงใบบัวคือบ้านเก่าพี่เอง','Lily Pond is my old home.']]}
+ {id:'duck',th:'ป้าโรส',en:'Auntie Rose',lines:[['วันนี้อากาศดีจังเลยนะ','Lovely weather today, dear.'],['ป้าชอบทำซุปผักที่สุด','Veggie soup is my speciality.'],['ระวังลื่นแถวบึงนะจ๊ะ','Mind the slippery pond bank!']]},
+ {id:'bear',th:'ลุงบรูโน่',en:'Uncle Bruno',lines:[['ฮึ่ม… ลุงหิวอีกแล้ว','Hmm… hungry again.'],['ในป่ามีเห็ดหอมอร่อยมาก','The wood has the tastiest shiitake.'],['ปลาตัวใหญ่ชอบออกมาตอนกลางคืน','Big fish bite at night.']]},
+ {id:'cat',th:'น้องลิลลี่',en:'Little Lily',lines:[['ไปเล่นด้วยกันไหม!','Wanna play?'],['หนูชอบปลาซาร์ดีนที่สุดเลย','Sardines are the best!'],['โมจิน่ารักจัง','Mochi is so cute.']]},
+ {id:'frog',th:'พี่ฟินน์',en:'Finn',lines:[['พี่ชอบวันฝนตกที่สุด','I love rainy days.'],['ที่หาดมีปูวิ่งเร็วมากนะ','The beach crabs are speedy!'],['บึงใบบัวคือที่ตกปลาประจำของพี่','Lily Pond is my favourite fishing spot.']]}
 ];
 const FK={};FOLK.forEach(f=>FK[f.id]=f);
 const GATES={
@@ -646,7 +692,7 @@ function drawPet(){const hop=pet.bob?Math.abs(Math.sin(pet.bob))*3:0;g.fillStyle
   ds(((T%4)<.12)?SP.bunny2:SP.bunny,pet.x,pet.y-hop);if(pet.mode==='job')ds(SP.can,pet.x+9,pet.y-4-hop)}
 function drawNpc(n){const s=SP['n_'+n.id];g.fillStyle='rgba(40,60,30,.25)';g.fillRect(Math.round(n.x)-5,Math.round(n.y)-1,11,2);
   const bob=Math.sin(T*2+n.hx)>.85?1:0;ds(s,n.x,n.y-bob);const o=S.orders[n.id];
-  if(o){const ok=canDo(o);const by=Math.round(n.y-22+Math.sin(T*3+n.hx));const bx=Math.round(n.x);g.fillStyle=PAL.k;g.fillRect(bx-7,by-11,14,12);g.fillRect(bx-1,by+1,2,1);g.fillStyle=ok?'#d9f2c9':PAL.w;g.fillRect(bx-6,by-10,12,10);
+  if(o){const ok=canDo(o);const by=Math.round(n.y-19+Math.sin(T*3+n.hx));const bx=Math.round(n.x);g.fillStyle=PAL.k;g.fillRect(bx-7,by-11,14,12);g.fillRect(bx-1,by+1,2,1);g.fillStyle=ok?'#d9f2c9':PAL.w;g.fillRect(bx-6,by-10,12,10);
     const it=SP[o.items[0][0]];const sc=Math.min(1,9/Math.max(it.width,it.height));g.drawImage(it,Math.round(bx-it.width*sc/2),Math.round(by-5-it.height*sc/2),Math.round(it.width*sc),Math.round(it.height*sc))}}
 function inView(x,y,m){return x>cam.x-m&&x<cam.x+VW+m&&y>cam.y-m&&y<cam.y+VH+m*2}
 function canPlace(x,y,kind){if(SCN!=='farm'||!MAP[y])return false;if(OCC.has(x+y*MW))return false;if(Math.floor(P.x/TS)===x&&Math.floor(P.y/TS)===y)return false;
