@@ -171,7 +171,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <script>
 {
 'use strict';
-const VER='0.6.1';
+const VER='0.6.2';
 const KEY='tinygarden_save_v1';
 const TS=16, FW=52, FH=60;  // ฟาร์ม 52×60 ช่อง (4 เท่าของเดิม)
 let VW=128, VH=200, SCALE=3;
@@ -260,6 +260,7 @@ const PINE_ROWS=[".......kk.......","......kggk......",".....kgglGk.....","....k
 /* คนสวน: แต่งได้ (สีผิว ทรงผม สีผม หมวก เสื้อ กางเกง/กระโปรง) · 12×16 · S.look */
 /* ชุดสำเร็จรูป: ผู้เล่นกด ‹ › เลื่อนเลือก · S.look = {skin, hair, fit} (index) → lookFull() ขยายเป็นค่าวาดจริง */
 const SKINS=[['#f7cfa6','#e3a982'],['#fde0c8','#efb896'],['#e2ac7e','#c78c5e'],['#b87a50','#97603c'],['#7f5236','#643f28']];
+const SKINN=[['ผิวพีช','Peach'],['ผิวขาว','Fair'],['ผิวน้ำผึ้ง','Honey'],['ผิวแทน','Tan'],['ผิวเข้ม','Deep']];
 const HC={brown:['#6e4a32','#4f3424'],black:['#2b2230','#17121c'],blonde:['#ffd75e','#e0a92e'],ginger:['#e07a48','#b85a30'],pink:['#f5a3c4','#d97aa0']};
 const HATC={straw:['#ffd75e','#e0a92e'],red:['#ef5b63','#b33845'],blue:['#79cff2','#3d86c6']};
 // hs: 0 สั้น 1 บ็อบ 2 หางม้า 3 จุก · hat: 0 ไม่มี 1 หมวกฟาง 2 แก๊ป
@@ -1319,7 +1320,7 @@ function drawNew(){const el=$('new'),lk=NW.look,en=S.lang==='en';let h=`<div cla
   if(NW.step===0){h+=`<h1>${L('สร้างคนสวนของคุณ','Create your gardener')}</h1>`;
     if(NW.mode==='moved')h+=`<div class="sub">${L('ฟาร์มใหม่ใหญ่ขึ้น 4 เท่า! ของแต่ง ต้นไม้ผล และผักที่ปลูกไว้ เก็บเข้ากระเป๋าให้แล้ว','Farms are now 4× bigger! Your decor, fruit trees and planted crops are safe in your bag')}</div>`;
     h+=`<div class="pv"><canvas id="pv0"></canvas><canvas id="pv1"></canvas><canvas id="pv2"></canvas></div>
-    <div class="opt"><b>${L('สีผิว','Skin')}</b><div class="sws">${SWN(SKINS,'skin')}</div></div>
+    <div class="hd2">${L('สีผิว','Skin')}</div>${cyc('skin',SKINS.length,partIcon(lk,0,16),L(...SKINN[lk.skin]))}
     <div class="hd2">${L('ทรงผม','Hair')}</div>${cyc('hair',HAIRS.length,partIcon(lk,0,8),hairName(HAIRS[lk.hair]))}
     <div class="hd2">${L('ชุด','Outfit')}</div>${cyc('fit',FITS.length,partIcon(lk,8,16),nm(FITS[lk.fit]))}
     <div class="note" style="text-align:center;margin-top:8px">${L('กดลูกศร หรือปัดที่ตัวละครเพื่อเปลี่ยนชุด','Tap the arrows or swipe the gardener to change outfit')}</div>
@@ -1330,7 +1331,7 @@ function drawNew(){const el=$('new'),lk=NW.look,en=S.lang==='en';let h=`<div cla
   el.innerHTML=h;
   if(NW.step===0){const pal=lookPal(lk);[['d',0],['s',1],['u',0]].forEach(([d,st],i)=>{const c=$('pv'+i),s=spr(kidRows(d,st,lk),pal),k=6;c.width=12*k;c.height=16*k;const b=c.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(s,0,0,12*k,16*k)})}
   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{NW.look[b.dataset.k]=+b.dataset.v;sfx('tap');drawNew()});
-  const step=(k,d)=>{const n=k==='hair'?HAIRS.length:FITS.length;NW.look[k]=(NW.look[k]+d+n)%n;sfx('tap');drawNew()};
+  const step=(k,d)=>{const n=k==='hair'?HAIRS.length:k==='skin'?SKINS.length:FITS.length;NW.look[k]=(NW.look[k]+d+n)%n;sfx('tap');drawNew()};
   el.querySelectorAll('[data-cy]').forEach(b=>b.onclick=()=>step(b.dataset.cy,+b.dataset.d));
   const pv=el.querySelector('.pv');if(pv){let sx=null;pv.onpointerdown=e=>{sx=e.clientX};pv.onpointerup=e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>30)step('fit',dx<0?1:-1)}}
   el.querySelectorAll('[data-nl]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.nl;document.documentElement.lang=S.lang;hud();drawNew()});
