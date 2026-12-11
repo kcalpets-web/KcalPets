@@ -171,7 +171,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <script>
 {
 'use strict';
-const VER='0.6.2';
+const VER='0.6.3';
 const KEY='tinygarden_save_v1';
 const TS=16, FW=52, FH=60;  // ฟาร์ม 52×60 ช่อง (4 เท่าของเดิม)
 let VW=128, VH=200, SCALE=3;
@@ -261,14 +261,16 @@ const PINE_ROWS=[".......kk.......","......kggk......",".....kgglGk.....","....k
 /* ชุดสำเร็จรูป: ผู้เล่นกด ‹ › เลื่อนเลือก · S.look = {skin, hair, fit} (index) → lookFull() ขยายเป็นค่าวาดจริง */
 const SKINS=[['#f7cfa6','#e3a982'],['#fde0c8','#efb896'],['#e2ac7e','#c78c5e'],['#b87a50','#97603c'],['#7f5236','#643f28']];
 const SKINN=[['ผิวพีช','Peach'],['ผิวขาว','Fair'],['ผิวน้ำผึ้ง','Honey'],['ผิวแทน','Tan'],['ผิวเข้ม','Deep']];
-const HC={brown:['#6e4a32','#4f3424'],black:['#2b2230','#17121c'],blonde:['#ffd75e','#e0a92e'],ginger:['#e07a48','#b85a30'],pink:['#f5a3c4','#d97aa0']};
-const HATC={straw:['#ffd75e','#e0a92e'],red:['#ef5b63','#b33845'],blue:['#79cff2','#3d86c6']};
+const HC={silver:['#e3ded6','#b9b2a8'],blue:['#6c8fd6','#4a6ab0'],purple:['#9a7ad0','#6f52a6'],brown:['#6e4a32','#4f3424'],black:['#2b2230','#17121c'],blonde:['#ffd75e','#e0a92e'],ginger:['#e07a48','#b85a30'],pink:['#f5a3c4','#d97aa0']};
+const HATC={pink:['#ffa6c4','#e06c96'],green:['#8fd27a','#3f8f4a'],yellow:['#ffd75e','#e0a92e'],straw:['#ffd75e','#e0a92e'],red:['#ef5b63','#b33845'],blue:['#79cff2','#3d86c6']};
 // hs: 0 สั้น 1 บ็อบ 2 หางม้า 3 จุก · hat: 0 ไม่มี 1 หมวกฟาง 2 แก๊ป
 const HAIRS=[{hs:0,c:'brown',hat:1,hc:'straw'},{hs:1,c:'black',hat:0},{hs:2,c:'ginger',hat:0},{hs:3,c:'pink',hat:0},{hs:0,c:'blonde',hat:2,hc:'red'},
- {hs:1,c:'brown',hat:1,hc:'straw'},{hs:2,c:'black',hat:2,hc:'blue'},{hs:3,c:'brown',hat:0},{hs:0,c:'black',hat:0},{hs:2,c:'blonde',hat:1,hc:'straw'}];
+ {hs:1,c:'brown',hat:1,hc:'straw'},{hs:2,c:'black',hat:2,hc:'blue'},{hs:3,c:'brown',hat:0},{hs:0,c:'black',hat:0},{hs:2,c:'blonde',hat:1,hc:'straw'},
+ {hs:1,c:'silver',hat:3,hc:'pink'},{hs:0,c:'ginger',hat:4,hc:'green'},{hs:3,c:'blonde',hat:3,hc:'red'},{hs:2,c:'blue',hat:0},{hs:1,c:'purple',hat:0},
+ {hs:0,c:'pink',hat:2,hc:'blue'},{hs:2,c:'brown',hat:4,hc:'red'},{hs:3,c:'black',hat:3,hc:'yellow'},{hs:0,c:'silver',hat:1,hc:'straw'},{hs:1,c:'ginger',hat:3,hc:'blue'}];
 const HSN=[['ผมสั้น','Short'],['ผมบ็อบ','Bob'],['หางม้า','Ponytail'],['ผมจุก','Buns']];
-const HCN={brown:['น้ำตาล','brown'],black:['ดำ','black'],blonde:['ทอง','blonde'],ginger:['ส้ม','ginger'],pink:['ชมพู','pink']};
-const HATN=['',['หมวกฟาง','straw hat'],['หมวกแก๊ป','cap']];
+const HCN={silver:['เงิน','silver'],blue:['น้ำเงิน','blue'],purple:['ม่วง','purple'],brown:['น้ำตาล','brown'],black:['ดำ','black'],blonde:['ทอง','blonde'],ginger:['ส้ม','ginger'],pink:['ชมพู','pink']};
+const HATN=['',['หมวกฟาง','straw hat'],['หมวกแก๊ป','cap'],['กิ๊บดอกไม้','flower clip'],['หมวกไหมพรม','beanie']];
 // pat: plain · straps (เอี๊ยม) · stripe (ลายทาง) · dress (เดรส มีปก) · bt: 0 ขาสั้น 1 ขายาว 2 กระโปรง
 const FITS=[
  {th:'ชาวสวน',en:'Gardener',pat:'straps',c:['#79cff2','#3d86c6'],v:['#3d86c6','#2a6298'],bt:1},
@@ -280,15 +282,25 @@ const FITS=[
  {th:'เอี๊ยมพีช',en:'Peach overalls',pat:'straps',c:['#fff8ef','#d9c7a6'],v:['#f7a08a','#d9775f'],bt:0},
  {th:'ชาวประมง',en:'Fisher',pat:'stripe',c:['#79cff2','#3d86c6'],z:'#fff8ef',v:['#8a8378','#625c53'],bt:1},
  {th:'สบายๆ',en:'Comfy',pat:'plain',c:['#fff8ef','#d9c7a6'],v:['#3f8f4a','#2c6a35'],bt:0},
- {th:'ส้มสดใส',en:'Tangerine',pat:'plain',c:['#f59a3c','#c96f22'],v:['#a8744c','#7d5437'],bt:0}];
+ {th:'ส้มสดใส',en:'Tangerine',pat:'plain',c:['#f59a3c','#c96f22'],v:['#a8744c','#7d5437'],bt:0},
+ {th:'ชาวนา',en:'Farmhand',pat:'straps',c:['#ffd75e','#e0a92e'],v:['#3f8f4a','#2c6a35'],bt:1},
+ {th:'คนทำขนม',en:'Baker',pat:'apron',c:['#ffa6c4','#e06c96'],z:'#fff8ef',v:['#a8744c','#7d5437'],bt:1},
+ {th:'เสื้อกั๊ก',en:'Vest',pat:'vest',c:['#a8744c','#7d5437'],z:'#fff8ef',v:['#8a8378','#625c53'],bt:1},
+ {th:'เดรสมิ้นท์',en:'Mint dress',pat:'dress',c:['#a6e0c8','#6fb79a'],v:['#a6e0c8','#6fb79a'],z:'#fff8ef',bt:2},
+ {th:'ลายทางแดง',en:'Red stripes',pat:'stripe',c:['#fff8ef','#d9c7a6'],z:'#ef5b63',v:['#3d86c6','#2a6298'],bt:0},
+ {th:'เอี๊ยมเชอร์รี่',en:'Cherry overalls',pat:'straps',c:['#fff8ef','#d9c7a6'],v:['#ef5b63','#b33845'],bt:2},
+ {th:'นักเดินป่า',en:'Hiker',pat:'vest',c:['#3f8f4a','#2c6a35'],z:'#f59a3c',v:['#a8744c','#7d5437'],bt:0},
+ {th:'เดรสกุหลาบ',en:'Rose dress',pat:'dress',c:['#f5a3c4','#d97aa0'],v:['#f5a3c4','#d97aa0'],z:'#fff8ef',bt:2},
+ {th:'ผ้ากันเปื้อนเหลือง',en:'Sunny apron',pat:'apron',c:['#79cff2','#3d86c6'],z:'#ffd75e',v:['#3d86c6','#2a6298'],bt:1},
+ {th:'ชุดนอน',en:'Pyjamas',pat:'stripe',c:['#b48ae6','#7350b0'],z:'#fff8ef',v:['#b48ae6','#7350b0'],bt:1}];
 const DEFLOOK={skin:0,hair:0,fit:0};
 const fixLook=L=>(L&&L.fit!==undefined&&L.hair!==undefined)?L:{skin:(L&&L.skin)|0,hair:0,fit:0};
 function lookFull(L){L=fixLook(L);const H=HAIRS[L.hair]||HAIRS[0],F=FITS[L.fit]||FITS[0];return {skin:SKINS[L.skin]||SKINS[0],hs:H.hs,hcol:HC[H.c],hat:H.hat,hatc:HATC[H.hc||'straw'],c:F.c,v:F.v,z:F.z||'#fff8ef',bt:F.bt,pat:F.pat}}
 function lookPal(L){const F=L&&L.pat?L:lookFull(L);return {q:F.skin[0],Q:F.skin[1],h:F.hcol[0],H:F.hcol[1],y:F.hatc[0],Y:F.hatc[1],c:F.c[0],C:F.c[1],v:F.v[0],V:F.v[1],z:F.z}}
 function kidRows(dir,step,L){L=L&&L.pat?L:lookFull(L);
-  const top=L.hat===2?["............","...kkkkkk...","..kyyYyyyk..",dir==='u'?".kkkkkkkkkk.":dir==='s'?".kkkkkkkkkkk":"kkkkkkkkkkkk"]:L.hat?["...kkkkkk...","..kyyyyyyk..",".kyYyyyyYyk.","kkkkkkkkkkkk"]:["............","...kkkkkk...","..khhhhhhk..",".khhhhhhhhk."];
+  const top=L.hat===4?["...kkkkkk...","..kyYyYyYk..",".kyyyyyyyyk.",".kYYYYYYYYk."]:L.hat===2?["............","...kkkkkk...","..kyyYyyyk..",dir==='u'?".kkkkkkkkkk.":dir==='s'?".kkkkkkkkkkk":"kkkkkkkkkkkk"]:L.hat===1?["...kkkkkk...","..kyyyyyyk..",".kyYyyyyYyk.","kkkkkkkkkkkk"]:["............","...kkkkkk...","..khhhhhhk..",".khhhhhhhhk."];
   const head={d:[".khqqqqqqhk.",".kqeqqqqeqk.",".kpqqqqqqpk.","..kqqqqqqk.."],u:[".khhhhhhhhk.",".khhhhhhhhk.",".kHhhhhhhHk.","..kqqqqqqk.."],s:[".khhqqqqqqk.",".khqqqqqeqk.",".khqqqqqpqk.","..kqqqqqqk.."]}[dir];
-  const body={straps:["...kkkkkk...","..kCvccvCk..",".kqCvvvvCqk.","..kkvvvvkk..","...kvvvvk..."],stripe:["...kkkkkk...","..kCccccCk..",".kqCzzzzCqk.","..kkcccckk..","...kvvvvk..."],dress:["...kkkkkk...","..kCzzzzCk..",".kqCccccCqk.","..kkcccckk..","...kvvvvk..."]}[L.pat]||["...kkkkkk...","..kCccccCk..",".kqCccccCqk.","..kkcccckk..","...kvvvvk..."];
+  const body={straps:["...kkkkkk...","..kCvccvCk..",".kqCvvvvCqk.","..kkvvvvkk..","...kvvvvk..."],stripe:["...kkkkkk...","..kCccccCk..",".kqCzzzzCqk.","..kkcccckk..","...kvvvvk..."],dress:["...kkkkkk...","..kCzzzzCk..",".kqCccccCqk.","..kkcccckk..","...kvvvvk..."],apron:["...kkkkkk...","..kCccccCk..",".kqCzzzzCqk.","..kkzzzzkk..","...kzzzzk..."],vest:["...kkkkkk...","..kczzzzck..",".kqczzzzcqk.","..kkczzckk..","...kvvvvk..."]}[L.pat]||["...kkkkkk...","..kCccccCk..",".kqCccccCqk.","..kkcccckk..","...kvvvvk..."];
   const X=L.bt===1?'v':'q',a=L.bt===2?"..kVvvvvVk..":"...kvkkvk...";
   const legs=[[a,`...k${X}kk${X}k...`,"...kBkkBk..."],[a,`...k${X}kkBk...`,"...kBk......"],[a,`...kBkk${X}k...`,"......kBk..."]][step];
   const R=top.concat(head,body,legs).map(r=>r.split(''));const put=(r,c,ch)=>{R[r][c]=ch};
@@ -296,7 +308,8 @@ function kidRows(dir,step,L){L=L&&L.pat?L:lookFull(L);
   if(L.hs===2){if(dir==='d'){put(3,11,'k');put(4,11,'h');put(5,11,'h');put(6,11,'k')}                                   // หางม้า
     else if(dir==='s'){put(3,0,'k');put(4,0,'h');put(5,0,'h');put(6,0,'k')}
     else{put(7,5,'H');put(7,6,'H');put(8,5,'h');put(8,6,'h');put(9,5,'H');put(9,6,'H')}}
-  if(L.hs===3&&L.hat!==1){const bun=(c0,c1,c2)=>{put(0,c1,'k');put(0,c2,'k');put(1,c0,'k');put(1,c1,'h');put(1,c2,'h');put(2,c0,'k');put(2,c1,'H');put(2,c2,'h')};  // จุก 2 ข้าง
+  if(L.hat===3&&dir!=='u'){const fx=dir==='s'?3:8;put(1,fx,'y');put(2,fx-1,'y');put(2,fx,'o');put(2,fx+1,'y');put(3,fx,'y')}
+  if(L.hs===3&&(L.hat===0||L.hat===3)){const bun=(c0,c1,c2)=>{put(0,c1,'k');put(0,c2,'k');put(1,c0,'k');put(1,c1,'h');put(1,c2,'h');put(2,c0,'k');put(2,c1,'H');put(2,c2,'h')};  // จุก 2 ข้าง
     bun(0,1,2);if(dir!=='s'){put(0,9,'k');put(0,10,'k');put(1,9,'h');put(1,10,'h');put(1,11,'k');put(2,9,'h');put(2,10,'H');put(2,11,'k')}}
   return R.map(r=>r.join(''))}
 const KID={};
