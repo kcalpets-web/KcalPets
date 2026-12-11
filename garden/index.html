@@ -139,7 +139,7 @@ html,body{margin:0;height:100%;background:#cfeaa9;color:var(--ink);font-family:'
 <script>
 {
 'use strict';
-const VER='0.5.6';
+const VER='0.5.7';
 const KEY='tinygarden_save_v1';
 const COLS=12, ROWS=10, TS=16;
 const GXT=7, GYT=10;
@@ -657,12 +657,26 @@ function paintWorld(){
     else if(c==='d')fill(x,y,beach?'#5fb7e6':'#6cc3ea',['#62b9e3']);
     else if(c==='s'||c==='L'||(c==='R'&&beach)||(c==='p'&&beach))fill(x,y,'#f3dca2',['#e8cc8a','#f8e7bd']);
     else if(forest)fill(x,y,'#6aa957',['#5f9c4d','#78b963','#5a9648']);
-    else fill(x,y,'#96d67e',['#88c972','#a6df8c','#7dbd68']);
+    else{fill(x,y,'#96d67e',['#88c972','#a6df8c','#7dbd68']);
+      for(let by=0;by<16;by+=2)for(let bx=0;bx<16;bx+=2){const px=x*TS+bx,py=y*TS+by;const n=Math.sin(px*.071+Math.sin(py*.05)*2)+Math.sin(py*.083+px*.027)+.6*Math.sin((px-py)*.041);
+        const ck=((px+py)>>1)&1;if(n>1.45||(n>1.2&&ck)){b.fillStyle='#a1dd89';b.fillRect(px,py,2,2)}else if(n<-1.7||(n<-1.45&&ck)){b.fillStyle='#8ccb75';b.fillRect(px,py,2,2)}}
+      if(c==='g'&&R()<.45){const tx=x*TS+2+((R()*11)|0),ty=y*TS+4+((R()*10)|0);b.fillStyle='#6fb35d';b.fillRect(tx,ty,1,2);b.fillRect(tx+2,ty,1,2);b.fillRect(tx+1,ty+1,1,2);b.fillStyle='#b8ea9e';b.fillRect(tx+1,ty,1,1)}}
     if(c==='p'&&!beach){b.fillStyle='#e6c38f';b.fillRect(x*TS,y*TS,TS,TS);b.fillStyle='#d5ad78';for(let k=0;k<5;k++)b.fillRect(x*TS+((R()*16)|0),y*TS+((R()*16)|0),1,1)}
     if(c==='P'){b.fillStyle='#eadcc4';b.fillRect(x*TS,y*TS,TS,TS);b.fillStyle='#d9c7a6';b.fillRect(x*TS,y*TS+7,TS,1);b.fillRect(x*TS+((y%2)?3:11),y*TS,1,7);b.fillRect(x*TS+((y%2)?11:3),y*TS+8,1,8)}
     if(c==='d'){b.fillStyle=PAL.k;b.fillRect(x*TS+1,y*TS,14,TS);b.fillStyle='#c08a5c';b.fillRect(x*TS+2,y*TS,12,TS);b.fillStyle='#a8744c';for(let k=3;k<16;k+=4)b.fillRect(x*TS+2,y*TS+k,12,1)}
-    if((c==='g'||c==='f')&&R()<.12){const cl=['#fff8ef','#ffa6c4','#ffd75e','#b48ae6'][(R()*4)|0];const fx=x*TS+3+((R()*10)|0),fy=y*TS+3+((R()*10)|0);b.fillStyle=cl;b.fillRect(fx,fy-1,1,1);b.fillRect(fx-1,fy,1,1);b.fillRect(fx+1,fy,1,1);b.fillRect(fx,fy+1,1,1);b.fillStyle='#ffd75e';b.fillRect(fx,fy,1,1)}
+    if(c==='g'&&R()<.05){const cl=['#fff8ef','#ffa6c4','#ffd75e','#b48ae6'][(R()*4)|0];for(let q=0;q<4;q++){const fx=x*TS+2+((R()*12)|0),fy=y*TS+2+((R()*12)|0);b.fillStyle='#5f9e4c';b.fillRect(fx,fy+1,1,2);b.fillStyle=cl;b.fillRect(fx-1,fy,3,1);b.fillRect(fx,fy-1,1,3);b.fillStyle='#ffd75e';b.fillRect(fx,fy,1,1)}}
+    else if((c==='g'||c==='f')&&R()<.12){const cl=['#fff8ef','#ffa6c4','#ffd75e','#b48ae6'][(R()*4)|0];const fx=x*TS+3+((R()*10)|0),fy=y*TS+3+((R()*10)|0);b.fillStyle=cl;b.fillRect(fx,fy-1,1,1);b.fillRect(fx-1,fy,1,1);b.fillRect(fx+1,fy,1,1);b.fillRect(fx,fy+1,1,1);b.fillStyle='#ffd75e';b.fillRect(fx,fy,1,1)}
   }
+  // ขอบทางดินนุ่ม: หญ้าเหลื่อมเข้ามา + เส้นขอบเข้ม + มุมมน + ก้อนกรวด
+  const grassy=c=>c==='g'||c==='T'||c==='U'||c==='F'||c==='f';
+  if(SCN!=='beach')for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(at(x,y)!=='p')continue;const X=x*TS,Y=y*TS;
+    const n=grassy(at(x,y-1)),s2=grassy(at(x,y+1)),w=grassy(at(x-1,y)),e=grassy(at(x+1,y));
+    b.fillStyle='#d5ad78';if(n)b.fillRect(X,Y+1,16,1);if(s2)b.fillRect(X,Y+14,16,1);if(w)b.fillRect(X+1,Y,1,16);if(e)b.fillRect(X+14,Y,1,16);
+    b.fillStyle='#96d67e';for(let k=0;k<16;k++){if(n&&R()<.45)b.fillRect(X+k,Y,1,1+(R()<.3?1:0));if(s2&&R()<.45)b.fillRect(X+k,Y+15-(R()<.3?1:0),1,2);if(w&&R()<.45)b.fillRect(X,Y+k,1+(R()<.3?1:0),1);if(e&&R()<.45)b.fillRect(X+15-(R()<.3?1:0),Y+k,2,1)}
+    const cn=(cx,cy,dx,dy)=>{b.fillStyle='#96d67e';b.fillRect(cx,cy,2,2);b.fillRect(cx+(dx>0?2:-1),cy,1,1);b.fillRect(cx,cy+(dy>0?2:-1),1,1)};
+    if(n&&w)cn(X,Y,1,1);if(n&&e)cn(X+14,Y,-1,1);if(s2&&w)cn(X,Y+14,1,-1);if(s2&&e)cn(X+14,Y+14,-1,-1);
+    if(n){b.fillStyle='#7dbd68';b.fillRect(X,Y-1,16,1)}
+    if(R()<.35){const px=X+4+((R()*8)|0),py=Y+4+((R()*8)|0);b.fillStyle='#c99a62';b.fillRect(px,py,2,1);b.fillStyle='#f2d7a8';b.fillRect(px,py-1,2,1)}}
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=at(x,y);if(isWater(c)||c==='B'||c==='d')continue;
     const X=x*TS,Y=y*TS,bank=(c==='s'||c==='L'||(c==='R'&&beach)||(c==='p'&&beach))?'#d9b877':'#5c9a4b';
     if(isWater(at(x,y+1))){b.fillStyle=bank;b.fillRect(X,Y+14,16,2);b.fillStyle='#bfe9fb';b.fillRect(X,Y+16,16,1)}
@@ -679,7 +693,7 @@ function paintWorld(){
 
 
 /* ================= draw ================= */
-let T=0;
+let T=0,VIG=null;
 function ds(s,x,by){g.drawImage(s,Math.round(x)-(s.width>>1),Math.round(by)-s.height)}
 function drawGardenTile(i){
   const tl=S.tiles[i],x=tpx(i),y=tpy(i);
@@ -720,6 +734,9 @@ function drawNpc(n){const s=SP['n_'+n.id];g.fillStyle='rgba(40,60,30,.25)';g.fil
   const bob=Math.sin(T*2+n.hx)>.85?1:0;ds(s,n.x,n.y-bob);const o=S.orders[n.id];
   if(o){const ok=canDo(o);const by=Math.round(n.y-19+Math.sin(T*3+n.hx));const bx=Math.round(n.x);g.fillStyle=PAL.k;g.fillRect(bx-7,by-11,14,12);g.fillRect(bx-1,by+1,2,1);g.fillStyle=ok?'#d9f2c9':PAL.w;g.fillRect(bx-6,by-10,12,10);
     const it=SP[o.items[0][0]];const sc=Math.min(1,9/Math.max(it.width,it.height));g.drawImage(it,Math.round(bx-it.width*sc/2),Math.round(by-5-it.height*sc/2),Math.round(it.width*sc),Math.round(it.height*sc))}}
+function shadow(x,y,w){w=Math.min(Math.round(w*.75),40);if(w<6)return;const X=Math.round(x),Y=Math.round(y);g.fillStyle='rgba(46,84,40,.2)';g.fillRect(X-(w>>1),Y-2,w,3);g.fillRect(X-(w>>1)+2,Y-3,w-4,1);g.fillRect(X-(w>>1)+2,Y+1,w-4,1)}
+function drawSway(s,x,by,seed){const v=Math.sin(T*1.1+seed*.9),dx=v>.55?1:v<-.55?-1:0,cut=s.height-5,X=Math.round(x)-(s.width>>1),Y=Math.round(by)-s.height;
+  g.drawImage(s,0,cut,s.width,5,X,Y+cut,s.width,5);g.drawImage(s,0,0,s.width,cut,X+dx,Y,s.width,cut)}
 function inView(x,y,m){return x>cam.x-m&&x<cam.x+VW+m&&y>cam.y-m&&y<cam.y+VH+m*2}
 function canPlace(x,y,kind){if(SCN!=='farm'||!MAP[y])return false;if(OCC.has(x+y*MW))return false;if(Math.floor(P.x/TS)===x&&Math.floor(P.y/TS)===y)return false;
   const c=MAP[y][x];if(c==='g')return true;if(kind==='deco'&&c==='G'){const tl=S.tiles[tileRaw(x,y)];return tl.t==='soil'&&!tl.crop}return false}
@@ -728,6 +745,8 @@ function render(){
   g.fillStyle='#5fb7e6';g.fillRect(0,0,VW,VH);
   g.drawImage(world,0,0,world.width,world.height,-cxp,-cyp,world.width,world.height);g.save();g.translate(-cxp,-cyp);
   const x0=Math.max(0,(cxp/TS|0)-1),x1=Math.min(MW-1,((cxp+VW)/TS|0)+1),y0=Math.max(0,(cyp/TS|0)-1),y1=Math.min(MH-1,((cyp+VH)/TS|0)+2);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(MAP[y][x]!=='g'||(x*31+y*17)%7)continue;const X=x*TS+((x*5+y*3)%9)+3,Y=y*TS+12,sw=Math.sin(T*1.6+x*.8+y*.5)>.3?1:0;
+    g.fillStyle='#5f9e4c';g.fillRect(X,Y-3,1,4);g.fillRect(X+2,Y-2,1,3);g.fillRect(X-2,Y-2,1,3);g.fillStyle='#7cbe66';g.fillRect(X+sw,Y-5,1,2);g.fillRect(X+2+sw,Y-4,1,2);g.fillRect(X-2+sw,Y-4,1,2)}
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(!isWater(MAP[y][x]))continue;const h=(x*73+y*151)%97;const ph=(T*.8+h/13)%4;if(ph<.6){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x*TS+(h%11)+2,y*TS+(h%7)+4,ph<.3?2:3,1)}}
   if(farm){for(const id in GATES)drawBridge(id);
     for(let i=0;i<S.tiles.length;i++)if(inView(tpx(i)+8,tpy(i)+8,20))drawGardenTile(i);
@@ -739,10 +758,10 @@ function render(){
     if(fish.phase==='bite')ds(SP.excl,bx,by-6)}
   const list=[];
   props.forEach(p=>{if(!inView(p.x,p.y,50))return;const ch=(p.k==='tree'||p.k==='rock')&&S.chop[SCN+':'+p.tx+','+p.ty];if(ch){if(p.k==='tree')list.push([p.y,()=>ds(SP.stump,p.x,p.y-2)]);return}
-    const sh=p.sh>0?Math.round(Math.sin(T*70)):0;list.push([p.y,()=>ds(p.spr,p.x+sh,p.y)])});
+    const sh=p.sh>0?Math.round(Math.sin(T*70)):0;shadow(p.x,p.y,p.spr.width);list.push([p.y,()=>p.k==='tree'||p.k==='pine'||p.k==='palm'?drawSway(p.spr,p.x+sh,p.y,p.tx):ds(p.spr,p.x+sh,p.y)])});
   if(farm){S.tiles.forEach((tl,i)=>{if(tl.crop&&inView(tpx(i)+8,tpy(i)+8,20))list.push([tpy(i)+14,()=>drawCrop(i)])});
     S.deco.forEach(d=>{if(inView(d.x*TS+8,d.y*TS+8,30))list.push([DEC[d.d].walk?d.y*TS:d.y*TS+15,()=>drawDeco(d)])});
-    S.trees.forEach(tr=>{if(inView(tr.x*TS+8,tr.y*TS+8,30))list.push([(tr.y+1)*TS,()=>drawTree(tr)])})}
+    S.trees.forEach(tr=>{if(inView(tr.x*TS+8,tr.y*TS+8,30)){shadow(tr.x*TS+8,(tr.y+1)*TS,18);list.push([(tr.y+1)*TS,()=>drawTree(tr)])}})}
   const now=Date.now();
   SPOTS.forEach(sp=>{const f=S.forage[sp.id];if(f&&f.at>now)return;const it=f?f.it:sp.pool[0];const x=sp.x*TS+8,y=sp.y*TS+13;if(inView(x,y,20))list.push([y,()=>{ds(SP[it],x,y);if(((T+sp.x*.3)%2.5)<.2){g.fillStyle='#fff';g.fillRect(x+3,y-8,1,1)}}])});
   if(SCN==='village')npcs.forEach(n=>{if(inView(n.x,n.y,30))list.push([n.y,()=>drawNpc(n)])});
@@ -750,6 +769,11 @@ function render(){
   list.push([P.y,drawKid]);if(SCN==='farm')list.push([pet.y,drawPet]);
   drawMark(false);list.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
   EXITS.forEach(drawExit);drawMark(true);
+  if(darkness()<.4){for(let k=0;k<4;k++){const ax=((k*137+SCN.length*41)%(MW*TS-40))+20,ay=((k*211+77)%(MH*TS-40))+20;
+      const x=Math.round(ax+Math.sin(T*.35+k)*46+Math.sin(T*1.3+k*2)*8),y=Math.round(ay+Math.cos(T*.27+k*3)*30+Math.sin(T*2.1+k)*5);if(!inView(x,y,8))continue;
+      const up=Math.sin(T*16+k*5)>0,cl=['#fff8ef','#ffd75e','#ffa6c4','#b48ae6'][k];g.fillStyle='rgba(46,84,40,.18)';g.fillRect(x-1,y+9,3,1);
+      g.fillStyle=cl;if(up){g.fillRect(x-3,y-2,3,3);g.fillRect(x+1,y-2,3,3);g.fillRect(x-2,y+1,2,1);g.fillRect(x+1,y+1,2,1)}else{g.fillRect(x-3,y,3,1);g.fillRect(x+1,y,3,1);g.fillRect(x-2,y+1,2,1);g.fillRect(x+1,y+1,2,1)}g.fillStyle=PAL.k;g.fillRect(x,y-2,1,4)}
+    props.forEach(p=>{if((p.k==='tree')&&inView(p.x,p.y,10)&&Math.random()<.0025)part('leaf',p.x+(Math.random()-.5)*14,p.y-18,{vx:6+Math.random()*6,vy:4,g:6,life:3})})}
   const home=farm&&props.find(p=>p.k==='home');if(home&&((T*1.2)%1)<0.02)part('smoke',home.tx*TS+32,home.ty*TS+6,{vx:4,vy:-6,life:3});
   const dk=darkness();
   flies.forEach((f,k)=>{f.a+=0.016;const x=Math.round(f.x+Math.sin(f.a*.7+k)*20),y=Math.round(f.y+Math.sin(f.a*1.3+k*2)*10);if(!inView(x,y,4)||dk>=.4)return;
@@ -768,6 +792,7 @@ function render(){
     if(farm)S.deco.forEach(d=>{if(d.d==='lantern'){g.fillStyle='#ffe9a0';g.fillRect(d.x*TS+6,d.y*TS+5,4,3)}if(d.d==='stonelamp'){g.fillStyle='#ffe9a0';g.fillRect(d.x*TS+5,d.y*TS+4,6,3)}});
     flies.forEach((f,k)=>{const x=Math.round(f.x+Math.sin(f.a*.5+k)*24),y=Math.round(f.y+Math.cos(f.a*.8+k)*12);g.fillStyle=`rgba(230,255,140,${.5+.5*Math.sin(T*2+k)})`;g.fillRect(x,y,1,1);g.fillRect(x+40,y+30,1,1);g.fillRect(x-30,y+60,1,1)})}
   if(S.rain>now){g.fillStyle='rgba(90,110,140,.12)';g.fillRect(cxp,cyp,VW,VH)}
+  if(!VIG||VIG.width!==VW||VIG.height!==VH){VIG=mk(VW,VH);const v=VIG.getContext('2d'),gr=v.createRadialGradient(VW/2,VH*.45,Math.min(VW,VH)*.35,VW/2,VH*.45,Math.max(VW,VH)*.75);gr.addColorStop(0,'rgba(255,240,200,0)');gr.addColorStop(1,'rgba(70,50,30,.22)');v.fillStyle=gr;v.fillRect(0,0,VW,VH)}g.drawImage(VIG,cxp,cyp);
   g.restore();
   cx.drawImage(buf,0,0,cv.width,cv.height);placePop()}
 function darkness(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;if(h>=7&&h<17)return 0;if(h>=17&&h<19.5)return (h-17)/2.5*.75;if(h>=19.5||h<5)return .75;return .75*(1-(h-5)/2)}
