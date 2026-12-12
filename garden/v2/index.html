@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 .btn{font:inherit;font-weight:700;border:2px solid var(--ink);border-radius:12px;background:var(--green);color:var(--ink);padding:5px 10px;box-shadow:0 2px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:14px;white-space:nowrap;min-height:34px}
 .btn img{width:18px;height:18px;image-rendering:pixelated}
 .btn.pink{background:var(--pink)}.btn.y{background:var(--yel)}.btn.w{background:var(--card)}
-.seg{display:flex;gap:6px}
+.seg{display:flex;gap:6px}.vol{display:flex;align-items:flex-end;gap:3px}.vol .btn{min-width:34px;padding:6px 0;align-self:center}.vol .vb{width:10px;border:2px solid #4a3428;background:#efe3c8;padding:0;border-radius:2px}.vol .vb.on{background:#ffd75e}
 .note{font-size:13px;opacity:.8;margin:2px 2px 10px;line-height:1.45}
 #dlg{position:absolute;max-height:94%;overflow:auto;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(86%,340px);background:var(--bg);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:16px;z-index:12;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;text-align:center}
 #dlg.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
@@ -183,7 +183,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m22';
+const VER='2.0.0-m23';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -3030,8 +3030,11 @@ CLUES24.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+const sndLv=()=>S.sound?(S.vol==null?3:S.vol):0,ambLv=()=>S.sound&&S.amb!==false?(S.avol==null?3:S.avol):0;
+const sfxK=()=>Math.pow((S.vol==null?3:S.vol)/3,1.6),ambK=()=>Math.pow((S.avol==null?3:S.avol)/3,1.6);
+const volHTML=(k,lv)=>`<div class="vol"><button class="btn w" data-vol="${k}-">−</button>${[1,2,3,4,5].map(i=>`<button class="vb ${i<=lv?'on':''}" data-vol="${k}${i}" style="height:${8+i*4}px" aria-label="${i}"></button>`).join('')}<button class="btn w" data-vol="${k}+">+</button></div>`;
 function tone(f,d,type,vol,when,f2){if(!AC||!S.sound)return;const t0=AC.currentTime+(when||0);const o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
-  gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(vol||.12,t0+.01);gn.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(gn);gn.connect(AC.destination);o.start(t0);o.stop(t0+d+.02)}
+  gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime((vol||.12)*sfxK(),t0+.01);gn.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(gn);gn.connect(AC.destination);o.start(t0);o.stop(t0+d+.02)}
 function sfx(k){if(!AC)return;({tap:()=>tone(700,.05,'triangle',.05),pet:()=>{tone(740,.12,'sine',.1);tone(990,.16,'sine',.08,.1)},pop:()=>tone(400,.08,'triangle',.1,0,250),
   start:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.1,i*.09)),
   found:()=>[659,784,988,1319].forEach((f,i)=>tone(f,.22,'triangle',.11,i*.08)),water:()=>{for(let i=0;i<4;i++)tone(900+i*120,.06,'sine',.04,i*.05)},plant:()=>tone(330,.1,'triangle',.08,0,440),
@@ -3046,7 +3049,7 @@ function ambNoise(){const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate)
 function ambLayer(k,fs){const src=AC.createBufferSource();src.buffer=AMB.nb;src.loop=true;src.loopStart=Math.random();let n=src;
   for(const [type,f,q] of fs){const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;n.connect(fl);n=fl;(AMB.L[k+'F']=AMB.L[k+'F']||[]).push(fl)}
   const gn=AC.createGain();gn.gain.value=0;n.connect(gn);gn.connect(AMB.m);src.start(0,Math.random()*1.5);AMB.L[k]=gn}
-function ambStart(){if(AMB.on||!AC)return;AMB.on=true;AMB.nb=ambNoise();AMB.m=AC.createGain();AMB.m.gain.value=1.6;AMB.m.connect(AC.destination);
+function ambStart(){if(AMB.on||!AC)return;AMB.on=true;AMB.nb=ambNoise();AMB.m=AC.createGain();AMB.m.gain.value=1.6*ambK();AMB.m.connect(AC.destination);
   ambLayer('wave',[['lowpass',380,.6]]);ambLayer('foam',[['bandpass',2200,.5]]);ambLayer('wind',[['bandpass',500,.9]]);ambLayer('whis',[['bandpass',1100,14]]);
   ambLayer('rain',[['highpass',900],['lowpass',6500]]);ambLayer('fire',[['lowpass',260,.7]])}
 function ambSet(k,v,tau){const gn=AMB.L[k];if(!gn)return;v=Math.max(0,v);if(Math.abs((AMB.lv[k]||0)-v)<.0002)return;AMB.lv[k]=v;gn.gain.setTargetAtTime(v,AC.currentTime,tau||.6)}
@@ -3122,8 +3125,8 @@ function refreshSheet(){if(!sheetKind)return;const b=$('shbody');$('backb').text
   if(sheetKind==='craft'){$('shtitle').textContent=L('สมุดคราฟ','Craft book');$('shicon').src=bigURL(MSP.axe,3);h=craftBookHTML()}
   if(sheetKind==='settings'){$('shtitle').textContent=t('settings');$('shicon').src=icon('gear',3);const B=BREED[S.pet.breed];
     h+=`<div class="row"><div class="tx"><b>${t('lang')}</b></div><div class="seg"><button class="btn ${S.lang==='th'?'y':'w'}" data-lang="th">ไทย</button><button class="btn ${S.lang==='en'?'y':'w'}" data-lang="en">English</button></div></div>
-      <div class="row"><div class="tx"><b>${t('sound')}</b></div><div class="seg"><button class="btn ${S.sound?'y':'w'}" data-snd="1">${t('on')}</button><button class="btn ${!S.sound?'y':'w'}" data-snd="0">${t('off')}</button></div></div>
-      <div class="row"><div class="tx"><b>${L('เสียงธรรมชาติ','Nature sounds')}</b><small>${L('คลื่น ลม ฝน นก จิ้งหรีด','Waves, wind, rain, birds, crickets')}</small></div><div class="seg"><button class="btn ${S.amb!==false?'y':'w'}" data-amb="1">${t('on')}</button><button class="btn ${S.amb===false?'y':'w'}" data-amb="0">${t('off')}</button></div></div>
+      <div class="row"><div class="tx"><b>${t('sound')}</b><small>${sndLv()?L('ระดับ ','Level ')+sndLv():L('ปิดอยู่','Off')}</small></div>${volHTML('s',sndLv())}</div>
+      <div class="row"><div class="tx"><b>${L('เสียงธรรมชาติ','Nature sounds')}</b><small>${L('คลื่น ลม ฝน นก จิ้งหรีด','Waves, wind, rain, birds, crickets')}</small></div>${volHTML('a',ambLv())}</div>
       <div class="row"><img class="ic" src="${kidIcon()}"><div class="tx"><b>${L('แต่งตัว','Outfit')}</b><small>${L('เปลี่ยนสีผิว ทรงผม และชุด','Change skin, hair and clothes')}</small></div><button class="btn y" data-look="1">${L('แต่งตัว','Change')}</button></div>
       <div class="row"><img class="ic" src="${petIcon(B)}"><div class="tx"><b>${escH(S.pet.name)}</b><small>${nm(B)} · ${L('ลูบหัวแล้ว','Pats')} ${S.pats||0}</small></div><button class="btn w" data-rename="1">${L('เปลี่ยนชื่อ','Rename')}</button></div>
       <div class="row"><div class="tx"><b>${t('reset')}</b><small>v${VER}</small></div><button class="btn pink" data-reset="1">${t('reset')}</button></div>`}
@@ -3143,6 +3146,9 @@ $('shbody').addEventListener('click',e=>{const el=e.target.closest('button');if(
   if(d.lang){S.lang=d.lang;document.documentElement.lang=d.lang;$('tip').dataset.k=''}
   else if(d.snd){S.sound=d.snd==='1';if(S.sound)audioInit()}
   else if(d.amb){S.amb=d.amb==='1';if(S.amb&&!S.sound){S.sound=true;audioInit()}}
+  else if(d.vol){const k=d.vol[0],op=d.vol.slice(1),cur=k==='s'?sndLv():ambLv(),lv=Math.max(0,Math.min(5,op==='+'?cur+1:op==='-'?cur-1:+op===cur?0:+op));
+    if(k==='s'){S.sound=lv>0;if(lv)S.vol=lv;if(lv)audioInit()}else{S.amb=lv>0;if(lv){S.avol=lv;if(!S.sound){S.sound=true;audioInit()}}}
+    if(AC&&AMB.m)AMB.m.gain.setTargetAtTime(1.6*ambK(),AC.currentTime,.1);if(k==='s'&&lv)setTimeout(()=>sfx('pop'),30)}
   else if(d.look){closeSheet();openNew('look');return}
   else if(d.rename){dialog(`<p><b>${L('ตั้งชื่อใหม่','New name')}</b></p><input class="inp" id="rn" maxlength="12" value="${escH(S.pet.name)}">`,[[t('cancel'),'w',null],[t('ok'),'y',()=>{const v=$('rn').value.trim();if(v)S.pet.name=v;save();refreshSheet()}]]);return}
   else if(d.reset){dialog(`<p>${t('resetQ')}</p>`,[[t('cancel'),'w',null],[t('ok'),'pink',()=>{try{localStorage.removeItem(KEY)}catch(e){}const lang=S.lang;S=fresh();S.lang=lang;for(const k in SCX)delete SCX[k];SCN='';useScene('home');PM.undo=[];closeSheet();openNew('')}]]);return}
