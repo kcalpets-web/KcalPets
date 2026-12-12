@@ -2729,7 +2729,8 @@ setInterval(()=>{try{if(SCN!=='home'||CUT.on||PM.on||!S.pet)return;
   g.fillStyle='rgba(20,60,90,.25)';g.fillRect(x-5,y,11,1);ds(JARSP,x,y+bob);
   const k=(T*.4)%1;if(k<.18){g.fillStyle='#fffbe8';const a=k/.18,s=a<.5?1:0;g.globalAlpha=1-a;g.fillRect(x+3,y-9+bob,1,1);if(s){g.fillRect(x+2,y-9+bob,3,1);g.fillRect(x+3,y-10+bob,1,3)}g.globalAlpha=1}}}
 {const gl2=drawGlows;drawGlows=function(Lt,x0,x1,y0,y1){gl2(Lt,x0,x1,y0,y1);if(SCN!=='home'||!S.jar||Lt.dark<=.15)return;const x=S.jar.x*TS+8,y=S.jar.y*TS+8;g.save();g.globalCompositeOperation='lighter';const r=14,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(190,235,255,${.35*Lt.dark})`);gr.addColorStop(1,'rgba(190,235,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.restore()}}
-function jarRoll(){const miss=S.jarMiss||0,pz=nextPuzzle();if(pz&&(miss>=4||Math.random()<.15)){S.jarMiss=0;return {k:'pz',id:pz}}S.jarMiss=miss+1;
+function jarRoll(){if(!S.jarSeed){const c=CROPS.filter(c=>!c.from&&!hasSeed(c.id)).sort((a,b)=>a.min-b.min);S.jarSeed=1;if(c.length){S.jarMiss=(S.jarMiss||0)+1;return {k:'seed',id:c[0].id}}}   // ใบแรก = เมล็ดที่โตเร็วสุดที่ยังไม่มี
+  const miss=S.jarMiss||0,pz=nextPuzzle();if(pz&&(miss>=4||Math.random()<.15)){S.jarMiss=0;return {k:'pz',id:pz}}S.jarMiss=miss+1;
   const pickA=a=>a[(Math.random()*a.length)|0],mat=()=>{const ms=MATS.filter(m=>seenMat(m.id));const m=ms.length?pickA(ms):MAT.wood;return {k:'mat',id:m.id,n:2+((Math.random()*3)|0)}};
   const k=pickW([['mat',35],['food',20],['seed',10],['cloth',10],['decor',10]]);
   if(k==='food'){const ids=RECIPES.filter(r=>r.cc==='food'||r.cc==='med').map(r=>r.id);return ids.length?{k:'food',id:pickA(ids),n:1}:mat()}
