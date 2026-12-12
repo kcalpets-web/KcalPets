@@ -181,7 +181,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m16';
+const VER='2.0.0-m17';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -826,6 +826,7 @@ function playerUpdate(dt){if(SCN==='sea'){sailUpdate(dt);return}
     else if(a.k==='fire')openCraft('food');
     else if(a.k==='tent')openCraft('med');
     else if(a.k==='lh')lhTap();
+    else if(a.k==='elder')elderTap();
     else if(a.k==='boat'&&sailReady())sailUpDialog();
     else if(a.k==='boat'&&sailBlocked())rainSailMsg();
     else if(a.k==='boat')dialog(`<p><b>${L('ออกเรือไปสำรวจทะเล?','Set sail and explore the sea?')}</b></p><p>${L(S.pet.name+'จะไปด้วย','%s will come along').replace('%s',S.pet.name)}</p>${sailNeedHTML()}`,[[t('cancel'),'w',null],[L('ออกเรือ','Set sail'),'y',setSail]]);
@@ -1859,7 +1860,7 @@ function doCraft(id){const r=MAT[id];if(!r||!craftOK(r)||(!r.place&&hasTool(id))
 /* ===== ฉาก: เกาะใหม่ ===== */
 function useScene(id){if(SCN&&SCX[SCN])Object.assign(SCX[SCN],{SPAWN,AN,FOG,DOCK,LAND});GEN=id;
   if(!SCX[id]){EXTRA={};const z=ISZ[id]||ISZ.sea;alloc(z[0],z[1]);
-    if(id==='home'){genIsland();findSpawn();loadMap()}else if(id==='marsh'){genMarsh();addClay(31)}else if(id==='shroom'){genShroom();addClay(57)}else if(id==='shore')genShore();else if(id==='desert')genDesert();else if(id==='ruins')genRuins();else if(id==='light')genLight();else genSea();
+    if(id==='home'){genIsland();findSpawn();loadMap()}else if(id==='marsh'){genMarsh();addClay(31)}else if(id==='shroom'){genShroom();addClay(57)}else if(id==='shore')genShore();else if(id==='desert')genDesert();else if(id==='ruins')genRuins();else if(id==='light')genLight();else if(id==='fly')genFly();else genSea();
     if(id!=='sea')findDock();else DOCK=null;paintWorld();
     FOG=new Uint8Array(MW*MH);const fs=S.fog&&S.fog[id];if(id==='home'||id==='sea')FOG.fill(1);else if(fs&&fs.length===MW*MH)for(let i=0;i<MW*MH;i++)FOG[i]=fs.charCodeAt(i)-48;
     AN=id==='marsh'?spawnAnimals():id==='shroom'?spawnShroomAnimals():(id==='shore'||id==='desert'||id==='ruins')?spawnG(id):[];addRecipeFinds(id);
@@ -2624,7 +2625,89 @@ function lampCut(done){if(CUT.on){done&&done();return}
   if(t>=LEND){cutLast=0;endTour()}}}
 {const e1=endTour;endTour=function(){if(LCUT.cv){LCUT.cv.classList.remove('on');LCUT.cv.style.opacity=0}e1()}}
 {const l0=lhTap;lhTap=function(){if(S.lampOn||light().dark<=.3)return l0();S.lampOn=1;save();
-  lampCut(()=>dialog(`<div class="found"><small>${L('ประภาคารสว่างอีกครั้ง','The lighthouse shines again')}</small><img src="${bigURL(OS.lh,2)}" alt=""><b>${L('จุดไฟแล้ว','Lamp lit')}</b><p>${L('แสงไฟส่องไกลไปทั่วทะเล… แล้วไกลออกไปทางตะวันตก มีแสงไฟกะพริบตอบกลับมาสามครั้ง','The beam reaches across the sea… and far to the west, a light blinked back three times')}</p></div>`,[[t('ok'),'y',null]]))}}
+  lampCut(()=>dialog(`<div class="found"><small>${L('ประภาคารสว่างอีกครั้ง','The lighthouse shines again')}</small><img src="${bigURL(OS.lh,2)}" alt=""><b>${L('จุดไฟแล้ว','Lamp lit')}</b><p>${L('แสงไฟส่องไกลไปทั่วทะเล… แล้วไกลออกไปทางตะวันตก มีแสงไฟกะพริบตอบกลับมาสามครั้ง','The beam reaches across the sea… and far to the west, a light blinked back three times')}</p><p><b>${L('ลองแล่นเรือใบไปทางตะวันตกดู','Try sailing west')}</b></p></div>`,[[t('ok'),'y',null]]))}}
+
+/* ===== v0.20: เกาะหิ่งห้อย — ต้นไม้พันปีบนยอดเขา · หิ่งห้อยนับร้อยกะพริบพร้อมกัน (แสงที่ตอบกลับ) · จดหมาย ม. · รอยเท้าปริศนา ===== */
+const O_ELDER=46;BLOCK[O_ELDER]=1;BIGO[O_ELDER]={foot:[3,1]};MCOL[O_ELDER]='#3f7a3a';
+ISLES.push({id:'fly',th:'เกาะหิ่งห้อย',en:'Firefly Isle',cx:11,cy:15,rx:7,ry:6});ISLE.fly=ISLES[ISLES.length-1];
+Object.defineProperty(ISLE.fly,'open',{get(){return !!(S&&S.lampOn&&S.tools&&S.tools.sail)},configurable:true});
+ISZ.fly=[64,64];
+// หิ่งห้อยกะพริบพร้อมกัน 3 ครั้ง ทุก ~4 วิ (นี่คือ "แสงที่กะพริบตอบสามครั้ง")
+const ffSync=t=>{const m=t%4.2;let v=0;for(let k=0;k<3;k++){const d=m-.3-k*.42;v=Math.max(v,Math.exp(-d*d/.008))}return v};
+function mkElder(){const W=72,H=96,c=mk(W,H),b=c.getContext('2d'),f=(col,x,y,w,h)=>{b.fillStyle=col;b.fillRect(x,y,w||1,h||1)},R=rng(777),cx=36;
+  for(let r=0;r<50;r++){const y=H-1-r,w=r<7?Math.round(42-r*3.3):Math.round(19-(r-7)*.1+Math.sin(r*.5)*1.2),x0=cx-(w>>1)+Math.round(Math.sin(r*.17)*2);
+    f('#4a3428',x0-1,y,w+2);for(let i=0;i<w;i++){const u=i/w;let col=u<.2?'#5e3e2a':u<.6?'#7a5236':u<.82?'#8f6440':'#a8784c';if((i*7+r*3)%11===0||((i+(r/3|0))%6===0&&R()<.5))col='#5a3a26';if(r>34&&R()<.12)col='#5aa850';f(col,x0+i,y)}}
+  f('#3a2618',cx-3,H-24,6,7);f('#2b1d12',cx-2,H-23,4,5);
+  const br=(x1,y1,x2,y2)=>{const n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));for(let i=0;i<=n;i++){const x=Math.round(x1+(x2-x1)*i/n),y=Math.round(y1+(y2-y1)*i/n);f('#4a3428',x-2,y-1,4,3);f('#7a5236',x-1,y,2,1)}};
+  br(cx-2,H-46,cx-20,H-62);br(cx+2,H-48,cx+18,H-64);br(cx,H-48,cx+2,H-70);
+  const CL=[[36,30,22],[17,38,14],[55,38,15],[25,20,14],[48,18,14],[36,11,11],[9,47,8],[63,47,8],[36,44,14]],M=new Uint8Array(W*66);
+  for(let y=0;y<66;y++)for(let x=0;x<W;x++){let best=-1,bc=null;for(const cl of CL){const d=Math.hypot(x-cl[0],y-cl[1]),v=cl[2]-d;if(v>best){best=v;bc=cl}}if(best<0)continue;M[x+y*W]=1;
+    const nx=(x-bc[0])/bc[2],ny=(y-bc[1])/bc[2],l=-nx*.55-ny*.8+(R()-.5)*.3;f(l>.5?'#86c766':l>.12?'#5aa850':l>-.32?'#3f8a46':'#2f6b3a',x,y);if(R()<.06)f('#2f6b3a',x,y)}
+  for(let y=0;y<66;y++)for(let x=0;x<W;x++)if(M[x+y*W]&&(!x||!M[x-1+y*W]||x===W-1||!M[x+1+y*W]||!y||!M[x+(y-1)*W]||y===65||!M[x+(y+1)*W]))f('#24452a',x,y);
+  for(const vx of [12,20,29,44,51,60]){let y=65;while(y>0&&!M[vx+y*W])y--;const len=5+(vx*7)%8;for(let i=1;i<=len;i++)f(i%3?'#3f8a46':'#2f6b3a',vx,y+i)}
+  for(const [x,y] of [[cx-17,H-3],[cx+15,H-4],[cx-10,H-2],[cx+21,H-2]]){f('#e8f6fb',x,y-1,2,1);f('#79cff2',x,y,2,1);f('#4a3428',x,y+1,2,1)}
+  return c}
+// ---- ของที่หาได้ ----
+const CLUES20=[
+ {id:'note5',isl:'fly',th:'จดหมายใต้ต้นไม้ใหญ่',en:'Letter under the great tree',art:["kkkkkkkk","kwwwwwmk","kwrrrwmk","kwwwwwmk","kwSSwwmk","kwwwwwmk","kmmmmmmk","kkkkkkkk"],hint:['เกาะหิ่งห้อย · ใต้ต้นไม้พันปี','Firefly Isle · beneath the thousand-year tree'],
+  text:['แสงที่ฉันเห็นจากประภาคาร… ไม่ใช่ตะเกียงของใครเลย\n\nมันคือหิ่งห้อยนับร้อย ที่มารวมกันบนยอดต้นไม้พันปีต้นนี้ทุกคืน แล้วกะพริบพร้อมกันสามครั้ง เหมือนกำลังส่งสัญญาณ\n\nแต่ฉันไม่ได้อยู่คนเดียวบนเกาะนี้… รอบโคนต้นไม้มีรอยเท้าแปลก ๆ ไม่ใช่รอยเท้าของฉัน และไม่ใช่ของสัตว์ที่ฉันรู้จัก\n\nรอยเท้าเดินลงไปทางทะเล แล้วก็หายไป ฉันจะตามไปดู\n\n— ม.','The light I saw from the lighthouse… wasn\'t anyone\'s lamp at all.\n\nIt\'s hundreds of fireflies. Every night they gather at the top of this thousand-year tree and blink together, three times, like a signal.\n\nBut I\'m not alone on this island… around the roots there are strange footprints. Not mine, and not any animal I know.\n\nThey lead down to the sea, then vanish. I\'m going to follow them.\n\n— M.']},
+ {id:'fprint',isl:'fly',th:'รอยเท้าปริศนา',en:'Mysterious footprints',art:["kkkkkkkk","kwnwnwnk","kwwwwwwk","kwwnnnwk","kwwnnnwk","kwwwnwwk","kwwwwwwk","kkkkkkkk"],hint:['เกาะหิ่งห้อย · ปลายรอยเท้าที่ชายหาด','Firefly Isle · where the footprints end on the beach'],
+  text:['ร่างภาพรอยเท้าที่เจอไว้…\n\nรอยเท้าเล็ก ๆ มีสามนิ้ว เดินเรียงจากโคนต้นไม้พันปีลงมาจนถึงชายหาด แล้วหายไปที่ขอบน้ำ\n\nไม่ใช่รอยเท้าของ ม. และไม่ใช่ของสัตว์ตัวไหนที่เคยเห็นมาก่อน\n\nใครกันนะ…','A sketch of the footprints…\n\nSmall, three-toed prints, in a line from the roots of the thousand-year tree down to the beach. They vanish at the water\'s edge.\n\nThey aren\'t M.\'s, and they don\'t match any animal you\'ve seen.\n\nWho could it be…']}];
+CLUES20.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
+[{id:'amber',isl:'fly',cat:'wild',th:'ก้อนอำพัน',en:'Amber',art:["...kk...","..kOOk..",".kOooOk.","kOoyyoOk","kOoyooOk",".kOooOk.","..kOOk..","...kk..."],hint:['เกาะหิ่งห้อย · ใต้ต้นสน','Firefly Isle · under the pines']},
+ {id:'eleaf',isl:'fly',cat:'wild',th:'ใบไม้พันปี',en:'Ancient leaf',art:["....kk..","...kGgk.","..kGggk.",".kGglgk.","kGglgk..","kGggk...",".kkk....","k......."],hint:['เกาะหิ่งห้อย · ร่วงจากต้นไม้พันปี','Firefly Isle · fallen from the thousand-year tree']}].forEach(f=>{FINDS.push(f);ITEM[f.id]=f});
+// ---- สร้างเกาะ 64×64: ภูเขา 3 ชั้น + ต้นไม้พันปีบนยอด + ป่า + ทางรอยเท้าลงชายหาดอีกฝั่ง ----
+function genFly(){const R=rng(2626),cx=MW/2,cy=MH/2+1;shapeIsle(cx,cy,MW*.42,MH*.42,1.9,.85);const isG=(x,y)=>at(x,y)===GRASS;
+  const hx=Math.round(cx),hy=Math.round(cy-3);raiseHill(hx,hy,15,11,1.7,isG,true);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(HGT[x+y*MW]===2&&Math.hypot((x-hx)/4.6,(y-hy)/3.4)<1)HGT[x+y*MW]=3;
+  for(let p=0;p<3;p++)for(let y=1;y<MH;y++)for(let x=0;x<MW;x++){const i=x+y*MW;if(HGT[i]&&HGT[i]>hgt(x,y-1)&&HGT[i]>hgt(x,y+1))HGT[i]=hgt(x,y-1)}
+  findSpawn();const sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS);
+  let el=null;for(let t=0;t<40&&!el;t++){const x=hx-1+((t%5)-2),y=hy-1+(((t/5)|0)%4)-1;if([0,1,2].every(i=>HGT[x+i+y*MW]===3)&&HGT[x+1+(y+1)*MW]===3&&putBig(O_ELDER,x,y))el=[x,y]}
+  if(!el){el=[hx-1,hy-1];OBJ[el[0]+el[1]*MW]=O_ELDER;OBJ[el[0]+1+el[1]*MW]=O_FOOT;OBJ[el[0]+2+el[1]*MW]=O_FOOT}EXTRA.elder=el;
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=x+y*MW,m=MAP[i];if(OBJ[i]||isFace(x,y)||(Math.abs(x-sx)<2&&Math.abs(y-sy)<3))continue;if(Math.abs(x-el[0]-1)<4&&y>=el[1]-2&&y<=el[1]+2)continue;const r=R();
+    if(m===GRASS){if(r<.07)OBJ[i]=O_PINE;else if(r<.11)OBJ[i]=O_TREE;else if(r<.14)OBJ[i]=O_BUSH;else if(r<.165)OBJ[i]=O_MUSH;else if(r<.18)OBJ[i]=O_ROCK;else if(r<.3)OBJ[i]=O_TALL;else if(r<.35)OBJ[i]=O_FLOWER}
+    else if(m===SAND&&r<.04)OBJ[i]=O_ROCK}
+  const VX=el[0]+1,VY=el[1]+1;pathToView(sx,sy,VX,VY,true);
+  // ชายหาดฝั่งตรงข้ามท่าเรือ → ทางลงอีกเส้น (รอยเท้า)
+  let bb=null,bd=-1;for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(at(x,y)!==SAND||OBJ[x+y*MW]||HGT[x+y*MW])continue;let sea=false;for(const [a,c] of [[0,1],[1,0],[-1,0],[0,-1]])if(at(x+a,y+c)===SEA)sea=true;if(!sea)continue;const d=Math.hypot(x-sx,y-sy);if(d>bd){bd=d;bb=[x,y]}}
+  if(bb){pathToView(bb[0],bb[1],VX,VY,false)}OBJ[VX+VY*MW]=O_VIEW;
+  BASE.set(MAP);marshConnect(sx,sy);EXTRA.view=[VX,VY];
+  // รอยเท้า: จากหน้าต้นไม้ลงไปถึงชายหาด
+  EXTRA.prints=[];if(bb){const {D,PR}=bfs(VX,VY+1),tgt=bb[0]+bb[1]*MW;if(D[tgt]>=0){const path=[];let c=tgt;while(c>=0&&path.length<400){path.push(c);if(c===VX+(VY+1)*MW)break;c=PR[c]}path.reverse();
+    for(let k=0;k<path.length-1;k++){const a=path[k],n=path[k+1],x=a%MW,y=(a/MW)|0,dx=(n%MW)-x,dy=((n/MW)|0)-y,dir=dy<0?0:dx>0?1:dy>0?2:3,side=k%2?1:-1;if(OBJ[a]===O_STAIR)continue;
+      EXTRA.prints.push([x*TS+8+(dy?side*3:0),y*TS+9+(dx?side*2:0),dir])}EXTRA.fpEnd=bb}}
+  EXTRA.ffs=[];for(let k=0;k<200&&EXTRA.ffs.length<70;k++){const x=1+(R()*(MW-2)|0),y=1+(R()*(MH-2)|0);if(at(x,y)===GRASS)EXTRA.ffs.push([x*TS+8,y*TS+8,R()*6.28])}
+  const fe=EXTRA.fpEnd||[sx,sy];
+  EXTRA.finds=pickFinds(sx,sy,R,[['note5',(x,y)=>Math.abs(x-VX)<=3&&y>=VY&&y<=VY+2&&hgt(x,y)===3],['fprint',(x,y)=>Math.abs(x-fe[0])<=1&&Math.abs(y-fe[1])<=1],['eleaf',(x,y)=>hgt(x,y)>=2],['amber',(x,y)=>adjO(x,y,O_PINE)]])}
+// ---- วาด: ต้นไม้พันปี ----
+{const o0=drawObj11;drawObj11=function(x,y,o,list,Lt){if(o!==O_ELDER)return o0(x,y,o,list,Lt);const X=x*TS+24,Y=y*TS+15;
+  list.push([Y,()=>{if(!OS.elder)OS.elder=mkElder();castShadow(X,Y-1,44,70,Lt);ds(OS.elder,X,Y+1)}])}}
+// ---- รอยเท้า (พื้น) ----
+const FPS=[];{const up=[[0,0],[2,0],[4,0],[1,1],[2,1],[3,1],[1,2],[2,2],[3,2],[2,3]];for(let d=0;d<4;d++){const c=mk(5,5),b=c.getContext('2d');b.fillStyle='#4a3428';for(const [x,y] of up){const p=d===0?[x,y]:d===1?[4-y,x]:d===2?[4-x,4-y]:[y,4-x];b.fillRect(p[0],p[1],1,1)}FPS.push(c)}}
+{const dd0=drawDrops;drawDrops=function(){if(SCN==='fly'&&EXTRA.prints){g.globalAlpha=.55;for(const [x,y,d] of EXTRA.prints){if(!inView(x,y,8))continue;const tx=x/TS|0,ty=y/TS|0;if(FOG&&!FOG[tx+ty*MW])continue;g.drawImage(FPS[d],x-2,y-2)}g.globalAlpha=1}dd0()}}
+setInterval(()=>{try{if(SCN!=='fly'||!EXTRA.prints||S.fpSeen||CUT.on)return;for(const [x,y] of EXTRA.prints)if(Math.hypot(x-P.x,y-P.y)<26){S.fpSeen=1;save();toast(L('รอยเท้าเล็ก ๆ สามนิ้ว… ไม่ใช่รอยเท้าของเรา ลองเดินตามไปดู','Small three-toed footprints… not yours. Try following them'),4200);break}}catch(e){}},600);
+// ---- หิ่งห้อย (กลางคืน) ----
+{const gl0=drawGlows;drawGlows=function(Lt,x0,x1,y0,y1){if(SCN==='fly'&&Lt.dark>.15){g.fillStyle=`rgba(8,12,36,${Math.min(.4,Lt.dark*.55)})`;g.fillRect(cam.x-2,cam.y-2,VW+4,VH+4)}gl0(Lt,x0,x1,y0,y1);if(SCN!=='fly'||Lt.dark<=.15||rainNow())return;const k=Math.min(1,Lt.dark*1.5),sy=ffSync(T);g.save();g.globalCompositeOperation='lighter';
+  const dot=(x,y,a,big)=>{if(a<=.02||!inView(x,y,6))return;x=Math.round(x);y=Math.round(y);g.globalAlpha=a*.16;g.fillStyle='#c8f060';g.fillRect(x-3,y-3,7,7);g.globalAlpha=a*.4;g.fillRect(x-1,y-1,big?4:3,big?4:3);g.globalAlpha=Math.min(1,a*1.2);g.fillStyle='#fbffc8';g.fillRect(x,y,big?2:1,big?2:1)};
+  for(const [x,y,ph] of EXTRA.ffs||[]){const a=Math.pow(Math.max(0,Math.sin(T*1.6+ph*3)),2)*.9*k;dot(x+Math.sin(T*.7+ph)*10,y+Math.cos(T*.5+ph*1.3)*6-6,a,1)}
+  const el=EXTRA.elder;if(el){const cx=el[0]*TS+24,cy=el[1]*TS+15-66;if(inView(cx,cy,80)){
+    {const r=60,gr=g.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,`rgba(220,255,140,${(.12+.4*sy)*k})`);gr.addColorStop(1,'rgba(220,255,140,0)');g.globalAlpha=1;g.fillStyle=gr;g.fillRect(cx-r,cy-r,r*2,r*2)}
+    for(let i=0;i<170;i++){const a=i*2.399+T*.12*(i%2?1:-1),r=Math.sqrt((i+.5)/170);dot(cx+Math.cos(a)*36*r,cy+Math.sin(a)*24*r+Math.sin(T*1.3+i)*2,(.3+.15*Math.sin(T*3+i)+.8*sy*(i%5?1:.4))*k,i%3===0)}}}
+  g.restore()}}
+// ---- ในทะเล: แสงกะพริบผ่านหมอก (หลังจุดไฟประภาคาร) · เปิดแล้วเห็นต้นไม้ ----
+{const m0=drawSeaMist;drawSeaMist=function(){m0();const I=ISLE.fly,X=I.cx*TS+8,Y=I.cy*TS+4;if(!inView(X,Y,140))return;
+  if(I.open){if(!OS.elder)OS.elder=mkElder();g.drawImage(OS.elder,X-18,Y-38,36,48)}
+  const Lt=light();if(S.lampOn&&Lt.dark>.3&&!rainNow()){const sy=ffSync(T);if(sy>.05){g.save();g.globalCompositeOperation='lighter';const r=22,gr=g.createRadialGradient(X,Y-26,0,X,Y-26,r);gr.addColorStop(0,`rgba(230,255,150,${.8*sy})`);gr.addColorStop(1,'rgba(230,255,150,0)');g.fillStyle=gr;g.fillRect(X-r,Y-26-r,r*2,r*2);g.fillStyle='#f4ff9e';g.globalAlpha=sy;g.fillRect(X,Y-26,1,1);g.restore()}}}}
+// ---- แตะต้นไม้พันปี ----
+function flyTour(){const a=EXTRA.elder;if(!a)return;S.flySeen=1;save();
+  startTour({cap:L('ต้นไม้พันปี','The Thousand-Year Tree'),sub:L('แสงที่ตอบกลับมา… คือหิ่งห้อยนับร้อย','The light that answered… hundreds of fireflies'),
+    done:()=>toast(L('หิ่งห้อยกะพริบพร้อมกันสามครั้ง… เหมือนกำลังส่งสัญญาณ','The fireflies blink together, three times… like a signal'),4200)});
+  if(!CUT.on)return;CUT.path={cx:a[0]*TS+24,cy:a[1]*TS-40,rx:34,ry:18,a0:Math.PI/2};setZoom(Math.min(1,ZN-1))}
+function elderTap(){const night=light().dark>.3&&!rainNow();if(night&&!S.flySeen)return flyTour();
+  toast(night?L('หิ่งห้อยกะพริบพร้อมกันสามครั้ง… เหมือนกำลังส่งสัญญาณ','The fireflies blink together, three times… like a signal'):L('ต้นไม้ที่ใหญ่ที่สุดที่เคยเห็น… ลองกลับมาดูตอนกลางคืน','The biggest tree you\'ve ever seen… come back at night'),3800)}
+{const gt1=gatherTap;gatherTap=function(tx,ty){if(SCN==='fly'&&EXTRA.elder){const [ax,ay]=EXTRA.elder;if(tx>=ax-1&&tx<=ax+3&&ty>=ay-5&&ty<=ay){const p=plan(ax+1,ay+1);if(p&&!p.far){P.path=p;P.act={k:'elder'};mark={x:(ax+1)*TS+8,y:(ay+1)*TS+12,a:1};sfx('tap');return true}}}return gt1(tx,ty)}}
+{const v0=viewTour;viewTour=function(){if(SCN==='fly'&&light().dark>.3&&!rainNow()&&!S.flySeen)return flyTour();v0()}}
+{const h0=sceneHook12;sceneHook12=function(id){h0(id);if(id==='fly'&&!S.flyArr){S.flyArr=1;save();setTimeout(()=>toast(L('เกาะที่แสงตอบมา… บนยอดเขามีต้นไม้ใหญ่มาก','The island the light came from… a huge tree crowns the mountain'),4200),1600)}}}
 
 /* ================= sound ================= */
 let AC=null;
@@ -2821,7 +2904,7 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},RECIPES,MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+window.__g2={genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},RECIPES,MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
   set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},MAT,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},get MH(){return MH},walkable,useScene,goScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,
   openCraft,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,hurtToday,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
