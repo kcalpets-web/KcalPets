@@ -32,7 +32,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 #tip img{width:24px;height:24px;image-rendering:pixelated;flex:none}
 #shade{position:absolute;inset:0;background:rgba(74,52,40,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #shade.on{opacity:1;pointer-events:auto}
-#sheet{position:absolute;left:0;right:0;bottom:0;height:calc(var(--fh) * .66);background:var(--bg);border:3px solid var(--ink);border-bottom:0;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .22s ease;display:flex;flex-direction:column;z-index:10}
+#sheet{position:absolute;left:0;right:0;bottom:0;height:calc(var(--fh) * .78);background:var(--bg);border:3px solid var(--ink);border-bottom:0;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .22s ease;display:flex;flex-direction:column;z-index:10}
 #sheet.open{transform:none}
 #app.land #sheet{left:auto;top:0;height:auto;width:64%;border-radius:22px 0 0 22px;border-bottom:3px solid var(--ink);border-right:0;transform:translateX(105%)}#app.land #sheet.open{transform:none}#app.land .seeds,#app.land .letter{max-height:calc(var(--fh) * .6)}
 .sh-head{display:flex;align-items:center;gap:10px;padding:12px 12px 10px;border-bottom:2px solid var(--line)}
@@ -99,7 +99,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 .need{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;font-size:12px}.need span{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:1px 5px}.need img{width:18px;height:18px;image-rendering:pixelated}.need .short{color:#c0394a;border-color:#f3b4bc}
 .tag{font-size:11px;background:#efe3c8;border-radius:6px;padding:1px 5px;font-weight:500}.done{font-size:13px;opacity:.7;white-space:nowrap}.btn[disabled]{opacity:.5}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sbk{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:start}.stabs{position:sticky;top:0;display:flex;flex-direction:column;gap:5px;z-index:1;max-height:calc(var(--fh) * .66 - 92px);overflow-y:auto;padding-bottom:4px;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}#app.land .stabs{max-height:calc(var(--fh) - 92px)}.stabs .btn{flex:none;flex-direction:column;width:100%;padding:4px 2px;font-size:11px;line-height:1.1;white-space:nowrap;text-align:center;min-height:0;gap:2px;border-radius:10px}.stabs .btn img{width:20px;height:20px;image-rendering:pixelated}.smain{min-width:0}#app.land .smain .cards{grid-template-columns:repeat(2,1fr)}#app.land .page img.big{width:52px;height:52px}#app.land .page .pt{gap:8px}#app.land .page .tx{min-width:0}#app.land .sh-body{padding-left:8px;padding-right:8px}
+.sbk{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:start}.stabs{position:sticky;top:0;display:flex;flex-direction:column;gap:5px;z-index:1;max-height:calc(var(--fh) * .78 - 92px);overflow-y:auto;padding-bottom:4px;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}#app.land .stabs{max-height:calc(var(--fh) - 92px)}.stabs .btn{flex:none;flex-direction:column;width:100%;padding:4px 2px;font-size:11px;line-height:1.1;white-space:nowrap;text-align:center;min-height:0;gap:2px;border-radius:10px}.stabs .btn img{width:20px;height:20px;image-rendering:pixelated}.smain{min-width:0}#app.land .smain .cards{grid-template-columns:repeat(2,1fr)}#app.land .page img.big{width:52px;height:52px}#app.land .page .pt{gap:8px}#app.land .page .tx{min-width:0}#app.land .sh-body{padding-left:8px;padding-right:8px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
 .card img{width:48px;height:48px;image-rendering:pixelated;object-fit:contain}
 .card b{font-size:13px;line-height:1.2}.card small{font-size:11px;opacity:.75;line-height:1.25}
@@ -2115,7 +2115,8 @@ function recipeDropFix(){if(SCN==='home'||SCN==='sea')return;const dr=dropsHere(
 /* ===== v0.12b: สมุดบันทึก / สมุดคราฟ แยกกัน · แท็บหัวข้ออยู่ด้านข้าง ===== */
 function openCraft(cat){if(cat)craftCat=cat;openSheet('craft')}
 function bookHTML(){bookMode='log';if(bookTab==='friend')return sideTabs(logHTMLf());
-  return sideTabs(logHTML().replace(`data-tab="animal">${L('สัตว์','Animals')}</button>`,`data-tab="animal">${L('สัตว์','Animals')}</button><button class="btn w" data-tab="friend">${L('สัตว์ที่ช่วย','Helped')}</button>`))}
+  return sideTabs(mergeCount(logHTML()).replace(`data-tab="animal">${L('สัตว์','Animals')}</button>`,`data-tab="animal">${L('สัตว์','Animals')}</button><button class="btn w" data-tab="friend">${L('สัตว์ที่ช่วย','Helped')}</button>`))}
+function mergeCount(h){const m=h.match(/<div class="note">(\d+ \/ \d+)<\/div>/);if(!m)return h;h=h.replace(m[0],'');return h.replace(/(<div class="note">[^<]*?)(<\/div>)/,(a,b,c)=>`${b} · ${L('หมวดนี้','this page')} ${m[1]}${c}`)}
 function craftBookHTML(){bookMode='craft';return sideTabs(craftHTML())}
 function tabIc(k){try{return {crop:iconOf('carrot',2),fish:iconOf('mackerel',2),find:iconOf('shell',2),animal:iconOf('frog',2),friend:icon('heart',2),clue:iconOf('note1',2),
   tool:bigURL(MSP.axe,2),home:bigURL(MSP.tent,2),food:bigURL(MSP.f_soup,2),cloth:matIcon('fiber',2),med:matIcon('leaf',2)}[k]||icon('qm',2)}catch(e){return icon('qm',2)}}
