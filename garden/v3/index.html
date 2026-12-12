@@ -734,6 +734,15 @@ function makePawIcon(bg,word){word=word||'buddy';const n=90,c=mk(n,n),g=c.getCon
   const sc=2,gap=1;let w=0;for(const ch of word)w+=GL[ch][0].length+gap;w-=gap;let x0=Math.round((n-w*sc)/2);const y0=62;
   for(const ch of word){const G=GL[ch];for(let y=0;y<G.length;y++)for(let x=0;x<G[y].length;x++)if(G[y][x]==='#'){g.fillStyle='#4a3428';g.fillRect(x0+x*sc,y0+y*sc,sc,sc)}x0+=(G[0].length+gap)*sc}
   const o=mk(180,180),ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(c,0,0,180,180);return o.toDataURL('image/png')}
+/* ไอคอนรูปน้อง (หน้าตรง ×3) + ชื่อเกม */
+function makePetIcon(bg,breed,word){const n=90,c=mk(n,n),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle=bg||'#fff1d6';g.fillRect(0,0,n,n);
+  const Bq=BREED[breed]||B,sp=outlineSpr(petWalkGrid(Bq,'d',2),petPal(Bq)),k=4;
+  g.drawImage(sp,Math.round((n-sp.width*k)/2),63-sp.height*k,sp.width*k,sp.height*k);
+  const GL={b:["#....","#....","####.","#...#","#...#","#...#","####.",".....","....."],u:[".....",".....","#...#","#...#","#...#","#..##",".##.#",".....","....."],
+    d:["....#","....#",".####","#...#","#...#","#...#",".####",".....","....."],y:[".....",".....","#...#","#...#","#...#","#...#",".####","....#",".###."]};
+  word=word||'buddy';const sc=2,gap=1;let w=0;for(const ch of word)w+=GL[ch][0].length+gap;w-=gap;let x0=Math.round((n-w*sc)/2);const y0=68;
+  for(const ch of word){const G=GL[ch];for(let y=0;y<G.length;y++)for(let x=0;x<G[y].length;x++)if(G[y][x]==='#'){g.fillStyle='#4a3428';g.fillRect(x0+x*sc,y0+y*sc,sc,sc)}x0+=(G[0].length+gap)*sc}
+  const o=mk(180,180),ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(c,0,0,180,180);return o.toDataURL('image/png')}
 function makeIcon(v){const c=mk(45,45),g=c.getContext('2d');const F=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   const sky=['#8fd0ee','#9fd8f0','#b2e0f2','#c6e9f4','#d8f0f4'];for(let i=0;i<5;i++)F(sky[i],0,i*6,45,6);
   if(v==='b'){F('#ffe9a8',30,5,7,7);F('#fff4cf',31,6,5,5);}
@@ -747,7 +756,7 @@ function makeIcon(v){const c=mk(45,45),g=c.getContext('2d');const F=(col,x,y,w,h
     const hb=mk(hatC.width*2,hatC.height*2),hx=hb.getContext('2d');hx.imageSmoothingEnabled=false;hx.drawImage(hatC,0,0,hb.width,hb.height);g.drawImage(hb,(45-hb.width)>>1,py-5);
     for(const [x,y] of [[4,8],[38,12],[8,20]])g.drawImage(starC,x,y);for(const [x,y] of [[36,4],[2,15],[40,22]])g.drawImage(pinkC,x,y)}
   const o=mk(180,180),ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(c,0,0,180,180);return o.toDataURL('image/png')}
-window.__g3={icon:makeIcon,pawIcon:makePawIcon,audio:()=>AC&&AC.state,get S(){return S},pet,CH,doAct,findAct:()=>curAct&&curAct.k,tp:(x,z,th)=>{pet.x=x;pet.z=z;pet.y=gy(Math.floor(x),Math.floor(z));if(th!==undefined){pet.th=th;camYaw=th;first=true}},
+window.__g3={icon:makeIcon,petIcon:makePetIcon,pawIcon:makePawIcon,audio:()=>AC&&AC.state,get S(){return S},pet,CH,doAct,findAct:()=>curAct&&curAct.k,tp:(x,z,th)=>{pet.x=x;pet.z=z;pet.y=gy(Math.floor(x),Math.floor(z));if(th!==undefined){pet.th=th;camYaw=th;first=true}},
   say:()=>$('say').classList.contains('on'),next:nextSay,card:()=>$('card').classList.contains('on')&&cardK,cardBtn:()=>$('cbtn').onclick(),fade:()=>FADE.on,reach,save,
   get T(){return T},get H(){return H},get cam(){return camYaw},set cam(v){camYaw=v;first=true},get pitch(){return camPitch}};
 }
