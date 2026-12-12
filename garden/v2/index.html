@@ -105,7 +105,12 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 .card img{width:48px;height:48px;image-rendering:pixelated;object-fit:contain}
 .card b{font-size:13px;line-height:1.2}.card small{font-size:11px;opacity:.75;line-height:1.25}
 .card.un b{opacity:.55}
-.card.fc{position:relative}.card .fav{position:absolute;top:5px;right:5px;width:16px;height:14px}.card .btn.sm{margin-top:3px;padding:3px 12px;font-size:13px;min-height:0}
+.card.fc{position:relative}
+#petpop{position:absolute;display:none;flex-wrap:wrap;justify-content:center;max-width:236px;background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:4px;gap:2px;z-index:2;transform:translate(-50%,-100%)}
+#petpop.on{display:flex}
+#petpop button{position:relative;width:44px;height:46px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:11px;font-weight:700;color:var(--ink)}
+#petpop button img.f{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
+#petpop button img.h{position:absolute;top:0;right:1px;width:12px;height:11px;image-rendering:pixelated}.card .fav{position:absolute;top:5px;right:5px;width:16px;height:14px}.card .btn.sm{margin-top:3px;padding:3px 12px;font-size:13px;min-height:0}
 .found{display:flex;flex-direction:column;align-items:center;gap:4px}
 .found img{width:96px;height:96px;image-rendering:pixelated;object-fit:contain}.found .need img{width:28px;height:28px}.found .need span{padding:4px 8px}
 .found b{font-size:19px}.found p{margin:2px 0}.found small{opacity:.75}
@@ -151,7 +156,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
     <button class="ib" id="craftb" aria-label="craft"><img id="i-craft" alt=""></button>
     <button class="ib" id="gear" aria-label="settings"><img id="i-gear" alt=""></button>
   </div>
-  <div id="stage"><canvas id="cv"></canvas><div id="toast"></div><div id="tip"></div><div id="fade"></div><button class="btn y" id="dockb"></button>
+  <div id="stage"><canvas id="cv"></canvas><div id="toast"></div><div id="petpop"></div><div id="tip"></div><div id="fade"></div><button class="btn y" id="dockb"></button>
     <div id="fishui"><b></b><div class="bar pull"><span id="lb-pull"></span><div><i></i></div></div><div class="bar ten"><span id="lb-ten"></span><div><i></i></div></div></div>
     <div id="pbar"><div class="pacts"><button class="pa" id="psize"></button><button class="pa" id="pundo"></button><button class="pa" id="pdone"></button></div><div class="ptools" id="ptools"></div></div></div>
 <div id="shade"></div>
@@ -2066,7 +2071,7 @@ function bagHTML(){if(bagTab==='craft')bagTab='mat';const tabs=[['mat',L('วั
     h+=`<div class="note">${L('วัตถุดิบบางอย่างมีแค่บนบางเกาะ ออกเรือไปสำรวจดูนะ · ของงอกใหม่ใน 8 ชั่วโมง','Some materials only exist on certain islands, so set sail and explore · things grow back in 8 hours')}</div>`}
   else if(bagTab==='wear'){h+=wardHTML()}
   else if(bagTab==='food'){const fs=FOODS.filter(f=>inv(f.id)>0);
-    const pf=PETFAV[S.pet.kind]||[];h+=fs.length?`<div class="cards">${fs.map(f=>`<div class="card fc">${pf.includes(f.id)?`<img class="fav" src="${icon('heart',2)}" alt="">`:''}<img src="${bigURL(MSP[f.id],4)}" alt=""><b>${nm(f)}</b><small>× ${inv(f.id)}</small><button class="btn y sm" data-feed="${f.id}">${L('ป้อน','Feed')}</button></div>`).join('')}</div><div class="note" style="margin-top:10px">${L(`มีหัวใจ = ของโปรดของ${S.pet.name} · สัตว์ที่ชอบอาหารแต่ละอย่าง ดูในสมุดคราฟหน้าอาหาร · เจอสัตว์บาดเจ็บ แตะที่ตัวมันแล้วเลือกอาหารให้`,`Heart = ${S.pet.name}'s favourite · see which animals love each food in the craft book · tap an injured animal to give it food`)}</div>`
+    const pf=PETFAV[S.pet.kind]||[];h+=fs.length?`<div class="cards">${fs.map(f=>`<div class="card fc">${pf.includes(f.id)?`<img class="fav" src="${icon('heart',2)}" alt="">`:''}<img src="${bigURL(MSP[f.id],4)}" alt=""><b>${nm(f)}</b><small>× ${inv(f.id)}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">${L(`แตะที่${S.pet.name}เพื่อป้อน`,`Tap ${S.pet.name} to feed`)}</div>`
       :`<div class="note">${L('ยังไม่มีอาหาร · ทำได้ที่กองไฟบนเกาะบ้าน (ดูสมุดคราฟ หน้าอาหาร)','No food yet · cook at a campfire at home (see the Food pages of the craft book)')}</div>`}
   else{const ids=Object.keys(S.inv||{}).filter(k=>ITEM[k]&&ITEM[k].cat!=='animal'&&ITEM[k].cat!=='clue'&&inv(k)>0);
     h+=ids.length?`<div class="cards">${ids.map(k=>`<div class="card"><img src="${iconOf(k,4)}" alt=""><b>${nm(ITEM[k])}</b><small>× ${inv(k)}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">${L('ผัก ปลา และของป่า ใช้ทำอาหารได้ · เปลือกหอย ไม้ลอยน้ำ ใช้คราฟได้','Crops, fish and wild finds are cooking ingredients · shells and driftwood are crafting materials')}</div>`:`<div class="note">${L('ยังไม่มีของ','Nothing yet')}</div>`}
@@ -2200,6 +2205,19 @@ function wardHTML(){const Lk=wearLook(lookFull(S.look)),pal=lookPal(Lk),w=S.wear
     h+=`<div class="hd2">${L(th,en)}</div><div class="cyc wcy${one?' one':''}"><button class="ar" data-wcy="${k}" data-d="-1" aria-label="prev"><img src="${icon('arr_l',3)}" alt=""></button><div class="cvb"><img src="${img}" alt=""><div><b>${c?nm(c):L('ชุดเดิม','Default')}</b><small>${one?L('ยังไม่มีชิ้นอื่น · ทำได้ที่โต๊ะช่าง','Nothing else yet · make some at the workbench'):(i+1)+' / '+list.length}</small></div></div><button class="ar" data-wcy="${k}" data-d="1" aria-label="next"><img src="${icon('arr_r',3)}" alt=""></button></div>`}
   h+=`<div class="note" style="margin-top:8px">${n?L(`มีเสื้อผ้า ${n} จาก ${CLOTHES.length} ชิ้น · `,`${n} of ${CLOTHES.length} pieces · `):''}${L('ทำเสื้อผ้าได้ที่โต๊ะช่าง ดูในสมุดคราฟ หมวดเสื้อผ้า · กด ‹ › เพื่อเปลี่ยน · "ชุดเดิม" = ชุดที่เลือกตอนสร้างตัวละคร','Make clothes at the workbench (craft book, Clothes) · tap ‹ › to swap · "Default" = the outfit you picked when creating your character')}</div>`;
   return h}
+
+/* ---- v0.13b แตะน้อง = ลูบ + ฟองเลือกอาหาร ---- */
+function hidePetPop(){const e=$('petpop');if(e)e.classList.remove('on')}
+function petPop(){const e=$('petpop'),fs=FOODS.filter(f=>inv(f.id)>0);if(!e||!fs.length){hidePetPop();return}
+  const pf=PETFAV[S.pet.kind]||[];
+  e.innerHTML=fs.map(f=>`<button data-pfeed="${f.id}" aria-label="${nm(f)}"><img class="f" src="${bigURL(MSP[f.id],3)}" alt="">${pf.includes(f.id)?`<img class="h" src="${icon('heart',1)}" alt="">`:''}×${inv(f.id)}</button>`).join('');
+  const st=$('stage'),r=cv.getBoundingClientRect(),sr=st.getBoundingClientRect();
+  let x=r.left-sr.left+(pet.x-cam.x)/VW*r.width,y=r.top-sr.top+(pet.y-16-cam.y)/VH*r.height;
+  e.classList.add('on');const w=e.offsetWidth,h=e.offsetHeight;x=Math.max(w/2+6,Math.min(sr.width-w/2-6,x));y=Math.max(h+6,y);
+  e.style.left=x+'px';e.style.top=y+'px';clearTimeout(petPop.t);petPop.t=setTimeout(hidePetPop,6000)}
+{const p0=patPet;patPet=function(){p0();petPop()}}
+window.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#petpop'))hidePetPop()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pfeed]');if(!b)return;e.stopPropagation();hidePetPop();feedPet(b.dataset.pfeed)});
 
 /* ================= sound ================= */
 let AC=null;
@@ -2335,7 +2353,7 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+window.__g2={get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
   set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},MAT,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},get MH(){return MH},walkable,useScene,goScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,
   openCraft,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,hurtToday,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
