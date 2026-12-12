@@ -1424,7 +1424,13 @@ function drawMapC(){const c=$('mapc');if(!c)return;const k=Math.max(2,Math.floor
     b.font=`bold ${Math.max(10,k*3)}px Mali,sans-serif`;b.textAlign='center';b.fillStyle='#4a3428';b.fillText(I.open?nm(I):'???',I.cx*k,(I.cy-I.ry-2)*k)}
   const v=EXTRA.view;if(SCN!=='home'&&SCN!=='sea'&&v&&FOG[v[0]+v[1]*MW]){b.drawImage(SP.star,v[0]*k-5,v[1]*k-6,14,14)}
   if(DOCK){b.drawImage(SP.anchor,DOCK[0]/TS*k-7,DOCK[1]/TS*k-7,14,14)}
-  mapHook12(b,k);const px=P.x/TS*k,py=P.y/TS*k;b.fillStyle='#4a3428';b.fillRect(px-4,py-4,8,8);b.fillStyle='#ef5b63';b.fillRect(px-3,py-3,6,6)}
+  mapHook12(b,k);const px=Math.round(P.x/TS*k),py=Math.round(P.y/TS*k);mapFace(b,px,py)}
+// หน้าตัวละครบนแผนที่ (ป้ายกลม + หางชี้ตำแหน่ง · ใช้ชุดที่ใส่อยู่)
+function mapFace(b,px,py){const s=KID.d0;if(!s){b.fillStyle='#ef5b63';b.fillRect(px-3,py-3,6,6);return}
+  const W=30,H=26,x=px-W/2,y=py-H-6;b.fillStyle='#4a3428';b.fillRect(x+2,y,W-4,H);b.fillRect(x,y+2,W,H-4);b.fillRect(x+1,y+1,W-2,H-2);
+  b.fillRect(px-4,y+H-1,8,3);b.fillRect(px-2,y+H+2,4,2);b.fillRect(px-1,y+H+4,2,2);
+  b.fillStyle='#fff8ef';b.fillRect(x+3,y+2,W-6,H-4);b.fillRect(x+2,y+3,W-4,H-6);b.fillRect(px-3,y+H-2,6,3);b.fillRect(px-1,y+H+1,2,2);
+  b.imageSmoothingEnabled=false;b.drawImage(s,0,0,12,10,px-12,y+3,24,20)}
 function mapHTML(){let h=`<canvas id="mapc" class="mapc"></canvas>`;
   if(SCN!=='home'&&SCN!=='sea'){const its=isleItems(SCN).filter(o=>o.cat!=='animal'),an=isleItems(SCN).filter(o=>o.cat==='animal');let rev=0;for(let i=0;i<FOG.length;i++)rev+=FOG[i];
     h+=`<div class="note">${L('สำรวจแล้ว','Explored')} ${Math.round(rev/FOG.length*100)}% · ${L('ของที่ค้นพบ','Discoveries')} ${its.filter(o=>found(o.id)).length}/${its.length} · ${L('สัตว์ที่พบ','Animals seen')} ${an.filter(o=>found(o.id)).length}/${an.length}</div>
