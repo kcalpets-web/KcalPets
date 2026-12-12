@@ -182,7 +182,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m19';
+const VER='2.0.0-m20';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -832,6 +832,7 @@ function playerUpdate(dt){if(SCN==='sea'){sailUpdate(dt);return}
     else if(a.k==='bell')ringBell(a.i);
     else if(a.k==='chest')openChest();
     else if(a.k==='gsh')tapGsh(a.i);
+    else if(a.k==='peb')handPeb(a.x,a.y);
     else if(a.k==='boat'&&sailReady())sailUpDialog();
     else if(a.k==='boat'&&sailBlocked())rainSailMsg();
     else if(a.k==='boat')dialog(`<p><b>${L('ออกเรือไปสำรวจทะเล?','Set sail and explore the sea?')}</b></p><p>${L(S.pet.name+'จะไปด้วย','%s will come along').replace('%s',S.pet.name)}</p>${sailNeedHTML()}`,[[t('cancel'),'w',null],[L('ออกเรือ','Set sail'),'y',setSail]]);
@@ -1069,7 +1070,7 @@ function spawnDaily(force){if(SCN!=='home'){spawnIsle();return}const k=dayKey();
   const nb=3+((Math.random()*2)|0);for(let k=0;k<nb;k++)put(pickW([['shell',30],['driftwood',24],['coconut',16],['seaglass',15],['conch',3]]),beach);
   const nw=2+((Math.random()*2)|0);for(let k=0;k<nw;k++){const id=pickW([['mushroom',30],['feather',30],['clover',4],['acorn',nearTree.length?30:0],['berry',nearBush.length?30:0]]);
     put(id,id==='acorn'?nearTree:id==='berry'?nearBush:id==='mushroom'&&nearTree.length&&Math.random()<.7?nearTree:grass)}
-  for(let k=0;k<2;k++){put('branch',nearTree.length?nearTree:grass);put('pebble',beach)}
+  for(let k=0;k<3;k++){if(k<2)put('branch',nearTree.length?nearTree:grass);put('pebble',beach)}
   if(S.drops.length>20)S.drops=S.drops.slice(-20);save()}
 function drawDrops(){for(const d of dropsHere()){const x=d.x*TS+8,y=d.y*TS+13;if(!inView(x,y,16))continue;const s=ISP[d.id],bob=Math.round(Math.sin(T*2+d.x)*1);
   g.fillStyle='rgba(36,70,40,.2)';g.fillRect(x-4,y-1,9,2);ds(s,x,y-1+bob);if(((T*1.3+d.x*.7+d.y)%3)<.25){g.fillStyle='#fff';g.fillRect(x+3,y-s.height+bob,1,1);g.fillRect(x+2,y-s.height+1+bob,3,1);g.fillRect(x+3,y-s.height+2+bob,1,1)}}}
@@ -1562,7 +1563,7 @@ let GEN='';   // ฉากที่กำลังสร้าง/วาดพ�
  {id:'scrap',th:'เศษเหล็ก',en:'Scrap metal',pal:{x:'#8a8f98',X:'#5d6168',t:'#b8683a',T:'#8a4a2a',v:'#c9ced6'},art:["..kkkkk...",".kvxxxxkk.","kvxxtxxxXk","kxxtTtxxXk","kxxxtxxXXk",".kXXXXXXk.","..kkkkkk.."]}
 ].forEach(m=>{m.cat='mat';MATS.push(m);MAT[m.id]=m});
 const MSRC={branch:['ทุกเกาะ · ตกอยู่ตามพื้น · เก็บจากพุ่มไม้','Every island · on the ground · from bushes'],
- pebble:['ทุกเกาะ · ตามพื้น · ทุบหินก้อนใหญ่ (อีเตอร์)','Every island · on the ground · break boulders (pickaxe)'],
+ pebble:['ตามพื้น · แตะก้อนหินแคะได้ก้อนละ 1 ต่อวัน · มีอีเตอร์ทุบได้ 3','On the ground · tap a rock for 1 a day · a pickaxe breaks it for 3'],
  fiber:['ถอนหญ้าสูง · เกี่ยวกก (เคียว)','Pull tall grass · cut reeds (sickle)'],
  wood:['ตัดต้นไม้ ขอนไม้ (ขวาน)','Chop trees and logs (axe)'],
  leaf:['เก็บจากพุ่มไม้ · ตัดต้นไม้','Pick from bushes · chop trees'],
@@ -2842,6 +2843,15 @@ const CLUES22=[
   text:['เศษแผนที่เก่า ขอบกระดาษขาดหาย\n\nมีเกาะเล็ก ๆ วาดไว้หลายเกาะ บางเกาะดูคุ้นตา…\n\nแต่ที่มุมกระดาษ มีเกาะหนึ่งวาดด้วยเส้นประ ไม่มีชื่อ\nข้าง ๆ มีรอยเท้าสามนิ้วเล็ก ๆ วาดกำกับไว้\n\n…เกาะนั่นจะมีอยู่จริงไหมนะ?','An old map scrap, its edges torn away.\n\nSeveral small islands are drawn on it. Some look familiar…\n\nBut in one corner, an island is drawn in dotted lines, with no name.\nBeside it, a tiny three-toed footprint.\n\n…Does that island really exist?']}];
 CLUES22.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
 
+/* ===== v0.23: หาหินง่ายขึ้น — ไม่มีอีเต้อก็แคะเศษหินจากก้อนหินได้ ก้อนละ 1 ต่อวัน (บ้านด้วย) ===== */
+function handPeb(x,y){if(obj(x,y)!==O_ROCK)return;S.rockDay=S.rockDay||{};const k=SCN+':'+(x+y*MW);if(S.rockDay[k]===dayKey())return;S.rockDay[k]=dayKey();
+  for(const a in S.rockDay)if(S.rockDay[a]!==dayKey())delete S.rockDay[a];P.joy=.3;sfx('chop');
+  for(let i=0;k&&i<5;i++)part('puff',x*TS+8+(Math.random()-.5)*10,y*TS+6+Math.random()*4,{vy:-14,vx:(Math.random()-.5)*24,life:.4,c:'#c9c2b6'});gainMat('pebble',1,x*TS+8,y*TS+8);save()}
+{const gt4=gatherTap;gatherTap=function(tx,ty){if(SCN!=='sea'&&obj(tx,ty)===O_ROCK&&(SCN==='home'||!hasTool('pick'))){
+    S.rockDay=S.rockDay||{};if(S.rockDay[SCN+':'+(tx+ty*MW)]===dayKey()){toast(SCN==='home'||hasTool('pick')?L('ก้อนนี้แคะเศษหินไปแล้ววันนี้','Already took stones from this rock today'):L('ก้อนนี้แคะเศษหินไปแล้ววันนี้ · มีอีเตอร์จะทุบได้หลายก้อน','Already took stones from this rock today · a pickaxe gets you more'),2400);return true}
+    const p=planAdj(tx,ty);if(!p){toast(t('cantReach'));return true}P.path=p;P.act={k:'peb',x:tx,y:ty};mark={x:tx*TS+8,y:ty*TS+12,a:1};sfx('tap');return true}
+  return gt4(tx,ty)}}
+
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -3037,7 +3047,7 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},RECIPES,MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+window.__g2={handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},RECIPES,MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
   set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},MAT,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},get MH(){return MH},walkable,useScene,goScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,
   openCraft,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,hurtToday,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
