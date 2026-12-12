@@ -812,6 +812,7 @@ function playerUpdate(dt){if(SCN==='sea'){sailUpdate(dt);return}
     else if(a.k==='gather')startWork(a);
     else if(a.k==='bench')openCraft('tool');
     else if(a.k==='fire')openCraft('food');
+    else if(a.k==='tent')openCraft('med');
     else if(a.k==='boat'&&sailBlocked())rainSailMsg();
     else if(a.k==='boat')dialog(`<p><b>${L('ออกเรือไปสำรวจทะเล?','Set sail and explore the sea?')}</b></p><p>${L(S.pet.name+'จะไปด้วย','%s will come along').replace('%s',S.pet.name)}</p>`,[[t('cancel'),'w',null],[L('ออกเรือ','Set sail'),'y',setSail]]);
     else if(a.k==='fish')startFish(a.x*TS+8,a.y*TS+9,at(a.x,a.y)===WATER?(SCN==='marsh'?'marsh':'pond'):'sea')}}
@@ -861,7 +862,8 @@ cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&PT.size)resetTouch();PT.se
   if(dr){const p=plan(dr.x,dr.y);if(p&&!p.far){P.path=p;P.act={k:'pick',d:dr};mark={x:dr.x*TS+8,y:dr.y*TS+12,a:1};sfx('tap');return}}
   if(at(tx,ty)===SOIL&&!OBJ[tx+ty*MW]){const p=plan(tx,ty);if(p&&!p.far){P.path=p;P.act={k:'soil',x:tx,y:ty};mark={x:tx*TS+8,y:ty*TS+12,a:1};sfx('tap');return}}
   if(SCN==='home'){const bi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_BENCH);if(bi){const p=planAdj(bi[0],bi[1]);if(p){P.path=p;P.act={k:'bench'};mark={x:bi[0]*TS+8,y:bi[1]*TS+12,a:1};sfx('tap');return}}
-    const fi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_FIRE);if(fi){const p=planAdj(fi[0],fi[1]);if(p){P.path=p;P.act={k:'fire'};mark={x:fi[0]*TS+8,y:fi[1]*TS+12,a:1};sfx('tap');return}}}
+    const fi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_FIRE);if(fi){const p=planAdj(fi[0],fi[1]);if(p){P.path=p;P.act={k:'fire'};mark={x:fi[0]*TS+8,y:fi[1]*TS+12,a:1};sfx('tap');return}}
+    for(const [x,y] of [[tx,ty],[tx,ty+1]]){const an=obj(x,y)===O_TENT?[x,y]:obj(x,y)===O_FOOT?anchorOf(x,y):null;if(an&&obj(an[0],an[1])===O_TENT){const p=planAdj(x,y);if(p){P.path=p;P.act={k:'tent'};mark={x:x*TS+8,y:y*TS+12,a:1};sfx('tap');return}}}}
   if(gatherTap(tx,ty))return;
   if(wet(tx,ty)){if(!found('rod')){toast(L('ยังไม่มีคันเบ็ด… ลองเดินหาริมหาดดูสิ','No fishing rod yet… try looking along the beach'));return}
     const p=planFish(tx,ty);if(p){P.path=p;P.act={k:'fish',x:p.target[0],y:p.target[1]};sfx('tap');return}}
@@ -1551,7 +1553,7 @@ function matSil(id,k){const s=MAT[id]?MSP[id]:ISP[id],c=mk(s.width,s.height),b=c
 // ---- สูตรที่พัก ----
 RECIPES.forEach(r=>r.cc='tool');
 [{id:'campfire',th:'กองไฟ',en:'Campfire',at:'hand',o:O_FIRE,foot:[1,1],need:{branch:4,pebble:4},use:['ให้ความอบอุ่น สว่างตอนกลางคืน','Warm, and bright at night']},
- {id:'tent',th:'เต็นท์ใบไม้',en:'Leaf tent',at:'hand',o:O_TENT,foot:[2,1],need:{branch:4,leaf:8,fiber:4},use:['ที่พักหลังแรก กันแดดกันฝน','Your first shelter from sun and rain']},
+ {id:'tent',th:'เต็นท์ใบไม้',en:'Leaf tent',at:'hand',o:O_TENT,foot:[2,1],need:{branch:4,leaf:8,fiber:4},use:['ที่พักหลังแรก กันแดดกันฝน · ยืนข้างเต็นท์ทำยาได้','Your first shelter from sun and rain · make remedies beside it']},
  {id:'chime',th:'กระดิ่งลม',en:'Wind chime',at:'hand',o:O_CHIME,foot:[1,1],need:{shell:4,driftwood:1,fiber:2},use:['เปลือกหอยกระทบกันเบา ๆ เวลาลมพัด','Shells tinkle softly in the breeze']},
  {id:'bed',th:'เตียงฟาง',en:'Straw bed',at:'bench',o:O_BED,foot:[2,1],need:{wood:4,fiber:6,leaf:4},use:['ที่นอนนุ่ม ๆ ไว้งีบกลางแดด','A soft spot for a nap in the sun']},
  {id:'lantern',th:'โคมไฟ',en:'Lantern',at:'bench',o:O_LAMP,foot:[1,1],need:{scrap:2,resin:2,fiber:1},use:['จุดด้วยยางสน ส่องสว่างตอนกลางคืน','Burns pine resin and lights up the night']},
@@ -2029,7 +2031,7 @@ const LIKE={frog:['f_salad','f_soup'],duck:['f_soup','f_pie'],turtle:['f_salad',
   lizard:['f_datebar','f_salad'],fennec:['f_datebar','f_fish'],cat:['f_fish','f_stew'],pigeon:['f_pie','f_soup'],snail:['f_salad','f_soup']};
 const PETFAV={dog:['f_treat','f_stew'],cat:['f_fish','f_treat']};
 const nearFire=()=>{if(SCN!=='home')return false;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(obj(tx+i,ty+j)===O_FIRE)return true;return false};
-function craftOK(r){for(const k in r.need)if(invG(k)<r.need[k])return false;if(r.cc==='food'&&!knowR(r.id))return false;return r.at==='bench'?nearBench():r.at==='fire'?nearFire():true}
+function craftOK(r){for(const k in r.need)if(invG(k)<r.need[k])return false;if(r.cc==='food'&&!knowR(r.id))return false;return r.at==='bench'?nearBench():r.at==='fire'?nearFire():r.at==='tent'?nearTent():true}
 function doCraft(id){const r=MAT[id];if(!r||!craftOK(r)||(r.cc==='tool'&&!r.place&&hasTool(id))||(r.cc==='cloth'&&ownCl(id)))return;for(const k in r.need)useG(k,r.need[k]);
   if(r.cc==='cloth'){S.closet=S.closet||{};S.closet[id]=1;S.found=S.found||{};S.found[id]=1;S.wear=S.wear||{};S.wear[r.slot]=id;buildKid()}else if(r.cc==='food'||r.cc==='med'){addInv(id,1);S.found=S.found||{};S.found[id]=1}else if(r.place){S.made=S.made||{};S.made[id]=(S.made[id]||0)+1;$('ptools').dataset.built=''}else{S.tools=S.tools||{};S.tools[id]=1}
   sfx('found');save();const big=MSP[id].width>30;
@@ -2043,12 +2045,13 @@ function craftHTML(){let h=`<div class="tabs">${CCATS.map(([k,th,en])=>`<button 
   if(CSOON[craftCat]){h+=`<div class="page soon"><img src="${icon('qm',4)}" alt=""><b>${L('เร็ว ๆ นี้','Coming soon')}</b><p>${L(...CSOON[craftCat])}</p></div>`;return h}
   const food=craftCat==='food';
   if(food){const nf=nearFire();h+=`<div class="note">${nf?L('อยู่ข้างกองไฟ · ทำอาหารได้เลย','You\'re by the campfire · ready to cook'):L('ทำอาหารต้องยืนข้างกองไฟบนเกาะบ้าน (ทำกองไฟได้ในหน้าที่พัก) · อาหารใช้ป้อนน้องและช่วยสัตว์ที่บาดเจ็บ','Cooking needs you by a campfire at home (see Shelter) · feed your pet or help injured animals')}</div>`}
+  else if(craftCat==='med'){const nt=nearTent();h+=`<div class="note">${nt?L('อยู่ข้างเต็นท์ · ทำยาได้เลย','You\'re by the tent · ready to make remedies'):L('ทำยาต้องยืนข้างเต็นท์บนเกาะบ้าน (ทำเต็นท์ได้ในหน้าที่พัก) · ยาใช้รักษาสัตว์ที่ป่วยและน้องของเรา','Remedies are made beside a tent at home (see Shelter) · use them to treat sick animals and your pet')}</div>`}
   else{const nb=nearBench();h+=`<div class="note">${nb?L('อยู่ข้างโต๊ะช่าง · ทำได้ทุกอย่างในหน้านี้','You\'re at your workbench · everything here can be made'):L('ของที่มีป้าย "โต๊ะช่าง" ต้องยืนข้างโต๊ะช่างบนเกาะบ้าน','Pages marked "workbench" need you to stand by your workbench at home')}</div>`}
   for(const r of RECIPES.filter(r=>r.cc===craftCat)){
     if(food&&!knowR(r.id)){const R2=ITEM['r_'+r.id];h+=`<div class="page"><div class="pt"><img class="big" src="${matSil(r.id,4)}" alt=""><div class="tx"><b>???</b><small>${L('ยังไม่มีสูตรนี้ · กระดาษสูตรอยู่ที่','No recipe yet · the recipe card is on')} ${L(...R2.hint)}</small></div></div></div>`;continue}
     const own=(r.cc==='tool'&&!r.place&&hasTool(r.id))||(r.cc==='cloth'&&ownCl(r.id)),ok=craftOK(r),pl=r.place?leftN(r.id):0;
     h+=`<div class="page"><div class="pt"><img class="big" src="${bigURL(MSP[r.id],r.place&&MSP[r.id].width>30?2:4)}" alt=""><div class="tx"><b>${nm(r)}</b><small>${food?foodUse(r.id):L(...r.use)}</small>
-      <span class="tag">${r.at==='fire'?L('ทำที่กองไฟ','At the campfire'):r.at==='bench'?L('ทำที่โต๊ะช่าง','At the workbench'):L('ทำด้วยมือ ที่ไหนก็ได้','By hand, anywhere')}</span></div></div>
+      <span class="tag">${r.at==='tent'?L('ทำที่เต็นท์','At the tent'):r.at==='fire'?L('ทำที่กองไฟ','At the campfire'):r.at==='bench'?L('ทำที่โต๊ะช่าง','At the workbench'):L('ทำด้วยมือ ที่ไหนก็ได้','By hand, anywhere')}</span></div></div>
       <div class="mats">${Object.keys(r.need).map(k=>{const s=seenG(k),have=invG(k)>=r.need[k];return `<div class="mt ${have?'':'short'}"><img src="${s?iconG(k,3):matSil(k,3)}" alt=""><div><b>${s?nmOf(k):'???'} <span>${invG(k)}/${r.need[k]}</span></b><small>${L(...srcOf2(k))}</small></div></div>`}).join('')}</div>
       <div class="pf"><small>${r.place?L(`มีอยู่ ${(S.made&&S.made[r.id])||0} · ยังไม่ได้วาง ${Math.max(0,pl)} · วางที่เกาะบ้านด้วยพู่กัน`,`Owned ${(S.made&&S.made[r.id])||0} · not placed ${Math.max(0,pl)} · place it at home with the brush`):(food||r.cc==='med')?L(`มีอยู่ ${inv(r.id)}`,`You have ${inv(r.id)}`):''}</small>
       ${own?`<span class="done">${L('มีแล้ว','Owned')}</span>`:`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${food?L('ทำอาหาร','Cook'):L('ทำ','Make')}</button>`}</div></div>`}
@@ -2223,15 +2226,15 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* ===== v0.14: ยา · สัตว์หิว/ป่วย · น้องเป็นหวัด · ฝนตกออกเรือไม่ได้ · วันแรกฝนตก ===== */
 const MEDS=[
- {id:'m_band',th:'ผ้าพันแผล',en:'Bandage',at:'bench',need:{fiber:2,leaf:1},use:['รักษาขาเจ็บ','Treats a hurt leg'],
+ {id:'m_band',th:'ผ้าพันแผล',en:'Bandage',at:'tent',need:{fiber:2,leaf:1},use:['รักษาขาเจ็บ','Treats a hurt leg'],
   art:[".kkkkkkk..","kwwwwwwwk.","kwwwrwwwkk","kwwrrrwwkw","kwwwrwwwkk","kwwwwwwwk.",".kkkkkkk.."]},
- {id:'m_salve',th:'ขี้ผึ้งยางสน',en:'Pine-resin salve',at:'fire',isl:'shroom',need:{resin:1,leaf:2},use:['รักษาแผลถลอก','Treats a scrape'],
+ {id:'m_salve',th:'ขี้ผึ้งยางสน',en:'Pine-resin salve',at:'tent',isl:'shroom',need:{resin:1,leaf:2},use:['รักษาแผลถลอก','Treats a scrape'],
   art:["..kkkkk..",".kbbbbbk.","kkkkkkkkk","kyhyyyyYk","kyyyyyYYk","kYyyyyYOk",".kkkkkkk."]},
- {id:'m_gel',th:'เจลกระบองเพชร',en:'Cactus gel',at:'bench',isl:'desert',need:{cactus:2},use:['ช่วยคลายร้อน เมื่อโดนแดดมากไป','Cools down an overheated animal'],
+ {id:'m_gel',th:'เจลกระบองเพชร',en:'Cactus gel',at:'tent',isl:'desert',need:{cactus:2},use:['ช่วยคลายร้อน เมื่อโดนแดดมากไป','Cools down an overheated animal'],
   art:["...kkk...","...kwk...","..kkkkk..",".kgllggk.",".kglgggk.",".kgggGGk.",".kgggGGk.","..kkkkk.."]},
- {id:'m_tea',th:'ชาสมุนไพรหม้อดิน',en:'Clay-pot herb tea',at:'fire',isl:'marsh',need:{clay:1,leaf:2},use:['รักษาหวัด (น้องของเราก็ดื่มได้)','Treats a cold (your pet can drink it too)'],
+ {id:'m_tea',th:'ชาสมุนไพรหม้อดิน',en:'Clay-pot herb tea',at:'tent',isl:'marsh',need:{clay:1,leaf:2},use:['รักษาหวัด (น้องของเราก็ดื่มได้)','Treats a cold (your pet can drink it too)'],
   art:["..s..s....","...s..s...","kkkkkkkk..","kwnnnnwkkk","kwwwwwwk.k","kwwwwwwkkk",".kwwwwk...","..kkkk...."]},
- {id:'m_poul',th:'ยาพอกปะการัง',en:'Coral poultice',at:'bench',isl:'shore',need:{coral:1,leaf:2},use:['รักษาหนามตำ บวมแดง','Treats a thorn prick or a sting'],
+ {id:'m_poul',th:'ยาพอกปะการัง',en:'Coral poultice',at:'tent',isl:'shore',need:{coral:1,leaf:2},use:['รักษาหนามตำ บวมแดง','Treats a thorn prick or a sting'],
   art:["....kk...","..kkgGk..",".kglgGgk.","kglpPpGgk","kgpPpPpGk",".kgGgGgk.","..kkkkk.."]}];
 MEDS.forEach(m=>{m.cat='med';m.cc='med';MAT[m.id]=m;RECIPES.push(m)});
 delete CSOON.med;
@@ -2239,6 +2242,7 @@ const AILS={leg:{th:'ขาเจ็บ เดินกะเผลก',en:'A hu
   heat:{th:'ตัวร้อน โดนแดดมากไป',en:'Overheated from too much sun',med:'m_gel'},cold:{th:'เป็นหวัด จามฟุดฟิด',en:'A cold, all sniffly',med:'m_tea'},
   sting:{th:'โดนหนามตำ บวมแดง',en:'Pricked by a thorn, red and swollen',med:'m_poul'}};
 const AIL={frog:'cold',duck:'leg',turtle:'scrape',squirrel:'leg',hedgehog:'sting',crab:'sting',hermit:'scrape',lizard:'heat',fennec:'heat',cat:'scrape',pigeon:'leg',snail:'cold'};
+const nearTent=()=>{if(SCN!=='home')return false;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);for(let j=-2;j<=2;j++)for(let i=-3;i<=2;i++)if(obj(tx+i,ty+j)===O_TENT)return true;return false};
 const medOK=m=>!MAT[m].isl||!!(S.visited&&S.visited[MAT[m].isl]);
 // ---- ฝน: วันแรกของเกมฝนตกทั้งวัน · ฝนตก = ออกเรือจากเกาะบ้านไม่ได้ ----
 function firstDay(){try{if(!S)return false}catch(e){return false}
