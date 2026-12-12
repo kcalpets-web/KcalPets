@@ -2716,7 +2716,7 @@ function elderTap(){const night=light().dark>.3&&!rainNow();if(night&&!S.flySeen
 /* ===== v0.21: ขวดโหลปริศนา (วันละใบ ไม่สะสม · ผู้ส่งเป็นปริศนา) + ปริศนาแรก: ระฆังเมืองร้าง ===== */
 const JAR_ART=["..kkkkk..","..kbbbk..","..kBBBk..",".kkkkkkk.","kcwcccCck","kcwcmmcCk","kccmmmcCk","kccmymcCk","kccmmmcCk","kcccccCCk",".kkkkkkk."];
 let JARSP=null;
-const JAR_LINES=[['วันนี้ลมแรงชะมัด','So windy today'],['วันนี้อากาศดีนะ','Lovely weather today'],['ดาบฉันตกไปในน้ำ','I dropped my sword in the water'],['เกาะนี้มีเห็ดเยอะแยะเลย','So many mushrooms on this island'],['ขวดใกล้จะหมดแล้วนะ','I\'m almost out of jars']];
+const JAR_LINES=[['วันนี้ลมแรงชะมัด','So windy today'],['วันนี้อากาศดีนะ','Lovely weather today'],['ดาบฉันตกไปในน้ำ','I dropped my sword in the water'],['เกาะนี้มีเห็ดเยอะแยะเลย','So many mushrooms on this island'],['ขวดใกล้จะหมดแล้วนะ','I\'m almost out of jars'],['…เกาะนั่นจะมีอยู่จริงไหมนะ','…Does that island really exist?']];
 const jarDate=()=>{const d=new Date();return L(`${d.getDate()} ${['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][d.getMonth()]}`,`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getDate()}`)};
 const PUZZLES=[{id:'pz_bells',ok:()=>(S.dockBy&&('ruins' in S.dockBy))||found('note3')}];
 const nextPuzzle=()=>{const p=PUZZLES.find(p=>!found(p.id)&&p.ok());return p&&p.id};
