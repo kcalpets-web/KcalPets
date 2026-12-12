@@ -2378,6 +2378,12 @@ window.addEventListener('pointerdown',e=>{if(!CUT.on)return;e.stopPropagation();
 function viewTour(){const I=ISLE[SCN];startTour({cap:I?nm(I):'',sub:L('มองเห็นทั้งเกาะแล้ว!','The whole island, at last!'),
   done:()=>toast(L('มองเห็นทั้งเกาะแล้ว! แตะชื่อเกาะมุมซ้ายบนเพื่อดูแผนที่','You can see the whole island! Tap the island name to open the map'),3600)})}
 
+/* ---- v0.14d เกาะที่ขึ้นจุดชมวิวไม่ได้ (บันไดหาย) → ทำทาง+บันไดให้ตอนเข้าเกาะครั้งแรก ---- */
+function fixView(){const v=EXTRA&&EXTRA.view;if(!v||EXTRA.vfix||SCN==='home'||SCN==='sea')return;EXTRA.vfix=1;
+  const sx=Math.floor((LAND||SPAWN)[0]/TS),sy=Math.floor((LAND||SPAWN)[1]/TS),ok=()=>{const {D}=bfs(sx,sy);return D[v[0]+(v[1]+1)*MW]>=0||D[v[0]+v[1]*MW]>=0};
+  if(ok())return;pathToView(sx,sy,v[0],v[1],false);if(!ok()){const a=Math.floor(SPAWN[0]/TS),b=Math.floor(SPAWN[1]/TS);pathToView(a,b,v[0],v[1],false)}}
+{const h0=sceneHook12;sceneHook12=function(id){try{fixView()}catch(e){}h0(id)}}
+
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
