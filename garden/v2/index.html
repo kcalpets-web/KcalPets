@@ -183,7 +183,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m25';
+const VER='2.0.0-m26';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -882,7 +882,7 @@ cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&PT.size)resetTouch();PT.se
   if(at(tx,ty)===SOIL&&!OBJ[tx+ty*MW]){const p=plan(tx,ty);if(p&&!p.far){P.path=p;P.act={k:'soil',x:tx,y:ty};mark={x:tx*TS+8,y:ty*TS+12,a:1};sfx('tap');return}}
   if(SCN==='home'){const bi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_BENCH);if(bi){const p=planAdj(bi[0],bi[1]);if(p){P.path=p;P.act={k:'bench'};mark={x:bi[0]*TS+8,y:bi[1]*TS+12,a:1};sfx('tap');return}}
     const fi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_FIRE);if(fi){const p=planAdj(fi[0],fi[1]);if(p){P.path=p;P.act={k:'fire'};mark={x:fi[0]*TS+8,y:fi[1]*TS+12,a:1};sfx('tap');return}}
-    for(const [x,y] of [[tx,ty],[tx,ty+1]]){const an=obj(x,y)===O_TENT?[x,y]:obj(x,y)===O_FOOT?anchorOf(x,y):null;if(an&&obj(an[0],an[1])===O_TENT){const p=planAdj(x,y);if(p){P.path=p;P.act={k:'tent'};mark={x:x*TS+8,y:y*TS+12,a:1};sfx('tap');return}}}}
+    for(const [x,y] of [[tx,ty],[tx,ty+1]]){const an=obj(x,y)===O_TENT?[x,y]:obj(x,y)===O_FOOT?anchorOf(x,y):null;if(an&&obj(an[0],an[1])===O_TENT&&!bSite(an[0],an[1])){const p=planAdj(x,y);if(p){P.path=p;P.act={k:'tent'};mark={x:x*TS+8,y:y*TS+12,a:1};sfx('tap');return}}}}
   if(gatherTap(tx,ty))return;
   if(wet(tx,ty)){if(!found('rod')){toast(L('ยังไม่มีคันเบ็ด… ลองเดินหาริมหาดดูสิ','No fishing rod yet… try looking along the beach'));return}
     const p=planFish(tx,ty);if(p){P.path=p;P.act={k:'fish',x:p.target[0],y:p.target[1]};sfx('tap');return}}
@@ -1679,7 +1679,7 @@ function drawGlows(Lt,x0,x1,y0,y1){if(Lt.dark<=.05)return;const a=Math.min(1,Lt.
   for(let y=Math.max(0,y0-2);y<=Math.min(MH-1,y1+3);y++)for(let x=Math.max(0,x0-3);x<=x1;x++){const o=OBJ[x+y*MW];if(!o)continue;const X=x*TS+8,Y=y*TS+14;
     if(o===O_FIRE){const fl=.85+.15*Math.sin(T*11+x);g.globalCompositeOperation='lighter';g.globalAlpha=a*fl;g.drawImage(OS.glow,X-48,Y-56);g.globalAlpha=1;g.globalCompositeOperation='source-over';drawFlame(g,X,Y-4,x+y)}
     else if(o===O_LAMP){g.globalCompositeOperation='lighter';g.globalAlpha=a*.8;g.drawImage(OS.glow,X-40,Y-70,80,80);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#ffe88a';g.fillRect(X-3,Y-24,6,5)}
-    else if(o===O_BRICKH||o===O_HUT){const ws=o===O_BRICKH?[[X+16-26+9,Y+1-56+33,8,8],[X+16-26+37,Y+1-56+33,8,8]]:[[X+16-25+33,Y+1-46+28,7,6]];
+    else if((o===O_BRICKH||o===O_HUT)&&!bSite(x,y)){const ws=o===O_BRICKH?[[X+16-26+9,Y+1-56+33,8,8],[X+16-26+37,Y+1-56+33,8,8]]:[[X+16-25+33,Y+1-46+28,7,6]];
       for(const [wx,wy,ww,wh] of ws){g.fillStyle=`rgba(255,214,120,${.55+.45*a})`;g.fillRect(wx,wy,ww,wh);g.globalCompositeOperation='lighter';g.globalAlpha=a*.5;g.drawImage(OS.glow,wx+ww/2-24,wy+wh/2-20,48,48);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}}}
 
 /* ===== วางของที่ทำเอง (หลายช่อง) ===== */
@@ -2145,7 +2145,7 @@ const AILS={leg:{th:'ขาเจ็บ เดินกะเผลก',en:'A hu
   heat:{th:'ตัวร้อน โดนแดดมากไป',en:'Overheated from too much sun',med:'m_gel'},cold:{th:'เป็นหวัด จามฟุดฟิด',en:'A cold, all sniffly',med:'m_tea'},
   sting:{th:'โดนหนามตำ บวมแดง',en:'Pricked by a thorn, red and swollen',med:'m_poul'}};
 const AIL={frog:'cold',duck:'leg',turtle:'scrape',squirrel:'leg',hedgehog:'sting',crab:'sting',hermit:'scrape',lizard:'heat',fennec:'heat',cat:'scrape',pigeon:'leg',snail:'cold'};
-const nearTent=()=>{if(SCN!=='home')return false;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);for(let j=-2;j<=2;j++)for(let i=-3;i<=2;i++)if(obj(tx+i,ty+j)===O_TENT)return true;return false};
+const nearTent=()=>{if(SCN!=='home')return false;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);for(let j=-2;j<=2;j++)for(let i=-3;i<=2;i++)if(obj(tx+i,ty+j)===O_TENT&&!bSite(tx+i,ty+j))return true;return false};
 const medOK=m=>!MAT[m].isl||!!(S.visited&&S.visited[MAT[m].isl]);
 // ---- ฝน: วันแรกของเกมฝนตกทั้งวัน · ฝนตก = ออกเรือจากเกาะบ้านไม่ได้ ----
 function firstDay(){try{if(!S)return false}catch(e){return false}
@@ -2959,6 +2959,89 @@ setInterval(()=>{try{if(!S||!S.look||CUT.on||!firstDay()||S.firstDry===dayKey()|
   setTimeout(()=>toast(L('ฝนหยุดแล้ว! ท้องฟ้าแจ่มใส · แตะเรือเพื่อออกไปสำรวจเกาะอื่นได้เลย','The rain has stopped! Clear skies · tap the boat to go explore other islands'),5000),600)},2000);
 {const rs0=rainSailMsg;rainSailMsg=function(){rs0();if(!firstDay())return;const n=firstLeft(),p=$('dlg').querySelector('.found p');
   if(p)p.innerHTML=L('ฝนตกหนักทั้งวันเลย… ลองเก็บของบนเกาะบ้านให้ครบก่อน ฝนน่าจะหยุด','Heavy rain all day… try collecting everything on your home island first; the rain should stop by then')+(n>0?`<br><b>${L(`เหลืออีก ${n} ชิ้น`,`${n} left`)}</b>`:'')}}
+/* ===== v0.29: ของชิ้นใหญ่ใช้เวลาจริงในการสร้าง (เต็นท์ 30 นาที · กระท่อม 4 ชม. · บ้านอิฐ 8 ชม. · เรือใบ 12 ชม.) ===== */
+// บ้าน: คราฟ → วางด้วยพู่กัน → นั่งร้าน (S.sites['x,y']={id,end,dur}) → ครบเวลาแล้วอยู่เกาะบ้าน → คัตซีนสร้างเสร็จ (S.done[id]++)
+// เรือใบ: กดอัพเกรด → S.sailEnd · ระหว่างรอใช้เรือเล็กได้ · ครบเวลาแล้วอยู่ที่ท่าเรือ → boatCut
+const BUILDT={tent:30*6e4,hut:4*36e5,brickh:8*36e5,sail:12*36e5};
+const BLD_O={[O_TENT]:'tent',[O_HUT]:'hut',[O_BRICKH]:'brickh'};
+function bI(){if(!S)return;if(!S.done){S.done={};for(const id of ['tent','hut','brickh'])S.done[id]=(S.made&&S.made[id])||0}S.sites=S.sites||{};S.bpause=S.bpause||{}}
+const bSite=(x,y)=>SCN==='home'&&S&&S.sites&&S.sites[x+','+y]||null;
+function fmtLeft(ms){const m=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(m/60),mm=m%60;
+  return h?L(`${h} ชม.${mm?' '+mm+' นาที':''}`,`${h}h${mm?' '+mm+'m':''}`):L(`${mm} นาที`,`${mm}m`)}
+const durTxt=id=>{const ms=BUILDT[id],h=ms/36e5;return h>=1?L(`${h} ชั่วโมง`,`${h} hour${h>1?'s':''}`):L(`${ms/6e4} นาที`,`${ms/6e4} minutes`)};
+// คำอธิบายในสมุดคราฟ: บอกเวลาสร้าง
+for(const id of ['tent','hut','brickh']){const u=MAT[id].use;MAT[id].use=[u[0]+' · วางแล้วใช้เวลาสร้าง '+durTxt0(id,0),u[1]+' · takes '+durTxt0(id,1)+' to build once placed']}
+function durTxt0(id,en){const ms=BUILDT[id],h=ms/36e5;return en?(h>=1?`${h} hour${h>1?'s':''}`:`${ms/6e4} minutes`):(h>=1?`${h} ชั่วโมง`:`${ms/6e4} นาที`)}
+// ตรวจนั่งร้านที่ถูกลบ/ย้อนกลับ → เก็บเวลาที่เหลือไว้ใช้ตอนวางใหม่
+function bOrphans(){if(SCN!=='home'||!S.sites)return;for(const k in S.sites){const s=S.sites[k],[x,y]=k.split(',').map(Number);
+  if(!inb(x,y)||obj(x,y)!==MAT[s.id].o){(S.bpause[s.id]=S.bpause[s.id]||[]).push(Math.max(6e4,s.end-Date.now()));delete S.sites[k];save()}}}
+{const pa0=placeAt;placeAt=function(id,x,y,st){const ok=pa0(id,x,y,st);if(!ok||!BUILDT[id]||id==='sail'||SCN!=='home')return ok;bI();bOrphans();
+  const o=MAT[id].o;let n=0;for(const v of OBJ)if(v===o)n++;const ns=Object.values(S.sites).filter(s=>s.id===id).length;
+  if(n>(S.done[id]||0)+ns&&!S.sites[x+','+y]){const pz=S.bpause[id]&&S.bpause[id].length?S.bpause[id].shift():BUILDT[id];S.sites[x+','+y]={id,end:Date.now()+pz,dur:BUILDT[id]};save();
+    setTimeout(()=>toast(L(`เริ่มสร้าง${MAT[id].th}แล้ว · เสร็จในอีก ${fmtLeft(pz)}`,`Building the ${MAT[id].en.toLowerCase()} · ready in ${fmtLeft(pz)}`),3200),50)}
+  return ok}}
+// วาดนั่งร้าน
+const SCAF={nx:0};
+function drawSite(x,y,o,list,Lt,s){const X=x*TS+8,Y=y*TS+14,id=BLD_O[o],sp=OS[id],fw=MAT[id].foot[0]*TS,cx=X-8+fw/2,now=Date.now(),p=Math.min(1,Math.max(0,1-(s.end-now)/s.dur));
+  list.push([Y,()=>{const w=sp.width,h=sp.height,sh=Math.max(8,Math.round(h*(.22+.7*p))),L0=Math.round(cx)-(w>>1),fl=Math.round(cx-fw/2)+1,fr=Math.round(cx+fw/2)-1;
+    // ฐานราก: ดินอัด + ขอบหิน
+    g.fillStyle='#9b7a55';g.fillRect(fl,Y-7,fr-fl,9);g.fillStyle='#b89468';g.fillRect(fl+1,Y-6,fr-fl-2,3);g.fillStyle='#c9c2b6';for(let xx=fl;xx<fr;xx+=4){g.fillRect(xx,Y+1,3,2)}g.fillStyle='#8a8378';for(let xx=fl;xx<fr;xx+=4)g.fillRect(xx,Y+2,3,1);
+    const yt=Y+1-sh-5,xl=L0+1,xr=L0+w-3;
+    // คานหลัง (อยู่หลังตัวบ้าน)
+    g.fillStyle='#8a6440';for(let yy=Y-9;yy>yt+1;yy-=9)g.fillRect(xl,yy,xr-xl+2,2);
+    // ตัวบ้านที่ขึ้นมาแล้ว (ส่วนล่างของภาพจริง)
+    g.drawImage(sp,0,h-sh,w,sh,L0,Y+1-sh,w,sh);
+    // ขอบบนที่ยังไม่เสร็จ: แผ่นไม้รอติด
+    g.fillStyle='#c99a64';g.fillRect(L0+4,Y+1-sh-1,w-8,2);g.fillStyle='#8a6440';g.fillRect(L0+4,Y+1-sh+1,w-8,1);
+    // เสาหน้า + ค้ำทแยง + พื้นนั่งร้าน
+    g.fillStyle='#6a4a32';g.fillRect(xl,yt,2,Y+1-yt);g.fillRect(xr,yt,2,Y+1-yt);
+    g.fillStyle='#7a5638';for(let k=0;k<Math.min(10,Y-yt-4);k++){g.fillRect(xl+2+k,Y-2-k,1,1);g.fillRect(xr-1-k,Y-2-k,1,1)}
+    g.fillStyle='#b98a58';g.fillRect(xl-2,yt,6,2);g.fillRect(xr-2,yt,6,2);
+    // กองไม้/อิฐข้าง ๆ
+    if(id==='brickh'){g.fillStyle='#a8452e';for(let k=0;k<3;k++)g.fillRect(xr+5+(k&1)*2,Y-1-k*3,8,3);g.fillStyle='#d0705a';for(let k=0;k<3;k++)g.fillRect(xr+5+(k&1)*2,Y-1-k*3,8,1)}
+    else{g.fillStyle='#8a6440';for(let k=0;k<3;k++)g.fillRect(xr+5,Y-1-k*2,9,2);g.fillStyle='#c99a64';for(let k=0;k<3;k++)g.fillRect(xr+6,Y-1-k*2,7,1)}
+    // แถบความคืบหน้า
+    const bw=Math.min(30,w-6),bx=Math.round(cx-bw/2),by=yt-8;g.fillStyle='#4a3428';g.fillRect(bx-1,by-1,bw+2,5);g.fillStyle='#fff4dc';g.fillRect(bx,by,bw,3);g.fillStyle='#7cc46c';g.fillRect(bx,by,Math.max(1,Math.round(bw*p)),3);
+    if(T>=SCAF.nx&&!CUT.on){SCAF.nx=T+1.6+Math.random()*1.4;const hx=xl+Math.random()*(xr-xl),hy=Y-4-Math.random()*(Y-yt-6);
+      for(let k=0;k<3;k++)part('spark',hx,hy,{vy:-10-Math.random()*12,vx:(Math.random()-.5)*20,life:.4});part('puff',hx,hy+2,{vy:-6,vx:(Math.random()-.5)*6,life:.8,c:'rgba(235,225,205,.7)'});
+      if(Math.hypot(P.x-cx,P.y-Y)<110&&AC&&S.sound){tone(392,.05,'square',.018);tone(330,.05,'square',.014,.16)}}}])}
+{const d0=drawObj11;drawObj11=function(x,y,o,list,Lt){if(BLD_O[o]){const s=bSite(x,y);if(s)return drawSite(x,y,o,list,Lt,s)}return d0(x,y,o,list,Lt)}}
+// แตะนั่งร้าน → บอกเวลาที่เหลือ
+{const gt2=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&S.sites)for(const [x,y] of [[tx,ty],[tx,ty+1],[tx,ty+2]]){if(!inb(x,y))continue;const o=obj(x,y),an=BLD_O[o]?[x,y]:o===O_FOOT?anchorOf(x,y):null;const s=an&&bSite(an[0],an[1]);
+    if(s){sfx('tap');toast(L(`กำลังสร้าง${MAT[s.id].th}… อีก ${fmtLeft(s.end-Date.now())}`,`Building the ${MAT[s.id].en.toLowerCase()}… ${fmtLeft(s.end-Date.now())} left`),2800);return true}}
+  return gt2(tx,ty)}}
+// คัตซีนสร้างเสร็จ
+function builtCut(k){const s=S.sites[k];if(!s||CUT.on)return;const [x,y]=k.split(',').map(Number),fw=MAT[s.id].foot[0]*TS;
+  CUT.mode='built';CUT.z0=zoomI;CUT.on=true;CUT.t=0;CUT.flash=false;CUT.path=null;CUT.from=[P.x,P.y];CUT.site=k;CUT.sq=[x*TS+fw/2,y*TS-OS[s.id].height*.35];CUT.sid=s.id;
+  CUT.done=()=>toast(s.id==='tent'?L('เต็นท์พร้อมแล้ว · ยืนข้างเต็นท์เพื่อทำยาได้','The tent is ready · stand next to it to make remedies'):L('บ้านหลังใหม่พร้อมแล้ว · กลางคืนหน้าต่างจะมีไฟ','Your new home is ready · its windows glow at night'),3600);
+  P.path=[];P.act=null;mark=null;hidePetPop&&hidePetPop();if(FISH.st!=='idle')endFish();
+  const e=$('cut');e.innerHTML=`<div class="fl"></div><div class="cb t"><b>${nm(MAT[s.id])}</b></div><div class="cb b"><span>${L('สร้างเสร็จแล้ว!','All built!')}</span><small>${L('แตะเพื่อข้าม','Tap to skip')}</small></div>`;e.classList.add('on');$('app').classList.add('cutting')}
+function builtFin(){const k=CUT.site;if(!k||!S.sites[k])return;const s=S.sites[k];delete S.sites[k];S.done[s.id]=(S.done[s.id]||0)+1;save()}
+{const cc3=cutCam;cutCam=function(){if(CUT.mode!=='built')return cc3();const now=performance.now(),dt=cutLast?Math.min(.1,(now-cutLast)/1000):0;cutLast=now;CUT.t+=dt;const t=CUT.t,E=3.6;
+  const f=CUT.from,q=CUT.sq,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;let x,y;
+  if(t<1.1){const u=ease(t/1.1);x=f[0]+(q[0]-f[0])*u;y=f[1]+(q[1]-f[1])*u}else if(t<E-1.1){x=q[0];y=q[1]}else{const u=ease(Math.min(1,(t-(E-1.1))/1.1));x=q[0]+(f[0]-q[0])*u;y=q[1]+(f[1]-q[1])*u}
+  const cl=(v,m,view)=>m<view?Math.round((m-view)/2):Math.max(0,Math.min(m-view,v));cam.x=cl(Math.round(x-VW/2),MW*TS,VW);cam.y=cl(Math.round(y-VH/2),MH*TS,VH);
+  if(t>=1.3&&!CUT.flash){CUT.flash=true;builtFin();sfx('found');for(let k=0;k<16;k++)part('puff',q[0]+(Math.random()-.5)*50,q[1]+20-Math.random()*30,{vy:-8-Math.random()*10,vx:(Math.random()-.5)*24,life:.9});for(let k=0;k<12;k++)part('spark',q[0]+(Math.random()-.5)*44,q[1]-Math.random()*30,{vy:-25-Math.random()*20,vx:(Math.random()-.5)*30,life:.8});
+    const fl=$('cut').querySelector('.fl');if(fl){fl.style.opacity=.8;setTimeout(()=>fl.style.opacity=0,160)}}
+  const e=$('cut'),tb=e&&e.querySelector('.t b'),sb=e&&e.querySelector('.b span');if(tb)tb.style.opacity=t>1.4&&t<E-.4?1:0;if(sb)sb.style.opacity=t>1.7&&t<E-.4?1:0;
+  if(t>=E){cutLast=0;endTour()}}}
+{const e3=endTour;endTour=function(){if(CUT.on&&CUT.mode==='built'){builtFin();CUT.site=null}e3()}}
+// ---- เรือใบ: ใช้เวลา 12 ชม. ----
+{const sr0=sailReady;sailReady=function(){return !S.sailEnd&&sr0()}}
+sailUpDialog=function(){const r=MAT.sail;sfx('pop');
+  dialog(`<div class="found"><small>${L('อัพเกรดเรือ','Boat upgrade')}</small><img src="${bigURL(MSP.sail,5)}" alt=""><b>${nm(r)}</b><p>${L(...r.use)}</p><p><small>${sailNeedTxt()}</small></p><p><b>${L('ใช้เวลาติดใบเรือ 12 ชั่วโมง · ระหว่างนี้ใช้เรือลำเล็กได้','Fitting the sail takes 12 hours · you can still use the small boat meanwhile')}</b></p></div>`,
+    [[L('ยังก่อน','Not yet'),'w',null],[L('เริ่มสร้าง','Start building'),'y',()=>{if(!sailReady())return;for(const k in r.need)useG(k,r.need[k]);S.sailEnd=Date.now()+BUILDT.sail;save();sfx('chop');
+      setTimeout(()=>toast(L('เริ่มติดใบเรือแล้ว · เสร็จในอีก 12 ชม.','Started fitting the sail · ready in 12h'),3400),300)}]])};
+{const sn0=sailNeedHTML;sailNeedHTML=function(){if(S.sailEnd&&!(S.tools&&S.tools.sail))return `<p class="sneed"><b>${L('กำลังติดใบเรือ…','Fitting the sail…')}</b><br><small>${L(`อีก ${fmtLeft(S.sailEnd-Date.now())} · ใช้เรือลำเล็กไปก่อนได้`,`${fmtLeft(S.sailEnd-Date.now())} left · the small boat still works`)}</small></p>`;return sn0()}}
+{const db0=drawBoat;drawBoat=function(x,wy,left,riders){db0(x,wy,left,riders);if(!S.sailEnd||(S.tools&&S.tools.sail)||(CUT.on&&CUT.mode==='boat'))return;
+  const X=Math.round(x),Y=Math.round(wy),bob=Math.round(Math.sin(T*2.2+x*.01)),p=Math.min(1,Math.max(0,1-(S.sailEnd-Date.now())/BUILDT.sail));
+  g.fillStyle='#5a3e2a';g.fillRect(X,Y-34+bob,2,30);g.fillStyle='#8a6440';g.fillRect(X-8,Y-26+bob,18,2);g.fillStyle='#f6ecd6';const sh=Math.round(16*p);if(sh>0)g.fillRect(X+2,Y-24+bob,9,sh);
+  if(!riders&&SCN!=='sea'){const bw=22,bx=X-11,by=Y-42+bob;g.fillStyle='#4a3428';g.fillRect(bx-1,by-1,bw+2,5);g.fillStyle='#fff4dc';g.fillRect(bx,by,bw,3);g.fillStyle='#7cc46c';g.fillRect(bx,by,Math.max(1,Math.round(bw*p)),3)}}}
+// ตรวจทุกวินาที: นั่งร้านเสร็จ / เรือใบเสร็จ
+setInterval(()=>{try{if(!S||!S.look||CUT.on||dlgOpen||PM.on)return}catch(e){return}
+  if(SCN==='home'){bI();bOrphans();const k=Object.keys(S.sites).find(k=>S.sites[k].end<=Date.now());if(k)return builtCut(k)}
+  if(S.sailEnd&&!(S.tools&&S.tools.sail)&&Date.now()>=S.sailEnd&&SCN!=='sea'&&S.boatAt===SCN&&DOCK){delete S.sailEnd;S.tools=S.tools||{};S.tools.sail=1;SAILHIDE=true;save();boatCut()}},1000);
+setTimeout(()=>{try{if(S&&S.look)bI()}catch(e){}},1200);
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -3160,7 +3243,7 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={firstLeft,rainSailMsg,rainNow:()=>rainNow(),NIGHT,nightBegin,nightEnd,skyCut,get HOURO(){return HOUR_OVERRIDE},get Tm(){return T},PZACT,PZTAP,FROG,frogTap,frogSing,digAt,moundDig,slabOpen,sigOpen,sigSend,glowTap,pzS,handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+window.__g2={BUILDT,bSite,builtCut,bI,fmtLeft,placeAt:(...a)=>placeAt(...a),firstLeft,rainSailMsg,rainNow:()=>rainNow(),NIGHT,nightBegin,nightEnd,skyCut,get HOURO(){return HOUR_OVERRIDE},get Tm(){return T},PZACT,PZTAP,FROG,frogTap,frogSing,digAt,moundDig,slabOpen,sigOpen,sigSend,glowTap,pzS,handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
   set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},get MH(){return MH},walkable,useScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
   stroke(tool,pts,size){PM.tool=tool;PM.size=size||1;strokeBegin(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++){paintLine(PM.last[0],PM.last[1],pts[k][0],pts[k][1]);PM.last=pts[k]}strokeEnd(false);flushDirty()},
