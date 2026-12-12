@@ -457,15 +457,15 @@ $('cbtn').onclick=()=>{$('card').classList.remove('on');if(cardK==='end'){locati
   say([['',L('เช้านี้บ้านเงียบผิดปกติ','The house is too quiet this morning.')],[N(),L('เจ้าของไม่อยู่… มีแค่หมวกฟางวางไว้หน้าบ้าน','Their human is gone… only a straw hat by the door.')],['',L('ลองเดินไปดมหมวกดูสิ','Walk over and sniff the hat.')]])};
 
 /* ---------- ควบคุม ---------- */
-const joy={id:null,x:0,y:0,vx:0,vy:0},drag={id:null,x:0};let camYaw=0,camManual=0;const KEY={};
+const joy={id:null,x:0,y:0,vx:0,vy:0},drag={id:null,x:0,y:0};let camYaw=0,camManual=0,camPitch=.57;const KEY={};
 const stage=$('stage');
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('#say,#card,#act'))return;const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(x<r.width*.55&&joy.id===null){joy.id=e.pointerId;joy.x=x;joy.y=y;joy.vx=joy.vy=0;const j=$('joy');j.style.left=x+'px';j.style.top=y+'px';j.classList.add('on');$('knob').style.transform='';$('joyhint').style.display='none'}
-  else if(drag.id===null){drag.id=e.pointerId;drag.x=x}
+  else if(drag.id===null){drag.id=e.pointerId;drag.x=x;drag.y=y}
   stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(e.pointerId===joy.id){let dx=x-joy.x,dy=y-joy.y;const m=Math.hypot(dx,dy),M=44;if(m>M){dx*=M/m;dy*=M/m}joy.vx=dx/M;joy.vy=dy/M;$('knob').style.transform=`translate(${dx}px,${dy}px)`}
-  else if(e.pointerId===drag.id){camYaw+=(x-drag.x)*.012;drag.x=x;camManual=1.2}});
+  else if(e.pointerId===drag.id){camYaw+=(x-drag.x)*.012;camPitch=Math.max(.18,Math.min(1.2,camPitch+(y-drag.y)*.008));drag.x=x;drag.y=y;camManual=1.2}});
 const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.vx=joy.vy=0;$('joy').classList.remove('on')}if(e.pointerId===drag.id)drag.id=null};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{KEY[e.key.toLowerCase()]=1;if(e.key===' '||e.key==='e'||e.key==='Enter'){if($('say').classList.contains('on'))nextSay();else doAct()}});
@@ -505,7 +505,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;camMa
   const ph=Math.floor(tt*2.5);if(ph!==wph){wph=ph;drawWater(ph);seaT.needsUpdate=true;strT.needsUpdate=true}
   strT.offset.x=Math.floor(tt*6)/32;
   // กล้อง
-  const D0=7.2,H0=4.6;const tx=pet.x-Math.sin(camYaw)*D0,tz=pet.z+Math.cos(camYaw)*D0,ty=pet.y+H0;
+  const RR=8.5,D0=RR*Math.cos(camPitch),H0=RR*Math.sin(camPitch);const tx=pet.x-Math.sin(camYaw)*D0,tz=pet.z+Math.cos(camYaw)*D0,ty=Math.max(pet.y+H0,gy(Math.floor(tx),Math.floor(tz))+.7,1.2);
   if(first){cpos.set(tx,ty,tz);clook.set(pet.x+Math.sin(camYaw)*1.6,pet.y+.4,pet.z-Math.cos(camYaw)*1.6);first=false}
   cpos.lerp(new THREE.Vector3(tx,ty,tz),Math.min(1,dt*6));clook.lerp(new THREE.Vector3(pet.x+Math.sin(camYaw)*1.6,pet.y+.4,pet.z-Math.cos(camYaw)*1.6),Math.min(1,dt*8));
   cam.position.copy(cpos);cam.lookAt(clook);
@@ -516,7 +516,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;camMa
   actUI();R3.render(scene,cam);requestAnimationFrame(frame)}
 resize();hudUI();showCard('start');requestAnimationFrame(frame);
 window.__g3={S,pet,doAct,findAct:()=>curAct&&curAct.k,tp:(x,z,th)=>{pet.x=x;pet.z=z;pet.y=gy(Math.floor(x),Math.floor(z));if(th!==undefined){pet.th=th;camYaw=th;first=true}},
-  say:()=>$('say').classList.contains('on'),next:nextSay,start:()=>$('cbtn').onclick(),H,T,BLK,SP,get cam(){return camYaw},set cam(v){camYaw=v;first=true}};
+  say:()=>$('say').classList.contains('on'),next:nextSay,start:()=>$('cbtn').onclick(),H,T,BLK,SP,get cam(){return camYaw},set cam(v){camYaw=v;first=true},get pitch(){return camPitch}};
 }
 </script>
 </body>
