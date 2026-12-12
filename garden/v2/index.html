@@ -177,7 +177,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m11';
+const VER='2.0.0-m12';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -2486,6 +2486,65 @@ function sfx(k){if(!AC)return;({tap:()=>tone(700,.05,'triangle',.05),pet:()=>{to
   cast:()=>tone(600,.18,'sine',.06,0,300),plop:()=>tone(500,.12,'sine',.07,0,180),chop:()=>{tone(220,.05,'square',.05,0,140);tone(160,.06,'triangle',.06,.02,90)},dig:()=>tone(140,.1,'triangle',.07,0,90),rip:()=>{for(let i=0;i<3;i++)tone(900+i*120,.03,'square',.03,i*.03,700)},flap:()=>{for(let i=0;i<3;i++)tone(200,.05,'triangle',.05,i*.09,140)},
   woof:()=>{tone(330,.09,'square',.06,0,220);tone(310,.1,'square',.06,.15,200)},meow:()=>tone(720,.3,'sine',.08,0,520),bite:()=>{tone(880,.08,'square',.06);tone(880,.08,'square',.06,.12)},snap:()=>tone(300,.2,'sawtooth',.06,0,120)}[k]||(()=>{}))()}
 
+/* ===== v0.16: เสียงธรรมชาติ (สร้างด้วย WebAudio · ไม่มีไฟล์เสียง) =====
+   ชั้นต่อเนื่อง: คลื่น ลม ฝน ไฟ · เหตุการณ์สุ่ม: นก จิ้งหรีด กบ นางนวล นกฮูก ฟ้าร้อง ไฟปะทุ */
+const AMB={on:false,m:null,L:{},nb:null,next:{},sw:0,wv:0,lv:{}};
+const ambOK=()=>!!(AC&&S.sound&&S.amb!==false&&!document.hidden);
+function ambNoise(){const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+function ambLayer(k,fs){const src=AC.createBufferSource();src.buffer=AMB.nb;src.loop=true;src.loopStart=Math.random();let n=src;
+  for(const [type,f,q] of fs){const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;n.connect(fl);n=fl;(AMB.L[k+'F']=AMB.L[k+'F']||[]).push(fl)}
+  const gn=AC.createGain();gn.gain.value=0;n.connect(gn);gn.connect(AMB.m);src.start(0,Math.random()*1.5);AMB.L[k]=gn}
+function ambStart(){if(AMB.on||!AC)return;AMB.on=true;AMB.nb=ambNoise();AMB.m=AC.createGain();AMB.m.gain.value=1.6;AMB.m.connect(AC.destination);
+  ambLayer('wave',[['lowpass',380,.6]]);ambLayer('foam',[['bandpass',2200,.5]]);ambLayer('wind',[['bandpass',500,.9]]);ambLayer('whis',[['bandpass',1100,14]]);
+  ambLayer('rain',[['highpass',900],['lowpass',6500]]);ambLayer('fire',[['lowpass',260,.7]])}
+function ambSet(k,v,tau){const gn=AMB.L[k];if(!gn)return;v=Math.max(0,v);if(Math.abs((AMB.lv[k]||0)-v)<.0002)return;AMB.lv[k]=v;gn.gain.setTargetAtTime(v,AC.currentTime,tau||.6)}
+// เสียงสั้นที่ส่งเข้าช่องบรรยากาศ
+function aTone(f,d,type,vol,when,f2,lp){const t0=AC.currentTime+(when||0),o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+  gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(vol,t0+Math.min(.03,d*.3));gn.gain.exponentialRampToValueAtTime(.0005,t0+d);let n=o;
+  if(lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}n.connect(gn);gn.connect(AMB.m);o.start(t0);o.stop(t0+d+.05)}
+function aBurst(d,vol,when,type,f,q,att){const t0=AC.currentTime+(when||0),src=AC.createBufferSource();src.buffer=AMB.nb;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;
+  const gn=AC.createGain();gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(vol,t0+(att||.003));gn.gain.exponentialRampToValueAtTime(.0005,t0+d);src.connect(fl);fl.connect(gn);gn.connect(AMB.m);src.start(t0,Math.random()*1.5);src.stop(t0+d+.05)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const AEV={
+  bird(){const v=Math.random(),pan=rnd(.6,1);if(v<.4){const f=rnd(2600,3600);for(let i=0;i<3+Math.floor(rnd(0,3));i++)aTone(f*rnd(.95,1.08),.09,'sine',.035*pan,i*.13,f*1.25)}
+    else if(v<.75){const f=rnd(1800,2400);aTone(f,.22,'sine',.035*pan,0,f*1.5);aTone(f*1.4,.28,'sine',.03*pan,.28,f*.9)}
+    else{const f=rnd(3200,4200);for(let i=0;i<6;i++)aTone(f,.04,'triangle',.02*pan,i*.06,f*.8)}},
+  cricket(){const f=rnd(4100,4700);for(let r=0;r<2;r++)for(let i=0;i<3;i++)aTone(f,.03,'sine',.012,r*.45+i*.055)},
+  frog(){const f=rnd(110,170),n=2+Math.floor(rnd(0,3));for(let i=0;i<n;i++)aTone(f,.14,'square',.045,i*.2,f*.75,520)},
+  gull(){const n=2+Math.floor(rnd(0,2));for(let i=0;i<n;i++)aTone(rnd(1200,1450),.32,'sawtooth',.018,i*.38,rnd(800,950),1900)},
+  owl(){aTone(420,.35,'sine',.035,0,380);aTone(400,.55,'sine',.04,.55,340)},
+  crack(){for(let i=0,n=1+Math.floor(rnd(0,3));i<n;i++)aBurst(rnd(.01,.04),rnd(.05,.12),i*rnd(.02,.08),'highpass',1800)},
+  thunder(){const w=rnd(.2,1.5);aBurst(4.5,.5,w,'lowpass',160,.5,.35);aBurst(1.2,.18,w,'lowpass',500,.5,.05)}};
+function ambEv(k,lo,hi,ok){const now=performance.now()/1000;if(!ok){AMB.next[k]=0;return}if(!AMB.next[k]){AMB.next[k]=now+rnd(lo*.3,hi*.6);return}if(now>=AMB.next[k]){AMB.next[k]=now+rnd(lo,hi);AEV[k]()}}
+// สัดส่วนน้ำทะเลรอบตัว (0–1) · หาไฟใกล้ตัว
+function ambAround(){if(SCN==='sea')return {sea:1,fire:0};const px=Math.floor(P.x/TS),py=Math.floor(P.y/TS);let s=0,n=0,fire=0;
+  for(let j=-10;j<=10;j+=2)for(let i=-10;i<=10;i+=2){const x=px+i,y=py+j;n++;if(!inb(x,y)||at(x,y)===SEA)s+=1-Math.hypot(i,j)/16}
+  for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++)if(obj(px+i,py+j)===O_FIRE){const d=Math.hypot(i,j);fire=Math.max(fire,1-d/6)}
+  return {sea:Math.min(1,s/n*3),fire}}
+function ambTick(){if(!AC)return;if(!ambOK()){if(AMB.on)for(const k of ['wave','foam','wind','whis','rain','fire'])ambSet(k,0,.3);return}
+  if(!AMB.on)ambStart();if(AC.state==='suspended')return;
+  const t=performance.now()/1000,Lt=light(),night=Lt.phase==='night',dusk=Lt.phase==='dusk'||Lt.phase==='dawn',rain=rainNow(),cut=typeof CUT!=='undefined'&&CUT.on;
+  const A=ambAround(),isl=SCN;
+  // คลื่น: ซัดเข้าเป็นจังหวะ ~7–9 วิ
+  const ph=(t/8+Math.sin(t*.13)*.2)%1,sw=Math.pow(Math.sin(ph*Math.PI),2);
+  ambSet('wave',A.sea*(.10+.22*sw),.5);ambSet('foam',A.sea*.035*Math.pow(sw,3),.4);
+  // ลม: ขึ้นลงช้า ๆ · ทะเลทรายแรงกว่า มีเสียงหวีด
+  const gust=.5+.3*Math.sin(t*.21)+.2*Math.sin(t*.53+1);const wf=AMB.L.windF;if(wf)wf[0].frequency.setTargetAtTime(380+260*gust,AC.currentTime,1.5);
+  ambSet('wind',(isl==='desert'?.09:isl==='sea'?.03:.035)*gust*(rain?1.3:1),1.2);ambSet('whis',isl==='desert'?.012*Math.max(0,gust-.55)*3:0,1);
+  if(AMB.L.whisF)AMB.L.whisF[0].frequency.setTargetAtTime(900+400*gust,AC.currentTime,2);
+  ambSet('rain',rain?.08:0,1.5);ambSet('fire',A.fire*.12,.5);
+  // เหตุการณ์สุ่ม
+  ambEv('bird',3,9,!rain&&!night&&Lt.dark<.12&&isl!=='sea'&&isl!=='desert'&&A.sea<.85);
+  ambEv('cricket',.9,2.2,(night||Lt.phase==='dusk'&&Lt.dark>.05)&&!rain&&isl!=='sea');
+  ambEv('frog',2,6,(night||rain)&&(isl==='marsh'||isl==='home'&&night));
+  ambEv('gull',9,22,!night&&!rain&&(isl==='sea'||isl==='shore'||isl==='light'||A.sea>.4));
+  ambEv('owl',14,30,night&&!rain&&(isl==='shroom'||isl==='marsh'||isl==='home'));
+  ambEv('crack',.08,.6,A.fire>.15);
+  ambEv('thunder',25,70,rain&&!cut)}
+setInterval(()=>{try{ambTick()}catch(e){}},250);
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend&&AC.suspend();else if(S.sound)AC.resume&&AC.resume()});
+addEventListener('pointerdown',()=>{if(AC&&AC.state==='suspended'&&S.sound&&!document.hidden)AC.resume()},true);
+
 /* ================= UI ================= */
 let toastTm=0;
 function toast(m,ms){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>el.classList.remove('on'),ms||1900)}
@@ -2512,6 +2571,7 @@ function refreshSheet(){if(!sheetKind)return;const b=$('shbody');$('backb').text
   if(sheetKind==='settings'){$('shtitle').textContent=t('settings');$('shicon').src=icon('gear',3);const B=BREED[S.pet.breed];
     h+=`<div class="row"><div class="tx"><b>${t('lang')}</b></div><div class="seg"><button class="btn ${S.lang==='th'?'y':'w'}" data-lang="th">ไทย</button><button class="btn ${S.lang==='en'?'y':'w'}" data-lang="en">English</button></div></div>
       <div class="row"><div class="tx"><b>${t('sound')}</b></div><div class="seg"><button class="btn ${S.sound?'y':'w'}" data-snd="1">${t('on')}</button><button class="btn ${!S.sound?'y':'w'}" data-snd="0">${t('off')}</button></div></div>
+      <div class="row"><div class="tx"><b>${L('เสียงธรรมชาติ','Nature sounds')}</b><small>${L('คลื่น ลม ฝน นก จิ้งหรีด','Waves, wind, rain, birds, crickets')}</small></div><div class="seg"><button class="btn ${S.amb!==false?'y':'w'}" data-amb="1">${t('on')}</button><button class="btn ${S.amb===false?'y':'w'}" data-amb="0">${t('off')}</button></div></div>
       <div class="row"><img class="ic" src="${kidIcon()}"><div class="tx"><b>${L('แต่งตัว','Outfit')}</b><small>${L('เปลี่ยนสีผิว ทรงผม และชุด','Change skin, hair and clothes')}</small></div><button class="btn y" data-look="1">${L('แต่งตัว','Change')}</button></div>
       <div class="row"><img class="ic" src="${petIcon(B)}"><div class="tx"><b>${escH(S.pet.name)}</b><small>${nm(B)} · ${L('ลูบหัวแล้ว','Pats')} ${S.pats||0}</small></div><button class="btn w" data-rename="1">${L('เปลี่ยนชื่อ','Rename')}</button></div>
       <div class="row"><div class="tx"><b>${t('reset')}</b><small>v${VER}</small></div><button class="btn pink" data-reset="1">${t('reset')}</button></div>`}
@@ -2530,6 +2590,7 @@ $('shbody').addEventListener('click',e=>{const el=e.target.closest('button');if(
   if(d.craft){doCraft(d.craft);refreshSheet();return}
   if(d.lang){S.lang=d.lang;document.documentElement.lang=d.lang;$('tip').dataset.k=''}
   else if(d.snd){S.sound=d.snd==='1';if(S.sound)audioInit()}
+  else if(d.amb){S.amb=d.amb==='1';if(S.amb&&!S.sound){S.sound=true;audioInit()}}
   else if(d.look){closeSheet();openNew('look');return}
   else if(d.rename){dialog(`<p><b>${L('ตั้งชื่อใหม่','New name')}</b></p><input class="inp" id="rn" maxlength="12" value="${escH(S.pet.name)}">`,[[t('cancel'),'w',null],[t('ok'),'y',()=>{const v=$('rn').value.trim();if(v)S.pet.name=v;save();refreshSheet()}]]);return}
   else if(d.reset){dialog(`<p>${t('resetQ')}</p>`,[[t('cancel'),'w',null],[t('ok'),'pink',()=>{try{localStorage.removeItem(KEY)}catch(e){}const lang=S.lang;S=fresh();S.lang=lang;for(const k in SCX)delete SCX[k];SCN='';useScene('home');PM.undo=[];closeSheet();openNew('')}]]);return}
@@ -2609,7 +2670,7 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+window.__g2={AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
   set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},MAT,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},get MH(){return MH},walkable,useScene,goScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,
   openCraft,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,hurtToday,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
