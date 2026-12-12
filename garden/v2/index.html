@@ -181,7 +181,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m15';
+const VER='2.0.0-m16';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -2075,7 +2075,7 @@ function craftHTML(){let h=`<div class="tabs">${CCATS.map(([k,th,en])=>`<button 
     const own=(r.cc==='tool'&&!r.place&&hasTool(r.id))||(r.cc==='cloth'&&ownCl(r.id)),ok=craftOK(r),pl=r.place?leftN(r.id):0;
     h+=`<div class="page"><div class="pt"><img class="big" src="${bigURL(MSP[r.id],r.place&&MSP[r.id].width>30?2:4)}" alt=""><div class="tx"><b>${nm(r)}</b><small>${food?foodUse(r.id):L(...r.use)}</small>
       <span class="tag">${r.at==='tent'?L('ทำที่เต็นท์','At the tent'):r.at==='fire'?L('ทำที่กองไฟ','At the campfire'):r.at==='bench'?L('ทำที่โต๊ะช่าง','At the workbench'):L('ทำด้วยมือ ที่ไหนก็ได้','By hand, anywhere')}</span></div></div>
-      <div class="mats">${Object.keys(r.need).map(k=>{const s=seenG(k),have=invG(k)>=r.need[k];return `<div class="mt ${have?'':'short'}"><img src="${s?iconG(k,3):matSil(k,3)}" alt=""><div><b>${s?nmOf(k):'???'} <span>${invG(k)}/${r.need[k]}</span></b><small>${L(...srcOf2(k))}</small></div></div>`}).join('')}</div>
+      ${own?'':`<div class="mats">${Object.keys(r.need).map(k=>{const s=seenG(k),have=invG(k)>=r.need[k];return `<div class="mt ${have?'':'short'}"><img src="${s?iconG(k,3):matSil(k,3)}" alt=""><div><b>${s?nmOf(k):'???'} <span>${invG(k)}/${r.need[k]}</span></b><small>${L(...srcOf2(k))}</small></div></div>`}).join('')}</div>`}
       <div class="pf"><small>${r.place?L(`มีอยู่ ${(S.made&&S.made[r.id])||0} · ยังไม่ได้วาง ${Math.max(0,pl)} · วางที่เกาะบ้านด้วยพู่กัน`,`Owned ${(S.made&&S.made[r.id])||0} · not placed ${Math.max(0,pl)} · place it at home with the brush`):(food||r.cc==='med')?L(`มีอยู่ ${inv(r.id)}`,`You have ${inv(r.id)}`):''}</small>
       ${own?`<span class="done">${L('มีแล้ว','Owned')}</span>`:`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${food?L('ทำอาหาร','Cook'):L('ทำ','Make')}</button>`}</div></div>`}
   return h}
