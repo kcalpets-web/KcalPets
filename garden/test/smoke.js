@@ -76,7 +76,10 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   // 9) ขวดโหล + บันทึก/โหลด
   phase='jar';await E(()=>{__g2.S.jarDay='x'});await W(2000);await E(()=>__g2.openJar());await W(1200);await thai('jar');await close();
   phase='reload';await p.reload();await W(2500);await close();await skipCut();await close();if(!await E(()=>__g2.S.pet&&__g2.S.pet.name==='Mochi'))bad(phase,'เซฟหาย');
-  phase='legacy';await E(()=>{localStorage.setItem('tinygarden2_save',JSON.stringify({v:1,lang:'th',pet:{kind:'dog',breed:'shiba',name:'Old'},look:{skin:0,hair:0,fit:0}}))});await p.reload();await W(2500);await close();await skipCut();await close();
-  if(!await E(()=>__g2.S.pet&&__g2.S.pet.name==='Old'))bad(phase,'โหลดเซฟเก่าไม่ได้');
+  phase='legacy';await p.close();const p2=await ctx.newPage();p2.on('pageerror',e=>bad(phase,'pageerror: '+e.message));
+  await p2.addInitScript(()=>{localStorage.setItem('tinygarden2_save',JSON.stringify({v:1,lang:'th',pet:{kind:'dog',breed:'shiba',name:'Old'},look:{skin:0,hair:0,fit:0}}))});
+  await p2.goto(URL);await p2.waitForTimeout(2500);await p2.evaluate(()=>{for(let k=0;k<6;k++){const b=document.querySelector('#dlg.on .acts button:last-child');if(b)b.click()}});
+  if(!await p2.evaluate(()=>__g2.S.pet&&__g2.S.pet.name==='Old'))bad(phase,'โหลดเซฟเก่าไม่ได้');
+  await p2.evaluate(()=>{__g2.rain=false;__g2.hour=10;__g2.useScene('home')});await p2.waitForTimeout(1500);
   await ctx.close();await b.close();
   console.log(`\n${LANG}: ${problems.length?problems.length+' ปัญหา':'ผ่าน'}`);fs.writeFileSync(`${OUT}/${LANG}-problems.txt`,problems.join('\n'));process.exit(problems.length?1:0)})().catch(e=>{console.error('CRASH',phase=e.message);process.exit(2)});

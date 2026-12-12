@@ -183,7 +183,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m23';
+const VER='2.0.0-m24';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -293,10 +293,6 @@ function kidRows(dir,step,L){L=L&&L.pat?L:lookFull(L);
   if(L.boot){R[14]=R[14].map(c=>c==='v'||c==='q'?'B':c)}
   return R.map(r=>r.join(''))}
 const KID={};
-function buildKid(){const L=lookFull(S.look),pal=lookPal(L);
-  for(const d of['d','u','s'])for(let s=0;s<3;s++)KID[d+s]=spr(kidRows(d,s,L),pal);
-  for(let s=0;s<3;s++)KID['l'+s]=flip(KID['s'+s]);
-  for(const d of['d','s']){const r=kidRows(d,0,L);r[5]=r[5].replace(/e/g,'Q');KID[d+'b']=spr(r,pal)}KID.lb=flip(KID.sb)}
 
 /* ================= สัตว์เลี้ยง: แม่แบบเดียว + ตัวเลือก (ทรงหู ลาย สี) · ดู DESIGN-v07 "ภาพสัตว์เลี้ยง" ================= */
 // ท่านั่งหน้าตรง 16×14 (หน้าเลือก/ไอคอน) — จาก garden/docs/pets-mockup.js ที่ผู้ออกแบบอนุมัติ
@@ -1078,7 +1074,6 @@ function drawDrops(){for(const d of dropsHere()){const x=d.x*TS+8,y=d.y*TS+13;if
   g.fillStyle='rgba(36,70,40,.2)';g.fillRect(x-4,y-1,9,2);ds(s,x,y-1+bob);if(((T*1.3+d.x*.7+d.y)%3)<.25){g.fillStyle='#fff';g.fillRect(x+3,y-s.height+bob,1,1);g.fillRect(x+2,y-s.height+1+bob,3,1);g.fillRect(x+3,y-s.height+2+bob,1,1)}}}
 /* ผัก: S.crops[ช่อง] = {c ชนิด, st ขั้น 0–3, p เวลาในขั้น (ms), w รดน้ำแล้ว} · ต้องรดน้ำทุกขั้น · ไม่เหี่ยวตาย */
 const stageMs=c=>ITEM[c].min*60000/3;
-function rainNow(){const d=new Date();const h=HOUR_OVERRIDE!==null?Math.floor(HOUR_OVERRIDE):d.getHours();if(RAIN_OVERRIDE!==null)return RAIN_OVERRIDE;return hh(Math.floor(Date.now()/864e5)*24+h+777)%100<14}
 let RAIN_OVERRIDE=null;
 function cropTick(ms){const rain=rainNow();for(const k in S.crops||{}){const c=S.crops[k];const i=+k;if(SCN==='home'&&(MAP[i]!==SOIL||OBJ[i])){delete S.crops[k];continue}
   if(rain)c.w=1;if(c.st>=3||!c.w)continue;c.p+=ms;if(c.p>=stageMs(c.c)){c.st++;c.p=0;c.w=rain?1:0;if(c.st===3&&SCN==='home'&&inView((i%MW)*TS,((i/MW)|0)*TS,0))for(let n=0;n<3;n++)part('spark',(i%MW)*TS+8,((i/MW)|0)*TS+6,{vy:-14,vx:(n-1)*8,life:.6})}}}
@@ -1093,11 +1088,6 @@ function drawCrops(){if(SCN!=='home')return;for(const k in S.crops||{}){const i=
   else{g.fillStyle='rgba(36,70,40,.25)';g.fillRect(X+3,Y+12,10,2);g.fillStyle='#3f8f4a';g.fillRect(X+4,Y+5,8,7);g.fillRect(X+3+sw,Y+3,3,4);g.fillRect(X+10+sw,Y+3,3,4);g.fillStyle='#6cc36b';g.fillRect(X+5,Y+5,6,5);g.fillRect(X+4+sw,Y+3,2,3);g.fillRect(X+10+sw,Y+3,2,3);g.fillStyle='#a6e07a';g.fillRect(X+6,Y+5,2,2);g.fillRect(X+4+sw,Y+3,1,1);
     if(c.st===3){const s=ISP[c.c];ds(s,X+8,Y+12-Math.round(Math.abs(Math.sin(T*2+i))));if(((T+i*.37)%2.5)<.2){g.fillStyle='#fff';g.fillRect(X+12,Y+1,1,3);g.fillRect(X+11,Y+2,3,1)}}}
   if(!c.w&&c.st<3&&((T+i*.3)%2)<1.2){g.fillStyle='#79cff2';g.fillRect(X+12,Y+1,2,3);g.fillRect(X+13,Y,1,1);g.fillStyle='#3d86c6';g.fillRect(X+13,Y+3,1,1)}}}
-function soilTap(x,y){const i=x+y*MW,c=(S.crops||{})[i];
-  if(!c){seedPick(x,y);return}
-  if(c.st===3){let n=0;for(const j of plotOf(x,y)){const d=S.crops[j];if(d&&d.st===3){delete S.crops[j];n++;gainQuiet(d.c,(j%MW)*TS+8,((j/MW)|0)*TS+10)}}P.joy=.5;return}
-  if(!c.w){c.w=1;for(let k=0;k<4;k++)part('drop',x*TS+4+Math.random()*8,y*TS+2,{vy:30,vx:0,g:60,life:.35});sfx('water');save();return}
-  const left=Math.ceil((stageMs(c.c)*(3-c.st)-c.p)/60000);toast(L(`${ITEM[c.c].th}กำลังโต · อีกราว ${left} นาที`,`${ITEM[c.c].en} is growing · about ${left} min`))}
 // เก็บผักหลายต้นพร้อมกัน: ค้นพบใหม่ขึ้นหน้าต่าง · ที่เคยเจอแล้วรวมเป็นข้อความเดียว
 let harvestN={},harvestTm=0;
 function gainQuiet(id,x,y){if(!found(id)){gain(id,x,y);return}S.got[id]=(S.got[id]||0)+1;addInv(id,1);harvestN[id]=(harvestN[id]||0)+1;part('spark',x,y-6,{vy:-20,life:.5});
@@ -1144,14 +1134,6 @@ function planFish(tx,ty){const {D,PR,list}=bfs(Math.floor(P.x/TS),Math.floor(P.y
   out.target=wt;return out}
 /* สมุดบันทึก */
 let bookTab='crop';
-function bookHTML(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ปลา','Fish')],['find',L('ของที่เก็บได้','Finds')],['animal',L('สัตว์','Animals')]];
-  const list=bookTab==='crop'?CROPS:bookTab==='fish'?FISHES:bookTab==='animal'?ANIMALS:FINDS;const nf=list.filter(o=>found(o.id)).length;
-  const all=Object.keys(ITEM).length,af=Object.keys(ITEM).filter(found).length;
-  let h=`<div class="note">${L(`ค้นพบแล้ว ${af} จาก ${all} อย่าง`,`Discovered ${af} of ${all}`)}</div><div class="tabs">${tabs.map(([k,n])=>`<button class="btn ${bookTab===k?'y':'w'}" data-tab="${k}">${n}</button>`).join('')}</div>
-    <div class="note">${nf} / ${list.length}</div><div class="cards">`;
-  for(const o of list){const f=found(o.id),seed=o.cat==='crop'&&hasSeed(o.id);
-    h+=`<div class="card ${f?'':'un'}"><img src="${f?iconOf(o.id,4):silURL(o.id,4)}" alt=""><b>${f?nm(o):'???'}</b><small>${f?(o.cat==='animal'?L('เห็นแล้ว','Seen'):L('เก็บได้','Collected'))+' '+(S.got&&S.got[o.id]||0)+L(' ครั้ง',''):L(...o.hint)}</small>${o.cat==='crop'?`<small>${seed?L('มีเมล็ดแล้ว','Seeds ✓'):L('ยังไม่มีเมล็ด','No seeds yet')}</small>`:''}</div>`}
-  return h+'</div>'}
 
 /* ================= v0.8: ฉาก (เกาะบ้าน · ทะเล · บึงบัว) · เรือ · สัตว์ · แผนที่หมอก · น้องดมหาของ ================= */
 let SCN='',FOG=null,AN=[],EXTRA={},DOCK=null,LAND=null,DEEPT=null;const SCX={};
@@ -1216,11 +1198,6 @@ function marshConnect(sx,sy){const D4=[[1,0],[-1,0],[0,1],[0,-1]];for(let it=0;i
   let hit=-1;for(let h=0;h<q.length&&hit<0;h++){const c=q[h],x=c%MW,y=(c/MW)|0;for(const [a,b] of D4){const nx=x+a,ny=y+b,j=nx+ny*MW;if(!inb(nx,ny)||from[j]!==-2||MAP[j]===SEA||HGT[j])continue;from[j]=c;if(walkable(nx,ny)&&!inR[j]){hit=j;break}q.push(j)}}
   if(hit<0)return;let c=from[hit];while(c>=0&&!inR[c]){if(MAP[c]===WATER)OBJ[c]=O_STONES;else if(BLOCK[OBJ[c]]||OBJ[c]===O_REED)OBJ[c]=0;c=from[c]}}}
 /* ทะเล 96×120: เกาะเล็ก ๆ ตามตำแหน่งจริง · เกาะที่ยังไปไม่ได้มีหมอก */
-function genSea(){const R=rng(99);for(const I of ISLES){shapeIsle(I.cx,I.cy,I.rx,I.ry,I.cx*.1,.78);
-    for(let y=I.cy-I.ry-2;y<=I.cy+I.ry+2;y++)for(let x=I.cx-I.rx-2;x<=I.cx+I.rx+2;x++){if(at(x,y)!==GRASS)continue;const r=R();
-      if(I.id==='marsh'&&r<.18&&Math.hypot(x-I.cx,y-I.cy)<I.rx*.55)MAP[x+y*MW]=WATER;else if(r<(I.id==='shroom'?.35:.14))OBJ[x+y*MW]=I.id==='marsh'?O_WILLOW:I.id==='shore'?O_PALM:I.id==='shroom'&&r<.22?O_PINE:O_TREE}
-    let y=I.cy+I.ry+3;while(y>I.cy&&at(I.cx,y)===SEA)y--;I.dock=[I.cx*TS+8,(y+1)*TS+12]}
-  BASE.set(MAP);SPAWN=[ISLE.home.dock[0],ISLE.home.dock[1]+24]}
 function findDock(){const x=Math.floor(SPAWN[0]/TS);let y=Math.floor(SPAWN[1]/TS);while(y<MH-1&&at(x,y)!==SEA)y++;DOCK=[x*TS+8,y*TS+12];LAND=SPAWN.slice()}
 // ขึ้นฝั่งตรงไหนก็ได้: ทิศจากกลางเกาะในทะเล → หาดที่ทิศเดียวกันบนเกาะจริง (เดินถึงจุดเกิดได้) · เรือจอดช่องทะเลข้าง ๆ
 function dockAt(ang){const cx=MW/2,cy=MH/2,ca=Math.cos(ang),sa=Math.sin(ang);let r=Math.max(MW,MH);while(r>0&&at(Math.round(cx+ca*r),Math.round(cy+sa*r))===SEA)r-=.5;
@@ -1230,14 +1207,6 @@ function dockAt(ang){const cx=MW/2,cy=MH/2,ca=Math.cos(ang),sa=Math.sin(ang);let
   if(best<0){findDock();return}const x=best%MW,y=(best/MW)|0;LAND=[x*TS+8,y*TS+12];
   let dx=0,dy=1;for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1]])if(at(x+a,y+b)===SEA&&(a*ca+b*sa)>(dx*ca+dy*sa)){dx=a;dy=b}if(at(x+dx,y+dy)!==SEA)for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1]])if(at(x+a,y+b)===SEA){dx=a;dy=b}
   DOCK=dy!==0?[x*TS+8,(y+dy)*TS+(dy>0?12:4)]:[(x+dx)*TS+8+dx*8,y*TS+12]}
-function useScene(id){if(SCN&&SCX[SCN])Object.assign(SCX[SCN],{SPAWN,AN,FOG,DOCK,LAND});
-  if(!SCX[id]){EXTRA={};if(id==='home'){alloc(50,56);genIsland();findSpawn();loadMap()}else if(id==='marsh'){alloc(80,80);genMarsh();addClay(31)}else if(id==='shroom'){alloc(80,80);genShroom();addClay(57)}else{alloc(96,120);genSea()}
-    if(id!=='sea')findDock();else DOCK=null;paintWorld();
-    FOG=new Uint8Array(MW*MH);const fs=S.fog&&S.fog[id];if(id==='home'||id==='sea')FOG.fill(1);else if(fs&&fs.length===MW*MH)for(let i=0;i<MW*MH;i++)FOG[i]=fs.charCodeAt(i)-48;
-    AN=id==='marsh'?spawnAnimals():id==='shroom'?spawnShroomAnimals():[];
-    SCX[id]={MW,MH,MAP,BASE,HGT,OBJ,DEPTH,COAST,world,WB,DEEPT,SPAWN,DOCK,LAND,AN,FOG,EXTRA};const da=(S.dockBy||{})[id];if(da!=null&&id!=='sea'){dockAt(da);Object.assign(SCX[id],{DOCK,LAND})}}
-  const c=SCX[id];({MW,MH,MAP,BASE,HGT,OBJ,DEPTH,COAST,world,WB,DEEPT,SPAWN,DOCK,LAND,AN,FOG,EXTRA}=c);SCN=id;if(id!=='home'&&id!=='sea')applyCuts(id);SAIL.near=null;$("dockb").classList.remove("on");parts=[];trail.length=0;mark=null;P.path=[];P.act=null;
-  if(FISH.st!=='idle')endFish();$('brush').style.display=id==='home'?'':'none';if(PM.on&&id!=='home')paintMode(false)}
 function fogStr(){let o='';for(let i=0;i<FOG.length;i+=1000)o+=String.fromCharCode.apply(null,Array.from(FOG.subarray(i,i+1000),v=>48+v));return o}
 function reveal(r){if(SCN==='home'||SCN==='sea')return;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);let ch=false;
   for(let y=ty-r;y<=ty+r;y++)for(let x=tx-r;x<=tx+r;x++){if(!inb(x,y)||FOG[x+y*MW])continue;if((x-tx)**2+(y-ty)**2<=r*r){FOG[x+y*MW]=1;ch=true}}
@@ -1282,11 +1251,6 @@ function sailUpdate(dt){if(SAIL.hold){const dx=SAIL.tx-P.x,dy=SAIL.ty-P.y,d=Math
     if(!I.open&&Math.hypot((I.cx*TS+8-P.x)/(I.rx+4),(I.cy*TS+8-P.y)/(I.ry+4))<TS*1.2&&!SAIL.warned[I.id]){SAIL.warned[I.id]=1;toast(L(`หมอกรอบ${I.th}หนาเกินไป… ยังไปไม่ได้`,`The fog around ${I.en} is too thick… not yet`),3000)}}
   if(near!==SAIL.near){SAIL.near=near;const b=$('dockb');if(near){b.innerHTML=`<img src="${icon('anchor',3)}" alt="">${L('ขึ้นฝั่ง','Go ashore')}: ${nm(near)}`;b.classList.add('on')}else b.classList.remove('on')}}
 // หมอกรอบเกาะที่ยังไปไม่ได้ (ในทะเล)
-function drawSeaMist(){for(const I of ISLES){if(I.open)continue;const X=I.cx*TS+8,Y=I.cy*TS+8;if(!inView(X,Y,I.rx*TS+80))continue;
-    for(let k=0;k<14;k++){const a=k/14*6.283+T*.05,rr=(I.rx+1.5+Math.sin(T*.4+k)*.8)*TS,x=Math.round(X+Math.cos(a)*rr*.75),y=Math.round(Y+Math.sin(a)*rr*.6);g.fillStyle='rgba(240,246,250,.5)';g.beginPath();g.ellipse(x,y,34,18,0,0,6.283);g.fill()}
-    g.fillStyle='rgba(240,246,250,.75)';g.beginPath();g.ellipse(X,Y,I.rx*TS*.9,I.ry*TS*.9,0,0,6.283);g.fill();ds(SP.qm,X,Y+6)}
-  for(const I of ISLES){if(!I.open)continue;const X=I.cx*TS+8,Y=(I.cy-I.ry-1)*TS;if(!inView(X,Y,60))continue;g.font='bold 9px Mali,sans-serif';g.textAlign='center';const s=nm(I);
-    g.fillStyle='rgba(74,52,40,.7)';g.fillText(s,X+1,Y+1);g.fillStyle='#fff8ef';g.fillText(s,X,Y)}}
 /* สัตว์ประจำเกาะ: พบเห็น/บันทึกได้อย่างเดียว (แตะที่ตัว) · จับหรือย้ายไม่ได้ */
 const ANIMALS=[
  {id:'frog',th:'กบ',en:'Frog',hint:['บึงบัว · ริมน้ำ','Lotus Marsh · by the water'],art:[".kk...kk.","kwek.kewk","kgggggggk","kglgggglk",".kgGgGgk.","kGk...kGk"]},
@@ -1486,8 +1450,6 @@ const RECIPES=[
  {id:'shovel',th:'พลั่ว',en:'Shovel',at:'bench',need:{wood:3,pebble:2},use:['ขุดดินเหนียวตรงหลุมโคลนริมน้ำ','Dig clay from mud patches by the water'],art:["...kk...","...kbk..","...kbk..","...kbk..","..kkkkk.",".kssssSk",".kswsSSk",".kssSSSk","..kSSSk.","...kkk.."]}];
 const MAT={};MATS.forEach(m=>{m.cat='mat';MAT[m.id]=m});RECIPES.forEach(r=>{r.cat=r.place?'place':'tool';MAT[r.id]=r});
 const MSP={};
-function buildCraft(){for(const id in MAT){MSP[id]=spr(MAT[id].art);if(MAT[id].cat==='mat')ISP[id]=MSP[id]}SP.t_bench=MSP.bench;
-  OS.bench=spr(["....kkk.........","...kssSk..kk....","..kkkkkkkkkkkkk.",".kqbbbbbbbbbbbbk","kbbbbbbbbbbbbbbk","kBBBBBBBBBBBBBBk","kkkkkkkkkkkkkkkk",".kbk.......kbk..",".kbkkkkkkkkkbk..",".kbBBBBBBBBBbk..",".kbk.......kbk..",".kbk.......kbk..",".kkk.......kkk.."])}
 const inv=id=>(S.inv&&S.inv[id])||0;
 const hasTool=id=>!!(S.tools&&S.tools[id]);
 function addInv(id,n){S.inv=S.inv||{};S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id]}
@@ -1495,37 +1457,14 @@ function benchPlaced(){const h=SCX.home;if(!h)return 0;let n=0;for(const o of h.
 const benchLeft=()=>((S.made&&S.made.bench)||0)-benchPlaced();
 function nearBench(){if(SCN!=='home')return false;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(obj(tx+i,ty+j)===O_BENCH)return true;return false}
 let matN={},matTm=0;
-function gainMat(id,n,x,y){addInv(id,n);if(x!=null)for(let k=0;k<3;k++)part('spark',x+(Math.random()-.5)*8,y-6,{vy:-20-Math.random()*15,vx:(Math.random()-.5)*16,life:.5});
-  matN[id]=(matN[id]||0)+n;clearTimeout(matTm);matTm=setTimeout(()=>{toast(Object.keys(matN).map(k=>`+${matN[k]} ${nm(MAT[k])}`).join(' · '));matN={};sfx('pop');save()},40)}
 // เก็บวัตถุดิบจากของในฉาก (เฉพาะเกาะอื่น · ของบนเกาะบ้านผู้เล่นวาดเอง)
 const REGROW=8*3600e3;
-function gatherKind(o){if(o===O_TREE||o===O_PINE||o===O_PALM||o===O_WILLOW||o===O_LOG)return 'chop';if(o===O_ROCK)return 'mine';if(o===O_TALL)return 'pull';if(o===O_REED)return 'reap';if(o===O_BUSH)return 'leaf';if(o===O_CLAY)return 'dig';return null}
 const GTOOL={chop:'axe',mine:'pick',reap:'sickle',dig:'shovel'};
-function gatherTap(tx,ty){if(SCN==='home'||SCN==='sea')return false;
-  let x=tx,y=ty,g=gatherKind(obj(x,y));
-  if(!g){const o2=obj(tx,ty+1);if(o2===O_TREE||o2===O_PINE||o2===O_PALM||o2===O_WILLOW){y=ty+1;g='chop'}}
-  if(!g)return false;const tool=GTOOL[g];
-  if(tool&&!hasTool(tool)){if(g==='reap')return false;toast(L(`ต้องมี${MAT[tool].th}ก่อน · ทำได้ที่กระเป๋า`,`You need a ${MAT[tool].en.toLowerCase()} first · craft it in the bag`));return true}
-  if(g==='pull'&&Math.hypot(x*TS+8-P.x,y*TS+12-P.y)>26)return false;
-  if(g==='leaf'){S.bushDay=S.bushDay||{};if(S.bushDay[SCN+':'+(x+y*MW)]===dayKey()){toast(L('พุ่มนี้เก็บใบไปแล้ววันนี้','Already took leaves from this bush today'));return true}}
-  const p=planAdj(x,y);if(!p){toast(t('cantReach'));return true}P.path=p;P.act={k:'gather',x,y,g};mark={x:x*TS+8,y:y*TS+12,a:1};sfx('tap');return true}
 function planAdj(x,y){const {D,PR,list}=bfs(Math.floor(P.x/TS),Math.floor(P.y/TS));let best=-1,bs=1e9;
   for(const i of list){const ax=i%MW,ay=(i/MW)|0;if(Math.abs(ax-x)>1||Math.abs(ay-y)>1||(ax===x&&ay===y&&BLOCK[obj(x,y)]))continue;const sc=D[i]+(ax!==x&&ay!==y?.5:0);if(sc<bs){bs=sc;best=i}}
   if(best<0)return null;const out=[];let c=best;while(c>=0){out.push([(c%MW)*TS+8,((c/MW)|0)*TS+12]);c=PR[c]}out.reverse();out.shift();return out}
-function startWork(a){const X=a.x*TS+8;P.dir=Math.abs(X-P.x)>4?(X>P.x?'r':'l'):(a.y*TS+8>P.y?'d':'u');P.work={x:a.x,y:a.y,g:a.g,t:a.g==='pull'||a.g==='leaf'?.45:1.05,h:0}}
-function workTick(dt){const w=P.work;w.t-=dt;w.h+=dt;if(w.h>=.35&&w.g!=='pull'&&w.g!=='leaf'){w.h=0;sfx(w.g==='dig'?'dig':'chop');
-    const c=w.g==='chop'?'#c08a5a':w.g==='mine'?'#c9c2b6':w.g==='dig'?'#9a7a5c':'#7fcd6c';for(let k=0;k<4;k++)part('puff',w.x*TS+8+(Math.random()-.5)*10,w.y*TS+4+Math.random()*6,{vy:-16,vx:(Math.random()-.5)*30,life:.4,c})}
-  if(w.t<=0){P.work=null;doGather(w)}}
 function removeObj(i,o){OBJ[i]=0;S.cut=S.cut||{};(S.cut[SCN]=S.cut[SCN]||{})[i]=[Date.now(),o]}
 function applyCuts(id){const c=S.cut&&S.cut[id];if(!c)return;const now=Date.now();for(const k in c){const [t,o]=c[k];if(now-t>REGROW){if(!OBJ[k])OBJ[k]=o;delete c[k]}else OBJ[k]=0}}
-function doGather(w){const i=w.x+w.y*MW,o=OBJ[i],X=w.x*TS+8,Y=w.y*TS+8;if(gatherKind(o)!==w.g)return;P.joy=.35;
-  if(w.g==='chop'){gainMat('wood',o===O_LOG?3:o===O_PINE?3:2,X,Y);if(o!==O_LOG)gainMat('leaf',1);if(Math.random()<.5)gainMat('branch',1);removeObj(i,o);for(let k=0;k<8;k++)part('puff',X+(Math.random()-.5)*14,Y-6+(Math.random()-.5)*12,{vy:-8,vx:(Math.random()-.5)*20,life:.6,c:'#6cbf52'})}
-  else if(w.g==='mine'){gainMat('pebble',3,X,Y);removeObj(i,o)}
-  else if(w.g==='pull'){gainMat('fiber',1,X,Y);removeObj(i,o);sfx('rip')}
-  else if(w.g==='reap'){gainMat('fiber',2,X,Y);removeObj(i,o);sfx('rip')}
-  else if(w.g==='leaf'){S.bushDay=S.bushDay||{};S.bushDay[SCN+':'+i]=dayKey();gainMat('leaf',2,X,Y);if(Math.random()<.4)gainMat('branch',1);sfx('rip')}
-  else if(w.g==='dig'){gainMat('clay',2,X,Y);removeObj(i,o)}
-  save()}
 // หลุมโคลน (ดินเหนียว) ริมแอ่งน้ำบนเกาะอื่น
 function addClay(seed){const R=rng(seed);for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=x+y*MW;if(OBJ[i]||HGT[i]||(MAP[i]!==GRASS&&MAP[i]!==SAND))continue;
   if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>at(x+a,y+b)===WATER)&&R()<.07)OBJ[i]=O_CLAY}}
@@ -1534,23 +1473,6 @@ function drawWork(){const w=P.work;if(!w)return;const tool=GTOOL[w.g];if(!tool)r
   g.save();g.translate(Math.round(P.x+(left?-7:7)),Math.round(P.y-9));g.rotate((left?-1:1)*(.9*ph-.2));if(left)g.scale(-1,1);g.drawImage(s,-2,-s.height+2);g.restore()}
 // กระเป๋า
 let bagTab='mat';
-function craftOK(r){for(const k in r.need)if(inv(k)<r.need[k])return false;return r.at!=='bench'||nearBench()}
-function bagHTML(){const tabs=[['mat',L('วัตถุดิบ','Materials')],['craft',L('ประดิษฐ์','Craft')],['item',L('ของที่เก็บ','Collected')]];
-  let h=`<div class="tabs">${tabs.map(([k,n])=>`<button class="btn ${bagTab===k?'y':'w'}" data-bag="${k}">${n}</button>`).join('')}</div>`;
-  if(bagTab==='mat'){h+=`<div class="cards">${MATS.map(m=>`<div class="card ${inv(m.id)?'':'un'}"><img src="${bigURL(MSP[m.id],4)}" alt=""><b>${nm(m)}</b><small>× ${inv(m.id)}</small></div>`).join('')}</div>`;
-    const tl=RECIPES.filter(r=>!r.place&&hasTool(r.id));h+=`<div class="note" style="margin-top:12px">${L('เครื่องมือ','Tools')}: ${tl.length?tl.map(r=>nm(r)).join(' · '):L('ยังไม่มี · ไปที่แท็บประดิษฐ์','none yet · see the Craft tab')}</div>`;
-    h+=`<div class="note">${L('หาวัตถุดิบบนเกาะอื่น: กิ่งไม้กับหินตกอยู่ตามพื้น · ถอนหญ้าได้เส้นใย · เก็บใบจากพุ่มไม้ · มีเครื่องมือแล้วตัดไม้ ทุบหิน ขุดดินเหนียวได้ · ของงอกใหม่ใน 8 ชั่วโมง','Find materials on other islands: branches and stones lie around · pull grass for fiber · take leaves from bushes · with tools you can chop, mine and dig · things grow back in 8 hours')}</div>`}
-  else if(bagTab==='craft'){const nb=nearBench();h+=`<div class="note">${nb?L('อยู่ใกล้โต๊ะช่าง · ทำได้ทุกอย่าง','Near a workbench · everything can be crafted'):L('ของที่มีป้าย "โต๊ะช่าง" ต้องยืนใกล้โต๊ะช่างบนเกาะบ้าน','Items marked "workbench" need you to stand by your workbench at home')}</div>`;
-    for(const r of RECIPES){const own=!r.place&&hasTool(r.id),ok=craftOK(r);
-      h+=`<div class="row"><img class="ic" src="${bigURL(MSP[r.id],4)}" alt=""><div class="tx"><b>${nm(r)}${r.at==='bench'?` <span class="tag">${L('โต๊ะช่าง','workbench')}</span>`:''}</b><small>${L(...r.use)}</small>
-        <div class="need">${Object.keys(r.need).map(k=>`<span class="${inv(k)>=r.need[k]?'':'short'}"><img src="${bigURL(MSP[k],2)}" alt="">${inv(k)}/${r.need[k]}</span>`).join('')}</div>${r.place?`<small>${L('มีอยู่','Owned')} ${(S.made&&S.made[r.id])||0} · ${L('ยังไม่วาง','not placed')} ${Math.max(0,benchLeft())}</small>`:''}</div>
-        ${own?`<span class="done">${L('มีแล้ว','Owned')}</span>`:`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${L('ทำ','Make')}</button>`}</div>`}}
-  else{const ids=Object.keys(S.inv||{}).filter(k=>ITEM[k]&&ITEM[k].cat!=='animal'&&inv(k)>0);
-    h+=ids.length?`<div class="cards">${ids.map(k=>`<div class="card"><img src="${iconOf(k,4)}" alt=""><b>${nm(ITEM[k])}</b><small>× ${inv(k)}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">${L('เก็บไว้ทำอาหารและยาในเวอร์ชันถัดไป','Keep these for cooking and remedies coming next')}</div>`:`<div class="note">${L('ยังไม่มีของ','Nothing yet')}</div>`}
-  return h}
-function doCraft(id){const r=MAT[id];if(!r||!craftOK(r)||(!r.place&&hasTool(id)))return;for(const k in r.need)addInv(k,-r.need[k]);
-  if(r.place){S.made=S.made||{};S.made[id]=(S.made[id]||0)+1;$('ptools').dataset.built=''}else{S.tools=S.tools||{};S.tools[id]=1}
-  sfx('found');save();dialog(`<div class="found"><small>${L('ประดิษฐ์สำเร็จ!','Crafted!')}</small><img src="${bigURL(MSP[id],6)}" alt=""><b>${nm(r)}</b><p>${L(...r.use)}</p></div>`,[[t('ok'),'y',null]])}
 
 /* ===== v0.11: สมุดคราฟ · ที่พัก · เกาะใหม่ 3 เกาะ (หาดทราย · ทะเลทราย · เมืองร้าง) · เบาะแสตามหาคน ===== */
 const O_FIRE=24,O_TENT=25,O_LAMP=26,O_HUT=27,O_BED=28,O_BRICKH=29,O_FOOT=30,O_CHIME=31,O_CACTUS=32,O_RIBS=33,O_SKULL=34,O_BONEP=35,O_PILLAR=36,O_WALL=37,O_RUBBLE=38,O_SCRAP=39,O_WELL=40,O_CORAL=41,O_WRECK=42,O_DRY=43,O_ASH=44;
@@ -1817,21 +1739,11 @@ function buildCraft(){buildObjs11();buildAnimals11();
   OS.bench=spr(["....kkk.........","...kssSk..kk....","..kkkkkkkkkkkkk.",".kqbbbbbbbbbbbbk","kbbbbbbbbbbbbbbk","kBBBBBBBBBBBBBBk","kkkkkkkkkkkkkkkk",".kbk.......kbk..",".kbkkkkkkkkkbk..",".kbBBBBBBBBBbk..",".kbk.......kbk..",".kbk.......kbk..",".kkk.......kkk.."])}
 
 /* ===== กระเป๋า (วัตถุดิบ · ของที่เก็บ) ===== */
-function bagHTML(){if(bagTab==='craft')bagTab='mat';const tabs=[['mat',L('วัตถุดิบ','Materials')],['item',L('ของที่เก็บ','Collected')]];
-  let h=`<div class="tabs">${tabs.map(([k,n])=>`<button class="btn ${bagTab===k?'y':'w'}" data-bag="${k}">${n}</button>`).join('')}<button class="btn w" data-openc="1"><img src="${icon('book',2)}" alt="">${L('สมุดคราฟ','Craft book')}</button></div>`;
-  if(bagTab==='mat'){h+=`<div class="cards">${MATS.map(m=>{const s=seenMat(m.id);return `<div class="card ${inv(m.id)?'':'un'}"><img src="${s?bigURL(MSP[m.id],4):matSil(m.id,4)}" alt=""><b>${s?nm(m):'???'}</b><small>${s?'× '+inv(m.id):L(...srcOf(m.id))}</small></div>`}).join('')}</div>`;
-    const tl=RECIPES.filter(r=>!r.place&&hasTool(r.id));h+=`<div class="note" style="margin-top:12px">${L('เครื่องมือ','Tools')}: ${tl.length?tl.map(r=>nm(r)).join(' · '):L('ยังไม่มี · ดูวิธีทำในสมุดคราฟ','none yet · see the craft book')}</div>`;
-    h+=`<div class="note">${L('วัตถุดิบบางอย่างมีแค่บนบางเกาะ ออกเรือไปสำรวจดูนะ · ของงอกใหม่ใน 8 ชั่วโมง','Some materials only exist on certain islands, so set sail and explore · things grow back in 8 hours')}</div>`}
-  else{const ids=Object.keys(S.inv||{}).filter(k=>ITEM[k]&&ITEM[k].cat!=='animal'&&ITEM[k].cat!=='clue'&&inv(k)>0);
-    h+=ids.length?`<div class="cards">${ids.map(k=>`<div class="card"><img src="${iconOf(k,4)}" alt=""><b>${nm(ITEM[k])}</b><small>× ${inv(k)}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">${L('ของบางอย่างใช้เป็นวัตถุดิบคราฟได้ เช่น เปลือกหอย ไม้ลอยน้ำ · เก็บที่เหลือไว้ทำอาหารและยาในเวอร์ชันถัดไป','Some of these are crafting materials, like shells and driftwood · keep the rest for cooking and remedies coming next')}</div>`:`<div class="note">${L('ยังไม่มีของ','Nothing yet')}</div>`}
-  return h}
 
 /* ===== สมุด: บันทึก | คราฟ ===== */
 let bookMode='log',craftCat='tool';
 const CCATS=[['tool','เครื่องมือ','Tools'],['home','ที่พัก','Shelter'],['food','อาหาร','Food'],['cloth','เครื่องนุ่งห่ม','Clothing'],['med','ยา','Remedies']];
 const CSOON={food:['ทำอาหารจากผัก ปลา และของป่า ไว้ป้อนน้องและช่วยสัตว์ที่บาดเจ็บ','Cook with crops, fish and wild finds to feed your pet and help injured animals'],cloth:['ถักเสื้อ หมวก และผ้าห่มจากเส้นใยกับขนนก','Weave shirts, hats and blankets from fiber and feathers'],med:['ผสมยาจากสมุนไพรบนเกาะต่าง ๆ รักษาสัตว์ที่บาดเจ็บ','Brew remedies from herbs on different islands to heal hurt animals']};
-function bookHTML(){let h=`<div class="seg bm"><button class="btn ${bookMode==='log'?'y':'w'}" data-bmode="log"><img src="${icon('book',2)}" alt="">${L('บันทึกการค้นพบ','Discoveries')}</button><button class="btn ${bookMode==='craft'?'y':'w'}" data-bmode="craft"><img src="${bigURL(MSP.axe,2)}" alt="">${L('สมุดคราฟ','Craft book')}</button></div>`;
-  return h+(bookMode==='craft'?craftHTML():logHTML())}
 function logHTML(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ปลา','Fish')],['find',L('ของที่เก็บได้','Finds')],['animal',L('สัตว์','Animals')],['clue',L('เบาะแส','Clues')]];
   const list=bookTab==='crop'?CROPS:bookTab==='fish'?FISHES:bookTab==='animal'?ANIMALS:bookTab==='clue'?CLUES:FINDS;const nf=list.filter(o=>found(o.id)).length;
   const all=Object.keys(ITEM).length,af=Object.keys(ITEM).filter(found).length;
@@ -1844,26 +1756,12 @@ function logHTML(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ปล
   for(const o of list){const f=found(o.id),seed=o.cat==='crop'&&hasSeed(o.id);
     h+=`<div class="card ${f?'':'un'}"><img src="${f?iconOf(o.id,4):silURL(o.id,4)}" alt=""><b>${f?nm(o):'???'}</b><small>${f?(o.cat==='animal'?L('เห็นแล้ว','Seen'):L('เก็บได้','Collected'))+' '+(S.got&&S.got[o.id]||0)+L(' ครั้ง',''):L(...o.hint)}</small>${o.cat==='crop'?`<small>${seed?L('มีเมล็ดแล้ว','Seeds ✓'):L('ยังไม่มีเมล็ด','No seeds yet')}</small>`:''}</div>`}
   return h+'</div>'}
-function craftHTML(){let h=`<div class="tabs">${CCATS.map(([k,th,en])=>`<button class="btn ${craftCat===k?'y':'w'}" data-ccat="${k}">${L(th,en)}</button>`).join('')}</div>`;
-  if(CSOON[craftCat]){h+=`<div class="page soon"><img src="${icon('qm',4)}" alt=""><b>${L('เร็ว ๆ นี้','Coming soon')}</b><p>${L(...CSOON[craftCat])}</p></div>`;return h}
-  const nb=nearBench();h+=`<div class="note">${nb?L('อยู่ข้างโต๊ะช่าง · ทำได้ทุกอย่างในหน้านี้','You\'re at your workbench · everything here can be made'):L('ของที่มีป้าย "โต๊ะช่าง" ต้องยืนข้างโต๊ะช่างบนเกาะบ้าน','Pages marked "workbench" need you to stand by your workbench at home')}</div>`;
-  for(const r of RECIPES.filter(r=>r.cc===craftCat)){const own=!r.place&&hasTool(r.id),ok=craftOK(r),pl=r.place?leftN(r.id):0;
-    h+=`<div class="page"><div class="pt"><img class="big" src="${bigURL(MSP[r.id],r.place&&MSP[r.id].width>30?2:4)}" alt=""><div class="tx"><b>${nm(r)}</b><small>${L(...r.use)}</small>
-      <span class="tag">${r.at==='bench'?L('ทำที่โต๊ะช่าง','At the workbench'):L('ทำด้วยมือ ที่ไหนก็ได้','By hand, anywhere')}</span></div></div>
-      <div class="mats">${Object.keys(r.need).map(k=>{const s=seenMat(k),o=matObj(k),have=inv(k)>=r.need[k];return `<div class="mt ${have?'':'short'}"><img src="${s?matIcon(k,3):matSil(k,3)}" alt=""><div><b>${s?nm(o):'???'} <span>${inv(k)}/${r.need[k]}</span></b><small>${L(...srcOf(k))}</small></div></div>`}).join('')}</div>
-      <div class="pf"><small>${r.place?L(`มีอยู่ ${(S.made&&S.made[r.id])||0} · ยังไม่ได้วาง ${Math.max(0,pl)} · วางที่เกาะบ้านด้วยพู่กัน`,`Owned ${(S.made&&S.made[r.id])||0} · not placed ${Math.max(0,pl)} · place it at home with the brush`):''}</small>
-      ${own?`<span class="done">${L('มีแล้ว','Owned')}</span>`:`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${L('ทำ','Make')}</button>`}</div></div>`}
-  return h}
-function openCraft(cat){bookMode='craft';if(cat)craftCat=cat;openSheet('book')}
 function showClue(id){const c=ITEM[id];dialog(`<div class="letter"><img src="${iconOf(id,5)}" alt=""><b>${nm(c)}</b><p>${escH(L(...c.text))}</p></div>`,[[t('ok'),'y',null]])}
 function gainClue(id,x,y){S.got=S.got||{};S.got[id]=(S.got[id]||0)+1;const isNew=!found(id);S.found=S.found||{};S.found[id]=1;
   if(x!==undefined)for(let k=0;k<5;k++)part('spark',x+(Math.random()-.5)*10,y-8,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.7});
   sfx('found');showClue(id);
   if(isNew&&['note1','note2','note3'].includes(id)&&['note1','note2','note3'].every(found))setTimeout(()=>toast(L('เบาะแสครบแล้ว! ประภาคารอยู่บนเกาะในหมอกทางเหนือ','All the clues! The lighthouse is on the misty island to the north'),4200),400);
   save()}
-function doCraft(id){const r=MAT[id];if(!r||!craftOK(r)||(!r.place&&hasTool(id)))return;for(const k in r.need)addInv(k,-r.need[k]);
-  if(r.place){S.made=S.made||{};S.made[id]=(S.made[id]||0)+1;$('ptools').dataset.built=''}else{S.tools=S.tools||{};S.tools[id]=1}
-  sfx('found');save();dialog(`<div class="found"><small>${L('ประดิษฐ์สำเร็จ!','Crafted!')}</small><img src="${bigURL(MSP[id],MSP[id].width>30?3:6)}" alt=""><b>${nm(r)}</b><p>${L(...r.use)}</p>${r.place?`<p>${L('กดพู่กันที่เกาะบ้าน แล้วเลือกจากแถบเครื่องมือเพื่อวาง','At home, tap the brush and pick it from the toolbar to place it')}</p>`:''}</div>`,[[t('ok'),'y',null]])}
 
 /* ===== ฉาก: เกาะใหม่ ===== */
 function useScene(id){if(SCN&&SCX[SCN])Object.assign(SCX[SCN],{SPAWN,AN,FOG,DOCK,LAND});GEN=id;
@@ -2095,10 +1993,6 @@ function logHTMLf(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ป�
   for(const a of fr){const o=ITEM[a],f=S.friends&&S.friends[a],seen=found(a);
     h+=`<div class="card ${f?'':'un'}"><img src="${seen?iconOf(a,4):silURL(a,4)}" alt=""><b>${seen?nm(o):'???'}</b><small>${f?L('ช่วยแล้ว ♥','Helped ♥'):L('ชอบ: ','Loves: ')+LIKE[a].map(x=>knowR(x)?nm(MAT[x]):'???').join(L(' · ',', '))}</small></div>`}
   return h+'</div>'}
-function bookHTML(){let h=`<div class="seg bm"><button class="btn ${bookMode==='log'?'y':'w'}" data-bmode="log"><img src="${icon('book',2)}" alt="">${L('บันทึกการค้นพบ','Discoveries')}</button><button class="btn ${bookMode==='craft'?'y':'w'}" data-bmode="craft"><img src="${bigURL(MSP.axe,2)}" alt="">${L('สมุดคราฟ','Craft book')}</button></div>`;
-  if(bookMode==='craft')return h+craftHTML();
-  if(bookTab==='friend')return h+logHTMLf();
-  return h+logHTML().replace(`data-tab="animal">${L('สัตว์','Animals')}</button>`,`data-tab="animal">${L('สัตว์','Animals')}</button><button class="btn w" data-tab="friend">${L('สัตว์ที่ช่วย','Helped')}</button>`)}
 // ---- กระเป๋า: แท็บอาหาร + ป้อนน้อง ----
 function bagHTML(){if(bagTab==='craft')bagTab='mat';const tabs=[['mat',L('วัตถุดิบ','Materials')],['food',L('อาหาร','Food')],['med',L('ยา','Remedies')],['wear',L('แต่งตัว','Dress up')],['item',L('ของที่เก็บ','Collected')]];
   let h=`<div class="tabs">${tabs.map(([k,n])=>`<button class="btn ${bagTab===k?'y':'w'}" data-bag="${k}">${n}</button>`).join('')}</div>`;
@@ -2118,17 +2012,8 @@ function feedPet(fid){if(inv(fid)<1)return;addInv(fid,-1);closeSheet();S.fedPet=
   for(let k=0;k<(fav?6:3);k++)part('heart',pet.x+(k%3-1)*6,pet.y-12,{vy:-16-k*4,vx:(k%3-1)*6,life:1.3});
   if(fav){S.petBoost=dayKey();toast(L(`${S.pet.name}ชอบมาก! วันนี้ดมหาของได้ไกลขึ้น`,`${S.pet.name} loves it! Their nose reaches further today`),3000)}else toast(L(`${S.pet.name}กินอร่อยเลย`,`${S.pet.name} enjoyed that`));save()}
 // ---- สัตว์บาดเจ็บ (วันละตัว บนเกาะที่เคยไป) ----
-function hurtToday(){const k=dayKey();if(S.hurt&&S.hurt.day===k)return S.hurt;
-  const vis=S.visited||{},c0=Object.keys(LIKE).filter(a=>vis[ITEM[a].isl]),c1=c0.filter(a=>!(S.friends&&S.friends[a])),c=c1.length?c1:c0;
-  S.hurt=c.length?{day:k,id:c[hh(Math.floor(Date.now()/864e5)*7+13)%c.length],done:0}:{day:k,id:null};if(S.hurt.id)S.hurt.isl=ITEM[S.hurt.id].isl;return S.hurt}
 let hurtKey='';
 function markHurt(){const h=hurtToday();hurtKey=h.day+SCN+(h.done?1:0);let set=false;for(const a of AN){if(a.friend)continue;a.hurt=0;if(!set&&h.id&&!h.done&&SCN===h.isl&&a.id===h.id){a.hurt=1;set=true;a.st='idle';a.z=a.pz||0;a.hide=false}}}
-function helpDialog(a){const D=ITEM[a.id],likes=LIKE[a.id]||[],have=likes.filter(f=>inv(f)>0);if(!found(a.id)){S.found=S.found||{};S.found[a.id]=1;S.got=S.got||{};S.got[a.id]=1}
-  sfx(a.id==='cat'?'meow':'pop');
-  dialog(`<div class="found"><small>${L('สัตว์บาดเจ็บ','An injured animal')}</small><img src="${iconOf(a.id,6)}" alt=""><b>${nm(D)}</b><p>${L('ขาเจ็บ เดินไม่ไหว ดูหิวมาก…','A hurt leg, it can\'t walk, and it looks so hungry…')}</p>
-    <div class="need" style="justify-content:center">${likes.map(f=>`<span class="${inv(f)?'':'short'}"><img src="${knowR(f)?bigURL(MSP[f],2):matSil(f,2)}" alt="">${knowR(f)?nm(MAT[f]):'???'} ${inv(f)}</span>`).join('')}</div>
-    <p>${have.length?L('ให้อาหารที่มันชอบไหม?','Give it something it loves?'):L('ยังไม่มีอาหารที่มันชอบ · ทำได้ที่กองไฟบนเกาะบ้าน แล้วรีบกลับมานะ (มันจะรออยู่ตรงนี้ทั้งวัน)','You don\'t have anything it loves yet · cook at the campfire at home and hurry back (it will wait here all day)')}</p></div>`,
-    have.length?[[t('cancel'),'w',null],...have.map(f=>[L('ให้','Give ')+nm(MAT[f]),'y',()=>helpAnimal(a,f)])]:[[t('ok'),'y',null]])}
 function helpAnimal(a,f){addInv(f,-1);S.friends=S.friends||{};S.friends[a.id]=1;if(S.hurt)S.hurt.done=1;a.hurt=0;a.love=2.5;sfx('found');
   for(let k=0;k<6;k++)part('heart',a.x+(k%3-1)*6,a.y-12,{vy:-16-k*4,vx:(k%3-1)*6,life:1.4});save();
   setTimeout(()=>dialog(`<div class="found"><small>${L('หายดีแล้ว!','All better!')}</small><img src="${iconOf(a.id,6)}" alt=""><b>${nm(ITEM[a.id])}</b><p>${L('ขอบคุณนะ! มันกลับไปวิ่งเล่นได้แล้ว','Thank you! It can run and play again')}</p></div>`,[[t('ok'),'y',null]]),500)}
@@ -2142,19 +2027,12 @@ function friendTick(a,dt){const d=Math.hypot(a.x-P.x,a.y-P.y);if(a.love>0)a.love
   else if(a.t<=0){const pool=EXTRA.fpool||[];const c=pool.filter(([x,y])=>Math.abs(x*TS+8-a.x)<48&&Math.abs(y*TS+12-a.y)<48);if(c.length){const [x,y]=c[(Math.random()*c.length)|0];a.tx=x*TS+8;a.ty=y*TS+12;a.st='walk';a.t=8}else a.t=3}}
 function loveFriend(a){a.love=1.8;a.st='idle';a.t=3;sfx(a.id==='cat'?'meow':'pet');for(let k=0;k<3;k++)part('heart',a.x+(k-1)*5,a.y-12,{vy:-18-k*3,vx:(k-1)*5,life:1.1});
   if(!a.said||Date.now()-a.said>8000){a.said=Date.now();toast(L(`${nm(ITEM[a.id])}ดีใจที่ได้เจอ`,`${nm(ITEM[a.id])} is happy to see you`))}}
-function sceneHook12(id){
-  hurtKey='';markHurt();recipeDropFix();const h=S.hurt;if(h&&h.id&&!h.done&&h.isl===id)setTimeout(()=>{if(SCN===id&&S.hurt&&!S.hurt.done)toast(L('ได้ยินเสียงร้องเบา ๆ… มีสัตว์บาดเจ็บอยู่บนเกาะนี้','A faint cry… an injured animal is somewhere on this island'),3600)},4300)}
 function addRecipeFinds(id){const sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS);const R=rng(id.length*977+31);
   for(const f of FOODS)if(f.isl===id){const p=pickFinds(sx,sy,R,[['r_'+f.id]]);EXTRA.finds=(EXTRA.finds||[]).concat(p)}}
 function gainRecipe(id,x,y){const r=ITEM[id];S.got=S.got||{};S.got[id]=(S.got[id]||0)+1;S.found=S.found||{};S.found[id]=1;S.recipes=S.recipes||{};S.recipes[r.food]=1;
   if(x!==undefined)for(let k=0;k<5;k++)part('spark',x+(Math.random()-.5)*10,y-8,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.7});sfx('found');
   dialog(`<div class="found"><small>${L('ได้สูตรอาหารใหม่!','New recipe!')}</small><img src="${bigURL(MSP[r.food],6)}" alt=""><b>${nm(MAT[r.food])}</b><p>${foodUse(r.food)}</p><p>${L('ดูวิธีทำในสมุดคราฟ หน้าอาหาร','See the Food pages of your craft book')}</p></div>`,[[t('ok'),'y',null]]);save()}
 // วาดสัตว์บาดเจ็บ (ผ้าพันแผล + ฟองคำพูด) / เพื่อน (หัวใจ)
-function drawCare(a){const x=Math.round(a.x),y=Math.round(a.y-(a.z||0)),s=ASP[a.id],top=y-s.height;
-  if(a.hurt){const bx=x+((a.dir||1)>0?1:-4);g.fillStyle='#4a3428';g.fillRect(bx-1,y-4,5,3);g.fillStyle='#fff8ef';g.fillRect(bx,y-3,3,1);g.fillStyle='#ef5b63';g.fillRect(bx+1,y-3,1,1);
-    const by=top-11-Math.round(Math.abs(Math.sin(T*3))*2);g.fillStyle='#4a3428';g.fillRect(x-5,by-1,11,10);g.fillStyle='#fff8ef';g.fillRect(x-4,by,9,8);g.fillRect(x-1,by+8,2,2);g.fillStyle='#4a3428';g.fillRect(x-1,by+10,2,1);
-    g.fillStyle='#ef5b63';g.fillRect(x-1,by+1,3,6);g.fillRect(x-3,by+3,7,2)}
-  else if(a.love>0)ds(SP.heart,x,top-2-Math.round((1.8-a.love)*4))}
 function mapHook12(b,k){for(const a of AN)if(a.hurt){const X=a.x/TS*k,Y=a.y/TS*k;b.fillStyle='#4a3428';b.fillRect(X-6,Y-6,12,12);b.fillStyle='#fff8ef';b.fillRect(X-5,Y-5,10,10);b.fillStyle='#ef5b63';b.fillRect(X-1,Y-4,3,8);b.fillRect(X-4,Y-1,8,3)}}
 function recipeDropFix(){if(SCN==='home'||SCN==='sea')return;const dr=dropsHere();for(const [id,[x,y]] of EXTRA.finds||[])if(ITEM[id].cat==='recipe'&&!found(id)&&!dr.some(d=>d.id===id))dr.push({id,x,y})}
 
@@ -2245,13 +2123,6 @@ function wardHTML(){const Lk=wearLook(lookFull(S.look)),pal=lookPal(Lk),w=S.wear
 
 /* ---- v0.13b แตะน้อง = ลูบ + ฟองเลือกอาหาร ---- */
 function hidePetPop(){const e=$('petpop');if(e)e.classList.remove('on')}
-function petPop(){const e=$('petpop'),fs=FOODS.filter(f=>inv(f.id)>0);if(!e||!fs.length){hidePetPop();return}
-  const pf=PETFAV[S.pet.kind]||[];
-  e.innerHTML=fs.map(f=>`<button data-pfeed="${f.id}" aria-label="${nm(f)}"><img class="f" src="${bigURL(MSP[f.id],3)}" alt="">${pf.includes(f.id)?`<img class="h" src="${icon('heart',1)}" alt="">`:''}×${inv(f.id)}</button>`).join('');
-  const st=$('stage'),r=cv.getBoundingClientRect(),sr=st.getBoundingClientRect();
-  let x=r.left-sr.left+(pet.x-cam.x)/VW*r.width,y=r.top-sr.top+(pet.y-16-cam.y)/VH*r.height;
-  e.classList.add('on');const w=e.offsetWidth,h=e.offsetHeight;x=Math.max(w/2+6,Math.min(sr.width-w/2-6,x));y=Math.max(h+6,y);
-  e.style.left=x+'px';e.style.top=y+'px';clearTimeout(petPop.t);petPop.t=setTimeout(hidePetPop,6000)}
 {const p0=patPet;patPet=function(){p0();petPop()}}
 window.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#petpop'))hidePetPop()},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pfeed]');if(!b)return;e.stopPropagation();hidePetPop();feedPet(b.dataset.pfeed)});
@@ -3228,9 +3099,8 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={get Tm(){return T},PZACT,PZTAP,FROG,frogTap,frogSing,digAt,moundDig,slabOpen,sigOpen,sigSend,glowTap,pzS,handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},RECIPES,MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
-  set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},MAT,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},get MH(){return MH},walkable,useScene,goScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,
-  openCraft,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,hurtToday,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
+window.__g2={get Tm(){return T},PZACT,PZTAP,FROG,frogTap,frogSing,digAt,moundDig,slabOpen,sigOpen,sigSend,glowTap,pzS,handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+  set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},get MH(){return MH},walkable,useScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
   stroke(tool,pts,size){PM.tool=tool;PM.size=size||1;strokeBegin(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++){paintLine(PM.last[0],PM.last[1],pts[k][0],pts[k][1]);PM.last=pts[k]}strokeEnd(false);flushDirty()},
   tapWorld(wx,wy){const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent('pointerdown',{pointerId:9,clientX:r.left+(wx-cam.x)/VW*r.width,clientY:r.top+(wy-cam.y)/VH*r.height,bubbles:true}));dispatchEvent(new PointerEvent('pointerup',{pointerId:9}))}};
