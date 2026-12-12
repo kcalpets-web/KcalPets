@@ -177,7 +177,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m10';
+const VER='2.0.0-m11';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -821,6 +821,7 @@ function playerUpdate(dt){if(SCN==='sea'){sailUpdate(dt);return}
     else if(a.k==='bench')openCraft('tool');
     else if(a.k==='fire')openCraft('food');
     else if(a.k==='tent')openCraft('med');
+    else if(a.k==='lh')lhTap();
     else if(a.k==='boat'&&sailBlocked())rainSailMsg();
     else if(a.k==='boat')dialog(`<p><b>${L('ออกเรือไปสำรวจทะเล?','Set sail and explore the sea?')}</b></p><p>${L(S.pet.name+'จะไปด้วย','%s will come along').replace('%s',S.pet.name)}</p>`,[[t('cancel'),'w',null],[L('ออกเรือ','Set sail'),'y',setSail]]);
     else if(a.k==='fish')startFish(a.x*TS+8,a.y*TS+9,at(a.x,a.y)===WATER?(SCN==='marsh'?'marsh':'pond'):'sea')}}
@@ -1845,7 +1846,7 @@ function showClue(id){const c=ITEM[id];dialog(`<div class="letter"><img src="${i
 function gainClue(id,x,y){S.got=S.got||{};S.got[id]=(S.got[id]||0)+1;const isNew=!found(id);S.found=S.found||{};S.found[id]=1;
   if(x!==undefined)for(let k=0;k<5;k++)part('spark',x+(Math.random()-.5)*10,y-8,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.7});
   sfx('found');showClue(id);
-  if(isNew&&CLUES.every(c=>found(c.id)))setTimeout(()=>toast(L('เบาะแสครบแล้ว! ประภาคารอยู่บนเกาะในหมอกทางเหนือ','All the clues! The lighthouse is on the misty island to the north'),4200),400);
+  if(isNew&&['note1','note2','note3'].includes(id)&&['note1','note2','note3'].every(found))setTimeout(()=>toast(L('เบาะแสครบแล้ว! ประภาคารอยู่บนเกาะในหมอกทางเหนือ','All the clues! The lighthouse is on the misty island to the north'),4200),400);
   save()}
 function doCraft(id){const r=MAT[id];if(!r||!craftOK(r)||(!r.place&&hasTool(id)))return;for(const k in r.need)addInv(k,-r.need[k]);
   if(r.place){S.made=S.made||{};S.made[id]=(S.made[id]||0)+1;$('ptools').dataset.built=''}else{S.tools=S.tools||{};S.tools[id]=1}
@@ -1854,7 +1855,7 @@ function doCraft(id){const r=MAT[id];if(!r||!craftOK(r)||(!r.place&&hasTool(id))
 /* ===== ฉาก: เกาะใหม่ ===== */
 function useScene(id){if(SCN&&SCX[SCN])Object.assign(SCX[SCN],{SPAWN,AN,FOG,DOCK,LAND});GEN=id;
   if(!SCX[id]){EXTRA={};const z=ISZ[id]||ISZ.sea;alloc(z[0],z[1]);
-    if(id==='home'){genIsland();findSpawn();loadMap()}else if(id==='marsh'){genMarsh();addClay(31)}else if(id==='shroom'){genShroom();addClay(57)}else if(id==='shore')genShore();else if(id==='desert')genDesert();else if(id==='ruins')genRuins();else genSea();
+    if(id==='home'){genIsland();findSpawn();loadMap()}else if(id==='marsh'){genMarsh();addClay(31)}else if(id==='shroom'){genShroom();addClay(57)}else if(id==='shore')genShore();else if(id==='desert')genDesert();else if(id==='ruins')genRuins();else if(id==='light')genLight();else genSea();
     if(id!=='sea')findDock();else DOCK=null;paintWorld();
     FOG=new Uint8Array(MW*MH);const fs=S.fog&&S.fog[id];if(id==='home'||id==='sea')FOG.fill(1);else if(fs&&fs.length===MW*MH)for(let i=0;i<MW*MH;i++)FOG[i]=fs.charCodeAt(i)-48;
     AN=id==='marsh'?spawnAnimals():id==='shroom'?spawnShroomAnimals():(id==='shore'||id==='desert'||id==='ruins')?spawnG(id):[];addRecipeFinds(id);
@@ -2065,6 +2066,7 @@ function craftHTML(){let h=`<div class="tabs">${CCATS.map(([k,th,en])=>`<button 
   else if(craftCat==='med'){const nt=nearTent();h+=`<div class="note">${nt?L('อยู่ข้างเต็นท์ · ทำยาได้เลย','You\'re by the tent · ready to make remedies'):L('ทำยาต้องยืนข้างเต็นท์บนเกาะบ้าน (ทำเต็นท์ได้ในหน้าที่พัก) · ยาใช้รักษาสัตว์ที่ป่วยและน้องของเรา','Remedies are made beside a tent at home (see Shelter) · use them to treat sick animals and your pet')}</div>`}
   else{const nb=nearBench();h+=`<div class="note">${nb?L('อยู่ข้างโต๊ะช่าง · ทำได้ทุกอย่างในหน้านี้','You\'re at your workbench · everything here can be made'):L('ของที่มีป้าย "โต๊ะช่าง" ต้องยืนข้างโต๊ะช่างบนเกาะบ้าน','Pages marked "workbench" need you to stand by your workbench at home')}</div>`}
   for(const r of RECIPES.filter(r=>r.cc===craftCat)){
+    if(r.req&&!found(r.req)){h+=`<div class="page"><div class="pt"><img class="big" src="${matSil(r.id,4)}" alt=""><div class="tx"><b>???</b><small>${L('อ่านจดหมายของ ม. ให้ครบ 3 ฉบับก่อน','Read all three of M.\'s letters first')}</small></div></div></div>`;continue}
     if(food&&!knowR(r.id)){const R2=ITEM['r_'+r.id];h+=`<div class="page"><div class="pt"><img class="big" src="${matSil(r.id,4)}" alt=""><div class="tx"><b>???</b><small>${L('ยังไม่มีสูตรนี้ · กระดาษสูตรอยู่ที่','No recipe yet · the recipe card is on')} ${L(...R2.hint)}</small></div></div></div>`;continue}
     const own=(r.cc==='tool'&&!r.place&&hasTool(r.id))||(r.cc==='cloth'&&ownCl(r.id)),ok=craftOK(r),pl=r.place?leftN(r.id):0;
     h+=`<div class="page"><div class="pt"><img class="big" src="${bigURL(MSP[r.id],r.place&&MSP[r.id].width>30?2:4)}" alt=""><div class="tx"><b>${nm(r)}</b><small>${food?foodUse(r.id):L(...r.use)}</small>
@@ -2384,6 +2386,95 @@ function fixView(){const v=EXTRA&&EXTRA.view;if(!v||EXTRA.vfix||SCN==='home'||SC
   if(ok())return;pathToView(sx,sy,v[0],v[1],false);if(!ok()){const a=Math.floor(SPAWN[0]/TS),b=Math.floor(SPAWN[1]/TS);pathToView(a,b,v[0],v[1],false)}}
 {const h0=sceneHook12;sceneHook12=function(id){try{fixView()}catch(e){}h0(id)}}
 
+/* ===== v0.15: เรือใบ · เกาะประภาคาร · เบาะแสของ ม. (ไม่เจอตัว) ===== */
+const O_LH=45;BLOCK[O_LH]=1;BIGO[O_LH]={foot:[2,1]};MCOL[O_LH]='#f3efe6';
+ISZ.light=[56,52];
+// ---- เรือใบ (แทนเรือลำเล็ก) ----
+RECIPES.push({id:'sail',th:'เรือใบลำใหญ่',en:'Big sailboat',cc:'tool',cat:'tool',at:'bench',req:'note3',need:{wood:20,fiber:12,resin:4,scrap:3},
+  use:['เรือใบแทนเรือลำเล็ก · ฝ่าหมอกไปเกาะประภาคารได้','Replaces your little boat · sails through the fog to Lighthouse Isle'],
+  art:["......k.........","......kk........","......kwk.......","......kwwk......","......krrwk.....","......kwwwwk....","......krrrrwk...","......kwwwwwwk..","......kkkkkkkkk.","kk....b.......kk","knkkkkbkkkkkkknk","kbnnnnnnnnnnnnbk",".kbbbbbbbbbbbbk.","..kBBBBBBBBBBk..","...kkkkkkkkkk..."]});
+MAT.sail=RECIPES[RECIPES.length-1];
+Object.defineProperty(ISLE.light,'open',{get(){return !!(S&&S.tools&&S.tools.sail)},configurable:true});
+let BIGB=null;
+function mkBigBoat(){const H=mk(40,8),h=H.getContext('2d'),f=(c,x,y,w,ht)=>{h.fillStyle=c;h.fillRect(x,y,w,ht)};
+  f('#4a3428',0,0,40,6);f('#4a3428',2,6,36,1);f('#4a3428',5,7,30,1);f('#d9b27a',2,1,36,1);f('#9a6744',2,2,36,2);f('#d9534f',3,4,34,1);f('#6e4a32',5,5,30,1);f('#4a3428',0,0,2,1);f('#4a3428',38,0,2,1);
+  const Sl=mk(30,30),s=Sl.getContext('2d'),q=(c,x,y,w,ht)=>{s.fillStyle=c;s.fillRect(x,y,w,ht)};q('#6e4a32',12,0,2,30);
+  for(let r=2;r<24;r++){const w=Math.max(1,Math.round((r-2)*15/21));q('#4a3428',14,r,w+1,1);if(w>1)q(((r>>2)%3===2)?'#d9534f':'#fff8ef',14,r,w,1)}q('#4a3428',14,24,16,1);
+  for(let r=7;r<23;r++){const w=Math.max(1,Math.round((r-7)*9/15));q('#4a3428',12-w-1,r,w+1,1);if(w>1)q('#f3e6cc',12-w,r,w-1,1)}q('#4a3428',2,23,10,1);
+  q('#d9534f',14,0,6,2);q('#4a3428',14,2,6,1);BIGB={H,Sl}}
+{const d0=drawBoat;drawBoat=function(x,wy,left,riders){if(!(S.tools&&S.tools.sail))return d0(x,wy,left,riders);if(!BIGB)mkBigBoat();
+  const bob=Math.round(Math.sin(T*2+x*.01));g.save();g.translate(Math.round(x),Math.round(wy));if(left)g.scale(-1,1);
+  g.fillStyle='rgba(20,60,90,.3)';g.fillRect(-20,2,41,2);g.drawImage(BIGB.Sl,-13,-36+bob);
+  if(riders){const k=KID.s0;g.drawImage(k,0,0,12,10,-16,-15+bob,12,10);const ps=sitSpr(BREED[S.pet.breed]||BREEDS[0]);g.drawImage(ps,0,0,16,9,4,-14+bob,16,9)}
+  g.drawImage(BIGB.H,-20,-6+bob);g.restore();
+  const k=(T*1.1)%1;g.fillStyle=`rgba(255,255,255,${.45*(1-k)})`;const rw=20+Math.round(k*6);g.fillRect(Math.round(x)-rw,Math.round(wy)+2,rw*2+1,1)}}
+// เรือลำเล็กเข้าใกล้หมอกเกาะประภาคาร → คลื่นดันกลับ
+let fogWarnT=0;
+{const s0=sailUpdate;sailUpdate=function(dt){s0(dt);const I=ISLE.light;if(SCN!=='sea'||I.open)return;
+  const dx=P.x/TS-I.cx,dy=P.y/TS-I.cy,d=Math.hypot(dx/(I.rx+5),dy/(I.ry+5));if(d<1){const a=Math.atan2(dy,dx);P.x+=Math.cos(a)*40*dt;P.y+=Math.sin(a)*40*dt;SAIL.vx=Math.cos(a)*50;SAIL.vy=Math.sin(a)*50;
+    if(Date.now()-fogWarnT>6000){fogWarnT=Date.now();toast(found('note3')?L('คลื่นแรงดันเรือกลับ… เรือลำเล็กฝ่าหมอกไม่ได้ ต้องต่อเรือใบลำใหญ่ (สมุดคราฟ หน้าเครื่องมือ)','The waves push you back… a little boat can\'t get through. Build a big sailboat (craft book, Tools)'):L('คลื่นแรงดันเรือกลับ… หมอกหนาเกินไป','The waves push you back… the fog is too thick'),3600)}}}}
+// เกาะประภาคารในทะเล (เปิดแล้ว): วาดประภาคารเล็ก ๆ กลางเกาะ
+{const m0=drawSeaMist;drawSeaMist=function(){m0();const I=ISLE.light;if(!I.open)return;const X=I.cx*TS+8,Y=I.cy*TS+4;if(!inView(X,Y,120))return;
+  if(!OS.lh)OS.lh=mkLH();ds(OS.lh,X,Y+2);const Lt=light();if(Lt.dark>.2&&S.lampOn)lhBeam(X,Y-OS.lh.height+14,Lt.dark)}}
+// ---- ประภาคาร (สไปรต์ 30×80) ----
+function mkLH(){const W=30,H=80,c=mk(W,H),b=c.getContext('2d'),f=(col,x,y,w,h)=>{b.fillStyle=col;b.fillRect(x,y,w,h)};const cx=15,base=H-1;
+  for(let r=0;r<54;r++){const w=Math.round(22-r*8/53),x=cx-(w>>1),y=base-r,band=((r>>3)%2)===1;
+    f('#4a3428',x-1,y,w+2,1);f(band?'#d9534f':'#f3efe6',x,y,w,1);f(band?'#b33f3b':'#d9d2c4',x+w-Math.max(2,w>>2),y,Math.max(2,w>>2),1)}
+  f('#4a3428',cx-4,base-10,8,10);f('#5e3a22',cx-3,base-9,6,9);f('#7a5034',cx-3,base-9,2,9);f('#e0b080',cx+1,base-5,1,1);
+  f('#4a3428',cx-2,base-34,4,5);f('#bfe6f5',cx-1,base-33,2,3);
+  const gy=base-56;f('#4a3428',cx-10,gy,20,3);f('#8a8f98',cx-9,gy+1,18,1);for(let i=-9;i<=9;i+=3)f('#4a3428',cx+i,gy-4,1,4);f('#4a3428',cx-10,gy-5,20,1);
+  f('#4a3428',cx-6,gy-14,12,11);f('#bfe6f5',cx-5,gy-13,10,9);f('#e8f6fb',cx-5,gy-13,3,9);f('#4a3428',cx-1,gy-13,1,9);f('#fff4c2',cx-2,gy-10,4,4);
+  for(let r=0;r<6;r++){const w=12-r*2;f('#4a3428',cx-(w>>1)-1,gy-15-r,w+2,1);f('#d9534f',cx-(w>>1),gy-15-r,w,1)}f('#4a3428',cx-1,gy-23,2,3);
+  return c}
+function lhBeam(X,Y,dk){const a=T*.9,len=150;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(.5,dk*.6);g.translate(X,Y);
+  for(const k of [0,Math.PI]){g.save();g.rotate(a+k);const gr=g.createLinearGradient(0,0,len,0);gr.addColorStop(0,'rgba(255,244,194,.9)');gr.addColorStop(1,'rgba(255,244,194,0)');g.fillStyle=gr;
+    g.beginPath();g.moveTo(0,-2);g.lineTo(len,-18);g.lineTo(len,18);g.lineTo(0,2);g.closePath();g.fill();g.restore()}
+  g.globalAlpha=1;g.drawImage(OS.glow,-48,-56);g.restore()}
+{const o0=drawObj11;drawObj11=function(x,y,o,list,Lt){if(o!==O_LH)return o0(x,y,o,list,Lt);const X=x*TS+16,Y=y*TS+14;
+  list.push([Y,()=>{if(!OS.lh)OS.lh=mkLH();castShadow(X,Y-1,24,60,Lt);ds(OS.lh,X,Y+1)}])}}
+{const gl0=drawGlows;drawGlows=function(Lt,x0,x1,y0,y1){gl0(Lt,x0,x1,y0,y1);if(SCN!=='light'||Lt.dark<=.05)return;const a=EXTRA.lh;if(!a)return;
+  const X=a[0]*TS+16,Y=a[1]*TS+15-(OS.lh?OS.lh.height:80)+24;if(S.lampOn){g.fillStyle='#fff4c2';g.fillRect(X-5,Y-5,10,7);lhBeam(X,Y,Lt.dark)}}}
+function lhTap(){const dk=light().dark>.3;
+  if(S.lampOn){toast(L('ไฟประภาคารสว่างทุกคืนแล้ว · ใครหลงทางอยู่จะได้เห็น','The lighthouse shines every night now · anyone lost out there will see it'),3200);return}
+  if(!dk){toast(L('ข้างบนมีตะเกียงดวงใหญ่… รอให้มืดก่อนแล้วค่อยขึ้นไปจุดไฟ','There\'s a big lamp up top… wait until dark, then light it'),3400);return}
+  S.lampOn=1;sfx('found');save();setTimeout(()=>dialog(`<div class="found"><small>${L('ประภาคารสว่างอีกครั้ง','The lighthouse shines again')}</small><img src="${bigURL(OS.lh,2)}" alt=""><b>${L('จุดไฟแล้ว','Lamp lit')}</b><p>${L('แสงไฟส่องไกลออกไปในทะเล… ถ้ามีใครหลงทางอยู่ คงจะเห็นแสงนี้','The beam reaches far over the sea… if anyone is lost out there, they\'ll see it')}</p></div>`,[[t('ok'),'y',null]]),300)}
+{const gt0=gatherTap;gatherTap=function(tx,ty){if(SCN==='light'&&EXTRA.lh){const [ax,ay]=EXTRA.lh;if(tx>=ax-1&&tx<=ax+2&&ty>=ay-5&&ty<=ay){const p=plan(ax,ay+1);if(p&&!p.far){P.path=p;P.act={k:'lh'};mark={x:ax*TS+16,y:(ay+1)*TS+12,a:1};sfx('tap');return true}}}return gt0(tx,ty)}}
+// ---- เบาะแสใหม่ (ไม่เจอตัว ม.) ----
+const CLUES15=[
+ {id:'note4',isl:'light',th:'จดหมายบนโต๊ะ',en:'Letter on the table',art:["kkkkkkkk","kwwwwwmk","kwrrrwmk","kwwwwwmk","kwSSwwmk","kwwwwwmk","kmmmmmmk","kkkkkkkk"],hint:['เกาะประภาคาร · หน้าบ้านคนเฝ้าประภาคาร','Lighthouse Isle · outside the keeper\'s cottage'],
+  text:['ถ้าเธอมาถึงที่นี่ได้ แปลว่าเธอเห็นแสงไฟของฉัน\n\nฉันซ่อมไฟประภาคารจนกลับมาสว่างอีกครั้ง… แล้วคืนก่อน ฉันเห็นแสงไฟอีกดวงไกลออกไปทางตะวันตก\n\nยังมีคนอื่นอีก!\n\nฉันจะออกเรือไปตามหา ฝากดูแลประภาคารด้วยนะ จุดไฟทุกคืน เผื่อมีใครหลงทางอยู่\n\n— ม.','If you made it here, you must have seen my light.\n\nI fixed the lighthouse lamp until it shone again… and the other night I saw another light, far away to the west.\n\nThere are others!\n\nI\'m setting sail to find them. Please look after the lighthouse. Light it every night, in case someone is lost.\n\n— M.']},
+ {id:'lbook',isl:'light',th:'สมุดบันทึกประภาคาร',en:'Lighthouse logbook',art:[".kkkkkkk","kbbbbbbk","kbyyyybk","kbbbbbbk","kbbnnbbk","kbbbbbbk","kbbbbbbk",".kkkkkkk"],hint:['เกาะประภาคาร · หน้าประภาคาร','Lighthouse Isle · at the foot of the lighthouse'],
+  text:['วันที่ 31 — ซ่อมเลนส์เสร็จ ไฟสว่างแล้ว ทะเลมืดน้อยลงเยอะ\n\nวันที่ 33 — คืนนี้เห็นแสงไฟอีกดวงไกลทางตะวันตก กะพริบสามครั้งแล้วดับ…\n\nวันที่ 34 — รดน้ำผักครั้งสุดท้าย ต้มน้ำชาไว้ ใบเรือพร้อมแล้ว พรุ่งนี้เช้าจะออกเดินทาง\n\n— ม.','Day 31 — Finished fixing the lens. The lamp shines; the sea feels much less dark.\n\nDay 33 — Tonight I saw another light far to the west. It blinked three times, then went dark…\n\nDay 34 — Watered the garden one last time. Left the kettle on. The sail is ready; I leave at dawn.\n\n— M.']}];
+CLUES15.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
+const KETTLE={id:'kettle',isl:'light',cat:'wild',th:'กาน้ำชาที่ยังอุ่น',en:'A still-warm kettle',art:["...kk....","..kssk...","..kkkk.k.",".kooook.k","koOooOokk","koooooOk.","kOoooOOk.",".kkkkkk.."],hint:['เกาะประภาคาร · ข้างบ้านคนเฝ้าประภาคาร','Lighthouse Isle · by the keeper\'s cottage']};
+FINDS.push(KETTLE);ITEM.kettle=KETTLE;
+// เบาะแสครบ 3 ฉบับแรก → บอกเรื่องเรือใบ
+{const gc0=gainClue;gainClue=function(id,x,y){const before=['note1','note2','note3'].every(found);gc0(id,x,y);
+  if(!before&&['note1','note2','note3'].every(found))setTimeout(()=>toast(L('สูตรใหม่: เรือใบลำใหญ่! ดูสมุดคราฟ หน้าเครื่องมือ','New recipe: big sailboat! See the craft book, Tools'),4200),4800)}}
+// ---- สร้างเกาะประภาคาร 56×52 ----
+function genLight(){const R=rng(5151),cx=MW/2,cy=MH/2+2;shapeIsle(cx,cy,MW*.40,MH*.40,2.3,.8);const isG=(x,y)=>at(x,y)===GRASS;
+  const hx=Math.round(cx),hy=Math.round(cy-MH*.17);raiseHill(hx,hy,9,6,1.1,isG,true);
+  findSpawn();const sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS);
+  // ประภาคารบนยอดเนิน (หน้าประตู = ช่องใต้)
+  let lh=null;for(let t=0;t<60&&!lh;t++){const x=hx-1+((t%5)-2),y=hy-((t/5)|0)%3;if(HGT[x+y*MW]===2&&HGT[x+1+y*MW]===2&&HGT[x+(y+1)*MW]===2&&putBig(O_LH,x,y))lh=[x,y]}
+  if(!lh){lh=[hx-1,hy];OBJ[hx-1+hy*MW]=O_LH;OBJ[hx+hy*MW]=O_FOOT}EXTRA.lh=lh;
+  // บ้านคนเฝ้าประภาคาร (กระท่อม 3×2) + แปลงผัก
+  const hr=PLACEO[O_HUT];let hut=null;for(let t=0;t<300&&!hut;t++){const x=Math.floor(cx-12+R()*16),y=Math.floor(cy+2+R()*8);const ft=footTiles(hr,x,y);
+    if(ft.every(([a,b])=>isG(a,b)&&!HGT[a+b*MW]&&!OBJ[a+b*MW])&&Math.hypot(x-sx,y-sy)>5&&isG(x+1,y+1)){for(const [a,b] of ft)OBJ[a+b*MW]=O_FOOT;OBJ[x+y*MW]=O_HUT;hut=[x,y]}}
+  EXTRA.hut=hut;
+  // ต้นสน หิน หญ้า ดอกไม้
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=x+y*MW,m=MAP[i];if(OBJ[i]||isFace(x,y)||(Math.abs(x-sx)<2&&Math.abs(y-sy)<3))continue;
+    if(lh&&Math.abs(x-lh[0])<4&&y>=lh[1]-2&&y<=lh[1]+3)continue;if(hut&&x>=hut[0]-1&&x<=hut[0]+8&&y>=hut[1]-3&&y<=hut[1]+2)continue;const r=R();
+    if(m===GRASS){if(r<.05)OBJ[i]=O_PINE;else if(r<.08)OBJ[i]=O_ROCK;else if(r<.2)OBJ[i]=O_TALL;else if(r<.27)OBJ[i]=O_FLOWER;else if(r<.29)OBJ[i]=O_BUSH}
+    else if(m===SAND&&r<.06)OBJ[i]=O_ROCK}
+  pathToView(sx,sy,lh[0],lh[1]+1,true);OBJ[lh[0]+(lh[1]+1)*MW]=0;
+  if(hut){const p=[hut[0]+1,hut[1]+1];let c=p[0]+p[1]*MW;OBJ[c]=0;MAP[c]=PATH}
+  BASE.set(MAP);marshConnect(sx,sy);EXTRA.view=[lh[0],lh[1]+1];
+  EXTRA.finds=pickFinds(sx,sy,R,[['note4',(x,y)=>hut&&Math.abs(x-(hut[0]+1))<=1&&y===hut[1]+1],['lbook',(x,y)=>Math.abs(x-lh[0])<=2&&y===lh[1]+1],['kettle',(x,y)=>hut&&Math.abs(x-hut[0]-1)<=3&&Math.abs(y-hut[1])<=2]])}
+// มาถึงเกาะประภาคารครั้งแรก → เปิดหมอกทั้งเกาะ + คัตซีนทัวร์
+{const h0=sceneHook12;sceneHook12=function(id){h0(id);if(id!=='light')return;FOG.fill(1);S.fog=S.fog||{};S.fog.light=fogStr();S.views=S.views||{};S.views.light=1;
+  if(!S.lightSeen){S.lightSeen=1;save();setTimeout(()=>startTour({cap:nm(ISLE.light),sub:L('แสงไฟที่ ม. เขียนถึง…','The light M. wrote about…'),done:()=>toast(L('ไม่มีใครอยู่… แต่กาน้ำชายังอุ่นอยู่เลย','No one here… but the kettle is still warm'),3800)}),1500)}}}
+
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -2518,7 +2609,7 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+window.__g2={genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
   set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},MAT,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},get MH(){return MH},walkable,useScene,goScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,
   openCraft,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,hurtToday,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
