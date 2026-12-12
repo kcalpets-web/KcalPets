@@ -183,7 +183,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m21';
+const VER='2.0.0-m22';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -2280,8 +2280,8 @@ const medOK=m=>!MAT[m].isl||!!(S.visited&&S.visited[MAT[m].isl]);
 function firstDay(){try{if(!S)return false}catch(e){return false}
   if(S.firstDay===undefined)S.firstDay=Object.keys(S.found||{}).length?'old':dayKey();return S.firstDay===dayKey()}
 function rainNow(){if(RAIN_OVERRIDE!==null)return RAIN_OVERRIDE;if(firstDay())return true;const d=new Date();const h=HOUR_OVERRIDE!==null?Math.floor(HOUR_OVERRIDE):d.getHours();return hh(Math.floor(Date.now()/864e5)*24+h+777)%100<14}
-const sailBlocked=()=>SCN==='home'&&rainNow();
-function rainSailMsg(){sfx('pop');dialog(`<div class="found"><small>${L('ฝนตก คลื่นลมแรง','Rain and rough seas')}</small><img src="${icon('anchor',4)}" alt=""><b>${L('ยังออกเรือไม่ได้','Can\'t set sail yet')}</b><p>${firstDay()?L('วันนี้ฝนตกทั้งวัน ลองสำรวจเกาะบ้านให้ทั่วก่อน · พรุ่งนี้ค่อยออกเรือนะ (ฝนช่วยรดผักให้ด้วย)','It\'s raining all day today, so explore your home island first · set sail tomorrow (the rain waters your crops too)'):L('รอฝนหยุดก่อนนะ · ฝนช่วยรดผักให้ด้วย','Wait for the rain to stop · it waters your crops in the meantime')}</p></div>`,[[t('ok'),'y',null]])}
+const sailBlocked=()=>SCN==='home'&&rainNow()&&!hasTool('sail');
+function rainSailMsg(){sfx('pop');dialog(`<div class="found"><small>${L('ฝนตก คลื่นลมแรง','Rain and rough seas')}</small><img src="${icon('anchor',4)}" alt=""><b>${L('ยังออกเรือไม่ได้','Can\'t set sail yet')}</b><p>${firstDay()?L('วันนี้ฝนตกทั้งวัน ลองสำรวจเกาะบ้านให้ทั่วก่อน · พรุ่งนี้ค่อยออกเรือนะ (ฝนช่วยรดผักให้ด้วย)','It\'s raining all day today, so explore your home island first · set sail tomorrow (the rain waters your crops too)'):L('รอฝนหยุดก่อนนะ · ฝนช่วยรดผักให้ด้วย','Wait for the rain to stop · it waters your crops in the meantime')+(found('note3')?L(' · เรือใบลำใหญ่แล่นฝ่าฝนได้',' · a big sailboat can sail through rain'):'')}</p></div>`,[[t('ok'),'y',null]])}
 // ---- สัตว์ต้องการความช่วยเหลือ: หิว (อาหาร) หรือ ป่วย (ยา) ----
 function hurtToday(){const k=dayKey();if(S.hurt&&S.hurt.day===k)return S.hurt;
   const vis=S.visited||{},c0=Object.keys(LIKE).filter(a=>vis[ITEM[a].isl]),c1=c0.filter(a=>!(S.friends&&S.friends[a])),c=c1.length?c1:c0;const dn=Math.floor(Date.now()/864e5);
@@ -2404,7 +2404,7 @@ const O_LH=45;BLOCK[O_LH]=1;BIGO[O_LH]={foot:[2,1]};MCOL[O_LH]='#f3efe6';
 ISZ.light=[56,52];
 // ---- เรือใบ (แทนเรือลำเล็ก) ----
 RECIPES.push({id:'sail',th:'เรือใบลำใหญ่',en:'Big sailboat',cc:'tool',cat:'tool',at:'bench',req:'note3',need:{wood:20,fiber:12,resin:4,scrap:3},
-  use:['เรือใบแทนเรือลำเล็ก · ฝ่าหมอกไปเกาะประภาคารได้','Replaces your little boat · sails through the fog to Lighthouse Isle'],
+  use:['เรือใบแทนเรือลำเล็ก · ฝ่าหมอกไปเกาะประภาคารได้ · ออกเรือตอนฝนตกได้','Replaces your little boat · sails through the fog to Lighthouse Isle · can set sail in the rain'],
   art:["......k.........","......kk........","......kwk.......","......kwwk......","......krrwk.....","......kwwwwk....","......krrrrwk...","......kwwwwwwk..","......kkkkkkkkk.","kk....b.......kk","knkkkkbkkkkkkknk","kbnnnnnnnnnnnnbk",".kbbbbbbbbbbbbk.","..kBBBBBBBBBBk..","...kkkkkkkkkk..."]});
 MAT.sail=RECIPES[RECIPES.length-1];
 Object.defineProperty(ISLE.light,'open',{get(){return !!(S&&S.tools&&S.tools.sail)},configurable:true});
