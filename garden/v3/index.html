@@ -307,6 +307,9 @@ const AT=mk(256,16);{const g=AT.getContext('2d');const R=hrng(7);
   fill(7,'#8a7a62',[['#a09078',20],['#6e604c',12]]);
   fill(8,'#8a8a52',[['#6f7444',26],['#a3a468',14],['#5f9e4c',10],['#565c38',6]]);   // โคลนริมบึง
   fill(9,'#5fb468',[['#79c46c',22],['#4ea05a',22],['#9ad47e',5],['#3f8f4a',6]]);    // หญ้าบึง
+  fill(10,'#4c8a4e',[['#3f7a44',26],['#5c9a55',18],['#7a6a4a',8],['#8fbf6a',4],['#c9925f',3]]);   // พื้นป่า
+  fill(12,'#8a8378',[['#77716a',26],['#a09a8e',16],['#5e5850',8]]);for(let y=3;y<16;y+=5){g.fillStyle='#6a645c';g.fillRect(192,y,16,1)}for(let x=2;x<16;x+=6){g.fillStyle='#6a645c';g.fillRect(192+x+(x%4),0,1,16)}   // ผาหิน
+  g.drawImage(AT,192,0,16,16,176,0,16,16);g.fillStyle='#2f6b3a';g.fillRect(176,0,16,4);g.fillStyle='#4c8a4e';g.fillRect(176,0,16,2);for(let x=0;x<16;x+=2){g.fillStyle='#2f6b3a';g.fillRect(176+x,4,1,1+((R()*4)|0))}   // ผามีมอส
 }
 const ATX=tex(AT);
 const WC=mk(32,32);let WPAL=['#4ea3d8','#79cff2','#5fb3e3','#d6f2ff'];
@@ -347,12 +350,12 @@ function buildTerrain(){const P=[],Nn=[],UV=[],C=[];
     for(const [p,uv] of [[a,[u0,1]],[b,[u1,1]],[c,[u1,0]],[a,[u0,1]],[c,[u1,0]],[d,[u0,0]]]){P.push(...p);Nn.push(...n);UV.push(...uv);C.push(sh,sh,sh)}};
   const geoH=(x,z)=>!land(x,z)||T[z][x]===6?0:H[z][x]*U;
   for(let z=0;z<D;z++)for(let x=0;x<W;x++){if(!land(x,z)||T[z][x]===6)continue;const y=H[z][x]*U,t=T[z][x];
-    const top=t===1?1:t===3?2:t===4?7:t===5?8:t===7?9:((x*7+z*13)%5===0?6:0);
+    const top=t===1?1:t===3?2:t===4?7:t===5?8:t===7?9:t===8?10:((x*7+z*13)%5===0?6:0);
     quad([x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1],[0,1,0],top);
     for(const [dx,dz,n] of [[1,0,[1,0,0]],[-1,0,[-1,0,0]],[0,1,[0,0,1]],[0,-1,[0,0,-1]]]){
       const ny=geoH(x+dx,z+dz);if(ny>=y)continue;
       let ax,az,bx,bz;if(dx===1){ax=x+1;az=z;bx=x+1;bz=z+1}else if(dx===-1){ax=x;az=z+1;bx=x;bz=z}else if(dz===1){ax=x+1;az=z+1;bx=x;bz=z+1}else{ax=x;az=z;bx=x+1;bz=z}
-      for(let yt=y;yt>ny+.001;yt-=U){const yb=Math.max(ny,yt-U),first=yt===y;const cell=t===1?5:first&&(t===2||t===7)?3:4;quad([ax,yt,az],[bx,yt,bz],[bx,yb,bz],[ax,yb,az],n,cell)}}}
+      for(let yt=y;yt>ny+.001;yt-=U){const yb=Math.max(ny,yt-U),first=yt===y;const cell=t===1?5:t===8?(first?11:12):first&&(t===2||t===7)?3:4;quad([ax,yt,az],[bx,yt,bz],[bx,yb,bz],[ax,yb,az],n,cell)}}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));
   g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
   world.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:ATX,vertexColors:true,side:THREE.DoubleSide})));
@@ -469,11 +472,11 @@ function findAct(){if(pet.busy||busyUI())return null;
 function actUI(){const a=findAct(),key=a?a.k+a.t[0]:'';const el=$('act');
   if(key!==(curAct?curAct.key:'')){if(a){$('aic').src=ic(a.ic||a.k);$('atx').textContent=L(...a.t);el.classList.add('on');sfx('pop')}else el.classList.remove('on')}
   curAct=a?Object.assign(a,{key}):null}
-function doAct(){if(curAct&&!pet.busy){const a=curAct;curAct=null;$('act').classList.remove('on');const KS={sniff:'sniff',dig:'dig',bark:'bark',paw:'paw',ride:'splash',fetch:'fetch',look:'look',log:'splash'};if(KS[a.k])sfx(KS[a.k]);a.run()}}
+function doAct(){if(curAct&&!pet.busy){const a=curAct;curAct=null;$('act').classList.remove('on');const KS={give:'fetch',sniff:'sniff',dig:'dig',bark:'bark',paw:'paw',ride:'splash',fetch:'fetch',look:'look',log:'splash'};if(KS[a.k])sfx(KS[a.k]);a.run()}}
 $('act').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();doAct()});
 
 function hop(dx,dz,n,kind){const [tx,tz]=tileOf();const ex=dx?tx+dx*n+.5:pet.x,ez=dz?tz+dz*n+.5:pet.z;
-  sfx(kind==='climb'?'climb':kind==='crawl'?'crawl':'jump');pet.th=Math.atan2(dx,-dz);pet.busy={kind,t:0,dur:kind==='jump'?.62:kind==='crawl'?1.1:.55,x0:pet.x,z0:pet.z,x1:ex,z1:ez,y0:pet.y,y1:gy(Math.floor(ex),Math.floor(ez))}}
+  sfx(kind==='climb'||kind==='vine'?'climb':kind==='crawl'?'crawl':kind==='bounce'?'boing':'jump');pet.th=Math.atan2(dx,-dz);pet.busy={kind,t:0,dur:kind==='jump'?.62:kind==='crawl'?1.1:kind==='bounce'?1.05:kind==='vine'?1.5:.55,x0:pet.x,z0:pet.z,x1:ex,z1:ez,y0:pet.y,y1:gy(Math.floor(ex),Math.floor(ez))}}
 function still(dur,done,kind){pet.busy={kind:kind||'dig',t:0,dur,done}}
 function pathRide(pts,dur,done,with_){pet.busy={kind:'ride',t:0,dur,pts,done,with:with_}}
 function busyStep(dt){const b=pet.busy;b.t+=dt;const p=Math.min(1,b.t/b.dur);
@@ -482,7 +485,8 @@ function busyStep(dt){const b=pet.busy;b.t+=dt;const p=Math.min(1,b.t/b.dur);
     pet.x=a[0]+(c[0]-a[0])*u;pet.z=a[1]+(c[1]-a[1])*u;pet.y=.55+Math.sin(b.t*4)*.03;pet.th=Math.atan2(c[0]-a[0],-(c[1]-a[1]));
     if(b.with){b.with.position.set(pet.x,.42,pet.z+.05)}if(p>=1){pet.busy=null;pet.y=gy(Math.floor(pet.x),Math.floor(pet.z));b.done&&b.done()}return}
   const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;pet.x=b.x0+(b.x1-b.x0)*e;pet.z=b.z0+(b.z1-b.z0)*e;
-  const arc=b.kind==='jump'?.9:b.kind==='climb'?.35:b.kind==='down'?.3:0;
+  const arc=b.kind==='jump'?.9:b.kind==='bounce'?1.7:b.kind==='climb'?.35:b.kind==='down'?.3:0;
+  if(b.kind==='vine'){const q=Math.min(1,p*1.3),f=Math.max(0,(p-.7)/.3);pet.x=b.x0+(b.x1-b.x0)*f;pet.z=b.z0+(b.z1-b.z0)*f;pet.y=b.y0+(b.y1-b.y0)*q;pet.anim+=dt*3;if(p>=1){pet.y=b.y1;pet.busy=null;sfx('land');b.done&&b.done()}return}
   const y=b.kind==='climb'?b.y0+(b.y1-b.y0)*Math.min(1,p*1.6):b.y0+(b.y1-b.y0)*(b.kind==='down'?Math.max(0,(p-.35)/.65):p);
   pet.y=y+Math.sin(p*Math.PI)*arc;pet.anim+=dt*(b.kind==='crawl'?1.2:3);
   if(p>=1){pet.y=b.y1;pet.busy=null;sfx('land');b.done&&b.done()}}
@@ -534,8 +538,7 @@ CH.home={name:['บทนำ · กลิ่นที่หายไป','Prolog
 /* =================== บทที่ 1: บึงบัว =================== */
 CH.marsh={name:['บทที่ 1 · บึงบัว','Chapter 1 · Lotus Marsh'],W:34,D:40,sky:0xb7e0dc,fog:[13,30],water:['#4f9fb4','#7cc8cf','#5fb0be','#dff4ef'],start:[17.5,36.4,0],
  blurb:['ขอนไม้ลอยมาติดเกาะที่มีแต่ดอกบัว · กลิ่นเจ้าของยังจางๆ อยู่ที่นี่','The log washes up on an island full of lotus. Your human\'s scent is faint, but it\'s here.'],
- endTx:['รูปอุ้งเท้าบนทราย… เจ้าของรู้ว่าน้องจะตามมา · บทที่ 2 เร็วๆ นี้','A paw print drawn in the sand… your human knew you would follow. Chapter 2 coming soon.'],
- goals:[['ดมถุงมือบนชายหาด','Sniff the glove on the beach'],['ตามกลิ่นไปที่บึง','Follow the scent to the pond'],['กระโดดข้ามใบบัวไปเกาะกลางบึง','Hop across the lily pads to the islet'],['ดมกองไฟเก่า','Sniff the old campfire'],['ช่วยเต่าที่หงายท้อง','Help the turtle on its back'],['ขี่เต่าข้ามน้ำลึก','Ride the turtle across deep water'],['ว่ายไปคาบผ้าพันคอ','Swim out and fetch the scarf'],['ขึ้นฝั่งแล้วดมผ้าพันคอ','Get to land and sniff the scarf'],['ตามกลิ่นไปทางเหนือ','Follow the scent north'],['จบบทที่ 1','End of Chapter 1']],
+ goals:[['ดมถุงมือบนชายหาด','Sniff the glove on the beach'],['ตามกลิ่นไปที่บึง','Follow the scent to the pond'],['กระโดดข้ามใบบัวไปเกาะกลางบึง','Hop across the lily pads to the islet'],['ดมกองไฟเก่า','Sniff the old campfire'],['ช่วยเต่าที่หงายท้อง','Help the turtle on its back'],['ขี่เต่าข้ามน้ำลึก','Ride the turtle across deep water'],['ว่ายไปคาบผ้าพันคอ','Swim out and fetch the scarf'],['ขึ้นฝั่งแล้วดมผ้าพันคอ','Get to land and sniff the scarf'],['ตามกลิ่นไปทางเหนือ','Follow the scent north'],['ขี่เต่าไปทางตะวันออก','Ride the turtle east']],
  SP:{glove:[17.6,33.6],frog:[13.4,24.7],fire:[12.4,17.2],turtle:[13.4,15.6],scarf:[16.5,13.4],draw:[17.5,4.6],odd:[11.2,18.6],log:[16.3,37.4]},
  intro:()=>[['',L('ขอนไม้ลอยมาเกยเกาะที่เต็มไปด้วยดอกบัว','The log washes up on an island full of lotus flowers.')],[N(),L('กลิ่นเจ้าของ… จางๆ แต่มี! ตรงนั้นมีถุงมือทำสวนด้วย','Your human\'s scent… faint, but here! And there\'s a gardening glove.')]],
  trail(st){if(st===1)return[[17.6,33.6],[17,31],[15,28.5],[13.6,26],[13.4,24.9]];if(st===8)return S.f.tr8||[[20.5,10.6],[19.5,8.5],[18.2,6.2],[17.5,4.6]];return null},
@@ -571,6 +574,7 @@ CH.marsh={name:['บทที่ 1 · บึงบัว','Chapter 1 · Lotus Ma
   if(S.st>=2){O.frog.position.set(12.5,gy(12,19),19.4)}
   if(S.st>=5){O.turtle.material=spMat(turtleC)}
   if(S.st>=6){O.turtle.position.set(12.5,.42,12.5);if(O.turtle.userData.sh)O.turtle.userData.sh.visible=false}
+  if(S.st>=9)O.turtle.position.set(19.6,.42,1.7);
   O.scarf.visible=S.st<=6;carryS.visible=S.st===7},
  tick(t,dt){for(const s of this.flies){const f=s.userData.f;s.position.x=15+f*3+Math.sin(t*.7+f)*2;s.position.z=13+(f%2)*6+Math.cos(t*.9+f*2)*1.6;s.position.y=1.3+Math.sin(t*5+f)*.08}
   for(let i=0;i<this.frogs.length;i++){const s=this.frogs[i];s.position.y=.52+(((t+i*1.7)%5)<.25?.12:0)}
@@ -590,8 +594,120 @@ CH.marsh={name:['บทที่ 1 · บึงบัว','Chapter 1 · Lotus Ma
     O.turtle.position.set(12.5,.42,12.5);setStage(6);this.restore();say([['',L('เต่าพาข้ามน้ำลึกมาถึงฝั่ง แล้วสอนให้ตีขาในน้ำ','The turtle carries you over and shows you how to paddle.')],[N(),L('ว่ายน้ำได้แล้ว!','You can swim now!')],[N(),L('นั่น… ผ้าพันคอสีแดงของเจ้าของลอยอยู่กลางบึง!','There… your human\'s red scarf, floating in the pond!')]])},O.turtle)},
   {k:'fetch',t:['คาบ','Fetch'],p:SP.scarf,r:1.1,when:()=>st===6,run:()=>still(.7,()=>{setStage(7);this.restore();say([[N(),L('ผ้าพันคอของเจ้าของ เปียกไปหมดเลย','Your human\'s scarf, soaking wet.')],['',L('ว่ายกลับขึ้นฝั่ง แล้วดมดู','Swim back to land and sniff it.')]])})},
   {k:'sniff',t:['ดม','Sniff'],when:()=>st===7&&!inWater(),run:()=>still(.9,()=>{S.f.tr8=[[+pet.x.toFixed(1),+pet.z.toFixed(1)],[19,9],[18.2,6.4],[17.5,4.6]];setStage(8);this.restore();say([[N(),L('กลิ่นเจ้าของยังติดอยู่… ไปทางเหนือ!','Your human\'s scent is still on it… heading north!')]])})},
-  {k:'look',t:['ดู','Look'],p:SP.draw,r:1.4,when:()=>st===8,run:()=>still(.8,()=>{setStage(9);say([['',L('บนทรายมีรูปวาด… ลูกศรชี้ไปทางตะวันออก','Something is drawn in the sand… an arrow pointing east.')],[N(),L('ข้างๆ เป็นรูปอุ้งเท้า! เจ้าของรู้ว่าน้องจะตามมา','And next to it, a paw print! Your human knew you would follow.')]],()=>showCard('end'))})}]}};
+  {k:'look',t:['ดู','Look'],p:SP.draw,r:1.4,when:()=>st===8,run:()=>still(.8,()=>{setStage(9);say([['',L('บนทรายมีรูปวาด… ลูกศรชี้ไปทางตะวันออก','Something is drawn in the sand… an arrow pointing east.')],[N(),L('ข้างๆ เป็นรูปอุ้งเท้า! เจ้าของรู้ว่าน้องจะตามมา','And next to it, a paw print! Your human knew you would follow.')],['',L('เต่าว่ายตามมาโผล่ที่ชายหาดทางเหนือ…','The turtle pops up by the north beach…')]],()=>{sfx('splash');this.restore()})})},
+  {k:'ride',t:['ขี่เต่า','Ride'],p:[18.6,2.6],r:1.9,when:()=>st===9,run:()=>pathRide([[pet.x,pet.z],[19.6,1.7],[24,1],[31,1.6]],3.6,()=>goChapter('shroom',L('เต่าพาว่ายไปทางตะวันออก…','The turtle swims east…')),O.turtle)}]}};
 
+function mkPine(seed){const w=22,h=36,c=mk(w,h),b=c.getContext('2d'),M=new Array(w*h).fill(null),R=hrng(seed*131+7);
+  const P={ln:'#1d4630',dk:'#2b6340',base:'#3c8450',lt:'#57a45e',hi:'#7cc46c'};const cx=10.5;
+  const tiers=[[1,9,4],[6,15,6.5],[12,22,8.5],[18,29,10.5]];
+  for(const [t0,t1,hw] of tiers)for(let y=t0;y<=t1;y++){const k=(y-t0)/(t1-t0),half=1+k*(hw-1)+(y===t1?0:0);
+    for(let x=Math.floor(cx-half);x<=Math.ceil(cx+half-1);x++){if(x<0||x>=w)continue;const rx=(x-cx)/half;
+      let col=rx<-.35?P.lt:rx>.45?P.dk:P.base;if(rx<-.65&&k<.7)col=P.hi;if(y>=t1-1)col=rx<-.2?P.base:P.dk;
+      if(hh(x*17+y*29+seed)%9===0)col=col===P.base?P.lt:P.base;M[x+y*w]=col}
+    // ปลายใบหยัก
+    if(R()<.5){const x=Math.round(cx-hw+R()*2);if(x>=0)M[x+t1*w]=null}}
+  b.fillStyle='#4a3428';b.fillRect(8,28,6,8);b.fillStyle='#a8744c';b.fillRect(9,28,2,7);b.fillStyle='#7a5236';b.fillRect(11,28,2,7);
+  const ins=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&M[x+y*w];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!ins(x,y))continue;let col=M[x+y*w];if(!ins(x-1,y)||!ins(x+1,y)||!ins(x,y-1)||!ins(x,y+1))col=P.ln;b.fillStyle=col;b.fillRect(x,y,1,1)}
+  return c}
+// เห็ดยักษ์: หมวกแดงจุดขาว ก้านครีม
+function mkGiant(v){const w=28,h=30,c=mk(w,h),b=c.getContext('2d'),M=new Array(w*h).fill(null),cx=13.5;
+  const cap=v?{dk:'#b8742e',base:'#e09a48',lt:'#f2bc6a',hi:'#ffd99a'}:{dk:'#a8323e',base:'#dc4b55',lt:'#f07a7e',hi:'#ffa8a6'};
+  for(let y=0;y<14;y++)for(let x=0;x<w;x++){const dx=(x-cx)/13.5,dy=(13-y)/13;if(dx*dx+dy*dy>1)continue;const l=-dx*.7+dy*.9;
+    M[x+y*w]=l>1?cap.hi:l>.45?cap.lt:l<-.2||y>=12?cap.dk:cap.base}
+  for(const [sx,sy,r] of [[8,4,1.6],[15,2,1.2],[19,7,1.8],[11,9,1.2],[4,9,1],[23,10,.9]])for(let y=0;y<14;y++)for(let x=0;x<w;x++)if(M[x+y*w]&&Math.hypot(x-sx,y-sy)<=r)M[x+y*w]=(x<sx||y<sy)?'#fff8ef':'#f1e4d4';
+  for(let x=3;x<w-3;x++){M[x+14*w]='#e8d2b0';if(x>5&&x<w-6)M[x+15*w]='#cdb08a'}
+  for(let y=15;y<29;y++)for(let x=10;x<18;x++){const k=(x-10)/7;M[x+y*w]=k<.3?'#fff4dc':k>.75?'#d9c09a':'#f3e2c2'}
+  for(let x=9;x<19;x++)M[x+20*w]='#e3cba4';
+  const ins=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&M[x+y*w];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!ins(x,y))continue;let col=M[x+y*w];if(!ins(x-1,y)||!ins(x+1,y)||!ins(x,y-1)||!ins(x,y+1))col='#4a3428';b.fillStyle=col;b.fillRect(x,y,1,1)}
+  return c}
+
+/* =================== บทที่ 2: ป่าเห็ด =================== */
+const pineC=[1,2,3].map(mkPine),giantC=[mkGiant(0),mkGiant(1)];
+const squC=spr([".kk.......","kbbk......","kbnbk..kk.","kbbbk.kbbk",".kbbkkbbek",".kbbbbbbbk","..kbnnbbk.","..kbbbbk..","...kk.kk.."]);
+const owlC=spr([".k....k.","kbk..kbk","kbbbbbbk","kwebbewk","kbbyybbk","kbnnnnbk","kbnBnBbk",".kbnnbk.","..kYkYk."]);
+const acornC=spr(["..kkkk..",".kBBBBk.","kBbBbBBk","kkkkkkkk",".knnnnk.",".knnnwk.",".knnnnk.","..knnk..","...kk..."]);
+const lampC=spr(["...k...","..kkk..",".kBBBk.","kyyhyyk","kyhhhyk","kyyhyyk",".kBBBk.","..kkk.."],{h:'#fff4c2'});
+const matC=spr(["kkkkkkkkkkkkkk","krrwwrrwwrrwwk","kwwrrwwrrwwrrk","krrwwrrwwrrwwk","kwwrrwwrrwwrrk","krrwwrrwwrrwwk","kkkkkkkkkkkkkk"]);
+const caveC=(()=>{const c=mk(34,24),g=c.getContext('2d');const F=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  for(let y=0;y<24;y++){const hw=Math.round(17*Math.sqrt(Math.max(0,1-((23-y)/24)**2)));F('#4a3428',17-hw,y,hw*2,1);F(y%5?'#8a8378':'#7d7a6e',18-hw,y,hw*2-2,1)}
+  for(let y=8;y<24;y++){const hw=Math.round(7*Math.sqrt(Math.max(0,1-((23-y)/16)**2)));F('#1b1620',17-hw,y,hw*2,1)}
+  F('#5f9e4c',6,3,6,2);F('#5f9e4c',20,1,8,2);F('#4f8f3e',4,5,3,2);for(let x=10;x<26;x+=3)F('#4f8f3e',x,8+(x%2),1,4);return c})();
+const vineC=(()=>{const c=mk(16,24),g=c.getContext('2d');const R=hrng(9);for(const vx of[4,9,12]){for(let y=0;y<24;y++){const x=vx+Math.round(Math.sin(y*.6+vx)*1.2);g.fillStyle='#2f6b3a';g.fillRect(x-1,y,3,1);g.fillStyle='#5bb55c';g.fillRect(x,y,1,1)}
+  for(let k=0;k<6;k++){const y=(R()*22)|0,x=vx+((R()*3)|0)-1;g.fillStyle='#2f6b3a';g.fillRect(x-1,y,4,3);g.fillStyle='#7fcd6c';g.fillRect(x,y+1,2,1)}}return c})();
+const glowC=[['#79f2e6','#3dbab0'],['#ffb3e6','#e06cb6'],['#c8f27a','#7fbf3e']].map(([a,b])=>spr(["..kkk..",".kaaak.","kaawaak","kbbbbbk","..kwk..","..kwk..","..kkk.."],{a,b,w:'#fff8ef'}));
+const fernC=(()=>{const c=mk(16,10),g=c.getContext('2d');for(const [x,d] of [[3,-1],[7,0],[11,1]])for(let i=0;i<9;i++){g.fillStyle=i%2?'#3f8f4a':'#5bb55c';g.fillRect(x+Math.round(d*i*.5),9-i,2,1)}return c})();
+const lhC=(()=>{const c=mk(16,46),g=c.getContext('2d');const F=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  F('#4a3428',2,38,12,8);F('#8a8378',3,39,10,7);F('#4a3428',4,10,8,29);for(let y=11;y<38;y++){const r=Math.floor((y-11)/6)%2;F(r?'#ef5b63':'#fff8ef',5,y,6,1)}
+  F('#4a3428',3,9,10,2);F('#4a3428',4,3,8,7);F('#fff4c2',5,4,6,5);F('#4a3428',5,0,6,3);F('#b33845',6,1,4,2);return c})();
+const lhGlowC=(()=>{const c=mk(16,16),g=c.getContext('2d');for(let r=8;r>0;r--){g.fillStyle=`rgba(255,236,150,${.12+.1*(8-r)})`;g.beginPath();g.arc(8,8,r,0,Math.PI*2);g.fill()}return c})();
+Object.assign(ICON,{bounce:["............","...kkkkkk...","..krrwrrrk..",".krrrrrwrrk.",".krwrrrrrrk.","kkkkkkkkkkkk","....kwwk....","....kwwk....","....kwwk....","...kwwwwk...","...kkkkkk...","............"],
+ vine:["....kk......","...kGgk.....","....kgk.kk..","....kgkkgGk.","...kgk.kgk..","..kGgk.kgk..","...kgkkgk...","....kgggk...","..kk.kgk....",".kgGk.kgk...","..kk..kgk...","......kk...."],
+ give:["............","....kkkk....","...kBBBBk...","..kBbBbBBk..","..kkkkkkkk..","...knnnnk...","...knnnwk...","...knnnnk...","....knnk....",".....kk.....","............","............"],
+ squ:[".kk.......","kbbk......","kbnbk..kk.","kbbbk.kbbk",".kbbkkbbek",".kbbbbbbbk","..kbnnbbk.","..kbbbbk..","...kk.kk.."]});
+function glowBill(c,x,z,k,y){const s=new THREE.Sprite(spMat(c));s.center.set(.5,0);s.scale.set(c.width*(k||1)/16,c.height*(k||1)/16,1);s.position.set(x,y??gy(Math.floor(x),Math.floor(z)),z);world.add(s);return s}
+CH.shroom={name:['บทที่ 2 · ป่าเห็ด','Chapter 2 · Mushroom Forest'],final:true,W:36,D:44,sky:0xa9c9bf,fog:[9,26],water:['#4a93b0','#72bccb','#5aa6b8','#d6f0ee'],start:[18.5,40.2,0],
+ blurb:['ป่ามืด ชื้น มีหมอก และเห็ดยักษ์ · เจ้าของผ่านมาทางนี้','A dark, damp, misty forest full of giant mushrooms. Your human passed through here.'],
+ endTx:['เจ้าของไปที่ประภาคาร… บทที่ 3 เร็วๆ นี้','Your human went to the lighthouse… Chapter 3 coming soon.'],
+ goals:[['ดมตะเกียงบนชายหาด','Sniff the lantern on the beach'],['ตามกลิ่นเข้าป่า','Follow the scent into the forest'],['ตามกลิ่นต่อไป','Keep following the scent'],['หาลูกโอ๊กในขอนไม้กลวง','Find the acorn in the hollow log'],['เอาลูกโอ๊กไปคืนกระรอก','Bring the acorn back to the squirrel'],['ปีนเถาวัลย์ขึ้นไป','Climb the vine'],['ดมหากลิ่นในหมอก','Sniff for the scent in the mist'],['ตามกลิ่นผ่านหมอก','Follow the scent through the mist'],['ไปที่ผาชมวิว','Go to the lookout'],['จบบทที่ 2','End of Chapter 2']],
+ SP:{lamp:[17.6,37.8],squ:[16.8,20.7],camp:[12.5,11.5],cave:[23.5,8.3],look:[18.5,4.8],turtle:[18.5,43.3]},
+ intro:()=>[['',L('เต่าพามาส่งที่เกาะป่าเห็ด แล้วว่ายกลับไป','The turtle drops you at the Mushroom Forest and swims home.')],[N(),L('ป่ามืดและชื้น… แต่บนหาดมีตะเกียงของเจ้าของ!','The forest is dark and damp… but your human\'s lantern is on the beach!')]],
+ trail(st){if(st===1)return[[17.6,37.8],[17.6,35],[18.3,32.4],[18.5,31.3]];if(st===2)return[[18.5,29.3],[17.6,26.5],[16,23],[16.4,21.2]];
+  if(st===7)return[[15.5,18.6],[14.6,16],[13.2,13.6],[12.6,12.2]];if(st===8)return[[12.6,11.5],[14.5,9.4],[16.6,7.2],[18.2,5.4]];return null},
+ fogAt(){return S.f.clear?[24,140]:pet.y>3.4?[5,17]:[9,26]},
+ gen(){for(let z=0;z<D;z++)for(let x=0;x<W;x++){const nx=(x+.5-18)/15,nz=(z+.5-22)/20.5,a=Math.atan2(nz,nx),d=Math.hypot(nx,nz)+Math.sin(a*5+.3)*.035+Math.sin(a*11)*.02;
+    if(d>=1)continue;const lv=z>=30?1:z>=20?3:5;H[z][x]=lv;T[z][x]=lv===1&&d>.84?1:8}},
+ place(){const SP=this.SP,O=this.O={};
+  O.lamp=bill(lampC,...SP.lamp,{k:1});O.turtle=bill(turtleC,...SP.turtle,{y:.42,k:1.2,noShadow:1});
+  BLK[30][18]=1;O.giant=bill(giantC[0],18.5,30.6,{k:1.25});
+  for(const x of[24,25,26])BLK[25][x]=1;O.log=bill(logC,25.5,25.7,{k:1.7});
+  O.squ=bill(squC,...SP.squ,{k:1.1});
+  O.vine=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.5),new THREE.MeshBasicMaterial({map:spMat(vineC).map,transparent:true,alphaTest:.5}));O.vine.position.set(15.5,3,20.03);world.add(O.vine);
+  flat(matC,...SP.camp,.3,1.2);bill(lampC,13.6,11.2,{k:.8});
+  for(const x of[22,23,24])BLK[8][x]=1;bill(caveC,SP.cave[0],SP.cave[1]-.2,{k:1.3,noShadow:1});
+  for(let k=0;k<8;k++)flat(toeC,14+k*1.15,11-k*.32,-1.2,.85);
+  flat(drawC,18.5,5.6,Math.PI/2,1.1);
+  O.lh=new THREE.Sprite(new THREE.SpriteMaterial({map:spMat(lhC).map,alphaTest:.5}));O.lh.center.set(.5,0);O.lh.scale.set(4,11.5,1);O.lh.position.set(19,0,-40);world.add(O.lh);
+  O.lh.material.fog=false;O.lhG=new THREE.Sprite(new THREE.SpriteMaterial({map:spMat(lhGlowC).map,transparent:true,fog:false,depthWrite:false}));O.lhG.scale.set(4,4,1);O.lhG.position.set(19,10.4,-39.9);world.add(O.lhG);
+  this.owl=bill(owlC,23.5,8.15,{y:gy(23,8)+1.85,noShadow:1});
+  const near=p=>[[17.6,37.8],[17.6,35],[18.3,32.4],[18.5,30.5],[18.5,29],[17.6,26.5],[16,23],[16,21],[22.5,25],[27.5,25],[15.5,20],[15.5,18.6],[14.6,16],[13.2,13.6],[12.5,11.5],[14.5,9.4],[16.6,7.2],[18.5,5]].some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1.9);
+  const R=hrng(123);this.glows=[];
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){if(!walk(x,z))continue;const c=[x+.5,z+.5],r=R(),top=H[z][x]===5;
+    if(T[z][x]===1){if(r<.04&&!near(c)){BLK[z][x]=1;bill(rockC[1],x+.5,z+.5,{k:1.1})}continue}
+    const edge=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>land(x+a,z+b)&&H[z+b][x+a]!==H[z][x]);
+    if(near(c)){if(r<.12)this.glows.push(glowBill(glowC[(R()*3)|0],x+.2+R()*.6,z+.2+R()*.6,.9));continue}
+    const vista=top&&(Math.abs(x+.5-18.5)<3.2&&z<15||Math.hypot(x+.5-18.5,z+.5-4.5)<4.6);if(vista){if(r<.08)this.glows.push(glowBill(glowC[(R()*3)|0],x+.2+R()*.6,z+.2+R()*.6,.9));else if(r<.14)bill(fernC,x+.3+R()*.4,z+.3+R()*.4,{noShadow:1});continue}
+    if(r<(top?.2:.17)&&!edge){BLK[z][x]=1;bill(pineC[(R()*3)|0],x+.5,z+.6,{k:1.5,occ:1})}
+    else if(r<.2&&!edge){BLK[z][x]=1;bill(giantC[(R()*2)|0],x+.5,z+.6,{k:.8+R()*.4,occ:1})}
+    else if(r<.3)bill(fernC,x+.3+R()*.4,z+.3+R()*.4,{noShadow:1});
+    else if(r<(top?.42:.34))this.glows.push(glowBill(glowC[(R()*3)|0],x+.2+R()*.6,z+.2+R()*.6,.9))}},
+ restore(){const O=this.O;O.vine.visible=S.st>=5;
+  O.squ.position.set(...(S.st>=5?[16.7,3.75,19.4]:[this.SP.squ[0],2.25,this.SP.squ[1]]));this.squY=O.squ.position.y;if(O.squ.userData.sh)O.squ.userData.sh.visible=S.st<5;
+  carryS.material=spMat(acornC);carryS.scale.set(8/16*.8,9/16*.8,1);carryS.visible=S.st===4;
+  O.lh.visible=O.lhG.visible=S.st>=9;O.turtle.visible=S.st===0&&!S.pos;if(S.st>=9)S.f.clear=1},
+ tick(t,dt){const O=this.O;
+  if(O.lhG.visible)O.lhG.material.opacity=(t%2.4)<.6?1:.12;
+  if(!this.squRun){const q=(t*1.3)%3;O.squ.position.y=this.squY+(q<.3?Math.sin(q/.3*Math.PI)*.12:0)}
+  if(this.squRun){const h=this.squRun;h.t+=dt;const p=Math.min(1,h.t/1.6);O.squ.position.set(16.8-.1*p,2.25+1.5*Math.min(1,p*1.4)+Math.sin(p*Math.PI)*.3,20.7-1.3*p);if(p>=1){this.squRun=null;this.squY=O.squ.position.y;h.done()}}
+  if(S.st===1&&!pet.busy&&H[Math.floor(pet.z)][Math.floor(pet.x)]===3)setStage(2),say([[N(),L('เห็ดยักษ์เด้งดึ๋ง! ขึ้นมาได้แล้ว','Boing! The giant mushroom bounced you up.')]]);
+  if(S.st===5&&!pet.busy&&H[Math.floor(pet.z)][Math.floor(pet.x)]===5)setStage(6),say([[N(),L('ข้างบนมีหมอกหนา มองไม่ค่อยเห็นทาง…','Thick mist up here. Hard to see the way…')],['',L('ลองดมหากลิ่นเจ้าของดู','Try sniffing for your human\'s scent.')]]);
+  if(O.turtle.visible){O.turtle.position.z+=dt*.5;O.turtle.position.x+=dt*.2;if(O.turtle.position.z>52)O.turtle.visible=false}
+  if(carryS.visible)carryS.position.set(pet.x+Math.sin(pet.th)*.25,pet.y+.42,pet.z-Math.cos(pet.th)*.25)},
+ edgeAct(tx,tz,dx,dz){
+  if(tx===18&&tz===31&&dz<0)return{k:'bounce',t:['เด้ง','Bounce'],run:()=>hop(dx,dz,2,'bounce')};
+  if(tx===15&&tz===20&&dz<0&&S.st>=5)return{k:'vine',t:['ปีนเถาวัลย์','Climb vine'],run:()=>hop(dx,dz,1,'vine')};
+  if(tz===25&&((tx===23&&dx>0)||(tx===27&&dx<0)))return{k:'crawl',t:['มุด','Crawl'],run:()=>{hop(dx,dz,4,'crawl');if(S.st===3){pet.busy.dur=1.6;pet.busy.done=()=>{setStage(4);this.restore();sfx('fetch');say([[N(),L('เจอลูกโอ๊กในขอนไม้!','Found the acorn in the log!')]])}}}};},
+ spots(){const SP=this.SP,st=S.st;return[
+  {k:'sniff',t:['ดม','Sniff'],p:SP.lamp,r:1.2,when:()=>st===0,run:()=>still(.9,()=>{setStage(1);this.restore();say([[N(),L('กลิ่นเจ้าของ! ไปทางหน้าผาสูงโน่น','Their scent! Up toward the tall cliff.')],['',L('ผาสูงเกินจะปีน… ลองเหยียบเห็ดยักษ์ดูสิ','Too high to climb… try the giant mushroom.')]])})},
+  {k:'bark',ic:'squ',t:['ทักทาย','Say hi'],p:SP.squ,r:1.5,when:()=>st===2,run:()=>{bub.visible=true;still(1,()=>{setStage(3);say([['',L('กระรอกนั่งซึมอยู่ใต้ผา','A squirrel sits sadly under the cliff.')],[N(),L('ลูกโอ๊กของมันกลิ้งเข้าไปในขอนไม้กลวง… น้องตัวเล็กพอจะมุดเข้าไปได้','Its acorn rolled into a hollow log… you are small enough to crawl in.')]])},'bark')}},
+  {k:'give',t:['ให้','Give'],p:SP.squ,r:1.5,when:()=>st===4,run:()=>still(.6,()=>{carryS.visible=false;sfx('chime');this.squRun={t:0,done:()=>{setStage(5);this.restore();
+    say([['',L('กระรอกดีใจ วิ่งปรู๊ดขึ้นผาไป…','The squirrel is overjoyed and dashes up the cliff…')],['',L('แล้วก็ดันเถาวัลย์ลงมาให้!','…and pushes a vine down for you!')]])}}})},
+  {k:'sniff',t:['ดม','Sniff'],when:()=>st===6&&pet.y>3.4,run:()=>still(1.2,()=>{setStage(7);say([[N(),L('เจอแล้ว! กลิ่นเจ้าของลอยผ่านเห็ดเรืองแสงไป','Found it! The scent drifts past the glowing mushrooms.')]])})},
+  {k:'sniff',t:['ดม','Sniff'],p:SP.camp,r:1.4,when:()=>st===7,run:()=>still(.9,()=>{setStage(8);say([[N(),L('เจ้าของมานอนตรงนี้… ผ้าปูยังมีกลิ่นอยู่','Your human slept here… the mat still smells of them.')],[N(),L('มีรอยเท้าสามนิ้วเดินวนรอบๆ แล้วหายเข้าไปในถ้ำ','Three-toed prints circle the camp and vanish into a cave.')],[N(),L('แต่กลิ่นเจ้าของไปทางผาชมวิว','But your human\'s scent heads to the lookout.')]])})},
+  {k:'sniff',t:['ดม','Sniff'],p:[SP.cave[0],SP.cave[1]+1.2],r:1.5,when:()=>st>=7&&!S.f.cave,run:()=>{S.f.cave=1;save();still(.9,()=>say([[N(),L('ในถ้ำมืดสนิท กลิ่นแปลกๆ ลอยออกมา… ยังไม่กล้าเข้าไป','The cave is pitch dark. A strange smell drifts out… not brave enough yet.')]]))}},
+  {k:'look',t:['ดู','Look'],p:SP.look,r:1.5,when:()=>st===8,run:()=>{pet.th=0;camYaw=0;camPitch=.3;camManual=3;S.f.clear=1;this.O.lh.visible=this.O.lhG.visible=true;still(2.2,()=>{setStage(9);
+    say([['',L('หมอกค่อยๆ จางลง…','The mist slowly lifts…')],[N(),L('ไกลออกไปทางเหนือ มีแสงไฟกะพริบจากประภาคาร!','Far to the north, a lighthouse is blinking!')],[N(),L('ข้างเท้ามีรูปวาดอีกแล้ว ลูกศรชี้ไปที่ประภาคาร กับรูปอุ้งเท้า','Another drawing by your feet: an arrow toward the lighthouse, and a paw print.')]],()=>showCard('end'))})}}]}};
 
 /* ---------- เสียง (WebAudio ล้วน ไม่มีไฟล์) ---------- */
 if(S.snd===undefined)S.snd=true;if(S.amb===undefined)S.amb=true;
@@ -625,6 +741,8 @@ function sfx(k){if(!AC||!S.snd)return;switch(k){
   case 'bark':if(isCat){tone(520,.5,'triangle',.12,430);tone(780,.22,'sine',.05,980,.05)}else for(const w of[0,.32]){tone(430,.11,'sawtooth',.07,260,w);hiss(.09,900,'bandpass',.12,w,3)}break;
   case 'paw':hiss(.25,1500,'bandpass',.1,0,1.5);tone(200,.2,'sine',.08,140,.15);break;
   case 'fetch':hiss(.2,1500,'lowpass',.12);tone(660,.1,'triangle',.08,880,.12);break;
+  case 'boing':tone(150,.5,'sine',.16,620);tone(300,.35,'triangle',.06,900,.05);break;
+  case 'hoot':tone(380,.35,'sine',.05,330,0,AG);tone(380,.5,'sine',.05,320,.45,AG);break;
   case 'croak':tone(130,.22,'sawtooth',.06,105);tone(260,.18,'square',.02,200);break;
   case 'chime':[784,988,1175].forEach((f,i)=>tone(f,.5,'triangle',.07,0,i*.09));break;
   case 'look':[659,880].forEach((f,i)=>tone(f,.6,'sine',.07,0,i*.15));break;
@@ -634,7 +752,7 @@ const surf=()=>{const x=Math.floor(pet.x),z=Math.floor(pet.z);return inb(x,z)&&T
 /* บรรยากาศ: คลื่น ลม นก กบ แมลง + เพลงเบาๆ */
 function ambStart(){const mk2=(freq,ft,q)=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;f.type=ft;f.frequency.value=freq;f.Q.value=q;g.gain.value=0;s.connect(f);f.connect(g);g.connect(AG);s.start();return g};
   AMB={wave:mk2(480,'lowpass',.7),wind:mk2(380,'bandpass',.6),bug:mk2(5200,'bandpass',4),tb:2,tf:3,tm:1,mi:0}}
-const SCALE={home:[523,587,659,784,880,1047,1175],marsh:[440,523,587,659,784,880,1047]};
+const SCALE={home:[523,587,659,784,880,1047,1175],marsh:[440,523,587,659,784,880,1047],shroom:[392,440,523,587,659,784,880]};
 function ambTick(dt){if(!AC||!AMB||AC.state!=='running')return;const t=AC.currentTime,ch=S.ch;
   let sea=0,n=0;const px=Math.floor(pet.x),pz=Math.floor(pet.z);for(let z=pz-4;z<=pz+4;z+=2)for(let x=px-4;x<=px+4;x+=2){n++;if(!land(x,z))sea++}
   const sw=.5+.5*Math.sin(t*.45);AMB.wave.gain.setTargetAtTime((.03+.16*(sea/n))*(.55+.45*sw),t,.3);
@@ -642,7 +760,8 @@ function ambTick(dt){if(!AC||!AMB||AC.state!=='running')return;const t=AC.curren
   AMB.bug.gain.setTargetAtTime(ch==='marsh'?.006*(1+Math.sin(t*9)):0,t,.05);
   AMB.tb-=dt;if(AMB.tb<=0){AMB.tb=2.5+Math.random()*5;const f=2400+Math.random()*1400;for(let i=0;i<2+((Math.random()*3)|0);i++)tone(f*(1+Math.random()*.15),.07,'sine',.025,f*1.25,i*.11,AG)}
   if(ch==='marsh'){AMB.tf-=dt;if(AMB.tf<=0){AMB.tf=1.5+Math.random()*4;const f=95+Math.random()*50;for(let i=0;i<1+((Math.random()*3)|0);i++)tone(f,.18,'sawtooth',.03,f*.85,i*.24,AG)}}
-  AMB.tm-=dt;if(AMB.tm<=0){AMB.tm=.62;AMB.mi++;const sc=SCALE[ch]||SCALE.home;
+  if(ch==='shroom'){AMB.tf-=dt;if(AMB.tf<=0){AMB.tf=7+Math.random()*9;if(S.amb){tone(380,.35,'sine',.05,330,0,AG);tone(380,.5,'sine',.05,320,.45,AG)}}}
+  AMB.tm-=dt;if(AMB.tm<=0){AMB.tm=CH[ch].final?.75:.62;AMB.mi++;const sc=SCALE[ch]||SCALE.home;
     if(AMB.mi%8===0)[0,2,4].forEach(i=>tone(sc[i]/2,3.2,'sine',.022,0,0,MUG));
     if(Math.random()<.55)tone(sc[(Math.random()*sc.length)|0],1.1,'triangle',.028,0,0,MUG)}}
 addEventListener('pointerdown',audioInit,{capture:true});addEventListener('keydown',audioInit,{capture:true});
@@ -663,16 +782,16 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 
 /* ---------- สร้างฉาก ---------- */
 function loadChapter(fresh){const ch=CH[S.ch];
-  world.clear();OCC.length=0;showTrail(null);carryS.visible=false;
+  world.clear();OCC.length=0;showTrail(null);carryS.visible=false;carryS.material=spMat(scarfC);carryS.scale.set(12/16*.8,7/16*.8,1);
   W=ch.W;D=ch.D;T=grid(0);H=grid(0);BLK=grid(0);GY=grid(null);ch.gen();buildTerrain();ch.place();
   scene.background=new THREE.Color(ch.sky);scene.fog=new THREE.Fog(ch.sky,...(ch.fog||[16,34]));WPAL=ch.water;drawWater(0);seaT.needsUpdate=true;sea.position.set(W/2,.48,D/2);
   ch.restore();
   const p=S.pos&&!fresh?S.pos:ch.start;pet.x=p[0];pet.z=p[1];pet.th=p[2]||0;pet.y=gy(Math.floor(pet.x),Math.floor(pet.z));pet.busy=null;
   if(!S.pos||fresh){camYaw=pet.th}first=true;
   showTrail(ch.trail?ch.trail(S.st):null);hudUI();
-  if(!S.began)showCard(S.ch==='home'?'begin':'chap');else if(fresh)showCard('chap');else showCard(S.st>=ch.goals.length-1?'end':'resume')}
+  if(!S.began)showCard(S.ch==='home'?'begin':'chap');else if(fresh)showCard('chap');else showCard(ch.final&&S.st>=ch.goals.length-1?'end':'resume')}
 function goChapter(id,text){fade(text,()=>{S.ch=id;S.st=0;S.pos=null;S.began=false;S.f.tr8=null;save();loadChapter(true)})}
-function restartChapter(){S.st=0;S.pos=null;S.began=false;if(S.ch==='marsh')S.swim=false;save();loadChapter(true)}
+function restartChapter(){S.st=0;S.pos=null;S.began=false;S.f.clear=0;S.f.cave=0;if(S.ch==='marsh')S.swim=false;save();loadChapter(true)}
 function save(){if(pet.x&&!pet.busy)S.pos=[+pet.x.toFixed(2),+pet.z.toFixed(2),+pet.th.toFixed(2)];S.yaw=+camYaw.toFixed(3);S.pitch=+camPitch.toFixed(3);try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 setInterval(()=>{if(S.began)save()},3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
@@ -707,7 +826,7 @@ const cpos=new THREE.Vector3(),clook=new THREE.Vector3(),tv=new THREE.Vector3();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;camManual-=dt;const ch=CH[S.ch];
   if(pet.busy)busyStep(dt);else move(dt);
   if(!pet.busy)pet.y+=(gy(Math.floor(pet.x),Math.floor(pet.z))-pet.y)*Math.min(1,dt*12);
-  ch.tick&&ch.tick(tt,dt);ambTick(dt);{const iw=inWater();if(iw!==pet.wasW){if(iw&&pet.wasW!==undefined)sfx('splash');pet.wasW=iw}}
+  ch.tick&&ch.tick(tt,dt);ambTick(dt);if(ch.fogAt){const [fa,fb]=ch.fogAt(),k=Math.min(1,dt*1.2);scene.fog.near+=(fa-scene.fog.near)*k;scene.fog.far+=(fb-scene.fog.far)*k}{const iw=inWater();if(iw!==pet.wasW){if(iw&&pet.wasW!==undefined)sfx('splash');pet.wasW=iw}}
   const rel=Math.atan2(Math.sin(pet.th-camYaw),Math.cos(pet.th-camYaw)),a=Math.abs(rel);
   const d=a<Math.PI/4?'u':a>Math.PI*3/4?'d':rel>0?'s':'l';const mv=pet.moving||(pet.busy&&pet.busy.kind!=='bark'&&pet.busy.kind!=='ride');
   let fr=mv?d+(Math.floor(pet.anim*8)%2):d+'2';if(!mv&&d==='d'&&((tt+.7)%4.2)<.15)fr='db';
