@@ -182,7 +182,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m18';
+const VER='2.0.0-m19';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -831,6 +831,7 @@ function playerUpdate(dt){if(SCN==='sea'){sailUpdate(dt);return}
     else if(a.k==='jar')openJar();
     else if(a.k==='bell')ringBell(a.i);
     else if(a.k==='chest')openChest();
+    else if(a.k==='gsh')tapGsh(a.i);
     else if(a.k==='boat'&&sailReady())sailUpDialog();
     else if(a.k==='boat'&&sailBlocked())rainSailMsg();
     else if(a.k==='boat')dialog(`<p><b>${L('ออกเรือไปสำรวจทะเล?','Set sail and explore the sea?')}</b></p><p>${L(S.pet.name+'จะไปด้วย','%s will come along').replace('%s',S.pet.name)}</p>${sailNeedHTML()}`,[[t('cancel'),'w',null],[L('ออกเรือ','Set sail'),'y',setSail]]);
@@ -2792,6 +2793,55 @@ Object.defineProperty(CLUES21[1],'text',{get(){const fp=found('fprint');return [
   `An ancient stone tablet, hidden in the chest by the bells.\n\nCarved on it is a three-toed footprint…${fp?' just like the ones on Firefly Isle.':' unlike any animal\'s.'}\n\nAround the print, small figures stand in a circle, as if welcoming someone.\n\nBeneath them, old letters you can\'t read.\n\nDid the people of this town… know whoever made those prints?\n\n(There\'s also an old wind chime in the chest. Place it at home with the brush.)`]}});
 CLUES21.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
 
+/* ===== v0.22: ปริศนาที่ 2 · เห็ดยักษ์สี่สี (เกาะป่าเห็ด) — แตะเปลี่ยนสีหมวก เรียงให้ตรงกระดาษ ===== */
+const O_GSH=49;BLOCK[O_GSH]=1;MCOL[O_GSH]='#dc4b55';
+const GSH_PAL=[{dk:'#a8323e',base:'#dc4b55',lt:'#f07a7e',hi:'#ffa8a6',gl:'255,110,120'},{dk:'#c08a1e',base:'#f2c23c',lt:'#ffdc6e',hi:'#fff0a8',gl:'255,220,110'},{dk:'#2f6fae',base:'#4ea3e0',lt:'#86c8f2',hi:'#bfe6ff',gl:'120,200,255'},{dk:'#5e3a9a',base:'#9468d6',lt:'#b892ee',hi:'#dcc6ff',gl:'190,140,255'}];
+const GSH_START=[1,3,0,2],GSH_GOAL=[2,0,3,1];   // 0 แดง 1 เหลือง 2 ฟ้า 3 ม่วง · เป้า: ฟ้า แดง ม่วง เหลือง
+const GSHSP=[];
+function mkGsh(ci){const P0=GSH_PAL[ci],w=28,h=30,c=mk(w,h),b=c.getContext('2d'),M=new Array(w*h).fill(null),cx=13.5;
+  for(let y=0;y<14;y++)for(let x=0;x<w;x++){const dx=(x-cx)/13.5,dy=(13-y)/13;if(dx*dx+dy*dy>1)continue;const l=-dx*.7+dy*.9;M[x+y*w]=l>1?P0.hi:l>.45?P0.lt:l<-.2||y>=12?P0.dk:P0.base}
+  for(const [sx,sy,r] of [[8,4,1.6],[15,2,1.2],[19,7,1.8],[11,9,1.2],[4,9,1],[23,10,.9]])for(let y=0;y<14;y++)for(let x=0;x<w;x++)if(M[x+y*w]&&Math.hypot(x-sx,y-sy)<=r)M[x+y*w]=(x<sx||y<sy)?'#fff8ef':'#f1e4d4';
+  for(let x=3;x<w-3;x++){M[x+14*w]='#e8d2b0';if(x>5&&x<w-6)M[x+15*w]='#cdb08a'}
+  for(let y=15;y<29;y++)for(let x=10;x<18;x++){const k=(x-10)/7;M[x+y*w]=k<.3?'#fff4dc':k>.75?'#d9c09a':'#f3e2c2'}
+  for(let x=9;x<19;x++)M[x+20*w]='#e3cba4';
+  const ins=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&M[x+y*w];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!ins(x,y))continue;let col=M[x+y*w];if(!ins(x-1,y)||!ins(x+1,y)||!ins(x,y-1)||!ins(x,y+1))col='#4a3428';b.fillStyle=col;b.fillRect(x,y,1,1)}
+  return c}
+const gshCols=()=>{S.pz=S.pz||{};if(!S.pz.shc)S.pz.shc=GSH_START.slice();return S.pz.shc};
+function gshSetup(){if(SCN!=='shroom'||EXTRA.gsh)return;const sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS),{D}=bfs(sx,sy),v=EXTRA.view||[MW/2,MH/2];
+  const free=(x,y)=>inb(x,y)&&at(x,y)===GRASS&&!OBJ[x+y*MW]&&!isFace(x,y)&&!isFace(x,y+1);let best=null,bs=-1e9;
+  for(let y=3;y<MH-3;y++)for(let x=2;x<MW-9;x++){const xs=[x,x+2,x+4,x+6],h=hgt(x,y);if(!xs.every(a=>free(a,y)&&hgt(a,y)===h&&D[a+(y+1)*MW]>=0&&free(a,y+1)))continue;
+    if(Math.hypot(x+3-sx,y-sy)<7)continue;let op=0;for(let j=-2;j<=2;j++)for(let i=-1;i<=7;i++){if(free(x+i,y+j))op++;if(inb(x+i,y+j)&&OBJ[x+i+(y+j)*MW]===O_GIANT)op-=6}const sc=op*2-Math.hypot(x+3-v[0],y-v[1])*.6+(h?0:3);if(sc>bs){bs=sc;best=[x,y]}}
+  if(!best){EXTRA.gsh=[];return}{const h0=hgt(best[0],best[1]);for(let j=-3;j<=2;j++)for(let i=-2;i<=8;i++){const x=best[0]+i,y=best[1]+j;if(!inb(x,y)||hgt(x,y)!==h0)continue;const k=x+y*MW;if([O_GIANT,O_PINE,O_TREE,O_BUSH,O_MUSH,O_TALL,O_LOG].includes(OBJ[k]))OBJ[k]=0}}
+  EXTRA.gsh=[0,2,4,6].map((o,i)=>{const x=best[0]+o,y=best[1];OBJ[x+y*MW]=O_GSH;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)if(inb(x+k,y+1+j)&&OBJ[x+k+(y+1+j)*MW]&&!BLOCK[OBJ[x+k+(y+1+j)*MW]]&&j>=0)OBJ[x+k+(y+1+j)*MW]=0;return {x,y,i,sw:-9}})}
+{const h2=sceneHook12;sceneHook12=function(id){h2(id);if(id==='shroom')gshSetup()}}
+{const o2=drawObj11;drawObj11=function(x,y,o,list,Lt){if(o!==O_GSH)return o2(x,y,o,list,Lt);const m=(EXTRA.gsh||[]).find(m=>m.x===x&&m.y===y);if(!m)return;const X=x*TS+8,Y=y*TS+14;
+  list.push([Y-20,()=>{for(let k=0;k<9;k++){const a=k/9*Math.PI*2+.3,rx=Math.round(X+Math.cos(a)*13),ry=Math.round(Y-1+Math.sin(a)*5);g.fillStyle='#4a3428';g.fillRect(rx-1,ry-2,3,1);g.fillStyle='#fff4dc';g.fillRect(rx-1,ry-3,3,1);g.fillStyle='#e8d2b0';g.fillRect(rx,ry-2,1,2)}}]);
+  list.push([Y,()=>{const ci=gshCols()[m.i];if(!GSHSP[ci])GSHSP[ci]=mkGsh(ci);castShadow(X,Y-1,20,22,Lt);const age=T-m.sw,sq=age<.35?Math.round(Math.sin(age/.35*Math.PI)*2):0;
+    if(sq){const s=GSHSP[ci];g.drawImage(s,X-14-sq,Y-30+sq*2,28+sq*2,30-sq*2)}else ds(GSHSP[ci],X,Y)}])}}
+{const gl3=drawGlows;drawGlows=function(Lt,x0,x1,y0,y1){gl3(Lt,x0,x1,y0,y1);if(SCN!=='shroom'||!EXTRA.gsh||Lt.dark<=.12)return;const cs=gshCols(),ok=(S.pz||{}).shroom;g.save();g.globalCompositeOperation='lighter';
+  for(const m of EXTRA.gsh){const x=m.x*TS+8,y=m.y*TS-8,r=ok?36:26,a=(ok?.6:.42)*Lt.dark*(.85+.15*Math.sin(T*1.6+m.i)),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${GSH_PAL[cs[m.i]].gl},${a})`);gr.addColorStop(1,`rgba(${GSH_PAL[cs[m.i]].gl},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}g.restore()}}
+function tapGsh(i){const m=EXTRA.gsh&&EXTRA.gsh[i];if(!m)return;m.sw=T;const cs=gshCols(),solved=(S.pz||{}).shroom;
+  if(!solved)cs[i]=(cs[i]+1)%4;const ci=cs[i],X=m.x*TS+8,Y=m.y*TS-10;
+  if(AC&&S.sound){tone([392,494,587,440][ci],.18,'triangle',.08,0,[330,415,494,370][ci]);tone([784,988,1175,880][ci],.3,'sine',.03,.05)}
+  for(let k=0;k<6;k++)part('spark',X+(Math.random()-.5)*22,Y,{vy:-10-Math.random()*14,vx:(Math.random()-.5)*14,life:.8});
+  if(solved){return}save();
+  if(cs.join()===GSH_GOAL.join()){S.pz.shroom=1;save();
+    setTimeout(()=>{if(AC&&S.sound)[523,659,784,1047,1319].forEach((f,k)=>tone(f,.5,'sine',.06,k*.12));
+      for(const q of EXTRA.gsh)for(let k=0;k<14;k++)part('spark',q.x*TS+8+(Math.random()-.5)*24,q.y*TS-12,{vy:-14-Math.random()*26,vx:(Math.random()-.5)*20,life:1.4});
+      toast(L('หมวกเห็ดทั้งสี่เรืองแสงพร้อมกัน… มีกระดาษม้วนหนึ่งร่วงลงมา','All four caps glow at once… a rolled-up paper drifts down'),4200);setTimeout(()=>gainClue('mapscrap'),1800)},700)}}
+{const gt3=gatherTap;gatherTap=function(tx,ty){if(SCN==='shroom'&&EXTRA.gsh){const i=EXTRA.gsh.findIndex(m=>m.x===tx&&(m.y===ty||m.y-1===ty));
+    if(i>=0){const m=EXTRA.gsh[i];if(Math.hypot(m.x*TS+8-P.x,m.y*TS+8-P.y)<40&&!P.path.length){tapGsh(i);return true}const p=planAdj(m.x,m.y);if(p){P.path=p;P.act={k:'gsh',i};mark={x:m.x*TS+8,y:m.y*TS+12,a:1};sfx('tap')}return true}}
+  return gt3(tx,ty)}}
+PUZZLES[0].ok=()=>!!(S.visited&&S.visited.ruins)||found('note3');
+PUZZLES.push({id:'pz_shroom',ok:()=>!!(S.visited&&S.visited.shroom)});
+const CLUES22=[
+ {id:'pz_shroom',isl:'shroom',th:'กลอนเห็ดสี่ดอก',en:'Four-mushroom rhyme',art:["kkkkkkkk","kmmmmmmk","kcmrmmmk","kkmkmumk","kmmmmkmk","kmmymmmk","kmmkmmmk","kkkkkkkk"],hint:['ขวดโหลปริศนา · ลอยมาที่หาดเกาะบ้าน','Mystery jar · washes up on your home beach'],
+  text:['กระดาษเปื้อนสปอร์ เขียนเป็นกลอนสั้น ๆ:\n\n"เห็ดยักษ์สี่ต้นในป่าลึก\nเรียงจากซ้ายไปขวา\nต้นแรกสีท้องฟ้า\nต้นสองสีสตรอว์เบอร์รี\nต้นสามสีมะเขือม่วง\nต้นสุดท้ายสีดวงอาทิตย์\n\nเมื่อครบทั้งสี่ ป่าจะเล่าความลับให้ฟัง"','A spore-stained paper with a short rhyme:\n\n"Four giant mushrooms deep in the wood,\nleft to right, as mushrooms should:\nthe first the colour of the sky,\nthe second, strawberry,\nthe third, an eggplant,\nthe last, the sun.\n\nGet all four right, and the wood will tell its secret."']},
+ {id:'mapscrap',isl:'shroom',th:'เศษแผนที่',en:'Map scrap',art:["kkkkkkkk","kccmmcck","kcmmccck","kccccmck","kcmccmck","kcccmcck","kccmcckk","kkkkkkk."],hint:['เกาะป่าเห็ด · ร่วงจากหมวกเห็ดยักษ์','Mushroom Wood · fell from the giant caps'],
+  text:['เศษแผนที่เก่า ขอบกระดาษขาดหาย\n\nมีเกาะเล็ก ๆ วาดไว้หลายเกาะ บางเกาะดูคุ้นตา…\n\nแต่ที่มุมกระดาษ มีเกาะหนึ่งวาดด้วยเส้นประ ไม่มีชื่อ\nข้าง ๆ มีรอยเท้าสามนิ้วเล็ก ๆ วาดกำกับไว้\n\n…เกาะนั่นจะมีอยู่จริงไหมนะ?','An old map scrap, its edges torn away.\n\nSeveral small islands are drawn on it. Some look familiar…\n\nBut in one corner, an island is drawn in dotted lines, with no name.\nBeside it, a tiny three-toed footprint.\n\n…Does that island really exist?']}];
+CLUES22.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
+
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -2987,7 +3037,7 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},RECIPES,MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+window.__g2={tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},RECIPES,MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
   set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},MAT,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},get MH(){return MH},walkable,useScene,goScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,
   openCraft,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,hurtToday,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
