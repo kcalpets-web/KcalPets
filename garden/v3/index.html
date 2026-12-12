@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#cfeaa9">
-<title>ARTRA</title>
-<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="ARTRA">
+<title>buddy</title>
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="buddy">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#4a3428;--card:#fff8ef;--line:#ecd6b0;--yel:#ffd75e;--green:#8fd27a}
@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overflow:hidden
 #card{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(74,52,40,.35);z-index:8;padding:18px}
 #card.on{display:flex}
 #card .box{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px 18px 16px;text-align:center;max-width:330px;width:100%}
-#card h1{margin:4px 0 2px;font-size:24px;letter-spacing:.06em}
+#card h1{margin:4px 0 2px;font-size:26px;letter-spacing:.04em}
 #card h2{margin:0 0 10px;font-size:15px;color:#a8744c;font-weight:700}
 #card p{margin:8px 0 14px;font-size:14px;line-height:1.55}
 #card img{width:76px;height:60px;image-rendering:pixelated}
@@ -422,10 +422,10 @@ let cardK='';function showCard(k){cardK=k;if(k==='end')sfx('end');cardUI();$('ca
 function cardUI(){const c=mk(19*4,15*4),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(PETS.d2,0,0,c.width,c.height);$('cimg').src=c.toDataURL();
   $('ctag').textContent=L('ตามหาเจ้าของ · ทดลองเล่น','Finding My Human · early build');const ch=CH[S.ch];
   const set=(h1,h2,p,b)=>{$('ch1').textContent=h1;$('ch2').textContent=h2;$('cp').textContent=p;$('cbtn').textContent=b};
-  if(cardK==='begin')set('ARTRA',L(...ch.name),L('มือซ้ายลากเพื่อเดิน · มือขวาลากหมุนกล้อง · ถ้ามีปุ่มเด้งขึ้น กดเพื่อให้น้องทำท่านั้น','Drag on the left to walk, on the right to turn the camera. When a button pops up, press it.'),L('เริ่ม','Start'));
-  else if(cardK==='chap')set(L(...ch.name),'ARTRA',L(...ch.blurb),L('เริ่ม','Start'));
-  else if(cardK==='resume')set('ARTRA',L(...ch.name),L('เป้าหมาย: ','Goal: ')+L(...ch.goals[S.st]),L('เล่นต่อ','Continue'));
-  else set(L(...ch.name)+L(' · จบ',' · End'),'ARTRA',L(...ch.endTx),L('เล่นบทนี้อีกครั้ง','Replay this chapter'))}
+  if(cardK==='begin')set('buddy',L(...ch.name),L('มือซ้ายลากเพื่อเดิน · มือขวาลากหมุนกล้อง · ถ้ามีปุ่มเด้งขึ้น กดเพื่อให้น้องทำท่านั้น','Drag on the left to walk, on the right to turn the camera. When a button pops up, press it.'),L('เริ่ม','Start'));
+  else if(cardK==='chap')set(L(...ch.name),'buddy',L(...ch.blurb),L('เริ่ม','Start'));
+  else if(cardK==='resume')set('buddy',L(...ch.name),L('เป้าหมาย: ','Goal: ')+L(...ch.goals[S.st]),L('เล่นต่อ','Continue'));
+  else set(L(...ch.name)+L(' · จบ',' · End'),'buddy',L(...ch.endTx),L('เล่นบทนี้อีกครั้ง','Replay this chapter'))}
 $('cbtn').onclick=()=>{$('card').classList.remove('on');const k=cardK;
   if(k==='end'){restartChapter();return}
   if(k==='begin'||k==='chap'){S.began=true;save();if(CH[S.ch].intro)say(CH[S.ch].intro())}};
@@ -720,16 +720,18 @@ function reach(sx,sz){const seen=new Set([sx+','+sz]),q=[[sx,sz]];while(q.length
     if(isW(nx,nz)&&!walk(nx,nz)&&walk(nx+dx,nz+dz)&&lvl(nx+dx,nz+dz)===lvl(x,z))c.push([nx+dx,nz+dz]);
     for(const [a,b] of c){const k=a+','+b;if(!seen.has(k)){seen.add(k);q.push([a,b])}}}}return seen}
 /* ไอคอนเกม 45×45 พิกเซล (ขยาย ×4 = 180) */
-/* ไอคอนหลัก: อุ้งเท้า + คำว่า artra (90×90 ขยาย ×2) */
-function makePawIcon(bg){const n=90,c=mk(n,n),g=c.getContext('2d');g.fillStyle=bg||'#fff1d6';g.fillRect(0,0,n,n);
+/* ไอคอนหลัก: อุ้งเท้า + ชื่อเกม (90×90 ขยาย ×2) */
+function makePawIcon(bg,word){word=word||'buddy';const n=90,c=mk(n,n),g=c.getContext('2d');g.fillStyle=bg||'#fff1d6';g.fillRect(0,0,n,n);
   const E=[[30,30,9.6,8],[17.6,19,3.9,4.7],[25,12.6,3.9,4.7],[35,12.6,3.9,4.7],[42.4,19,3.9,4.7]].map(([a,b,c,d])=>[45+(a-30)*1.45,8+b*1.45,c*1.45,d*1.45]);
   const inE=(x,y)=>E.findIndex(([cx,cy,rx,ry])=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1);
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=inE(x,y);let col=null;
     if(i>=0){const [cx,cy,rx,ry]=E[i],ly=(y+.5-cy)/ry,lx=(x+.5-cx)/rx;col=ly>.45?'#e8869f':'#ffa6c4';if(lx<-.1&&lx>-.65&&ly<-.2&&ly>-.75)col='#ffd6e3'}
     else if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>inE(x+a,y+b)>=0))col='#4a3428';
     if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}
-  const GL={a:[".....",".###.","....#",".####","#...#",".####"],r:[".....","#.##.","##..#","#....","#....","#...."],t:[".#..",".#..","###.",".#..",".#..","..##"]};
-  const word='artra',sc=2,gap=1;let w=0;for(const ch of word)w+=GL[ch][0].length+gap;w-=gap;let x0=Math.round((n-w*sc)/2);const y0=66;
+  const GL={a:["....","....",".....",".###.","....#",".####","#...#",".####"],r:[".....",".....",".....","#.##.","##..#","#....","#....","#...."],t:["....","....",".#..",".#..","###.",".#..",".#..","..##"],
+    b:["#....","#....","####.","#...#","#...#","#...#","####.",".....","....."],u:[".....",".....","#...#","#...#","#...#","#..##",".##.#",".....","....."],
+    d:["....#","....#",".####","#...#","#...#","#...#",".####",".....","....."],y:[".....",".....","#...#","#...#","#...#","#...#",".####","....#",".###."]};
+  const sc=2,gap=1;let w=0;for(const ch of word)w+=GL[ch][0].length+gap;w-=gap;let x0=Math.round((n-w*sc)/2);const y0=62;
   for(const ch of word){const G=GL[ch];for(let y=0;y<G.length;y++)for(let x=0;x<G[y].length;x++)if(G[y][x]==='#'){g.fillStyle='#4a3428';g.fillRect(x0+x*sc,y0+y*sc,sc,sc)}x0+=(G[0].length+gap)*sc}
   const o=mk(180,180),ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(c,0,0,180,180);return o.toDataURL('image/png')}
 function makeIcon(v){const c=mk(45,45),g=c.getContext('2d');const F=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
