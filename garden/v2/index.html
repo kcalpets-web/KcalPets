@@ -24,6 +24,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 .ib img{width:26px;height:26px;image-rendering:pixelated}
 .ib:active,.btn:active,.ar:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 #stage{flex:1;position:relative;min-height:0;margin:2px 8px calc(env(safe-area-inset-bottom) + 10px);border-radius:16px;box-shadow:0 0 0 3px var(--ink),0 6px 0 3px var(--ink);overflow:hidden;background:#4ea4d6}
+#app,#stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #cv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;display:block;touch-action:none;-webkit-touch-callout:none}
 #toast{position:absolute;top:12px;left:50%;transform:translate(-50%,-6px);background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:6px 14px;font-weight:700;font-size:14px;box-shadow:0 3px 0 var(--ink);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:88%;text-align:center;z-index:3}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -881,6 +882,9 @@ function resetTouch(){PT.clear();pinch0=0;FISH.hold=false;SAIL.hold=false;if(PM.
 const ptUp=e=>{PT.delete(e.pointerId);if(!PT.size){FISH.hold=false;SAIL.hold=false}if(PT.size<2)pinch0=0;if(PM.on){if(!PT.size){if(PM.stroke)strokeEnd(false);PM.pan=null;PM.hover=null}else if(PT.size===1)PM.pan=null}};addEventListener('pointerup',ptUp);addEventListener('pointercancel',ptUp);
 cv.addEventListener('wheel',e=>{e.preventDefault();const now=Date.now();if(now-wheelT<60)return;wheelT=now;setZoom(zoomI+(e.deltaY>0?1:-1))},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+// iOS: กดค้าง (ตกปลา/บังคับเรือ) ไม่ให้ขึ้นแว่นขยาย/เมนูเลือกข้อความ · pointer events ยังทำงาน
+for(const ev of ['touchstart','touchmove'])cv.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()});
 
 /* ================= วาดด้วยนิ้ว ================= */
 const TOOLS=[
@@ -2328,6 +2332,16 @@ function plantTile(x,y,id){const i=x+y*MW;S.crops=S.crops||{};if(S.crops[i]||MAP
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pseed]');if(!b)return;e.stopPropagation();hidePetPop();plantTile(+b.dataset.x,+b.dataset.y,b.dataset.pseed)});
 {const h0=hidePetPop;hidePetPop=function(){h0();const e=$('petpop');if(e)e.classList.remove('seed')}}
 {const p0=petPop;petPop=function(){p0();const e=$('petpop');if(e&&e.classList.contains('on'))e.classList.remove('seed')}}
+
+/* ---- อัปเดต: เช็คเวอร์ชันบนเว็บทุก 5 นาที / ตอนกลับมาที่แอป → ป๊อบอัพรีเฟรช ---- */
+let updShown=false;
+async function checkUpdate(){if(updShown||location.protocol==='file:')return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  const m=(await r.text()).match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;updShown=true;
+  const go=()=>{try{save()}catch(e){}location.reload()};
+  if(dlgOpen){const t=setInterval(()=>{if(!dlgOpen){clearInterval(t);show()}},1500)}else show();
+  function show(){sfx('found');dialog(`<div class="found"><small>${L('มีเวอร์ชันใหม่!','A new version is here!')}</small><img src="${icon('star',5)}" alt=""><b>${L('อัปเดตสวนจิ๋ว','Update Tiny Garden')}</b><p>${L('กดรีเฟรชเพื่อเล่นเวอร์ชันใหม่ · ของทุกอย่างบันทึกไว้แล้ว ไม่หายนะ','Tap refresh to play the new version · everything is saved, nothing is lost')}</p></div>`,[[L('ไว้ทีหลัง','Later'),'w',()=>{setTimeout(()=>{updShown=false},30*60e3)}],[L('รีเฟรช','Refresh'),'y',go]])}
+}catch(e){}}
+setTimeout(checkUpdate,20e3);setInterval(checkUpdate,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 
 /* ================= sound ================= */
 let AC=null;
