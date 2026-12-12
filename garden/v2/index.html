@@ -108,6 +108,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 .card.fc{position:relative}
 #petpop{position:absolute;display:none;flex-wrap:wrap;justify-content:center;max-width:236px;background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:4px;gap:2px;z-index:2;transform:translate(-50%,-100%)}
 #petpop.on{display:flex}
+#petpop.seed button{width:56px;height:auto;padding:2px 0}#petpop .sn{font-size:10px;line-height:1.1;margin-top:1px;white-space:nowrap;overflow:hidden;max-width:56px}
 #petpop button{position:relative;width:44px;height:46px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:11px;font-weight:700;color:var(--ink)}
 #petpop button img.f{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
 #petpop button img.h{position:absolute;top:0;right:1px;width:12px;height:11px;image-rendering:pixelated}.card .fav{position:absolute;top:5px;right:5px;width:16px;height:14px}.card .btn.sm{margin-top:3px;padding:3px 12px;font-size:13px;min-height:0}
@@ -858,7 +859,7 @@ cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&PT.size)resetTouch();PT.se
   if(DOCK&&S.boatAt===SCN&&Math.abs(wx-DOCK[0])<16&&wy>DOCK[1]-22&&wy<DOCK[1]+6){const p=plan(Math.floor(LAND[0]/TS),Math.floor(LAND[1]/TS));if(p){P.path=p;P.act={k:'boat'};mark={x:LAND[0],y:LAND[1],a:1};sfx('tap');return}}
   P.act=null;P.work=null;
   const dr=dropsHere().find(d=>Math.abs(d.x*TS+8-wx)<9&&wy>d.y*TS&&wy<d.y*TS+16);
-  if(!dr&&Math.abs(wx-pet.x)<10&&wy>pet.y-14&&wy<pet.y+3){patPet();return}
+  if(!dr&&!(at(tx,ty)===SOIL&&!OBJ[tx+ty*MW])&&Math.abs(wx-pet.x)<10&&wy>pet.y-14&&wy<pet.y+3){patPet();return}
   if(dr){const p=plan(dr.x,dr.y);if(p&&!p.far){P.path=p;P.act={k:'pick',d:dr};mark={x:dr.x*TS+8,y:dr.y*TS+12,a:1};sfx('tap');return}}
   if(at(tx,ty)===SOIL&&!OBJ[tx+ty*MW]){const p=plan(tx,ty);if(p&&!p.far){P.path=p;P.act={k:'soil',x:tx,y:ty};mark={x:tx*TS+8,y:ty*TS+12,a:1};sfx('tap');return}}
   if(SCN==='home'){const bi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_BENCH);if(bi){const p=planAdj(bi[0],bi[1]);if(p){P.path=p;P.act={k:'bench'};mark={x:bi[0]*TS+8,y:bi[1]*TS+12,a:1};sfx('tap');return}}
@@ -2300,6 +2301,27 @@ function petPop(){const e=$('petpop'),fs=FOODS.filter(f=>inv(f.id)>0).concat(pet
   let x=r.left-sr.left+(pet.x-cam.x)/VW*r.width,y=r.top-sr.top+(pet.y-16-cam.y)/VH*r.height;
   e.classList.add('on');const w=e.offsetWidth,h=e.offsetHeight;x=Math.max(w/2+6,Math.min(sr.width-w/2-6,x));y=Math.max(h+6,y);
   e.style.left=x+'px';e.style.top=y+'px';clearTimeout(petPop.t);petPop.t=setTimeout(hidePetPop,6000)}
+
+/* ---- v0.14b ปลูก/รดน้ำ/เก็บ ทีละช่อง · แตะดินว่าง = ฟองเลือกเมล็ด (ไม่ต้องปิดหน้าต่าง) ---- */
+function popAt(e,wx,wy){const st=$('stage'),r=cv.getBoundingClientRect(),sr=st.getBoundingClientRect();
+  let x=r.left-sr.left+(wx-cam.x)/VW*r.width,y=r.top-sr.top+(wy-cam.y)/VH*r.height;
+  e.classList.add('on');const w=e.offsetWidth,h=e.offsetHeight;x=Math.max(w/2+6,Math.min(sr.width-w/2-6,x));y=Math.max(h+6,y);
+  e.style.left=x+'px';e.style.top=y+'px';clearTimeout(popAt.t);popAt.t=setTimeout(hidePetPop,6000)}
+function soilTap(x,y){const i=x+y*MW,c=(S.crops||{})[i];hidePetPop();
+  if(!c){seedPop(x,y);return}
+  if(c.st===3){delete S.crops[i];S.got=S.got||{};gainQuiet(c.c,x*TS+8,y*TS+10);P.joy=.5;save();return}
+  if(!c.w){c.w=1;for(let k=0;k<4;k++)part('drop',x*TS+4+Math.random()*8,y*TS+2,{vy:30,vx:0,g:60,life:.35});sfx('water');save();return}
+  const left=Math.ceil((stageMs(c.c)*(3-c.st)-c.p)/60000);toast(L(`${ITEM[c.c].th}กำลังโต · อีกราว ${left} นาที`,`${ITEM[c.c].en} is growing · about ${left} min`))}
+function seedPop(x,y){const e=$('petpop');let list=CROPS.filter(c=>hasSeed(c.id));if(!e||!list.length)return;
+  const ls=S.lastSeed;if(ls)list=list.filter(c=>c.id===ls).concat(list.filter(c=>c.id!==ls));
+  e.innerHTML=list.map(c=>`<button data-pseed="${c.id}" data-x="${x}" data-y="${y}" aria-label="${nm(c)}"><img class="f" src="${iconOf(c.id,3)}" alt=""><span class="sn">${nm(c)}</span></button>`).join('');
+  e.classList.add('seed');popAt(e,x*TS+8,y*TS-6)}
+function plantTile(x,y,id){const i=x+y*MW;S.crops=S.crops||{};if(S.crops[i]||MAP[i]!==SOIL||OBJ[i])return;
+  S.crops[i]={c:id,st:0,p:0,w:rainNow()?1:0};S.lastSeed=id;for(let k=0;k<4;k++)part('dirt',x*TS+8,y*TS+10,{vy:-12,vx:(Math.random()-.5)*14,g:40,life:.4});sfx('plant');
+  if(S.tip<4){S.tip=4;toast(L('ปลูกแล้ว · แตะต้นที่มีหยดน้ำเพื่อรดน้ำ','Planted · tap a sprout with a water drop to water it'))}save()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pseed]');if(!b)return;e.stopPropagation();hidePetPop();plantTile(+b.dataset.x,+b.dataset.y,b.dataset.pseed)});
+{const h0=hidePetPop;hidePetPop=function(){h0();const e=$('petpop');if(e)e.classList.remove('seed')}}
+{const p0=petPop;petPop=function(){p0();const e=$('petpop');if(e&&e.classList.contains('on'))e.classList.remove('seed')}}
 
 /* ================= sound ================= */
 let AC=null;
