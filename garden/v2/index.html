@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 #shade.on{opacity:1;pointer-events:auto}
 #sheet{position:absolute;left:0;right:0;bottom:0;height:calc(var(--fh) * .66);background:var(--bg);border:3px solid var(--ink);border-bottom:0;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .22s ease;display:flex;flex-direction:column;z-index:10}
 #sheet.open{transform:none}
-#app.land #sheet{left:auto;top:0;height:auto;width:56%;border-radius:22px 0 0 22px;border-bottom:3px solid var(--ink);border-right:0;transform:translateX(105%)}#app.land #sheet.open{transform:none}#app.land .seeds,#app.land .letter{max-height:calc(var(--fh) * .6)}
+#app.land #sheet{left:auto;top:0;height:auto;width:64%;border-radius:22px 0 0 22px;border-bottom:3px solid var(--ink);border-right:0;transform:translateX(105%)}#app.land #sheet.open{transform:none}#app.land .seeds,#app.land .letter{max-height:calc(var(--fh) * .6)}
 .sh-head{display:flex;align-items:center;gap:10px;padding:12px 12px 10px;border-bottom:2px solid var(--line)}
 .sh-head img{width:28px;height:28px;image-rendering:pixelated}
 .sh-head h2{margin:0;font-size:19px}
@@ -99,6 +99,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 .need{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;font-size:12px}.need span{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:1px 5px}.need img{width:18px;height:18px;image-rendering:pixelated}.need .short{color:#c0394a;border-color:#f3b4bc}
 .tag{font-size:11px;background:#efe3c8;border-radius:6px;padding:1px 5px;font-weight:500}.done{font-size:13px;opacity:.7;white-space:nowrap}.btn[disabled]{opacity:.5}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sbk{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:start}.stabs{position:sticky;top:0;display:flex;flex-direction:column;gap:5px;z-index:1;max-height:calc(var(--fh) * .66 - 92px);overflow-y:auto;padding-bottom:4px;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}#app.land .stabs{max-height:calc(var(--fh) - 92px)}.stabs .btn{flex:none;flex-direction:column;width:100%;padding:4px 2px;font-size:11px;line-height:1.1;white-space:nowrap;text-align:center;min-height:0;gap:2px;border-radius:10px}.stabs .btn img{width:20px;height:20px;image-rendering:pixelated}.smain{min-width:0}#app.land .smain .cards{grid-template-columns:repeat(2,1fr)}#app.land .page img.big{width:52px;height:52px}#app.land .page .pt{gap:8px}#app.land .page .tx{min-width:0}#app.land .sh-body{padding-left:8px;padding-right:8px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
 .card img{width:48px;height:48px;image-rendering:pixelated;object-fit:contain}
 .card b{font-size:13px;line-height:1.2}.card small{font-size:11px;opacity:.75;line-height:1.25}
@@ -2111,6 +2112,18 @@ function drawCare(a){const x=Math.round(a.x),y=Math.round(a.y-(a.z||0)),s=ASP[a.
 function mapHook12(b,k){for(const a of AN)if(a.hurt){const X=a.x/TS*k,Y=a.y/TS*k;b.fillStyle='#4a3428';b.fillRect(X-6,Y-6,12,12);b.fillStyle='#fff8ef';b.fillRect(X-5,Y-5,10,10);b.fillStyle='#ef5b63';b.fillRect(X-1,Y-4,3,8);b.fillRect(X-4,Y-1,8,3)}}
 function recipeDropFix(){if(SCN==='home'||SCN==='sea')return;const dr=dropsHere();for(const [id,[x,y]] of EXTRA.finds||[])if(ITEM[id].cat==='recipe'&&!found(id)&&!dr.some(d=>d.id===id))dr.push({id,x,y})}
 
+/* ===== v0.12b: สมุดบันทึก / สมุดคราฟ แยกกัน · แท็บหัวข้ออยู่ด้านข้าง ===== */
+function openCraft(cat){if(cat)craftCat=cat;openSheet('craft')}
+function bookHTML(){bookMode='log';if(bookTab==='friend')return sideTabs(logHTMLf());
+  return sideTabs(logHTML().replace(`data-tab="animal">${L('สัตว์','Animals')}</button>`,`data-tab="animal">${L('สัตว์','Animals')}</button><button class="btn w" data-tab="friend">${L('สัตว์ที่ช่วย','Helped')}</button>`))}
+function craftBookHTML(){bookMode='craft';return sideTabs(craftHTML())}
+function tabIc(k){try{return {crop:iconOf('carrot',2),fish:iconOf('mackerel',2),find:iconOf('shell',2),animal:iconOf('frog',2),friend:icon('heart',2),clue:iconOf('note1',2),
+  tool:bigURL(MSP.axe,2),home:bigURL(MSP.tent,2),food:bigURL(MSP.f_soup,2),cloth:matIcon('fiber',2),med:matIcon('leaf',2)}[k]||icon('qm',2)}catch(e){return icon('qm',2)}}
+function sideTabs(h){const m=h.match(/<div class="tabs">([\s\S]*?)<\/div>/);if(!m)return h;
+  const SH={find:L('ของเก็บ','Finds'),friend:L('ที่ช่วย','Helped'),cloth:L('เสื้อผ้า','Clothes')};
+  const tabs=m[1].replace(/(data-(?:tab|ccat)="([a-z]+)">)([^<]*)/g,(a,o,k,txt)=>`${o}<img src="${tabIc(k)}" alt=""><span>${SH[k]||txt}</span>`);
+  return `<div class="sbk"><div class="stabs">${tabs}</div><div class="smain">${h.replace(m[0],'')}</div></div>`}
+
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -2144,6 +2157,7 @@ function refreshSheet(){if(!sheetKind)return;const b=$('shbody');$('backb').text
   if(sheetKind==='map'){$('shtitle').textContent=sceneName(SCN);$('shicon').src=icon('isle',3);h=mapHTML()}
   if(sheetKind==='bag'){$('shtitle').textContent=L('กระเป๋า','Bag');$('shicon').src=icon('bag',3);h=bagHTML()}
   if(sheetKind==='book'){$('shtitle').textContent=L('สมุดบันทึก','Journal');$('shicon').src=icon('book',3);h=bookHTML()}
+  if(sheetKind==='craft'){$('shtitle').textContent=L('สมุดคราฟ','Craft book');$('shicon').src=bigURL(MSP.axe,3);h=craftBookHTML()}
   if(sheetKind==='settings'){$('shtitle').textContent=t('settings');$('shicon').src=icon('gear',3);const B=BREED[S.pet.breed];
     h+=`<div class="row"><div class="tx"><b>${t('lang')}</b></div><div class="seg"><button class="btn ${S.lang==='th'?'y':'w'}" data-lang="th">ไทย</button><button class="btn ${S.lang==='en'?'y':'w'}" data-lang="en">English</button></div></div>
       <div class="row"><div class="tx"><b>${t('sound')}</b></div><div class="seg"><button class="btn ${S.sound?'y':'w'}" data-snd="1">${t('on')}</button><button class="btn ${!S.sound?'y':'w'}" data-snd="0">${t('off')}</button></div></div>
