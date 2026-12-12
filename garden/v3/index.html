@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#cfeaa9">
-<title>สวนจิ๋ว · ตามหาเจ้าของ (ต้นแบบ)</title>
-<link rel="icon" type="image/png" href="../v2/icon.png">
+<title>ARTRA</title>
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="ARTRA">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#4a3428;--card:#fff8ef;--line:#ecd6b0;--yel:#ffd75e;--green:#8fd27a}
@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overflow:hidden
 #card{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(74,52,40,.35);z-index:8;padding:18px}
 #card.on{display:flex}
 #card .box{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:18px 18px 16px;text-align:center;max-width:330px;width:100%}
-#card h1{margin:4px 0 2px;font-size:22px}
+#card h1{margin:4px 0 2px;font-size:24px;letter-spacing:.06em}
 #card h2{margin:0 0 10px;font-size:15px;color:#a8744c;font-weight:700}
 #card p{margin:8px 0 14px;font-size:14px;line-height:1.55}
 #card img{width:76px;height:60px;image-rendering:pixelated}
@@ -62,7 +62,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overflow:hidden
     <button id="act"><img id="aic" alt=""><span id="atx"></span></button>
     <div id="say"><b id="swho"></b><span id="stx"></span><i>▼</i></div>
     <div id="fade"><span id="ftx"></span></div>
-    <div id="menu"><div class="box"><h1 id="mt"></h1><button class="btn mb" id="m1"></button><button class="btn mb" id="m2"></button><button class="btn mb gray" id="m3"></button></div></div>
+    <div id="menu"><div class="box"><h1 id="mt"></h1><button class="btn mb" id="m1"></button><button class="btn mb" id="m2"></button><button class="btn mb gray" id="m4"></button><button class="btn mb gray" id="m5"></button><button class="btn mb gray" id="m3"></button></div></div>
     <div id="card"><div class="box"><img id="cimg" alt=""><h1 id="ch1"></h1><h2 id="ch2"></h2><p id="cp"></p><button class="btn" id="cbtn"></button><div style="margin-top:10px"><span class="tag" id="ctag"></span></div></div></div>
   </div>
 </div>
@@ -415,32 +415,34 @@ const trail=[];function showTrail(wp){for(const s of trail)scene.remove(s);trail
 let sayQ=[],sayDone=null;
 function say(lines,done){sayQ=lines.slice();sayDone=done||null;nextSay()}
 function nextSay(){const l=sayQ.shift();if(!l){$('say').classList.remove('on');const d=sayDone;sayDone=null;if(d)d();return}
-  $('swho').textContent=l[0]||'';$('stx').textContent=l[1];$('say').classList.add('on')}
+  sfx('tick');$('swho').textContent=l[0]||'';$('stx').textContent=l[1];$('say').classList.add('on')}
 $('say').addEventListener('pointerdown',e=>{e.stopPropagation();nextSay()});
 const busyUI=()=>$('say').classList.contains('on')||$('card').classList.contains('on')||$('menu').classList.contains('on')||FADE.on;
-let cardK='';function showCard(k){cardK=k;cardUI();$('card').classList.add('on')}
+let cardK='';function showCard(k){cardK=k;if(k==='end')sfx('end');cardUI();$('card').classList.add('on')}
 function cardUI(){const c=mk(19*4,15*4),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(PETS.d2,0,0,c.width,c.height);$('cimg').src=c.toDataURL();
-  $('ctag').textContent=L('ต้นแบบ · มุมบุคคลที่สาม','Prototype · third-person');const ch=CH[S.ch];
+  $('ctag').textContent=L('ตามหาเจ้าของ · ทดลองเล่น','Finding My Human · early build');const ch=CH[S.ch];
   const set=(h1,h2,p,b)=>{$('ch1').textContent=h1;$('ch2').textContent=h2;$('cp').textContent=p;$('cbtn').textContent=b};
-  if(cardK==='begin')set(L('ตามหาเจ้าของ','Finding My Human'),L(...ch.name),L('มือซ้ายลากเพื่อเดิน · มือขวาลากหมุนกล้อง · ถ้ามีปุ่มเด้งขึ้น กดเพื่อให้น้องทำท่านั้น','Drag on the left to walk, on the right to turn the camera. When a button pops up, press it.'),L('เริ่ม','Start'));
-  else if(cardK==='chap')set(L(...ch.name),L('ตามหาเจ้าของ','Finding My Human'),L(...ch.blurb),L('เริ่ม','Start'));
-  else if(cardK==='resume')set(L('ตามหาเจ้าของ','Finding My Human'),L(...ch.name),L('เป้าหมาย: ','Goal: ')+L(...ch.goals[S.st]),L('เล่นต่อ','Continue'));
-  else set(L(...ch.name)+L(' · จบ',' · End'),L('ตามหาเจ้าของ','Finding My Human'),L(...ch.endTx),L('เล่นบทนี้อีกครั้ง','Replay this chapter'))}
+  if(cardK==='begin')set('ARTRA',L(...ch.name),L('มือซ้ายลากเพื่อเดิน · มือขวาลากหมุนกล้อง · ถ้ามีปุ่มเด้งขึ้น กดเพื่อให้น้องทำท่านั้น','Drag on the left to walk, on the right to turn the camera. When a button pops up, press it.'),L('เริ่ม','Start'));
+  else if(cardK==='chap')set(L(...ch.name),'ARTRA',L(...ch.blurb),L('เริ่ม','Start'));
+  else if(cardK==='resume')set('ARTRA',L(...ch.name),L('เป้าหมาย: ','Goal: ')+L(...ch.goals[S.st]),L('เล่นต่อ','Continue'));
+  else set(L(...ch.name)+L(' · จบ',' · End'),'ARTRA',L(...ch.endTx),L('เล่นบทนี้อีกครั้ง','Replay this chapter'))}
 $('cbtn').onclick=()=>{$('card').classList.remove('on');const k=cardK;
   if(k==='end'){restartChapter();return}
   if(k==='begin'||k==='chap'){S.began=true;save();if(CH[S.ch].intro)say(CH[S.ch].intro())}};
-function menuUI(){$('mt').textContent=L('เมนู','Menu');$('m1').textContent=L('เริ่มบทนี้ใหม่','Restart this chapter');$('m2').textContent=L('เริ่มเกมใหม่ทั้งหมด','Start a new game');$('m3').textContent=L('ปิด','Close')}
+function menuUI(){$('mt').textContent=L('เมนู','Menu');$('m1').textContent=L('เริ่มบทนี้ใหม่','Restart this chapter');$('m2').textContent=L('เริ่มเกมใหม่ทั้งหมด','Start a new game');$('m3').textContent=L('ปิด','Close');$('m4').textContent=L('เสียง: ','Sound: ')+(S.snd?L('เปิด','On'):L('ปิด','Off'));$('m5').textContent=L('บรรยากาศและเพลง: ','Ambience & music: ')+(S.amb?L('เปิด','On'):L('ปิด','Off'))}
 $('mbtn').onclick=()=>{menuUI();$('menu').classList.add('on')};
 $('m3').onclick=()=>$('menu').classList.remove('on');
+$('m4').onclick=()=>{S.snd=!S.snd;audioInit();setVol();save();menuUI();sfx('tap')};
+$('m5').onclick=()=>{S.amb=!S.amb;audioInit();setVol();save();menuUI()};
 $('m1').onclick=()=>{$('menu').classList.remove('on');restartChapter()};
 $('m2').onclick=()=>{if(!confirm(L('ลบความคืบหน้าทั้งหมดแล้วเริ่มใหม่?','Erase all progress and start over?')))return;$('menu').classList.remove('on');const lang=S.lang;S=S0();S.lang=lang;save();loadChapter(true)};
 $('lang').onclick=()=>{S.lang=S.lang==='en'?'th':'en';save();hudUI();if($('card').classList.contains('on'))cardUI();if($('menu').classList.contains('on'))menuUI()};
 function hudUI(){const ch=CH[S.ch];$('gic').src=ic('paw');$('gtx').textContent=L(...ch.goals[Math.min(S.st,ch.goals.length-1)]);$('lang').textContent=S.lang==='en'?'ไทย':'EN';$('mimg').src=ic('menu');
   $('joyhint').textContent=L('ลากเพื่อเดิน','Drag to walk');curAct=null;actUI()}
 const FADE={on:false};
-function fade(text,mid,done){FADE.on=true;const f=$('fade');$('ftx').textContent=text||'';f.classList.add('on');
+function fade(text,mid,done){FADE.on=true;sfx('whoosh');const f=$('fade');$('ftx').textContent=text||'';f.classList.add('on');
   setTimeout(()=>{mid&&mid();setTimeout(()=>{f.classList.remove('on');setTimeout(()=>{FADE.on=false;done&&done()},650)},1500)},800)}
-function setStage(n){S.st=n;save();hudUI();showTrail(CH[S.ch].trail?CH[S.ch].trail(n):null)}
+function setStage(n){sfx('chime');S.st=n;save();hudUI();showTrail(CH[S.ch].trail?CH[S.ch].trail(n):null)}
 
 /* ---------- ปุ่มเด้ง ---------- */
 const dirOf=th=>{const sx=Math.sin(th),sz=-Math.cos(th);return Math.abs(sx)>Math.abs(sz)?[Math.sign(sx),0]:[0,Math.sign(sz)]};
@@ -460,13 +462,13 @@ function findAct(){if(pet.busy||busyUI())return null;
   if(dh<0)return{k:'down',t:['ลง','Hop down'],run:()=>hop(dx,dz,1,'down')};
   return null}
 function actUI(){const a=findAct(),key=a?a.k+a.t[0]:'';const el=$('act');
-  if(key!==(curAct?curAct.key:'')){if(a){$('aic').src=ic(a.ic||a.k);$('atx').textContent=L(...a.t);el.classList.add('on')}else el.classList.remove('on')}
+  if(key!==(curAct?curAct.key:'')){if(a){$('aic').src=ic(a.ic||a.k);$('atx').textContent=L(...a.t);el.classList.add('on');sfx('pop')}else el.classList.remove('on')}
   curAct=a?Object.assign(a,{key}):null}
-function doAct(){if(curAct&&!pet.busy){const a=curAct;curAct=null;$('act').classList.remove('on');a.run()}}
+function doAct(){if(curAct&&!pet.busy){const a=curAct;curAct=null;$('act').classList.remove('on');const KS={sniff:'sniff',dig:'dig',bark:'bark',paw:'paw',ride:'splash',fetch:'fetch',look:'look',log:'splash'};if(KS[a.k])sfx(KS[a.k]);a.run()}}
 $('act').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();doAct()});
 
 function hop(dx,dz,n,kind){const [tx,tz]=tileOf();const ex=dx?tx+dx*n+.5:pet.x,ez=dz?tz+dz*n+.5:pet.z;
-  pet.th=Math.atan2(dx,-dz);pet.busy={kind,t:0,dur:kind==='jump'?.62:kind==='crawl'?1.1:.55,x0:pet.x,z0:pet.z,x1:ex,z1:ez,y0:pet.y,y1:gy(Math.floor(ex),Math.floor(ez))}}
+  sfx(kind==='climb'?'climb':kind==='crawl'?'crawl':'jump');pet.th=Math.atan2(dx,-dz);pet.busy={kind,t:0,dur:kind==='jump'?.62:kind==='crawl'?1.1:.55,x0:pet.x,z0:pet.z,x1:ex,z1:ez,y0:pet.y,y1:gy(Math.floor(ex),Math.floor(ez))}}
 function still(dur,done,kind){pet.busy={kind:kind||'dig',t:0,dur,done}}
 function pathRide(pts,dur,done,with_){pet.busy={kind:'ride',t:0,dur,pts,done,with:with_}}
 function busyStep(dt){const b=pet.busy;b.t+=dt;const p=Math.min(1,b.t/b.dur);
@@ -478,7 +480,7 @@ function busyStep(dt){const b=pet.busy;b.t+=dt;const p=Math.min(1,b.t/b.dur);
   const arc=b.kind==='jump'?.9:b.kind==='climb'?.35:b.kind==='down'?.3:0;
   const y=b.kind==='climb'?b.y0+(b.y1-b.y0)*Math.min(1,p*1.6):b.y0+(b.y1-b.y0)*(b.kind==='down'?Math.max(0,(p-.35)/.65):p);
   pet.y=y+Math.sin(p*Math.PI)*arc;pet.anim+=dt*(b.kind==='crawl'?1.2:3);
-  if(p>=1){pet.y=b.y1;pet.busy=null;b.done&&b.done()}}
+  if(p>=1){pet.y=b.y1;pet.busy=null;sfx('land');b.done&&b.done()}}
 
 /* =================== บทนำ: เกาะบ้าน =================== */
 const CH={};
@@ -569,7 +571,7 @@ CH.marsh={name:['บทที่ 1 · บึงบัว','Chapter 1 · Lotus Ma
   for(let i=0;i<this.frogs.length;i++){const s=this.frogs[i];s.position.y=.52+(((t+i*1.7)%5)<.25?.12:0)}
   const O=this.O;if(O.scarf.visible)O.scarf.position.y=.53+Math.sin(t*2)*.02;
   if(this.hopF){const h=this.hopF;h.t+=dt;const P=[[13.4,24.7,.75],[12.5,22.5,.52],[12.5,20.5,.52],[12.5,19.4,.75]],n=P.length-1,p=Math.min(1,h.t/2.6),f=p*n,i=Math.min(n-1,Math.floor(f)),u=f-i,a=P[i],b=P[i+1];
-    O.frog.material=spMat(u>.05&&u<.95?frogJ:frogC);O.frog.position.set(a[0]+(b[0]-a[0])*u,a[2]+(b[2]-a[2])*u+Math.sin(u*Math.PI)*.7,a[1]+(b[1]-a[1])*u);if(O.frog.userData.sh)O.frog.userData.sh.visible=false;
+    if(i!==h.seg){h.seg=i;sfx('croak')}O.frog.material=spMat(u>.05&&u<.95?frogJ:frogC);O.frog.position.set(a[0]+(b[0]-a[0])*u,a[2]+(b[2]-a[2])*u+Math.sin(u*Math.PI)*.7,a[1]+(b[1]-a[1])*u);if(O.frog.userData.sh)O.frog.userData.sh.visible=false;
     if(p>=1){this.hopF=null;O.frog.material=spMat(frogC);h.done()}}
   if(S.st===2&&!pet.busy&&Math.hypot(pet.x-12,pet.z-17.5)<2.2&&pet.z<19.9)setStage(3),say([[N(),L('เกาะเล็กกลางบึง… มีกองไฟเก่าอยู่ตรงนี้','A tiny islet… and an old campfire.')]]);
   if(S.st===7&&carryS.visible){carryS.position.set(pet.x+Math.sin(pet.th)*.25,pet.y+.42,pet.z-Math.cos(pet.th)*.25)}},
@@ -584,6 +586,62 @@ CH.marsh={name:['บทที่ 1 · บึงบัว','Chapter 1 · Lotus Ma
   {k:'fetch',t:['คาบ','Fetch'],p:SP.scarf,r:1.1,when:()=>st===6,run:()=>still(.7,()=>{setStage(7);this.restore();say([[N(),L('ผ้าพันคอของเจ้าของ เปียกไปหมดเลย','Your human\'s scarf, soaking wet.')],['',L('ว่ายกลับขึ้นฝั่ง แล้วดมดู','Swim back to land and sniff it.')]])})},
   {k:'sniff',t:['ดม','Sniff'],when:()=>st===7&&!inWater(),run:()=>still(.9,()=>{S.f.tr8=[[+pet.x.toFixed(1),+pet.z.toFixed(1)],[19,9],[18.2,6.4],[17.5,4.6]];setStage(8);this.restore();say([[N(),L('กลิ่นเจ้าของยังติดอยู่… ไปทางเหนือ!','Your human\'s scent is still on it… heading north!')]])})},
   {k:'look',t:['ดู','Look'],p:SP.draw,r:1.4,when:()=>st===8,run:()=>still(.8,()=>{setStage(9);say([['',L('บนทรายมีรูปวาด… ลูกศรชี้ไปทางตะวันออก','Something is drawn in the sand… an arrow pointing east.')],[N(),L('ข้างๆ เป็นรูปอุ้งเท้า! เจ้าของรู้ว่าน้องจะตามมา','And next to it, a paw print! Your human knew you would follow.')]],()=>showCard('end'))})}]}};
+
+
+/* ---------- เสียง (WebAudio ล้วน ไม่มีไฟล์) ---------- */
+if(S.snd===undefined)S.snd=true;if(S.amb===undefined)S.amb=true;
+let AC=null,SG,AG,MUG,NB,AMB=null;
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}
+  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
+  const MG=AC.createGain();MG.gain.value=.9;MG.connect(AC.destination);
+  SG=AC.createGain();SG.connect(MG);AG=AC.createGain();AG.connect(MG);MUG=AC.createGain();MUG.connect(MG);
+  NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);{const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  setVol();ambStart()}
+function setVol(){if(!AC)return;SG.gain.value=S.snd?1:0;AG.gain.value=S.amb?1:0;MUG.gain.value=S.amb?.5:0}
+function tone(f,dur,type,vol,f2,when,out){if(!AC)return;const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  o.connect(g);g.connect(out||SG);o.start(t);o.stop(t+dur+.05)}
+function hiss(dur,freq,ft,vol,when,q,out,f2){if(!AC)return;const t=AC.currentTime+(when||0),s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;
+  f.type=ft||'bandpass';f.frequency.setValueAtTime(freq,t);if(f2)f.frequency.exponentialRampToValueAtTime(f2,t+dur);f.Q.value=q||1;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+Math.min(.02,dur/3));g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  s.connect(f);f.connect(g);g.connect(out||SG);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
+function sfx(k){if(!AC||!S.snd)return;switch(k){
+  case 'tap':tone(700,.06,'sine',.1);break;
+  case 'pop':tone(520,.1,'triangle',.12,820);break;
+  case 'tick':tone(1100,.03,'sine',.04);break;
+  case 'step':hiss(.06,surf()==='s'?2200:1100,'bandpass',.07,0,1.2);break;
+  case 'swim':hiss(.22,700,'lowpass',.12,0,1,null,300);break;
+  case 'splash':hiss(.45,1800,'lowpass',.28,0,1,null,300);tone(320,.2,'sine',.06,140);break;
+  case 'jump':tone(300,.2,'triangle',.1,760);hiss(.15,2500,'bandpass',.05,0,2);break;
+  case 'land':hiss(.1,380,'lowpass',.25);break;
+  case 'climb':for(let i=0;i<3;i++)hiss(.07,1400,'bandpass',.1,i*.12,2);break;
+  case 'crawl':for(let i=0;i<5;i++)hiss(.12,3200,'bandpass',.08,i*.18,1.5);break;
+  case 'sniff':for(let i=0;i<3;i++)hiss(.06,3000,'highpass',.12,i*.13,1);break;
+  case 'dig':for(let i=0;i<6;i++){hiss(.07,600,'lowpass',.22,i*.2,1);hiss(.05,2400,'bandpass',.05,i*.2+.02,2)}break;
+  case 'bark':if(isCat){tone(520,.5,'triangle',.12,430);tone(780,.22,'sine',.05,980,.05)}else for(const w of[0,.32]){tone(430,.11,'sawtooth',.07,260,w);hiss(.09,900,'bandpass',.12,w,3)}break;
+  case 'paw':hiss(.25,1500,'bandpass',.1,0,1.5);tone(200,.2,'sine',.08,140,.15);break;
+  case 'fetch':hiss(.2,1500,'lowpass',.12);tone(660,.1,'triangle',.08,880,.12);break;
+  case 'croak':tone(130,.22,'sawtooth',.06,105);tone(260,.18,'square',.02,200);break;
+  case 'chime':[784,988,1175].forEach((f,i)=>tone(f,.5,'triangle',.07,0,i*.09));break;
+  case 'look':[659,880].forEach((f,i)=>tone(f,.6,'sine',.07,0,i*.15));break;
+  case 'whoosh':hiss(1.3,300,'bandpass',.12,0,.7,null,1800);break;
+  case 'end':[523,659,784,1047].forEach((f,i)=>tone(f,.9,'triangle',.07,0,i*.18));break}}
+const surf=()=>{const x=Math.floor(pet.x),z=Math.floor(pet.z);return inb(x,z)&&T[z][x]===1?'s':'g'};
+/* บรรยากาศ: คลื่น ลม นก กบ แมลง + เพลงเบาๆ */
+function ambStart(){const mk2=(freq,ft,q)=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;f.type=ft;f.frequency.value=freq;f.Q.value=q;g.gain.value=0;s.connect(f);f.connect(g);g.connect(AG);s.start();return g};
+  AMB={wave:mk2(480,'lowpass',.7),wind:mk2(380,'bandpass',.6),bug:mk2(5200,'bandpass',4),tb:2,tf:3,tm:1,mi:0}}
+const SCALE={home:[523,587,659,784,880,1047,1175],marsh:[440,523,587,659,784,880,1047]};
+function ambTick(dt){if(!AC||!AMB||AC.state!=='running')return;const t=AC.currentTime,ch=S.ch;
+  let sea=0,n=0;const px=Math.floor(pet.x),pz=Math.floor(pet.z);for(let z=pz-4;z<=pz+4;z+=2)for(let x=px-4;x<=px+4;x+=2){n++;if(!land(x,z))sea++}
+  const sw=.5+.5*Math.sin(t*.45);AMB.wave.gain.setTargetAtTime((.03+.16*(sea/n))*(.55+.45*sw),t,.3);
+  AMB.wind.gain.setTargetAtTime(.012+.01*Math.sin(t*.13),t,.5);
+  AMB.bug.gain.setTargetAtTime(ch==='marsh'?.006*(1+Math.sin(t*9)):0,t,.05);
+  AMB.tb-=dt;if(AMB.tb<=0){AMB.tb=2.5+Math.random()*5;const f=2400+Math.random()*1400;for(let i=0;i<2+((Math.random()*3)|0);i++)tone(f*(1+Math.random()*.15),.07,'sine',.025,f*1.25,i*.11,AG)}
+  if(ch==='marsh'){AMB.tf-=dt;if(AMB.tf<=0){AMB.tf=1.5+Math.random()*4;const f=95+Math.random()*50;for(let i=0;i<1+((Math.random()*3)|0);i++)tone(f,.18,'sawtooth',.03,f*.85,i*.24,AG)}}
+  AMB.tm-=dt;if(AMB.tm<=0){AMB.tm=.62;AMB.mi++;const sc=SCALE[ch]||SCALE.home;
+    if(AMB.mi%8===0)[0,2,4].forEach(i=>tone(sc[i]/2,3.2,'sine',.022,0,0,MUG));
+    if(Math.random()<.55)tone(sc[(Math.random()*sc.length)|0],1.1,'triangle',.028,0,0,MUG)}}
+addEventListener('pointerdown',audioInit,{capture:true});addEventListener('keydown',audioInit,{capture:true});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 
 /* ---------- สร้างฉาก ---------- */
 function loadChapter(fresh){const ch=CH[S.ch];
@@ -621,7 +679,7 @@ function move(dt){let ix=joy.vx,iy=joy.vy;if(KEY.a||KEY.arrowleft)ix=-1;if(KEY.d
   const fx=Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=Math.sin(camYaw);
   const vx=(fx*-iy+rx*ix),vz=(fz*-iy+rz*ix),vl=Math.hypot(vx,vz)||1;
   pet.th=Math.atan2(vx/vl,-(vz/vl));const sp=3.1*m*dt*(inWater()?.55:1),nx=pet.x+vx/vl*sp,nz=pet.z+vz/vl*sp;
-  if(!blocked(nx,pet.z))pet.x=nx;if(!blocked(pet.x,nz))pet.z=nz;pet.moving=true;pet.anim+=dt*m;
+  if(!blocked(nx,pet.z))pet.x=nx;if(!blocked(pet.x,nz))pet.z=nz;pet.moving=true;pet.anim+=dt*m;pet.stepD=(pet.stepD||0)+sp;if(pet.stepD>.42){pet.stepD=0;sfx(inWater()?'swim':'step')}
   const d=Math.atan2(Math.sin(pet.th-camYaw),Math.cos(pet.th-camYaw));if(camManual<=0&&Math.abs(d)<2.2&&-iy>-.3)camYaw+=d*Math.min(1,dt*.9*m)}
 
 /* ---------- วาด ---------- */
@@ -631,7 +689,7 @@ const cpos=new THREE.Vector3(),clook=new THREE.Vector3(),tv=new THREE.Vector3();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;camManual-=dt;const ch=CH[S.ch];
   if(pet.busy)busyStep(dt);else move(dt);
   if(!pet.busy)pet.y+=(gy(Math.floor(pet.x),Math.floor(pet.z))-pet.y)*Math.min(1,dt*12);
-  ch.tick&&ch.tick(tt,dt);
+  ch.tick&&ch.tick(tt,dt);ambTick(dt);{const iw=inWater();if(iw!==pet.wasW){if(iw&&pet.wasW!==undefined)sfx('splash');pet.wasW=iw}}
   const rel=Math.atan2(Math.sin(pet.th-camYaw),Math.cos(pet.th-camYaw)),a=Math.abs(rel);
   const d=a<Math.PI/4?'u':a>Math.PI*3/4?'d':rel>0?'s':'l';const mv=pet.moving||(pet.busy&&pet.busy.kind!=='bark'&&pet.busy.kind!=='ride');
   let fr=mv?d+(Math.floor(pet.anim*8)%2):d+'2';if(!mv&&d==='d'&&((tt+.7)%4.2)<.15)fr='db';
@@ -661,7 +719,21 @@ function reach(sx,sz){const seen=new Set([sx+','+sz]),q=[[sx,sz]];while(q.length
     if(walk(nx,nz)&&!isW(nx,nz)&&Math.abs(lvl(nx,nz)-lvl(x,z))<=1)c.push([nx,nz]);
     if(isW(nx,nz)&&!walk(nx,nz)&&walk(nx+dx,nz+dz)&&lvl(nx+dx,nz+dz)===lvl(x,z))c.push([nx+dx,nz+dz]);
     for(const [a,b] of c){const k=a+','+b;if(!seen.has(k)){seen.add(k);q.push([a,b])}}}}return seen}
-window.__g3={get S(){return S},pet,CH,doAct,findAct:()=>curAct&&curAct.k,tp:(x,z,th)=>{pet.x=x;pet.z=z;pet.y=gy(Math.floor(x),Math.floor(z));if(th!==undefined){pet.th=th;camYaw=th;first=true}},
+/* ไอคอนเกม 45×45 พิกเซล (ขยาย ×4 = 180) */
+function makeIcon(v){const c=mk(45,45),g=c.getContext('2d');const F=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  const sky=['#8fd0ee','#9fd8f0','#b2e0f2','#c6e9f4','#d8f0f4'];for(let i=0;i<5;i++)F(sky[i],0,i*6,45,6);
+  if(v==='b'){F('#ffe9a8',30,5,7,7);F('#fff4cf',31,6,5,5);}
+  F('#4ea3d8',0,30,45,15);F('#5fb3e3',0,30,45,2);for(let k=0;k<9;k++)F(k%2?'#79cff2':'#d6f2ff',(k*11+3)%42,33+(k*5)%11,4,1);
+  if(v==='b'){F('#3f8f4a',3,27,10,3);F('#5bb55c',4,26,7,2);F('#2f6b3a',6,24,2,3);F('#8a8378',34,28,8,2);F('#5bb55c',35,27,6,1);
+    g.drawImage(logC,(45-logC.width*1)>>1,34);const u=PETS.u2;g.drawImage(u,(45-u.width)>>1,34-u.height+3);
+    for(const [x,y] of [[33,24],[37,20],[40,15]])g.drawImage(starC,x,y);for(const [x,y] of [[30,27],[35,22],[39,17]])g.drawImage(pinkC,x,y)}
+  else{F('#5bb55c',4,37,37,4);F('#3f8f4a',4,40,37,2);F('#f3dca6',2,41,41,2);
+    const p=PETS.d2,k=2,big=mk(p.width*k,p.height*k),bx=big.getContext('2d');bx.imageSmoothingEnabled=false;bx.drawImage(p,0,0,big.width,big.height);
+    const px=(45-big.width)>>1,py=40-big.height;g.drawImage(big,px,py);
+    const hb=mk(hatC.width*2,hatC.height*2),hx=hb.getContext('2d');hx.imageSmoothingEnabled=false;hx.drawImage(hatC,0,0,hb.width,hb.height);g.drawImage(hb,(45-hb.width)>>1,py-5);
+    for(const [x,y] of [[4,8],[38,12],[8,20]])g.drawImage(starC,x,y);for(const [x,y] of [[36,4],[2,15],[40,22]])g.drawImage(pinkC,x,y)}
+  const o=mk(180,180),ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(c,0,0,180,180);return o.toDataURL('image/png')}
+window.__g3={icon:makeIcon,audio:()=>AC&&AC.state,get S(){return S},pet,CH,doAct,findAct:()=>curAct&&curAct.k,tp:(x,z,th)=>{pet.x=x;pet.z=z;pet.y=gy(Math.floor(x),Math.floor(z));if(th!==undefined){pet.th=th;camYaw=th;first=true}},
   say:()=>$('say').classList.contains('on'),next:nextSay,card:()=>$('card').classList.contains('on')&&cardK,cardBtn:()=>$('cbtn').onclick(),fade:()=>FADE.on,reach,save,
   get T(){return T},get H(){return H},get cam(){return camYaw},set cam(v){camYaw=v;first=true},get pitch(){return camPitch}};
 }
