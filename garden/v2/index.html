@@ -183,7 +183,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m24';
+const VER='2.0.0-m25';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -1976,7 +1976,7 @@ function craftHTML(){let h=`<div class="tabs">${CCATS.map(([k,th,en])=>`<button 
   if(food){const nf=nearFire();h+=`<div class="note">${nf?L('อยู่ข้างกองไฟ · ทำอาหารได้เลย','You\'re by the campfire · ready to cook'):L('ทำอาหารต้องยืนข้างกองไฟบนเกาะบ้าน (ทำกองไฟได้ในหน้าที่พัก) · อาหารใช้ป้อนน้องและช่วยสัตว์ที่บาดเจ็บ','Cooking needs you by a campfire at home (see Shelter) · feed your pet or help injured animals')}</div>`}
   else if(craftCat==='med'){const nt=nearTent();h+=`<div class="note">${nt?L('อยู่ข้างเต็นท์ · ทำยาได้เลย','You\'re by the tent · ready to make remedies'):L('ทำยาต้องยืนข้างเต็นท์บนเกาะบ้าน (ทำเต็นท์ได้ในหน้าที่พัก) · ยาใช้รักษาสัตว์ที่ป่วยและน้องของเรา','Remedies are made beside a tent at home (see Shelter) · use them to treat sick animals and your pet')}</div>`}
 
-  for(const r of RECIPES.filter(r=>r.cc===craftCat)){
+  for(const r of RECIPES.filter(r=>r.cc===craftCat&&!r.hide)){
     if(r.req&&!found(r.req)){h+=`<div class="page"><div class="pt"><img class="big" src="${matSil(r.id,4)}" alt=""><div class="tx"><b>???</b><small>${L('อ่านจดหมายของ ม. ให้ครบ 3 ฉบับก่อน','Read all three of M.\'s letters first')}</small></div></div></div>`;continue}
     if(food&&!knowR(r.id)){const R2=ITEM['r_'+r.id];h+=`<div class="page"><div class="pt"><img class="big" src="${matSil(r.id,4)}" alt=""><div class="tx"><b>???</b><small>${L('ยังไม่มีสูตรนี้ · กระดาษสูตรอยู่ที่','No recipe yet · the recipe card is on')} ${L(...R2.hint)}</small></div></div></div>`;continue}
     const own=(r.cc==='tool'&&!r.place&&hasTool(r.id))||(r.cc==='cloth'&&ownCl(r.id)),ok=craftOK(r),pl=r.place?leftN(r.id):0;
@@ -2898,6 +2898,58 @@ const CLUES24=[
   text:['เศษแผนที่ทั้งหกชิ้นต่อกันได้พอดี\n\nเกาะเส้นประอยู่ไกลออกไปทางทิศเหนือ เลยหมอกหนา\nใต้ดาวที่ไม่เคยขยับ\nรอบเกาะมีกระแสน้ำวน เรือลำเล็กคงผ่านไปไม่ได้\n\nรอยเท้าสามนิ้วเดินไปทางนั้น\nและมีแสงไฟเล็ก ๆ ดวงหนึ่งรออยู่ที่ปลายทาง…\n\nเกาะนั่น… มีอยู่จริง','All six scraps fit together perfectly.\n\nThe dotted island lies far to the north, beyond the thick fog,\nbeneath the star that never moves.\nWhirlpools ring the island; a small boat could never pass.\n\nThe three-toed footprints lead that way,\nand a single small light waits at the end…\n\nThat island… is real.']}];
 CLUES24.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
 
+/* ===== v0.28: คัตซีนรอจนค่ำ (ฉากเนื้อเรื่องตอนกลางคืน ดูได้แม้เล่นแต่กลางวัน) + เตียงมากับบ้าน ===== */
+// NIGHT: ทำให้ "ค่ำชั่วคราว" ด้วย HOUR_OVERRIDE/RAIN_OVERRIDE แล้วคืนค่าเดิมตอนจบ (ไม่แตะเวลาจริง/เซฟ)
+const NIGHT={on:false,pH:null,pR:null,flower:false,winT:0};
+const realHour=()=>{const o=HOUR_OVERRIDE;HOUR_OVERRIDE=NIGHT.on?NIGHT.pH:o;const h=hourNow();HOUR_OVERRIDE=o;return h};
+function skyCut(o){if(CUT.on){o.done&&o.done();return}
+  CUT.mode='sky';CUT.z0=zoomI;CUT.on=true;CUT.t=0;CUT.done=o.done;CUT.path=null;CUT.from=[P.x,P.y];CUT.sky=o;
+  P.path=[];P.act=null;mark=null;hidePetPop&&hidePetPop();if(FISH.st!=='idle')endFish();
+  const e=$('cut');e.innerHTML=`<div class="cb t"><b>${o.cap}</b></div><div class="cb b"><span>${o.sub||''}</span><small></small></div>`;e.classList.add('on');$('app').classList.add('cutting')}
+{const cc2=cutCam;cutCam=function(){if(CUT.mode!=='sky')return cc2();const now=performance.now(),dt=cutLast?Math.min(.1,(now-cutLast)/1000):0;cutLast=now;CUT.t+=dt;
+  const o=CUT.sky,t=CUT.t,u=Math.min(1,Math.max(0,(t-.5)/o.dur)),e2=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,h=o.from+(o.to-o.from)*e2;HOUR_OVERRIDE=((h%24)+24)%24;
+  const cl=(v,m,view)=>m<view?Math.round((m-view)/2):Math.max(0,Math.min(m-view,v));cam.x=cl(Math.round(P.x-VW/2),MW*TS,VW);cam.y=cl(Math.round(P.y-VH/2),MH*TS,VH);
+  const el=$('cut'),tb=el&&el.querySelector('.t b'),sb=el&&el.querySelector('.b span');if(tb)tb.style.opacity=t>.3&&t<o.dur+.6?1:0;if(sb)sb.style.opacity=t>.9&&t<o.dur+.6?1:0;
+  if(t>=o.dur+1){cutLast=0;endTour()}}}
+{const e2=endTour;endTour=function(){if(CUT.on&&CUT.mode==='sky'){const o=CUT.sky;HOUR_OVERRIDE=((o.to%24)+24)%24;if(o.fin)o.fin()}e2()}}
+// เริ่มค่ำ: sub = คำบรรยาย · then = ทำต่อเมื่อมืดแล้ว
+function nightBegin(sub,then){if(NIGHT.on)return then&&then();NIGHT.on=true;NIGHT.pH=HOUR_OVERRIDE;NIGHT.pR=RAIN_OVERRIDE;
+  const h0=hourNow(),wet=rainNow(),dark=light().dark>.3;RAIN_OVERRIDE=false;
+  const to=dark?h0:(h0<5?h0:20.5);
+  skyCut({from:h0,to,dur:dark?.6:3.2,cap:wet&&dark?L('รอจนฝนหยุด…','Waiting for the rain to stop…'):L('รอจนตะวันตกดิน…','Waiting for sunset…'),sub,done:then})}
+function nightRestore(){if(!NIGHT.on)return;HOUR_OVERRIDE=NIGHT.pH;RAIN_OVERRIDE=NIGHT.pR;NIGHT.on=false;NIGHT.flower=false}
+// กลับเป็นเวลาจริง (ผ่านรุ่งเช้า)
+function nightEnd(done,quick){if(!NIGHT.on)return done&&done();
+  if(quick||CUT.on){nightRestore();return done&&done()}
+  const h0=hourNow();let to=realHour();if(light().dark>.3&&!(to>=5&&to<18.5)){nightRestore();return done&&done()}   // เวลาจริงก็ค่ำอยู่แล้ว
+  while(to<h0)to+=24;
+  skyCut({from:h0,to,dur:3,cap:L('รุ่งเช้า…','Morning comes…'),sub:'',fin:nightRestore,done})}
+// ---- ประภาคาร: กลางวันแตะ → รอค่ำ → คัตซีนจุดไฟ → รุ่งเช้า → ไดอะล็อก ----
+{const lc0=lampCut;lampCut=function(done){if(NIGHT.on&&!NIGHT.flower)return lc0(()=>nightEnd(done));lc0(done)}}
+{const l1=lhTap;lhTap=function(){if(!S.lampOn&&light().dark<=.3&&!NIGHT.on)return nightBegin(L('นั่งรอที่เชิงประภาคาร','You sit at the foot of the lighthouse'),()=>l1());l1()}}
+// ---- ต้นไม้พันปี: กลางวัน/ฝน ครั้งแรก → รอค่ำ → ทัวร์หิ่งห้อย → รุ่งเช้า ----
+{const et0=elderTap;elderTap=function(){const night=light().dark>.3&&!rainNow();
+  if(!night&&!S.flySeen&&!NIGHT.on)return nightBegin(L('นั่งพิงโคนต้นไม้ใหญ่','You lean against the great tree'),()=>{flyTour();if(CUT.on){const d=CUT.done;CUT.done=()=>nightEnd(d)}else nightEnd()});
+  et0()}}
+// ---- ดอกไม้เรืองแสง: กลางวัน → ถามรอค่ำ → ค่ำชั่วคราวให้เล่นปริศนา · จบ/เดินออก/เปลี่ยนเกาะ → กลับกลางวัน ----
+{const gw0=glowTap;glowTap=function(){if(light().dark<=.25&&!NIGHT.on&&!pzS().fly&&found('pz_fly')){sfx('pop');
+    return dialog(`<div class="found"><small>${L('ดอกไม้หุบอยู่','The flower is closed')}</small><p>${L('หิ่งห้อยออกมาตอนกลางคืน… นั่งรอข้างดอกไม้จนค่ำไหม?','Fireflies come out at night… sit by the flower until evening?')}</p></div>`,
+      [[L('ยังก่อน','Not now'),'w',null],[L('รอจนค่ำ','Wait for dusk'),'y',()=>setTimeout(()=>nightBegin(L('นั่งรอข้างดอกไม้','You sit beside the flower'),()=>{NIGHT.flower=true;toast(L('ดอกไม้บานแล้ว… หิ่งห้อยบนยอดไม้เริ่มกะพริบ','The flower opens… the fireflies up in the tree begin to blink'),3600)}),250)]])}
+  gw0()}}
+{const pw0=pzWin;pzWin=function(isl,msg){if(isl==='fly'&&NIGHT.flower)NIGHT.winT=performance.now();return pw0(isl,msg)}}
+setInterval(()=>{if(!NIGHT.flower||CUT.on)return;
+  if(SCN!=='fly'){nightRestore();return}
+  const b=EXTRA.glowf,far=!b||Math.hypot(P.x/TS-b[0],P.y/TS-b[1])>7,won=NIGHT.winT&&performance.now()-NIGHT.winT>2500&&!dlgOpen;
+  if(far||won){NIGHT.winT=0;nightEnd()}},500);
+{const sh0=sceneHook12;sceneHook12=function(id){if(NIGHT.on&&!CUT.on)nightRestore();sh0(id)}}
+// ---- เตียง: ไม่ต้องคราฟแยก · สร้างกระท่อม/บ้านอิฐ ได้เตียงฟางมาด้วย ----
+MAT.bed.hide=1;
+{const dc0=doCraft;doCraft=function(id){const r=MAT[id],before=(S.made&&S.made[id])||0;dc0(id);
+  if((id==='hut'||id==='brickh')&&((S.made&&S.made[id])||0)>before){S.made.bed=(S.made.bed||0)+1;S.found=S.found||{};S.found.bed=1;$('ptools').dataset.built='';save();
+    const f=$('dlg').querySelector('.found');if(f)f.insertAdjacentHTML('beforeend',`<p class="bedg"><img src="${bigURL(MSP.bed,2)}" alt=""><br>${L('+ ได้เตียงฟางมาพร้อมบ้าน','+ A straw bed comes with the house')}</p>`)}}}
+// เซฟเก่า: มีบ้านแล้วแต่ไม่มีเตียง → ให้ 1 ชิ้น
+setTimeout(()=>{if(!S||!S.made||S.bedGift)return;if(((S.made.hut||0)+(S.made.brickh||0))>0&&!S.made.bed){S.made.bed=1;S.found=S.found||{};S.found.bed=1}S.bedGift=1;save()},1500);
+
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -3099,7 +3151,7 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={get Tm(){return T},PZACT,PZTAP,FROG,frogTap,frogSing,digAt,moundDig,slabOpen,sigOpen,sigSend,glowTap,pzS,handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+window.__g2={NIGHT,nightBegin,nightEnd,skyCut,get HOURO(){return HOUR_OVERRIDE},get Tm(){return T},PZACT,PZTAP,FROG,frogTap,frogSing,digAt,moundDig,slabOpen,sigOpen,sigSend,glowTap,pzS,handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
   set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},get MH(){return MH},walkable,useScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
   stroke(tool,pts,size){PM.tool=tool;PM.size=size||1;strokeBegin(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++){paintLine(PM.last[0],PM.last[1],pts[k][0],pts[k][1]);PM.last=pts[k]}strokeEnd(false);flushDirty()},
