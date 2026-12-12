@@ -199,6 +199,7 @@ NODE_PATH=$(npm root -g) node garden/test/smoke.js en /tmp/gs   # เหมื�
 - รอยเท้าสามนิ้ว `EXTRA.nprints` จากหาดตะวันออก → ปากถ้ำ (ปิดด้วยน้ำแข็ง ไม่เฉลย) · ลังขวดเปล่าข้างท่า (ไม่บอกเจ้าของ)
 - ของค้นพบ 4 (icecry snowfl meteor lichen) · สัตว์ 4 (puffin seal afox share) · เสื้อผ้าใหม่ h_snow (ผลึกน้ำแข็ง) t_parka (ไลเคน)
 - ทดสอบ smoke เพิ่มเกาะ north แล้ว
+- โหมดแปรง: ซูมออกได้จนเห็นทั้งเกาะ (`layout` ขยาย `ZN` เมื่อ `PM.on` ถึง zd=1/พอดีเกาะ) · ปุ่ม `#pfit` ทั้งเกาะ/ขยาย · เกาะเล็กกว่าจอ → ตั้งกลางพื้นที่เหนือแถบแปรง (`clampCam` wrapper) · ออกจากโหมดแล้วคืนซูมเดิม (`PM.z0`)
 
 ## ข้อควรระวัง (ทั้งสองเวอร์ชัน)
 - `sw.js` ที่ราก (ของ Luthonia) ข้าม path `/garden` แล้ว (11 ธ.ค. 2026) · เว็บจริง: https://kcalpets-web.github.io/KcalPets/garden/ (อัปเดตเมื่อ push ขึ้น main) · ลิงก์ผู้เล่น claude.ai: https://claude.ai/artifact/2jFJxm8eJ3uRTmUTt1b53D

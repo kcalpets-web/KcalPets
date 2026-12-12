@@ -172,7 +172,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
   </div>
   <div id="stage"><canvas id="cv"></canvas><div id="toast"></div><div id="petpop"></div><div id="cut"></div><div id="tip"></div><div id="fade"></div><button class="btn y" id="dockb"></button>
     <div id="fishui"><b></b><div class="bar pull"><span id="lb-pull"></span><div><i></i></div></div><div class="bar ten"><span id="lb-ten"></span><div><i></i></div></div></div>
-    <div id="pbar"><div class="pacts"><button class="pa" id="psize"></button><button class="pa" id="pundo"></button><button class="pa" id="pdone"></button></div><div class="ptools" id="ptools"></div></div></div>
+    <div id="pbar"><div class="pacts"><button class="pa" id="pfit"></button><button class="pa" id="psize"></button><button class="pa" id="pundo"></button><button class="pa" id="pdone"></button></div><div class="ptools" id="ptools"></div></div></div>
 <div id="shade"></div>
 <div id="sheet"><div class="sh-head"><button class="backb" id="backb"></button><img id="shicon" alt=""><h2 id="shtitle"></h2></div><div class="sh-body" id="shbody"></div></div>
 <div id="dlg"></div>
@@ -230,6 +230,7 @@ const ART={
  t_undo:["............","...k........","..kyk.......",".kyykkkkk...","kyyyyyyyykk.",".kyykkkkyyyk","..kyk...kyyk","...k.....kyk",".........kyk","....kkkkkyyk","....kyyyyyk.","....kkkkkk.."],
  t_ok:["............","..........kk",".........kgk","........kggk","kk.....kggk.","kgk...kggk..","kggk.kggk...",".kggkggk....","..kgggk.....","...kgk......","....k.......","............"],
  t_brush:["..........kk",".........kSk","........kSk.",".......kSk..","......kbk...",".....kbk....","...kkkk.....","..kpppk.....",".kpppPk.....",".kppPk......","kpPPk.......","kkkk........"],
+ t_fit:["kk........kk","k..........k","...cccccc...","..ccgglgcc..","..cglllggc..","..cgllGlgc..","..cgglllgc..","..ccgnnggc..","...cnnnnc...","....cccc....","k..........k","kk........kk"],
  t_s1:["............","............","............","............","....kkkk....","....kyyk....","....kyyk....","....kkkk....","............","............","............","............"],
  t_s3:["............",".kkkkkkkkkk.",".kyykyykyyk.",".kyykyykyyk.",".kkkkkkkkkk.",".kyykyykyyk.",".kyykyykyyk.",".kkkkkkkkkk.",".kyykyykyyk.",".kyykyykyyk.",".kkkkkkkkkk.","............"]
 };
@@ -718,7 +719,7 @@ let buf=mk(VW,VH),g=buf.getContext('2d');
 const cam={x:0,y:0};
 let zoomI=0,ZN=1;
 function layout(){if(window.scrollY||window.scrollX)window.scrollTo(0,0);const st=$('stage');const aw=st.clientWidth,ah=st.clientHeight;
-  const dpr=window.devicePixelRatio||1,base=Math.round((aw>=600?4:3)*dpr);ZN=Math.max(1,base-Math.max(2,Math.round(base*.45))+1);zoomI=Math.min(zoomI,ZN-1);const zd=base-zoomI;SCALE=zd/dpr;
+  const dpr=window.devicePixelRatio||1,base=Math.round((aw>=600?4:3)*dpr);ZN=Math.max(1,base-Math.max(2,Math.round(base*.45))+1);if(PM.on){const f=Math.max(1,Math.floor(Math.min(aw*dpr/(MW*TS),ah*dpr/(MH*TS))));ZN=Math.max(ZN,base-f+1)}zoomI=Math.min(zoomI,ZN-1);const zd=base-zoomI;SCALE=zd/dpr;
   VW=Math.ceil(aw/SCALE);VH=Math.ceil(ah/SCALE);buf=mk(VW,VH);g=buf.getContext('2d');
   cv.style.width=VW*SCALE+'px';cv.style.height=VH*SCALE+'px';cv.width=VW*zd;cv.height=VH*zd;cx.imageSmoothingEnabled=false;VIG=null;camTo(true)}
 function setZoom(i){i=Math.max(0,Math.min(ZN-1,i));if(i===zoomI)return;const c=[cam.x+VW/2,cam.y+VH/2];zoomI=i;S.zoom=i;layout();if(PM.on){cam.x=Math.round(c[0]-VW/2);cam.y=Math.round(c[1]-VH/2);clampCam()}}
@@ -3227,6 +3228,15 @@ let whirlWarn=0;
     const k=1-d/R,ax=dx/(d||1),ay=dy/(d||1);SAIL.vx+=(ax*120+(-ay)*90)*k*s*dt;SAIL.vy+=(ay*120+ax*90)*k*s*dt;
     if(d<TS*.9&&s>.5){const out=Math.atan2(w.y-I.cy*TS,w.x-I.cx*TS);P.x=w.x+Math.cos(out)*TS*5;P.y=w.y+Math.sin(out)*TS*4;SAIL.vx=Math.cos(out)*60;SAIL.vy=Math.sin(out)*60;sfx('pop');
       if(Date.now()-whirlWarn>4000){whirlWarn=Date.now();toast(L('น้ำวนหมุนเรือแล้วพัดออกมา… รอให้มันสงบก่อนค่อยผ่าน','The whirlpool spins you round and spits you out… wait for it to calm down'),3400)}}}}}
+/* v0.30b · โหมดแปรง ซูมออกได้จนเห็นทั้งเกาะ (ปุ่ม 'ทั้งเกาะ') · ออกจากโหมดแล้วคืนซูมเดิม */
+{const zMax=()=>{const st=$('stage'),dpr=window.devicePixelRatio||1,base=Math.round((st.clientWidth>=600?4:3)*dpr);return Math.max(1,base-Math.max(2,Math.round(base*.45))+1)};
+ const pm0=paintMode;paintMode=function(on){if(on){PM.z0=zoomI;PM.zb=null}pm0(on);
+   if(on)layout();else{const n=zMax();if(zoomI>n-1){zoomI=PM.z0==null?n-1:Math.min(PM.z0,n-1);S.zoom=zoomI}layout();save()}};
+ const pu0=paintUI;paintUI=function(){pu0();const all=zoomI>=ZN-1;$('pfit').innerHTML=`<img src="${icon('t_fit',3)}" alt=""><span>${all?L('ขยาย','Zoom in'):L('ทั้งเกาะ','Whole')}</span>`};
+ const cc0=clampCam;clampCam=function(){cc0();if(PM.on&&MH*TS<VH){const pb=$('pbar').offsetHeight/SCALE;if(MH*TS<VH-pb)cam.y=Math.round((MH*TS-(VH-pb))/2)}};
+ const sz0=setZoom;setZoom=function(i){sz0(i);if(PM.on){clampCam();paintUI()}};
+ $('pfit').onclick=()=>{if(zoomI>=ZN-1)setZoom(PM.zb==null?(PM.z0==null?0:Math.min(PM.z0,ZN-2)):PM.zb);else{PM.zb=zoomI;setZoom(ZN-1)}sfx('tap')};}
+
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
