@@ -40,18 +40,29 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overflow:hidden
 #card p{margin:8px 0 14px;font-size:14px;line-height:1.55}
 #card img{width:76px;height:60px;image-rendering:pixelated}
 .btn{font:inherit;font-weight:700;font-size:16px;color:var(--ink);background:var(--green);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:8px 26px}
+#fade{position:absolute;inset:0;background:#2b2230;color:#fff8ef;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;opacity:0;pointer-events:none;transition:opacity .6s;z-index:9;padding:24px;text-align:center}
+#fade.on{opacity:1;pointer-events:auto}
+#menu{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(74,52,40,.35);z-index:8;padding:18px}
+#menu.on{display:flex}
+#menu .box{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:16px;width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;text-align:center}
+#menu h1{margin:0 0 4px;font-size:19px}
+.mb{width:100%}
+.gray{background:var(--card)}
+#mbtn{padding:0 6px}
 .tag{display:inline-block;font-size:11px;font-weight:700;background:var(--line);border-radius:999px;padding:1px 10px}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="hud"><div class="pill" id="goal"><img id="gic" alt=""><span id="gtx"></span></div><button class="ib" id="lang"></button></div>
+  <div id="hud"><div class="pill" id="goal"><img id="gic" alt=""><span id="gtx"></span></div><button class="ib" id="lang"></button><button class="ib" id="mbtn" aria-label="menu"><img id="mimg" alt="" style="width:24px;height:24px;image-rendering:pixelated;display:block"></button></div>
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="joyhint"></div>
     <div id="joy"><div id="knob"></div></div>
     <button id="act"><img id="aic" alt=""><span id="atx"></span></button>
     <div id="say"><b id="swho"></b><span id="stx"></span><i>▼</i></div>
+    <div id="fade"><span id="ftx"></span></div>
+    <div id="menu"><div class="box"><h1 id="mt"></h1><button class="btn mb" id="m1"></button><button class="btn mb" id="m2"></button><button class="btn mb gray" id="m3"></button></div></div>
     <div id="card"><div class="box"><img id="cimg" alt=""><h1 id="ch1"></h1><h2 id="ch2"></h2><p id="cp"></p><button class="btn" id="cbtn"></button><div style="margin-top:10px"><span class="tag" id="ctag"></span></div></div></div>
   </div>
 </div>
@@ -220,117 +231,141 @@ function outlineSpr(G,pal){const H=G.length,W=G[0].length,c=mk(W+2,H+2),x=c.getC
   for(let j=-1;j<=H;j++)for(let i=-1;i<=W;i++){let col=null;if(at(i,j))col=pal[G[j][i]]||PAL[G[j][i]]||'#f0f';else if(at(i-1,j)||at(i+1,j)||at(i,j-1)||at(i,j+1))col=pal.k||PAL.k;
     if(col){x.fillStyle=col;x.fillRect(i+1,j+1,1,1)}}return c}
 
-/* ===== ต้นแบบ v3 · มุมบุคคลที่สาม · น้องตามหาเจ้าของ ===== */
+function mkWillow(seed){const w=30,h=32,c=mk(w,h),b=c.getContext('2d'),M=new Array(w*h).fill(null);
+  const P={ln:'#3a6324',dk:'#5a8a34',base:'#7ab048',lt:'#9acb5c',hi:'#c0e284'};
+  const cx=14.5,R=hrng(seed*97+5);
+  const domeTop=x=>{const d=(x-cx)/13;return d*d>=1?99:Math.round(1+8*(1-Math.sqrt(1-d*d)))};
+  // ม่านกิ่งห้อย เป็นกลุ่ม ๆ ละ 3 เส้น ปลายแหลม
+  const bot=[];for(let g0=1;g0<w-1;g0+=3){const d=Math.abs(g0+1-cx)/13;let L=Math.round(29-11*d*d+((R()*4)|0)-2);if(Math.abs(g0+1-cx)<3)L-=8;
+    for(let k=0;k<3;k++){const x=g0+k;bot[x]=L-(k===1?0:1+((R()*2)|0));bot[x]=Math.min(bot[x],h-2)}}
+  for(let x=1;x<w-1;x++){const t=domeTop(x);if(t>30)continue;const grp=((x-1)/3|0),edge=(x-1)%3===2;
+    for(let y=t;y<=bot[x];y++){const l=-(x-cx)/13*.7-(y-6)/16*1.1;let col;
+      if(y<11){col=l>.75?P.hi:l>.3?P.lt:l<-.25?P.dk:P.base;if(hh(x*31+y*17+seed)%7===0)col=col===P.base?P.lt:col===P.lt?P.hi:P.base}
+      else{if(edge){if(y>bot[x]-5)continue;col=P.dk}else col=l>.05?P.lt:l<-.55?P.dk:P.base;}
+      M[x+y*w]=col}}
+  b.fillStyle='#4a3428';b.fillRect(12,13,6,19);b.fillStyle='#a8744c';b.fillRect(13,13,2,18);b.fillStyle='#7a5236';b.fillRect(15,13,2,18);b.fillStyle='#4a3428';b.fillRect(11,30,8,2);
+  const ins=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&M[x+y*w];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!ins(x,y))continue;let col=M[x+y*w];
+    if(!ins(x-1,y)||!ins(x+1,y)||!ins(x,y-1)||!ins(x,y+1))col=P.ln;b.fillStyle=col;b.fillRect(x,y,1,1)}
+  return c}
+
+/* ===== v3 · มุมบุคคลที่สาม · น้องตามหาเจ้าของ (หลายบท + เซฟ) ===== */
 const $=id=>document.getElementById(id);
+const SKEY='tinygarden3_save';
 let V2={};try{V2=JSON.parse(localStorage.getItem('tinygarden2_save')||'{}')||{}}catch(e){V2={}}
-const S={lang:V2.lang==='en'?'en':'th',stage:0,dug:false,odd:false};
+const S0=()=>({v:1,lang:V2.lang==='en'?'en':'th',ch:'home',st:0,f:{},swim:false,pos:null,yaw:0,pitch:.57,began:false});
+let S;try{S=Object.assign(S0(),JSON.parse(localStorage.getItem(SKEY)||'null')||{})}catch(e){S=S0()}
 const L=(th,en)=>S.lang==='en'?en:th;
 const B=BREED[(V2.pet&&V2.pet.breed)||'shiba']||BREEDS[0];
 const isCat=!!B.o.cat;
-const NAME=()=>(V2.pet&&V2.pet.name)||L(isCat?'ส้มจี๊ด':'โมจิ',isCat?'Jeed':'Mochi');
+const N=()=>(V2.pet&&V2.pet.name)||L(isCat?'ส้มจี๊ด':'โมจิ',isCat?'Jeed':'Mochi');
 const PETS={};{const pal=petPal(B);for(const d of['s','d','u'])for(let f=0;f<3;f++)PETS[d+f]=outlineSpr(petWalkGrid(B,d,f),pal);
   for(let f=0;f<3;f++)PETS['l'+f]=flip(PETS['s'+f]);PETS.db=outlineSpr(petWalkGrid(B,'d',2,1),pal)}
+const FROG=[".kk...kk.","kwek.kewk","kgggggggk","kglgggglk",".kgGgGgk.","kGk...kGk"];
+const TURTLE=["...kkkk....","..kGgGgk...",".kgGgGgGkk.","kgGgGgGgklk",".kkkkkkkkk.","..k....k..."];
 const ICON={
  sniff:["............","...p...p....","..p...p.....","...p...p....","............","..kkkkkkk...",".kmmmmmmmk..",".kmeemmmmk..",".kmeemmmmk..","..kmmmmmk...","...kkkkk....","............"],
  climb:["......kk....",".....kyyk...","....kyyyyk..","...kkkyykkk.",".....kyyk...","kkkk.kyyk...","kggk.kkkk...","kbbkkkkkkkkk","kbbkgggggggk","kbbkbbbbbbbk","kBBkBBBBBBBk","kkkkkkkkkkkk"],
  down:["kkkkk.......","kgggk.......","kbbbk.kk....","kbbbk.kyk...","kbbbk.kyk...","kBBBkkkykk..","kBBBkkyyyk..","kBBBk.kyk...","kBBBkkkkkkkk","kBBBkgggggggk".slice(0,12),"kBBBkbbbbbbk","kkkkkkkkkkkk"],
- jump:["............","....kkkkk...","...kyyyyyk..","..kyk...kyk.","..kk.....kyk","..........kk","............","kkkk....kkkk","kggk....kggk","kbbkccccbbk.".padEnd(12,'k'),"kbbkCCCCkbbk","kkkkkkkkkkkk"],
+ jump:["............","....kkkkk...","...kyyyyyk..","..kyk...kyk.","..kk.....kyk","..........kk","............","kkkk....kkkk","kggk....kggk","kbbkcccckbbk","kbbkCCCCkbbk","kkkkkkkkkkkk"],
  dig:["............","...kk..kk...","..kbbkkbbk..","..kbbkkbbk..","...kk..kk...",".kkk.kk.kkk.","kbbbkbbkbbbk","kbbbbbbbbbbk",".kbbbbbbbbk.","..kkkkkkkk..","kBnBkBnBkBnk","kkkkkkkkkkkk"],
  crawl:["....kkkk....","..kkggggkk..",".kgggGgggGk.","kgGgggggggGk","kggggkkkgggk","kgGgkeeekgGk","kgggkeeekggk","kggkeeeeekgk","kGgkeeeeekGk",".kkkeeeeekk.","...kkkkkkk..","............"],
  bark:["............","..k.....k...",".k..kkk..k..","k..kyyyk..k.","k.kyyyyyk.k.","k.kyyyyyk.k.","k.kyyyyyk.k.","k..kyyyk..k.",".k..kkk..k..","..k.....k...","............","............"],
- paw:["............","...kk..kk...","..kppkkppk..","..kppkkppk..","...kk..kk...",".kk..kk..kk.","kppkkppkkppk",".kk.kkkk.kk.","...kppppk...","..kppppppk..","..kppppppk..","...kkkkkk..."]
-};
-const iconURL={};const ic=k=>{if(iconURL[k])return iconURL[k];const s=spr(ICON[k]),c=mk(s.width*4,s.height*4),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(s,0,0,c.width,c.height);return iconURL[k]=c.toDataURL()};
-
-/* ---------- แผนที่ ---------- */
-const W=30,D=36,U=.75;            // กว้าง × ลึก (ช่อง) · ความสูงต่อชั้น
-const T=[],H=[],BLK=[];            // T: 0 ทะเล 1 ทราย 2 หญ้า 3 ทางดิน 4 ลำธาร
-for(let z=0;z<D;z++){T.push(new Array(W).fill(0));H.push(new Array(W).fill(0));BLK.push(new Array(W).fill(0))}
-const inb=(x,z)=>x>=0&&z>=0&&x<W&&z<D;
-for(let z=0;z<D;z++)for(let x=0;x<W;x++){
-  const nx=(x+.5-15)/12.5,nz=(z+.5-18)/16.5,a=Math.atan2(nz,nx),d=Math.hypot(nx,nz)+Math.sin(a*3+1)*.05+Math.sin(a*7)*.03;
-  if(d>=1)continue;const plat=z>=10&&z<=23;
-  T[z][x]=plat?2:d>.8?1:2;H[z][x]=plat?2:1;
-  if(plat&&z===19){T[z][x]=4;H[z][x]=1}
-  if(plat&&x>=5&&x<=7&&z>=14&&z<=17&&z!==19)H[z][x]=3}
-for(const [x,z] of [[14,1],[14,2],[14,3],[14,4],[15,3],[13,3]])if(inb(x,z)){T[z][x]=1;H[z][x]=1}
-T[1][14]=0;H[1][14]=0;
-for(let z=25;z<=29;z++){T[z][14]=3}T[28][13]=3;T[28][12]=3;   // ทางดินหน้าบ้าน
-const land=(x,z)=>inb(x,z)&&T[z][x]!==0;
-const walk=(x,z)=>land(x,z)&&T[z][x]!==4&&!BLK[z][x];
-const gy=(x,z)=>inb(x,z)?H[z][x]*U:0;
+ paw:["............","...kk..kk...","..kppkkppk..","..kppkkppk..","...kk..kk...",".kk..kk..kk.","kppkkppkkppk",".kk.kkkk.kk.","...kppppk...","..kppppppk..","..kppppppk..","...kkkkkk..."],
+ ride:["............","............","............","....kkkk....","...kGgGgk...","..kgGgGgGkk.",".kgGgGgGgklk","..kkkkkkkkk.","...k....k...","cCcCcCcCcCcC","............","............"],
+ fetch:["............","..kkkkkk....",".krrrrrrk...",".krRRRRrk...","..kkkkrrk...",".....krrk...",".....krRk...","....krrk....","....krRk....","....kkkk....","............","............"],
+ look:["............","............","...kkkkkk...","..kwwwwwwk..",".kwwkkkwwwk.","kwwkeeekwwwk","kwwkeweekwwk",".kwwkkkwwwk.","..kwwwwwwk..","...kkkkkk...","............","............"],
+ log:["............","............","..kkkkkkkk..",".kbbbbbbbbk.","knnbbbbbbbbk","knBnbbbbbbbk","knnbbbbbbbbk",".kbbbbbbbbk.","..kkkkkkkk..","cCcCcCcCcCcC","............","............"],
+ menu:["............","............",".kkkkkkkkkk.",".kwwwwwwwwk.",".kkkkkkkkkk.","............",".kkkkkkkkkk.",".kwwwwwwwwk.",".kkkkkkkkkk.","............","............","............"]};
+ICON.frog=FROG;
+const iconURL={};const ic=k=>{if(iconURL[k])return iconURL[k];const s=spr(ICON[k]),n=Math.max(s.width,s.height),c=mk(n*4,n*4),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(s,((n-s.width)>>1)*4,((n-s.height)>>1)*4,s.width*4,s.height*4);return iconURL[k]=c.toDataURL()};
 
 /* ---------- three ---------- */
 const cv=$('cv');const R3=new THREE.WebGLRenderer({canvas:cv,antialias:false});R3.setPixelRatio(1);
-const scene=new THREE.Scene();const SKY=0x9fd8f0;scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,16,34);
-const cam=new THREE.PerspectiveCamera(42,1,.1,80);
-scene.add(new THREE.HemisphereLight(0xfff4dc,0x6a8a70,1.6));const sun=new THREE.DirectionalLight(0xfff0d0,1.5);sun.position.set(-4,9,5);scene.add(sun);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fd8f0);scene.fog=new THREE.Fog(0x9fd8f0,16,34);
+const cam=new THREE.PerspectiveCamera(42,1,.1,90);
+const world=new THREE.Group();scene.add(world);
 const tex=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t};
-/* แผ่นลายพื้น 16×16 (8 ช่อง) */
-const AT=mk(128,16);{const g=AT.getContext('2d');const R=hrng(7);
+/* แผ่นลายพื้น 16×16 */
+const AT=mk(256,16);{const g=AT.getContext('2d');const R=hrng(7);
   const fill=(i,base,spk)=>{g.fillStyle=base;g.fillRect(i*16,0,16,16);for(const [c,n] of spk)for(let k=0;k<n;k++){g.fillStyle=c;g.fillRect(i*16+((R()*16)|0),(R()*16)|0,1,1)}};
   fill(0,'#6cc36b',[['#7fcd6c',26],['#5bb55c',22],['#a6e07a',6],['#3f8f4a',5]]);
   fill(1,'#f3dca6',[['#e8c98a',22],['#fff1d6',12],['#d9b97a',5]]);
   fill(2,'#c9925f',[['#b07a4c',24],['#e0b080',10],['#8a5a3a',6]]);
-  // 3 ผาหญ้า: ขอบหญ้า 3 แถว แล้วดิน
   g.fillStyle='#a8744c';g.fillRect(48,0,16,16);for(let y=0;y<16;y+=4){g.fillStyle='#8a5a3a';g.fillRect(48,y+3,16,1)}
   for(let k=0;k<20;k++){g.fillStyle=k%2?'#c08a5c':'#6e4a32';g.fillRect(48+((R()*16)|0),(R()*16)|0,1,1)}
   g.fillStyle='#3f8f4a';g.fillRect(48,0,16,3);g.fillStyle='#5bb55c';g.fillRect(48,0,16,2);for(let x=0;x<16;x+=3){g.fillStyle='#3f8f4a';g.fillRect(48+x,3,1,1+((R()*2)|0))}
-  // 4 ผาดิน (ชั้นล่าง)
   g.fillStyle='#9a6a44';g.fillRect(64,0,16,16);for(let y=1;y<16;y+=4){g.fillStyle='#7a5032';g.fillRect(64,y+2,16,1)}for(let k=0;k<22;k++){g.fillStyle=k%2?'#b8845a':'#6e4a32';g.fillRect(64+((R()*16)|0),(R()*16)|0,1,1)}
-  // 5 ผาทราย
   g.fillStyle='#e0c088';g.fillRect(80,0,16,16);for(let y=2;y<16;y+=5){g.fillStyle='#c9a56a';g.fillRect(80,y,16,1)}g.fillStyle='#f3dca6';g.fillRect(80,0,16,2);
   for(let k=0;k<14;k++){g.fillStyle='#fff1d6';g.fillRect(80+((R()*16)|0),(R()*16)|0,1,1)}
-  // 6 หญ้าแบบสอง
   fill(6,'#64bb64',[['#7fcd6c',20],['#56ad58',26],['#a6e07a',4]]);
-  // 7 ท้องลำธาร
-  fill(7,'#8a7a62',[['#a09078',20],['#6e604c',12]]);}
+  fill(7,'#8a7a62',[['#a09078',20],['#6e604c',12]]);
+  fill(8,'#8a8a52',[['#6f7444',26],['#a3a468',14],['#5f9e4c',10],['#565c38',6]]);   // โคลนริมบึง
+  fill(9,'#5fb468',[['#79c46c',22],['#4ea05a',22],['#9ad47e',5],['#3f8f4a',6]]);    // หญ้าบึง
+}
 const ATX=tex(AT);
-const geoP=[],geoN=[],geoU=[],geoC=[];
-function quad(a,b,c,d,n,cell){const u0=(cell*16+.05)/128,u1=(cell*16+15.95)/128;
-  const sh=n[1]>0?1:n[2]>0?.86:n[0]!==0?.76:.66;
-  for(const [p,uv] of [[a,[u0,1]],[b,[u1,1]],[c,[u1,0]],[a,[u0,1]],[c,[u1,0]],[d,[u0,0]]]){geoP.push(...p);geoN.push(...n);geoU.push(...uv);geoC.push(sh,sh,sh)}}
-for(let z=0;z<D;z++)for(let x=0;x<W;x++){if(!land(x,z))continue;const y=H[z][x]*U,t=T[z][x];
-  const top=t===1?1:t===3?2:t===4?7:((x*7+z*13)%5===0?6:0);
-  quad([x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1],[0,1,0],top);
-  for(const [dx,dz,n] of [[1,0,[1,0,0]],[-1,0,[-1,0,0]],[0,1,[0,0,1]],[0,-1,[0,0,-1]]]){
-    const ny=land(x+dx,z+dz)?H[z+dz][x+dx]*U:0;if(ny>=y)continue;
-    let ax,az,bx,bz;if(dx===1){ax=x+1;az=z;bx=x+1;bz=z+1}else if(dx===-1){ax=x;az=z+1;bx=x;bz=z}else if(dz===1){ax=x+1;az=z+1;bx=x;bz=z+1}else{ax=x;az=z;bx=x+1;bz=z}
-    for(let yt=y;yt>ny+.001;yt-=U){const yb=Math.max(ny,yt-U),first=yt===y;const cell=t===1?5:first&&t!==4?3:4;
-      quad([ax,yt,az],[bx,yt,bz],[bx,yb,bz],[ax,yb,az],n,cell)}}}
-{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(geoP,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(geoN,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(geoU,2));g.setAttribute('color',new THREE.Float32BufferAttribute(geoC,3));
-  scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:ATX,vertexColors:true,side:THREE.DoubleSide})))}
-/* น้ำ */
-const WC=mk(32,32);function drawWater(ph){const g=WC.getContext('2d');g.fillStyle='#4ea3d8';g.fillRect(0,0,32,32);const R=hrng(3);
-  for(let k=0;k<14;k++){const x=(R()*32)|0,y=(R()*32)|0,on=((k+ph)%4)<2;g.fillStyle=on?'#79cff2':'#5fb3e3';g.fillRect(x,y,3+((R()*3)|0),1);if(on&&k%3===0){g.fillStyle='#d6f2ff';g.fillRect(x+1,y,1,1)}}}
+const WC=mk(32,32);let WPAL=['#4ea3d8','#79cff2','#5fb3e3','#d6f2ff'];
+function drawWater(ph){const g=WC.getContext('2d');g.fillStyle=WPAL[0];g.fillRect(0,0,32,32);const R=hrng(3);
+  for(let k=0;k<14;k++){const x=(R()*32)|0,y=(R()*32)|0,on=((k+ph)%4)<2;g.fillStyle=on?WPAL[1]:WPAL[2];g.fillRect(x,y,3+((R()*3)|0),1);if(on&&k%3===0){g.fillStyle=WPAL[3];g.fillRect(x+1,y,1,1)}}}
 drawWater(0);const seaT=tex(WC,1);seaT.repeat.set(70,70);const strT=tex(WC,1);
-const sea=new THREE.Mesh(new THREE.PlaneGeometry(140,140),new THREE.MeshBasicMaterial({map:seaT}));sea.rotation.x=-Math.PI/2;sea.position.set(15,.48,18);scene.add(sea);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshBasicMaterial({map:seaT}));sea.rotation.x=-Math.PI/2;scene.add(sea);
 const strM=new THREE.MeshBasicMaterial({map:strT,transparent:true,opacity:.9});
-for(let z=0;z<D;z++)for(let x=0;x<W;x++)if(T[z][x]===4){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),strM);m.rotation.x=-Math.PI/2;m.position.set(x+.5,U+.42,z+.5);scene.add(m)}
-/* ฟองคลื่นรอบเกาะ */
-{const FC=mk(16,16),g=FC.getContext('2d');g.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<16;i+=2){g.fillRect(i,0,1,2+(i%4?0:1))}g.fillStyle='rgba(214,242,255,.6)';g.fillRect(0,0,16,1);
-  const fm=new THREE.MeshBasicMaterial({map:tex(FC),transparent:true,depthWrite:false});
-  for(let z=0;z<D;z++)for(let x=0;x<W;x++){if(!land(x,z))continue;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){if(land(x+dx,z+dz))continue;
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(1,.5),fm);m.rotation.x=-Math.PI/2;m.rotation.z=dx?(dx>0?Math.PI/2:-Math.PI/2):(dz>0?Math.PI:0);
-    m.position.set(x+.5+dx*.75,.5,z+.5+dz*.75);scene.add(m)}}}
-
-/* ---------- ของในฉาก (ภาพแบนตั้งหันหากล้อง) ---------- */
-const SPM=new Map();const spMat=c=>{if(SPM.has(c))return SPM.get(c);const m=new THREE.SpriteMaterial({map:tex(c),alphaTest:.5});SPM.set(c,m);return m};
-const OCC=[];
-function bill(c,x,z,o){o=o||{};const s=new THREE.Sprite(o.occ?new THREE.SpriteMaterial({map:spMat(c).map,transparent:true,alphaTest:.1}):spMat(c));if(o.occ)OCC.push(s);s.center.set(.5,0);const k=(o.k||1)/16;s.scale.set(c.width*k,c.height*k,1);s.position.set(x,(o.y??gy(Math.floor(x),Math.floor(z)))+(o.dy||0),z);scene.add(s);
-  if(!o.noShadow)shadow(x,z,c.width*k*.42,o.y);return s}
+const FC=mk(16,16);{const g=FC.getContext('2d');g.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<16;i+=2){g.fillRect(i,0,1,2+(i%4?0:1))}g.fillStyle='rgba(214,242,255,.6)';g.fillRect(0,0,16,1)}
+const foamM=new THREE.MeshBasicMaterial({map:tex(FC),transparent:true,depthWrite:false});
 const SHC=mk(16,8);{const g=SHC.getContext('2d');g.fillStyle='rgba(40,60,40,.32)';g.beginPath();g.ellipse(8,4,8,4,0,0,Math.PI*2);g.fill()}
 const shM=new THREE.MeshBasicMaterial({map:tex(SHC),transparent:true,depthWrite:false});
-function shadow(x,z,r,y){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r),shM);m.rotation.x=-Math.PI/2;m.position.set(x,(y??gy(Math.floor(x),Math.floor(z)))+.02,z);scene.add(m);return m}
-function flat(c,x,z,rot,k){const m=new THREE.Mesh(new THREE.PlaneGeometry(c.width*(k||1)/16,c.height*(k||1)/16),new THREE.MeshBasicMaterial({map:tex(c),transparent:true,alphaTest:.5,depthWrite:false}));
-  m.rotation.x=-Math.PI/2;m.rotation.z=rot||0;m.position.set(x,gy(Math.floor(x),Math.floor(z))+.025,z);scene.add(m);return m}
+
+/* ---------- แผนที่ของเกาะปัจจุบัน ---------- */
+const U=.75;let W=1,D=1,T=[],H=[],BLK=[],GY=[];
+const grid=v=>{const a=[];for(let z=0;z<D;z++)a.push(new Array(W).fill(v));return a};
+const inb=(x,z)=>x>=0&&z>=0&&x<W&&z<D;
+const land=(x,z)=>inb(x,z)&&T[z][x]!==0;
+const isW=(x,z)=>inb(x,z)&&T[z][x]===4;
+const swimOK=(x,z)=>S.swim&&isW(x,z)&&H[z][x]===0&&!BLK[z][x];
+const walk=(x,z)=>(land(x,z)&&T[z][x]!==4&&!BLK[z][x])||swimOK(x,z);
+const lvl=(x,z)=>T[z][x]===4?1:H[z][x];
+const gy=(x,z)=>!inb(x,z)?0:GY[z][x]!=null?GY[z][x]:T[z][x]===4?(H[z][x]?H[z][x]*U:.06):H[z][x]*U;
+const inWater=()=>{const x=Math.floor(pet.x),z=Math.floor(pet.z);return isW(x,z)};
+
+const SPM=new Map();const spMat=c=>{if(SPM.has(c))return SPM.get(c);const m=new THREE.SpriteMaterial({map:tex(c),alphaTest:.5});SPM.set(c,m);return m};
+const OCC=[];let TICKS=[];
+function bill(c,x,z,o){o=o||{};const s=new THREE.Sprite(o.occ?new THREE.SpriteMaterial({map:spMat(c).map,transparent:true,alphaTest:.1}):spMat(c));if(o.occ)OCC.push(s);
+  s.center.set(.5,0);const k=(o.k||1)/16;s.scale.set(c.width*k,c.height*k,1);s.position.set(x,(o.y??gy(Math.floor(x),Math.floor(z)))+(o.dy||0),z);world.add(s);
+  if(!o.noShadow)s.userData.sh=shadow(x,z,c.width*k*.42,o.y);return s}
+function shadow(x,z,r,y,par){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r),shM);m.rotation.x=-Math.PI/2;m.position.set(x,(y??gy(Math.floor(x),Math.floor(z)))+.02,z);(par||world).add(m);return m}
+function flat(c,x,z,rot,k,y){const m=new THREE.Mesh(new THREE.PlaneGeometry(c.width*(k||1)/16,c.height*(k||1)/16),new THREE.MeshBasicMaterial({map:tex(c),transparent:true,alphaTest:.5,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.rotation.z=rot||0;m.position.set(x,(y??gy(Math.floor(x),Math.floor(z)))+.025,z);world.add(m);return m}
+function kill(o){if(!o)return;world.remove(o);if(o.userData&&o.userData.sh)world.remove(o.userData.sh)}
+
+function buildTerrain(){const P=[],Nn=[],UV=[],C=[];
+  const quad=(a,b,c,d,n,cell)=>{const u0=(cell*16+.05)/256,u1=(cell*16+15.95)/256,sh=n[1]>0?1:n[2]>0?.86:n[0]!==0?.76:.66;
+    for(const [p,uv] of [[a,[u0,1]],[b,[u1,1]],[c,[u1,0]],[a,[u0,1]],[c,[u1,0]],[d,[u0,0]]]){P.push(...p);Nn.push(...n);UV.push(...uv);C.push(sh,sh,sh)}};
+  const geoH=(x,z)=>!land(x,z)||T[z][x]===6?0:H[z][x]*U;
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){if(!land(x,z)||T[z][x]===6)continue;const y=H[z][x]*U,t=T[z][x];
+    const top=t===1?1:t===3?2:t===4?7:t===5?8:t===7?9:((x*7+z*13)%5===0?6:0);
+    quad([x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1],[0,1,0],top);
+    for(const [dx,dz,n] of [[1,0,[1,0,0]],[-1,0,[-1,0,0]],[0,1,[0,0,1]],[0,-1,[0,0,-1]]]){
+      const ny=geoH(x+dx,z+dz);if(ny>=y)continue;
+      let ax,az,bx,bz;if(dx===1){ax=x+1;az=z;bx=x+1;bz=z+1}else if(dx===-1){ax=x;az=z+1;bx=x;bz=z}else if(dz===1){ax=x+1;az=z+1;bx=x;bz=z+1}else{ax=x;az=z;bx=x+1;bz=z}
+      for(let yt=y;yt>ny+.001;yt-=U){const yb=Math.max(ny,yt-U),first=yt===y;const cell=t===1?5:first&&(t===2||t===7)?3:4;quad([ax,yt,az],[bx,yt,bz],[bx,yb,bz],[ax,yb,az],n,cell)}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+  world.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:ATX,vertexColors:true,side:THREE.DoubleSide})));
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+    if(T[z][x]===4&&H[z][x]>0){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),strM);m.rotation.x=-Math.PI/2;m.position.set(x+.5,H[z][x]*U+.42,z+.5);world.add(m)}
+    if(!land(x,z)||T[z][x]===4||T[z][x]===6)continue;
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz;if(land(nx,nz)&&!(isW(nx,nz)&&H[nz][nx]===0))continue;
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(1,.5),foamM);m.rotation.x=-Math.PI/2;m.rotation.z=dx?(dx>0?Math.PI/2:-Math.PI/2):(dz>0?Math.PI:0);
+      m.position.set(x+.5+dx*.75,.5,z+.5+dz*.75);world.add(m)}}}
+
+/* ---------- ภาพของในฉาก ---------- */
 const treeC=GREENS.map((G,i)=>{const b=blob([22,18,26][i],[19,22,20][i],G,i*2.3+1,[.1,.09,.12][i]),c=mk(b.width,b.height+6),g=c.getContext('2d');
   const tr=spr([".kbBk.",".kbBk.",".kbBk.",".kbBk.","kbbbBk","kkkkkk"]);g.drawImage(tr,(c.width-6)>>1,b.height);g.drawImage(b,0,1);return c});
 const BUSH={ln:'#2f6b3a',dk:'#3f8f4a',base:'#56ad58',lt:'#78c766',hi:'#9cdb7a',spk:1};
 const bushC=[0,1,2].map(i=>{const c=blob(16,13,BUSH,i*3.1,.14),b=c.getContext('2d');if(i===1){const R=hrng(99);for(let k=0;k<5;k++){b.fillStyle='#ffa6c4';b.fillRect(3+((R()*9)|0),2+((R()*6)|0),2,2)}}return c});
 const tunC=(()=>{const c=blob(18,15,BUSH,8.2,.12),g=c.getContext('2d');g.fillStyle='#2f6b3a';g.fillRect(5,7,8,8);g.fillStyle='#1f3b24';g.fillRect(6,8,6,7);g.fillRect(7,7,4,1);g.fillStyle='#3a2a20';g.fillRect(6,14,6,1);return c})();
 const ROCK={ln:'#5e5850',dk:'#8a8378',base:'#b1aa9e',lt:'#c9c2b6',hi:'#e3ded6'};const rockC=[blob(13,9,ROCK,1,.08),blob(10,7,ROCK,4,.06)];
-const flowC=FLOWS();function FLOWS(){const cols=[['#ffa6c4','#e06c96'],['#ffd75e','#e0a92e'],['#fff8ef','#c9c2b6'],['#b48ae6','#7350b0']];return cols.map(c=>spr(["..a..","aaaaa".replace(/a/g,'a'),".aba.","..g..",".gg.g","..g.."].map(r=>r.replace(/b/g,'y')),{a:c[0],y:'#ffd75e',g:'#4f8f3e'}))}
+const flowC=[['#ffa6c4','#e06c96'],['#ffd75e','#e0a92e'],['#fff8ef','#c9c2b6'],['#b48ae6','#7350b0']].map(c=>spr(["..a..","aaaaa",".aya.","..g..",".gg.g","..g.."],{a:c[0],y:'#ffd75e',g:'#4f8f3e'}));
 const hutC=(()=>{const c=mk(36,34),g=c.getContext('2d');const F=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   F('#4a3428',3,14,30,19);F('#d9a86c',4,15,28,17);for(let y=17;y<32;y+=3)F('#c08a5c',4,y,28,1);
   for(let r=0;r<14;r++){F('#4a3428',17-r-2,r+1,2*r+5,1);F(r%3?'#ef5b63':'#b33845',17-r-1,r+1,2*r+3,1)}F('#4a3428',0,14,36,2);F('#b33845',1,14,34,1);
@@ -343,123 +378,232 @@ const postC=spr([".kk..",".kbk.","kbBk.","kbBkk","kyyyk","kbBk.","kbBk.","kbBk."
 const shoeC=spr([".kk.","kSSk","kSSk",".kk.","kSSk",".kk."],{k:'#c9a56a',S:'#b8935a'});
 const toeC=spr(["k...k","k.k.k",".kkk.","..k.."],{k:'#7a6a8a'});
 const starC=spr([".y.","ywy",".y."]);const pinkC=spr([".p.","pwp",".p."]);
-const SAYC={dog:spr(["kkkkkkkkkkkk","kwwwwwwwwwwk","kwkwkwkkkwwk","kwkwkwkwkwwk","kwwkwkkkkwwk","kwwwwwwwwwwk","kkkkkwkkkkkk","....kk......"]),
-  cat:spr(["kkkkkkkkkkkk","kwwwwwwwwwwk","kwrwwwwwrwwk","kwwwrrrwwwwk","kwwwwwwwwwwk","kkkkkwkkkkkk","....kk......"])};
-
-/* วางของ */
-const HUT=[11,28.6];for(const x of[10,11,12])BLK[28][x]=1;bill(hutC,HUT[0],HUT[1]);
-const SP={hat:[14.5,26.4],mound:[10.5,16.5],tunnel:[17,13],post:[14.5,4.2],odd:[20.5,4.6],shore:[14.5,2.8]};
-const hatS=bill(hatC,SP.hat[0],SP.hat[1]);
-const moundS=bill(moundC,SP.mound[0],SP.mound[1]);
-const WP1=[SP.hat,[14.5,25.2],[14.5,24.6],[14.5,23.4],[13.2,21.6],[11.5,20.4],[11.5,18.6],[11,17.2],SP.mound];
-const WP2=[SP.mound,[12.6,15.4],[15.6,14.6],[17.5,14.4],[17.5,12.5],[16.6,11.2],[15.5,10.4],[15.5,9.5],[15,7.5],[14.5,6],SP.post];
-const near=(p,r)=>{for(const q of WP1.concat(WP2))if(Math.hypot(q[0]-p[0],q[1]-p[1])<r)return true;return false};
-for(let x=0;x<W;x++)if(land(x,13)&&H[13][x]>=2){BLK[13][x]=1;if(x===17)bill(tunC,x+.5,13.55);else bill(bushC[(x*7)%3],x+.5,13.55,{k:1.25})}
-bill(postC,SP.post[0],SP.post[1]);
-for(let k=0;k<6;k++)flat(shoeC,14.5+(k%2?.18:-.18),6.1-k*.62,0,.8);
-for(let k=0;k<6;k++)flat(toeC,19.2+k*.5,6.6-k*.48,-.8,.9);
-{const R=hrng(42);for(let z=0;z<D;z++)for(let x=0;x<W;x++){if(!walk(x,z)||T[z][x]===3)continue;const c=[x+.5,z+.5];
-  if(near(c,1.7)||Math.hypot(x+.5-HUT[0],z+.5-HUT[1])<2.6||Math.hypot(x-14.5,z-28.5)<2.2||z===13||(z>=24&&z<=25&&x>=13&&x<=16))continue;
-  if(Math.abs(x-20.5)<3&&z<8)continue;
-  const r=R();const g2=T[z][x]===2;
-  if(g2&&r<.09){BLK[z][x]=1;bill(treeC[(R()*3)|0],x+.5+(R()-.5)*.3,z+.6,{k:1.35,occ:1})}
-  else if(g2&&r<.15)bill(bushC[(R()*3)|0],x+.5,z+.5,{k:1.1,occ:1});
-  else if(r<.18){BLK[z][x]=1;bill(rockC[(R()*2)|0],x+.5,z+.5,{k:1.2})}
-  else if(g2&&r<.3)bill(flowC[(R()*4)|0],x+.3+R()*.4,z+.3+R()*.4,{k:.9,noShadow:1});}}
+const logC=spr(["..kkkkkkkkkkkkkkkk..",".kbbbbbbbbbbbbbbbbkk","knnbbBbbbbbbbBbbbbnk","knBnbbbbbBbbbbbbbbnk","knnbbbbbbbbbbbbBbbnk",".kBBBBBBBBBBBBBBBBkk","..kkkkkkkkkkkkkkkk.."]);
+const gloveC=spr(["..k.k.k..",".kgkgkgk.","kgggggggk","kgggggggkk","kgggggggggk",".kGGGGGGkk.","..kyyyyk..."],{g:'#79cff2',G:'#3d86c6'});
+const scarfC=spr(["kkkkkkkkkk..","krrrrrrrrrk.","kRrRrRrRrrk.",".kkkkkkkrrk.",".......krRk.","........krk.","........kk.."]);
+const fireC=spr(["...k.kk.k...","..kSksSkSk..",".kSsxxxxsSk.","kSsxxBxxxsSk",".kSSsSSsSSk.","..kkkkkkkk.."],{x:'#3a3434'});
+const drawC=(()=>{const c=mk(40,22),g=c.getContext('2d');const col='#8a6a40';g.fillStyle=col;
+  for(let i=0;i<22;i++)g.fillRect(2+i,10,1,2);for(let i=0;i<6;i++){g.fillRect(23-i,10-i-1,2,1);g.fillRect(23-i,12+i,2,1)}    // ลูกศร
+  g.fillRect(31,9,5,5);g.fillRect(32,8,3,7);g.fillRect(29,5,2,2);g.fillRect(32,3,2,2);g.fillRect(35,3,2,2);g.fillRect(37,5,2,2);return c})();      // อุ้งเท้า
+const turtleC=spr(TURTLE),turtleUp=spr(["..k....k...",".kkkkkkkkk.","knnnnnnnnlk",".knNnNnnkk.","..knnnnk...","...kkkk...."],{n:'#e8d6a0',N:'#c9b27a'});
+const frogC=spr(FROG),frogJ=spr([".kk...kk.","kwek.kewk","kgggggggk","kglgggglk","kGgGgGgGk","Gk.....kG"]);
+const dflyC=spr(["kc.c.ck","kcckcck",".kkCkk.","...C...","...C...","...k..."]);
+const lotusC=spr(["..kkk..",".kpPpk.","kpwppPk",".kpppk.","..kkk.."]);
+const padC=(()=>{const c=mk(16,16),g=c.getContext('2d');g.fillStyle='#2f6b3a';g.beginPath();g.arc(8,8,7.6,0,Math.PI*2);g.fill();g.fillStyle='#5bb55c';g.beginPath();g.arc(8,8,6.6,0,Math.PI*2);g.fill();
+  g.fillStyle='#7fcd6c';g.fillRect(4,4,4,2);g.fillStyle='#2f6b3a';g.fillRect(8,8,8,1);g.fillRect(8,7,6,1);g.fillStyle='rgba(0,0,0,0)';return c})();
+const padS=(()=>{const c=mk(10,10),g=c.getContext('2d');g.fillStyle='#2f6b3a';g.beginPath();g.arc(5,5,4.8,0,Math.PI*2);g.fill();g.fillStyle='#4ea05a';g.beginPath();g.arc(5,5,4,0,Math.PI*2);g.fill();return c})();
+const reedC=(()=>{const c=mk(12,18),g=c.getContext('2d');const R=hrng(5);for(let k=0;k<5;k++){const bx=1+k*2+((R()*2)|0),h=11+((R()*5)|0);g.fillStyle=k%2?'#5f9e4c':'#4f8f3e';g.fillRect(bx,18-h,1,h);
+  if(k%2===0){g.fillStyle='#4a3428';g.fillRect(bx-1,18-h-4,3,5);g.fillStyle='#8a5a3a';g.fillRect(bx,18-h-3,1,3)}}return c})();
+const willowC=[1,2,3].map(mkWillow);
+const SAYC=spr(isCat?["kkkkkkkkkkkk","kwwwwwwwwwwk","kwrwwwwwrwwk","kwwwrrrwwwwk","kwwwwwwwwwwk","kkkkkwkkkkkk","....kk......"]:["kkkkkkkkkkkk","kwwwwwwwwwwk","kwkwkwkkkwwk","kwkwkwkwkwwk","kwwkwkkkkwwk","kwwwwwwwwwwk","kkkkkwkkkkkk","....kk......"]);
 
 /* ---------- น้อง ---------- */
-const pet={x:14.5,z:28.6,y:U,th:0,anim:0,moving:false,busy:null};
-const petS=new THREE.Sprite(spMat(PETS.u2));petS.center.set(.5,0);scene.add(petS);const petSh=shadow(0,0,.5);
+const pet={x:0,z:0,y:U,th:0,anim:0,moving:false,busy:null};
+const petS=new THREE.Sprite(spMat(PETS.u2));petS.center.set(.5,0);scene.add(petS);const petSh=shadow(0,0,.5,0,scene);
 const PSC=1.25/16;
-const bub=new THREE.Sprite(spMat(isCat?SAYC.cat:SAYC.dog));bub.center.set(.5,0);bub.scale.set(12/16*.9,8/16*.9,1);bub.visible=false;scene.add(bub);
-const findS=new THREE.Sprite(spMat(treatC));findS.center.set(.5,0);findS.scale.set(9/16,5/16,1);findS.visible=false;scene.add(findS);
+const bub=new THREE.Sprite(spMat(SAYC));bub.center.set(.5,0);bub.scale.set(12/16*.9,8/16*.9,1);bub.visible=false;scene.add(bub);
+const carryS=new THREE.Sprite(spMat(scarfC));carryS.center.set(.5,.5);carryS.scale.set(12/16*.8,7/16*.8,1);carryS.visible=false;scene.add(carryS);
+let camYaw=S.yaw||0,camPitch=S.pitch||.57,camManual=0,first=true;
 
 /* ---------- กลิ่น ---------- */
-const trail=[];function showTrail(wp){for(const s of trail)scene.remove(s);trail.length=0;
+const trail=[];function showTrail(wp){for(const s of trail)scene.remove(s);trail.length=0;if(!wp)return;
   for(let i=0;i<wp.length-1;i++){const a=wp[i],b=wp[i+1],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.55));
-    for(let k=0;k<n;k++){const t=k/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(trail.length%3?pinkC:starC),transparent:true,depthWrite:false}));
-      s.scale.set(.2,.2,1);s.userData={x,z,y:gy(Math.floor(x),Math.floor(z))+.35,i:trail.length};scene.add(s);trail.push(s)}}}
+    for(let k=0;k<n;k++){const t=k/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:spMat(trail.length%3?pinkC:starC).map,transparent:true,depthWrite:false}));
+      s.scale.set(.2,.2,1);const yy=Math.max(gy(Math.floor(x),Math.floor(z)),isW(Math.floor(x),Math.floor(z))?.5:0);s.userData={x,z,y:yy+.35,i:trail.length};scene.add(s);trail.push(s)}}}
 
-/* ---------- ข้อความ ---------- */
+/* ---------- ข้อความ · การ์ด · เมนู ---------- */
 let sayQ=[],sayDone=null;
 function say(lines,done){sayQ=lines.slice();sayDone=done||null;nextSay()}
 function nextSay(){const l=sayQ.shift();if(!l){$('say').classList.remove('on');const d=sayDone;sayDone=null;if(d)d();return}
   $('swho').textContent=l[0]||'';$('stx').textContent=l[1];$('say').classList.add('on')}
 $('say').addEventListener('pointerdown',e=>{e.stopPropagation();nextSay()});
-const GOALS=[['ดมหมวกหน้าบ้าน','Sniff the hat by the door'],['ตามกลิ่นเจ้าของไป','Follow your human\'s scent'],['ดมขนมที่ขุดเจอ','Sniff the treat you dug up'],['ตามกลิ่นต่อไป','Keep following the scent'],['เรียกเจ้าของที่ริมทะเล','Call for your human at the shore'],['จบบทนำ','End of prologue']];
-function setStage(n){S.stage=n;hudUI()}
-function hudUI(){$('gic').src=ic('paw');$('gtx').textContent=L(...GOALS[S.stage]);$('lang').textContent=S.lang==='en'?'ไทย':'EN';$('joyhint').textContent=L('ลากเพื่อเดิน','Drag to walk');curAct=null;actUI()}
-$('lang').onclick=()=>{S.lang=S.lang==='en'?'th':'en';hudUI();if($('card').classList.contains('on'))cardUI()};
+const busyUI=()=>$('say').classList.contains('on')||$('card').classList.contains('on')||$('menu').classList.contains('on')||FADE.on;
+let cardK='';function showCard(k){cardK=k;cardUI();$('card').classList.add('on')}
+function cardUI(){const c=mk(19*4,15*4),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(PETS.d2,0,0,c.width,c.height);$('cimg').src=c.toDataURL();
+  $('ctag').textContent=L('ต้นแบบ · มุมบุคคลที่สาม','Prototype · third-person');const ch=CH[S.ch];
+  const set=(h1,h2,p,b)=>{$('ch1').textContent=h1;$('ch2').textContent=h2;$('cp').textContent=p;$('cbtn').textContent=b};
+  if(cardK==='begin')set(L('ตามหาเจ้าของ','Finding My Human'),L(...ch.name),L('มือซ้ายลากเพื่อเดิน · มือขวาลากหมุนกล้อง · ถ้ามีปุ่มเด้งขึ้น กดเพื่อให้น้องทำท่านั้น','Drag on the left to walk, on the right to turn the camera. When a button pops up, press it.'),L('เริ่ม','Start'));
+  else if(cardK==='chap')set(L(...ch.name),L('ตามหาเจ้าของ','Finding My Human'),L(...ch.blurb),L('เริ่ม','Start'));
+  else if(cardK==='resume')set(L('ตามหาเจ้าของ','Finding My Human'),L(...ch.name),L('เป้าหมาย: ','Goal: ')+L(...ch.goals[S.st]),L('เล่นต่อ','Continue'));
+  else set(L(...ch.name)+L(' · จบ',' · End'),L('ตามหาเจ้าของ','Finding My Human'),L(...ch.endTx),L('เล่นบทนี้อีกครั้ง','Replay this chapter'))}
+$('cbtn').onclick=()=>{$('card').classList.remove('on');const k=cardK;
+  if(k==='end'){restartChapter();return}
+  if(k==='begin'||k==='chap'){S.began=true;save();if(CH[S.ch].intro)say(CH[S.ch].intro())}};
+function menuUI(){$('mt').textContent=L('เมนู','Menu');$('m1').textContent=L('เริ่มบทนี้ใหม่','Restart this chapter');$('m2').textContent=L('เริ่มเกมใหม่ทั้งหมด','Start a new game');$('m3').textContent=L('ปิด','Close')}
+$('mbtn').onclick=()=>{menuUI();$('menu').classList.add('on')};
+$('m3').onclick=()=>$('menu').classList.remove('on');
+$('m1').onclick=()=>{$('menu').classList.remove('on');restartChapter()};
+$('m2').onclick=()=>{if(!confirm(L('ลบความคืบหน้าทั้งหมดแล้วเริ่มใหม่?','Erase all progress and start over?')))return;$('menu').classList.remove('on');const lang=S.lang;S=S0();S.lang=lang;save();loadChapter(true)};
+$('lang').onclick=()=>{S.lang=S.lang==='en'?'th':'en';save();hudUI();if($('card').classList.contains('on'))cardUI();if($('menu').classList.contains('on'))menuUI()};
+function hudUI(){const ch=CH[S.ch];$('gic').src=ic('paw');$('gtx').textContent=L(...ch.goals[Math.min(S.st,ch.goals.length-1)]);$('lang').textContent=S.lang==='en'?'ไทย':'EN';$('mimg').src=ic('menu');
+  $('joyhint').textContent=L('ลากเพื่อเดิน','Drag to walk');curAct=null;actUI()}
+const FADE={on:false};
+function fade(text,mid,done){FADE.on=true;const f=$('fade');$('ftx').textContent=text||'';f.classList.add('on');
+  setTimeout(()=>{mid&&mid();setTimeout(()=>{f.classList.remove('on');setTimeout(()=>{FADE.on=false;done&&done()},650)},1500)},800)}
+function setStage(n){S.st=n;save();hudUI();showTrail(CH[S.ch].trail?CH[S.ch].trail(n):null)}
 
 /* ---------- ปุ่มเด้ง ---------- */
 const dirOf=th=>{const sx=Math.sin(th),sz=-Math.cos(th);return Math.abs(sx)>Math.abs(sz)?[Math.sign(sx),0]:[0,Math.sign(sz)]};
 const tileOf=()=>[Math.floor(pet.x),Math.floor(pet.z)];
 const dist=p=>Math.hypot(pet.x-p[0],pet.z-p[1]);
-function findAct(){if(pet.busy||$('say').classList.contains('on')||$('card').classList.contains('on'))return null;
-  const st=S.stage,bark=isCat?['ร้อง','Meow']:['เห่า','Bark'];
-  if(st===0&&dist(SP.hat)<1.1)return{k:'sniff',t:['ดม','Sniff'],run:actHat};
-  if(st===1&&dist(SP.mound)<1.2)return{k:'dig',t:['ขุด','Dig'],run:actDig};
-  if(st===2&&dist(SP.mound)<1.6)return{k:'sniff',t:['ดม','Sniff'],run:actTreat};
-  if(st===3&&dist(SP.post)<1.3)return{k:'sniff',t:['ดม','Sniff'],run:actPost};
-  if(st>=3&&!S.odd&&dist(SP.odd)<1.5)return{k:'sniff',t:['ดม','Sniff'],run:actOdd};
-  if(st===4&&dist(SP.shore)<1.6)return{k:'bark',t:bark,run:actBark};
+let curAct=null;
+function findAct(){if(pet.busy||busyUI())return null;
+  for(const s of CH[S.ch].spots()){if(s.when&&!s.when())continue;if(s.p&&dist(s.p)>(s.r||1.2))continue;return s}
+  if(inWater())return null;
   const [tx,tz]=tileOf(),[dx,dz]=dirOf(pet.th),nx=tx+dx,nz=tz+dz;
   const edge=dx>0?tx+1-pet.x:dx<0?pet.x-tx:dz>0?tz+1-pet.z:pet.z-tz;if(edge>.5||!pet.moving&&edge>.42)return null;
-  if(nx===17&&nz===13&&tz===14&&dz<0||nx===17&&nz===13&&tz===12&&dz>0)return{k:'crawl',t:['มุด','Crawl'],run:()=>hop(dx,dz,2,'crawl')};
-  if(!inb(nx,nz))return null;const ch=H[tz][tx];
-  if(T[nz][nx]===4&&walk(nx+dx,nz+dz)&&H[nz+dz][nx+dx]===ch)return{k:'jump',t:['กระโดด','Jump'],run:()=>hop(dx,dz,2,'jump')};
-  if(!walk(nx,nz))return null;const dh=H[nz][nx]-ch;
+  const sp=CH[S.ch].edgeAct&&CH[S.ch].edgeAct(tx,tz,dx,dz);if(sp)return sp;
+  if(!inb(nx,nz))return null;const ch=lvl(tx,tz);
+  if(isW(nx,nz)&&!walk(nx,nz)&&walk(nx+dx,nz+dz)&&lvl(nx+dx,nz+dz)===ch)return{k:'jump',t:['กระโดด','Jump'],run:()=>hop(dx,dz,2,'jump')};
+  if(!walk(nx,nz)||isW(nx,nz))return null;const dh=lvl(nx,nz)-ch;
   if(dh===1)return{k:'climb',t:['ปีน','Climb'],run:()=>hop(dx,dz,1,'climb')};
   if(dh<0)return{k:'down',t:['ลง','Hop down'],run:()=>hop(dx,dz,1,'down')};
   return null}
-let curAct=null;
 function actUI(){const a=findAct(),key=a?a.k+a.t[0]:'';const el=$('act');
-  if(key!==(curAct?curAct.key:'')){if(a){$('aic').src=ic(a.k);$('atx').textContent=L(...a.t);el.classList.add('on')}else el.classList.remove('on');}
+  if(key!==(curAct?curAct.key:'')){if(a){$('aic').src=ic(a.ic||a.k);$('atx').textContent=L(...a.t);el.classList.add('on')}else el.classList.remove('on')}
   curAct=a?Object.assign(a,{key}):null}
 function doAct(){if(curAct&&!pet.busy){const a=curAct;curAct=null;$('act').classList.remove('on');a.run()}}
 $('act').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();doAct()});
 
-/* ท่าทาง: ปีน/ลง/กระโดด/มุด = เคลื่อนเป็นโค้ง */
 function hop(dx,dz,n,kind){const [tx,tz]=tileOf();const ex=dx?tx+dx*n+.5:pet.x,ez=dz?tz+dz*n+.5:pet.z;
-  const y0=pet.y,y1=gy(Math.floor(ex),Math.floor(ez));pet.th=Math.atan2(dx,-dz);
-  pet.busy={kind,t:0,dur:kind==='jump'?.62:kind==='crawl'?1.1:.55,x0:pet.x,z0:pet.z,x1:ex,z1:ez,y0,y1}}
+  pet.th=Math.atan2(dx,-dz);pet.busy={kind,t:0,dur:kind==='jump'?.62:kind==='crawl'?1.1:.55,x0:pet.x,z0:pet.z,x1:ex,z1:ez,y0:pet.y,y1:gy(Math.floor(ex),Math.floor(ez))}}
+function still(dur,done,kind){pet.busy={kind:kind||'dig',t:0,dur,done}}
+function pathRide(pts,dur,done,with_){pet.busy={kind:'ride',t:0,dur,pts,done,with:with_}}
 function busyStep(dt){const b=pet.busy;b.t+=dt;const p=Math.min(1,b.t/b.dur);
-  if(b.kind==='dig'){pet.anim+=dt*2;if(p>=1){pet.busy=null;b.done&&b.done()}return}
-  if(b.kind==='bark'){if(p>=1){pet.busy=null;bub.visible=false;b.done&&b.done()}return}
+  if(b.kind==='dig'||b.kind==='bark'){pet.anim+=dt*2;if(p>=1){pet.busy=null;bub.visible=false;b.done&&b.done()}return}
+  if(b.kind==='ride'){const n=b.pts.length-1,f=p*n,i=Math.min(n-1,Math.floor(f)),u=f-i,a=b.pts[i],c=b.pts[i+1];
+    pet.x=a[0]+(c[0]-a[0])*u;pet.z=a[1]+(c[1]-a[1])*u;pet.y=.55+Math.sin(b.t*4)*.03;pet.th=Math.atan2(c[0]-a[0],-(c[1]-a[1]));
+    if(b.with){b.with.position.set(pet.x,.42,pet.z+.05)}if(p>=1){pet.busy=null;pet.y=gy(Math.floor(pet.x),Math.floor(pet.z));b.done&&b.done()}return}
   const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;pet.x=b.x0+(b.x1-b.x0)*e;pet.z=b.z0+(b.z1-b.z0)*e;
   const arc=b.kind==='jump'?.9:b.kind==='climb'?.35:b.kind==='down'?.3:0;
-  let y=b.kind==='climb'?b.y0+(b.y1-b.y0)*Math.min(1,p*1.6):b.y0+(b.y1-b.y0)*(b.kind==='down'?Math.max(0,(p-.35)/.65):p);
+  const y=b.kind==='climb'?b.y0+(b.y1-b.y0)*Math.min(1,p*1.6):b.y0+(b.y1-b.y0)*(b.kind==='down'?Math.max(0,(p-.35)/.65):p);
   pet.y=y+Math.sin(p*Math.PI)*arc;pet.anim+=dt*(b.kind==='crawl'?1.2:3);
-  if(p>=1){pet.y=b.y1;pet.busy=null}}
+  if(p>=1){pet.y=b.y1;pet.busy=null;b.done&&b.done()}}
 
-/* เนื้อเรื่อง */
-const N=()=>NAME();
-function actHat(){sniffAnim(()=>{showTrail(WP1);setStage(1);say([[N(),L('กลิ่นเจ้าของ! ลอยไปทางเนินโน่น','Their scent! It drifts toward the hill.')],['',L('ตามจุดกลิ่นไป · เจอขอบสูงก็กดปุ่ม "ปีน"','Follow the scent dots. At a ledge, press "Climb".')]])})}
-function actDig(){pet.busy={kind:'dig',t:0,dur:1.4,done:()=>{scene.remove(moundS);bill(holeC,SP.mound[0],SP.mound[1],{noShadow:1});S.dug=true;
-  findS.position.set(SP.mound[0]+.6,gy(10,16)+.05,SP.mound[1]+.3);findS.visible=true;showTrail([]);setStage(2);
-  say([[N(),L('ขนมที่เจ้าของชอบแอบซ่อนไว้ให้!','The treat their human always hides!')],[N(),L('แต่วันนี้… ซ่อนไว้ก่อนออกไปตั้งแต่เช้ามืด','But today… it was hidden before dawn, before they left.')]])}}}
-function actTreat(){sniffAnim(()=>{findS.visible=false;showTrail(WP2);setStage(3);say([[N(),L('ยังมีกลิ่นมือเจ้าของติดอยู่… ไปทางพุ่มไม้','Their scent is still on it… toward the bushes.')],['',L('พุ่มไม้มีช่องเล็กๆ คนลอดไม่ได้ แต่น้องมุดได้','There\'s a small gap in the bushes. Too small for people, not for you.')]])})}
-function actPost(){sniffAnim(()=>{showTrail([]);setStage(4);say([[N(),L('กลิ่นเจ้าของหยุดตรงริมทะเล…','The scent stops at the water…')],[N(),L('เชือกที่เคยผูกเรือขาดอยู่ เรือหายไปแล้ว','The boat rope is cut. The boat is gone.')]])})}
-function actOdd(){S.odd=true;sniffAnim(()=>say([[N(),L('รอยเท้าสามนิ้ว… กลิ่นแปลกมาก','Three-toed prints… a very strange smell.')],[N(),L('ไม่ใช่คน ไม่ใช่สัตว์ที่เคยรู้จัก','Not a person. Not any animal they know.')]]))}
-function actBark(){pet.th=0;bub.visible=true;pet.busy={kind:'bark',t:0,dur:1.6,done:()=>{
-  say([[N(),L(isCat?'ร้องเรียกจนสุดเสียง… ไม่มีใครตอบ':'เห่าเรียกจนสุดเสียง… ไม่มีใครตอบ',isCat?'Meows as loud as possible… no answer.':'Barks as loud as possible… no answer.')],[N(),L('แต่ไม่เป็นไร จะตามไปให้เจอ ทีละเกาะ','That\'s okay. They\'ll find their human, one island at a time.')]],()=>{setStage(5);showCard('end')})}}}
-function sniffAnim(done){pet.busy={kind:'dig',t:0,dur:.9,done}}
+/* =================== บทนำ: เกาะบ้าน =================== */
+const CH={};
+CH.home={name:['บทนำ · กลิ่นที่หายไป','Prologue · The Missing Scent'],W:30,D:36,sky:0x9fd8f0,water:['#4ea3d8','#79cff2','#5fb3e3','#d6f2ff'],start:[14.5,28.6,0],
+ goals:[['ดมหมวกหน้าบ้าน','Sniff the hat by the door'],['ตามกลิ่นเจ้าของไป','Follow your human\'s scent'],['ดมขนมที่ขุดเจอ','Sniff the treat you dug up'],['ตามกลิ่นต่อไป','Keep following the scent'],['เรียกเจ้าของที่ริมทะเล','Call for your human at the shore'],['ขึ้นขอนไม้ที่ลอยมาเกยหาด','Climb onto the log on the beach']],
+ SP:{hat:[14.5,26.4],mound:[10.5,16.5],post:[14.5,4.2],odd:[20.5,4.6],shore:[14.5,2.8],log:[16.6,2.6]},
+ WP1:[[14.5,26.4],[14.5,25.2],[14.5,24.6],[14.5,23.4],[13.2,21.6],[11.5,20.4],[11.5,18.6],[11,17.2],[10.5,16.5]],
+ WP2:[[10.5,16.5],[12.6,15.4],[15.6,14.6],[17.5,14.4],[17.5,12.5],[16.6,11.2],[15.5,10.4],[15.5,9.5],[15,7.5],[14.5,6],[14.5,4.2]],
+ intro:()=>[['',L('เช้านี้บ้านเงียบผิดปกติ','The house is too quiet this morning.')],[N(),L('เจ้าของไม่อยู่… มีแค่หมวกฟางวางไว้หน้าบ้าน','Their human is gone… only a straw hat by the door.')],['',L('ลองเดินไปดมหมวกดูสิ','Walk over and sniff the hat.')]],
+ trail(st){return st===1?this.WP1:st===3?this.WP2:null},
+ gen(){for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+    const nx=(x+.5-15)/12.5,nz=(z+.5-18)/16.5,a=Math.atan2(nz,nx),d=Math.hypot(nx,nz)+Math.sin(a*3+1)*.05+Math.sin(a*7)*.03;
+    if(d>=1)continue;const plat=z>=10&&z<=23;T[z][x]=plat?2:d>.8?1:2;H[z][x]=plat?2:1;
+    if(plat&&z===19){T[z][x]=4;H[z][x]=1}
+    if(plat&&x>=5&&x<=7&&z>=14&&z<=17&&z!==19)H[z][x]=3}
+  for(const [x,z] of [[14,1],[14,2],[14,3],[14,4],[15,3],[13,3]]){T[z][x]=1;H[z][x]=1}
+  T[1][14]=0;H[1][14]=0;for(let z=25;z<=29;z++)T[z][14]=3;T[28][13]=3;T[28][12]=3},
+ place(){const SP=this.SP,O=this.O={};for(const x of[10,11,12])BLK[28][x]=1;bill(hutC,11,28.6);
+  O.hat=bill(hatC,...SP.hat);O.mound=bill(moundC,...SP.mound);
+  for(let x=0;x<W;x++)if(land(x,13)&&H[13][x]>=2){BLK[13][x]=1;if(x===17)bill(tunC,x+.5,13.55);else bill(bushC[(x*7)%3],x+.5,13.55,{k:1.25})}
+  bill(postC,...SP.post);for(let k=0;k<6;k++)flat(shoeC,14.5+(k%2?.18:-.18),6.1-k*.62,0,.8);for(let k=0;k<6;k++)flat(toeC,19.2+k*.5,6.6-k*.48,-.8,.9);
+  const near=p=>this.WP1.concat(this.WP2).some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1.7);
+  const R=hrng(42);for(let z=0;z<D;z++)for(let x=0;x<W;x++){if(!walk(x,z)||T[z][x]===3)continue;const c=[x+.5,z+.5];
+    if(near(c)||Math.hypot(x+.5-11,z+.5-28.6)<2.6||Math.hypot(x-14.5,z-28.5)<2.2||z===13||(z>=24&&z<=25&&x>=13&&x<=16)||(Math.abs(x-20.5)<3&&z<8)||(z<4&&x>=13&&x<=18))continue;
+    const r=R(),g2=T[z][x]===2;
+    if(g2&&r<.09){BLK[z][x]=1;bill(treeC[(R()*3)|0],x+.5+(R()-.5)*.3,z+.6,{k:1.35,occ:1})}
+    else if(g2&&r<.15)bill(bushC[(R()*3)|0],x+.5,z+.5,{k:1.1,occ:1});
+    else if(r<.18){BLK[z][x]=1;bill(rockC[(R()*2)|0],x+.5,z+.5,{k:1.2})}
+    else if(g2&&r<.3)bill(flowC[(R()*4)|0],x+.3+R()*.4,z+.3+R()*.4,{k:.9,noShadow:1})}
+  O.treat=bill(treatC,SP.mound[0]+.6,SP.mound[1]+.3,{noShadow:1});O.treat.visible=false},
+ restore(){const O=this.O,SP=this.SP;if(S.st>=2&&!O.hole){kill(O.mound);O.hole=bill(holeC,...SP.mound,{noShadow:1})}O.treat.visible=S.st===2;
+  if(S.st>=5&&!O.log)O.log=bill(logC,...SP.log,{k:1.1})},
+ tick(t){const O=this.O;if(O.treat.visible)O.treat.position.y=gy(10,16)+.05+Math.abs(Math.sin(t*3))*.12},
+ edgeAct(tx,tz,dx,dz){if((tx===17&&tz===14&&dz<0)||(tx===17&&tz===12&&dz>0))return{k:'crawl',t:['มุด','Crawl'],run:()=>hop(dx,dz,2,'crawl')}},
+ spots(){const SP=this.SP,st=S.st,bark=isCat?['ร้อง','Meow']:['เห่า','Bark'];return[
+  {k:'sniff',t:['ดม','Sniff'],p:SP.hat,r:1.1,when:()=>st===0,run:()=>still(.9,()=>{setStage(1);say([[N(),L('กลิ่นเจ้าของ! ลอยไปทางเนินโน่น','Their scent! It drifts toward the hill.')],['',L('ตามจุดกลิ่นไป · เจอขอบสูงก็กดปุ่ม "ปีน"','Follow the scent dots. At a ledge, press "Climb".')]])})},
+  {k:'dig',t:['ขุด','Dig'],p:SP.mound,r:1.2,when:()=>st===1,run:()=>still(1.4,()=>{setStage(2);this.restore();
+    say([[N(),L('ขนมที่เจ้าของชอบแอบซ่อนไว้ให้!','The treat their human always hides!')],[N(),L('แต่วันนี้… ซ่อนไว้ก่อนออกไปตั้งแต่เช้ามืด','But today… it was hidden before dawn, before they left.')]])})},
+  {k:'sniff',t:['ดม','Sniff'],p:SP.mound,r:1.6,when:()=>st===2,run:()=>still(.9,()=>{setStage(3);this.restore();say([[N(),L('ยังมีกลิ่นมือเจ้าของติดอยู่… ไปทางพุ่มไม้','Their scent is still on it… toward the bushes.')],['',L('พุ่มไม้มีช่องเล็กๆ คนลอดไม่ได้ แต่น้องมุดได้','There\'s a small gap in the bushes. Too small for people, not for you.')]])})},
+  {k:'sniff',t:['ดม','Sniff'],p:SP.post,r:1.3,when:()=>st===3,run:()=>still(.9,()=>{setStage(4);say([[N(),L('กลิ่นเจ้าของหยุดตรงริมทะเล…','The scent stops at the water…')],[N(),L('เชือกที่เคยผูกเรือขาดอยู่ เรือหายไปแล้ว','The boat rope is cut. The boat is gone.')]])})},
+  {k:'sniff',t:['ดม','Sniff'],p:SP.odd,r:1.5,when:()=>st>=3&&!S.f.odd,run:()=>{S.f.odd=1;still(.9,()=>say([[N(),L('รอยเท้าสามนิ้ว… กลิ่นแปลกมาก','Three-toed prints… a very strange smell.')],[N(),L('ไม่ใช่คน ไม่ใช่สัตว์ที่เคยรู้จัก','Not a person. Not any animal they know.')]]))}},
+  {k:'bark',t:bark,p:SP.shore,r:1.6,when:()=>st===4,run:()=>{pet.th=0;bub.visible=true;still(1.6,()=>say([[N(),L(isCat?'ร้องเรียกจนสุดเสียง… ไม่มีใครตอบ':'เห่าเรียกจนสุดเสียง… ไม่มีใครตอบ',isCat?'Meows as loud as possible… no answer.':'Barks as loud as possible… no answer.')],
+     ['',L('แล้วขอนไม้ใหญ่ก็ลอยมาเกยหาด…','Then a big log drifts up onto the sand…')]],()=>{setStage(5);this.restore()}),'bark')}},
+  {k:'log',t:['ขึ้นขอนไม้','Ride the log'],p:SP.log,r:1.7,when:()=>st===5,run:()=>say([[N(),L('จะตามไปให้เจอ ทีละเกาะ','I\'ll find you, one island at a time.')]],()=>goChapter('marsh',L('ขอนไม้ลอยไปตามกระแสน้ำ…','The log drifts with the current…')))}]}};
 
-/* การ์ดเปิด/จบ */
-let cardK='';function showCard(k){cardK=k;cardUI();$('card').classList.add('on')}
-function cardUI(){const c=mk(19*4,15*4),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(PETS.d2,0,0,c.width,c.height);$('cimg').src=c.toDataURL();
-  $('ctag').textContent=L('ต้นแบบ · มุมบุคคลที่สาม','Prototype · third-person');
-  if(cardK==='start'){$('ch1').textContent=L('ตามหาเจ้าของ','Finding My Human');$('ch2').textContent=L('บทนำ · กลิ่นที่หายไป','Prologue · The Missing Scent');
-    $('cp').textContent=L('มือซ้ายลากเพื่อเดิน · ถ้ามีปุ่มเด้งขึ้นมุมขวา กดเพื่อให้น้องทำท่านั้น','Drag on the left to walk. When a button pops up on the right, press it.');$('cbtn').textContent=L('เริ่ม','Start')}
-  else{$('ch1').textContent=L('จบบทนำ','End of Prologue');$('ch2').textContent=L('ตามหาเจ้าของ','Finding My Human');
-    $('cp').textContent=L(N()+'จะข้ามทะเลออกตามหาเจ้าของ ทีละเกาะ · บทต่อไปเร็วๆ นี้',N()+' will cross the sea to find their human, one island at a time. More soon.');$('cbtn').textContent=L('เล่นอีกครั้ง','Play again')}}
-$('cbtn').onclick=()=>{$('card').classList.remove('on');if(cardK==='end'){location.reload();return}
-  say([['',L('เช้านี้บ้านเงียบผิดปกติ','The house is too quiet this morning.')],[N(),L('เจ้าของไม่อยู่… มีแค่หมวกฟางวางไว้หน้าบ้าน','Their human is gone… only a straw hat by the door.')],['',L('ลองเดินไปดมหมวกดูสิ','Walk over and sniff the hat.')]])};
+/* =================== บทที่ 1: บึงบัว =================== */
+CH.marsh={name:['บทที่ 1 · บึงบัว','Chapter 1 · Lotus Marsh'],W:34,D:40,sky:0xb7e0dc,fog:[13,30],water:['#4f9fb4','#7cc8cf','#5fb0be','#dff4ef'],start:[17.5,36.4,0],
+ blurb:['ขอนไม้ลอยมาติดเกาะที่มีแต่ดอกบัว · กลิ่นเจ้าของยังจางๆ อยู่ที่นี่','The log washes up on an island full of lotus. Your human\'s scent is faint, but it\'s here.'],
+ endTx:['รูปอุ้งเท้าบนทราย… เจ้าของรู้ว่าน้องจะตามมา · บทที่ 2 เร็วๆ นี้','A paw print drawn in the sand… your human knew you would follow. Chapter 2 coming soon.'],
+ goals:[['ดมถุงมือบนชายหาด','Sniff the glove on the beach'],['ตามกลิ่นไปที่บึง','Follow the scent to the pond'],['กระโดดข้ามใบบัวไปเกาะกลางบึง','Hop across the lily pads to the islet'],['ดมกองไฟเก่า','Sniff the old campfire'],['ช่วยเต่าที่หงายท้อง','Help the turtle on its back'],['ขี่เต่าข้ามน้ำลึก','Ride the turtle across deep water'],['ว่ายไปคาบผ้าพันคอ','Swim out and fetch the scarf'],['ขึ้นฝั่งแล้วดมผ้าพันคอ','Get to land and sniff the scarf'],['ตามกลิ่นไปทางเหนือ','Follow the scent north'],['จบบทที่ 1','End of Chapter 1']],
+ SP:{glove:[17.6,33.6],frog:[13.4,24.7],fire:[12.4,17.2],turtle:[13.4,15.6],scarf:[16.5,13.4],draw:[17.5,4.6],odd:[11.2,18.6],log:[16.3,37.4]},
+ intro:()=>[['',L('ขอนไม้ลอยมาเกยเกาะที่เต็มไปด้วยดอกบัว','The log washes up on an island full of lotus flowers.')],[N(),L('กลิ่นเจ้าของ… จางๆ แต่มี! ตรงนั้นมีถุงมือทำสวนด้วย','Your human\'s scent… faint, but here! And there\'s a gardening glove.')]],
+ trail(st){if(st===1)return[[17.6,33.6],[17,31],[15,28.5],[13.6,26],[13.4,24.9]];if(st===8)return S.f.tr8||[[20.5,10.6],[19.5,8.5],[18.2,6.2],[17.5,4.6]];return null},
+ gen(){for(let z=0;z<D;z++)for(let x=0;x<W;x++){const nx=(x+.5-17)/14,nz=(z+.5-20)/18.5,a=Math.atan2(nz,nx),d=Math.hypot(nx,nz)+Math.sin(a*4+.5)*.04+Math.sin(a*9)*.02;
+    if(d>=1)continue;T[z][x]=d>.86?1:7;H[z][x]=1;
+    if(((x+.5-17.5)/10)**2+((z+.5-18)/6)**2<1){T[z][x]=4;H[z][x]=0}
+    if(z>=12&&z<=14){T[z][x]=4;H[z][x]=0}             // ลำน้ำลึกตัดขวางเกาะ (ข้ามได้ด้วยเต่าเท่านั้น)
+    if(Math.hypot(x+.5-12,z+.5-17.5)<2.3){T[z][x]=7;H[z][x]=1}}
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++)if(T[z][x]===7){let n=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(isW(x+a,z+b))n++;if(n)T[z][x]=5}
+  for(const z of[23,21]){T[z][12]=4;H[z][12]=0}for(const z of[22,20]){T[z][12]=6;H[z][12]=1;GY[z][12]=.5}},
+ place(){const SP=this.SP,O=this.O={};
+  O.glove=bill(gloveC,...SP.glove,{k:.9});O.log=bill(logC,...SP.log,{k:1.1});
+  for(const z of[22,20])flat(padC,12.5,z+.5,.4,1.3,.5);
+  O.frog=bill(frogC,...SP.frog,{k:1.1});
+  O.fire=bill(fireC,...SP.fire,{k:1.1});
+  O.turtle=bill(turtleUp,...SP.turtle,{k:1.2});
+  O.scarf=flat(scarfC,...SP.scarf,.3,1.1,.5);
+  flat(drawC,...SP.draw,0,1.1);
+  for(let k=0;k<4;k++)flat(toeC,10.6+k*.45,19.2-k*.35,-.7,.85);
+  BLK[16][10]=1;bill(willowC[0],10.5,16.6,{k:1.2,occ:1});
+  const R=hrng(77),near=p=>[[17.6,33.6],[15,28.5],[13.4,24.9],[12.5,21],[12.5,15],[12.5,11],[20.5,11],[18.5,7],[17.5,4.6]].some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1.8);
+  this.frogs=[];this.flies=[];
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){const c=[x+.5,z+.5],r=R();
+    if(isW(x,z)){if(Math.abs(x-12)<=1&&z>=11&&z<=24)continue;if(Math.hypot(x+.5-SP.scarf[0],z+.5-SP.scarf[1])<1.5)continue;
+      if(r<.12)flat(padS,x+.3+R()*.4,z+.3+R()*.4,R()*6,1.2,.5);else if(r<.18){flat(padS,x+.5,z+.5,R()*6,1.3,.5);bill(lotusC,x+.5,z+.5,{y:.52,noShadow:1})}
+      else if(r<.2){flat(padS,x+.5,z+.5,1,1.3,.5);this.frogs.push(bill(frogC,x+.5,z+.5,{y:.52,noShadow:1}))}continue}
+    if(!walk(x,z)||near(c))continue;
+    if(T[z][x]===5){if(r<.35)bill(reedC,x+.2+R()*.6,z+.2+R()*.6,{noShadow:1,occ:1})}
+    else if(T[z][x]===7){if(r<.05){BLK[z][x]=1;bill(willowC[(R()*3)|0],x+.5,z+.6,{k:1.2,occ:1})}else if(r<.08){BLK[z][x]=1;bill(treeC[(R()*3)|0],x+.5,z+.6,{k:1.3,occ:1})}
+      else if(r<.13)bill(bushC[(R()*3)|0],x+.5,z+.5,{k:1.1,occ:1});else if(r<.24)bill(flowC[(R()*4)|0],x+.3+R()*.4,z+.3+R()*.4,{k:.9,noShadow:1});else if(r<.26){BLK[z][x]=1;bill(rockC[1],x+.5,z+.5,{k:1.1})}}}
+  for(let k=0;k<4;k++){const s=bill(dflyC,15+k*3,14+(k%2)*6,{y:1.4,noShadow:1});s.userData.f=k;this.flies.push(s)}},
+ restore(){const O=this.O,SP=this.SP;O.glove.visible=S.st===0;
+  if(S.st>=2){O.frog.position.set(12.5,gy(12,19),19.4)}
+  if(S.st>=5){O.turtle.material=spMat(turtleC)}
+  if(S.st>=6){O.turtle.position.set(12.5,.42,12.5);if(O.turtle.userData.sh)O.turtle.userData.sh.visible=false}
+  O.scarf.visible=S.st<=6;carryS.visible=S.st===7},
+ tick(t,dt){for(const s of this.flies){const f=s.userData.f;s.position.x=15+f*3+Math.sin(t*.7+f)*2;s.position.z=13+(f%2)*6+Math.cos(t*.9+f*2)*1.6;s.position.y=1.3+Math.sin(t*5+f)*.08}
+  for(let i=0;i<this.frogs.length;i++){const s=this.frogs[i];s.position.y=.52+(((t+i*1.7)%5)<.25?.12:0)}
+  const O=this.O;if(O.scarf.visible)O.scarf.position.y=.53+Math.sin(t*2)*.02;
+  if(this.hopF){const h=this.hopF;h.t+=dt;const P=[[13.4,24.7,.75],[12.5,22.5,.52],[12.5,20.5,.52],[12.5,19.4,.75]],n=P.length-1,p=Math.min(1,h.t/2.6),f=p*n,i=Math.min(n-1,Math.floor(f)),u=f-i,a=P[i],b=P[i+1];
+    O.frog.material=spMat(u>.05&&u<.95?frogJ:frogC);O.frog.position.set(a[0]+(b[0]-a[0])*u,a[2]+(b[2]-a[2])*u+Math.sin(u*Math.PI)*.7,a[1]+(b[1]-a[1])*u);if(O.frog.userData.sh)O.frog.userData.sh.visible=false;
+    if(p>=1){this.hopF=null;O.frog.material=spMat(frogC);h.done()}}
+  if(S.st===2&&!pet.busy&&Math.hypot(pet.x-12,pet.z-17.5)<2.2&&pet.z<19.9)setStage(3),say([[N(),L('เกาะเล็กกลางบึง… มีกองไฟเก่าอยู่ตรงนี้','A tiny islet… and an old campfire.')]]);
+  if(S.st===7&&carryS.visible){carryS.position.set(pet.x+Math.sin(pet.th)*.25,pet.y+.42,pet.z-Math.cos(pet.th)*.25)}},
+ spots(){const SP=this.SP,st=S.st,O=this.O;return[
+  {k:'sniff',t:['ดม','Sniff'],p:SP.glove,r:1.2,when:()=>st===0,run:()=>still(.9,()=>{setStage(1);this.restore();say([[N(),L('ถุงมือทำสวนของเจ้าของ! กลิ่นไปทางบึงบัว','Your human\'s gardening glove! The scent heads to the pond.')]])})},
+  {k:'bark',ic:'frog',t:['ทักทาย','Say hi'],p:SP.frog,r:1.5,when:()=>st===1,run:()=>{bub.visible=true;still(1,()=>{this.hopF={t:0,done:()=>{setStage(2);say([['',L('กบกระโดดข้ามใบบัวไปให้ดู','The frog hops across the lily pads to show the way.')],['',L('เดินไปที่ริมน้ำ แล้วกด "กระโดด"','Walk to the water\'s edge and press "Jump".')]])}}},'bark')}},
+  {k:'sniff',t:['ดม','Sniff'],p:SP.fire,r:1.3,when:()=>st===3,run:()=>still(.9,()=>{setStage(4);say([[N(),L('เจ้าของมาค้างคืนที่นี่… กลิ่นไปทางฝั่งเหนือ','Your human camped here… the scent goes north.')],[N(),L('แต่น้ำตรงนั้นลึกเกินไป ข้ามไม่ได้','But the water there is too deep to cross.')],['',L('ได้ยินเสียงกุกกักตรงริมเกาะ…','Something is struggling by the edge of the islet…')]])})},
+  {k:'sniff',t:['ดม','Sniff'],p:SP.odd,r:1.2,when:()=>st>=3&&!S.f.odd1,run:()=>{S.f.odd1=1;save();still(.9,()=>say([[N(),L('รอยเท้าสามนิ้วอีกแล้ว… กลิ่นเดียวกับที่หาดบ้าน','Three-toed prints again… the same smell as the beach at home.')]]))}},
+  {k:'paw',t:['ช่วย','Help'],p:SP.turtle,r:1.3,when:()=>st===4,run:()=>still(1.2,()=>{setStage(5);this.restore();say([['',L('น้องดันกระดองจนเต่าพลิกกลับมาได้','You nudge the shell until the turtle flips back over.')],['',L('เต่าพยักหน้า… เหมือนจะบอกว่า "ขึ้นมาสิ"','The turtle nods… as if to say "hop on".')]])})},
+  {k:'ride',t:['ขี่เต่า','Ride'],p:SP.turtle,r:1.4,when:()=>st===5,run:()=>pathRide([[13.4,15.6],[12.8,15.1],[12.5,14.4],[12.6,13.3],[12.5,12.3],[12.5,11.4]],3,()=>{S.swim=true;pet.th=Math.PI;camYaw=Math.PI;camManual=1;
+    O.turtle.position.set(12.5,.42,12.5);setStage(6);this.restore();say([['',L('เต่าพาข้ามน้ำลึกมาถึงฝั่ง แล้วสอนให้ตีขาในน้ำ','The turtle carries you over and shows you how to paddle.')],[N(),L('ว่ายน้ำได้แล้ว!','You can swim now!')],[N(),L('นั่น… ผ้าพันคอสีแดงของเจ้าของลอยอยู่กลางบึง!','There… your human\'s red scarf, floating in the pond!')]])},O.turtle)},
+  {k:'fetch',t:['คาบ','Fetch'],p:SP.scarf,r:1.1,when:()=>st===6,run:()=>still(.7,()=>{setStage(7);this.restore();say([[N(),L('ผ้าพันคอของเจ้าของ เปียกไปหมดเลย','Your human\'s scarf, soaking wet.')],['',L('ว่ายกลับขึ้นฝั่ง แล้วดมดู','Swim back to land and sniff it.')]])})},
+  {k:'sniff',t:['ดม','Sniff'],when:()=>st===7&&!inWater(),run:()=>still(.9,()=>{S.f.tr8=[[+pet.x.toFixed(1),+pet.z.toFixed(1)],[19,9],[18.2,6.4],[17.5,4.6]];setStage(8);this.restore();say([[N(),L('กลิ่นเจ้าของยังติดอยู่… ไปทางเหนือ!','Your human\'s scent is still on it… heading north!')]])})},
+  {k:'look',t:['ดู','Look'],p:SP.draw,r:1.4,when:()=>st===8,run:()=>still(.8,()=>{setStage(9);say([['',L('บนทรายมีรูปวาด… ลูกศรชี้ไปทางตะวันออก','Something is drawn in the sand… an arrow pointing east.')],[N(),L('ข้างๆ เป็นรูปอุ้งเท้า! เจ้าของรู้ว่าน้องจะตามมา','And next to it, a paw print! Your human knew you would follow.')]],()=>showCard('end'))})}]}};
+
+/* ---------- สร้างฉาก ---------- */
+function loadChapter(fresh){const ch=CH[S.ch];
+  world.clear();OCC.length=0;showTrail(null);carryS.visible=false;
+  W=ch.W;D=ch.D;T=grid(0);H=grid(0);BLK=grid(0);GY=grid(null);ch.gen();buildTerrain();ch.place();
+  scene.background=new THREE.Color(ch.sky);scene.fog=new THREE.Fog(ch.sky,...(ch.fog||[16,34]));WPAL=ch.water;drawWater(0);seaT.needsUpdate=true;sea.position.set(W/2,.48,D/2);
+  ch.restore();
+  const p=S.pos&&!fresh?S.pos:ch.start;pet.x=p[0];pet.z=p[1];pet.th=p[2]||0;pet.y=gy(Math.floor(pet.x),Math.floor(pet.z));pet.busy=null;
+  if(!S.pos||fresh){camYaw=pet.th}first=true;
+  showTrail(ch.trail?ch.trail(S.st):null);hudUI();
+  if(!S.began)showCard(S.ch==='home'?'begin':'chap');else if(fresh)showCard('chap');else showCard(S.st>=ch.goals.length-1?'end':'resume')}
+function goChapter(id,text){fade(text,()=>{S.ch=id;S.st=0;S.pos=null;S.began=false;S.f.tr8=null;save();loadChapter(true)})}
+function restartChapter(){S.st=0;S.pos=null;S.began=false;if(S.ch==='marsh')S.swim=false;save();loadChapter(true)}
+function save(){if(pet.x&&!pet.busy)S.pos=[+pet.x.toFixed(2),+pet.z.toFixed(2),+pet.th.toFixed(2)];S.yaw=+camYaw.toFixed(3);S.pitch=+camPitch.toFixed(3);try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+setInterval(()=>{if(S.began)save()},3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------- ควบคุม ---------- */
-const joy={id:null,x:0,y:0,vx:0,vy:0},drag={id:null,x:0,y:0};let camYaw=0,camManual=0,camPitch=.57;const KEY={};
+const joy={id:null,x:0,y:0,vx:0,vy:0},drag={id:null,x:0,y:0};const KEY={};
 const stage=$('stage');
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('#say,#card,#act'))return;const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#say,#card,#act,#menu'))return;const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(x<r.width*.55&&joy.id===null){joy.id=e.pointerId;joy.x=x;joy.y=y;joy.vx=joy.vy=0;const j=$('joy');j.style.left=x+'px';j.style.top=y+'px';j.classList.add('on');$('knob').style.transform='';$('joyhint').style.display='none'}
   else if(drag.id===null){drag.id=e.pointerId;drag.x=x;drag.y=y}
   stage.setPointerCapture(e.pointerId)});
@@ -470,53 +614,56 @@ const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.vx=joy.vy=0;$('joy').class
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{KEY[e.key.toLowerCase()]=1;if(e.key===' '||e.key==='e'||e.key==='Enter'){if($('say').classList.contains('on'))nextSay();else doAct()}});
 addEventListener('keyup',e=>{KEY[e.key.toLowerCase()]=0});
-
-function blocked(x,z){const ch=H[Math.floor(pet.z)][Math.floor(pet.x)];
-  for(const [ox,oz] of [[-.24,-.2],[.24,-.2],[-.24,.2],[.24,.2]]){const tx=Math.floor(x+ox),tz=Math.floor(z+oz);if(!walk(tx,tz)||H[tz][tx]!==ch)return true}return false}
+function blocked(x,z){const ch=lvl(Math.floor(pet.x),Math.floor(pet.z));
+  for(const [ox,oz] of [[-.24,-.2],[.24,-.2],[-.24,.2],[.24,.2]]){const tx=Math.floor(x+ox),tz=Math.floor(z+oz);if(!walk(tx,tz)||lvl(tx,tz)!==ch)return true}return false}
 function move(dt){let ix=joy.vx,iy=joy.vy;if(KEY.a||KEY.arrowleft)ix=-1;if(KEY.d||KEY.arrowright)ix=1;if(KEY.w||KEY.arrowup)iy=-1;if(KEY.s||KEY.arrowdown)iy=1;
-  const m=Math.min(1,Math.hypot(ix,iy));pet.moving=false;if(m<.15||$('say').classList.contains('on')||$('card').classList.contains('on'))return;
+  const m=Math.min(1,Math.hypot(ix,iy));pet.moving=false;if(m<.15||busyUI())return;
   const fx=Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=Math.sin(camYaw);
   const vx=(fx*-iy+rx*ix),vz=(fz*-iy+rz*ix),vl=Math.hypot(vx,vz)||1;
-  pet.th=Math.atan2(vx/vl,-(vz/vl));const sp=3.1*m*dt,nx=pet.x+vx/vl*sp,nz=pet.z+vz/vl*sp;
+  pet.th=Math.atan2(vx/vl,-(vz/vl));const sp=3.1*m*dt*(inWater()?.55:1),nx=pet.x+vx/vl*sp,nz=pet.z+vz/vl*sp;
   if(!blocked(nx,pet.z))pet.x=nx;if(!blocked(pet.x,nz))pet.z=nz;pet.moving=true;pet.anim+=dt*m;
-  // กล้องหมุนตามหลังช้าๆ (ไม่หมุนตอนเดินเข้าหากล้อง)
   const d=Math.atan2(Math.sin(pet.th-camYaw),Math.cos(pet.th-camYaw));if(camManual<=0&&Math.abs(d)<2.2&&-iy>-.3)camYaw+=d*Math.min(1,dt*.9*m)}
 
 /* ---------- วาด ---------- */
-let VW=0,VH=0;function resize(){const r=stage.getBoundingClientRect(),px=2.2;VW=Math.max(80,Math.round(r.width/px));VH=Math.max(80,Math.round(r.height/px));R3.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix()}
+function resize(){const r=stage.getBoundingClientRect(),px=2.2;R3.setSize(Math.max(80,Math.round(r.width/px)),Math.max(80,Math.round(r.height/px)),false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix()}
 addEventListener('resize',resize);
-const cpos=new THREE.Vector3(),clook=new THREE.Vector3();let last=performance.now(),tt=0,wph=0,first=true;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;camManual-=dt;
+const cpos=new THREE.Vector3(),clook=new THREE.Vector3(),tv=new THREE.Vector3();let last=performance.now(),tt=0,wph=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;camManual-=dt;const ch=CH[S.ch];
   if(pet.busy)busyStep(dt);else move(dt);
-  if(!pet.busy)pet.y+= (gy(Math.floor(pet.x),Math.floor(pet.z))-pet.y)*Math.min(1,dt*12);
-  // ภาพน้องตามมุมกล้อง
+  if(!pet.busy)pet.y+=(gy(Math.floor(pet.x),Math.floor(pet.z))-pet.y)*Math.min(1,dt*12);
+  ch.tick&&ch.tick(tt,dt);
   const rel=Math.atan2(Math.sin(pet.th-camYaw),Math.cos(pet.th-camYaw)),a=Math.abs(rel);
-  const d=a<Math.PI/4?'u':a>Math.PI*3/4?'d':rel>0?'s':'l';const mv=pet.moving||(pet.busy&&pet.busy.kind!=='bark');
+  const d=a<Math.PI/4?'u':a>Math.PI*3/4?'d':rel>0?'s':'l';const mv=pet.moving||(pet.busy&&pet.busy.kind!=='bark'&&pet.busy.kind!=='ride');
   let fr=mv?d+(Math.floor(pet.anim*8)%2):d+'2';if(!mv&&d==='d'&&((tt+.7)%4.2)<.15)fr='db';
   if(pet.busy&&pet.busy.kind==='dig')fr=(Math.floor(pet.busy.t*10)%2)?'d0':'d1';
   const c=PETS[fr]||PETS.u2;if(petS.material.map.image!==c)petS.material=spMat(c);
   const crawl=pet.busy&&pet.busy.kind==='crawl';
-  petS.scale.set(c.width*PSC,c.height*PSC*(crawl?.75:1),1);petS.position.set(pet.x,pet.y+(crawl?-.05:0),pet.z);petSh.position.set(pet.x,gy(Math.floor(pet.x),Math.floor(pet.z))+.03,pet.z);
+  petS.scale.set(c.width*PSC,c.height*PSC*(crawl?.75:1),1);petS.position.set(pet.x,pet.y+(crawl?-.05:0),pet.z);
+  petSh.visible=!inWater()&&!(pet.busy&&pet.busy.kind==='ride');petSh.position.set(pet.x,gy(Math.floor(pet.x),Math.floor(pet.z))+.03,pet.z);
   bub.position.set(pet.x+.35,pet.y+1.25+Math.sin(tt*14)*.03,pet.z);
-  // กลิ่น
   for(const s of trail){const u=s.userData;s.position.set(u.x,u.y+Math.sin(tt*2+u.i*.7)*.07,u.z);s.material.opacity=.5+.35*Math.sin(tt*1.6+u.i*.9)}
-  if(findS.visible)findS.position.y=gy(10,16)+.05+Math.abs(Math.sin(tt*3))*.12;
-  // น้ำ
   const ph=Math.floor(tt*2.5);if(ph!==wph){wph=ph;drawWater(ph);seaT.needsUpdate=true;strT.needsUpdate=true}
   strT.offset.x=Math.floor(tt*6)/32;
-  // กล้อง
   const RR=8.5,D0=RR*Math.cos(camPitch),H0=RR*Math.sin(camPitch);const tx=pet.x-Math.sin(camYaw)*D0,tz=pet.z+Math.cos(camYaw)*D0,ty=Math.max(pet.y+H0,gy(Math.floor(tx),Math.floor(tz))+.7,1.2);
-  if(first){cpos.set(tx,ty,tz);clook.set(pet.x+Math.sin(camYaw)*1.6,pet.y+.4,pet.z-Math.cos(camYaw)*1.6);first=false}
-  cpos.lerp(new THREE.Vector3(tx,ty,tz),Math.min(1,dt*6));clook.lerp(new THREE.Vector3(pet.x+Math.sin(camYaw)*1.6,pet.y+.4,pet.z-Math.cos(camYaw)*1.6),Math.min(1,dt*8));
+  const lx=pet.x+Math.sin(camYaw)*1.6,lz=pet.z-Math.cos(camYaw)*1.6;
+  if(first){cpos.set(tx,ty,tz);clook.set(lx,pet.y+.4,lz);first=false}
+  cpos.lerp(tv.set(tx,ty,tz),Math.min(1,dt*6));clook.lerp(tv.set(lx,pet.y+.4,lz),Math.min(1,dt*8));
   cam.position.copy(cpos);cam.lookAt(clook);
-  // ของที่บังระหว่างกล้องกับน้อง → จาง
-  {const ax=cpos.x,az=cpos.z,bx=pet.x,bz=pet.z,dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz;for(const s of OCC){const t=((s.position.x-ax)*dx+(s.position.z-az)*dz)/L2;
-    let o=1;if(t>-.1&&t<1.02){const px=ax+dx*t,pz=az+dz*t,d=Math.hypot(s.position.x-px,s.position.z-pz);if(d<s.scale.x*.55+.25)o=.28}
+  {const ax=cpos.x,az=cpos.z,bx=pet.x,bz=pet.z,dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1;for(const s of OCC){const t=((s.position.x-ax)*dx+(s.position.z-az)*dz)/L2;
+    let o=1;if(t>-.1&&t<1.02){const px=ax+dx*t,pz=az+dz*t,dd=Math.hypot(s.position.x-px,s.position.z-pz);if(dd<s.scale.x*.55+.25)o=.28}
     s.material.opacity+=(o-s.material.opacity)*Math.min(1,dt*8);s.material.depthWrite=s.material.opacity>.9}}
   actUI();R3.render(scene,cam);requestAnimationFrame(frame)}
-resize();hudUI();showCard('start');requestAnimationFrame(frame);
-window.__g3={S,pet,doAct,findAct:()=>curAct&&curAct.k,tp:(x,z,th)=>{pet.x=x;pet.z=z;pet.y=gy(Math.floor(x),Math.floor(z));if(th!==undefined){pet.th=th;camYaw=th;first=true}},
-  say:()=>$('say').classList.contains('on'),next:nextSay,start:()=>$('cbtn').onclick(),H,T,BLK,SP,get cam(){return camYaw},set cam(v){camYaw=v;first=true},get pitch(){return camPitch}};
+resize();loadChapter(false);requestAnimationFrame(frame);
+
+/* ทดสอบ: เดินถึงได้ไหม (ไม่ว่ายน้ำ · รวมกระโดด/ปีน/ลง) */
+function reach(sx,sz){const seen=new Set([sx+','+sz]),q=[[sx,sz]];while(q.length){const [x,z]=q.shift();
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=[];const nx=x+dx,nz=z+dz;
+    if(walk(nx,nz)&&!isW(nx,nz)&&Math.abs(lvl(nx,nz)-lvl(x,z))<=1)c.push([nx,nz]);
+    if(isW(nx,nz)&&!walk(nx,nz)&&walk(nx+dx,nz+dz)&&lvl(nx+dx,nz+dz)===lvl(x,z))c.push([nx+dx,nz+dz]);
+    for(const [a,b] of c){const k=a+','+b;if(!seen.has(k)){seen.add(k);q.push([a,b])}}}}return seen}
+window.__g3={get S(){return S},pet,CH,doAct,findAct:()=>curAct&&curAct.k,tp:(x,z,th)=>{pet.x=x;pet.z=z;pet.y=gy(Math.floor(x),Math.floor(z));if(th!==undefined){pet.th=th;camYaw=th;first=true}},
+  say:()=>$('say').classList.contains('on'),next:nextSay,card:()=>$('card').classList.contains('on')&&cardK,cardBtn:()=>$('cbtn').onclick(),fade:()=>FADE.on,reach,save,
+  get T(){return T},get H(){return H},get cam(){return camYaw},set cam(v){camYaw=v;first=true},get pitch(){return camPitch}};
 }
 </script>
 </body>
