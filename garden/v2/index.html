@@ -183,7 +183,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m26';
+const VER='2.0.0-m27';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -547,12 +547,12 @@ function tileDecor(b,x,y){const i=x+y*MW,t=MAP[i],X=x*TS,Y=y*TS,R=hrng(i);if(til
   else if(t===SEA&&DEPTH[i]>=3&&R()<.18){b.fillStyle='rgba(255,255,255,.18)';b.fillRect(X+((R()*10)|0),Y+((R()*14)|0),4+((R()*4)|0),1)}}
 /* หน้าผา: หินก้อนไม่เท่ากัน แสงบนซ้าย มืดลงล่าง · หญ้าห้อย + เถาวัลย์ · เงาที่ฐาน */
 function drawCliff(b,x,y){const h=hgt(x,y);if(!h)return;const X=x*TS,Y=y*TS;
-  const DS=GEN==='desert'||GEN==='shore',lipC=DS?(h>1?'#f6e2b0':'#efd59c'):h>1?'#a9e48c':'#9edc84',lipT=DS?'#fff0c8':'#c8f0ad';
+  const DS=GEN==='desert'||GEN==='shore',SN=GEN==='north',lipC=SN?'#f2f7fb':DS?(h>1?'#f6e2b0':'#efd59c'):h>1?'#a9e48c':'#9edc84',lipT=SN?'#ffffff':DS?'#fff0c8':'#c8f0ad';
   // ขอบข้าง/ขอบบนของที่ราบ
   const face=isFace(x,y),topEnd=face?Y+6:Y+TS;
   if(hgt(x,y-1)<h){b.fillStyle='rgba(40,70,40,.35)';b.fillRect(X,Y-1,TS,1);b.fillStyle=lipT;b.fillRect(X,Y,TS,1)}
   if(hgt(x-1,y)<h){b.fillStyle='rgba(40,70,40,.35)';b.fillRect(X-1,Y,1,topEnd-Y);b.fillStyle=lipT;b.fillRect(X,Y,1,topEnd-Y)}
-  if(hgt(x+1,y)<h){b.fillStyle='rgba(40,70,40,.45)';b.fillRect(X+TS,Y,1,topEnd-Y);b.fillStyle='rgba(40,70,40,.18)';b.fillRect(X+TS+1,Y,1,topEnd-Y);b.fillStyle=DS?'#d9b877':'#86c46e';b.fillRect(X+TS-1,Y,1,topEnd-Y)}
+  if(hgt(x+1,y)<h){b.fillStyle='rgba(40,70,40,.45)';b.fillRect(X+TS,Y,1,topEnd-Y);b.fillStyle='rgba(40,70,40,.18)';b.fillRect(X+TS+1,Y,1,topEnd-Y);b.fillStyle=SN?'#cbdcea':DS?'#d9b877':'#86c46e';b.fillRect(X+TS-1,Y,1,topEnd-Y)}
   if(!face)return;
   const top=Y+5,bot=Y+TS+13;
   b.save();b.beginPath();b.rect(X,top-2,TS,bot-top+8);b.clip();
@@ -570,8 +570,8 @@ function drawCliff(b,x,y){const h=hgt(x,y);if(!h)return;const X=x*TS,Y=y*TS;
   b.fillStyle='rgba(30,46,30,.32)';b.fillRect(X,bot,TS,2);b.fillStyle='rgba(30,46,30,.14)';b.fillRect(X,bot+2,TS,2);
   if(hh(x*17+y*3)%3===0){const rx=X+2+hh(x+y*9)%11;b.fillStyle='#8a8378';b.fillRect(rx,bot+1,2,1);b.fillStyle='#c9c2b6';b.fillRect(rx,bot,2,1)}
   // หญ้าห้อยขอบบน + เถาวัลย์
-  for(let px=0;px<TS;px++){const n=1+hh(X+px+y*131)%3;b.fillStyle=lipC;b.fillRect(X+px,top-1,1,n);b.fillStyle=DS?'#c9a86c':'#5f9e4c';b.fillRect(X+px,top-1+n,1,1)}
-  if(!DS&&hh(x*5+y*9)%3===0){const vx=X+3+hh(x*3+y)%10,vl=5+hh(x+y*7)%8;b.fillStyle='#4f8f3e';b.fillRect(vx,top+1,1,vl);b.fillStyle='#7dbd68';for(let j=2;j<vl;j+=3)b.fillRect(vx+((j>>1)&1?1:-1),top+1+j,1,1)}}
+  for(let px=0;px<TS;px++){const n=1+hh(X+px+y*131)%3;b.fillStyle=lipC;b.fillRect(X+px,top-1,1,n);b.fillStyle=SN?'#c6d9e8':DS?'#c9a86c':'#5f9e4c';b.fillRect(X+px,top-1+n,1,1)}
+  if(!DS&&!SN&&hh(x*5+y*9)%3===0){const vx=X+3+hh(x*3+y)%10,vl=5+hh(x+y*7)%8;b.fillStyle='#4f8f3e';b.fillRect(vx,top+1,1,vl);b.fillStyle='#7dbd68';for(let j=2;j<vl;j+=3)b.fillRect(vx+((j>>1)&1?1:-1),top+1+j,1,1)}}
 function paintWorld(){DEPTH=seaDepth();DEEPT=new Uint8Array(MW*MH);for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){let ok=1;for(let j=-1;j<=1&&ok;j++)for(let i=-1;i<=1;i++)if(DEPTH[x+i+(y+j)*MW]<5){ok=0;break}DEEPT[x+y*MW]=ok}const W=MW*TS,H=MH*TS;world=mk(W,H);WB=world.getContext('2d');paintRegion(0,0,MW-1,MH-1);
   COAST=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(MAP[x+y*MW]===SEA&&DEPTH[x+y*MW]===1)COAST.push(x+y*MW)}
 
@@ -753,7 +753,7 @@ function render(){
     const lx=at(x-1,y)!==SEA,rx=at(x+1,y)!==SEA,uy=at(x,y-1)!==SEA,dy=at(x,y+1)!==SEA,o=Math.round(ph*2);
     if(uy)g.fillRect(x*TS+3+(h%6),y*TS+o+1,6,1);if(dy)g.fillRect(x*TS+4+(h%5),y*TS+14-o,6,1);if(lx)g.fillRect(x*TS+o+1,y*TS+4+(h%5),1,5);if(rx)g.fillRect(x*TS+14-o,y*TS+3+(h%6),1,5)}}
   // หญ้าไหวตามลม (คลื่นลมพัดผ่านเป็นแถบ)
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(MAP[x+y*MW]!==GRASS||(x*31+y*17)%5||OBJ[x+y*MW]||isFace(x,y))continue;const X=x*TS+((x*5+y*3)%9)+3,Y=y*TS+12,gust=Math.sin(T*1.3-x*.35-y*.15),sw=gust>.35?1:gust<-.8?-1:0;
+  if(SCN!=='north')for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(MAP[x+y*MW]!==GRASS||(x*31+y*17)%5||OBJ[x+y*MW]||isFace(x,y))continue;const X=x*TS+((x*5+y*3)%9)+3,Y=y*TS+12,gust=Math.sin(T*1.3-x*.35-y*.15),sw=gust>.35?1:gust<-.8?-1:0;
     g.fillStyle='#5f9e4c';g.fillRect(X,Y-3,1,4);g.fillRect(X+2,Y-2,1,3);g.fillRect(X-2,Y-2,1,3);g.fillStyle='#7cbe66';g.fillRect(X+sw,Y-5,1,2);g.fillRect(X+2+sw,Y-4,1,2);g.fillRect(X-2+sw,Y-4,1,2)}
   // ตัวละคร + สัตว์เลี้ยง (เรียงตาม y)
   const [ks,lift0]=kidFrame(),lift=lift0+(P.joy>0?Math.round(Math.abs(Math.sin(P.joy*14))*3):0),ps=petFrame(),phop=pet.hop>0?Math.round(Math.abs(Math.sin(pet.hop*12))*3):0;
@@ -1766,7 +1766,7 @@ function gainClue(id,x,y){S.got=S.got||{};S.got[id]=(S.got[id]||0)+1;const isNew
 /* ===== ฉาก: เกาะใหม่ ===== */
 function useScene(id){if(SCN&&SCX[SCN])Object.assign(SCX[SCN],{SPAWN,AN,FOG,DOCK,LAND});GEN=id;
   if(!SCX[id]){EXTRA={};const z=ISZ[id]||ISZ.sea;alloc(z[0],z[1]);
-    if(id==='home'){genIsland();findSpawn();loadMap()}else if(id==='marsh'){genMarsh();addClay(31)}else if(id==='shroom'){genShroom();addClay(57)}else if(id==='shore')genShore();else if(id==='desert')genDesert();else if(id==='ruins')genRuins();else if(id==='light')genLight();else if(id==='fly')genFly();else genSea();
+    if(id==='home'){genIsland();findSpawn();loadMap()}else if(id==='marsh'){genMarsh();addClay(31)}else if(id==='shroom'){genShroom();addClay(57)}else if(id==='shore')genShore();else if(id==='desert')genDesert();else if(id==='ruins')genRuins();else if(id==='light')genLight();else if(id==='fly')genFly();else if(id==='north')genNorth();else genSea();
     if(id!=='sea')findDock();else DOCK=null;paintWorld();
     FOG=new Uint8Array(MW*MH);const fs=S.fog&&S.fog[id];if(id==='home'||id==='sea')FOG.fill(1);else if(fs&&fs.length===MW*MH)for(let i=0;i<MW*MH;i++)FOG[i]=fs.charCodeAt(i)-48;
     AN=id==='marsh'?spawnAnimals():id==='shroom'?spawnShroomAnimals():(id==='shore'||id==='desert'||id==='ruins')?spawnG(id):[];addRecipeFinds(id);
@@ -1780,6 +1780,7 @@ function genSea(){const R=rng(99);for(const I of ISLES){shapeIsle(I.cx,I.cy,I.rx
       else if(I.id==='shore'){if(r<.09)OBJ[i]=O_PALM}
       else if(I.id==='ruins'){if(r<.07)OBJ[i]=O_PILLAR;else if(r<.12)OBJ[i]=O_WALL;else if(r<.2)OBJ[i]=O_TREE}
       else if(I.id==='light'){if(r<.1)OBJ[i]=O_PINE}
+      else if(I.id==='north'){if(r<.12)OBJ[i]=O_PINE}
       else if(r<(I.id==='shroom'?.35:.14))OBJ[i]=I.id==='shroom'&&r<.22?O_PINE:O_TREE}
     let y=I.cy+I.ry+3;while(y>I.cy&&at(I.cx,y)===SEA)y--;I.dock=[I.cx*TS+8,(y+1)*TS+12]}
   BASE.set(MAP);SPAWN=[ISLE.home.dock[0],ISLE.home.dock[1]+24]}
@@ -2089,6 +2090,7 @@ const CLOTHES=[
  {id:'s_clog',slot:'shoe',th:'รองเท้าไม้',en:'Wooden clogs',shoe:'#a8744c',sty:'shoe',need:{wood:2}},
  {id:'s_shell',slot:'shoe',th:'รองเท้าเปลือกหอย',en:'Shell shoes',shoe:'#ffa6c4',sty:'shoe',need:{shell:2,fiber:1}},
  {id:'s_boot',slot:'shoe',th:'รองเท้าบูท',en:'Rubber boots',shoe:'#3f8f4a',sty:'boot',boot:1,need:{resin:2,fiber:1}}];
+CLOTHES.push({id:'h_snow',slot:'head',th:'หมวกหิมะ',en:'Snow beanie',hat:4,col:['#f2f6f8','#b9d6ea'],need:{fiber:3,icecry:1}},{id:'t_parka',slot:'top',th:'เสื้อกันหนาว',en:'Warm parka',pat:'plain',c:['#f2f6f8','#9fb7c9'],need:{fiber:5,lichen:2}});
 CLOTHES.forEach(c=>{c.cat='cloth';c.cc='cloth';c.at='bench';c.use=[L2(SLOTS.find(s=>s[0]===c.slot),'th')+' · ทำเสร็จใส่ให้เลย · เปลี่ยนได้ในกระเป๋า แท็บแต่งตัว',L2(SLOTS.find(s=>s[0]===c.slot),'en')+' · worn as soon as it\'s made · swap it in the Dress-up tab of your bag'];
   if(c.slot==='head'){c.art=CL_ART['h'+c.hat];c.pal={y:c.col[0],Y:c.col[1]}}
   else if(c.slot==='top'){c.art=CL_ART[c.pat==='plain'?'tee':c.pat];c.pal={c:c.c[0],C:c.c[1],z:c.z||'#fff8ef'}}
@@ -3042,6 +3044,189 @@ setInterval(()=>{try{if(!S||!S.look||CUT.on||dlgOpen||PM.on)return}catch(e){retu
   if(SCN==='home'){bI();bOrphans();const k=Object.keys(S.sites).find(k=>S.sites[k].end<=Date.now());if(k)return builtCut(k)}
   if(S.sailEnd&&!(S.tools&&S.tools.sail)&&Date.now()>=S.sailEnd&&SCN!=='sea'&&S.boatAt===SCN&&DOCK){delete S.sailEnd;S.tools=S.tools||{};S.tools.sail=1;SAILHIDE=true;save();boatCut()}},1000);
 setTimeout(()=>{try{if(S&&S.look)bI()}catch(e){}},1200);
+/* ===== v0.30: บทเกาะดาวเหนือ — เข็มทิศดาว (8 ชม.) · น้ำวน · หอดูดาว · ปริศนาแผ่นหินดาว · จดหมาย ม. ฉบับที่ 6 ===== */
+const O_SPINE=56,O_OBS=57,O_CAVE=58,O_SSLAB=59,O_CRATE=60;
+[O_SPINE,O_OBS,O_CAVE,O_SSLAB,O_CRATE].forEach(o=>BLOCK[o]=1);BIGO[O_OBS]={foot:[3,1]};BIGO[O_CAVE]={foot:[3,1]};
+Object.assign(MCOL,{[O_SPINE]:'#3f8f4a',[O_OBS]:'#c9c2b6',[O_CAVE]:'#8a8378',[O_SSLAB]:'#a8a196',[O_CRATE]:'#a8744c'});
+const NPAL={i:'#e8f4fb',I:'#b9d6ea',j:'#8fb4d4',z:'#5d7c99',x:'#3c3a44',a:'#f2f6f8'};Object.assign(PAL,NPAL);   // สีหิมะ/น้ำแข็ง ใช้กับภาพของเกาะดาวเหนือ
+ISLES.push({id:'north',th:'เกาะดาวเหนือ',en:'North Star Isle',cx:100,cy:9,rx:6,ry:4});ISLE.north=ISLES[ISLES.length-1];
+Object.defineProperty(ISLE.north,'open',{get(){return !!(S&&S.tools&&S.tools.compass)},configurable:true});
+ISZ.north=[60,54];
+// ---- ภาพ ----
+function mkObs(){const W=44,H=66,c=mk(W,H),b=c.getContext('2d'),f=(col,x,y,w,h)=>{b.fillStyle=col;b.fillRect(x,y,w||1,h||1)},cx=22,base=H-1;
+  const tw=30,tx=cx-15,ty=base-30;f('#4a3428',tx-1,ty,tw+2,31);
+  for(let y=ty;y<base;y++)for(let x=tx;x<tx+tw;x++){const row=((y-ty)/5)|0,off=row%2?3:0,edge=((x-tx+off)%7===0)||((y-ty)%5===0);f(edge?'#8a8378':x<tx+5?'#e3ded6':x>tx+tw-7?'#9a938a':'#c9c2b6',x,y)}
+  f('#4a3428',cx-5,base-13,10,13);f('#4a3428',cx-4,base-14,8,1);f('#5e3a22',cx-4,base-12,8,12);f('#7a5034',cx-4,base-12,2,12);f('#e0b080',cx+2,base-6,1,1);
+  f('#4a3428',tx+5,ty+7,4,7);f('#2b3a55',tx+6,ty+8,2,5);f('#4a3428',tx+tw-9,ty+7,4,7);f('#2b3a55',tx+tw-8,ty+8,2,5);
+  f('#4a3428',tx-3,ty-3,tw+6,4);f('#e3ded6',tx-2,ty-2,tw+4,1);f('#a8a196',tx-2,ty-1,tw+4,1);
+  const dy=ty-4;for(let k=0;k<20;k++){const w=Math.round(Math.sqrt(1-(k/20)**2)*14)*2;if(w<=0)continue;const x0=cx-w/2;f('#4a3428',x0-1,dy-k,w+2,1);for(let x=x0;x<x0+w;x++){const u=(x-x0)/w;f(u<.25?'#9fb7c9':u>.75?'#5d7c99':'#7f9bb3',x,dy-k)}}
+  for(let k=0;k<20;k++){const w=Math.round(Math.sqrt(1-(k/20)**2)*14)*2;if(w<=2)continue;f('#4a3428',cx-w/2-1,dy-k,1,1);f('#4a3428',cx+w/2,dy-k,1,1)}
+  f('#2b2230',cx-1,dy-18,4,15);f('#4a3428',cx-3,dy-17,2,14);
+  b.save();b.translate(cx+1,dy-8);b.rotate(-.6);b.fillStyle='#4a3428';b.fillRect(-2,-16,6,18);b.fillStyle='#c8a46a';b.fillRect(-1,-15,4,16);b.fillStyle='#e8cc8a';b.fillRect(-1,-15,1,16);b.fillStyle='#8a6440';b.fillRect(-1,-9,4,2);b.fillStyle='#bfe6f5';b.fillRect(-1,-15,4,1);b.restore();
+  const snow=(x,y,w)=>{f('#fff',x,y,w,1);f('#e8f4fb',x,y+1,w,1)};snow(cx-8,dy-19,8);snow(cx-12,dy-15,5);snow(tx-2,ty-3,8);snow(tx+tw-8,ty-3,10);
+  for(let x=tx-2;x<tx+tw+2;x++){const hg=1+((Math.sin(x*1.3)+1)*1.2|0);f('#e8f4fb',x,base-hg+1,1,hg);f('#fff',x,base-hg+1,1,1)}
+  return c}
+function mkCave(){const W=52,H=40,c=mk(W,H),b=c.getContext('2d'),f=(col,x,y,w,h)=>{b.fillStyle=col;b.fillRect(x,y,w||1,h||1)},R=rng(5);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x-W/2)/(W/2),dy=(H-y)/H,v=dx*dx+(dy*1.05)**2;if(v>1)continue;f(v>.9?'#4a3428':x<W*.35?'#a8a196':x>W*.7?'#6e675e':R()<.15?'#9a938a':'#8a8378',x,y)}
+  for(let y=14;y<H;y++)for(let x=14;x<38;x++){const dx=(x-26)/12,dy=(H-y)/(H-14);if(dx*dx+dy*dy<=1)f('#2b3a55',x,y)}
+  for(let y=16;y<H;y++)for(let x=15;x<37;x++){const dx=(x-26)/11,dy=(H-y)/(H-16);if(dx*dx+dy*dy>1)continue;f(((x+y*2)%9===0)||((x*3-y)%13===0)?'#e8f6fb':(x<22?'#b9d6ea':'#8fb4d4'),x,y)}
+  f('#fff',18,22,1,6);f('#fff',19,21,1,2);f('#fff',30,26,1,4);
+  for(let k=0;k<8;k++){const x=15+k*3,l=2+((k*5)%4);f('#e8f4fb',x,13,2,l);f('#fff',x,13,1,l-1)}
+  for(let x=4;x<W-4;x++){const dx=(x-W/2)/(W/2),y0=Math.round(H-H*Math.sqrt(Math.max(0,1-dx*dx))/1.05);f('#fff',x,y0,1,2);f('#e8f4fb',x,y0+2,1,1)}
+  return c}
+function mkSnowPine(seed){const w=22,h=34,c=mk(w,h),b=c.getContext('2d'),f=(col,x,y,ww,hh2)=>{b.fillStyle=col;b.fillRect(x,y,ww||1,hh2||1)};
+  f('#4a3428',10,h-6,3,6);f('#6e4a32',11,h-6,1,6);const sk=seed%3;
+  for(let t=0;t<4;t++){const top=2+t*6,wd=6+t*4+(sk===1&&t>1?2:0);for(let k=0;k<9;k++){const ww=Math.round(wd*k/8),x0=11-ww/2|0;f('#4a3428',x0-1,top+k,ww+2,1);f(k<2?'#e8f4fb':(k%3===0?'#2f6f4a':'#3f8f4a'),x0,top+k,ww,1);if(k>=2){f('#2f6f4a',x0+ww-2,top+k,2,1);if(k===2)f('#fff',x0,top+k,Math.max(1,ww/3|0),1)}}
+    f('#fff',11-wd/2|0,top+8,wd/2|0,1)}
+  return c}
+function mkCrate(){const c=mk(22,20),b=c.getContext('2d'),f=(col,x,y,w,h)=>{b.fillStyle=col;b.fillRect(x,y,w||1,h||1)};
+  const jar=(x,y)=>{f('#4a3428',x,y,5,8);f('#bfe6f5',x+1,y+2,3,5);f('#e8f6fb',x+1,y+2,1,5);f('#a8744c',x+1,y,3,2)};jar(3,1);jar(8,0);jar(13,2);
+  f('#4a3428',0,7,22,13);f('#a8744c',1,8,20,11);f('#c08a5a',1,8,20,1);f('#7a5236',1,13,20,1);f('#7a5236',1,18,20,1);f('#6e4a32',6,8,1,11);f('#6e4a32',15,8,1,11);f('#fff',0,7,7,1);f('#e8f4fb',14,7,8,1);return c}
+const JARDOWN=()=>spr(["..kkkkkk.","kbkcccwck","kbkcccwck","..kkkkkk."],{c:'#bfe6f5',w:'#e8f6fb'});
+const STARP=[[[-4,-2],[-1,0],[2,-1],[4,2]],[[-3,3],[0,-3],[3,3]],[[-4,-1],[-2,1],[0,-1],[2,1],[4,-3]],[[-3,-3],[-3,2],[2,2]],[[0,-4],[0,0],[-3,3],[3,3]]];
+const STARBIG=STARP.map(p=>p.reduce((m,q,i)=>q[1]<p[m][1]?i:m,0));
+function mkSlab(n,rotq,lit){const pat=STARP[n],c=mk(16,14),b=c.getContext('2d'),f=(col,x,y,w,h)=>{b.fillStyle=col;b.fillRect(x,y,w||1,h||1)};
+  f('#4a3428',0,1,16,13);f('#8a8378',1,2,14,11);f('#a8a196',1,2,14,9);f('#c9c2b6',2,3,12,7);f('#e8f4fb',1,2,14,1);
+  const pts=pat.map(([x,y])=>{let X=x,Y=y;for(let q=0;q<rotq;q++){[X,Y]=[-Y,X]}return [X,Y]}),ln=lit?'#ffe88a':'#6e675e';
+  for(let i=1;i<pts.length;i++){const [a1,b1]=pts[i-1],[a2,b2]=pts[i],m=Math.max(Math.abs(a2-a1),Math.abs(b2-b1))*2;for(let s=0;s<=m;s++)f(ln,Math.round(8+a1+(a2-a1)*s/m),Math.round(7+(b1+(b2-b1)*s/m)*.8))}
+  pts.forEach(([X,Y],i)=>{const xx=Math.round(8+X),yy=Math.round(7+Y*.8),big=i===STARBIG[n];if(lit){f('#ffe88a',xx-1,yy);f('#ffe88a',xx+1,yy);f('#ffe88a',xx,yy-1);f('#ffe88a',xx,yy+1);f('#fff4c2',xx,yy)}else{f('#4a3428',xx,yy);if(big){f('#4a3428',xx-1,yy);f('#4a3428',xx+1,yy);f('#4a3428',xx,yy-1);f('#4a3428',xx,yy+1);f('#fff8ef',xx,yy)}}});
+  return c}
+const COMPASS_ART=["...kkkkk...","..kYyyyYk..",".kYmmymmYk.","kYmmkrkmmYk","kymmkrkmmyk","kymmmkmmmyk","kYmmkSkmmYk",".kYmmSmmYk.","..kYyyyYk..","...kkkkk..."];
+// ---- ของค้นพบ · สัตว์ · เบาะแส ----
+const FINDS30=[
+ {id:'icecry',isl:'north',th:'ผลึกน้ำแข็ง',en:'Ice crystal',art:["....k....","...kik...","..kiIik..",".kiiIjik.","kiIiIjjik",".kiIjjik.","..kijik..","...kik...","....k...."],pal:NPAL,hint:['เกาะดาวเหนือ · ริมผาหิมะ','North Star Isle · along the snowy cliffs']},
+ {id:'snowfl',isl:'north',th:'ดอกไม้หิมะ',en:'Snowdrop',art:["..k.k.k..",".kakakak.","..kaaak..",".kaaykaak","..kaaak..",".k.kgk.k.","....kg...","...kGk...","....k...."],pal:NPAL,hint:['เกาะดาวเหนือ · โผล่พ้นหิมะใต้ต้นสน','North Star Isle · peeking through the snow under the pines']},
+ {id:'meteor',isl:'north',th:'หินดาวตก',en:'Meteorite',art:["..kkkk...",".kxzxxk..","kxzxxuxk.","kxxuxxxk.","kxxxxzxk.",".kxuxxk..","..kkkk..."],pal:NPAL,hint:['เกาะดาวเหนือ · บนเนินใกล้หอดูดาว','North Star Isle · on the hill by the observatory']},
+ {id:'lichen',isl:'north',th:'ไลเคนน้ำแข็ง',en:'Frost lichen',art:["..k.k.k..",".kjkjkjk.","kjIjIjIjk","kjjIjIjjk",".kkkkkkk."],pal:NPAL,hint:['เกาะดาวเหนือ · เกาะอยู่บนก้อนหิน','North Star Isle · growing on the rocks']}];
+FINDS30.forEach(f=>{f.cat='wild';FINDS.push(f);ITEM[f.id]=f});
+const ANIMALS30=[
+ {id:'puffin',isl:'north',beh:'walk',pool:'sand',n:4,th:'นกพัฟฟิน',en:'Puffin',hint:['เกาะดาวเหนือ · เดินต้วมเตี้ยมริมหาด','North Star Isle · waddles along the shore'],art:["....kkk....","...kxxxk...","..kxwwxxk..","..kwekwxk..","kkkowwwxk..","kOooowwxk..",".kkkwwwxxk.","...kwwwxxk.","...kwwwxxk.","....kwwxk..","....kokok..","...kok.kok."],pal:NPAL},
+ {id:'seal',isl:'north',beh:'still',pool:'sand',n:2,th:'แมวน้ำ',en:'Seal',hint:['เกาะดาวเหนือ · นอนอาบแดดบนหาด','North Star Isle · lounging on the beach'],art:["..........kkkk...","........kkSSSSk..","k.....kkSSSSeSSk.","kk..kkSSSsSSSSSxk","kSkkSSsSSSSSSSSk.","kSSSSSSSSSsSkkk..",".kkSSSSSsssskSk..","..kkkssssssSSk..","....kkkkkkkkkk..."]},
+ {id:'afox',isl:'north',beh:'shy',pool:'walk',n:2,th:'จิ้งจอกขาว',en:'Arctic fox',hint:['เกาะดาวเหนือ · ขี้อาย วิ่งหนีเร็ว','North Star Isle · shy and quick to flee'],art:["k...k........","kak.kak.......",".kaaaak.......",".kaekaek......","..kaaaxk....kk","...kkaaakkkkaak","....kaaaaaaaak.","....kaaaaaaak..","....kakak.kak..","....kk.kk.kk..."],pal:NPAL},
+ {id:'share',isl:'north',beh:'dart',pool:'walk',n:3,th:'กระต่ายหิมะ',en:'Snow hare',hint:['เกาะดาวเหนือ · กระโดดหายไปในหิมะ','North Star Isle · hops off into the snow'],art:[".k.k....",".kak....","kaaak...","kaeak...",".kaaakk.",".kaaaaak","kaaaaaak",".kkkkkk."],pal:NPAL}];
+ANIMALS30.forEach(a=>{a.cat='animal';ITEM[a.id]=a;ANIMALS.push(a);ANIMALS11.push(a)});
+const CLUES30=[
+ {id:'starchart',isl:'north',th:'แผนที่ดาว',en:'Star chart',art:["kkkkkkkk","keeeeyek","keyeeeek","keeeyeek","kyeeeeek","keeyeeyk","keeeeeek","kkkkkkkk"],hint:['เกาะดาวเหนือ · ลานแผ่นหินหน้าหอดูดาว','North Star Isle · on the stone court before the observatory'],
+  text:['แผนที่ดาวลายมือเก่า ๆ มีกลุ่มดาวห้ากลุ่ม\n\nข้างล่างเขียนไว้ว่า\n"ดาวที่ไม่เคยขยับอยู่ทางเหนือเสมอ\nดาวดวงใหญ่ที่สุดของทุกกลุ่ม ต้องชี้ขึ้นไปหามัน"','An old hand-drawn star chart with five constellations.\n\nBeneath them, someone wrote:\n"The star that never moves is always to the north.\nThe biggest star of every group must point up toward it."']},
+ {id:'note6',isl:'north',th:'จดหมายในหอดูดาว',en:'Letter in the observatory',art:["kkkkkkkk","kwwwwwmk","kwrrrwmk","kwwwwwmk","kwSSwwmk","kwwwwwmk","kmmmmmmk","kkkkkkkk"],hint:['เกาะดาวเหนือ · บนโต๊ะในหอดูดาว','North Star Isle · on the table in the observatory'],
+  text:['ถ้าเธออ่านจดหมายนี้อยู่ แปลว่าเธอผ่านน้ำวนมาได้ เก่งมากเลย\n\nฉันตามดาวที่ไม่เคยขยับมาจนถึงที่นี่ คืนแรกฉันขึ้นไปส่องกล้องบนหอดูดาว… ไกลออกไปทางเหนือมีแสงเล็ก ๆ อยู่ดวงหนึ่ง มันไม่กะพริบเหมือนหิ่งห้อย มันนิ่ง และอุ่น เหมือนแสงไฟจากหน้าต่างบ้านใครสักคน\n\nที่ท่าเรือมีลังไม้ใส่ขวดเปล่าวางอยู่ ฉันไม่รู้ว่าเป็นของใคร\n\nฉันจะไปต่อ ถ้าเธอเห็นแสงนั้นเหมือนกัน ตามมานะ\n\n— ม.',
+   'If you\'re reading this, you made it through the whirlpools. Well done.\n\nI followed the star that never moves all the way here. On my first night I climbed up to the telescope… far to the north there was a tiny light. It didn\'t blink like the fireflies. It was steady, and warm, like light from someone\'s window.\n\nThere\'s a wooden crate of empty jars down by the dock. I don\'t know whose it is.\n\nI\'m going on. If you see that light too, follow me.\n\n— M.']}];
+CLUES30.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
+// ---- สร้างเกาะ 60×54 ----
+function genNorth(){const R=rng(4242),cx=MW/2,cy=MH/2+2;shapeIsle(cx,cy,MW*.41,MH*.40,3.1,.88);const isG=(x,y)=>at(x,y)===GRASS;
+  const hx=Math.round(cx+2),hy=Math.round(cy-MH*.15);raiseHill(hx,hy,11,7,2.2,isG,true);
+  findSpawn();const sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS);
+  let ob=null;for(let t=0;t<80&&!ob;t++){const x=hx-1+((t%5)-2),y=hy-((t/5)|0)%4;if([0,1,2].every(i=>HGT[x+i+y*MW]===2)&&[0,1,2].every(i=>HGT[x+i+(y+1)*MW]===2)&&putBig(O_OBS,x,y))ob=[x,y]}
+  if(!ob){ob=[hx-1,hy];OBJ[ob[0]+ob[1]*MW]=O_OBS;OBJ[ob[0]+1+ob[1]*MW]=O_FOOT;OBJ[ob[0]+2+ob[1]*MW]=O_FOOT}EXTRA.obs=ob;
+  // ถ้ำน้ำแข็ง: ฝั่งตะวันตกของเกาะ บนพื้นราบ
+  let cave=null,cb=-1;for(let y=3;y<MH-3;y++)for(let x=3;x<MW-5;x++){if(![0,1,2].every(i=>isG(x+i,y)&&!HGT[x+i+y*MW])||!isG(x+1,y+1)||HGT[x+1+(y+1)*MW])continue;const s=-x*1.2-Math.abs(y-cy)*.6-(Math.hypot(x-sx,y-sy)<10?50:0);if(s>cb||!cave){if(cave&&s<=cb)continue;cb=s;cave=[x,y]}}
+  // ของบนเกาะ
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=x+y*MW,m=MAP[i];if(OBJ[i]||isFace(x,y)||(Math.abs(x-sx)<2&&Math.abs(y-sy)<3))continue;
+    if(Math.abs(x-ob[0]-1)<5&&y>=ob[1]-2&&y<=ob[1]+4)continue;if(cave&&Math.abs(x-cave[0]-1)<4&&y>=cave[1]-3&&y<=cave[1]+3)continue;const r=R();
+    if(m===GRASS){if(r<.085)OBJ[i]=O_SPINE;else if(r<.11)OBJ[i]=O_ROCK}else if(m===SAND&&r<.05)OBJ[i]=O_ROCK}
+  if(cave&&putBig(O_CAVE,cave[0],cave[1]))EXTRA.cave=cave;else EXTRA.cave=null;
+  pathToView(sx,sy,ob[0]+1,ob[1]+1,true);OBJ[ob[0]+1+(ob[1]+1)*MW]=0;
+  // ลานแผ่นหิน 5 แผ่น (เว้นช่องให้เดินผ่าน) ใต้หอดูดาว
+  let sl=null,sb=-1e9;const okT=(x,y,h)=>inb(x,y)&&walkable(x,y)&&!OBJ[x+y*MW]&&MAP[x+y*MW]!==PATH&&!isFace(x,y)&&hgt(x,y)===h&&walkable(x,y+1)&&!isFace(x,y+1)&&hgt(x,y-1)===h&&!isFace(x,y-1)&&[[0,1],[1,0],[-1,0],[0,-1]].every(([a,c])=>obj(x+a,y+c)!==O_STAIR&&at(x+a,y+c)!==PATH);
+  for(let y=ob[1]+2;y<=ob[1]+9;y++)for(let x0=ob[0]-8;x0<=ob[0]+3;x0++){const h=hgt(x0,y);let ok=true;for(let k=0;k<5&&ok;k++)ok=okT(x0+k*2,y,h);if(!ok)continue;const sc=-Math.abs(x0+4-ob[0]-1)-Math.abs(y-ob[1]-3)*1.5;if(sc>sb){sb=sc;sl=[0,1,2,3,4].map(k=>[x0+k*2,y])}}
+  if(!sl){sl=[];for(let y=ob[1]+2;y<MH-2&&sl.length<5;y++)for(let x=ob[0]-10;x<ob[0]+12&&sl.length<5;x+=2)if(okT(x,y,hgt(x,y)))sl.push([x,y])}
+  for(const [x,y] of sl)OBJ[x+y*MW]=O_SSLAB;EXTRA.slabs=sl;
+  // ลังขวดเปล่าข้างท่า
+  let cr=null;for(let r=2;r<7&&!cr;r++)for(const [a,b] of [[r,0],[-r,0],[r,-1],[-r,-1],[r,-2],[-r,-2]]){const x=sx+a,y=sy+b;if(inb(x,y)&&!OBJ[x+y*MW]&&walkable(x,y)&&!HGT[x+y*MW]&&at(x,y)===SAND){OBJ[x+y*MW]=O_CRATE;cr=[x,y];break}}EXTRA.crate=cr;
+  BASE.set(MAP);marshConnect(sx,sy);EXTRA.view=[ob[0]+1,ob[1]+1];
+  // รอยเท้าสามนิ้ว: จากหาดฝั่งตะวันออก ไปหยุดที่ปากถ้ำ
+  EXTRA.nprints=[];if(EXTRA.cave){let bb=null,bd=-1;for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(at(x,y)!==SAND||OBJ[x+y*MW]||HGT[x+y*MW])continue;if(![[0,1],[1,0],[-1,0],[0,-1]].some(([a,c])=>at(x+a,y+c)===SEA))continue;const d=x*2-Math.abs(y-cy);if(d>bd){bd=d;bb=[x,y]}}
+    const gx=EXTRA.cave[0]+1,gy=EXTRA.cave[1]+1;if(bb){const {D,PR}=bfs(gx,gy),tgt=bb[0]+bb[1]*MW;if(D[tgt]>=0){const path=[];let c=tgt;while(c>=0&&path.length<500){path.push(c);if(c===gx+gy*MW)break;c=PR[c]}
+      for(let k=0;k<path.length-1;k++){const a=path[k],n=path[k+1],x=a%MW,y=(a/MW)|0,dx=(n%MW)-x,dy=((n/MW)|0)-y,dir=dy<0?0:dx>0?1:dy>0?2:3,side=k%2?1:-1;if(OBJ[a]===O_STAIR)continue;EXTRA.nprints.push([x*TS+8+(dy?side*3:0),y*TS+9+(dx?side*2:0),dir])}}}}
+  EXTRA.finds=pickFinds(sx,sy,R,[['starchart',(x,y)=>EXTRA.slabs.some(([a,c])=>Math.abs(x-a)<=1&&y===c+1)],['meteor',(x,y)=>hgt(x,y)>=1&&Math.hypot(x-ob[0],y-ob[1])<9],['snowfl',(x,y)=>adjO(x,y,O_SPINE)],['lichen',(x,y)=>adjO(x,y,O_ROCK)],['icecry',(x,y)=>[[0,1],[1,0],[-1,0],[0,-1]].some(([a,c])=>isFace(x+a,y+c)||hgt(x+a,y+c)!==hgt(x,y))]])}
+// ---- สีพื้นหิมะ ----
+const WC_SNOW={g:hex('#eef5fa'),gl:hex('#ffffff'),gd:hex('#dde9f2'),edge:hex('#cbdcea'),edge2:hex('#b8cde0'),sand:hex('#e8dfcc'),sand2:hex('#ddd3bd'),wet:hex('#b9ab8e'),pa:hex('#d9cdb8'),pa2:hex('#cbbfa8'),pae:hex('#bfb29a')};
+{const pr0=paintRegion;paintRegion=function(a,b,c,d){if(GEN!=='north')return pr0(a,b,c,d);const keep={};for(const k in WC_SNOW){keep[k]=WC[k];WC[k]=WC_SNOW[k]}try{pr0(a,b,c,d)}finally{Object.assign(WC,keep)}}}
+{const td0=tileDecor11;tileDecor11=function(b,x,y,i,t,X,Y,R){if(GEN==='north'&&t===GRASS){for(let k=0;k<4;k++){b.fillStyle=['#d4e3ee','#c6d9e8','#ffffff'][(R()*3)|0];b.fillRect(X+((R()*15)|0),Y+((R()*15)|0),R()<.3?2:1,1)}
+    if(R()<.08){const fx=X+3+((R()*10)|0),fy=Y+3+((R()*10)|0);b.fillStyle='#bfe6f5';b.fillRect(fx,fy,1,1);b.fillStyle='#fff';b.fillRect(fx-1,fy,1,1);b.fillRect(fx+1,fy,1,1)}return true}
+  return td0(b,x,y,i,t,X,Y,R)}}
+// ---- วาดของ ----
+let NSL={};
+{const d30=drawObj11;drawObj11=function(x,y,o,list,Lt){const X=x*TS+8,Y=y*TS+14;
+  if(o===O_SPINE){list.push([Y,()=>{if(!OS.spines)OS.spines=[0,1,2].map(mkSnowPine);const s=OS.spines[hh(x*7+y*13)%3];castShadow(X,Y-1,12,28,Lt);ds(s,X,Y+1)}]);return}
+  if(o===O_OBS){const XX=x*TS+24;list.push([Y,()=>{if(!OS.obs)OS.obs=mkObs();castShadow(XX,Y-1,34,52,Lt);ds(OS.obs,XX,Y+1);
+    if(pzS().north&&Lt.dark>.2){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,Lt.dark*1.2)*.7;g.drawImage(OS.glow,XX-6-24,Y-24-24,48,48);g.globalAlpha=1;g.restore();g.fillStyle='#ffd98a';g.fillRect(XX-9,Y-22,2,5);g.fillRect(XX+7,Y-22,2,5)}}]);return}
+  if(o===O_CAVE){const XX=x*TS+24;list.push([Y,()=>{if(!OS.cave)OS.cave=mkCave();ds(OS.cave,XX,Y+2)}]);return}
+  if(o===O_CRATE){list.push([Y,()=>{if(!OS.crate){OS.crate=mkCrate();OS.jard=JARDOWN()}castShadow(X,Y-1,18,8,Lt);ds(OS.crate,X,Y+1);g.drawImage(OS.jard,X+10,Y-4)}]);return}
+  if(o===O_SSLAB){list.push([Y-6,()=>{const sl=EXTRA.slabs||[],n=sl.findIndex(([a,b])=>a===x&&b===y);if(n<0)return;const s=pzS(),rot=(s.nrot||NROT0)[n],lit=!!s.north,k=n+':'+rot+':'+(lit?1:0);if(!NSL[k])NSL[k]=mkSlab(n,rot,lit);
+    g.drawImage(NSL[k],X-8,y*TS+1);if(lit){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35+.15*Math.sin(T*2+n);g.drawImage(OS.glow,X-20,y*TS-12,40,40);g.restore()}}]);return}
+  return d30(x,y,o,list,Lt)}}
+// ---- ปริศนาแผ่นหินดาว ----
+const NROT0=[1,3,2,1,3];
+function slabTap(n){const s=pzS();if(s.north)return toast(L('แผ่นหินเรืองแสงอยู่… ดาวทุกกลุ่มชี้ไปทางเหนือแล้ว','The stones glow… every constellation points north'),2600);
+  s.nrot=s.nrot||NROT0.slice();s.nrot[n]=(s.nrot[n]+1)%4;save();if(AC&&S.sound)tone(330+n*60,.12,'triangle',.06);const [x,y]=EXTRA.slabs[n];for(let k=0;k<3;k++)part('puff',x*TS+8+(Math.random()-.5)*12,y*TS+12,{vy:-6,vx:(Math.random()-.5)*8,life:.6,c:'rgba(235,240,245,.8)'});
+  if(s.nrot.every(r=>r===0)){s.north=1;save();setTimeout(()=>{if(AC&&S.sound)[523,659,784,988,1175].forEach((f,k)=>tone(f,.5,'sine',.06,k*.14));sfx('found');
+    for(const [a,b] of EXTRA.slabs)for(let k=0;k<6;k++)part('spark',a*TS+8,b*TS+6,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.9});
+    setTimeout(()=>dialog(`<div class="found"><small>${L('แผ่นหินดาว','Star stones')}</small><b>${L('ดาวทุกกลุ่มชี้ไปทางเหนือ','Every constellation points north')}</b><p>${L('แผ่นหินทั้งห้าเรืองแสงพร้อมกัน… ได้ยินเสียงกลไกดังกึกในหอดูดาว ประตูเปิดออกแล้ว','All five stones light up at once… something clunks inside the observatory. The door swings open')}</p></div>`,[[t('ok'),'y',null]]),900)},350)}}
+function obsTap(){const s=pzS();if(!s.north){toast(L('ประตูหอดูดาวล็อกอยู่… ลานหน้าหอมีแผ่นหินสลักรูปดาวห้าแผ่น','The observatory door is locked… five carved star stones lie in the court out front'),3600);return}
+  const go=()=>scopeView();if(light().dark<=.3||rainNow()){if(!NIGHT.on)return nightBegin(L('รอให้ฟ้ามืดอยู่ในหอดูดาว','You wait in the observatory for dark'),go)}go()}
+function scopeURL(){const W=120,H=120,c=mk(W,H),b=c.getContext('2d'),R=rng(31);b.fillStyle='#0d1530';b.fillRect(0,0,W,H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=Math.hypot(x-60,y-60);if(v>58)continue;if(R()<.012){b.fillStyle=R()<.3?'#fff4c2':'#cfe0ff';b.fillRect(x,y,1,1)}}
+  b.fillStyle='#fff';b.fillRect(59,18,2,2);b.fillStyle='rgba(255,255,255,.5)';b.fillRect(58,19,4,1);b.fillRect(60,17,1,4);
+  b.fillStyle='#1b2848';b.fillRect(0,92,W,28);b.fillStyle='#2a3a5c';for(let x=0;x<W;x++){const h=3+Math.round(2*Math.sin(x*.21)+Math.sin(x*.07)*2);b.fillRect(x,92-h,1,h)}
+  const gr=b.createRadialGradient(74,86,0,74,86,9);gr.addColorStop(0,'rgba(255,200,110,.9)');gr.addColorStop(1,'rgba(255,200,110,0)');b.fillStyle=gr;b.fillRect(64,76,20,20);b.fillStyle='#ffd98a';b.fillRect(73,85,2,2);
+  const o=mk(W,H),q=o.getContext('2d');q.beginPath();q.arc(60,60,58,0,6.283);q.clip();q.drawImage(c,0,0);q.strokeStyle='#4a3428';q.lineWidth=3;q.beginPath();q.arc(60,60,58,0,6.283);q.stroke();return o.toDataURL()}
+function scopeView(){sfx('pop');const after=()=>{const fin=()=>{if(NIGHT.on)nightEnd()};if(!found('note6')){setTimeout(()=>{gainClue('note6');const w=()=>{if(dlgOpen)return setTimeout(w,500);fin()};setTimeout(w,800)},300)}else fin()};
+  dialog(`<div class="found"><small>${L('กล้องส่องดาว','The telescope')}</small><img src="${scopeURL()}" alt="" style="width:180px;image-rendering:pixelated;border-radius:50%"><p>${L('ดาวที่ไม่เคยขยับส่องสว่างอยู่ตรงกลาง… และไกลออกไปใต้ดาวดวงนั้น มีแสงสีส้มดวงเล็ก ๆ นิ่ง ๆ อุ่น ๆ ไม่กะพริบ','The star that never moves shines at the center… and far below it, a tiny orange light. Steady, warm, not blinking')}</p></div>`,[[t('ok'),'y',after]])}
+PZTAP.north=(tx,ty)=>{for(const [x,y] of [[tx,ty],[tx,ty+1],[tx,ty+2]]){if(!inb(x,y))continue;const o=obj(x,y),an=o===O_FOOT?anchorOf(x,y):[x,y];if(!an)continue;const ao=obj(an[0],an[1]);
+    if(ao===O_OBS){const dx=an[0]+1,dy=an[1]+1;if(pzGo(dx,dy,{k:'pz',f:'obs'},30))obsTap();return true}
+    if(ao===O_CAVE){const dx=an[0]+1,dy=an[1]+1;if(pzGo(dx,dy,{k:'pz',f:'cave'},34))caveTap();return true}
+    if(ao===O_CRATE&&y===ty){if(pzGo(an[0],an[1],{k:'pz',f:'crate'},34))crateTap();return true}
+    if(ao===O_SSLAB&&y===ty){const n=(EXTRA.slabs||[]).findIndex(([a,b])=>a===an[0]&&b===an[1]);if(n>=0){if(pzGo(an[0],an[1],{k:'pz',f:'slab',n},34))slabTap(n);return true}}}
+  return false};
+Object.assign(PZACT,{obs:()=>obsTap(),cave:()=>caveTap(),crate:()=>crateTap(),slab:a=>slabTap(a.n)});
+function caveTap(){S.caveSeen=1;save();toast(L('ปากถ้ำถูกกำแพงน้ำแข็งปิดไว้… รอยเท้าสามนิ้วหยุดอยู่ตรงนี้พอดี','A wall of ice seals the cave mouth… the three-toed footprints stop right here'),4200)}
+function crateTap(){toast(L('ลังไม้ใส่ขวดโหลเปล่า… หน้าตาคุ้น ๆ แฮะ','A wooden crate of empty jars… they look oddly familiar'),3400)}
+// รอยเท้าบนหิมะ
+{const dd1=drawDrops;drawDrops=function(){if(SCN==='north'&&EXTRA.nprints){g.globalAlpha=.4;for(const [x,y,d] of EXTRA.nprints){if(!inView(x,y,8))continue;const tx=x/TS|0,ty=y/TS|0;if(FOG&&!FOG[tx+ty*MW])continue;g.drawImage(FPS[d],x-2,y-2)}g.globalAlpha=1}dd1()}}
+setInterval(()=>{try{if(SCN!=='north'||!EXTRA.nprints||S.npSeen||CUT.on)return;for(const [x,y] of EXTRA.nprints)if(Math.hypot(x-P.x,y-P.y)<26){S.npSeen=1;save();toast(L('รอยเท้าสามนิ้วบนหิมะ… อีกแล้ว ลองเดินตามไปดู','Three-toed footprints in the snow… again. Try following them'),4200);break}}catch(e){}},600);
+// มาถึงครั้งแรก + สัตว์
+{const h30=sceneHook12;sceneHook12=function(id){h30(id);if(id!=='north')return;if(!EXTRA.anim){EXTRA.anim=1;AN.push(...spawnG('north'))}
+  FOG.fill(1);S.fog=S.fog||{};S.fog.north=fogStr();S.views=S.views||{};S.views.north=1;
+  if(!S.northSeen){S.northSeen=1;save();setTimeout(()=>startTour({cap:nm(ISLE.north),sub:L('ใต้ดาวที่ไม่เคยขยับ…','Beneath the star that never moves…'),done:()=>toast(L('หนาวจัง… บนเนินมีหอดูดาวเก่า ๆ','So cold… there\'s an old observatory up on the hill'),3800)}),1500)}}}
+// ---- เข็มทิศดาว + หางเสือเหล็ก (อัพเกรดเรือ · 8 ชม.) ----
+BUILDT.comp=8*36e5;const COMP_NEED={scrap:4,resin:3,amber:2,seaglass:2};
+const compNeedTxt=()=>Object.keys(COMP_NEED).map(k=>`${nmOf(k)} ${invG(k)}/${COMP_NEED[k]}`).join(' · ');
+const compOK=()=>found('fullmap')&&S.tools&&S.tools.sail&&!S.tools.compass&&!S.compEnd;
+const compReady=()=>compOK()&&Object.keys(COMP_NEED).every(k=>invG(k)>=COMP_NEED[k]);
+let COMPSP=null;const compSp=()=>COMPSP||(COMPSP=spr(COMPASS_ART));
+{const sr1=sailReady;sailReady=function(){return sr1()||compReady()}}
+{const su1=sailUpDialog;sailUpDialog=function(){if(!compReady())return su1();sfx('pop');
+  dialog(`<div class="found"><small>${L('อัพเกรดเรือ','Boat upgrade')}</small><img src="${bigURL(compSp(),6)}" alt=""><b>${L('เข็มทิศดาว + หางเสือเหล็ก','Star compass + iron rudder')}</b><p>${L('เข็มทิศชี้ไปหาดาวที่ไม่เคยขยับ · หางเสือเหล็กพาเรือฝ่าน้ำวนทางเหนือได้','The compass points to the star that never moves · the iron rudder lets you steer through the northern whirlpools')}</p><p><small>${compNeedTxt()}</small></p><p><b>${L('ใช้เวลาสร้าง 8 ชั่วโมง · ระหว่างนี้ใช้เรือได้ตามปกติ','Takes 8 hours to build · you can still use the boat meanwhile')}</b></p></div>`,
+    [[L('ยังก่อน','Not yet'),'w',null],[L('เริ่มสร้าง','Start building'),'y',()=>{if(!compReady())return;for(const k in COMP_NEED)useG(k,COMP_NEED[k]);S.compEnd=Date.now()+BUILDT.comp;save();sfx('chop');setTimeout(()=>toast(L('เริ่มติดเข็มทิศดาวแล้ว · เสร็จในอีก 8 ชม.','Started fitting the star compass · ready in 8h'),3400),300)}]])}}
+{const sn1=sailNeedHTML;sailNeedHTML=function(){if(S.tools&&S.tools.sail&&found('fullmap')&&!S.tools.compass){
+    if(S.compEnd)return `<p class="sneed"><b>${L('กำลังติดเข็มทิศดาว…','Fitting the star compass…')}</b><br><small>${L(`อีก ${fmtLeft(S.compEnd-Date.now())}`,`${fmtLeft(S.compEnd-Date.now())} left`)}</small></p>`;
+    return `<p class="sneed"><b>${L('อัพเกรด: เข็มทิศดาว + หางเสือเหล็ก','Upgrade: star compass + iron rudder')}</b><br><small>${compNeedTxt()}</small><br><small>${L('ไว้ฝ่าน้ำวนไปเกาะทางเหนือ · ของครบแล้วจะมีไอคอนที่เรือ','For the whirlpools to the north · an icon appears on the boat when you have everything')}</small></p>`}
+  return sn1()}}
+{const db1=drawBoat;drawBoat=function(x,wy,left,riders){if(SCN==='sea'&&riders)drawWhirls();db1(x,wy,left,riders);const X=Math.round(x),Y=Math.round(wy);
+  if(S.compEnd&&!(S.tools&&S.tools.compass)&&!riders&&SCN!=='sea'){const p=Math.min(1,Math.max(0,1-(S.compEnd-Date.now())/BUILDT.comp)),bb=Math.round(Math.sin(T*3)*1.5);g.drawImage(compSp(),X-5,Y-58+bb);const bw=22,bx=X-11,by=Y-46;g.fillStyle='#4a3428';g.fillRect(bx-1,by-1,bw+2,5);g.fillStyle='#fff4dc';g.fillRect(bx,by,bw,3);g.fillStyle='#7cc46c';g.fillRect(bx,by,Math.max(1,Math.round(bw*p)),3)}
+  if(S.tools&&S.tools.compass&&SCN==='sea'&&riders){const I=ISLE.north,dx=I.cx*TS+8-P.x,dy=I.cy*TS+8-P.y,d=Math.hypot(dx,dy);if(d>16*TS){const a=Math.atan2(dy,dx),ax=X+Math.cos(a)*26,ay=Y-10+Math.sin(a)*20;g.fillStyle='#4a3428';g.fillRect(Math.round(ax)-2,Math.round(ay)-2,5,5);g.fillStyle='#ffd75e';g.fillRect(Math.round(ax)-1,Math.round(ay)-1,3,3);g.fillStyle='#fff4c2';g.fillRect(Math.round(ax),Math.round(ay)-1,1,1)}}}}
+setInterval(()=>{try{if(!S||!S.look||CUT.on||dlgOpen||!S.compEnd||(S.tools&&S.tools.compass))return}catch(e){return}
+  if(Date.now()>=S.compEnd&&SCN!=='sea'&&S.boatAt===SCN&&DOCK){delete S.compEnd;S.tools.compass=1;save();sfx('found');
+    dialog(`<div class="found"><small>${L('อัพเกรดเรือ','Boat upgrade')}</small><img src="${bigURL(compSp(),6)}" alt=""><b>${L('ติดเข็มทิศดาวเสร็จแล้ว!','The star compass is ready!')}</b><p>${L('เข็มทิศชี้ไปทางเหนือ ใต้ดาวที่ไม่เคยขยับ… ระวังน้ำวนด้วยนะ ผ่านช่วงที่มันสงบ','It points north, beneath the star that never moves… mind the whirlpools — cross while they\'re calm')}</p></div>`,[[t('ok'),'y',null]])}},1000);
+// ---- น้ำวนรอบเกาะดาวเหนือ ----
+const WHIRL=(()=>{const I=ISLE.north,out=[];for(let k=0;k<9;k++){const a=(-40+k*32.5)*Math.PI/180;out.push({x:(I.cx+Math.cos(a)*11.5)*TS+8,y:(I.cy+Math.sin(a)*9.5)*TS+8,ph:k*2.3})}return out})();
+const WP=7,WON=4.4;
+const whirlS=(w,t)=>{const m=(t+w.ph)%WP;return m<WON?Math.min(1,m/.6,(WON-m)/.6):0};   // 0 สงบ → 1 แรง
+const WFR=[];function drawWhirls(){if(!ISLE.north.open)return;if(!WFR.length)for(let k=0;k<6;k++)WFR.push(mkWhirl(k/6*Math.PI*2/2.2,56));
+  for(const w of WHIRL){if(!inView(w.x,w.y,60))continue;const s=whirlS(w,T),fr=WFR[Math.floor(T*8)%6],sz=Math.round(20+36*s);g.globalAlpha=.35+.65*s;g.drawImage(fr,Math.round(w.x-sz/2),Math.round(w.y-sz/2.5),sz,Math.round(sz*.8));g.globalAlpha=1}}
+function mkWhirl(t,S2){const c=mk(S2,S2),b=c.getContext('2d'),cx=S2/2,cy=S2/2;
+  for(let y=0;y<S2;y++)for(let x=0;x<S2;x++){const dx=(x-cx)/(S2/2),dy=(y-cy)/(S2/2)*1.25,d=Math.hypot(dx,dy);if(d>1)continue;const a=Math.atan2(dy,dx),sp=(a+d*7-t*2.2)%(Math.PI*2),arm=Math.sin(sp*3);
+    const col=d<.16?'#123a5c':d<.4?(arm>.2?'#2a6f9e':'#1c557f'):(arm>.55?'#bfe6f5':arm>.1?'#5aa9d6':'#3d86c6');if(d>.82&&arm<.3)continue;b.fillStyle=col;b.fillRect(x,y,1,1)}
+  for(let k=0;k<26;k++){const d=.3+k/26*.65,a=-t*2+k*.9;b.fillStyle='#fff8ef';b.fillRect(Math.round(cx+Math.cos(a)*d*S2/2),Math.round(cy+Math.sin(a)*d*S2/2/1.25),k%3?1:2,1)}return c}
+let whirlWarn=0;
+{const s30=sailUpdate;sailUpdate=function(dt){s30(dt);if(SCN!=='sea')return;const I=ISLE.north;
+  if(!I.open){const dx=P.x/TS-I.cx,dy=P.y/TS-I.cy,d=Math.hypot(dx/(I.rx+7),dy/(I.ry+7));if(d<1){const a=Math.atan2(dy,dx);P.x+=Math.cos(a)*40*dt;P.y+=Math.sin(a)*40*dt;SAIL.vx=Math.cos(a)*50;SAIL.vy=Math.sin(a)*50;
+      if(Date.now()-fogWarnT>6000){fogWarnT=Date.now();toast(found('fullmap')?L('หมอกหนาและมีน้ำวน… ต้องมีเข็มทิศดาวนำทาง (แตะเรือที่ท่าเพื่อดูของที่ต้องใช้)','Thick fog and whirlpools… you need a star compass (tap your docked boat to see what it needs)'):L('คลื่นแรงดันเรือกลับ… หมอกหนาเกินไป','The waves push you back… the fog is too thick'),3800)}}return}
+  for(const w of WHIRL){const s=whirlS(w,T);if(s<=0)continue;const dx=w.x-P.x,dy=(w.y-P.y)*1.2,d=Math.hypot(dx,dy),R=TS*(1.4+2.8*s);if(d>R)continue;
+    const k=1-d/R,ax=dx/(d||1),ay=dy/(d||1);SAIL.vx+=(ax*120+(-ay)*90)*k*s*dt;SAIL.vy+=(ay*120+ax*90)*k*s*dt;
+    if(d<TS*.9&&s>.5){const out=Math.atan2(w.y-I.cy*TS,w.x-I.cx*TS);P.x=w.x+Math.cos(out)*TS*5;P.y=w.y+Math.sin(out)*TS*4;SAIL.vx=Math.cos(out)*60;SAIL.vy=Math.sin(out)*60;sfx('pop');
+      if(Date.now()-whirlWarn>4000){whirlWarn=Date.now();toast(L('น้ำวนหมุนเรือแล้วพัดออกมา… รอให้มันสงบก่อนค่อยผ่าน','The whirlpool spins you round and spits you out… wait for it to calm down'),3400)}}}}}
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -3243,7 +3428,7 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={BUILDT,bSite,builtCut,bI,fmtLeft,placeAt:(...a)=>placeAt(...a),firstLeft,rainSailMsg,rainNow:()=>rainNow(),NIGHT,nightBegin,nightEnd,skyCut,get HOURO(){return HOUR_OVERRIDE},get Tm(){return T},PZACT,PZTAP,FROG,frogTap,frogSing,digAt,moundDig,slabOpen,sigOpen,sigSend,glowTap,pzS,handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+window.__g2={WHIRL,whirlS,slabTap,obsTap,scopeView,caveTap,crateTap,compReady,genNorth,get NROT0(){return NROT0},BUILDT,bSite,builtCut,bI,fmtLeft,placeAt:(...a)=>placeAt(...a),firstLeft,rainSailMsg,rainNow:()=>rainNow(),NIGHT,nightBegin,nightEnd,skyCut,get HOURO(){return HOUR_OVERRIDE},get Tm(){return T},PZACT,PZTAP,FROG,frogTap,frogSing,digAt,moundDig,slabOpen,sigOpen,sigSend,glowTap,pzS,handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
   set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},get MH(){return MH},walkable,useScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
   stroke(tool,pts,size){PM.tool=tool;PM.size=size||1;strokeBegin(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++){paintLine(PM.last[0],PM.last[1],pts[k][0],pts[k][1]);PM.last=pts[k]}strokeEnd(false);flushDirty()},

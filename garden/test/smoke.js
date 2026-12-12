@@ -4,7 +4,7 @@
 const {chromium,devices}=require('playwright');const path=require('path'),fs=require('fs');
 const LANG=process.argv[2]||'th',OUT=process.argv[3]||'/tmp/garden-smoke';fs.mkdirSync(OUT,{recursive:true});
 const URL='file://'+path.resolve(__dirname,'../v2/index.html');
-const ISL=['home','marsh','shroom','shore','desert','ruins','light','fly'];
+const ISL=['home','marsh','shroom','shore','desert','ruins','light','fly','north'];
 const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  ✗',k,m)};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();
   let phase='boot';p.on('pageerror',e=>bad(phase,'pageerror: '+e.message));p.on('console',m=>{if(m.type()==='error')bad(phase,'console: '+m.text())});

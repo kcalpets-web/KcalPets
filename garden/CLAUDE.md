@@ -15,7 +15,7 @@
 - แก้ระบบเดิม: ห่อฟังก์ชัน `{const f0=fn;fn=function(...){…f0(...)}}` (ห่อซ้อนได้หลายชั้น) · ห้ามประกาศ `function` ชื่อเดิมซ้ำ (ทับทั้งตัว + ตัวเก่ากลายเป็นโค้ดตาย — ล้างไปแล้วใน v0.27)
   - ที่ถูกห่อบ่อย: gatherTap sceneHook12 drawObj11 drawGlows drawDrops drawBoat cutCam endTour
 - แตะ: `gatherTap(tx,ty)` คืน true = จัดการแล้ว · ให้เดินไปก่อน: `P.path=planAdj(x,y)` + `P.act={k:'…'}` แล้วเพิ่ม `else if(a.k==='…')` ในตัวจัดการ act (มี `'pz'` → `PZACT[f]` ให้ใช้)
-- ของบนแผนที่ `OBJ` (id ถัดไป = **56**) · `BLOCK[o]=1` กันทาง · `MCOL[o]` สีแผนที่ย่อ · วาดผ่าน `drawObj11` (`list.push([Ysort,()=>…])`) · ภาพ `spr(rows,PAL)` + `ds(sprite,x,bottomY)`
+- ของบนแผนที่ `OBJ` (id ถัดไป = **61**) · `BLOCK[o]=1` กันทาง · `MCOL[o]` สีแผนที่ย่อ · วาดผ่าน `drawObj11` (`list.push([Ysort,()=>…])`) · ภาพ `spr(rows,PAL)` + `ds(sprite,x,bottomY)`
 - เบาะแส/กระดาษ: push เข้า `CLUES` + `ITEM` (cat 'clue') → `gainClue(id)` · ปริศนาในขวด: `PUZZLES.push({id,ok})`
 - ข้อความทุกจุดใช้ `L(ไทย,อังกฤษ)` · โหมดอังกฤษห้ามมีไทย (ยกเว้นปุ่ม "ไทย")
 
@@ -188,6 +188,17 @@ NODE_PATH=$(npm root -g) node garden/test/smoke.js en /tmp/gs   # เหมื�
   - ครบเวลา + อยู่เกาะบ้าน → `builtCut` (CUT.mode 'built' 3.6 วิ) → `S.done[id]++`
   - เซฟเก่า: `bI()` นับของที่มีอยู่แล้ว (`S.made`) เป็นสร้างเสร็จ
 - เรือใบ: `sailUpDialog` ใหม่ ปุ่ม "เริ่มสร้าง" → `S.sailEnd` · `sailReady` = false ระหว่างรอ · เรือมีเสา+ใบค่อย ๆ ขึ้น + แถบ · ไดอะล็อกออกเรือบอกเวลาที่เหลือ (`sailNeedHTML`) · ครบเวลา + อยู่ที่ท่าเรือ (ไม่ใช่กลางทะเล) → `boatCut` + `S.tools.sail`
+
+## v0.30 (m27) · บทเกาะดาวเหนือ
+- ISLES `north` (cx100 cy9 · มุมบนขวาของทะเล) · เปิดเมื่อ `S.tools.compass` · ISZ 60×54 · `genNorth()` · พื้นหิมะ = สลับสี `WC_SNOW` ใน `paintRegion` + ลาย `tileDecor11` + ขอบผา (`SN` ใน drawCliff) · ไม่วาดหญ้าไหวบนเกาะนี้
+- อัพเกรดเรือ "เข็มทิศดาว + หางเสือเหล็ก" (เจอ `fullmap` + มีเรือใบ · `COMP_NEED` scrap4 resin3 amber2 seaglass2 · 8 ชม. `S.compEnd`) · ใช้ไดอะล็อก/ไอคอนเดียวกับเรือใบ (ห่อ sailReady/sailUpDialog/sailNeedHTML) · เสร็จ + อยู่ที่ท่า → ไดอะล็อก · ในทะเลมีดาวชี้ทางเมื่อไกล
+- น้ำวน 9 วง `WHIRL` ล้อมเกาะ (วงรีรัศมี ~11×9.5 ช่อง) · รอบ 7 วิ แรง 4.4 วิ (`whirlS`) · เข้าใกล้ = ดูด+หมุน · ถึงกลาง = พัดออกนอกวง + toast · ไม่มีเข็มทิศ = หมอกดันกลับ
+- OBJ 56–60: SPINE (สนหิมะ) OBS (หอดูดาว 3×1) CAVE (ถ้ำน้ำแข็ง 3×1) SSLAB (แผ่นหินดาว) CRATE (ลังขวดเปล่า) · id ถัดไป = **61** · สีหิมะเพิ่มใน `PAL` (i I j z x a)
+- ปริศนา: แผ่นหิน 5 แผ่น (เว้นช่อง) แตะ = หมุน 90° (`S.pz.nrot`) · ถูก = ดาวดวงใหญ่ (`STARBIG`) อยู่บนสุดทุกแผ่น (เบาะแส `starchart`) → `S.pz.north=1` ประตูหอเปิด
+- หอดูดาว: ล็อก → แก้แล้วแตะ = ส่องกล้อง (กลางวัน/ฝน → `nightBegin` ก่อน) · ภาพในกล้อง `scopeURL` (ดาวเหนือ + แสงสีส้มนิ่ง ๆ) → ได้ `note6` (จดหมาย ม. ฉบับที่ 6 ผู้ออกแบบอนุมัติ) → รุ่งเช้า
+- รอยเท้าสามนิ้ว `EXTRA.nprints` จากหาดตะวันออก → ปากถ้ำ (ปิดด้วยน้ำแข็ง ไม่เฉลย) · ลังขวดเปล่าข้างท่า (ไม่บอกเจ้าของ)
+- ของค้นพบ 4 (icecry snowfl meteor lichen) · สัตว์ 4 (puffin seal afox share) · เสื้อผ้าใหม่ h_snow (ผลึกน้ำแข็ง) t_parka (ไลเคน)
+- ทดสอบ smoke เพิ่มเกาะ north แล้ว
 
 ## ข้อควรระวัง (ทั้งสองเวอร์ชัน)
 - `sw.js` ที่ราก (ของ Luthonia) ข้าม path `/garden` แล้ว (11 ธ.ค. 2026) · เว็บจริง: https://kcalpets-web.github.io/KcalPets/garden/ (อัปเดตเมื่อ push ขึ้น main) · ลิงก์ผู้เล่น claude.ai: https://claude.ai/artifact/2jFJxm8eJ3uRTmUTt1b53D
