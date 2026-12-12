@@ -43,7 +43,10 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overflow:hidden
 #fade{position:absolute;inset:0;background:#2b2230;color:#fff8ef;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;opacity:0;pointer-events:none;transition:opacity .6s;z-index:9;padding:24px;text-align:center}
 #fade.on{opacity:1;pointer-events:auto}
 #menu{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(74,52,40,.35);z-index:8;padding:18px}
-#menu.on{display:flex}
+#menu.on,#upd.on{display:flex}
+#upd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(74,52,40,.35);z-index:10;padding:18px}
+#upd .box{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:16px;width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;text-align:center}
+#upd h1{margin:0;font-size:19px}#upd p{margin:0 0 4px;font-size:14px;line-height:1.5}
 #menu .box{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:16px;width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;text-align:center}
 #menu h1{margin:0 0 4px;font-size:19px}
 .mb{width:100%}
@@ -62,6 +65,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overflow:hidden
     <button id="act"><img id="aic" alt=""><span id="atx"></span></button>
     <div id="say"><b id="swho"></b><span id="stx"></span><i>▼</i></div>
     <div id="fade"><span id="ftx"></span></div>
+    <div id="upd"><div class="box"><h1 id="ut"></h1><p id="up"></p><button class="btn mb" id="u1"></button><button class="btn mb gray" id="u2"></button></div></div>
     <div id="menu"><div class="box"><h1 id="mt"></h1><button class="btn mb" id="m1"></button><button class="btn mb" id="m2"></button><button class="btn mb gray" id="m4"></button><button class="btn mb gray" id="m5"></button><button class="btn mb gray" id="m3"></button></div></div>
     <div id="card"><div class="box"><img id="cimg" alt=""><h1 id="ch1"></h1><h2 id="ch2"></h2><p id="cp"></p><button class="btn" id="cbtn"></button><div style="margin-top:10px"><span class="tag" id="ctag"></span></div></div></div>
   </div>
@@ -251,6 +255,7 @@ function mkWillow(seed){const w=30,h=32,c=mk(w,h),b=c.getContext('2d'),M=new Arr
 
 /* ===== v3 · มุมบุคคลที่สาม · น้องตามหาเจ้าของ (หลายบท + เซฟ) ===== */
 const $=id=>document.getElementById(id);
+const VER='3.0.0-b2';   // อัปเลขทุกครั้งที่ขึ้นเว็บ → ผู้เล่นที่เปิดค้างไว้จะเห็นป๊อบอัพรีเฟรช
 const SKEY='tinygarden3_save';
 let V2={};try{V2=JSON.parse(localStorage.getItem('tinygarden2_save')||'{}')||{}}catch(e){V2={}}
 const S0=()=>({v:1,lang:V2.lang==='en'?'en':'th',ch:'home',st:0,f:{},swim:false,pos:null,yaw:0,pitch:.57,began:false});
@@ -417,7 +422,7 @@ function say(lines,done){sayQ=lines.slice();sayDone=done||null;nextSay()}
 function nextSay(){const l=sayQ.shift();if(!l){$('say').classList.remove('on');const d=sayDone;sayDone=null;if(d)d();return}
   sfx('tick');$('swho').textContent=l[0]||'';$('stx').textContent=l[1];$('say').classList.add('on')}
 $('say').addEventListener('pointerdown',e=>{e.stopPropagation();nextSay()});
-const busyUI=()=>$('say').classList.contains('on')||$('card').classList.contains('on')||$('menu').classList.contains('on')||FADE.on;
+const busyUI=()=>$('upd').classList.contains('on')||$('say').classList.contains('on')||$('card').classList.contains('on')||$('menu').classList.contains('on')||FADE.on;
 let cardK='';function showCard(k){cardK=k;if(k==='end')sfx('end');cardUI();$('card').classList.add('on')}
 function cardUI(){const c=mk(19*4,15*4),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(PETS.d2,0,0,c.width,c.height);$('cimg').src=c.toDataURL();
   $('ctag').textContent=L('ตามหาเจ้าของ · ทดลองเล่น','Finding My Human · early build');const ch=CH[S.ch];
@@ -643,6 +648,19 @@ function ambTick(dt){if(!AC||!AMB||AC.state!=='running')return;const t=AC.curren
 addEventListener('pointerdown',audioInit,{capture:true});addEventListener('keydown',audioInit,{capture:true});
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 
+
+/* ---------- อัปเดต: เช็คเวอร์ชันบนเว็บ → ป๊อบอัพรีเฟรช (save ก่อน reload) ---------- */
+let updLater=0,updShown=false,updNew='';
+async function checkUpdate(force){if(!/^https?:/.test(location.protocol)||updShown)return;if(!force&&Date.now()<updLater)return;
+  try{const r=await fetch(location.href.split('#')[0],{cache:'no-store'});const m=(await r.text()).match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;updNew=m[1];showUpd()}catch(e){}}
+function showUpd(){if(pet.busy||FADE.on){setTimeout(showUpd,1500);return}updShown=true;
+  $('ut').textContent=L('มีเวอร์ชันใหม่!','A new version is ready!');$('up').textContent=L('รีเฟรชเพื่อเล่นเวอร์ชันล่าสุด · ความคืบหน้าเซฟไว้แล้ว','Refresh to play the latest version. Your progress is saved.');
+  $('u1').textContent=L('รีเฟรช','Refresh');$('u2').textContent=L('ไว้ทีหลัง','Later');$('upd').classList.add('on');sfx('pop')}
+$('u1').onclick=()=>{save();location.reload()};
+$('u2').onclick=()=>{$('upd').classList.remove('on');updShown=false;updLater=Date.now()+30*60*1000};
+setTimeout(checkUpdate,20000);setInterval(checkUpdate,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkUpdate,1500)});
+
 /* ---------- สร้างฉาก ---------- */
 function loadChapter(fresh){const ch=CH[S.ch];
   world.clear();OCC.length=0;showTrail(null);carryS.visible=false;
@@ -661,7 +679,7 @@ setInterval(()=>{if(S.began)save()},3000);addEventListener('pagehide',save);docu
 /* ---------- ควบคุม ---------- */
 const joy={id:null,x:0,y:0,vx:0,vy:0},drag={id:null,x:0,y:0};const KEY={};
 const stage=$('stage');
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('#say,#card,#act,#menu'))return;const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#say,#card,#act,#menu,#upd'))return;const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(x<r.width*.55&&joy.id===null){joy.id=e.pointerId;joy.x=x;joy.y=y;joy.vx=joy.vy=0;const j=$('joy');j.style.left=x+'px';j.style.top=y+'px';j.classList.add('on');$('knob').style.transform='';$('joyhint').style.display='none'}
   else if(drag.id===null){drag.id=e.pointerId;drag.x=x;drag.y=y}
   stage.setPointerCapture(e.pointerId)});
@@ -756,7 +774,7 @@ function makeIcon(v){const c=mk(45,45),g=c.getContext('2d');const F=(col,x,y,w,h
     const hb=mk(hatC.width*2,hatC.height*2),hx=hb.getContext('2d');hx.imageSmoothingEnabled=false;hx.drawImage(hatC,0,0,hb.width,hb.height);g.drawImage(hb,(45-hb.width)>>1,py-5);
     for(const [x,y] of [[4,8],[38,12],[8,20]])g.drawImage(starC,x,y);for(const [x,y] of [[36,4],[2,15],[40,22]])g.drawImage(pinkC,x,y)}
   const o=mk(180,180),ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(c,0,0,180,180);return o.toDataURL('image/png')}
-window.__g3={icon:makeIcon,petIcon:makePetIcon,pawIcon:makePawIcon,audio:()=>AC&&AC.state,get S(){return S},pet,CH,doAct,findAct:()=>curAct&&curAct.k,tp:(x,z,th)=>{pet.x=x;pet.z=z;pet.y=gy(Math.floor(x),Math.floor(z));if(th!==undefined){pet.th=th;camYaw=th;first=true}},
+window.__g3={checkUpdate,upd:()=>$('upd').classList.contains('on'),icon:makeIcon,petIcon:makePetIcon,pawIcon:makePawIcon,audio:()=>AC&&AC.state,get S(){return S},pet,CH,doAct,findAct:()=>curAct&&curAct.k,tp:(x,z,th)=>{pet.x=x;pet.z=z;pet.y=gy(Math.floor(x),Math.floor(z));if(th!==undefined){pet.th=th;camYaw=th;first=true}},
   say:()=>$('say').classList.contains('on'),next:nextSay,card:()=>$('card').classList.contains('on')&&cardK,cardBtn:()=>$('cbtn').onclick(),fade:()=>FADE.on,reach,save,
   get T(){return T},get H(){return H},get cam(){return camYaw},set cam(v){camYaw=v;first=true},get pitch(){return camPitch}};
 }
