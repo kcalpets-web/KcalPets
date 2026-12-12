@@ -105,6 +105,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 .card img{width:48px;height:48px;image-rendering:pixelated;object-fit:contain}
 .card b{font-size:13px;line-height:1.2}.card small{font-size:11px;opacity:.75;line-height:1.25}
 .card.un b{opacity:.55}
+.card.fc{position:relative}.card .fav{position:absolute;top:5px;right:5px;width:16px;height:14px}.card .btn.sm{margin-top:3px;padding:3px 12px;font-size:13px;min-height:0}
 .found{display:flex;flex-direction:column;align-items:center;gap:4px}
 .found img{width:96px;height:96px;image-rendering:pixelated;object-fit:contain}.found .need img{width:28px;height:28px}.found .need span{padding:4px 8px}
 .found b{font-size:19px}.found p{margin:2px 0}.found small{opacity:.75}
@@ -2065,7 +2066,7 @@ function bagHTML(){if(bagTab==='craft')bagTab='mat';const tabs=[['mat',L('วั
     h+=`<div class="note">${L('วัตถุดิบบางอย่างมีแค่บนบางเกาะ ออกเรือไปสำรวจดูนะ · ของงอกใหม่ใน 8 ชั่วโมง','Some materials only exist on certain islands, so set sail and explore · things grow back in 8 hours')}</div>`}
   else if(bagTab==='wear'){h+=wardHTML()}
   else if(bagTab==='food'){const fs=FOODS.filter(f=>inv(f.id)>0);
-    h+=fs.length?fs.map(f=>`<div class="row"><img class="ic" src="${bigURL(MSP[f.id],4)}" alt=""><div class="tx"><b>${nm(f)} × ${inv(f.id)}</b><small>${foodUse(f.id)}</small></div><button class="btn y" data-feed="${f.id}">${L('ป้อนน้อง','Feed pet')}</button></div>`).join('')+`<div class="note">${L('ถ้าเจอสัตว์บาดเจ็บ แตะที่ตัวมันแล้วเลือกอาหารให้','If you find an injured animal, tap it and choose a food to give')}</div>`
+    const pf=PETFAV[S.pet.kind]||[];h+=fs.length?`<div class="cards">${fs.map(f=>`<div class="card fc">${pf.includes(f.id)?`<img class="fav" src="${icon('heart',2)}" alt="">`:''}<img src="${bigURL(MSP[f.id],4)}" alt=""><b>${nm(f)}</b><small>× ${inv(f.id)}</small><button class="btn y sm" data-feed="${f.id}">${L('ป้อน','Feed')}</button></div>`).join('')}</div><div class="note" style="margin-top:10px">${L(`มีหัวใจ = ของโปรดของ${S.pet.name} · สัตว์ที่ชอบอาหารแต่ละอย่าง ดูในสมุดคราฟหน้าอาหาร · เจอสัตว์บาดเจ็บ แตะที่ตัวมันแล้วเลือกอาหารให้`,`Heart = ${S.pet.name}'s favourite · see which animals love each food in the craft book · tap an injured animal to give it food`)}</div>`
       :`<div class="note">${L('ยังไม่มีอาหาร · ทำได้ที่กองไฟบนเกาะบ้าน (ดูสมุดคราฟ หน้าอาหาร)','No food yet · cook at a campfire at home (see the Food pages of the craft book)')}</div>`}
   else{const ids=Object.keys(S.inv||{}).filter(k=>ITEM[k]&&ITEM[k].cat!=='animal'&&ITEM[k].cat!=='clue'&&inv(k)>0);
     h+=ids.length?`<div class="cards">${ids.map(k=>`<div class="card"><img src="${iconOf(k,4)}" alt=""><b>${nm(ITEM[k])}</b><small>× ${inv(k)}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">${L('ผัก ปลา และของป่า ใช้ทำอาหารได้ · เปลือกหอย ไม้ลอยน้ำ ใช้คราฟได้','Crops, fish and wild finds are cooking ingredients · shells and driftwood are crafting materials')}</div>`:`<div class="note">${L('ยังไม่มีของ','Nothing yet')}</div>`}
