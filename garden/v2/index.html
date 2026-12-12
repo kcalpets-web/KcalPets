@@ -112,6 +112,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 #cut{position:absolute;inset:0;pointer-events:none;z-index:5;display:none}#cut.on{display:block}
 #cut .cb.b span{text-align:center;padding:0 12px}
 .found.jar .jnote{margin-top:10px;padding:8px 10px;border-radius:10px;background:#fff3d6;font-style:italic;line-height:1.5}.found.jar .jnote small{font-style:normal;opacity:.6}
+#dlg .bslots,#dlg .sq{display:flex;gap:6px;justify-content:center;margin:10px 0;min-height:34px;font-size:22px;letter-spacing:2px}#dlg .bslots .bs{flex:1;padding:6px 2px;border:2px dashed #c9b48e;border-radius:10px;font-size:14px;letter-spacing:0}#dlg .bslots .bs.on{border-style:solid;background:#fff3d6}#dlg .bbtn{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#dlg .bbtn .btn{padding:8px 12px}#dlg .bbtn .btn:disabled{opacity:.35}
 #lcv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:4;display:none;opacity:0;transition:opacity .8s}#lcv.on{display:block}
 #cut .fl{position:absolute;inset:0;background:#fffbe8;opacity:0;transition:opacity .25s}
 .sneed{margin-top:8px;padding:8px;border-radius:10px;background:#fff3d6;line-height:1.5}
@@ -182,7 +183,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m20';
+const VER='2.0.0-m21';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -833,6 +834,7 @@ function playerUpdate(dt){if(SCN==='sea'){sailUpdate(dt);return}
     else if(a.k==='chest')openChest();
     else if(a.k==='gsh')tapGsh(a.i);
     else if(a.k==='peb')handPeb(a.x,a.y);
+    else if(a.k==='pz'&&PZACT[a.f])PZACT[a.f](a);
     else if(a.k==='boat'&&sailReady())sailUpDialog();
     else if(a.k==='boat'&&sailBlocked())rainSailMsg();
     else if(a.k==='boat')dialog(`<p><b>${L('ออกเรือไปสำรวจทะเล?','Set sail and explore the sea?')}</b></p><p>${L(S.pet.name+'จะไปด้วย','%s will come along').replace('%s',S.pet.name)}</p>${sailNeedHTML()}`,[[t('cancel'),'w',null],[L('ออกเรือ','Set sail'),'y',setSail]]);
@@ -2852,6 +2854,179 @@ function handPeb(x,y){if(obj(x,y)!==O_ROCK)return;S.rockDay=S.rockDay||{};const 
     const p=planAdj(tx,ty);if(!p){toast(t('cantReach'));return true}P.path=p;P.act={k:'peb',x:tx,y:ty};mark={x:tx*TS+8,y:ty*TS+12,a:1};sfx('tap');return true}
   return gt4(tx,ty)}}
 
+/* ===== v0.24: ปริศนาครบทุกเกาะ · กบร้องเพลง(บึงบัว) · ขุดสมบัติ(หาดทราย) · ต่อกระดูก(ทะเลทราย) · ไฟสัญญาณ(ประภาคาร) · กะพริบตามหิ่งห้อย(หิ่งห้อย)
+   รางวัล = เศษแผนที่ชิ้นละเกาะ (ต่อกับ mapscrap) + ของขวัญเล็ก ๆ · ครบ 6 ชิ้น → 'fullmap' ===== */
+const O_FROG=50,O_TURT=51,O_MOUND=52,O_SLAB=53,O_SIG=54,O_GLOWF=55;
+[O_FROG,O_TURT,O_MOUND,O_SLAB,O_SIG,O_GLOWF].forEach(o=>BLOCK[o]=1);Object.assign(MCOL,{[O_FROG]:'#6cc36b',[O_TURT]:'#8a8378',[O_MOUND]:'#e8cc8a',[O_SLAB]:'#c9c2b6',[O_SIG]:'#e0a92e',[O_GLOWF]:'#bfe6ff'});
+const pzS=()=>(S.pz=S.pz||{});
+const pzD=()=>{const sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS);return bfs(sx,sy).D};
+const pzFree=(x,y)=>inb(x,y)&&!OBJ[x+y*MW]&&!isFace(x,y)&&[GRASS,SAND,PATH].includes(at(x,y));
+const pzReachAdj=(D,x,y)=>[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1]].some(([a,b])=>inb(x+a,y+b)&&D[x+a+(y+b)*MW]>=0);
+function pzBest(pred,score){let best=null,bs=-1e9;for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){if(!pred(x,y))continue;const s=score(x,y)+(hh(x*131+y*977)%100)/1000;if(s>bs){bs=s;best=[x,y]}}return best}
+function pzGo(x,y,act,near){if(Math.hypot(x*TS+8-P.x,y*TS+8-P.y)<(near||40)&&!P.path.length)return true;const p=planAdj(x,y);if(p){P.path=p;P.act=act;mark={x:x*TS+8,y:y*TS+12,a:1};sfx('tap')}else toast(t('cantReach'));return false}
+const PZACT={};
+const PZGIFT={marsh:['fiber',5],shore:['scrap',2],desert:['clay',4],light:['resin',3],fly:['wood',6]};
+function pzWin(isl,msg){const s=pzS();s[isl]=1;save();if(AC&&S.sound)[523,659,784,1047].forEach((f,k)=>tone(f,.45,'sine',.07,k*.13));sfx('found');toast(msg,4200);
+  setTimeout(()=>{const gf=PZGIFT[isl];if(gf&&MAT[gf[0]]){gainMat(gf[0],gf[1])}gainClue('mp_'+isl);save();
+    if(MAPS.every(found)&&!found('fullmap'))setTimeout(()=>{const o=()=>{if(dlgOpen)return setTimeout(o,600);gainClue('fullmap')};o()},1500)},1800)}
+const MAPS=['mapscrap','mp_marsh','mp_shore','mp_desert','mp_light','mp_fly'];
+{const gt5=gatherTap;gatherTap=function(tx,ty){const h=PZTAP[SCN];if(h){const r=h(tx,ty);if(r)return true}return gt5(tx,ty)}}
+const PZTAP={};
+{const h3=sceneHook12;sceneHook12=function(id){h3(id);const f=PZSETUP[id];if(f&&!EXTRA.pz){EXTRA.pz=1;try{f()}catch(e){console.warn(e)}}}}
+const PZSETUP={};
+const PZDRAW={};
+{const o3=drawObj11;drawObj11=function(x,y,o,list,Lt){const f=PZDRAW[o];if(!f)return o3(x,y,o,list,Lt);f(x,y,list,Lt)}}
+
+/* ---------- 1) บึงบัว: กบสี่ตัวร้องเพลง ร้องตามให้ถูก ---------- */
+const FROG_F=[196,262,330,440],FROG_SONG=[1,3,0,2,1],FROG_C=[['#3f8f4a','#6cc36b','#a6e07a'],['#7a8a2a','#b8c44a','#e0e88a'],['#6a4a2a','#a8744c','#d9a86c'],['#2a6a6a','#4aa8a0','#8ad8c8']];
+const FROG_ART=[
+ ["..kk.....kk..",".kwek...kwek.",".kbbkkkkkbbk.","kbbbbbbbbbbbk","kbcbbbbbbbcbk","kbbccccccbbbk","kabbbbbbbbbak","kaakbbbbbkaak",".kkkkkkkkkkk."],
+ [".kk.....kk.","kwek...kwek","kbbkkkkkbbk","kbbbbbbbbbk","kbcbbbbbcbk","kbbcccccbbk","kabbbbbbbak",".kkkkkkkkk."],
+ [".kk...kk.","kwek.kwek","kbbkkkbbk","kbcbbbcbk","kbbcccbbk","kabbbbbak",".kkkkkkk."],
+ [".k...k.","kwk.kwk","kbbkbbk","kbcccbk","kabbbak",".kkkkk."]];
+const FROG={play:-1,t:0,inp:[],heard:false};
+PZSETUP.marsh=()=>{const D=pzD();const ok=(x,y)=>at(x,y)===WATER&&!OBJ[x+y*MW]&&pzReachAdj(D,x,y);
+  const b=pzBest((x,y)=>[0,2,4,6].every(o=>ok(x+o,y)),(x,y)=>{let w=0;for(let j=-2;j<=0;j++)for(let i=0;i<=6;i++)if(at(x+i,y+j)===WATER)w++;return w});
+  if(b){EXTRA.frogs=[0,2,4,6].map((o,i)=>{OBJ[b[0]+o+b[1]*MW]=O_FROG;return {x:b[0]+o,y:b[1],i,sing:-9,hop:-9}});return}
+  const c=pzBest((x,y)=>[0,2,4,6].every(o=>pzFree(x+o,y)&&D[x+o+y*MW]>=0),(x,y)=>{let w=0;for(let j=-3;j<=3;j++)for(let i=-1;i<=7;i++)if(at(x+i,y+j)===WATER)w++;return w});
+  if(c)EXTRA.frogs=[0,2,4,6].map((o,i)=>{OBJ[c[0]+o+c[1]*MW]=O_FROG;return {x:c[0]+o,y:c[1],i,sing:-9,hop:-9}})};
+PZDRAW[O_FROG]=(x,y,list)=>{const f=(EXTRA.frogs||[]).find(f=>f.x===x&&f.y===y);if(!f)return;const X=x*TS+8,Y=y*TS+12;
+  list.push([Y-6,()=>{const pad=at(x,y)===WATER;if(pad){g.fillStyle='#2f7a3a';g.beginPath();g.ellipse(X,Y,9,4.5,0,0,Math.PI*2);g.fill();g.fillStyle='#5cb85a';g.beginPath();g.ellipse(X,Y-1,8,3.6,0,0,Math.PI*2);g.fill();g.fillStyle='#2f7a3a';g.fillRect(X,Y-3,5,1)}
+    const C=FROG_C[f.i],hop=T-f.hop<.4?Math.round(Math.sin((T-f.hop)/.4*Math.PI)*5):0,sing=T-f.sing<.5;
+    OS.frogs=OS.frogs||[];if(!OS.frogs[f.i]){const pal=Object.assign({},PAL,{a:C[0],b:C[1],c:C[2]});OS.frogs[f.i]=[0,1,2,3].map(k=>{const base=spr(FROG_ART[k],pal);const sc=[1,1,1,1][k];return base})}
+    const sp=OS.frogs[f.i][Math.min(3,f.i)],Yf=Y-1-hop;ds(sp,X,Yf);
+    if(sing){const k=Math.min(1,(T-f.sing)/.5),r=Math.round(1+[3,3,2,2][f.i]*Math.sin(k*Math.PI)),cy=Yf-[3,3,2,2][f.i];g.fillStyle='#4a3428';g.fillRect(X-r-1,cy-r,r*2+2,r*2+1);g.fillStyle='#ffe9b0';g.fillRect(X-r,cy-r+1,r*2,r*2-1)}}])};
+function frogNote(i){const f=EXTRA.frogs[i];f.sing=T;if(AC&&S.sound){tone(FROG_F[i],.28,'square',.04,0,FROG_F[i]*.8);tone(FROG_F[i]*2,.2,'triangle',.03,.03)}part('ring',f.x*TS+8,f.y*TS-6,{vy:-10,life:.6});part('heart',f.x*TS+8,f.y*TS-14,{vy:-14,life:.5,c:FROG_C[i][1]})}
+function frogSing(){if(FROG.play>=0)return;FROG.play=0;FROG.inp=[];let k=0;const step=()=>{if(SCN!=='marsh'){FROG.play=-1;return}if(k<FROG_SONG.length){frogNote(FROG_SONG[k++]);setTimeout(step,620)}else{FROG.play=-1;FROG.heard=true}};setTimeout(step,300)}
+function frogTap(i){if(pzS().marsh){frogNote(i);return}if(FROG.play>=0)return;if(!found('pz_marsh')||!FROG.heard){frogNote(i);if(found('pz_marsh'))setTimeout(frogSing,500);return}
+  frogNote(i);FROG.inp.push(i);const n=FROG.inp.length;if(FROG.inp[n-1]!==FROG_SONG[n-1]){FROG.heard=false;FROG.inp=[];setTimeout(()=>{for(const f of EXTRA.frogs)f.hop=T+Math.random()*.2;toast(L('กบทำหน้างง… แตะกบอีกทีเพื่อฟังเพลงใหม่','The frogs look puzzled… tap a frog to hear the song again'),2600)},350);return}
+  if(n===FROG_SONG.length){FROG.inp=[];setTimeout(()=>{for(const f of EXTRA.frogs)f.hop=T;pzWin('marsh',L('กบทั้งสี่ร้องประสานเสียงกันดังลั่นบึง… มีอะไรบางอย่างลอยขึ้นมาจากใต้ใบบัว','All four frogs sing together across the marsh… something floats up from under a lily pad'))},500)}}
+PZTAP.marsh=(tx,ty)=>{if(!EXTRA.frogs)return false;const i=EXTRA.frogs.findIndex(f=>f.x===tx&&(f.y===ty||f.y-1===ty));if(i<0)return false;const f=EXTRA.frogs[i];if(pzGo(f.x,f.y,{k:'pz',f:'frog',i},48))frogTap(i);return true};
+PZACT.frog=a=>frogTap(a.i);
+
+/* ---------- 2) เกาะหาดทราย: นับก้าวจากหินรูปเต่า แล้วขุด ---------- */
+const TRO=[[3,4],[-3,4],[4,3],[-4,3],[3,-3],[-3,-3],[2,4],[-2,4],[4,-2],[-4,-2],[3,2],[-3,2],[2,3],[-2,3],[2,2],[-2,2]];
+PZSETUP.shore=()=>{const D=pzD(),sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS);let best=null,bs=-1e9;
+  for(const [dx,dy] of TRO){for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){const lx=x-dx,ly=y-dy;if(at(x,y)!==SAND||OBJ[x+y*MW]||D[x+y*MW]<0||isFace(x,y))continue;if(!pzFree(lx,ly)||!pzReachAdj(D,lx,ly)||Math.hypot(lx-sx,ly-sy)<3)continue;
+    const s=-TRO.findIndex(o=>o[0]===dx&&o[1]===dy)*2+(hh(x*31+y*7)%100)/100;if(s>bs){bs=s;best={x,y,lx,ly,dx,dy}}}if(best)break}
+  if(!best)return;OBJ[best.lx+best.ly*MW]=O_TURT;EXTRA.tre=best;EXTRA.holes=[];const s=pzS();if(!s.tro||s.tro[0]!==best.dx||s.tro[1]!==best.dy){s.tro=[best.dx,best.dy];save()}};
+PZDRAW[O_TURT]=(x,y,list,Lt)=>{const X=x*TS+8,Y=y*TS+14;list.push([Y,()=>{if(!OS.turt)OS.turt=spr(["......kkkk.......","....kksSsskk.....","..kksSsssSssk.kk.",".ksSssSssSsssksSk","kSssSssSssSssssSk","kSSsssSssSssSSkk.",".kkSSSSSSSSSSk...","..kSk.....kSk....","..kk.......kk...."]);castShadow(X,Y-1,14,6,Lt);ds(OS.turt,X,Y)}])};
+const dirTxt=(d,ax)=>ax==='x'?(d>0?L('ทิศตะวันออก','east'):L('ทิศตะวันตก','west')):(d>0?L('ทิศใต้','south'):L('ทิศเหนือ','north'));
+function digAt(x,y){if(!hasTool('shovel')){toast(L('ต้องมีพลั่วก่อนถึงจะขุดได้','You need a shovel to dig'),2400);return}const e=EXTRA.tre;P.joy=.3;sfx('dig');
+  for(let k=0;k<6;k++)part('sand',x*TS+8+(Math.random()-.5)*10,y*TS+8,{vy:-18-Math.random()*10,vx:(Math.random()-.5)*30,life:.5});
+  if(!EXTRA.holes.some(h=>h[0]===x&&h[1]===y))EXTRA.holes.push([x,y]);
+  if(x===e.x&&y===e.y){setTimeout(()=>pzWin('shore',L('พลั่วกระทบอะไรแข็ง ๆ… กล่องสังกะสีเก่าฝังอยู่ใต้ทราย!','The shovel hits something hard… an old tin box buried in the sand!')),400)}
+  else setTimeout(()=>toast(L('มีแต่ทราย… ลองนับก้าวจากหินรูปเต่าใหม่อีกที','Only sand… try counting the steps from the turtle rock again'),2400),300)}
+PZTAP.shore=(tx,ty)=>{const e=EXTRA.tre;if(!e)return false;const s=pzS();
+  if(obj(tx,ty)===O_TURT||obj(tx,ty+1)===O_TURT){toast(L('หินก้อนนี้หน้าตาเหมือนเต่ากำลังนอนอาบแดด','This rock looks like a turtle sunbathing'),2200);return true}
+  if(!found('pz_shore')||s.shore||at(tx,ty)!==SAND||OBJ[tx+ty*MW])return false;const px=Math.floor(P.x/TS),py=Math.floor(P.y/TS);
+  if(Math.max(Math.abs(tx-px),Math.abs(ty-py))>1||P.path.length)return false;digAt(tx,ty);return true};
+{const dd2=drawDrops;drawDrops=function(){if(SCN==='shore'&&EXTRA.holes)for(const [x,y] of EXTRA.holes.concat(pzS().shore&&EXTRA.tre?[[EXTRA.tre.x,EXTRA.tre.y]]:[])){const X=x*TS+8,Y=y*TS+9;g.fillStyle='#c9a56a';g.beginPath();g.ellipse(X,Y,6,3.5,0,0,Math.PI*2);g.fill();g.fillStyle='#9a7a4c';g.beginPath();g.ellipse(X,Y+.5,4,2.2,0,0,Math.PI*2);g.fill()}dd2()}}
+
+/* ---------- 3) เกาะทะเลทราย: ขุดเนินทรายหากระดูก 3 ชิ้น แล้ววางบนแผ่นหินให้ถูก ---------- */
+const BONE_N=[['หัวกะโหลก','Skull'],['ซี่โครง','Ribs'],['หาง','Tail']];
+PZSETUP.desert=()=>{const D=pzD(),sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS),s=pzS();
+  const sl=pzBest((x,y)=>[-1,0,1].every(i=>pzFree(x+i,y)&&at(x+i,y)===SAND&&!hgt(x+i,y))&&pzReachAdj(D,x,y)&&D[x+(y+1)*MW]>=0,(x,y)=>-Math.abs(Math.hypot(x-sx,y-sy)-9));
+  if(!sl)return;OBJ[sl[0]+sl[1]*MW]=O_SLAB;OBJ[sl[0]-1+sl[1]*MW]=O_FOOT;OBJ[sl[0]+1+sl[1]*MW]=O_FOOT;EXTRA.slab=sl;
+  const ms=[];for(let k=0;k<3;k++){const m=pzBest((x,y)=>at(x,y)===SAND&&pzFree(x,y)&&pzReachAdj(D,x,y)&&ms.concat([sl,[sx,sy]]).every(([a,b])=>Math.hypot(a-x,b-y)>10),(x,y)=>Math.hypot(x-sx,y-sy)*.2+(hh(x*7+y*13+k)%50)/10);if(m)ms.push(m)}
+  EXTRA.mounds=ms.map(([x,y],i)=>{if(!((s.fz||0)&(1<<i)))OBJ[x+y*MW]=O_MOUND;return {x,y,i}})};
+PZDRAW[O_MOUND]=(x,y,list)=>{const X=x*TS+8,Y=y*TS+13;list.push([Y-4,()=>{if(!OS.mound)OS.mound=spr(["......kkkkk......","....kknhhnnkk....","..kknhhhnnnnYkk..",".knhhnnnnnnYnnYk.","knhnnnnwnnnnnYYYk","knnnnnnnnYnnYYYYk",".kkkkkkkkkkkkkkk."],Object.assign({},PAL,{n:'#e8cc8a',h:'#f7e2b0',Y:'#c9a56a'}));ds(OS.mound,X,Y);if(((T*.5+x*.37)%1)<.12){g.fillStyle='#fffbe8';g.fillRect(X+2,Y-6,1,1);g.fillRect(X+1,Y-5,3,1);g.fillRect(X+2,Y-4,1,1)}}])};
+PZDRAW[O_SLAB]=(x,y,list,Lt)=>{const X=x*TS+8,Y=y*TS+14;list.push([Y-8,()=>{const done=pzS().desert;if(!OS.slab)OS.slab=[0,1].map(d=>{const c=mk(46,20),b=c.getContext('2d'),f=(col,a,bb,w,h)=>{b.fillStyle=col;b.fillRect(a,bb,w||1,h||1)};
+      f('#4a3428',1,2,44,17);f('#4a3428',0,3,46,15);f('#c9c2b6',1,3,44,14);f('#e3ded6',2,3,42,2);f('#8a8378',1,16,44,2);
+      const bone=d?'#fff4dc':'#a8a194',ol=d?'#8a7a5c':'#b8b1a4';
+      // หัว (ซ้าย) ซี่โครง (กลาง) หาง (ขวา)
+      f(ol,4,6,9,8);f(bone,5,7,7,6);if(d){f('#4a3428',7,8,2,2);f(ol,11,11,2,2)}
+      for(let k=0;k<5;k++){f(ol,16+k*3,5,2,10);if(d)f(bone,16+k*3,6,1,8)}f(ol,15,9,15,2);if(d)f(bone,15,9,15,1);
+      f(ol,31,9,12,2);f(ol,40,7,3,6);if(d){f(bone,31,9,11,1);f(bone,41,8,1,4)}
+      return c});castShadow(X,Y-2,24,6,Lt);ds(OS.slab[done?1:0],X,Y)}])};
+function moundDig(i){const s=pzS(),m=EXTRA.mounds[i];if(!m||OBJ[m.x+m.y*MW]!==O_MOUND)return;OBJ[m.x+m.y*MW]=0;s.fz=(s.fz||0)|(1<<i);save();sfx('dig');P.joy=.3;
+  for(let k=0;k<8;k++)part('sand',m.x*TS+8+(Math.random()-.5)*12,m.y*TS+8,{vy:-20-Math.random()*10,vx:(Math.random()-.5)*30,life:.5});
+  const n=[0,1,2].filter(k=>s.fz&(1<<k)).length;toast(L(`เจอกระดูก "${BONE_N[i][0]}" ใต้เนินทราย (${n}/3)`,`Found a bone: ${BONE_N[i][1].toLowerCase()} (${n}/3)`),2600)}
+function slabOpen(){const s=pzS();if(s.desert){toast(L('ปลาวาฬโบราณนอนหลับอยู่บนแผ่นหินอย่างสงบ','The ancient whale rests peacefully on the slab'),2400);return}
+  const n=[0,1,2].filter(k=>(s.fz||0)&(1<<k)).length;if(n<3){toast(L(`แผ่นหินมีรอยสลักเป็นรูปสัตว์ตัวยาว มีช่องว่างอยู่ 3 ช่อง (มีกระดูก ${n}/3)`,`The slab is carved with a long creature, with 3 empty spaces (bones ${n}/3)`),3000);return}
+  let pick=[];const order=[2,0,1];
+  const render=()=>{const el=$('dlg'),slots=[0,1,2].map(k=>`<span class="bs ${pick[k]!=null?'on':''}">${pick[k]!=null?L(...BONE_N[pick[k]]):'?'}</span>`).join('');
+    el.querySelector('.bslots').innerHTML=slots;el.querySelectorAll('[data-bone]').forEach(b=>{b.disabled=pick.includes(+b.dataset.bone)})};
+  dialog(`<div class="found"><small>${L('แผ่นหินสลัก','Carved slab')}</small><b>${L('วางกระดูกจากซ้ายไปขวา','Place the bones from left to right')}</b><p>${L('← ตะวันตก · ตะวันออก →','← west · east →')}</p><div class="bslots"></div><div class="bbtn">${order.map(k=>`<button class="btn w" data-bone="${k}">${L(...BONE_N[k])}</button>`).join('')}</div></div>`,[[L('เดี๋ยวก่อน','Not now'),'w',null]]);
+  render();$('dlg').querySelectorAll('[data-bone]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick.push(+b.dataset.bone);sfx('pop');render();
+    if(pick.length===3){const ok=pick.join()==='0,1,2';setTimeout(()=>{if(ok){$('dlg').classList.remove('on');dlgOpen=false;if(!sheetKind)$('shade').classList.remove('on');
+        pzWin('desert',L('กระดูกเข้าที่พอดี… แผ่นหินเลื่อนออกเล็กน้อย ข้างใต้มีอะไรซ่อนอยู่','The bones fit perfectly… the slab shifts a little, something is hidden underneath'))}
+      else{pick=[];render();toast(L('ดูไม่เหมือนสัตว์อะไรเลย… ลองใหม่','That doesn\'t look like any animal… try again'),2200)}},450)}})}
+PZTAP.desert=(tx,ty)=>{const sl=EXTRA.slab;if(sl&&Math.abs(tx-sl[0])<=1&&(ty===sl[1]||ty===sl[1]-1)){if(pzGo(sl[0],sl[1],{k:'pz',f:'slab'},44))slabOpen();return true}
+  const m=(EXTRA.mounds||[]).find(m=>m.x===tx&&m.y===ty&&OBJ[m.x+m.y*MW]===O_MOUND);if(m){if(pzGo(m.x,m.y,{k:'pz',f:'mound',i:m.i},30))moundDig(m.i);return true}return false};
+PZACT.slab=()=>slabOpen();PZACT.mound=a=>moundDig(a.i);
+
+/* ---------- 4) เกาะประภาคาร: ส่งรหัสไฟ ยาว·สั้น·ยาว·ยาว ---------- */
+const SIG_CODE=[1,0,1,1];const SIGF={q:[],t0:-9,ans:-9};
+PZSETUP.light=()=>{const lh=EXTRA.lh;if(!lh)return;const D=pzD();const h=hgt(lh[0],lh[1]);
+  const b=pzBest((x,y)=>pzFree(x,y)&&hgt(x,y)===h&&pzReachAdj(D,x,y)&&Math.abs(x-lh[0])<=5&&Math.abs(y-lh[1])<=4&&!(x>=lh[0]-1&&x<=lh[0]+2&&y>=lh[1]-1&&y<=lh[1]),(x,y)=>-Math.hypot(x-lh[0]-3,y-lh[1]-1));
+  if(b){OBJ[b[0]+b[1]*MW]=O_SIG;EXTRA.sig=b}};
+PZDRAW[O_SIG]=(x,y,list,Lt)=>{const X=x*TS+8,Y=y*TS+14;list.push([Y,()=>{if(!OS.sig)OS.sig=spr(["..kkkkk..",".kYyyyYk.",".kyhhhyk.",".kYyyyYk.","..kkkkk..","...kbk...","...kbk...","..kkbkk..",".kbbbbbk.",".kbBbBbk.",".kbbbbbk.",".kkkkkkk."]);castShadow(X,Y-1,8,4,Lt);ds(OS.sig,X,Y);
+  const on=sigOn();if(on){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(X,Y-10,0,X,Y-10,16);gr.addColorStop(0,'rgba(255,240,170,.9)');gr.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=gr;g.fillRect(X-16,Y-26,32,32);g.restore()}}])};
+function sigOn(){const t=T-SIGF.t0;let c=0;for(const d of SIGF.q){const len=d?.9:.3;if(t>=c&&t<c+len)return true;c+=len+.35}return false}
+{const gl4=drawGlows;drawGlows=function(Lt,x0,x1,y0,y1){gl4(Lt,x0,x1,y0,y1);if(SCN!=='light'||!EXTRA.lh)return;
+  if(sigOn()){const a=EXTRA.lh,X=a[0]*TS+16,Y=a[1]*TS+15-(OS.lh?OS.lh.height:80)+24;g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(X,Y,0,X,Y,90);gr.addColorStop(0,'rgba(255,244,190,.85)');gr.addColorStop(1,'rgba(255,244,190,0)');g.fillStyle=gr;g.fillRect(X-90,Y-90,180,180);g.restore()}
+  const at2=T-SIGF.ans;if(at2>0&&at2<4){const on=[[0,.3],[.65,.95],[1.3,1.6]].some(([a,b])=>at2>=a&&at2<b);if(on){const X=cam.x+VW*.5+30,Y=cam.y+26;g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(X,Y,0,X,Y,10);gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(1,'rgba(255,250,220,0)');g.fillStyle=gr;g.fillRect(X-10,Y-10,20,20);g.restore()}}}}
+function sigOpen(){const s=pzS();if(s.light){toast(L('แผงไฟสัญญาณ · ไม่มีแสงตอบกลับมาอีกแล้ว','Signal box · no more lights answer'),2400);return}let q=[];
+  const render=()=>{$('dlg').querySelector('.sq').innerHTML=q.length?q.map(d=>d?'▬':'●').join(' '):'&nbsp;'};
+  dialog(`<div class="found"><small>${L('แผงไฟสัญญาณ','Signal box')}</small><b>${L('กดเพื่อเรียงสัญญาณไฟ','Tap to compose a light signal')}</b><div class="sq"></div><div class="bbtn"><button class="btn w" data-s="0">${L('สั้น ●','Short ●')}</button><button class="btn w" data-s="1">${L('ยาว ▬','Long ▬')}</button><button class="btn w" data-s="c">${L('ล้าง','Clear')}</button></div></div>`,
+    [[L('ปิด','Close'),'w',null],[L('ส่งไฟ','Send'),'y',()=>sigSend(q)]]);render();
+  $('dlg').querySelectorAll('[data-s]').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=b.dataset.s;if(v==='c')q=[];else if(q.length<8)q.push(+v);sfx('tap');render()})}
+function sigSend(q){if(!q.length)return;SIGF.q=q.slice();SIGF.t0=T+.3;let dur=.3;for(const d of q)dur+=(d?.9:.3)+.35;
+  if(AC&&S.sound){let c=.3;for(const d of q){tone(660,d?.9:.3,'sine',.05,c);c+=(d?.9:.3)+.35}}
+  setTimeout(()=>{if(q.join()===SIG_CODE.join()){SIGF.ans=T+.6;setTimeout(()=>pzWin('light',L('ไกลออกไปทางเหนือ… มีแสงเล็ก ๆ กะพริบตอบกลับมา! ลิ้นชักใต้แผงไฟเด้งเปิดออก','Far to the north… a tiny light blinks back! A drawer under the signal box pops open')),2200)}
+    else toast(L('ทะเลเงียบ… ไม่มีแสงตอบกลับมา','The sea stays dark… no answer'),2400)},dur*1000+500)}
+PZTAP.light=(tx,ty)=>{const b=EXTRA.sig;if(!b||tx!==b[0]||(ty!==b[1]&&ty!==b[1]-1))return false;if(pzGo(b[0],b[1],{k:'pz',f:'sig'},40))sigOpen();return true};
+PZACT.sig=()=>sigOpen();
+
+/* ---------- 5) เกาะหิ่งห้อย: แตะดอกไม้เรืองแสงพร้อมหิ่งห้อยกะพริบ 3 ครั้งในรอบเดียว ---------- */
+const GLF={cyc:-1,k:-1,flash:-9};
+PZSETUP.fly=()=>{const el=EXTRA.elder;if(!el)return;const D=pzD();
+  const b=pzBest((x,y)=>pzFree(x,y)&&at(x,y)===GRASS&&pzReachAdj(D,x,y)&&y>el[1]&&y<=el[1]+4&&x>=el[0]-2&&x<=el[0]+4,(x,y)=>-Math.hypot(x-el[0]-1,y-el[1]-2)-(x===el[0]+1?1:0));
+  if(b){OBJ[b[0]+b[1]*MW]=O_GLOWF;EXTRA.glowf=b}};
+PZDRAW[O_GLOWF]=(x,y,list,Lt)=>{const X=x*TS+8,Y=y*TS+13;list.push([Y,()=>{const night=Lt.dark>.25,open=night||pzS().fly;if(!OS.glowf)OS.glowf=[spr(["...kkk...","..kSsSk..","..kSsSk..","...kGk...",".kk.g.kk.","kGgkgkgGk",".kkkgkkk.","....g...."]),spr([".kk...kk.","kcwk.kwck","kcwckcwck",".kccwcck.","kcwchcwck","kcwk.kwck",".kk.g.kk.","..kkgkk..",".kGgggGk.","..kkgkk..","....g...."])];
+  ds(OS.glowf[open?1:0],X,Y);if(night){const fl=T-GLF.flash<.3?1:0,a=(pzS().fly?.7:.35+.3*ffSync(T))+fl*.4;g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(X,Y-7,0,X,Y-7,18);gr.addColorStop(0,`rgba(170,230,255,${Math.min(1,a)})`);gr.addColorStop(1,'rgba(170,230,255,0)');g.fillStyle=gr;g.fillRect(X-18,Y-25,36,36);g.restore()}}])};
+function glowTap(){const s=pzS(),Lt=light();if(Lt.dark<=.25){toast(L('ดอกไม้หุบอยู่… หิ่งห้อยออกมาตอนกลางคืน','The flower is closed… fireflies come out at night'),2400);return}
+  GLF.flash=T;const X=EXTRA.glowf[0]*TS+8,Y=EXTRA.glowf[1]*TS;for(let k=0;k<5;k++)part('spark',X+(Math.random()-.5)*10,Y,{vy:-14-Math.random()*10,vx:(Math.random()-.5)*12,life:.7});
+  if(AC&&S.sound)tone(1046+GLF.k*130,.25,'sine',.05);if(s.fly||!found('pz_fly'))return;
+  const cyc=Math.floor(T/4.2),m=T%4.2;let hit=-1;for(let k=0;k<3;k++)if(Math.abs(m-.3-k*.42)<.2)hit=k;
+  if(hit>=0&&(hit===0?true:(GLF.cyc===cyc&&GLF.k===hit-1))){GLF.cyc=cyc;GLF.k=hit;if(hit===2){GLF.k=-1;setTimeout(()=>pzWin('fly',L('หิ่งห้อยนับร้อยบินลงมาวนรอบดอกไม้… กลีบดอกบานออก ข้างในมีกระดาษพับเล็ก ๆ','Hundreds of fireflies swirl down around the flower… its petals open, revealing a tiny folded paper')),600)}}
+  else{GLF.k=-1;GLF.cyc=-1}}
+PZTAP.fly=(tx,ty)=>{const b=EXTRA.glowf;if(!b||tx!==b[0]||(ty!==b[1]&&ty!==b[1]-1))return false;if(pzGo(b[0],b[1],{k:'pz',f:'glowf'},40))glowTap();return true};
+PZACT.glowf=()=>{};
+
+/* ---------- ปริศนาในขวด + เศษแผนที่ ---------- */
+PUZZLES.push({id:'pz_marsh',ok:()=>!!(S.visited&&S.visited.marsh)},{id:'pz_shore',ok:()=>!!(S.visited&&S.visited.shore&&pzS().tro)},{id:'pz_desert',ok:()=>!!(S.visited&&S.visited.desert)},{id:'pz_light',ok:()=>!!(S.visited&&S.visited.light)},{id:'pz_fly',ok:()=>!!(S.visited&&S.visited.fly)});
+const JARHINT=['ขวดโหลปริศนา · ลอยมาที่หาดเกาะบ้าน','Mystery jar · washes up on your home beach'];
+const PAPER=a=>["kkkkkkkk","kmmmmmmk"].concat(a).concat(["kmmmmmmk","kkkkkkkk"]);
+const MPA=a=>["kkkkkkkk"].concat(a).concat(["kkkkkkkk"]);
+const CLUES24=[
+ {id:'pz_marsh',isl:'marsh',th:'เพลงของกบ',en:'The frogs\' song',art:PAPER(["kmgmmgmk","kmmgmmmk","kgmmmgmk","kmmgmmmk"]),hint:JARHINT,
+  text:['กระดาษเปียกน้ำนิด ๆ เขียนด้วยลายมือเล็ก ๆ:\n\n"ที่บึงบัว มีกบสี่ตัวนั่งเรียงกัน\nพวกมันร้องเพลงเดิมทุกครั้งที่มีคนทัก\n\nแตะกบเพื่อฟังเพลง\nแล้วแตะตามให้ถูกทีละตัว\n(ดูคอที่พองด้วยก็ได้ ถ้าไม่ได้เปิดเสียง)\n\nถ้าร้องตามได้ครบ บึงจะคืนของบางอย่างให้"','A slightly damp paper in small handwriting:\n\n"At Lotus Marsh, four frogs sit in a row.\nThey sing the same song whenever someone says hello.\n\nTap a frog to hear the song,\nthen tap them in the same order.\n(Watch their throats puff up if your sound is off.)\n\nSing it back right, and the marsh will return something."']},
+ {id:'pz_shore',isl:'shore',th:'แผนที่ขุมทรัพย์',en:'Treasure map',art:PAPER(["kmmmmmmk","kmbmmmmk","kmmmmrmk","kmmmrmrk"]),hint:JARHINT,
+  get text(){const o=(S.pz||{}).tro||[3,4];const a=Math.abs(o[1]),b=Math.abs(o[0]);
+   return [`แผนที่ลายเส้นของเกาะหาดทราย มีกากบาทสีแดงอยู่บนหาด:\n\n"เริ่มที่หินรูปเต่า\nเดินไป${dirTxt(o[1],'y')} ${a} ก้าว\nแล้วเดินไป${dirTxt(o[0],'x')} อีก ${b} ก้าว\nขุดตรงนั้น"\n\n(ทิศเหนืออยู่ด้านบน · 1 ก้าว = 1 ช่อง · ต้องมีพลั่ว ยืนข้างจุดแล้วแตะทรายเพื่อขุด)`,
+    `A sketch map of Sandy Cay with a red X on the beach:\n\n"Start at the turtle rock.\nWalk ${a} steps ${dirTxt(o[1],'y')},\nthen ${b} steps ${dirTxt(o[0],'x')}.\nDig there."\n\n(North is up · 1 step = 1 tile · you need a shovel: stand next to the spot and tap the sand)`]}},
+ {id:'pz_desert',isl:'desert',th:'บันทึกนักขุด',en:'Digger\'s note',art:PAPER(["kmmmmmmk","kmsmsmsk","ksssssmk","kmmmmmmk"]),hint:JARHINT,
+  text:['บันทึกเปื้อนทราย:\n\n"ปลาวาฬโบราณหลับอยู่ใต้ผืนทรายของเกาะทะเลทราย\nกระดูกสามชิ้นของมันกระจายอยู่ใต้เนินทรายเล็ก ๆ\n\nขุดให้ครบทั้งสาม แล้ววางกลับบนแผ่นหินสลัก\nหัวหันไปทางที่พระอาทิตย์ตก\nหางชี้ไปทางที่พระอาทิตย์ขึ้น"','A sand-stained note:\n\n"An ancient whale sleeps beneath the sands of Dune Isle.\nIts three bones lie scattered under small sand mounds.\n\nDig up all three and lay them back on the carved slab:\nhead toward the setting sun,\ntail toward the rising sun."']},
+ {id:'pz_light',isl:'light',th:'สมุดคนเฝ้าประภาคาร',en:'Keeper\'s logbook',art:PAPER(["kmmmmmmk","kmkkmkmk","kmmmmmmk","kmkmkkmk"]),hint:JARHINT,
+  text:['หน้าหนึ่งจากสมุดคนเฝ้าประภาคาร:\n\n"ถ้าคืนไหนเห็นแสงไฟเล็ก ๆ ทางทิศเหนือ\nให้ส่งสัญญาณกลับไปที่แผงไฟข้างประภาคาร\n\n▬  ●  ▬  ▬\n(ยาว · สั้น · ยาว · ยาว)\n\nแล้วจะรู้ว่าเราไม่ได้อยู่คนเดียว"','A page from the lighthouse keeper\'s logbook:\n\n"If one night you see a tiny light to the north,\nsend a signal back from the box beside the lighthouse:\n\n▬  ●  ▬  ▬\n(long · short · long · long)\n\nThen you will know you are not alone."']},
+ {id:'pz_fly',isl:'fly',th:'กลอนหิ่งห้อย',en:'Firefly rhyme',art:PAPER(["kmmmmmmk","kmymmmmk","kmmmymmk","kmmmmmyk"]),hint:JARHINT,
+  text:['กลอนสั้น ๆ เขียนด้วยหมึกเรืองแสงจาง ๆ:\n\n"เมื่อหิ่งห้อยบนต้นไม้พันปีกะพริบสามครั้ง\nจงแตะดอกไม้ที่โคนต้นไปพร้อมกัน\nหนึ่ง… สอง… สาม…\nให้ครบในรอบเดียว\n\nแล้วดอกไม้จะบาน"\n\n(ทำได้ตอนกลางคืน)','A short rhyme in faintly glowing ink:\n\n"When the fireflies atop the ancient tree blink three times,\ntap the flower at its roots along with them:\none… two… three…\nall in one round,\n\nand the flower will open."\n\n(Only at night)']},
+ {id:'mp_marsh',isl:'marsh',th:'เศษแผนที่ (บึงบัว)',en:'Map scrap (marsh)',art:MPA(["kccmmcck","kcmmccck","kccccmck","kcmcccck","kccccmck","kcmcccck"]),hint:['บึงบัว · ร้องเพลงตามกบให้ถูก','Lotus Marsh · sing back the frogs\' song'],
+  text:['เศษแผนที่อีกชิ้น ต่อกับชิ้นเดิมได้พอดี\n\nรอบเกาะเส้นประ มีเส้นวนเป็นวงหลายชั้น เหมือนกระแสน้ำวน\nข้าง ๆ เขียนว่า "เรือเล็กอย่าเข้าใกล้"','Another map scrap. It fits the first one perfectly.\n\nAround the dotted island, lines swirl in rings, like whirlpools.\nBeside them: "Small boats, keep away."']},
+ {id:'mp_shore',isl:'shore',th:'เศษแผนที่ (หาดทราย)',en:'Map scrap (cay)',art:MPA(["kcccmcck","kccmmmck","kcmcmcmk","kcccmcck","kcccmcck","kcccmcck"]),hint:['เกาะหาดทราย · ในกล่องที่ฝังใต้ทราย','Sandy Cay · in a box buried in the sand'],
+  text:['เศษแผนที่ในกล่องสังกะสี\n\nมีลูกศรเส้นยาวชี้ขึ้นไปทางทิศเหนือ\nเขียนกำกับว่า "ตามลมเหนือไป"','A map scrap in a tin box.\n\nA long arrow points north,\nlabelled "Follow the north wind."']},
+ {id:'mp_desert',isl:'desert',th:'เศษแผนที่ (ทะเลทราย)',en:'Map scrap (dunes)',art:MPA(["kcccyccK","kccyyycK","kcccyccK","kccccccK","kcmmcccK","kcmmmccK"]).map(r=>r.replace(/K/g,'k')),hint:['เกาะทะเลทราย · ใต้แผ่นหินสลัก','Dune Isle · under the carved slab'],
+  text:['เศษแผนที่ใต้แผ่นหินสลัก\n\nเหนือเกาะเส้นประ มีรูปดาวดวงหนึ่ง\nเขียนว่า "ดาวที่ไม่เคยขยับ"','A map scrap under the carved slab.\n\nAbove the dotted island, a single star is drawn,\nwith the words "The star that never moves."']},
+ {id:'mp_light',isl:'light',th:'เศษแผนที่ (ประภาคาร)',en:'Map scrap (lighthouse)',art:MPA(["kccccyck","kcccyyck","kccyccck","kcyccccK","kmmccccK","kmmmcccK"]).map(r=>r.replace(/K/g,'k')),hint:['เกาะประภาคาร · ในลิ้นชักแผงไฟสัญญาณ','Lighthouse Isle · in the signal box drawer'],
+  text:['เศษแผนที่ในลิ้นชักแผงไฟ\n\nมีรูปประภาคารเล็ก ๆ กับเส้นแสงยาว พุ่งข้ามหมอกไปหาเกาะเส้นประ\nปลายเส้นแสง มีจุดไฟเล็ก ๆ อีกดวงหนึ่ง','A map scrap from the signal box drawer.\n\nA tiny lighthouse sends a long line of light across the fog toward the dotted island.\nAt the end of the line, another small light.']},
+ {id:'mp_fly',isl:'fly',th:'เศษแผนที่ (หิ่งห้อย)',en:'Map scrap (fireflies)',art:MPA(["kcccmcck","kcmccmck","kcccmcck","kcmccmck","kcccmcck","kccmcmck"]),hint:['เกาะหิ่งห้อย · ในดอกไม้เรืองแสงตอนกลางคืน','Firefly Isle · inside the glowing flower at night'],
+  text:['กระดาษพับเล็ก ๆ ในดอกไม้ คือเศษแผนที่อีกชิ้น\n\nมีรอยเท้าสามนิ้วเรียงเป็นแถว\nเดินออกจากเกาะหิ่งห้อย… ตรงลงทะเลไปทางทิศเหนือ','The tiny folded paper is another map scrap.\n\nA line of three-toed footprints\nwalks away from Firefly Isle… straight into the sea, heading north.']},
+ {id:'fullmap',isl:'home',th:'แผนที่ที่ต่อครบ',en:'The completed map',art:MPA(["kcmcmcck","kccccmck","kcmcccck","kccucuck","kcccucck","kcmcccck"]),hint:['ต่อเศษแผนที่ครบ 6 ชิ้น','Put all 6 map scraps together'],
+  text:['เศษแผนที่ทั้งหกชิ้นต่อกันได้พอดี\n\nเกาะเส้นประอยู่ไกลออกไปทางทิศเหนือ เลยหมอกหนา\nใต้ดาวที่ไม่เคยขยับ\nรอบเกาะมีกระแสน้ำวน เรือลำเล็กคงผ่านไปไม่ได้\n\nรอยเท้าสามนิ้วเดินไปทางนั้น\nและมีแสงไฟเล็ก ๆ ดวงหนึ่งรออยู่ที่ปลายทาง…\n\nเกาะนั่น… มีอยู่จริง','All six scraps fit together perfectly.\n\nThe dotted island lies far to the north, beyond the thick fog,\nbeneath the star that never moves.\nWhirlpools ring the island; a small boat could never pass.\n\nThe three-toed footprints lead that way,\nand a single small light waits at the end…\n\nThat island… is real.']}];
+CLUES24.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
+
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -3047,7 +3222,7 @@ fitFrame();window.addEventListener('resize',refit);window.addEventListener('orie
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});addEventListener('blur',()=>{try{resetTouch()}catch(e){}});window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lastF=performance.now()});
 window.addEventListener('pagehide',save);
-window.__g2={handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},RECIPES,MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
+window.__g2={get Tm(){return T},PZACT,PZTAP,FROG,frogTap,frogSing,digAt,moundDig,slabOpen,sigOpen,sigSend,glowTap,pzS,handPeb,get O_ROCK(){return O_ROCK},tapGsh,gshSetup,gshCols,RECIPES,CROPS,openJar,jarRoll,ringBell,openChest,bellsSetup,genFly,flyTour,elderTap,ffSync,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},lampCut,LCUT,get LAND(){return LAND},sailReady,sailUpDialog,boatCut,get DOCK(){return DOCK},RECIPES,MAT,get SELT(){return SELT},get mark(){return mark},AMB,AEV,ambTick,ambAround,get AC(){return AC},genLight,goScene,openCraft,ISLE,lhTap,get BIGB(){return BIGB},startTour,viewTour,get CUT(){return CUT},MEDS,AILS,AIL,hurtToday,firstDay,coldTick,get petSick(){return petSick()},sailBlocked,get VW(){return VW},get VH(){return VH},get S(){return S},P,pet,cam,BREEDS,petWalkGrid,outlineSpr,petPal,sitSpr,petSit,kidRows,lookPal,spr,flip,enterGame,openNew,setZoom,patPet,plan,
   set hour(h){HOUR_OVERRIDE=h},get MAP(){return MAP},inv,gainMat,doCraft,gatherTap,openSheet,get bagTab(){return bagTab},set bagTab(v){bagTab=v},MAT,get HGT(){return HGT},get OBJ(){return OBJ},get MW(){return MW},get MH(){return MH},walkable,useScene,goScene,setSail,landAt,SAIL,get AN(){return AN},get SCN(){return SCN},ISLES,get EXTRA(){return EXTRA},get FOG(){return FOG},reveal,sniffTarget,dropsHere,canStep,TS,PM,paintMode,undoPaint,clampCam,
   openCraft,leftN,placedN,camTo,wear,CLOTHES,buildKid,feedPet,helpDialog,hurtToday,markHurt,set bagTab2(v){bagTab=v},FOODS,OS,ASP,MSP,ISP,get bookMode(){return bookMode},set bookMode(v){bookMode=v},set craftCat(v){craftCat=v},set bookTab(v){bookTab=v},refreshSheet,
   FISH,gain,spawnDaily,iconURL:id=>iconOf(id,4),soilTap,startFish,cropTick,ITEM,set rain(v){RAIN_OVERRIDE=v},
