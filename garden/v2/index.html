@@ -99,7 +99,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 .need{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;font-size:12px}.need span{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:1px 5px}.need img{width:18px;height:18px;image-rendering:pixelated}.need .short{color:#c0394a;border-color:#f3b4bc}
 .tag{font-size:11px;background:#efe3c8;border-radius:6px;padding:1px 5px;font-weight:500}.done{font-size:13px;opacity:.7;white-space:nowrap}.btn[disabled]{opacity:.5}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ward{display:flex;justify-content:center;gap:14px;background:#b8e39a;border:2px solid var(--ink);border-radius:14px;padding:10px 6px 6px;margin-bottom:6px}.ward img{width:60px;height:80px;image-rendering:pixelated;object-fit:contain}.hd2{font-weight:700;margin:8px 2px 4px}.wrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.wrow::-webkit-scrollbar{display:none}.wc{flex:none;width:68px;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px}.wc img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}.wc small{font-size:10.5px;line-height:1.15;text-align:center}.wc.on{border-color:var(--ink);background:#ffe9a0;box-shadow:0 2px 0 var(--ink)}
+.ward{display:flex;justify-content:center;gap:14px;background:#b8e39a;border:2px solid var(--ink);border-radius:14px;padding:10px 6px 6px;margin-bottom:6px}.ward img{width:60px;height:80px;image-rendering:pixelated;object-fit:contain}.hd2{font-weight:700;margin:8px 2px 4px}.wcy .ar{width:40px}.wcy .cvb{min-height:52px;padding:4px 8px}.wcy.one .ar{opacity:.35}.wrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.wrow::-webkit-scrollbar{display:none}.wc{flex:none;width:68px;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px}.wc img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}.wc small{font-size:10.5px;line-height:1.15;text-align:center}.wc.on{border-color:var(--ink);background:#ffe9a0;box-shadow:0 2px 0 var(--ink)}
 .sbk{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:start}.stabs{position:sticky;top:0;display:flex;flex-direction:column;gap:5px;z-index:1;max-height:calc(var(--fh) * .78 - 92px);overflow-y:auto;padding-bottom:4px;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}#app.land .stabs{max-height:calc(var(--fh) - 92px)}.stabs .btn{flex:none;flex-direction:column;width:100%;padding:4px 2px;font-size:11px;line-height:1.1;white-space:nowrap;text-align:center;min-height:0;gap:2px;border-radius:10px}.stabs .btn img{width:20px;height:20px;image-rendering:pixelated}.smain{min-width:0}#app.land .smain .cards{grid-template-columns:repeat(2,1fr)}#app.land .page img.big{width:52px;height:52px}#app.land .page .pt{gap:8px}#app.land .page .tx{min-width:0}#app.land .sh-body{padding-left:8px;padding-right:8px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
 .card img{width:48px;height:48px;image-rendering:pixelated;object-fit:contain}
@@ -2024,9 +2024,9 @@ const PETFAV={dog:['f_treat','f_stew'],cat:['f_fish','f_treat']};
 const nearFire=()=>{if(SCN!=='home')return false;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(obj(tx+i,ty+j)===O_FIRE)return true;return false};
 function craftOK(r){for(const k in r.need)if(invG(k)<r.need[k])return false;if(r.cc==='food'&&!knowR(r.id))return false;return r.at==='bench'?nearBench():r.at==='fire'?nearFire():true}
 function doCraft(id){const r=MAT[id];if(!r||!craftOK(r)||(r.cc==='tool'&&!r.place&&hasTool(id))||(r.cc==='cloth'&&ownCl(id)))return;for(const k in r.need)useG(k,r.need[k]);
-  if(r.cc==='cloth'){S.closet=S.closet||{};S.closet[id]=1;S.found=S.found||{};S.found[id]=1}else if(r.cc==='food'){addInv(id,1);S.found=S.found||{};S.found[id]=1}else if(r.place){S.made=S.made||{};S.made[id]=(S.made[id]||0)+1;$('ptools').dataset.built=''}else{S.tools=S.tools||{};S.tools[id]=1}
+  if(r.cc==='cloth'){S.closet=S.closet||{};S.closet[id]=1;S.found=S.found||{};S.found[id]=1;S.wear=S.wear||{};S.wear[r.slot]=id;buildKid()}else if(r.cc==='food'){addInv(id,1);S.found=S.found||{};S.found[id]=1}else if(r.place){S.made=S.made||{};S.made[id]=(S.made[id]||0)+1;$('ptools').dataset.built=''}else{S.tools=S.tools||{};S.tools[id]=1}
   sfx('found');save();const big=MSP[id].width>30;
-  dialog(`<div class="found"><small>${r.cc==='food'?L('ทำอาหารสำเร็จ!','Cooked!'):L('ประดิษฐ์สำเร็จ!','Crafted!')}</small><img src="${bigURL(MSP[id],big?3:6)}" alt=""><b>${nm(r)}</b><p>${r.cc==='food'?foodUse(id):L(...r.use)}</p>${r.place?`<p>${L('กดพู่กันที่เกาะบ้าน แล้วเลือกจากแถบเครื่องมือเพื่อวาง','At home, tap the brush and pick it from the toolbar to place it')}</p>`:''}</div>`,r.cc==='cloth'?[[t('ok'),'w',null],[L('ใส่เลย','Wear it'),'y',()=>wear(r.slot,id)]]:[[t('ok'),'y',null]])}
+  dialog(`<div class="found"><small>${r.cc==='food'?L('ทำอาหารสำเร็จ!','Cooked!'):r.cc==='cloth'?L('ใส่ให้แล้ว!','You\'re wearing it!'):L('ประดิษฐ์สำเร็จ!','Crafted!')}</small><img src="${bigURL(MSP[id],big?3:6)}" alt=""><b>${nm(r)}</b><p>${r.cc==='food'?foodUse(id):L(...r.use)}</p>${r.place?`<p>${L('กดพู่กันที่เกาะบ้าน แล้วเลือกจากแถบเครื่องมือเพื่อวาง','At home, tap the brush and pick it from the toolbar to place it')}</p>`:''}</div>`,[[t('ok'),'y',null]])}
 function likers(fid){return Object.keys(LIKE).filter(a=>LIKE[a].includes(fid))}
 function foodUse(fid){const ls=likers(fid).map(a=>found(a)?nm(ITEM[a]):'???'),pf=(PETFAV[S.pet.kind]||[]).includes(fid);
   return (pf?L(`ของโปรดของ${S.pet.name}`,`${S.pet.name}'s favourite`)+(ls.length?' · ':''):'')+(ls.length?L('สัตว์ที่ชอบ: ','Loved by: ')+ls.join(L(' · ',', ')):pf?'':L('ขนมสำหรับน้องโดยเฉพาะ','A treat just for pets'))}
@@ -2168,7 +2168,7 @@ const CLOTHES=[
  {id:'s_clog',slot:'shoe',th:'รองเท้าไม้',en:'Wooden clogs',shoe:'#a8744c',sty:'shoe',need:{wood:2}},
  {id:'s_shell',slot:'shoe',th:'รองเท้าเปลือกหอย',en:'Shell shoes',shoe:'#ffa6c4',sty:'shoe',need:{shell:2,fiber:1}},
  {id:'s_boot',slot:'shoe',th:'รองเท้าบูท',en:'Rubber boots',shoe:'#3f8f4a',sty:'boot',boot:1,need:{resin:2,fiber:1}}];
-CLOTHES.forEach(c=>{c.cat='cloth';c.cc='cloth';c.at='bench';c.use=[L2(SLOTS.find(s=>s[0]===c.slot),'th')+' · แต่งตัวได้ในกระเป๋า แท็บแต่งตัว',L2(SLOTS.find(s=>s[0]===c.slot),'en')+' · wear it from the Dress-up tab in your bag'];
+CLOTHES.forEach(c=>{c.cat='cloth';c.cc='cloth';c.at='bench';c.use=[L2(SLOTS.find(s=>s[0]===c.slot),'th')+' · ทำเสร็จใส่ให้เลย · เปลี่ยนได้ในกระเป๋า แท็บแต่งตัว',L2(SLOTS.find(s=>s[0]===c.slot),'en')+' · worn as soon as it\'s made · swap it in the Dress-up tab of your bag'];
   if(c.slot==='head'){c.art=CL_ART['h'+c.hat];c.pal={y:c.col[0],Y:c.col[1]}}
   else if(c.slot==='top'){c.art=CL_ART[c.pat==='plain'?'tee':c.pat];c.pal={c:c.c[0],C:c.c[1],z:c.z||'#fff8ef'}}
   else if(c.slot==='bot'){c.art=CL_ART[['shorts','long','skirt'][c.bt]];c.pal={v:c.v[0],V:c.v[1]}}
@@ -2188,14 +2188,16 @@ function buildKid(){const Lk=wearLook(lookFull(S.look)),pal=lookPal(Lk);
   for(const d of['d','u','s'])for(let s=0;s<3;s++)KID[d+s]=spr(kidRows(d,s,Lk),pal);
   for(let s=0;s<3;s++)KID['l'+s]=flip(KID['s'+s]);
   for(const d of['d','s']){const r=kidRows(d,0,Lk);r[5]=r[5].replace(/e/g,'Q');KID[d+'b']=spr(r,pal)}KID.lb=flip(KID.sb)}
+function cycWear(k,d){const w=S.wear||{},list=[null,...CLOTHES.filter(c=>c.slot===k&&ownCl(c.id)).map(c=>c.id)];if(list.length<2)return;const i=Math.max(0,list.indexOf(w[k]||null));wear(k,list[(i+d+list.length)%list.length])}
 function wear(slot,id){S.wear=S.wear||{};if(id&&!ownCl(id))return;S.wear[slot]=id||null;buildKid();save();sfx('pop');refreshSheet()}
 function wardHTML(){const Lk=wearLook(lookFull(S.look)),pal=lookPal(Lk),w=S.wear||{};
   let h=`<div class="ward">${[['d',0],['s',1],['u',0]].map(([d,st])=>`<img src="${bigURL(spr(kidRows(d,st,Lk),pal),5)}" alt="">`).join('')}</div>`;
   const n=CLOTHES.filter(c=>ownCl(c.id)).length;
-  for(const [k,th,en] of SLOTS){const own=CLOTHES.filter(c=>c.slot===k&&ownCl(c.id));
-    h+=`<div class="hd2">${L(th,en)}</div><div class="wrow"><button class="wc ${!w[k]?'on':''}" data-wear="${k}:"><img src="${partIcon(lookFull(S.look),...({head:[0,8],top:[7,13],bot:[12,15],shoe:[13,16]}[k]))}" alt=""><small>${L('ชุดเดิม','Default')}</small></button>`+
-      own.map(c=>`<button class="wc ${w[k]===c.id?'on':''}" data-wear="${k}:${c.id}"><img src="${bigURL(MSP[c.id],3)}" alt=""><small>${nm(c)}</small></button>`).join('')+`</div>`}
-  h+=`<div class="note" style="margin-top:8px">${n?L(`มีเสื้อผ้า ${n} จาก ${CLOTHES.length} ชิ้น · `,`${n} of ${CLOTHES.length} pieces · `):''}${L('ทำเสื้อผ้าได้ที่โต๊ะช่าง ดูในสมุดคราฟ หมวดเสื้อผ้า · "ชุดเดิม" = ชุดที่เลือกตอนสร้างตัวละคร','Make clothes at the workbench (craft book, Clothes) · "Default" = the outfit you picked when creating your character')}</div>`;
+  const PR={head:[0,8],top:[7,13],bot:[12,15],shoe:[13,16]};
+  for(const [k,th,en] of SLOTS){const list=[null,...CLOTHES.filter(c=>c.slot===k&&ownCl(c.id)).map(c=>c.id)],i=Math.max(0,list.indexOf(w[k]||null)),c=MAT[list[i]];
+    const img=c?bigURL(MSP[c.id],3):partIcon(lookFull(S.look),...PR[k]),one=list.length<2;
+    h+=`<div class="hd2">${L(th,en)}</div><div class="cyc wcy${one?' one':''}"><button class="ar" data-wcy="${k}" data-d="-1" aria-label="prev"><img src="${icon('arr_l',3)}" alt=""></button><div class="cvb"><img src="${img}" alt=""><div><b>${c?nm(c):L('ชุดเดิม','Default')}</b><small>${one?L('ยังไม่มีชิ้นอื่น · ทำได้ที่โต๊ะช่าง','Nothing else yet · make some at the workbench'):(i+1)+' / '+list.length}</small></div></div><button class="ar" data-wcy="${k}" data-d="1" aria-label="next"><img src="${icon('arr_r',3)}" alt=""></button></div>`}
+  h+=`<div class="note" style="margin-top:8px">${n?L(`มีเสื้อผ้า ${n} จาก ${CLOTHES.length} ชิ้น · `,`${n} of ${CLOTHES.length} pieces · `):''}${L('ทำเสื้อผ้าได้ที่โต๊ะช่าง ดูในสมุดคราฟ หมวดเสื้อผ้า · กด ‹ › เพื่อเปลี่ยน · "ชุดเดิม" = ชุดที่เลือกตอนสร้างตัวละคร','Make clothes at the workbench (craft book, Clothes) · tap ‹ › to swap · "Default" = the outfit you picked when creating your character')}</div>`;
   return h}
 
 /* ================= sound ================= */
@@ -2242,6 +2244,7 @@ function refreshSheet(){if(!sheetKind)return;const b=$('shbody');$('backb').text
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('shbody').addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;const d=el.dataset;
   if(d.feed){feedPet(d.feed);return}
+  if(d.wcy){cycWear(d.wcy,+d.d);return}
   if(d.wear!==undefined){const [k,id]=d.wear.split(':');wear(k,id);return}
   if(d.bmode){bookMode=d.bmode;refreshSheet();return}
   if(d.ccat){craftCat=d.ccat;refreshSheet();return}
