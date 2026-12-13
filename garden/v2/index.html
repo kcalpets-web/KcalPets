@@ -4173,6 +4173,19 @@ function zgEnd(){if(!ZG.on)return;ZG.on=false;const zd=Math.max(ZG.base-ZN+1,Mat
   if(Math.abs(kk-1)>.01){cv.style.transformOrigin=`${o[0]}px ${o[1]}px`;cv.style.transform=`scale(${kk})`;void cv.offsetWidth;cv.style.transition='transform .16s ease-out';cv.style.transform='';setTimeout(()=>{if(!ZG.on)cv.style.transition=''},200)}
   pinch0=0;PM.pan=null}
 window.__g43={ZG,zgStart,zgMove,zgEnd,get cam(){return cam},get SCALE(){return SCALE},get DIGT(){return DIGT}};
+/* ===== a44 · กล่องเครื่องมือบนเรือ: ได้ขวาน เคียว อีเตอร์ พลั่ว ตั้งแต่เริ่ม (ไม่ต้องคราฟ · ไม่อยู่ในสมุดสร้าง) ===== */
+const KIT0=['axe','sickle','pick','shovel'];
+for(const id of KIT0)if(MAT[id])MAT[id].hide=1;
+function giveKit0(){S.tools=S.tools||{};S.found=S.found||{};const got=KIT0.filter(id=>!S.tools[id]);for(const id of KIT0){S.tools[id]=1;S.found[id]=1}S.kitGift=1;save();return got}
+function kit0Dlg(){dialog(`<div class="found"><small>${L('กล่องเครื่องมือบนเรือ','The toolbox on your boat')}</small>
+  <p style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap">${KIT0.map(id=>`<span style="display:flex;flex-direction:column;align-items:center;font-size:12px"><img src="${bigURL(MSP[id],3)}" alt="" style="width:44px;height:44px;object-fit:contain;margin:0 0 2px">${nm(MAT[id])}</span>`).join('')}</p>
+  <p>${L('ขวานตัดไม้ · เคียวเกี่ยวหญ้า · อีเตอร์ทุบหิน · พลั่วขุดดิน','Axe for wood · sickle for grass · pickaxe for stone · shovel for digging')}</p>
+  <p class="note">${L('ไม่ต้องเลือกเครื่องมือ · แตะของที่อยากเก็บ ตัวละครหยิบเครื่องมือที่ใช่ให้เอง','No need to pick a tool · tap what you want and the right one is used for you')}</p></div>`,[[L('ไปกันเลย','Let\'s go'),'y',null]])}
+{const lk=lockIsle;lockIsle=function(){lk();giveKit0();setTimeout(kit0Dlg,700)}}
+setTimeout(()=>{try{if(!S||S.kitGift||S.creating||!S.pet)return;const got=giveKit0();if(got.length)setTimeout(()=>toast(L(`เจอกล่องเครื่องมือบนเรือ! · ได้ ${got.map(id=>MAT[id].th).join(' ')}`,`Found a toolbox on the boat! · ${got.map(id=>MAT[id].en.toLowerCase()).join(', ')}`),3800),800)}catch(e){}},1700);
+Object.assign(WISH[0],{t:['ตัดต้นไม้ 1 ต้น','Chop a tree'],s:['แตะต้นไม้ · ขวานอยู่ในกล่องเครื่องมือจากเรือ','Tap a tree · the axe came in your boat\'s toolbox'],ok:()=>!!S.d1chop});
+WISH[2].s=['แตะพื้นหญ้า 2 ครั้ง (ช่องเดิม) → ขุดดิน','Tap grass twice (same spot) → Dig'];
+window.__g44={KIT0,giveKit0,kit0Dlg};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
