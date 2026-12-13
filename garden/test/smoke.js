@@ -19,6 +19,12 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   if(LANG==='en'){await p.click('[data-nl="en"]');await W(200)}
   await p.click('[data-cy="hair"][data-d="1"]');await p.click('[data-nv="next"]');await W(400);
   await p.click('[data-kind="cat"]');await p.fill('#pname','Mochi');await thai('pet-pick');await p.click('[data-nv="go"]');await W(3000);
+  // 1b) สร้างเกาะ (v0.31): โหมดสร้าง → สุ่ม → เสร็จ → ยืนยันล็อก
+  phase='create-isle';if(!await E(()=>!!__g31.S.creating))bad(phase,'ผู้เล่นใหม่ควรเข้าโหมดสร้างเกาะ');await thai('create');await shot('00-create');
+  await p.click('#prnd');await W(600);await p.click('#pdone');await W(400);await thai('lock-ask');await p.click('#dlg.on .acts button:last-child');await W(1500);
+  if(!await E(()=>__g31.S.isleLocked===1&&!__g31.S.creating))bad(phase,'ล็อกเกาะไม่สำเร็จ');
+  if(!await E(()=>getComputedStyle(document.getElementById('brush')).display==='none'))bad(phase,'พู่กันควรหายหลังล็อก');
+  if(!await E(()=>__g31.d1Rain()&&document.getElementById('wish').classList.contains('on')))bad(phase,'วันที่ 1 ควรมีฝน + การ์ดสิ่งที่อยากทำ');
   await close();await skipCut();await close();await W(500);
   if(!await E(()=>!!(__g2.S.pet&&__g2.S.pet.name==='Mochi')))bad(phase,'สร้างน้องไม่สำเร็จ');await thai('first-day');await shot('01-start');
   if(!await E(()=>__g2.sailBlocked()))bad(phase,'วันแรกควรออกเรือไม่ได้ (ฝน)');
@@ -38,7 +44,7 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
 
   // 4) ทุกหน้าเมนู ทุกแท็บ
   phase='sheets';
-  for(const sh of ['map','bag','book','craft','settings']){await E(s=>__g2.openSheet(s),sh);await W(300);await thai('sheet-'+sh);
+  for(const sh of ['map','bag','book','craft','settings','wait']){await E(s=>__g2.openSheet(s),sh);await W(300);await thai('sheet-'+sh);
     const tabs=await E(()=>[...document.querySelectorAll('#shbody [data-tab],#shbody [data-bag],#shbody [data-ccat]')].map(b=>Object.entries(b.dataset)[0]));
     for(const [k,v] of tabs){await p.click(`#shbody [data-${k}="${v}"]`);await W(150);await thai(`${sh}:${v}`)}
     if(sh==='book'){await p.click('#shbody [data-tab="clue"]').catch(()=>{});await W(150);await shot('02-clues')}
@@ -73,6 +79,19 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   phase='paint';await E(()=>{__g2.useScene('home')});await W(800);
   await E(()=>{const G=__g2;G.paintMode(true);for(const t of ['tree','flower','path','water','soil','fence'])try{G.stroke(t,[[G.P.x/16+3|0,G.P.y/16+2|0],[G.P.x/16+5|0,G.P.y/16+2|0]])}catch(e){throw new Error(t+': '+e.message)}try{G.undoPaint()}catch(e){}G.paintMode(false)});await W(400);await close();
 
+  // 8b) v0.31: ตอไม้ งอกใหม่ ขุดตอ ขุด/ถมดิน วางของ
+  phase='stump';await E(()=>{const G=__g2;G.rain=false;G.hour=10;G.useScene('home');G.S.tools=Object.assign(G.S.tools||{},{axe:1,shovel:1,pick:1})});await W(600);
+  const tr=await E(()=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);let best=null,bd=1e9;for(let y=0;y<G.MH;y++)for(let x=0;x<G.MW;x++)if(G.obj(x,y)===G.O_TREE){const d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=[x,y]}}return best});
+  if(tr){await E(([x,y])=>__g2.tapWorld(x*16+8,y*16+8),tr);await W(9000);await close();
+    if(await E(([x,y])=>__g31.obj(x,y),tr)!==await E(()=>__g31.O_STUMP))bad(phase,'ตัดแล้วควรเหลือตอ');
+    await E(([x,y])=>{const G=__g31,i=x+y*G.MW;G.S.cut.home[i][0]-=3.1*864e5;G.applyCuts('home')},tr);
+    if(await E(([x,y])=>__g31.obj(x,y),tr)!==await E(()=>__g31.O_TREE))bad(phase,'ครบ 3 วันต้นไม้ควรงอกกลับ')}
+  phase='dig';const gr=await E(()=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<10;r++)for(let y=py-r;y<=py+r;y++)for(let x=px-r;x<=px+r;x++)if(G.digOK(x,y,'dig')&&!G.obj(x,y))return [x,y]});
+  if(gr){await E(([x,y])=>{__g31.digDo(x,y,'dig');__g31.digDo(x,y,'deep');__g31.digDo(x,y,'fill')},gr);if(await E(([x,y])=>__g31.at(x,y),gr)!==4)bad(phase,'ขุด→บ่อ→ถม ควรกลับเป็นแปลงดิน')}
+  phase='place';await E(()=>{const G=__g2;G.gainMat('branch',8);G.gainMat('pebble',8);G.doCraft('campfire')});await close();
+  await E(()=>__g31.placeMode('campfire'));await W(300);await thai('place');await E(()=>{const G=__g31,x=Math.floor(G.P.x/16)+2,y=Math.floor(G.P.y/16)-3;__g2.stroke('campfire',[[x,y]],1)});await p.click('#pdone');await W(400);
+  await E(()=>document.getElementById('stpill').click());await W(400);await thai('wait');await shot('03-wait');await p.click('#backb');
+
   // 9) ขวดโหล + บันทึก/โหลด
   phase='jar';await E(()=>{__g2.S.jarDay='x'});await W(2000);await E(()=>__g2.openJar());await W(1200);await thai('jar');await close();
   phase='reload';await p.reload();await W(2500);await close();await skipCut();await close();if(!await E(()=>__g2.S.pet&&__g2.S.pet.name==='Mochi'))bad(phase,'เซฟหาย');
@@ -81,5 +100,14 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   await p2.goto(URL);await p2.waitForTimeout(2500);await p2.evaluate(()=>{for(let k=0;k<6;k++){const b=document.querySelector('#dlg.on .acts button:last-child');if(b)b.click()}});
   if(!await p2.evaluate(()=>__g2.S.pet&&__g2.S.pet.name==='Old'))bad(phase,'โหลดเซฟเก่าไม่ได้');
   await p2.evaluate(()=>{__g2.rain=false;__g2.hour=10;__g2.useScene('home')});await p2.waitForTimeout(1500);
+  // เซฟเก่าที่มีเกาะแล้ว: กดพู่กัน → ถาม → แก้ต่อ → เสร็จ → ถาม → ยืนยัน
+  phase='legacy-lock';await p2.evaluate(l=>{localStorage.setItem('tinygarden2_save',JSON.stringify({v:1,lang:l,pet:{kind:'dog',breed:'shiba',name:'Old'},look:{skin:0,hair:0,fit:0},found:{shell:1},map:null,firstDay:'old'}))},LANG);await p2.reload();await p2.waitForTimeout(2500);
+  await p2.evaluate(()=>{for(let k=0;k<6;k++){const b=document.querySelector('#dlg.on .acts button:last-child');if(b)b.click()}});
+  await p2.click('#brush');await p2.waitForTimeout(300);await p2.click('#dlg.on .acts button:first-child');await p2.waitForTimeout(300);
+  if(!await p2.evaluate(()=>__g2.PM.on))bad(phase,'แก้ต่อแล้วควรเข้าโหมดพู่กัน');
+  await p2.click('#pdone');await p2.waitForTimeout(300);await p2.click('#dlg.on .acts button:last-child');await p2.waitForTimeout(500);
+  if(!await p2.evaluate(()=>__g31.S.isleLocked===1&&!__g2.PM.on))bad(phase,'ยืนยันแล้วควรล็อก');
+  // แนวนอน
+  phase='landscape';await p2.setViewportSize({width:844,height:390});await p2.waitForTimeout(800);await p2.evaluate(()=>__g2.openSheet('craft'));await p2.waitForTimeout(400);await p2.screenshot({path:`${OUT}/${LANG}-04-land.png`});
   await ctx.close();await b.close();
   console.log(`\n${LANG}: ${problems.length?problems.length+' ปัญหา':'ผ่าน'}`);fs.writeFileSync(`${OUT}/${LANG}-problems.txt`,problems.join('\n'));process.exit(problems.length?1:0)})().catch(e=>{console.error('CRASH',phase=e.message);process.exit(2)});
