@@ -3578,10 +3578,10 @@ function crRoll(isl){const out={},add=(k,n)=>{if(MAT[k])out[k]=(out[k]||0)+n},ri
   const sd=Math.random()<.35?crSeed():null,dec=!sd&&Math.random()<.25?(Math.random()<.6?'chime':'lantern'):null;
   if(!sd&&!dec)add(['branch','pebble','leaf'][ri(3)],2+ri(2));return {m:out,seed:sd,dec}}
 function crSeed(){const c=CROPS.filter(c=>!c.from&&!hasSeed(c.id)).sort((a,b)=>a.min-b.min);return c.length?c[0].id:null}
-function crSpot(){const D=bfs(Math.floor(P.x/TS),Math.floor(P.y/TS)).D,c=[],busy=new Set(dropsHere().map(d=>d.x+','+d.y));if(S.jar&&SCN==='home')busy.add(S.jar.x+','+S.jar.y);
-  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=x+y*MW;if(MAP[i]!==SAND||OBJ[i]||D[i]<0||busy.has(x+','+y))continue;if(DOCK&&Math.abs(DOCK.x-x)+Math.abs(DOCK.y-y)<4)continue;
+function crSpot(o){const ox=o?o[0]:Math.floor(P.x/TS),oy=o?o[1]:Math.floor(P.y/TS),D=bfs(ox,oy).D,c=[],busy=new Set(dropsHere().map(d=>d.x+','+d.y));if(S.jar&&SCN==='home')busy.add(S.jar.x+','+S.jar.y);
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=x+y*MW;if(MAP[i]!==SAND||OBJ[i]||D[i]<0||busy.has(x+','+y))continue;if(DOCK&&Math.abs(Math.floor(DOCK[0]/TS)-x)+Math.abs(Math.floor(DOCK[1]/TS)-y)<4)continue;
     let sea=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]])if(inb(x+a,y+b)&&MAP[x+a+(y+b)*MW]===SEA)sea=1;if(sea)c.push([x,y,D[i]])}
-  if(!c.length)return null;c.sort((a,b)=>b[2]-a[2]);const far=c.slice(0,Math.max(6,c.length>>1));return far[(Math.random()*far.length)|0]}
+  if(!c.length)return (!o&&DOCK)?crSpot([Math.floor(DOCK[0]/TS),Math.floor(DOCK[1]/TS)-1]):null;c.sort((a,b)=>b[2]-a[2]);const far=c.slice(0,Math.max(6,c.length>>1));return far[(Math.random()*far.length)|0]}
 function crTick(){if(!S||!S.look||SCN==='sea'||CUT.on||PM.on)return;if(SCN==='home'&&(!S.isleLocked||S.creating))return;S.crates=S.crates||{};S.crNext=S.crNext||{};
   if(S.crates[SCN])return;const nx=S.crNext[SCN];if(nx!==undefined&&dayIdx()<nx)return;const sp=crSpot();if(!sp)return;S.crates[SCN]={x:sp[0],y:sp[1]};save()}
 setInterval(()=>{try{crTick()}catch(e){}},4000);
