@@ -3647,6 +3647,117 @@ function kitPlaceBtn(r){const k=KIT[r.id];return kitN(k.t)>0?`<button class="btn
 {const sl0=setSail;setSail=function(){const r=sl0.apply(this,arguments);try{if(rainNow()&&!hasTool('sail'))setTimeout(()=>toast(L('ฝนตก ทะเลคลื่นแรง · เรือโคลงเคลงหน่อยนะ','Rain makes the sea rough · hold on tight'),3000),900)}catch(e){}return r}}
 {const su0=sailUpdate;sailUpdate=function(dt){try{if(rainNow()&&!hasTool('sail')){const t=performance.now()/1000;SAIL.vx+=Math.sin(t*.7)*14*dt;SAIL.vy+=Math.cos(t*.53)*10*dt}}catch(e){}return su0(dt)}}
 window.__g33={KIT,KITT,kitN,get doCraft(){return doCraft}};
+/* ===== v0.31 รอบ 3 (a34): ฟาร์มขั้น 1–2 · ฟาง ไม้ไผ่ เชือก · กองปุ๋ย เล้าไก่ รังผึ้ง ลอบ ค้างผัก · ไข่เจียว ขนมน้ำผึ้ง ===== */
+const ART3={"bamboo":["....l....G..l..","...lgl..GgG.lgl","....gG.l.gk.lg.","...kgk.lgkgk.k.","...kgk..kgk.kgk","...kGk..kgk.kgk","...kgk..kGk.kgk","..lkgk..kgk.kgk",".lgkgk..kgk.kGk","..lkGk.lkgk.kgk","...kgk.gkgk.kgk","...kgk..kGk.kgk","...kgk..kgk.kgk","...kGk..kgk.kgk","...kgk..kgkllgk","...kgk..kGk.kGk","...kgk..kgk.kgk","...kgk..kgk.kgk","...kGk..kgk.kgk","...kgk..kgk.kgk","..kkGkkkkGkkkgkk",".kGGGGGGGGGGGGGk","..kkkkkkkkkkkkk."],"coop":["..........kkkk..........","........kkbbbbkk........","......kkbnnnnnnbkk......","....kkbnnnnnnnnnnbkk....","..kkbnnnnnnnnnnnnnnbkk..",".kbbbbbbbbbbbbbbbbbbbbk.","kYYYYYYYYYYYYYYYYYYYYYYk","khyhyhyhyhyhyhyhyhyhyhyk",".kbbbbbbbbbbbbbbbbbbbbk.",".kbnnnbnnnbkkkkbnnnbnnk.",".kbnnnbnnnbkeekbnnnbnnk.",".kbBBBbBBBbkeekbBBBbBBk.",".kbnnnbnnnbkeekbnnnbnnk.",".kbnnnbnnnbkeekbnnnbnnk.",".kbBBBbBBBbkeekbBBBbBBk.",".kbnnnbnnnbkyykbnnnbnnk.",".kBBBBBBBBBkyykBBBBBBBk.",".kkkkkkkkkkkkkkkkkkkkkk.","..kk..............kk...."],"hen":["..rr....",".kwwk...","kwwewk..","oowwwk.k",".kwwwwkw",".kwwwwwk","..kwwwk.","...o.o.."],"chick":[".kyyk.","kyyeyk","Oyyyyk",".kyyk.","..O.O."],"hive":["....kkkkk....","..kkYYYYYkk..",".kYyyyyyyyYk.",".kYYYYYYYYYk.","kyyyyyyyyyyyk","kYYYYYYYYYYYk","kyyyykkkyyyyk","kYYYkeeekYYYk",".kyyyyyyyyyk.",".kYYYYYYYYYk.","..kkkkkkkkk..","....kbBk.....","....kbBk.....","....kbBk.....","...kbbBBk....","...kkkkkk...."],"compost":["..k..l...k....",".kGkkglkkbk...","kgGlgGbGngbk..","kGbgnGgbGgGBk.","kbBbnbBbbnbBk.","kBBBBBBBBBBBk.","kbnbbnbbnbbnk.","kBBBBBBBBBBBk.","kbnbbnbbnbbnk.",".kkkkkkkkkkk.."],"trap":["..kkkkkkkkk..",".knbnbnbnbnk.","knbkbkbkbkbnk","kbkbkbkbkbkbk","knbkbkbkbkbnk",".knbnbnbnbnk.","..kkkkkkkkk.."],"trellis":["kk.....kk.","knk.l.knk.","kbkkkkkbk.","knk.gl.nk.","kbkglg.bk.","knkkGkkkk.","kbk.lgkbk.","knk.gl.nk.","kbkkkgkbk.","knklg..nk.","kbk.gGlbk.","knkkkkknk.","kbk.lg.bk.","knk.g..nk.","kbk....bk."],"straw":["..y.y.y..",".yhyhyhy.","..yYyYy..","..kYyYk..","..kbbbk..","..yYyYy..",".yYyYyYy.","yYk...kYy","kk.....kk"],"bambi":["......kk.",".....kgGk","....kgGk.","...kGGk..","..kgGk...",".kgGk....","kgGk.....","kkk......"],"rope":["..kkkkk..",".knnbnnk.","knbkkkbnk","knk...knk","knbkkkbnk",".knnbnnk.","..kkknk..","....knk..","....kk..."],"egg":["...kkk...","..kmwwk..",".kmwwwwk.",".kmmwwwk.","kmmmwwwmk","kmmmmmmmk",".kmmmmmk.","..kkkkk.."],"honey":["..kkkkk..","..kmmmk..",".kkkkkkk.","kYyyyyyYk","kYyhhyyYk","kYyyyyyYk","kYYYYYYYk",".kkkkkkk."],"fert":["..kk.kk..",".kbbkbbk.","kbBnbnBbk","kBbbBbbBk","kbnbbbnbk","kBbbnbbBk",".kBBBBBk.","..kkkkk.."],"omelette":[".........","..kkkkk..",".kyyyyyk.","kyhyyGyyk","kyyyyyhyk","ksyyyyyys","kssssssss",".kkkkkkk."],"hcake":["...kkk...","..kYyYk..",".kyhyyyk.","kmmmmmmmk","kYYYYYYYk","knnnnnnnk","kbbbbbbbk",".kkkkkkk."]};
+const O_TRAP=63,O_BAMB=64,O_COMP=65,O_COOP=66,O_HIVE=67;BLOCK[O_BAMB]=1;BLOCK[O_COMP]=1;BLOCK[O_COOP]=1;BLOCK[O_HIVE]=1;RG_DAY[O_BAMB]=1;
+Object.assign(MCOL,{[O_BAMB]:'#4f9a4c',[O_COMP]:'#8a6440',[O_COOP]:'#c99a44',[O_HIVE]:'#e0a92e',[O_TRAP]:'#a8744c'});
+const SP3={};for(const k in ART3)SP3[k]=spr(ART3[k]);
+// ---- วัตถุดิบใหม่ ----
+for(const [id,th,en,a,src] of [['straw','ฟาง','Straw','straw',['เกี่ยวหญ้าสูง/กก/หญ้าแห้งด้วยเคียว','Cut tall grass, reeds or dry grass with a sickle']],
+  ['bamboo','ไม้ไผ่','Bamboo','bambi',['ป่าเห็ด · บึงบัว · ตัดกอไผ่ด้วยขวาน (งอกใหม่ 1 วัน)','Mushroom Wood · Lotus Marsh · chop bamboo with an axe (regrows in 1 day)']],
+  ['rope','เชือก','Rope','rope',['ทำด้วยมือจากเส้นใย 3 (หน้าสร้าง · แปรรูป) · บางทีอยู่ในกล่องเกยหาด','Twist 3 fibre by hand (Build · Process) · sometimes in washed-up crates']],
+  ['fert','ปุ๋ย','Compost','fert',['กองปุ๋ยหมัก · ใส่ใบไม้ 4 ได้ปุ๋ย 1','Compost heap · 4 leaves make 1 compost']],
+  ['egg','ไข่','Egg','egg',['เล้าไก่ · วันละ 2 ฟอง','Chicken coop · 2 a day']],
+  ['honey','น้ำผึ้ง','Honey','honey',['รังผึ้ง · ทุก 2 วัน (ต้องมีดอกไม้ 4 กอใกล้ ๆ)','Beehive · every 2 days (needs 4 flower patches nearby)']]]){
+  MATS.push({id,th,en,cat:'mat',art:ART3[a]});MAT[id]=MATS[MATS.length-1];MSRC[id]=src}
+// ---- สูตร ----
+CCATS.splice(2,0,['farm','ฟาร์ม','Farm']);CCATS.push(['proc','แปรรูป','Process']);
+{const ti1=tabIc;tabIc=function(k){if(k==='farm')return bigURL(SP3.coop,1);if(k==='proc')return bigURL(SP3.rope,2);return ti1(k)}}
+[{id:'compost',th:'กองปุ๋ยหมัก',en:'Compost heap',o:O_COMP,foot:[1,1],need:{branch:4,leaf:6},t:10*6e4,sp:'compost',use:['ใส่ใบไม้ 4 → ปุ๋ย 1 ใน 12 ชม. · ใส่ปุ๋ยที่ผักแล้วโตขั้นถัดไปเลย','4 leaves → 1 compost in 12 h · compost makes a crop jump to its next stage']},
+ {id:'coop',th:'เล้าไก่',en:'Chicken coop',o:O_COOP,foot:[2,1],need:{wood:6,straw:6,branch:4},t:2*36e5,sp:'coop',use:['มีไก่ 2 ตัวมาพร้อมเล้า · ไข่วันละ 2 ฟอง','Comes with 2 hens · 2 eggs a day']},
+ {id:'hive',th:'รังผึ้ง',en:'Beehive',o:O_HIVE,foot:[1,1],need:{wood:3,bamboo:2,fiber:2},t:36e5,sp:'hive',use:['ปลูกดอกไม้ 4 กอใกล้ ๆ · ได้น้ำผึ้งทุก 2 วัน','Plant 4 flower patches nearby · honey every 2 days']}
+].forEach(r=>{Object.assign(r,{at:'hand',cat:'place',place:1,cc:'farm'});RECIPES.push(r);MAT[r.id]=r;PLACEO[r.o]=r;BUILDT[r.id]=r.t;BLD_O[r.o]=r.id;SITEI[r.id]=1;OS[r.id]=SP3[r.sp];MSP[r.id]=SP3[r.sp];
+  TOOLS.splice(TOOLS.findIndex(t2=>t2.id==='erase'),0,{id:r.id,th:r.th,en:r.en,inv:1});TOOLC[r.id]='#e0b080'});
+Object.assign(CHAIN,{coop:'tent',hive:'compost',k_trellis:'compost'});
+Object.assign(KIT,{k_trap:{t:'trap',n:1,th:'ลอบดักปลา',en:'Fish trap',need:{bamboo:3,rope:1},use:['วางในบ่อน้ำที่เกาะบ้าน · ปลา 1 ตัวทุก 8 ชม.','Set it in a pond at home · 1 fish every 8 h'],sp:'trap'},
+  k_trellis:{t:'trellis',n:2,th:'ค้างผักไม้ไผ่',en:'Bamboo trellis',need:{bamboo:2,rope:1},use:['ได้ 2 ค้าง · วางบนแปลงดิน · ผักช่องนั้นเก็บได้ 2 เท่า','Makes 2 · set on soil · that plot gives double harvest'],sp:'trellis'},
+  k_bamb:{t:'bamb',n:1,th:'หน่อไผ่',en:'Bamboo shoot',need:{bamboo:2},use:['ปลูกกอไผ่ที่เกาะบ้าน','Plant a bamboo clump at home'],sp:'bambi'}});
+for(const id of ['k_trap','k_trellis','k_bamb']){const k=KIT[id];KITT[k.t]=id;const r={id,th:k.th,en:k.en,at:'hand',cc:'deco',cat:'kit',need:k.need,use:k.use,kit:1};RECIPES.push(r);MAT[id]=r;MSP[id]=SP3[k.sp];
+  TOOLS.splice(TOOLS.findIndex(t2=>t2.id==='erase'),0,{id:k.t,th:k.th,en:k.en});TOOLC[k.t]='#e0b080'}
+SP.t_trap=SP3.trap;SP.t_trellis=SP3.trellis;SP.t_bamb=SP3.bamboo;KITO[O_TRAP]='trap';KITO[O_BAMB]='bamb';
+{const r={id:'rope',th:'เชือก',en:'Rope',at:'hand',cc:'proc',cat:'proc',need:{fiber:3},use:['บิดเส้นใยเป็นเชือก 1 เส้น','Twist fibre into 1 rope'],mk:1};RECIPES.push(r);Object.assign(MAT.rope,{need:r.need,cc:'proc',at:'hand',use:r.use,mk:1})}
+RECIPES.splice(RECIPES.findIndex(r=>r.id==='rope'),1,MAT.rope);
+// อาหารใหม่
+[{id:'f_omelet',th:'ไข่เจียว',en:'Omelette',need:{egg:2,branch:1},art:ART3.omelette},{id:'f_hcake',th:'ขนมน้ำผึ้ง',en:'Honey cake',need:{honey:1,egg:1},art:ART3.hcake}].forEach(f=>{f.cat='food';f.cc='food';f.at='fire';f.use=['',''];MAT[f.id]=f;RECIPES.push(f)});
+LIKE.fennec.push('f_omelet');LIKE.cat.push('f_omelet');LIKE.squirrel.push('f_hcake');LIKE.duck.push('f_hcake');LIKE.pigeon.push('f_hcake');PETFAV.dog.push('f_omelet');
+{const dc3=doCraft;doCraft=function(id){const r=MAT[id];if(!r||!r.mk)return dc3(id);if(!craftOK(r))return;for(const m in r.need)useG(m,r.need[m]);gainMat(id,1);if(S.pin===id){S.pin=null;pinUI()}save();refreshSheet()}}
+// ---- ฟาง: มีเคียวแล้วเกี่ยวได้ฟาง · ไม้ไผ่: กอไผ่ ----
+{const gk0=gatherKind;gatherKind=function(o){return o===O_BAMB?'bamb':gk0(o)}}GTOOL.bamb='axe';
+{const dg3=doGather;doGather=function(w){const i=w.x+w.y*MW,o=OBJ[i];
+  if(w.g==='bamb'){if(o!==O_BAMB)return;const X=w.x*TS+8,Y=w.y*TS+8;P.joy=.35;gainMat('bamboo',2,X,Y);if(Math.random()<.4)gainMat('leaf',1);removeObj(i,o);for(let k=0;k<6;k++)part('puff',X+(Math.random()-.5)*12,Y-8,{vy:-8,vx:(Math.random()-.5)*18,life:.6,c:'#6cbf52'});save();return}
+  const straw=(w.g==='pull'||w.g==='reap')&&hasTool('sickle')&&gatherKind(o)===w.g;dg3(w);if(straw)gainMat('straw',1)}}
+function bambSetup(){if(!(SCN==='shroom'||SCN==='marsh')||EXTRA.bamb)return;EXTRA.bamb=1;const gone=(S.gone&&S.gone[SCN])||{};let n=0;const ox=Math.floor(P.x/TS),oy=Math.floor(P.y/TS),rc=()=>{const D=bfs(ox,oy).D;let c=0;for(const v of D)if(v>=0)c++;return c};let base=rc();
+  for(let y=3;y<MH-3&&n<12;y++)for(let x=3;x<MW-3&&n<12;x++){const i=x+y*MW;if(hh(x*31+y*17+(SCN==='marsh'?7:3))%(SCN==='shroom'?17:37))continue;if(MAP[i]!==GRASS||OBJ[i]||gone[i]||isFace(x,y))continue;
+    if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>MAP[x+a+(y+b)*MW]!==GRASS||OBJ[x+a+(y+b)*MW]||HGT[x+a+(y+b)*MW]!==HGT[i]))continue;
+    const c=S.cut&&S.cut[SCN]&&S.cut[SCN][i];if(!c||c[1]===O_BAMB&&Date.now()-c[0]>=rgMs(O_BAMB)){OBJ[i]=O_BAMB;const r=rc();if(r<base-1){OBJ[i]=0;continue}base=r}n++}}
+{const sh4=sceneHook12;sceneHook12=function(id){sh4(id);try{bambSetup()}catch(e){}}}
+// ---- ข้อมูลของฟาร์มต่อชิ้น (คีย์ = ช่องหลัก) ----
+const FARM=()=>S.farm3||(S.farm3={});
+const fk=(x,y)=>x+','+y;
+const FHR=36e5,COMP_MS=12*FHR,EGG_MS=12*FHR,HONEY_MS=48*FHR,TRAP_MS=8*FHR;
+function flowersNear(x,y){let n=0;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)if(obj(x+i,y+j)===O_FLOWER)n++;return n}
+function compState(k){const f=FARM()[k]||{};const q=f.q||0,t=f.t||0,done=q?Math.min(q,Math.floor((Date.now()-t)/COMP_MS)):0;return {q,t,done,next:q>done?t+(done+1)*COMP_MS-Date.now():0}}
+function prodState(k,ms,cap){const f=FARM()[k];if(!f||!f.t)return {n:0,next:ms};const n=Math.min(cap,Math.floor((Date.now()-f.t)/ms));return {n,next:n>=cap?0:f.t+(n+1)*ms-Date.now()}}
+function prodTake(k,ms,n){const f=FARM()[k];if(!f)return;const cap=n>=0?n:0;f.t=Math.min(Date.now(),f.t+cap*ms);if(Date.now()-f.t>ms*4)f.t=Date.now()-ms*4}
+// สร้างเสร็จ → เริ่มนับ
+{const bf1=builtFin;builtFin=function(){const k=CUT.site,s=k&&S.sites[k];if(s&&(s.id==='coop'||s.id==='hive'))FARM()[k]={t:Date.now()};bf1()}}
+{const bc1=builtCut;builtCut=function(k){const s=S.sites[k];bc1(k);if(!s||!CUT.on||CUT.site!==k)return;
+  const m={compost:L('กองปุ๋ยพร้อมแล้ว · แตะเพื่อใส่ใบไม้','The compost heap is ready · tap it to add leaves'),coop:L('เล้าไก่พร้อมแล้ว · ไก่ 2 ตัวย้ายเข้ามาอยู่แล้ว!','The coop is ready · two hens moved in!'),hive:L('รังผึ้งพร้อมแล้ว · ปลูกดอกไม้ 4 กอใกล้ ๆ นะ','The beehive is ready · plant 4 flower patches nearby')}[s.id];if(m)CUT.done=()=>toast(m,3600)}}
+// ---- วาด ----
+function drawHens(x,y,list){const cx=x*TS+16,cy=y*TS+20;for(let k=0;k<2;k++){const tt=T*.35+k*2.4,hx=cx+Math.sin(tt)*18+(k?8:-8),hy=cy+6+Math.sin(tt*.7+k)*5,dir=Math.cos(tt)>0,peck=Math.sin(T*3+k*4)>.85?1:0;
+  list.push([hy,()=>{const s=SP3.hen;g.fillStyle='rgba(60,40,20,.2)';g.fillRect(Math.round(hx)-3,Math.round(hy),7,2);g.save();if(!dir){g.translate(Math.round(hx)*2,0);g.scale(-1,1)}ds(s,Math.round(hx),Math.round(hy)+peck);g.restore()}])}}
+{const d3=drawObj11;drawObj11=function(x,y,o,list,Lt){if(o!==O_COMP&&o!==O_COOP&&o!==O_HIVE&&o!==O_TRAP&&o!==O_BAMB)return d3(x,y,o,list,Lt);
+  if(BLD_O[o]&&bSite(x,y))return d3(x,y,o,list,Lt);const X=x*TS+8,Y=y*TS+14;
+  if(o===O_BAMB){list.push([Y,()=>{castShadow(X,Y-1,10,22,Lt);const sw=Math.round(Math.sin(T*1.3+x*.7)*.6);ds(SP3.bamboo,X+sw,Y+1)}]);return}
+  if(o===O_TRAP){list.push([Y-6,()=>{const bob=Math.round(Math.sin(T*1.8+x)*.8);ds(SP3.trap,X,Y-2+bob);const st=prodState(fk(x,y),TRAP_MS,2);if(st.n>0&&SCN==='home'){g.fillStyle='#fff8ef';g.fillRect(X-1,Y-14+bob,3,3)}}]);return}
+  if(o===O_COMP){list.push([Y,()=>{castShadow(X,Y-1,12,8,Lt);ds(SP3.compost,X,Y+1);const st=compState(fk(x,y));if(st.q&&!st.done&&T%2<1){g.fillStyle='rgba(235,225,205,.6)';g.fillRect(X-2+Math.round(Math.sin(T)*2),Y-13-Math.round((T*3)%5),2,2)}if(st.done)readyMark(X,Y-14)}]);return}
+  if(o===O_HIVE){list.push([Y,()=>{castShadow(X,Y-1,10,16,Lt);ds(SP3.hive,X,Y+1);if(prodState(fk(x,y),HONEY_MS,2).n)readyMark(X,Y-20);if(light().dark<.3&&!rainNow()){g.fillStyle='#ffd75e';for(let k=0;k<3;k++){const a=T*2+k*2.1,bx=Math.round(X+Math.cos(a)*10),by=Math.round(Y-12+Math.sin(a*1.3)*6);g.fillRect(bx,by,2,1);g.fillStyle='#4a3428';g.fillRect(bx+1,by,1,1);g.fillStyle='#ffd75e'}}}]);return}
+  if(o===O_COOP){const fw=32;list.push([Y,()=>{castShadow(X+8,Y-1,26,14,Lt);ds(SP3.coop,X-8+fw/2,Y+1);if(prodState(fk(x,y),EGG_MS,4).n)readyMark(X+8,Y-22)}]);drawHens(x,y,list)}}}
+function readyMark(x,y){const bob=Math.round(Math.sin(T*3)*1.5);g.fillStyle='#4a3428';g.fillRect(x-4,y-7+bob,9,9);g.fillStyle='#fff8ef';g.fillRect(x-3,y-6+bob,7,7);g.fillStyle='#e0a92e';g.fillRect(x-1,y-5+bob,2,3);g.fillRect(x-1,y-1+bob,2,1)}
+// ค้างผัก (S.trel ช่องดิน)
+{const dd4=drawDrops;drawDrops=function(){dd4();if(SCN!=='home'||!S.trel)return;for(const k in S.trel){const i=+k,X=(i%MW)*TS+8,Y=((i/MW)|0)*TS+14;if(!inView(X,Y,20))continue;if(MAP[i]!==SOIL){delete S.trel[k];continue}ds(SP3.trellis,X+3,Y)}}}
+// ---- วางของ: ลอบ (บนน้ำ) · ค้างผัก (บนแปลง) · หน่อไผ่ ----
+{const a2=applyTool;applyTool=function(tool,x,y,st){if(tool!=='trap'&&tool!=='trellis'&&tool!=='bamb')return a2(tool,x,y,st);if(!PM.place||!inb(x,y)||kitN(tool)<1)return false;const i=x+y*MW;if(st.has(i))return false;
+  if(tool==='trap'){if(MAP[i]!==WATER||OBJ[i])return false;st.set(i,[MAP[i],HGT[i],OBJ[i]]);OBJ[i]=O_TRAP;FARM()[fk(x,y)]={t:Date.now()}}
+  else if(tool==='bamb'){if(!(MAP[i]===GRASS||MAP[i]===SAND)||OBJ[i]||isFace(x,y))return false;st.set(i,[MAP[i],HGT[i],OBJ[i]]);OBJ[i]=O_BAMB}
+  else{if(MAP[i]!==SOIL||OBJ[i]||(S.trel&&S.trel[i]))return false;st.set(i,[MAP[i],HGT[i],OBJ[i]]);S.trel=S.trel||{};S.trel[i]=1;(st.tr||(st.tr=[])).push(i)}
+  S.kit[tool]--;const kd=st.kd||(st.kd={});kd[tool]=(kd[tool]||0)-1;markDirty(x,y);return true}}
+// ลบค้างผักในโหมดวาง
+{const a3=applyTool;applyTool=function(tool,x,y,st){if(tool==='erase'&&PM.place&&inb(x,y)){const i=x+y*MW;if(S.trel&&S.trel[i]&&!st.has(i)){st.set(i,[MAP[i],HGT[i],OBJ[i]]);delete S.trel[i];S.kit=S.kit||{};S.kit.trellis=kitN('trellis')+1;const kd=st.kd||(st.kd={});kd.trellis=(kd.trellis||0)+1;(st.trd||(st.trd=[])).push(i);markDirty(x,y);return true}}return a3(tool,x,y,st)}}
+{const u3=undoPaint;undoPaint=function(){const st=PM.undo[PM.undo.length-1];u3();if(!st||PM.undo[PM.undo.length-1]===st)return;if(st.tr&&S.trel)for(const i of st.tr)delete S.trel[i];if(st.trd){S.trel=S.trel||{};for(const i of st.trd)S.trel[i]=1}}}
+// ---- แตะของในฟาร์ม ----
+function farmAt(tx,ty){if(SCN!=='home')return null;for(const [x,y] of [[tx,ty],[tx,ty+1]]){if(!inb(x,y))continue;const o=obj(x,y);let an=null;if(o===O_COMP||o===O_COOP||o===O_HIVE||o===O_TRAP)an=[x,y,o];else if(o===O_FOOT){const a=anchorOf(x,y);if(a&&(obj(a[0],a[1])===O_COOP))an=[a[0],a[1],O_COOP]}
+  if(an&&!bSite(an[0],an[1]))return an}return null}
+function farmUse(x,y,o){const k=fk(x,y),now=Date.now();sfx('pop');
+  if(o===O_COMP){const s=compState(k);if(s.done){const f=FARM()[k];gainMat('fert',s.done,x*TS+8,y*TS+6);f.q-=s.done;f.t=f.q?f.t+s.done*COMP_MS:0;save();return}
+    const can=invG('leaf')>=4&&s.q<3;dialog(`<div class="found"><small>${nm(MAT.compost)}</small><img src="${bigURL(SP3.compost,5)}" alt=""><p>${L('ใส่ใบไม้ 4 → ได้ปุ๋ย 1 ในอีก 12 ชม. · หมักได้พร้อมกัน 3 ชุด','4 leaves → 1 compost in 12 h · up to 3 batches at once')}</p>
+      <p><b>${s.q?L(`กำลังหมัก ${s.q} ชุด · ชุดถัดไปอีก ${fmtLeft(s.next)}`,`${s.q} batch${s.q>1?'es':''} · next in ${fmtLeft(s.next)}`):L('ยังว่างอยู่','Empty')}</b></p><p><small>${L(`ใบไม้ในกระเป๋า ${invG('leaf')}`,`${invG('leaf')} leaves in your bag`)}</small></p></div>`,
+      [[t('ok'),'w',null],[L('ใส่ใบไม้ 4','Add 4 leaves'),can?'y':'w',()=>{if(!can)return;useG('leaf',4);const f=FARM()[k]||(FARM()[k]={q:0,t:0});if(!f.q)f.t=Date.now();f.q++;sfx('rip');save();toast(L(`เริ่มหมักแล้ว · ได้ปุ๋ยในอีก ${fmtLeft(compState(k).next)}`,`Composting · ready in ${fmtLeft(compState(k).next)}`))}]]);return}
+  if(o===O_COOP){const s=prodState(k,EGG_MS,4);if(s.n){gainMat('egg',s.n,x*TS+16,y*TS+4);prodTake(k,EGG_MS,s.n);sfx(S.pet.kind==='cat'?'pop':'pop');save()}else toast(L(`ไข่ฟองถัดไปอีก ${fmtLeft(s.next)}`,`Next egg in ${fmtLeft(s.next)}`),2400);return}
+  if(o===O_HIVE){const fl=flowersNear(x,y);if(fl<4){toast(L(`ผึ้งต้องการดอกไม้ใกล้ ๆ อีก ${4-fl} กอ (ใช้เมล็ดดอกไม้ในหน้าสร้าง · ตกแต่ง)`,`The bees need ${4-fl} more flower patch${4-fl>1?'es':''} nearby (flower seeds on Build · Decor)`),3200);return}
+    const s=prodState(k,HONEY_MS,2);if(s.n){gainMat('honey',s.n,x*TS+8,y*TS+2);prodTake(k,HONEY_MS,s.n);save()}else toast(L(`น้ำผึ้งพร้อมในอีก ${fmtLeft(s.next)}`,`Honey ready in ${fmtLeft(s.next)}`),2400);return}
+  if(o===O_TRAP){const s=prodState(k,TRAP_MS,2);if(s.n){const fs=FISHES.filter(f=>f.w==='pond');for(let n=0;n<s.n;n++)gainQuiet(fs[(Math.random()*fs.length)|0].id,x*TS+8,y*TS+6);prodTake(k,TRAP_MS,s.n);save()}else toast(L(`ยังไม่มีปลาเข้าลอบ · อีก ${fmtLeft(s.next)}`,`No fish yet · check back in ${fmtLeft(s.next)}`),2400)}}
+PZACT.farm=a=>farmUse(a.fx,a.fy,a.fo);
+{const gt5=gatherTap;gatherTap=function(tx,ty){const f=farmAt(tx,ty);if(f){const [x,y,o]=f,near=Math.hypot(x*TS+8-P.x,y*TS+12-P.y)<(o===O_TRAP?40:26);sfx('tap');
+    if(near){farmUse(x,y,o);return true}const p=planAdj(x,y);if(!p){toast(t('cantReach'));return true}P.path=p;P.act={k:'pz',f:'farm',fx:x,fy:y,fo:o};mark={x:x*TS+8,y:y*TS+12,a:1};return true}
+  return gt5(tx,ty)}}
+// ---- ปุ๋ย + ค้างผัก ในแปลง ----
+{const st0=soilTap;soilTap=function(x,y){const i=x+y*MW,c=(S.crops||{})[i];
+  if(c&&c.st===3&&S.trel&&S.trel[i]){st0(x,y);gainQuiet(c.c,x*TS+8,y*TS+10);return}
+  if(c&&c.st<3&&inv('fert')>0&&!c.fz){hidePetPop();tilePop(x,y,[{ic:matIcon('fert',3),t:L(`ใส่ปุ๋ย (${inv('fert')})`,`Compost (${inv('fert')})`),f:()=>{const c2=S.crops[i];if(!c2)return;addInv('fert',-1);c2.p=stageMs(c2.c);c2.w=1;c2.fz=c2.st;sfx('water');for(let k=0;k<5;k++)part('dirt',x*TS+8,y*TS+10,{vy:-14,vx:(Math.random()-.5)*16,g:40,life:.5});save();toast(L('ใส่ปุ๋ยแล้ว · โตขั้นถัดไปเลย','Composted · on to the next stage'))}},{ic:icon('t_water',3),t:c.w?L('ดูเวลา','Time'):L('รดน้ำ','Water'),f:()=>st0(x,y)}]);return}
+  st0(x,y)}}
+{const ct0=cropTick;cropTick=function(ms){ct0(ms);for(const k in S.crops||{}){const c=S.crops[k];if(c.fz!==undefined&&c.st!==c.fz)delete c.fz}}}
+// ---- กำลังรอ ----
+{const rr1=regrowRows;regrowRows=function(){const R=rr1(),h=SCX.home;if(!h||!S.farm3)return R;
+  for(const k in S.farm3){const [x,y]=k.split(',').map(Number),o=h.OBJ[x+y*h.MW];
+    if(o===O_COMP){const s=compState(k);if(s.q)R.push({img:bigURL(SP3.fert,3),name:L('ปุ๋ยหมัก','Compost'),sub:L(`${s.q} ชุด`,`${s.q} batch${s.q>1?'es':''}`),left:s.done?L('พร้อมเก็บ','Ready'):leftTx(s.next),cls:s.done?'ok':''})}
+    else if(o===O_COOP){const s=prodState(k,EGG_MS,4);R.push({img:bigURL(SP3.egg,3),name:L('ไข่ไก่','Eggs'),sub:L('เล้าไก่','Coop'),left:s.n?L(`พร้อม ${s.n} ฟอง`,`${s.n} ready`):leftTx(s.next),cls:s.n?'ok':''})}
+    else if(o===O_HIVE){const s=prodState(k,HONEY_MS,2);R.push({img:bigURL(SP3.honey,3),name:L('น้ำผึ้ง','Honey'),sub:L('รังผึ้ง','Beehive'),left:s.n?L('พร้อมเก็บ','Ready'):leftTx(s.next),cls:s.n?'ok':''})}
+    else if(o===O_TRAP){const s=prodState(k,TRAP_MS,2);R.push({img:bigURL(SP3.trap,3),name:L('ลอบดักปลา','Fish trap'),sub:L('บ่อน้ำ','Pond'),left:s.n?L(`ปลา ${s.n} ตัว`,`${s.n} fish`):leftTx(s.next),cls:s.n?'ok':''})}}
+  return R}}
+// กล่องเกยหาด: ของใหม่
+CR_RARE.push('rope','straw','bamboo');CR_LEAN.marsh.push('bamboo');CR_LEAN.shroom.push('bamboo');CR_LEAN.home.push('rope');
+window.__g34={O_TRAP,O_BAMB,O_COMP,O_COOP,O_HIVE,FARM,compState,prodState,farmUse,farmAt,flowersNear,SP3,bambSetup};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}

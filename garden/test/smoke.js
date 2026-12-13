@@ -108,6 +108,18 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   await E(()=>__g2.openSheet('craft'));await E(()=>document.querySelector('#shbody [data-ccat="deco"]').click());await W(300);await thai('deco');await p.click('#backb');
   await E(()=>__g31.placeMode('fence'));await W(300);const fp=await E(()=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<9;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=px+i+(py+j)*G.MW;if(G.MAP[q]===2&&!G.OBJ[q]){__g2.stroke('fence',[[px+i,py+j]],1);return 1}}return 0});
   if(fp&&await E(()=>__g33.kitN('fence'))!==kf0+3)bad(phase,'วางรั้วแล้วควรเหลือ 3');await p.click('#pdone');await W(400);
+  // 8d) รอบ 3: ฟาร์ม
+  phase='farm';await E(()=>{const S=__g31.S;for(const m of ['branch','leaf','wood','straw','bamboo','fiber'])__g2.gainMat(m,12);S.done.tent=Math.max(1,S.done.tent||0)});
+  const r0=await E(()=>__g31.S.inv.rope||0);await E(()=>__g33.doCraft('rope'));if(await E(()=>__g31.S.inv.rope||0)!==r0+1)bad(phase,'ทำเชือกไม่ได้');
+  await E(()=>__g2.openSheet('craft'));await E(()=>document.querySelector('#shbody [data-ccat="farm"]').click());await W(300);await thai('farm');await shot('07-farm');
+  await E(()=>document.querySelector('#shbody [data-ccat="proc"]').click());await W(200);await thai('proc');await p.click('#backb');
+  for(const id of ['compost','coop']){await E(id=>__g32.startSite(id),id);await W(300);
+    const fk=await E(id=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){let ok=1;for(let u=0;u<2;u++){const q=px+i+u+(py+j)*G.MW;if(G.MAP[q]!==2||G.OBJ[q])ok=0}if(ok){__g2.stroke(id,[[px+i,py+j]],1);return (px+i)+','+(py+j)}}},id);await p.click('#pdone');await W(400);
+    if(!fk){bad(phase,id+' วางไม่ได้');continue}await E(k=>{if(__g31.S.sites[k])__g32.siteAdd(k)},fk);
+    await E(()=>{for(const k in __g31.S.sites)if(__g31.S.sites[k].end)__g31.S.sites[k].end=Date.now()-1});await W(2500);await skipCut();await W(300);await close();
+    if(await E(k=>{const [x,y]=k.split(',').map(Number);return !__g34.farmAt(x,y)},fk))bad(phase,id+' สร้างเสร็จแล้วควรใช้งานได้');
+    else{await E(k=>{const [x,y]=k.split(',').map(Number),f=__g34.farmAt(x,y);__g34.farmUse(x,y,f[2])},fk);await W(300);await thai('farm-use');await close()}}
+  await E(()=>__g2.openSheet('wait'));await W(300);await thai('wait-farm');await p.click('#backb');
 
   // 9) ขวดโหล + บันทึก/โหลด
   phase='jar';await E(()=>{__g2.S.jarDay='x'});await W(2000);await E(()=>__g2.openJar());await W(1200);await thai('jar');await close();
