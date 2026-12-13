@@ -3722,7 +3722,7 @@ function prodTake(k,ms,n){const f=FARM()[k];if(!f)return;const cap=n>=0?n:0;f.t=
 // สร้างเสร็จ → เริ่มนับ
 {const bf1=builtFin;builtFin=function(){const k=CUT.site,s=k&&S.sites[k];if(s&&(s.id==='coop'||s.id==='hive'))FARM()[k]={t:Date.now()};bf1()}}
 {const bc1=builtCut;builtCut=function(k){const s=S.sites[k];bc1(k);if(!s||!CUT.on||CUT.site!==k)return;
-  const m={compost:L('กองปุ๋ยพร้อมแล้ว · แตะเพื่อใส่ใบไม้','The compost heap is ready · tap it to add leaves'),coop:L('เล้าไก่พร้อมแล้ว · ไก่ 2 ตัวย้ายเข้ามาอยู่แล้ว!','The coop is ready · two hens moved in!'),hive:L('รังผึ้งพร้อมแล้ว · ปลูกดอกไม้ 4 กอใกล้ ๆ นะ','The beehive is ready · plant 4 flower patches nearby')}[s.id];if(m)CUT.done=()=>toast(m,3600)}}
+  const m={compost:L('กองปุ๋ยพร้อมแล้ว · แตะเพื่อใส่ใบไม้','The compost heap is ready · tap it to add leaves'),coop:L('เล้าไก่พร้อมแล้ว · ไก่ย้ายเข้าบ้านใหม่แล้ว!','The coop is ready · your hens moved in!'),hive:L('รังผึ้งพร้อมแล้ว · ปลูกดอกไม้ 4 กอใกล้ ๆ นะ','The beehive is ready · plant 4 flower patches nearby')}[s.id];if(m)CUT.done=()=>toast(m,3600)}}
 // ---- วาด ----
 function drawHens(x,y,list){const cx=x*TS+16,cy=y*TS+20;for(let k=0;k<2;k++){const tt=T*.35+k*2.4,hx=cx+Math.sin(tt)*18+(k?8:-8),hy=cy+6+Math.sin(tt*.7+k)*5,dir=Math.cos(tt)>0,peck=Math.sin(T*3+k*4)>.85?1:0;
   list.push([hy,()=>{const s=SP3.hen;g.fillStyle='rgba(60,40,20,.2)';g.fillRect(Math.round(hx)-3,Math.round(hy),7,2);g.save();if(!dir){g.translate(Math.round(hx)*2,0);g.scale(-1,1)}ds(s,Math.round(hx),Math.round(hy)+peck);g.restore()}])}}
@@ -4046,13 +4046,13 @@ const H2WIN=[[9,33,10,10],[34,33,10,10],[8,62,9,9],[36,62,9,9]];
 // วัตถุดิบใหม่
 for(const [id,th,en,src] of [['cloth','ผ้า','Cloth',['กี่ทอผ้าที่บ้าน · เส้นใย 4 ได้ผ้า 1','Your loom · 4 fibre make 1 cloth']],
   ['flour','แป้ง','Flour',['โม่หินที่บ้าน · ข้าวโพด 2 หรือ ลูกโอ๊ก 3','Your millstone · 2 corn or 3 acorns']],
-  ['milk','นมแพะ','Goat milk',['คอกแพะที่บ้าน · ทุก 12 ชม.','Your goat pen · every 12 h']]]){MATS.push({id,th,en,cat:'mat',art:ART5[id]});MAT[id]=MATS[MATS.length-1];MSRC[id]=src;MSP[id]=SP5[id];ISP[id]=SP5[id]}
+  ['milk','นมแพะ','Goat milk',['คอกสัตว์ที่บ้าน · ทุก 12 ชม.','Your animal pen · every 12 h']]]){MATS.push({id,th,en,cat:'mat',art:ART5[id]});MAT[id]=MATS[MATS.length-1];MSRC[id]=src;MSP[id]=SP5[id];ISP[id]=SP5[id]}
 CCATS.splice(CCATS.findIndex(c=>c[0]==='fire')+1,0,['work','งานช่าง','Workshop']);
 {const ti5=tabIc;tabIc=function(k){if(k==='work')return bigURL(SP5.loom,1);return ti5(k)}}
 SP4.loom=SP5.loom;SP4.mill=SP5.mill;
 [{id:'loom',th:'กี่ทอผ้า',en:'Loom',o:O_LOOM,foot:[1,1],cc:'work',need:{wood:4,plank:3,rope:2},t:36e5,use:['ทอเส้นใยเป็นผ้า · ใช้ทำเสื้อผ้าและบ้านสองชั้น','Weaves fibre into cloth · for clothes and the two-storey house']},
  {id:'mill',th:'โม่หิน',en:'Millstone',o:O_MILL,foot:[1,1],cc:'work',need:{pebble:10,wood:3,rope:1},t:36e5,use:['บดข้าวโพดหรือลูกโอ๊กเป็นแป้ง · ทำขนมปังและแพนเค้ก','Grinds corn or acorns into flour · for bread and pancakes']},
- {id:'pen',th:'คอกแพะ',en:'Goat pen',o:O_PEN,foot:[2,1],cc:'farm',need:{wood:8,plank:4,rope:3,straw:6},t:4*36e5,use:['มีแพะ 2 ตัวมาพร้อมคอก · นมแพะ 1 ขวดทุก 12 ชม.','Comes with 2 goats · 1 bottle of milk every 12 h']},
+ {id:'pen',th:'คอกสัตว์',en:'Animal pen',o:O_PEN,foot:[2,1],cc:'farm',need:{wood:8,plank:4,rope:3,straw:6},t:4*36e5,use:['มีแพะ 2 ตัวมาพร้อมคอก · นมแพะ 1 ขวดทุก 12 ชม.','Comes with 2 goats · 1 bottle of milk every 12 h']},
  {id:'house2',th:'บ้านสองชั้น',en:'Two-storey house',o:O_HOUSE2,foot:[3,2],cc:'home',need:{brick:12,plank:8,pottery:4,cloth:2},t:12*36e5,use:['บ้านหลังใหญ่ หลังคากระเบื้องดินเผา มีระเบียงชั้นบน · ได้เตียงฟางมาด้วย','A big home with a clay-tile roof and a balcony · comes with a straw bed']}
 ].forEach(r=>{Object.assign(r,{at:'hand',cat:'place',place:1});RECIPES.push(r);MAT[r.id]=r;PLACEO[r.o]=r;BUILDT[r.id]=r.t;BLD_O[r.o]=r.id;SITEI[r.id]=1;OS[r.id]=SP5[r.id];MSP[r.id]=SP5[r.id];
   TOOLS.splice(TOOLS.findIndex(t2=>t2.id==='erase'),0,{id:r.id,th:r.th,en:r.en,inv:1});TOOLC[r.id]='#e0b080'});
@@ -4062,7 +4062,7 @@ Object.assign(CHAIN,{loom:'tent',mill:'kiln',pen:'coop',house2:'brickh',k_deck:'
 LIKE.squirrel.push('f_pancake');LIKE.duck.push('f_bread');LIKE.pigeon.push('f_bread');LIKE.cat.push('f_pancake');PETFAV.dog.push('f_bread');PETFAV.cat.push('f_pancake');
 for(const id of ['milk','flour'])EDIBLE.add(id);
 // สถานี: กี่ทอผ้า · โม่หิน
-STN[O_LOOM]={id:'loom',ms:4*FHR,cap:3,rec:[{out:'cloth',n:1,in:{fiber:4},t:['ทอผ้า','Weave']}]};
+STN[O_LOOM]={id:'loom',ms:4*FHR,cap:3,rec:[{out:'cloth',n:1,in:{fiber:4},t:['ทอผ้า','Weave']},{out:'cloth',n:1,in:{wool:2},t:['ทอขนแกะ','Weave wool']}]};
 STN[O_MILL]={id:'mill',ms:2*FHR,cap:3,rec:[{out:'flour',n:2,in:{corn:2},t:['บดข้าวโพด','Grind corn']},{out:'flour',n:1,in:{acorn:3},t:['บดลูกโอ๊ก','Grind acorns']}]};
 // ---- ขยายเกาะ: ถมทะเล (ทราย) · ลานไม้บนเสา ----
 Object.assign(KIT,{k_fill:{t:'fill',n:2,th:'ถมทะเล',en:'Land fill',need:{dirt:3,pebble:2},use:['ได้ 2 ช่อง · ถมทะเลตื้นติดชายฝั่งให้เป็นหาดทราย (ห่างฝั่งเดิมไม่เกิน 3 ช่อง)','Makes 2 · turns shallow sea next to the shore into sand (up to 3 tiles out)'],sp:'fill'},
@@ -4112,11 +4112,11 @@ const MILK_MS=12*FHR;
 {const pa6=placeAt;placeAt=function(id,x,y,st){const ok=pa6(id,x,y,st);const s=ok&&S.sites&&S.sites[x+','+y];if(s&&id==='house2'&&s.need)s.bed=1;return ok}}
 {const rr6=regrowRows;regrowRows=function(){const R=rr6(),h=SCX.home;if(!h||!S.farm3)return R;
   for(const k in S.farm3){const [x,y]=k.split(',').map(Number);if(h.OBJ[x+y*h.MW]!==O_PEN)continue;const s=prodState(k,MILK_MS,2);
-    R.push({img:bigURL(SP5.milk,3),name:L('นมแพะ','Goat milk'),sub:L('คอกแพะ','Goat pen'),left:s.n?L(`พร้อม ${s.n} ขวด`,`${s.n} ready`):leftTx(s.next),cls:s.n?'ok':''})}
+    R.push({img:bigURL(SP5.milk,3),name:L('นมแพะ','Goat milk'),sub:L('คอกสัตว์','Animal pen'),left:s.n?L(`พร้อม ${s.n} ขวด`,`${s.n} ready`):leftTx(s.next),cls:s.n?'ok':''})}
   return R}}
 {const bc6=builtCut;builtCut=function(k){const s=S.sites[k];bc6(k);if(!s||!CUT.on||CUT.site!==k)return;
   const m={loom:L('กี่ทอผ้าพร้อมแล้ว · แตะเพื่อทอผ้า','The loom is ready · tap it to weave cloth'),mill:L('โม่หินพร้อมแล้ว · บดข้าวโพดหรือลูกโอ๊กเป็นแป้ง','The millstone is ready · grind corn or acorns into flour'),
-    pen:L('คอกแพะพร้อมแล้ว · แพะ 2 ตัวย้ายเข้ามาแล้ว!','The goat pen is ready · two goats moved in!'),house2:s.up?null:L('บ้านสองชั้นเสร็จแล้ว! · ได้เตียงฟางมาด้วย','Your two-storey house is done! · a straw bed came with it')}[s.id];
+    pen:L('คอกแพะพร้อมแล้ว · แพะกับแกะย้ายเข้าคอกแล้ว!','The pen is ready · the goats and sheep moved in!'),house2:s.up?null:L('บ้านสองชั้นเสร็จแล้ว! · ได้เตียงฟางมาด้วย','Your two-storey house is done! · a straw bed came with it')}[s.id];
   if(m)setTimeout(()=>toast(m,3400),3700)}}
 Object.assign(GUIDE,{loom:['แตะกี่ → ใส่เส้นใย 4 → 4 ชม. ได้ผ้า 1 · ใส่ได้ 3 ชุด','Tap it → add 4 fibre → 1 cloth in 4 h · up to 3 batches'],
   mill:['แตะโม่ → บดข้าวโพด 2 (ได้แป้ง 2) หรือลูกโอ๊ก 3 (ได้แป้ง 1) · 2 ชม.','Tap it → grind 2 corn (2 flour) or 3 acorns (1 flour) · 2 h'],
@@ -4312,12 +4312,12 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['hut',['ดูจุดวางก่อนวาง: เขียว = วางได้ แดง = ติดของ · บอกขนาดกี่ช่อง แล้วกด "วางตรงนี้"','Preview before placing: green = fits, red = blocked · shows the size, then tap "Place here"']],
+const NEWS=[['wool',['เกาะบ้านมีไก่ เป็ด แพะ แกะ เดินเล่นตั้งแต่แรก · สร้างเล้า/คอกแล้วมันจะย้ายเข้าไปอยู่ · คอกได้ทั้งนมและขนแกะ (ใช้ทอผ้าได้)','Hens, ducks, goats and sheep now roam your island · build a coop or pen and they move in · the pen gives milk and wool (for weaving)']],
+  ['hut',['ดูจุดวางก่อนวาง: เขียว = วางได้ แดง = ติดของ · บอกขนาดกี่ช่อง แล้วกด "วางตรงนี้"','Preview before placing: green = fits, red = blocked · shows the size, then tap "Place here"']],
   ['book',['สมุดสร้าง: กด "กลับ" จากหน้าของ จะกลับไปสารบัญ','Build book: "Back" from a page returns to the contents']],
   ['anchor',['แผนที่ทะเล: แตะเกาะ เรือจะแล่นไปเอง (แตะทะเลเพื่อบังคับเอง)','Sea map: tap an island and the boat sails there (tap the sea to steer)']],
   ['crate',['กล่องเกยหาดมีไอคอนบนแผนที่ · บนแผนที่ทะเลบอกว่าเกาะไหนมีกล่องรอ','Washed-up crates show on the map · the sea map shows which islands have one']],
-  ['t_bush',['พุ่มที่เก็บใบแล้วจะดูโล่ง รู้ได้ทันทีว่าวันนี้เก็บไปแล้ว','Picked bushes look bare, so you know you took them today']],
-  ['book',['"สิ่งที่อยากทำ" ย่อเองตอนเดิน ไม่บังทาง หยุดแล้วกางคืน','"Things to do" folds while you walk and opens again when you stop']]];
+  ['t_bush',['พุ่มที่เก็บใบแล้วจะดูโล่ง รู้ได้ทันทีว่าวันนี้เก็บไปแล้ว','Picked bushes look bare, so you know you took them today']]];;
 function newsIcon(k){try{if(MSP[k])return bigURL(MSP[k],MSP[k].width>30?1:2);return icon(k,3)}catch(e){return ''}}
 function newsDlg(){dialog(`<div class="found"><small>${L('อัปเดตใหม่','What\'s new')} · v${VER}</small><b>${L('มีอะไรใหม่','What\'s new')}</b></div>`+
   `<div style="text-align:left;margin:6px 0">`+NEWS.map(([ic,t])=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><img src="${newsIcon(ic)}" alt="" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:none"><span style="font-size:14px;line-height:1.3">${L(t[0],t[1])}</span></div>`).join('')+`</div>`,
@@ -4442,6 +4442,63 @@ addEventListener('pointerup',()=>{if(GH)GH.drag=0});addEventListener('pointercan
 {const pm=paintMode;paintMode=function(...a){ghClear();return pm(...a)}}
 setTimeout(()=>{try{const s0=window.__g2&&__g2.stroke;if(s0)__g2.stroke=function(...a){GHGO=1;try{return s0.apply(this,a)}finally{GHGO=0}}}catch(e){}},0);  // ทดสอบ: วางตรงทันที
 window.__g51={fpOf,tileOK,get GH(){return GH},ghCommit,ghClear};
+/* ===== a52 · สัตว์ในฟาร์มอยู่บนเกาะบ้านตั้งแต่แรก: ไก่ 2 · เป็ด 2 · แพะ 2 · แกะ 2 เดินเล่น
+   สร้างเล้าไก่เสร็จ → ไก่เดินเข้าเล้า · สร้างคอกสัตว์เสร็จ → แพะ+แกะเดินเข้าคอก (คอกให้นม + ขนแกะ) · เป็ดอยู่อิสระริมน้ำ
+   ยังไม่มีเล้า: ไก่ออกไข่ทิ้งไว้วันละ 1 ฟอง · เป็ดทำขนนกตกวันละ 1 ===== */
+const FART={hen:[ART3.hen,["..rr....",".kwwk...","kwwewk..","oowwwk.k",".kwwwwkw",".kwwwwwk","..kwwwk.","..o...o."]],
+  duck:[["..kkk.....",".kwwwk....","oowewk....",".kkwwk..kk","..kwwwkkwk",".kwwiwwwwk",".kwwwwwik.","..kkokok.."],["..kkk.....",".kwwwk....","oowewk....",".kkwwk..kk","..kwwwkkwk",".kwwiwwwwk",".kwwwwwik.","..kokkkok."]],
+  sheep:[["....kkkkk...","..kkiwiwikk.",".kddkwwiwwik","kdeddwiwwwik","kdddkwwwiwwk",".kkkiwwwwwik","..kiwwwiwwk.","..kdkkkkdk..","..kdk..kdk.."],["....kkkkk...","..kkiwiwikk.",".kddkwwiwwik","kdeddwiwwwik","kdddkwwwiwwk",".kkkiwwwwwik","..kiwwwiwwk.","...kdkkdkk..","...kdk.kdk.."]],
+  goat:[ART5.goat,[".k.k.....","kSkSk....",".kwwk....","kewwkkkk.",".kwwwwwwk","..kwwwwmk","..kwmwwmk","...kk.kk."]]};
+PAL.i=PAL.i||'#e9e2d6';PAL.d=PAL.d||'#5a5048';
+const FSP={};for(const k in FART)FSP[k]=FART[k].map(a=>spr(a));
+const FNAME={hen:['ไก่','Hen'],duck:['เป็ด','Duck'],goat:['แพะ','Goat'],sheep:['แกะ','Sheep']};
+const FHOME={hen:'coop',goat:'pen',sheep:'pen'};
+MATS.push({id:'wool',th:'ขนแกะ',en:'Wool',cat:'mat',art:["..kkkkk...",".kiwwwik..","kiwwiwwwk.","kwwiwwiwik","kiwwwiwwwk",".kwwiwwik.","..kkkkkk.."]});MAT.wool=MATS[MATS.length-1];MSP.wool=spr(MAT.wool.art);
+MSRC.wool=['คอกสัตว์ที่บ้าน · พร้อมนม ทุก 12 ชม.','Your animal pen · with the milk, every 12 h'];
+{const fu=farmUse;farmUse=function(x,y,o){if(o===O_PEN){const k=fk(x,y),st=FARM()[k];const n=st?prodState(k,MILK_MS,2).n:0;const r=fu(x,y,o);if(n)gainMat('wool',n,x*TS+20,y*TS+2);return r}return fu(x,y,o)}}
+let FA=[],faT=0;
+function faBuilt(id){const o=id==='coop'?O_COOP:O_PEN;for(let i=0;i<MW*MH;i++)if(OBJ[i]===o){const x=i%MW,y=(i/MW)|0;if(!bSite(x,y))return [x,y]}return null}
+const faWet=(x,y)=>inb(x,y)&&MAP[x+y*MW]===WATER;
+function faOK(a,x,y){const tx=Math.floor(x/TS),ty=Math.floor(y/TS);if(!inb(tx,ty))return false;if(a.k==='duck'&&faWet(tx,ty))return !OBJ[tx+ty*MW]||OBJ[tx+ty*MW]===O_LOTUS;return walkable(tx,ty)&&!BLOCK[OBJ[tx+ty*MW]]}
+function faSpawn(){FA=[];if(SCN!=='home'||!S.isleLocked||S.creating)return;const sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN[1]/TS),rs=reachSet(sx,sy).filter(i=>!OBJ[i]&&!isFace(i%MW,(i/MW)|0));if(!rs.length)return;
+  const wetN=rs.filter(i=>{const x=i%MW,y=(i/MW)|0;return faWet(x+1,y)||faWet(x-1,y)||faWet(x,y+1)||faWet(x,y-1)});
+  const R=rng(dayIdx()*31+7),pick=L0=>L0[(R()*L0.length)|0],near=(c,r)=>{const c2=rs.filter(i=>Math.abs(i%MW-c%MW)<=r&&Math.abs(((i/MW)|0)-((c/MW)|0))<=r);return c2.length?pick(c2):c};
+  for(const k of ['hen','goat','sheep','duck']){if(FHOME[k]&&faBuilt(FHOME[k]))continue;const c=k==='duck'&&wetN.length?pick(wetN):pick(rs);
+    for(let n=0;n<2;n++){const i=near(c,3);FA.push({k,ax:(c%MW)*TS+8,ay:((c/MW)|0)*TS+12,x:(i%MW)*TS+8,y:((i/MW)|0)*TS+12,tx:null,ty:null,w:R()*3,dir:R()<.5?-1:1,love:0,ph:R()*6})}}}
+function faTarget(a){if(a.home){a.tx=a.home[0];a.ty=a.home[1];return}const r=a.k==='duck'?3:5;
+  for(let t=0;t<12;t++){const bx=a.ax??a.x,by=a.ay??a.y,x=bx+(Math.random()*2-1)*r*TS,y=by+(Math.random()*2-1)*r*TS;if(faOK(a,x,y)&&(a.k!=='duck'||Math.random()<.5||faWet(Math.floor(x/TS),Math.floor(y/TS))||[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>faWet(Math.floor(x/TS)+i,Math.floor(y/TS)+j)))){a.tx=x;a.ty=y;return}}a.w=1+Math.random()*2}
+function faTick(dt){if(SCN!=='home'||PM.on)return;for(const a of FA){a.love=Math.max(0,a.love-dt);
+    if(a.w>0){a.w-=dt;continue}if(a.tx===null)faTarget(a);if(a.tx===null)continue;
+    const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp=(a.home?26:a.k==='sheep'||a.k==='goat'?9:11)*dt;
+    if(d<2){if(a.home){a.gone=1;continue}a.tx=null;a.w=1.5+Math.random()*4;continue}
+    const nx=a.x+dx/d*sp,ny=a.y+dy/d*sp;if(a.home||faOK(a,nx,ny)){a.x=nx;a.y=ny;if(Math.abs(dx)>.5)a.dir=dx<0?-1:1}else{a.tx=null;a.w=.5+Math.random()}}
+  FA=FA.filter(a=>!a.gone)}
+function faDraw(list){if(SCN!=='home')return;for(const a of FA){if(!inView(a.x,a.y,20))continue;const mv=a.tx!==null&&a.w<=0,f=FSP[a.k][mv&&Math.floor(T*6+a.ph)%2?1:0],X=Math.round(a.x),Y=Math.round(a.y),
+    wet=a.k==='duck'&&faWet(Math.floor(a.x/TS),Math.floor(a.y/TS));
+  list.push([Y,()=>{g.save();if(a.dir>0){g.translate(X*2,0);g.scale(-1,1)}
+    if(wet){const c=2,bob=Math.round(Math.sin(T*2+a.ph));g.drawImage(f,0,0,f.width,f.height-c,X-(f.width>>1),Y-f.height+c+bob,f.width,f.height-c);g.restore();g.fillStyle='rgba(255,255,255,.55)';g.fillRect(X-5,Y+1+bob,10,1)}
+    else{g.restore();g.fillStyle='rgba(60,40,20,.2)';g.fillRect(X-4,Y,9,2);g.save();if(a.dir>0){g.translate(X*2,0);g.scale(-1,1)}ds(f,X,Y+1);g.restore()}
+    if(a.love>0){const b=Math.round(Math.sin(T*8)*1);ds(SP.heart||ISP.heart||f,X,Y-f.height-3+b)}}])}}
+{const da=drawAnimals;drawAnimals=function(list){da(list);try{faDraw(list)}catch(e){}}}
+{let last=0;const tick=()=>{const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;try{faTick(dt)}catch(e){}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+// เข้าเกาะบ้าน / ล็อกเกาะ → ปล่อยสัตว์
+{const h0=sceneHook12;sceneHook12=function(id){h0(id);try{faSpawn()}catch(e){}}}
+{const lk=lockIsle;lockIsle=function(...a){const r=lk(...a);setTimeout(()=>{try{faSpawn()}catch(e){}},300);return r}}
+setTimeout(()=>{try{if(!FA.length)faSpawn()}catch(e){}},1500);
+// สร้างเล้า/คอกเสร็จ → สัตว์ชนิดนั้นเดินเข้าบ้าน
+{const bf=builtFin;builtFin=function(){const k=CUT.site,s=k&&S.sites[k];const id=s&&s.id;bf();if(id==='coop'||id==='pen'){const [x,y]=k.split(',').map(Number);
+  for(const a of FA)if(FHOME[a.k]===id){a.home=[x*TS+16,y*TS+12];a.tx=null;a.w=Math.random()*.8}}}}
+// แตะสัตว์ = หัวใจ (ก่อนตัวจัดการแตะเดิม)
+cv.addEventListener('pointerdown',e=>{if(PM.on||SCN!=='home'||dlgOpen||PT.size||!FA.length)return;const [wx,wy]=toWorld(e);
+  const a=FA.find(a=>Math.abs(a.x-wx)<10&&wy>a.y-14&&wy<a.y+4);if(!a)return;e.stopImmediatePropagation();a.love=1.6;a.w=1.5;a.tx=null;
+  for(let k=0;k<3;k++)part('heart',a.x+(k-1)*5,a.y-12,{vy:-18-k*3,vx:(k-1)*5,life:1.1});sfx('pet');
+  S.faSeen=S.faSeen||{};if(!S.faSeen[a.k]&&hintOn('teach')){S.faSeen[a.k]=1;save();const n=L(...FNAME[a.k]);
+    toast(a.k==='hen'?L('ไก่ · สร้างเล้าไก่ให้มันมีบ้าน จะได้ไข่ทุกวัน','Hen · build a coop for it and get eggs every day'):a.k==='duck'?L('เป็ด · ชอบอยู่ริมน้ำ','Duck · loves the water'):L(`${n} · สร้างคอกสัตว์ให้มันมีบ้าน จะได้${a.k==='goat'?'นม':'ขนแกะ'}`,`${n} · build a pen for it and get ${a.k==='goat'?'milk':'wool'}`),3200)}},{capture:true});
+// ไข่/ขนนกตกวันละครั้ง (ไก่ยังไม่มีเล้า · เป็ด)
+setInterval(()=>{try{if(!S||SCN!=='home'||!FA.length||PM.on)return;const d=dayKey();S.faDrop=S.faDrop||{};const dr=dropsHere();
+  for(const [k,id] of [['hen','egg'],['duck','feather']]){if(S.faDrop[k]===d)continue;const a=FA.find(a=>a.k===k&&!a.home);if(!a)continue;const x=Math.floor(a.x/TS),y=Math.floor(a.y/TS);
+    if(!walkable(x,y)||OBJ[x+y*MW]||dr.some(q=>q.x===x&&q.y===y))continue;S.faDrop[k]=d;dr.push({id,x,y});save()}}catch(e){}},4000);
+window.__g52={get FA(){return FA},faSpawn,faBuilt,FSP};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
