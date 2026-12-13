@@ -4507,6 +4507,22 @@ drawGoats=function(x,y,list){const cx=x*TS+16,cy=y*TS+18,F=[['goat',-8,0],['shee
   for(const [kind,ox,ph] of F){const tt=T*.25+ph,hx=cx+ox+Math.sin(tt)*2.5,hy=cy+7+Math.sin(tt*.7)*1,dir=kind==='goat'?Math.sin(tt*.5)>0:Math.sin(tt*.5)<0,eat=Math.sin(T*1.3+ph*3)>.8?1:0;
     list.push([hy,()=>{g.fillStyle='rgba(60,40,20,.2)';g.fillRect(Math.round(hx)-4,Math.round(hy),9,2);g.save();if(dir){g.translate(Math.round(hx)*2,0);g.scale(-1,1)}
       ds(kind==='goat'?SP5.goat:FSP.sheep[0],Math.round(hx),Math.round(hy)+eat);g.restore()}])}};
+/* ===== a56 · สมุดสร้าง: แท็บด้านซ้ายแบบกระเป๋า/สมุดบันทึก · แตะแล้วเลื่อนไปหัวข้อ · เลื่อนเองแล้วแท็บเปลี่ยนตาม ===== */
+{const toc0=gbTOC;gbTOC=function(){let h=toc0();const k=h.indexOf('<div class="gbnav">');const nav=k>=0?h.slice(k):'',body=k>=0?h.slice(0,k):h;let n=0;const tabs=[];
+  const L3=gbList(),cic=[];for(const [k] of CCATS){const r=L3.find(r=>r.cc===k);if(r)cic.push(bigURL(MSP[r.id],MSP[r.id].width>30?1:2))}let ci=0;
+  const b2=body.replace(/<div class="gbc( rdy)?"><b>([^<]*)<\/b>([\s\S]*?<img src="([^"]*)")?/g,(a,rdy,nm0,rest,src)=>{const i=n++;tabs.push([i,rdy?L('ทำได้','Ready'):nm0,rdy?icon('hammer',2):cic[ci++]||src||icon('qm',2),!!rdy]);
+    return a.replace('<div class="gbc','<div data-gbs="'+i+'" class="gbc')});
+  if(tabs.length<2)return h;
+  const tb=tabs.map(([i,t,src,rdy],j)=>`<button class="btn ${j?'w':'y'}${rdy?' gbr':''}" data-gbj="${i}"><img src="${src}" alt=""><span>${t}</span></button>`).join('');
+  return `<div class="sbk gbk"><div class="stabs">${tb}</div><div class="smain">${b2}</div></div>`+nav}}
+function gbTabOn(i){for(const b of $('shbody').querySelectorAll('[data-gbj]')){const on=+b.dataset.gbj===i;b.classList.toggle('y',on);b.classList.toggle('w',!on)}
+  const a=$('shbody').querySelector(`[data-gbj="${i}"]`);if(a&&a.scrollIntoView){const p=a.parentNode;if(a.offsetTop<p.scrollTop||a.offsetTop+a.offsetHeight>p.scrollTop+p.clientHeight)p.scrollTop=a.offsetTop-6}}
+let gbJump=0;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gbj]');if(!b||!$('shbody').contains(b))return;e.stopPropagation();const i=+b.dataset.gbj,sb=$('shbody'),el=sb.querySelector(`[data-gbs="${i}"]`);if(!el)return;sfx('tap');
+  const y=i===0?0:el.getBoundingClientRect().top-sb.getBoundingClientRect().top+sb.scrollTop-8;gbJump=Date.now();gbTabOn(i);try{sb.scrollTo({top:y,behavior:'smooth'})}catch(_){sb.scrollTop=y}},true);
+$('shbody').addEventListener('scroll',()=>{if(sheetKind!=='gbook'||GB.i>=0||Date.now()-gbJump<700)return;const sb=$('shbody'),t0=sb.getBoundingClientRect().top+40;let cur=0;
+  for(const el of sb.querySelectorAll('[data-gbs]'))if(el.getBoundingClientRect().top<=t0)cur=+el.dataset.gbs;if(sb.scrollTop+sb.clientHeight>=sb.scrollHeight-4){const all=sb.querySelectorAll('[data-gbs]');cur=+all[all.length-1].dataset.gbs}gbTabOn(cur)},{passive:true});
+{const st=document.createElement('style');st.textContent='.gbk .stabs .btn span{white-space:normal;word-break:keep-all}.gbk .gb{padding-left:16px}.gbk .gbc.rdy{margin-left:-4px;margin-right:-4px}.gbk .stabs{max-height:calc(var(--fh) * .78 - 150px)}#app.land .gbk .stabs{max-height:calc(var(--fh) - 150px)}.sh-body .gbnav{z-index:2}';document.head.appendChild(st)}
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
