@@ -213,7 +213,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 .gmats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.gm{display:flex;gap:6px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:4px 6px}@media (max-height:600px){.gm small{display:none}.gb.pg .gbg2{font-size:11px}.gb.pg .gbimg{width:60px;height:60px}}.gm img{width:24px;height:24px;image-rendering:pixelated;flex:none;margin-top:2px}.gm div{min-width:0;display:flex;flex-wrap:wrap;column-gap:4px;line-height:1.25}.gm b{font-size:12.5px}.gm span{font-size:12.5px;font-weight:700;color:#4a8a3a}.gm.short span{color:#c8453a}.gm small{display:none!important}.gm{align-items:center}.gbhelp .gbg2{text-align:left;font-size:13px;background:#eef6e4;border:1.5px dashed #9cc48a;border-radius:10px;padding:6px 8px;margin:8px 0;line-height:1.45}.gbhelp .gbg2 b{font-size:inherit;display:inline;margin:0}.gbhelp .mats b{font-size:14px;margin:0}.gbhelp .hs{font-size:12px;font-weight:700;text-align:left;margin-top:8px}.gbpin{display:flex;gap:6px;align-items:center}.gbq{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:#fffaf0;font:inherit;font-weight:700;font-size:15px;color:var(--ink);padding:0;line-height:1}.gm small{flex-basis:100%;font-size:10px;opacity:.7;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .gb.toc .gbt{margin-bottom:0}.gbc{margin-top:10px}.gbc>b{font-size:13px}.gbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:4px}
 .gbg button{background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:11px;color:var(--ink);min-height:64px}
-.gbg button img{height:30px;width:auto;max-width:56px;image-rendering:pixelated}.gbg button.ok{border-color:#7cc46c;background:#f2fbe9}.gbg button.lk{opacity:.6}
+.gbg button img{height:30px;width:auto;max-width:56px;image-rendering:pixelated}.gbg button{position:relative}.gbg button .dot{top:-4px;right:-4px;width:11px;height:11px}.gbc.rdy{background:#f2fbe9;border-radius:10px;padding:6px;margin-left:-6px;margin-right:-6px}.gm{cursor:pointer}.gbg button.ok{border-color:#7cc46c;background:#f2fbe9}.gbg button.lk{opacity:.6}
 </style>
 </head>
 <body>
@@ -3312,7 +3312,7 @@ function hud31(){if(!S||!S.look)return;const Lt=light(),h=hourNow(),hh2=Math.flo
   const w=rainNow()?'rain':Lt.phase==='night'?'moon':Lt.phase==='dawn'?'dawn':Lt.phase==='dusk'?'dusk':'sun';if(hudWx!==w){hudWx=w;$('i-zone').src=icon(w,3)}
   const k=S.lang+(S.isleLocked?1:0);if(hud31K!==k){hud31K=k;$('l-bag').textContent=L('กระเป๋า','Bag');$('l-craft').textContent=L('สร้าง','Build');$('l-book').textContent=L('สมุด','Journal');$('i-craft').src=icon('hammer',4);$('i-map').src=icon('mapsc',3)}
   $('brush').style.display=S.isleLocked||SCN!=='home'?'none':'';$('mapb').classList.toggle('bounce',!!(S.mapHint&&!S.mapSeen));
-  $('d-craft').classList.toggle('on',!!(S.sites&&Object.values(S.sites).some(s=>s.end&&s.end<=Date.now())));
+  $('d-craft').classList.toggle('on',!!(S.sites&&Object.values(S.sites).some(s=>s.end&&s.end<=Date.now()))||(typeof gbNew==='function'&&gbNew()));
   if(sheetKind==='wait'&&(T*2|0)%2===0)refreshSheet()}
 {const h0=hud;hud=function(){h0();try{hud31()}catch(e){}}}
 {const p0=paintMode;paintMode=function(on){p0(on);$('app').classList.toggle('painting',!!on)}}
@@ -3780,15 +3780,31 @@ const GUIDE={
  hive:['ปลูกดอกไม้ 4 กอในระยะ 4 ช่อง · แตะรังเพื่อเก็บน้ำผึ้ง','Plant 4 flower patches within 4 tiles · tap the hive for honey'],
  k_trap:['ขุดบ่อด้วยพลั่ว แล้ววางลอบลงน้ำ · แตะลอบเพื่อเก็บปลา','Dig a pond with a shovel, set the trap in it · tap to collect fish'],
  k_trellis:['วางบนแปลงดิน · ผักช่องนั้นเก็บได้ 2 เท่า','Set it on soil · that plot gives double harvest'],
- rope:['ใช้ทำลอบ ค้างผัก และของขั้นต่อไป','Used for traps, trellises and later builds']};
+ rope:['ใช้ทำลอบ ค้างผัก และของขั้นต่อไป','Used for traps, trellises and later builds'],
+ axe:['แตะต้นไม้เพื่อตัด · ตอไม้จะงอกเป็นต้นใหม่เองในอีกไม่กี่วัน','Tap a tree to chop it · the stump grows back in a few days'],
+ sickle:['แตะกกหรือหญ้าสูงเพื่อเกี่ยว · ได้ฟางเพิ่มด้วย','Tap reeds or tall grass to cut them · you get straw too'],
+ pick:['แตะหินก้อนใหญ่เพื่อทุบ · ได้หินหลายก้อน','Tap a boulder to break it · gives several stones'],
+ shovel:['ใช้ขุดแปลงปลูกผัก ขุดบ่อ ขุดตอไม้ และขุดดินเหนียวริมน้ำ','Dig crop plots, ponds, stumps, and clay by the water'],
+ chime:['ทำแล้วกด "วาง" แล้วแตะพื้นที่อยากแขวน','Make it, press "Place", then tap where to hang it'],
+ lantern:['ทำแล้วกด "วาง" · ส่องทางตอนกลางคืน','Make it, press "Place" · lights the way at night'],
+ hut:['เริ่มสร้างแล้ววางผังบนพื้น · แตะไซต์เพื่อใส่ของ · เสร็จแล้วได้เตียงนอน','Start, then place the site · tap it to add materials · comes with a bed'],
+ brickh:['เริ่มสร้างแล้ววางผังบนพื้น · แตะไซต์เพื่อใส่ของ · เสร็จแล้วได้เตียงนอน','Start, then place the site · tap it to add materials · comes with a bed']};
+function gbGuide(r){if(GUIDE[r.id])return L(...GUIDE[r.id]);
+  if(r.sap)return L('กด "วาง" แล้วแตะพื้น · เริ่มจากต้นเล็ก ๆ แล้วค่อยโตเป็นต้นไม้','Press "Place" and tap the ground · starts small and grows into a tree');
+  if(r.kit)return L('กด "วาง" แล้วแตะหรือลากบนพื้น · ลบออกได้ ได้ของคืน','Press "Place", then tap or drag on the ground · erase to get it back');
+  if(r.cc==='food')return L('ยืนข้างกองไฟแล้วกดทำอาหาร · แตะน้องแล้วเลือกป้อน · สัตว์ที่เจ็บบางตัวอยากได้เมนูที่ชอบ','Stand by the campfire to cook · tap your pet to feed it · some hurt animals want a dish they love');
+  if(r.cc==='med')return L('ยืนข้างเต็นท์แล้วกดทำ · เจอสัตว์บาดเจ็บ แตะแล้วให้ยาที่ตรงกับอาการ','Make it beside the tent · tap a hurt animal and give the right remedy');
+  return ''}
 const gbList=()=>{const order=CCATS.map(c=>c[0]);return RECIPES.filter(r=>!r.hide&&!CSOON[r.cc]&&order.includes(r.cc)).sort((a,b)=>order.indexOf(a.cc)-order.indexOf(b.cc))};
 function gbState(r){if(r.req&&!found(r.req))return {lock:L('อ่านจดหมายของ ม. ให้ครบ 3 ฉบับก่อน','Read all three of M.\'s letters first'),q:1};
   if(!chainOK(r.id))return {lock:L(`สร้าง${MAT[CHAIN[r.id]].th}ก่อน แล้วหน้านี้จะเปิด`,`Build a ${MAT[CHAIN[r.id]].en.toLowerCase()} first to open this page`)};
   if(r.cc==='food'&&!knowR(r.id)){const R2=ITEM['r_'+r.id];return {lock:L('ยังไม่มีสูตร · กระดาษสูตรอยู่ที่ ','No recipe yet · the card is on ')+L(...R2.hint),q:1}}return {}}
 function gbIcon(r,k){return bigURL(MSP[r.id],k||(MSP[r.id].width>30?3:6))}
 function gbTOC(){const L2=gbList();let h=`<div class="gb toc"><div class="gbt">${L('สารบัญ','Contents')}</div><p class="gbn">${L('แตะรูปเพื่อเปิดหน้า · ปัดซ้ายขวาเพื่อพลิก','Tap a picture to open its page · swipe to turn pages')}</p>`;
+  const rd=L2.filter(r=>{const s=gbState(r);return !s.lock&&craftOK(r)&&!((r.cc==='tool'&&!r.place&&hasTool(r.id))||(r.cc==='cloth'&&ownCl(r.id)))&&!(SITEI[r.id]&&S.pend&&S.pend[r.id]>0)});
+  if(rd.length)h+=`<div class="gbc rdy"><b>${L('ทำได้ตอนนี้','Ready to make')}</b><div class="gbg">`+rd.slice(0,8).map(r=>`<button data-gp="${L2.indexOf(r)}" class="ok">${gbIsNew(r)?'<i class="dot on"></i>':''}<img src="${bigURL(MSP[r.id],MSP[r.id].width>30?1:2)}" alt=""><span>${nm(r)}</span></button>`).join('')+`</div></div>`;
   for(const [k,th,en] of CCATS){const rs=L2.filter(r=>r.cc===k);if(!rs.length)continue;h+=`<div class="gbc"><b>${L(th,en)}</b><div class="gbg">`+rs.map(r=>{const s=gbState(r),i=L2.indexOf(r),ok=!s.lock&&craftOK(r);
-    return `<button data-gp="${i}" class="${s.lock?'lk':''} ${ok?'ok':''}"><img src="${s.lock?matSil(r.id,2):bigURL(MSP[r.id],MSP[r.id].width>30?1:2)}" alt=""><span>${s.q?'???':nm(r)}</span></button>`}).join('')+`</div></div>`}
+    return `<button data-gp="${i}" class="${s.lock?'lk':''} ${ok?'ok':''}">${gbIsNew(r)?'<i class="dot on"></i>':''}<img src="${s.lock?matSil(r.id,2):bigURL(MSP[r.id],MSP[r.id].width>30?1:2)}" alt=""><span>${s.q?'???':nm(r)}</span></button>`}).join('')+`</div></div>`}
   return h+`</div><div class="gbnav"><button class="gbl" data-gbx>‹ ${L('ปิดสมุด','Close book')}</button></div>`}
 function gbPage(){const L2=gbList();GB.i=Math.max(0,Math.min(L2.length-1,GB.i));const r=L2[GB.i],s=gbState(r),cat=CCATS.find(c=>c[0]===r.cc),food=r.cc==='food';
   const own=(r.cc==='tool'&&!r.place&&hasTool(r.id))||(r.cc==='cloth'&&ownCl(r.id)),chip=`<span class="chip">${L(cat[1],cat[2])}</span>`;
@@ -3797,23 +3813,28 @@ function gbPage(){const L2=gbList();GB.i=Math.max(0,Math.min(L2.length-1,GB.i));
   let h=`<div class="gb pg"><div class="gbtop"><div class="gbimg"><img src="${gbIcon(r)}" alt=""></div><div class="gbtx"><div class="gbh">${chip}<span class="gbpin"><button class="gbq" data-gbq="${r.id}" aria-label="${L('คำอธิบาย','Details')}">?</button>${own?'':pinBtn(r)}</span></div><div class="gbt">${nm(r)}</div><p class="gbn">${food?foodUse(r.id):L(...r.use)}</p></div></div>`;
   h+=`<div class="gbs"><b>${L('ส่วนผสม','Ingredients')}</b><span class="tag">${r.at==='tent'?L('ทำที่เต็นท์','At the tent'):r.at==='fire'?L('ทำที่กองไฟ','At the campfire'):SITEI[r.id]?L('ไซต์ก่อสร้าง','Building site'):L('ทำด้วยมือ','By hand')}</span></div>`;
   if(own)h+=`<p class="gbn">${L('มีแล้ว','Owned')}</p>`;
-  else h+=`<div class="gmats">${Object.keys(r.need).map(k=>{const sn=seenG(k),have=invG(k)>=r.need[k];return `<div class="gm ${have?'':'short'}"><img src="${sn?iconG(k,2):matSil(k,2)}" alt=""><div><b>${sn?nmOf(k):'???'}</b><span>${invG(k)}/${r.need[k]}</span><small>${L(...srcOf2(k))}</small></div></div>`}).join('')}</div>`;
+  else h+=`<div class="gmats">${Object.keys(r.need).map(k=>{const sn=seenG(k),have=invG(k)>=r.need[k];return `<div class="gm ${have?'':'short'}" data-gbq="${r.id}"><img src="${sn?iconG(k,2):matSil(k,2)}" alt=""><div><b>${sn?nmOf(k):'???'}</b><span>${invG(k)}/${r.need[k]}</span><small>${L(...srcOf2(k))}</small></div></div>`}).join('')}</div>`;
   const pf=r.kit?kitPf(r):r.place?pfTxt(r,pl):(food||r.cc==='med'||r.mk)?L(`มีอยู่ ${inv(r.id)}`,`You have ${inv(r.id)}`):'';
   const nt=[pf,SITEI[r.id]?L(`ใส่ของทีหลังได้ · สร้าง ${durTxt0(r.id,0)}`,`Add materials later · builds in ${durTxt0(r.id,1)}`):''].filter(Boolean).join(' · ');if(nt)h+=`<p class="gbn sm">${nt}</p>`;
   const btns=(r.kit?kitPlaceBtn(r):'')+(r.place&&pl>0?`<button class="btn" data-placeit="${r.id}">${L('วาง','Place')}</button>`:'')+(own?'':SITEI[r.id]?siteBtn(r):`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${food?L('ทำอาหาร','Cook'):L('ทำ','Make')}</button>`);
   return h+`</div>`+gbNav(btns)}
 function gbNav(btns){const n=gbList().length;
   return `<div class="gbnav"><div class="gbr"><button class="gar" data-gp="${GB.i-1}" ${GB.i>0?'':'disabled'} aria-label="${L('หน้าก่อน','Previous')}">‹</button><span class="gba">${btns||''}</span><button class="gar" data-gp="${GB.i+1}" ${GB.i<n-1?'':'disabled'} aria-label="${L('หน้าถัดไป','Next')}">›</button></div><button class="gbl" data-gp="-1">${L('สารบัญ','Contents')} · ${GB.i+1}/${n}</button></div>`}
-function gbOpen(id){const L2=gbList();GB.i=id?L2.findIndex(r=>r.id===id):-1;openSheet('gbook')}
-{const r1=refreshSheet;refreshSheet=function(){if(sheetKind!=='gbook')return r1();$('backb').textContent=t('back');$('shtitle').textContent=L('สมุดสร้าง','Build book');$('shicon').src=icon('hammer',3);$('shbody').innerHTML=GB.i<0?gbTOC():gbPage()}}
+function gbOpen(id){const L2=gbList();if(id)GB.i=L2.findIndex(r=>r.id===id);openSheet('gbook')}
+function gbSeen(){if(!S.gbSeen){S.gbSeen={};for(const r of gbList())if(!gbState(r).lock)S.gbSeen[r.id]=1}return S.gbSeen}
+function gbIsNew(r){return !gbState(r).lock&&!gbSeen()[r.id]}
+function gbNew(){if(!S||!S.look)return false;return gbList().some(gbIsNew)}
+openCraft=function(cat){if(cat){const i=gbList().findIndex(r=>r.cc===cat);if(i>=0)GB.i=i}gbOpen()};
+{const r1=refreshSheet;refreshSheet=function(){if(sheetKind!=='gbook')return r1();$('backb').textContent=t('back');$('shtitle').textContent=L('สมุดสร้าง','Build book');$('shicon').src=icon('hammer',3);if(GB.i>=0){const r=gbList()[GB.i];if(r&&!gbState(r).lock)gbSeen()[r.id]=1}$('shbody').innerHTML=GB.i<0?gbTOC():gbPage()}}
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-gbq]');if(q&&$('shbody').contains(q)){e.stopPropagation();gbHelp(q.dataset.gbq)}},true);
-function gbHelp(id){const r=MAT[id]||gbList().find(x=>x.id===id),food=r.cc==='food';sfx('pop');
+function gbHelp(id){GB.ht=Date.now();const r=gbList().find(x=>x.id===id)||MAT[id],food=r.cc==='food';sfx('pop');
   const rows=Object.keys(r.need||{}).map(m=>{const sn=seenG(m);return `<div class="mt"><img src="${sn?iconG(m,3):matSil(m,3)}" alt=""><div><b>${sn?nmOf(m):'???'}</b><small>${L(...srcOf2(m))}</small></div></div>`}).join('');
-  dialog(`<div class="found sitedlg gbhelp"><small>${L('คำอธิบาย','Details')}</small><b>${nm(r)}</b>${GUIDE[id]?`<p class="gbg2"><b>${L('วิธีใช้','How to use')}</b> · ${L(...GUIDE[id])}</p>`:`<p>${food?foodUse(id):L(...r.use)}</p>`}${rows?`<div class="hs">${L('หาของได้ที่','Where to find')}</div><div class="mats">${rows}</div>`:''}</div>`,[[t('ok'),'y',null]])}
+  dialog(`<div class="found sitedlg gbhelp"><small>${L('คำอธิบาย','Details')}</small><b>${nm(r)}</b><p>${food?foodUse(id):L(...r.use)}</p>${gbGuide(r)?`<p class="gbg2"><b>${L('วิธีใช้','How to use')}</b> · ${gbGuide(r)}</p>`:''}${rows?`<div class="hs">${L('หาของได้ที่','Where to find')}</div><div class="mats">${rows}</div>`:''}</div>`,[[t('ok'),'y',null]])}
+document.addEventListener('click',e=>{if(!dlgOpen||!$('dlg').querySelector('.gbhelp')||$('dlg').contains(e.target)||Date.now()-GB.ht<350)return;e.stopPropagation();e.preventDefault();const b=$('dlg').querySelector('.acts button');if(b)b.click()},true);
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-gbx]');if(x&&$('shbody').contains(x)){e.stopPropagation();$('backb').click()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gp]');if(!b||!$('shbody').contains(b))return;e.stopPropagation();GB.i=+b.dataset.gp;sfx('tap');refreshSheet();$('shbody').scrollTop=0},true);
 {let sx=null,sy=0;$('shbody').addEventListener('touchstart',e=>{if(sheetKind!=='gbook'||GB.i<0)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
- $('shbody').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx))return;const n=gbList().length,ni=GB.i+(dx<0?1:-1);if(ni<0||ni>=n)return;GB.i=ni;sfx('tap');refreshSheet();$('shbody').scrollTop=0},{passive:true})}
+ $('shbody').addEventListener('touchend',e=>{if(sx===null)return;if(dlgOpen){sx=null;return}const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx))return;const n=gbList().length,ni=GB.i+(dx<0?1:-1);if(ni<0||ni>=n)return;GB.i=ni;sfx('tap');refreshSheet();$('shbody').scrollTop=0},{passive:true})}
 window.__g35={GB,gbOpen,gbList};
 /* ================= sound ================= */
 let AC=null;
