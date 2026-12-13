@@ -845,7 +845,7 @@ function render(){
     else if(p.k==='ring'){const r=Math.round((1-p.life)*8)+2;g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x-r,y,r*2+1,1)}else if(p.k==='spark'){g.fillStyle='#fff';g.fillRect(x,y,1,1)}else if(p.k==='sand'){g.fillStyle='#e8cc8a';g.fillRect(x,y,1,1)}g.globalAlpha=1});
   // โหมดวาด: เส้นตารางจางๆ + กรอบหัวแปรง
   if(PM.on){g.fillStyle='rgba(255,255,255,.10)';for(let x=x0;x<=x1+1;x++)g.fillRect(x*TS,y0*TS,1,(y1-y0+2)*TS);for(let y=y0;y<=y1+1;y++)g.fillRect(x0*TS,y*TS,(x1-x0+2)*TS,1);
-    if(PM.hover){const r=PM.size>1&&BIGOK[PM.tool]?1:0,[hx,hy]=PM.hover;g.fillStyle='rgba(255,248,239,.9)';const X=(hx-r)*TS,Y=(hy-r)*TS,W=(2*r+1)*TS;g.fillRect(X,Y,W,1);g.fillRect(X,Y+W-1,W,1);g.fillRect(X,Y,1,W);g.fillRect(X+W-1,Y,1,W)}}
+    if(PM.hover){const r=PM.size>1&&BIGOK[PM.tool]?1:0,[hx,hy]=PM.hover;g.fillStyle='rgba(255,248,239,.9)';const X=(hx-r)*TS,Y=(hy-r)*TS,W=(2*r+1)*TS;g.fillRect(X,Y,W,1);g.fillRect(X,Y+W-1,W,1);g.fillRect(X,Y,1,W);g.fillRect(X+W-1,Y,1,W)}try{fpDraw()}catch(e){}}
   // ผีเสื้อ (กลางวัน) / หิ่งห้อย (กลางคืน)
   if(Lt.dark<.4&&SCN!=='sea'){for(let k=0;k<3;k++){const ax=MW*TS*(.3+.2*k),ay=MH*TS*(.35+.12*k);const x=Math.round(ax+Math.sin(T*.35+k)*60+Math.sin(T*1.3+k*2)*8),y=Math.round(ay+Math.cos(T*.27+k*3)*40+Math.sin(T*2.1+k)*5);if(!inView(x,y,8))continue;
     const up=Math.sin(T*16+k*5)>0,cl=['#fff8ef','#ffd75e','#ffa6c4'][k];g.fillStyle='rgba(46,84,40,.18)';g.fillRect(x-1,y+9,3,1);g.fillStyle=cl;
@@ -3391,7 +3391,7 @@ $('brush').onclick=()=>{audioInit();if((S.tip||0)<3)S.tip=3;if(PM.on){$('pdone')
 {const s0=spawnDaily;spawnDaily=function(f){if(S&&S.creating&&SCN==='home')return;return s0(f)}}
 // หลังล็อก: วางของที่สร้างแล้วจากหน้า "สร้าง" (โหมดวางของ = เครื่องมือเฉพาะของที่มี + ยางลบเฉพาะสิ่งก่อสร้าง)
 function placeMode(id){closeSheet();if(SCN!=='home'){toast(L('วางของได้ที่เกาะบ้าน','You can place things on your home island'));return}PM.place=true;PM.tool=id;$('ptools').dataset.built='';paintMode(true);
-  toast(L('แตะช่องว่างเพื่อวาง · เสร็จแล้วกด "เสร็จ"','Tap an empty spot to place it · then tap "Done"'),2600)}
+  toast(ghostTool(id)?L('แตะพื้นเพื่อดูจุดวาง · เขียว = วางได้ · แล้วกด "วางตรงนี้"','Tap the ground to preview · green = fits · then tap "Place here"'):L('แตะช่องว่างเพื่อวาง · เสร็จแล้วกด "เสร็จ"','Tap an empty spot to place it · then tap "Done"'),3000)}
 {const a0=applyTool;applyTool=function(tool,x,y,st){if(PM.place){if(tool==='erase'){const o=obj(x,y);if(!(o===O_FOOT||PLACEO[o]||KITO[o]||(!o&&inb(x,y)&&MAP[x+y*MW]===PATH)))return false}else if(!(MAT[tool]&&MAT[tool].place)&&!(KITT[tool]&&kitN(tool)>0))return false}return a0(tool,x,y,st)}}
 {const u0=paintUI;paintUI=function(){const el=$('ptools'),k=(PM.place?'p':'a')+S.lang;if(el.dataset.mode!==k){el.dataset.mode=k;el.dataset.built=''}u0();
   if(PM.place)el.querySelectorAll('.tb').forEach(b=>{const id=b.dataset.tool;b.style.display=id==='erase'||(MAT[id]&&MAT[id].place)||(KITT[id]&&kitN(id)>0)?'':'none'});
@@ -4312,7 +4312,9 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['anchor',['แผนที่ทะเล: แตะเกาะ เรือจะแล่นไปเอง (แตะทะเลเพื่อบังคับเอง)','Sea map: tap an island and the boat sails there (tap the sea to steer)']],
+const NEWS=[['hut',['ดูจุดวางก่อนวาง: เขียว = วางได้ แดง = ติดของ · บอกขนาดกี่ช่อง แล้วกด "วางตรงนี้"','Preview before placing: green = fits, red = blocked · shows the size, then tap "Place here"']],
+  ['book',['สมุดสร้าง: กด "กลับ" จากหน้าของ จะกลับไปสารบัญ','Build book: "Back" from a page returns to the contents']],
+  ['anchor',['แผนที่ทะเล: แตะเกาะ เรือจะแล่นไปเอง (แตะทะเลเพื่อบังคับเอง)','Sea map: tap an island and the boat sails there (tap the sea to steer)']],
   ['crate',['กล่องเกยหาดมีไอคอนบนแผนที่ · บนแผนที่ทะเลบอกว่าเกาะไหนมีกล่องรอ','Washed-up crates show on the map · the sea map shows which islands have one']],
   ['t_bush',['พุ่มที่เก็บใบแล้วจะดูโล่ง รู้ได้ทันทีว่าวันนี้เก็บไปแล้ว','Picked bushes look bare, so you know you took them today']],
   ['book',['"สิ่งที่อยากทำ" ย่อเองตอนเดิน ไม่บังทาง หยุดแล้วกางคืน','"Things to do" folds while you walk and opens again when you stop']]];
@@ -4389,6 +4391,56 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   e.stopImmediatePropagation();e.preventDefault();GB.i=-1;sfx('tap');refreshSheet();const bd=$('shbody');if(bd)bd.scrollTop=0},true);
 {const st=document.createElement('style');st.textContent='html,body{background:#000}#stage{background:#000}#app::after{content:"";position:absolute;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom);background:#000;z-index:2;pointer-events:none}';document.head.append(st);
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#000000'}
+/* ===== a51 · ดูจุดวางก่อนวาง: ช่องที่ของจะใช้ เขียว = วางได้ · แดงลายทาง = วางไม่ได้ · ป้ายขนาด (กว้าง×ยาว)
+   ของวางได้ (MAT.place) = แตะ/ลากภาพโปร่งไปที่ที่ต้องการ → กด "วางตรงนี้" · เครื่องมือวาดทั่วไป = กรอบใต้นิ้วเปลี่ยนสีตามที่วาดได้ ===== */
+const ghostTool=t=>!!(t&&t!=='bench'&&MAT[t]&&MAT[t].place);
+function tileOK(tool,x,y){if(!inb(x,y))return false;const i=x+y*MW,m=MAP[i],o=OBJ[i],land=m!==SEA,f=isFace(x,y),
+  soft=!o||o===O_FLOWER||o===O_TALL||o===O_SHELL||o===O_MUSH||o===O_REED||o===O_MOSS||o===O_BELL;
+  switch(tool){case 'water':return land&&m!==WATER&&soft&&!f;case 'soil':return land&&m!==WATER&&m!==SOIL&&soft;case 'path':return land&&m!==WATER&&m!==PATH&&soft;
+    case 'bridge':return !o&&(m===WATER||(m===SEA&&DEPTH[i]<=3));case 'up':return land&&m!==WATER&&HGT[i]<2&&soft;case 'down':return HGT[i]>0;
+    case 'stair':return !o&&m!==WATER&&f;case 'erase':return !!o||m!==BASE[i];case 'reeds':return !o&&!f&&m!==SEA;case 'lotus':case 'trap':return !o&&m===WATER;
+    case 'stones':return !o&&(m===WATER||(m===SEA&&DEPTH[i]<=2));case 'trellis':return m===SOIL&&!o;case 'bamb':return (m===GRASS||m===SAND)&&!o&&!f;
+    default:return land&&m!==WATER&&!o&&!f}}
+// ช่องทั้งหมดที่ของชิ้นนี้จะใช้ + วางได้ไหม + เหตุผล
+function fpOf(tool,x,y){if(ghostTool(tool)){const r=MAT[tool],[w,h]=r.foot||[1,1],h0=hgt(x,y);let why='';
+    const t=footTiles(r,x,y).map(([a,b])=>{let ok=inb(a,b);if(ok){const j=a+b*MW,m=MAP[j];ok=!(m===SEA||m===WATER||OBJ[j]||isFace(a,b)||HGT[j]!==h0);
+      if(!ok&&!why)why=OBJ[j]?L('ทับของที่มีอยู่','Something is in the way'):(m===SEA||m===WATER)?L('ทับน้ำ','On water'):L('พื้นไม่เรียบ (ต่างระดับ)','Uneven ground')}else if(!why)why=L('ออกนอกเกาะ','Off the island');return [a,b,ok]});
+    let ok=t.every(q=>q[2]);if(leftN(tool)<1){ok=false;why=L('ไม่มีของชิ้นนี้แล้ว','None left');t.forEach(q=>q[2]=false)}
+    if(ok&&tool==='wheel'&&typeof waterNb==='function'&&!waterNb(x,y)){ok=false;why=L('ต้องอยู่ติดน้ำ','Must be next to water')}
+    return {t,ok,w,h,why}}
+  const r=PM.size>1&&BIGOK[tool]?1:0,t=[];for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)t.push([x+i,y+j,tileOK(tool,x+i,y+j)]);
+  return {t,ok:t.some(q=>q[2]),w:2*r+1,h:2*r+1,why:''}}
+function fpTile(x,y,ok){const X=x*TS,Y=y*TS;g.fillStyle=ok?'rgba(190,255,170,.5)':'rgba(239,91,99,.42)';g.fillRect(X,Y,TS,TS);g.fillStyle=ok?'rgba(63,143,74,.55)':'rgba(194,58,68,.5)';g.fillRect(X,Y,TS,1);g.fillRect(X,Y,1,TS);
+  if(!ok){g.fillStyle='rgba(239,91,99,.75)';for(let d=-TS;d<TS;d+=5)for(let k=0;k<TS;k++){const px=d+k;if(px>=0&&px<TS)g.fillRect(X+px,Y+TS-1-k,1,1)}}}
+function fpBox(t,ok){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [x,y] of t){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
+  const X=a*TS,Y=b*TS,W=(c-a+1)*TS,H=(d-b+1)*TS;g.fillStyle=ok?'#e8ffd8':'#ffd0d4';g.fillRect(X,Y,W,1);g.fillRect(X,Y+H-1,W,1);g.fillRect(X,Y,1,H);g.fillRect(X+W-1,Y,1,H);
+  g.fillStyle=ok?'#2f7a3a':'#c23a44';g.fillRect(X-2,Y-2,W+4,2);g.fillRect(X-2,Y+H,W+4,2);g.fillRect(X-2,Y-2,2,H+4);g.fillRect(X+W,Y-2,2,H+4);return [X,Y,W,H]}
+let GH=null;   // {tool,x,y,drag}
+function fpDraw(){if(GH&&(GH.tool!==PM.tool||!PM.on)){ghClear()}
+  if(GH){const f=fpOf(GH.tool,GH.x,GH.y);let a=1e9,b=1e9,c=-1e9;for(const [x,y] of f.t){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x)}const W0=(c-a+1)*TS;
+    const ic=MSP[GH.tool];if(ic){g.globalAlpha=.8;const s=Math.min(2,Math.max(1,Math.floor(W0/ic.width)));g.drawImage(ic,Math.round(a*TS+W0/2-ic.width*s/2),Math.round(b*TS+TS*f.h/2-ic.height*s/2),ic.width*s,ic.height*s);g.globalAlpha=1}
+    for(const [x,y,ok] of f.t)fpTile(x,y,ok);const [X,Y,W]=fpBox(f.t,f.ok);
+    fpLabel(X+W/2,Y-3,`${f.w}×${f.h}`,f.ok);ghUI(f);return}
+  if(PM.hover&&PM.stroke&&!ghostTool(PM.tool)){const [hx,hy]=PM.hover,f=fpOf(PM.tool,hx,hy);for(const [x,y,ok] of f.t)fpTile(x,y,ok);fpBox(f.t,f.ok)}}
+function fpLabel(cx,y,txt,ok){g.font='bold 7px Mali,sans-serif';const w=Math.ceil(g.measureText(txt).width)+6,X=Math.round(cx-w/2),Y=Math.round(y-9);
+  g.fillStyle='#4a3428';g.fillRect(X-1,Y-1,w+2,11);g.fillStyle=ok?'#e8ffd8':'#ffd0d4';g.fillRect(X,Y,w,9);g.fillStyle='#4a3428';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,Math.round(cx),Y+5);g.textBaseline='alphabetic'}
+// แถบยืนยัน
+{const st=document.createElement('style');st.textContent='#ghb{position:absolute;left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);bottom:calc(env(safe-area-inset-bottom) + 178px);z-index:4;display:none;align-items:center;gap:8px;background:rgba(255,248,239,.97);border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:6px 8px}#ghb .gt{flex:1}#app.land #ghb{left:auto;width:360px;bottom:calc(env(safe-area-inset-bottom) + 110px)}#ghb.on{display:flex}#ghb .gt{font-size:13px;line-height:1.25;min-width:0}#ghb .gt b{display:block;font-size:14px}#ghb .gt small{color:#c23a44}#ghb .gt small.ok{color:#3f8f4a}#ghb .btn{white-space:nowrap;padding:6px 10px}#ghb img{width:30px;height:30px;image-rendering:pixelated;object-fit:contain;flex:none}';document.head.append(st);
+  const b=document.createElement('div');b.id='ghb';$('stage').appendChild(b);
+  b.addEventListener('click',e=>{const k=e.target.closest('[data-gh]');if(!k)return;e.stopPropagation();if(k.dataset.gh==='x'){ghClear();sfx('tap');return}if(!k.disabled)ghCommit()})}
+let ghK='';
+function ghUI(f){const b=$('ghb');const k=[S.lang,GH.tool,f.w,f.h,f.ok,f.why].join('|');b.classList.add('on');if(k===ghK)return;ghK=k;
+  b.innerHTML=`<img src="${bigURL(MSP[GH.tool],MSP[GH.tool].width>30?1:2)}" alt=""><div class="gt"><b>${nm(MAT[GH.tool])} · ${f.w}×${f.h} ${L('ช่อง','tiles')}</b>${f.ok?`<small class="ok">${L('วางได้ · ลากเพื่อย้าย','Fits · drag to move')}</small>`:`<small>${L('วางไม่ได้','Can\'t place')}: ${f.why||L('ลองย้ายที่','try another spot')}</small>`}</div>`+
+    `<button class="btn w" data-gh="x">✕</button><button class="btn y" data-gh="ok" ${f.ok?'':'disabled'}>${L('วางตรงนี้','Place here')}</button>`}
+function ghClear(){GH=null;ghK='';const b=$('ghb');if(b)b.classList.remove('on')}
+function ghCommit(){if(!GH)return;const f=fpOf(GH.tool,GH.x,GH.y);if(!f.ok)return;const {x,y}=GH;ghClear();GHGO=1;try{strokeBegin(x,y);strokeEnd(false)}finally{GHGO=0}}
+let GHGO=0;
+{const sb=strokeBegin;strokeBegin=function(tx,ty){if(PM.on&&ghostTool(PM.tool)&&!GHGO){GH={tool:PM.tool,x:tx,y:ty,drag:1};PM.hover=null;sfx('tap');return}return sb(tx,ty)}}
+cv.addEventListener('pointermove',e=>{if(!GH||!GH.drag||!PM.on||PT.size!==1)return;const [wx,wy]=toWorld(e),tx=Math.floor(wx/TS),ty=Math.floor(wy/TS);if(tx!==GH.x||ty!==GH.y){GH.x=tx;GH.y=ty}});
+addEventListener('pointerup',()=>{if(GH)GH.drag=0});addEventListener('pointercancel',()=>{if(GH)GH.drag=0});
+{const pm=paintMode;paintMode=function(...a){ghClear();return pm(...a)}}
+setTimeout(()=>{try{const s0=window.__g2&&__g2.stroke;if(s0)__g2.stroke=function(...a){GHGO=1;try{return s0.apply(this,a)}finally{GHGO=0}}}catch(e){}},0);  // ทดสอบ: วางตรงทันที
+window.__g51={fpOf,tileOK,get GH(){return GH},ghCommit,ghClear};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -4570,11 +4622,13 @@ function drawNew(){const el=$('new'),lk=NW.look,en=S.lang==='en';
 
 /* ================= loop & boot ================= */
 let lastF=performance.now(),saveT=0,uiT=0,running=false;
-function frame(now){const dt=Math.min(.1,(now-lastF)/1000);lastF=now;T+=dt;
+function frame(now){requestAnimationFrame(frame);   // ขอเฟรมถัดไปก่อน: ถ้าเฟรมนี้พัง เกมไม่ค้างทั้งเกม
+  try{frame1(now)}catch(e){if(!frame.err||Date.now()-frame.err>5000){frame.err=Date.now();console.error('frame: '+e.message+' @ '+String(e.stack||'').split('\n').slice(1,4).join(' < '))}}}
+function frame1(now){const dt=Math.min(.1,(now-lastF)/1000);lastF=now;T+=dt;
   flushDirty();playerUpdate(dt);petUpdate(dt);cropTick(dt*1000);fishTick(dt);if(AN.length)animalTick(dt);revT+=dt;if(revT>.3){revT=0;reveal(6)}camTo(false);
   parts.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g)p.vy+=p.g*dt});parts=parts.filter(p=>p.life>0);
   saveT+=dt;if(saveT>5){saveT=0;save()}uiT+=dt;if(uiT>.5){uiT=0;hud()}
-  render();requestAnimationFrame(frame)}
+  render()}
 function enterGame(){buildKid();buildPet();if(!S.inv){S.inv={};for(const k in S.got||{})if(ITEM[k]&&ITEM[k].cat!=='animal'&&k!=='rod')S.inv[k]=S.got[k]}S.boatAt=S.boatAt||'home';useScene(S.scene||'home');S.crops=S.crops||{};cropTick(Math.min(8*3600e3,Math.max(0,Date.now()-(S.last||Date.now()))));const p=SCN==='home'?S.pos:(S.posBy||{})[SCN];P.x=p?p[0]:SPAWN[0];P.y=p?p[1]:SPAWN[1];P.path=[];
   if(SCN!=='sea'&&!walkable(Math.floor(P.x/TS),Math.floor(P.y/TS))){P.x=SPAWN[0];P.y=SPAWN[1]}
   pet.x=P.x+14;pet.y=P.y+4;pet.mode='sit';pet.t=2;trail.length=0;zoomI=S.zoom===undefined?99:Math.max(0,S.zoom|0);layout();if(S.zoom===undefined&&ZN>1){zoomI=ZN-2;layout()}hud();
