@@ -2148,7 +2148,7 @@ const CLOTHES=[
  {id:'s_clog',slot:'shoe',th:'รองเท้าไม้',en:'Wooden clogs',shoe:'#a8744c',sty:'shoe',need:{wood:2}},
  {id:'s_shell',slot:'shoe',th:'รองเท้าเปลือกหอย',en:'Shell shoes',shoe:'#ffa6c4',sty:'shoe',need:{shell:2,fiber:1}},
  {id:'s_boot',slot:'shoe',th:'รองเท้าบูท',en:'Rubber boots',shoe:'#3f8f4a',sty:'boot',boot:1,need:{resin:2,fiber:1}}];
-CLOTHES.push({id:'h_snow',slot:'head',th:'หมวกหิมะ',en:'Snow beanie',hat:4,col:['#f2f6f8','#b9d6ea'],need:{fiber:3,icecry:1}},{id:'t_parka',slot:'top',th:'เสื้อกันหนาว',en:'Warm parka',pat:'plain',c:['#f2f6f8','#9fb7c9'],need:{fiber:5,lichen:2}});
+CLOTHES.push({id:'h_snow',slot:'head',th:'หมวกหิมะ',en:'Snow beanie',hat:4,col:['#f2f6f8','#b9d6ea'],need:{fiber:3,icecry:1}},{id:'t_parka',slot:'top',th:'เสื้อกันหนาว',en:'Warm parka',pat:'plain',c:['#f2f6f8','#9fb7c9'],need:{fiber:5,lichen:2}},{id:'t_linen',slot:'top',th:'เสื้อผ้าทอ',en:'Woven shirt',pat:'stripe',c:['#fff8ef','#e8dcc4'],z:'#b48ae6',need:{cloth:2}},{id:'p_linen',slot:'bot',th:'กางเกงผ้าทอ',en:'Woven trousers',bt:1,v:['#e8dcc4','#c9b89a'],need:{cloth:2,fiber:1}});
 CLOTHES.forEach(c=>{c.cat='cloth';c.cc='cloth';c.at='bench';c.use=[L2(SLOTS.find(s=>s[0]===c.slot),'th')+' · ทำเสร็จใส่ให้เลย · เปลี่ยนได้ที่ ตั้งค่า → แต่งตัว',L2(SLOTS.find(s=>s[0]===c.slot),'en')+' · worn as soon as it\'s made · swap it in Settings → Outfit'];
   if(c.slot==='head'){c.art=CL_ART['h'+c.hat];c.pal={y:c.col[0],Y:c.col[1]}}
   else if(c.slot==='top'){c.art=CL_ART[c.pat==='plain'?'tee':c.pat];c.pal={c:c.c[0],C:c.c[1],z:c.z||'#fff8ef'}}
@@ -3953,7 +3953,7 @@ function stnTake(k,st,x,y){const f=FARM()[k],s=stnState(k,st);if(!s.done)return 
 function stnDlg(x,y,o){const st=STN[o],k=fk(x,y);if(stnTake(k,st,x,y))return;const s=stnState(k,st),r0=MAT[st.id];sfx('pop');
   const qtxt=s.q?L(`กำลังทำ ${s.q} ชุด · ชุดถัดไปอีก ${fmtLeft(s.next)}`,`${s.q} batch${s.q>1?'es':''} · next in ${fmtLeft(s.next)}`):L('ยังว่างอยู่','Empty');
   const acts=st.rec.map((r,i)=>{const ok=s.q<st.cap&&Object.keys(r.in).every(m=>invG(m)>=r.in[m]);return [L(...r.t),ok?'y':'w',()=>{if(!ok){toast(s.q>=st.cap?L('เต็มแล้ว รอให้เสร็จก่อน','Full · wait for a batch to finish'):L('ของยังไม่พอ','Not enough materials'),2200);return}
-    for(const m in r.in)useG(m,r.in[m]);const f=FARM()[k]||(FARM()[k]={list:[],t:0});f.list=f.list||[];if(!f.list.length)f.t=Date.now();f.list.push(i);sfx('rip');save();toast(L(`เริ่มแล้ว · เสร็จในอีก ${fmtLeft(stnState(k,st).next)}`,`Started · done in ${fmtLeft(stnState(k,st).next)}`),2600)}]});
+    for(const m in r.in)useG(m,r.in[m]);const f=FARM()[k]||(FARM()[k]={list:[],t:0});f.list=f.list||[];if(!f.list.length)f.t=Date.now();f.list.push(i);sfx('rip');save();toast(L(`เริ่มแล้ว · อีก ${fmtLeft(stnState(k,st).next)}`,`Started · ${fmtLeft(stnState(k,st).next)} left`),2600)}]});
   dialog(`<div class="found"><small>${nm(r0)}</small><img src="${bigURL(SP4[st.id],4)}" alt=""><p>${L(...r0.use)}</p><p><b>${qtxt}</b></p>
     ${st.rec.map(r=>`<div class="stnr">${Object.keys(r.in).map(m=>`<span class="${invG(m)>=r.in[m]?'':'short'}"><img src="${iconG(m,2)}" alt="">${r.in[m]}</span>`).join('')}<i>→</i><span class="out"><img src="${bigURL(MSP[r.out],2)}" alt="">${nm(MAT[r.out])} ${r.n}</span></div>`).join('')}<p><small>${[...new Set(st.rec.flatMap(r=>Object.keys(r.in)))].map(m=>`${nmOf(m)} ${invG(m)}`).join(' · ')}</small></p></div>`,[[t('ok'),'w',null],...acts])}
 function stnAt(tx,ty){if(SCN!=='home')return null;for(const [x,y] of [[tx,ty],[tx,ty+1]]){if(!inb(x,y))continue;const o=obj(x,y);if((STN[o]||o===O_JAR||o===O_OVEN)&&!bSite(x,y))return [x,y,o]}return null}
@@ -4016,6 +4016,109 @@ setInterval(()=>{try{wheelTick()}catch(e){}},3000);
   list.push([Y,()=>{castShadow(X,Y-1,20,8,Lt);ds(WHEELF[((T*4)|0)%4],X,Y+2);if(Math.random()<.25)part('drop',X+(Math.random()-.5)*14,Y-2,{vy:-10,vx:(Math.random()-.5)*10,g:60,life:.4})}])}}
 {const bc5=builtCut;builtCut=function(k){const s=S.sites[k];bc5(k);if(s&&s.id==='wheel'&&CUT.on&&CUT.site===k)setTimeout(()=>toast(L('กังหันน้ำหมุนแล้ว! ผักในระยะ 5 ช่องจะเปียกเองตลอด','The waterwheel turns! Crops within 5 tiles now stay watered'),3600),3700)}}
 window.__g40={O_WHEEL,wheelTick,waterNb};
+/* ===== a41 · รอบ 5 (ครบ): ขยายเกาะ (ถมทะเล · ลานไม้บนเสา) · กี่ทอผ้า/ผ้า · โม่หิน/แป้ง · คอกแพะ/นมแพะ · บ้านสองชั้น ===== */
+const ART5={"loom":["..kk........kk..",".kbbk......kbbk.",".kbnkkkkkkkknbk.",".kbnbbbbbbbbnbk.",".kbkkkkkkkkkkbk.",".kbkwmwmwmwmkbk.",".kbkwmwmwmwmkbk.",".kbkuuuuuuuukbk.",".kbkwmwmwmwmkbk.",".kbkUUUUUUUUkbk.",".kbkwmwmwmwmkbk.",".kbkkkkkkkkkkbk.","kkbnbbbbbbbbnbkk","kbbbkkkkkkkkbbbk","kbBk........kBbk","kkkk........kkkk"],"mill":["......kkkk......",".....kbnnbk.....","......kbbk......","....kkkkkkkk....","..kkssssssssk...",".kssSssssSsssk..","kssssskkkssssSk.","kSsssskmkssssSk.","kkSSssskssssSkk.","ksksSSSSSSSSksk.","kssssssssssssSk.","kSssSsssssSssSk.",".kSSSSSSSSSSSk..","..kkkkkkkkkkk..."],"pen":["..............kkkkkkkk..........",".............kYyyyyyyyk.........","............kYyyyyYyyyyk........","...........kkkkkkkkkkkkkk.......","............kbnbbbnbbbk.........","............kbBkkkkBbbk.........","k...k...k...kbBkBBkBbbk..k...k..","bkkkbkkkbkkkkbBkBBkBbbkkkbkkkbk.","nbbbnbbbnbbbnbBkkkkBbbnbbbnbbbn.","bkkkbkkkbkkkbkkkkkkkkkbkkkbkkkbk","nbbbnbbbnbbbnbbbnbbbnbbbnbbbnbbn","bkkkbkkkbkkkbkkkbkkkbkkkbkkkbkkb","bkkkbkkkbkkkbkkkbkkkbkkkbkkkbkkb","kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"],"goat":[".k.k.....","kSkSk....",".kwwk....","kewwkkkk.",".kwwwwwwk","..kwwwwmk","..kwmwwmk","..kk.kk.k"],"cloth":["..kkkkkk.",".kwmwmwmk","kwmwmwmwk","kmwmwmwmk","kwmwmwmwk","kkkkkkkk.","kmwmwmk..","kkkkkk..."],"flour":["...kkk...","..kbkbk..","..kkbkk..",".kmmmmmk.","kmmwwmmmk","kmmwwmmqk","kmmmmmqqk","kqmmmmqqk",".kkkkkkk."],"milk":["..kkk..","..kck..","..kwk..",".kwwwk.","kwwwwwk","kccccck","kwwwwwk","kwwwwmk","kwwwmmk",".kkkkk."],"bread":["...kkkkk...",".kkoOoOokk.","koOyoOyoOOk","koooooooOOk","kOoooooOOOk",".kOOOOOOOk.","..kkkkkkk.."],"pancake":["....kyk....","..kkkyykk..",".kyhyyyyyk.","kqyyyyyyyQk","kQqqqqqqQQk","kqQQQQQQQQk",".kQQQQQQQk.","kkkkkkkkkkk"],"deck":["kkkkkkkkk","knnnbnnnk","kbbbbbbbk","kkkkkkkkk","knnbnnnnk","kbbbbbbbk","kkkkkkkkk",".kBk.kBk.",".cBccCBc.","ccCcccCcc"],"fill":["..kkkkk..",".kmmmmmk.","kmnmmnmmk","kkkkkkkkk",".kSsSsSk.",".ksSsSsk.","..kSsSk..","cckkkkkcc","CcccCcccC"]};
+const SP5={};for(const k in ART5)SP5[k]=spr(ART5[k]);
+const O_LOOM=74,O_MILL=75,O_PEN=76,O_HOUSE2=77,O_DECK=78;for(const o of [O_LOOM,O_MILL,O_PEN,O_HOUSE2])BLOCK[o]=1;
+Object.assign(MCOL,{[O_LOOM]:'#a8744c',[O_MILL]:'#a89f90',[O_PEN]:'#c99a44',[O_HOUSE2]:'#c96f22',[O_DECK]:'#d9a86c'});
+// บ้านสองชั้น (วาดด้วยโค้ด · กว้าง 52 สูง 84)
+SP5.house2=(()=>{const W=52,H=84,c=mk(W,H),b=c.getContext('2d');
+  rc(b,'#4a3428',37,0,8,18);for(let y=1;y<18;y++)rc(b,(y%3===0)?'#e8c9a8':'#c8643c',38,y,6,1);
+  for(let y=6;y<30;y++){const hw=Math.min(26,3+(y-6)*1.15);for(let x=Math.round(26-hw);x<Math.round(26+hw);x++){const r=Math.floor((y-6)/3),sc=(x+r*2)%4;let col=(y-6)%3===2?'#9a4f1c':sc===0?'#f59a3c':'#e07f2a';
+    if(y===29||x===Math.round(26-hw)||x===Math.round(26+hw)-1)col='#5a2a1e';rc(b,col,x,y,1,1)}}
+  rc(b,'#4a3428',4,29,44,22);for(let y=30;y<50;y++)for(let x=5;x<47;x++){const pl=(x-5)%6===5;rc(b,pl?'#7a5236':(hh(x*3+y*11)%9===0?'#b98454':'#d9a86c'),x,y,1,1)}
+  for(const wx of [9,34]){rc(b,'#4a3428',wx,33,10,10);rc(b,'#79cff2',wx+1,34,8,8);rc(b,'#c4ecf7',wx+1,34,3,2);rc(b,'#4a3428',wx+4,34,1,8);rc(b,'#4a3428',wx+1,38,8,1);rc(b,'#4a3428',wx-1,43,12,3);rc(b,'#ef5b63',wx,43,2,2);rc(b,'#ffd75e',wx+4,43,2,2);rc(b,'#ffa6c4',wx+8,43,2,2)}
+  rc(b,'#4a3428',2,50,48,4);rc(b,'#a8744c',3,51,46,2);for(let x=4;x<48;x+=4)rc(b,'#4a3428',x,54,1,3);rc(b,'#4a3428',2,56,48,1);
+  rc(b,'#4a3428',4,56,44,28);for(let y=57;y<83;y++)for(let x=5;x<47;x++){const row=Math.floor((y-57)/3),mort=(y-57)%3===2||((x+(row%2)*3)%6===0);rc(b,mort?'#e3c4a0':(hh(x*5+row*17)%4===0?'#b8583a':(x<10?'#e08a5c':'#d07a52')),x,y,1,1)}
+  rc(b,'#7a5e44',5,81,42,2);
+  rc(b,'#4a3428',20,64,12,20);rc(b,'#8a5a3a',21,66,10,18);rc(b,'#a8744c',21,66,2,18);rc(b,'#4a3428',21,65,10,1);rc(b,'#4a3428',25,66,1,18);rc(b,'#ffd75e',29,74,1,2);
+  for(const wx of [8,36]){rc(b,'#4a3428',wx,62,9,9);rc(b,'#79cff2',wx+1,63,7,7);rc(b,'#c4ecf7',wx+1,63,3,2);rc(b,'#4a3428',wx+4,63,1,7);rc(b,'#e8dcc4',wx-1,71,11,1)}
+  return c})();
+const H2WIN=[[9,33,10,10],[34,33,10,10],[8,62,9,9],[36,62,9,9]];
+// วัตถุดิบใหม่
+for(const [id,th,en,src] of [['cloth','ผ้า','Cloth',['กี่ทอผ้าที่บ้าน · เส้นใย 4 ได้ผ้า 1','Your loom · 4 fibre make 1 cloth']],
+  ['flour','แป้ง','Flour',['โม่หินที่บ้าน · ข้าวโพด 2 หรือ ลูกโอ๊ก 3','Your millstone · 2 corn or 3 acorns']],
+  ['milk','นมแพะ','Goat milk',['คอกแพะที่บ้าน · ทุก 12 ชม.','Your goat pen · every 12 h']]]){MATS.push({id,th,en,cat:'mat',art:ART5[id]});MAT[id]=MATS[MATS.length-1];MSRC[id]=src;MSP[id]=SP5[id];ISP[id]=SP5[id]}
+CCATS.splice(CCATS.findIndex(c=>c[0]==='fire')+1,0,['work','งานช่าง','Workshop']);
+{const ti5=tabIc;tabIc=function(k){if(k==='work')return bigURL(SP5.loom,1);return ti5(k)}}
+SP4.loom=SP5.loom;SP4.mill=SP5.mill;
+[{id:'loom',th:'กี่ทอผ้า',en:'Loom',o:O_LOOM,foot:[1,1],cc:'work',need:{wood:4,plank:3,rope:2},t:36e5,use:['ทอเส้นใยเป็นผ้า · ใช้ทำเสื้อผ้าและบ้านสองชั้น','Weaves fibre into cloth · for clothes and the two-storey house']},
+ {id:'mill',th:'โม่หิน',en:'Millstone',o:O_MILL,foot:[1,1],cc:'work',need:{pebble:10,wood:3,rope:1},t:36e5,use:['บดข้าวโพดหรือลูกโอ๊กเป็นแป้ง · ทำขนมปังและแพนเค้ก','Grinds corn or acorns into flour · for bread and pancakes']},
+ {id:'pen',th:'คอกแพะ',en:'Goat pen',o:O_PEN,foot:[2,1],cc:'farm',need:{wood:8,plank:4,rope:3,straw:6},t:4*36e5,use:['มีแพะ 2 ตัวมาพร้อมคอก · นมแพะ 1 ขวดทุก 12 ชม.','Comes with 2 goats · 1 bottle of milk every 12 h']},
+ {id:'house2',th:'บ้านสองชั้น',en:'Two-storey house',o:O_HOUSE2,foot:[3,2],cc:'home',need:{brick:12,plank:8,pottery:4,cloth:2},t:12*36e5,use:['บ้านหลังใหญ่ หลังคากระเบื้องดินเผา มีระเบียงชั้นบน · ได้เตียงฟางมาด้วย','A big home with a clay-tile roof and a balcony · comes with a straw bed']}
+].forEach(r=>{Object.assign(r,{at:'hand',cat:'place',place:1});RECIPES.push(r);MAT[r.id]=r;PLACEO[r.o]=r;BUILDT[r.id]=r.t;BLD_O[r.o]=r.id;SITEI[r.id]=1;OS[r.id]=SP5[r.id];MSP[r.id]=SP5[r.id];
+  TOOLS.splice(TOOLS.findIndex(t2=>t2.id==='erase'),0,{id:r.id,th:r.th,en:r.en,inv:1});TOOLC[r.id]='#e0b080'});
+Object.assign(CHAIN,{loom:'tent',mill:'kiln',pen:'coop',house2:'brickh',k_deck:'hut',f_bread:'mill',f_pancake:'mill'});
+// อาหารใหม่
+[{id:'f_bread',th:'ขนมปังนมแพะ',en:'Milk bread',need:{flour:2,milk:1},art:ART5.bread,at:'oven'},{id:'f_pancake',th:'แพนเค้กน้ำผึ้ง',en:'Honey pancake',need:{flour:1,egg:1,milk:1},art:ART5.pancake,at:'fire'}].forEach(f=>{f.cat='food';f.cc='food';f.use=['',''];MAT[f.id]=f;RECIPES.push(f);FOODS.push(f);MSP[f.id]=spr(f.art)});
+LIKE.squirrel.push('f_pancake');LIKE.duck.push('f_bread');LIKE.pigeon.push('f_bread');LIKE.cat.push('f_pancake');PETFAV.dog.push('f_bread');PETFAV.cat.push('f_pancake');
+for(const id of ['milk','flour'])EDIBLE.add(id);
+// สถานี: กี่ทอผ้า · โม่หิน
+STN[O_LOOM]={id:'loom',ms:4*FHR,cap:3,rec:[{out:'cloth',n:1,in:{fiber:4},t:['ทอผ้า','Weave']}]};
+STN[O_MILL]={id:'mill',ms:2*FHR,cap:3,rec:[{out:'flour',n:2,in:{corn:2},t:['บดข้าวโพด','Grind corn']},{out:'flour',n:1,in:{acorn:3},t:['บดลูกโอ๊ก','Grind acorns']}]};
+// ---- ขยายเกาะ: ถมทะเล (ทราย) · ลานไม้บนเสา ----
+Object.assign(KIT,{k_fill:{t:'fill',n:2,th:'ถมทะเล',en:'Land fill',need:{dirt:3,pebble:2},use:['ได้ 2 ช่อง · ถมทะเลตื้นติดชายฝั่งให้เป็นหาดทราย (ห่างฝั่งเดิมไม่เกิน 3 ช่อง)','Makes 2 · turns shallow sea next to the shore into sand (up to 3 tiles out)'],sp:'fill'},
+  k_deck:{t:'deck',n:4,th:'ลานไม้บนเสา',en:'Stilt deck',need:{plank:2,wood:2,rope:1},use:['ได้ 4 ช่อง · ต่อลานไม้ยื่นลงทะเล (ห่างฝั่งเดิมไม่เกิน 5 ช่อง) · วางของบนลานได้','Makes 4 · builds a wooden deck out over the sea (up to 5 tiles out) · you can build on it'],sp:'deck'}});
+for(const id of ['k_fill','k_deck']){const k=KIT[id];KITT[k.t]=id;const r={id,th:k.th,en:k.en,at:'hand',cc:'deco',cat:'kit',need:k.need,use:k.use,kit:1};RECIPES.push(r);MAT[id]=r;MSP[id]=SP5[k.sp];SP['t_'+k.t]=SP5[k.sp];
+  TOOLS.splice(TOOLS.findIndex(t2=>t2.id==='erase'),0,{id:k.t,th:k.th,en:k.en});TOOLC[k.t]=k.t==='deck'?'#e0b080':'#f0dcb4'}
+KITO[O_DECK]='deck';
+let SHORE5=null;
+function shoreDist(){if(SHORE5&&SHORE5.mw===MW&&SHORE5.b===BASE)return SHORE5.d;const d=new Uint8Array(MW*MH).fill(99),q=[];for(let i=0;i<MW*MH;i++)if(BASE[i]!==SEA){d[i]=0;q.push(i)}
+  for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i/MW)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=MW||Y>=MH)continue;const j=X+Y*MW;if(d[j]>d[i]+1){d[j]=d[i]+1;q.push(j)}}}
+  SHORE5={mw:MW,b:BASE,d};return d}
+function growOK(x,y,max){if(SCN!=='home'||x<2||y<2||x>=MW-2||y>=MH-2)return false;const i=x+y*MW;if(MAP[i]!==SEA||OBJ[i])return false;if(shoreDist()[i]>max)return false;
+  if(DOCK){const dx=Math.floor(DOCK[0]/TS),dy=Math.floor(DOCK[1]/TS);if(Math.abs(dx-x)<=3&&Math.abs(dy-y)<=3)return false}
+  return [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>MAP[(x+a)+(y+b)*MW]!==SEA)}
+{const a5=applyTool;applyTool=function(tool,x,y,st){
+  if((tool==='fill'||tool==='deck')){if(!PM.place||!inb(x,y)||kitN(tool)<1)return false;const i=x+y*MW;if(st.has(i)||!growOK(x,y,tool==='fill'?3:5))return false;
+    st.set(i,[MAP[i],HGT[i],OBJ[i]]);MAP[i]=SAND;HGT[i]=0;if(tool==='deck')OBJ[i]=O_DECK;S.kit[tool]--;const kd=st.kd||(st.kd={});kd[tool]=(kd[tool]||0)-1;st.grow=1;markDirty(x,y);return true}
+  if(tool==='erase'&&PM.place&&inb(x,y)&&OBJ[x+y*MW]===O_DECK){const i=x+y*MW;if(st.has(i))return false;st.set(i,[MAP[i],HGT[i],OBJ[i]]);OBJ[i]=0;MAP[i]=BASE[i];S.kit=S.kit||{};S.kit.deck=kitN('deck')+1;const kd=st.kd||(st.kd={});kd.deck=(kd.deck||0)+1;st.grow=1;markDirty(x,y);return true}
+  return a5(tool,x,y,st)}}
+{const se5=strokeEnd;strokeEnd=function(c){const st=PM.stroke;se5(c);if(st&&st.grow){try{paintWorld()}catch(e){}}}}
+{const u5=undoPaint;undoPaint=function(){const st=PM.undo[PM.undo.length-1];u5();if(st&&st.grow&&PM.undo[PM.undo.length-1]!==st){try{paintWorld()}catch(e){}}}}
+function drawDeck(x,y){const X=x*TS,Y=y*TS,D=(a,b)=>obj(a,b)===O_DECK;
+  g.fillStyle='#4a3428';g.fillRect(X,Y,TS,TS);for(let r=0;r<4;r++){g.fillStyle=r%2?'#c89a64':'#d9a86c';g.fillRect(X,Y+r*4,TS,3);g.fillStyle='#a8744c';g.fillRect(X+((r*5+x*3)%TS),Y+r*4,1,3)}
+  g.fillStyle='#4a3428';if(!D(x-1,y)&&at(x-1,y)===SEA)g.fillRect(X,Y,1,TS);if(!D(x+1,y)&&at(x+1,y)===SEA)g.fillRect(X+TS-1,Y,1,TS);if(!D(x,y-1)&&at(x,y-1)===SEA)g.fillRect(X,Y,TS,1);
+  if(at(x,y+1)===SEA&&!D(x,y+1)){g.fillStyle='#4a3428';g.fillRect(X,Y+TS-1,TS,1);for(const px of [2,12]){g.fillStyle='#6e4a32';g.fillRect(X+px,Y+TS,2,4);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(X+px-1,Y+TS+3+Math.round(Math.sin(T*2+px)*.5),4,1)}}}
+// ---- วาด ----
+function drawGoats(x,y,list){const cx=x*TS+16,cy=y*TS+18;for(let k=0;k<2;k++){const tt=T*.22+k*2.9,hx=cx+Math.sin(tt)*14+(k?7:-7),hy=cy+7+Math.sin(tt*.6+k)*3,dir=Math.cos(tt)>0,eat=Math.sin(T*1.3+k*3)>.8?1:0;
+  list.push([hy,()=>{g.fillStyle='rgba(60,40,20,.2)';g.fillRect(Math.round(hx)-4,Math.round(hy),9,2);g.save();if(dir){g.translate(Math.round(hx)*2,0);g.scale(-1,1)}ds(SP5.goat,Math.round(hx),Math.round(hy)+eat);g.restore()}])}}
+{const d6=drawObj11;drawObj11=function(x,y,o,list,Lt){if(o<O_LOOM||o>O_DECK)return d6(x,y,o,list,Lt);
+  if(o===O_DECK){list.push([y*TS-8,()=>drawDeck(x,y)]);return}
+  if(BLD_O[o]&&bSite(x,y))return d6(x,y,o,list,Lt);const X=x*TS+8,Y=y*TS+14;
+  if(o===O_HOUSE2){list.push([Y,()=>{castShadow(X+16,Y-1,46,34,Lt);ds(SP5.house2,X+16,Y+1);if(((T*.5+x)%3)<.04)part('puff',X+25,Y-82,{vy:-8,vx:3,life:2.2,c:'rgba(235,235,235,.7)'})}]);return}
+  if(o===O_PEN){list.push([Y,()=>{castShadow(X+8,Y-1,30,10,Lt);ds(SP5.pen,X+8,Y+1);if(SCN==='home'&&prodState(fk(x,y),MILK_MS,2).n)readyMark(X+12,Y-16)}]);drawGoats(x,y,list);return}
+  const sp=o===O_LOOM?SP5.loom:SP5.mill;
+  list.push([Y,()=>{castShadow(X,Y-1,sp.width-2,8,Lt);ds(sp,X,Y+1);const st=STN[o];if(st&&SCN==='home'){const s=stnState(fk(x,y),st);if(s.done)readyMark(X,Y-sp.height-4);
+    else if(s.q>s.done&&o===O_MILL&&Math.random()<.08)part('puff',X+(Math.random()-.5)*10,Y-6,{vy:-6,vx:(Math.random()-.5)*8,life:.5,c:'#fff8ef'})}}])}}
+{const gl5=drawGlows;drawGlows=function(Lt,x0,x1,y0,y1){gl5(Lt,x0,x1,y0,y1);if(SCN!=='home'||Lt.dark<=.05)return;const a=Math.min(1,Lt.dark*1.4);
+  for(let y=Math.max(0,y0-2);y<=Math.min(MH-1,y1+5);y++)for(let x=Math.max(0,x0-3);x<=x1;x++){if(OBJ[x+y*MW]!==O_HOUSE2||bSite(x,y))continue;const X=x*TS+8+16-26,Y=y*TS+15-84;
+    for(const [wx,wy,ww,wh] of H2WIN){g.fillStyle=`rgba(255,214,120,${.55+.45*a})`;g.fillRect(X+wx+1,Y+wy+1,ww-2,wh-2);g.globalCompositeOperation='lighter';g.globalAlpha=a*.5;g.drawImage(OS.glow,X+wx+ww/2-24,Y+wy+wh/2-20,48,48);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}}}
+// ---- คอกแพะ: นมทุก 12 ชม. (สูงสุด 2) ----
+const MILK_MS=12*FHR;
+{const fa6=farmAt;farmAt=function(tx,ty){if(SCN==='home')for(const [x,y] of [[tx,ty],[tx,ty+1]]){if(!inb(x,y))continue;const o=obj(x,y);if(o===O_PEN&&!bSite(x,y))return [x,y,O_PEN];
+    if(o===O_FOOT){const a=anchorOf(x,y);if(a&&obj(a[0],a[1])===O_PEN&&!bSite(a[0],a[1]))return [a[0],a[1],O_PEN]}}return fa6(tx,ty)}}
+{const fu6=farmUse;farmUse=function(x,y,o){if(o!==O_PEN)return fu6(x,y,o);const k=fk(x,y);if(!FARM()[k])FARM()[k]={t:Date.now()};sfx('pop');const s=prodState(k,MILK_MS,2);
+  if(s.n){gainMat('milk',s.n,x*TS+16,y*TS+4);prodTake(k,MILK_MS,s.n);save()}else toast(L(`นมขวดถัดไปอีก ${fmtLeft(s.next)}`,`Next milk in ${fmtLeft(s.next)}`),2400)}}
+{const bf6=builtFin;builtFin=function(){const k=CUT.site,s=k&&S.sites[k];if(s&&s.id==='pen')FARM()[k]={t:Date.now()};if(s&&s.id==='house2'&&s.bed){S.made=S.made||{};S.made.bed=(S.made.bed||0)+1;S.found=S.found||{};S.found.bed=1}bf6()}}
+{const pa6=placeAt;placeAt=function(id,x,y,st){const ok=pa6(id,x,y,st);const s=ok&&S.sites&&S.sites[x+','+y];if(s&&id==='house2'&&s.need)s.bed=1;return ok}}
+{const rr6=regrowRows;regrowRows=function(){const R=rr6(),h=SCX.home;if(!h||!S.farm3)return R;
+  for(const k in S.farm3){const [x,y]=k.split(',').map(Number);if(h.OBJ[x+y*h.MW]!==O_PEN)continue;const s=prodState(k,MILK_MS,2);
+    R.push({img:bigURL(SP5.milk,3),name:L('นมแพะ','Goat milk'),sub:L('คอกแพะ','Goat pen'),left:s.n?L(`พร้อม ${s.n} ขวด`,`${s.n} ready`):leftTx(s.next),cls:s.n?'ok':''})}
+  return R}}
+{const bc6=builtCut;builtCut=function(k){const s=S.sites[k];bc6(k);if(!s||!CUT.on||CUT.site!==k)return;
+  const m={loom:L('กี่ทอผ้าพร้อมแล้ว · แตะเพื่อทอผ้า','The loom is ready · tap it to weave cloth'),mill:L('โม่หินพร้อมแล้ว · บดข้าวโพดหรือลูกโอ๊กเป็นแป้ง','The millstone is ready · grind corn or acorns into flour'),
+    pen:L('คอกแพะพร้อมแล้ว · แพะ 2 ตัวย้ายเข้ามาแล้ว!','The goat pen is ready · two goats moved in!'),house2:L('บ้านสองชั้นเสร็จแล้ว! · ได้เตียงฟางมาด้วย','Your two-storey house is done! · a straw bed came with it')}[s.id];
+  if(m)setTimeout(()=>toast(m,3400),3700)}}
+Object.assign(GUIDE,{loom:['แตะกี่ → ใส่เส้นใย 4 → 4 ชม. ได้ผ้า 1 · ใส่ได้ 3 ชุด','Tap it → add 4 fibre → 1 cloth in 4 h · up to 3 batches'],
+  mill:['แตะโม่ → บดข้าวโพด 2 (ได้แป้ง 2) หรือลูกโอ๊ก 3 (ได้แป้ง 1) · 2 ชม.','Tap it → grind 2 corn (2 flour) or 3 acorns (1 flour) · 2 h'],
+  pen:['แตะคอกเพื่อเก็บนมแพะ · 1 ขวดทุก 12 ชม. เก็บค้างได้ 2 ขวด','Tap the pen to collect goat milk · 1 bottle every 12 h, holds 2'],
+  house2:['สร้างต่อจากบ้านอิฐ · ใช้ผ้าจากกี่ทอผ้าและดินเผาจากเตาเผาดิน · ได้เตียงฟางเพิ่ม 1','Comes after the brick house · needs cloth from the loom and clayware from the kiln · gives another straw bed'],
+  k_fill:['ใช้ดินจากการขุดแปลง · วางบนทะเลตื้นที่ติดฝั่ง · ถมแล้วเป็นหาดทรายถาวร','Uses dirt from digging · place on shallow sea touching the shore · becomes permanent sand'],
+  k_deck:['วางบนทะเลที่ติดฝั่งหรือติดลานเดิม · ต่อยื่นออกไปได้ไกล 5 ช่อง · ลบได้ ของคืน','Place on sea touching the shore or another deck · reaches 5 tiles out · erase to get it back'],
+  cloth:['ใช้ทำเสื้อผ้าทอและบ้านสองชั้น','For woven clothes and the two-storey house'],flour:['ใช้ทำขนมปังนมแพะ (เตาอบ) และแพนเค้ก (กองไฟ)','For milk bread (oven) and pancakes (campfire)'],milk:['ใช้ทำขนมปังและแพนเค้ก','For bread and pancakes']});
+CR_RARE.push('cloth');
+window.__g41={get farmAt(){return farmAt},get farmUse(){return farmUse},O_LOOM,O_MILL,O_PEN,O_HOUSE2,O_DECK,SP5,growOK,shoreDist,MILK_MS};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}

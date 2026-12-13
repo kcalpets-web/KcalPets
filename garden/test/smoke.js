@@ -126,8 +126,8 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
     else{await E(k=>{const [x,y]=k.split(',').map(Number),f=__g34.farmAt(x,y);__g34.farmUse(x,y,f[2])},fk);await W(300);await thai('farm-use');await close()}}
   await E(()=>__g2.openSheet('wait'));await W(300);await thai('wait-farm');await p.click('#backb');
   // 8e) รอบ 4–5: สายไฟ + กังหันน้ำ
-  phase='fire';await E(()=>{for(const m of ['wood','clay','pebble','charcoal','brick','pottery','plank','rope'])__g2.gainMat(m,30)});
-  for(const id of ['ckiln','kiln']){await E(id=>__g32.startSite(id),id);await W(300);
+  phase='fire';await E(()=>{for(const m of ['wood','clay','pebble','charcoal','brick','pottery','plank','rope','fiber'])__g2.gainMat(m,30);__g31.S.done.tent=__g31.S.done.tent||1});
+  for(const id of ['ckiln','kiln','loom','mill']){await E(id=>__g32.startSite(id),id);await W(300);
     const fk=await E(id=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=px+i+(py+j)*G.MW;if(G.MAP[q]===2&&!G.OBJ[q]){__g2.stroke(id,[[px+i,py+j]],1);const k=(px+i)+','+(py+j);if(G.S.sites[k])return k}}return null},id);
     await p.click('#pdone');await W(400);await close();
     if(!fk){bad(phase,id+' วางไม่ได้ '+await E(id=>JSON.stringify({ch:__g32.chainOK(id),scn:__g31.SCN,pend:__g31.S.pend,pm:__g2.PM&&__g2.PM.on}),id));continue}await E(k=>{if(__g31.S.sites[k])__g32.siteAdd(k)},fk);
@@ -137,6 +137,12 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
       if(!await E(k=>!!(__g34.FARM()[k]&&__g34.FARM()[k].list.length),fk))bad(phase,id+' ใส่ของไม่ได้')}}
   await E(()=>__g2.openSheet('wait'));await W(300);await thai('wait-fire');await shot('08-fire-wait');await p.click('#backb');
   await E(()=>{__g35.gbOpen('wheel')});await W(300);await thai('gbook-wheel');await p.click('#backb');
+  // 8f) ขยายเกาะ: ลานไม้บนเสา · ถมทะเล
+  phase='grow';const grw=await E(()=>{const S=__g31.S,G=__g31;S.kit=S.kit||{};S.kit.deck=2;S.kit.fill=2;G.placeMode('deck');let d=null,f=null;
+    for(let i=0;i<G.MAP.length&&!d;i++){const x=i%G.MW,y=(i/G.MW)|0;if(__g41.growOK(x,y,5))d=[x,y]}if(d)__g2.stroke('deck',[d],1);
+    for(let i=0;i<G.MAP.length&&!f;i++){const x=i%G.MW,y=(i/G.MW)|0;if(__g41.growOK(x,y,3))f=[x,y]}if(f)__g2.stroke('fill',[f],1);
+    return {d:d&&G.OBJ[d[0]+d[1]*G.MW]===__g41.O_DECK,f:f&&G.MAP[f[0]+f[1]*G.MW]===1}});
+  await p.click('#pdone');await W(400);await close();if(!grw.d)bad(phase,'วางลานไม้ไม่ได้');if(!grw.f)bad(phase,'ถมทะเลไม่ได้');
 
   // 9) ขวดโหล + บันทึก/โหลด
   phase='jar';await E(()=>{__g2.S.jarDay='x'});await W(2000);await E(()=>__g2.openJar());await W(1200);await thai('jar');await close();
