@@ -3646,7 +3646,7 @@ function kitPlaceBtn(r){const k=KIT[r.id];return kitN(k.t)>0?`<button class="btn
 // ฝนตก: ออกเรือได้ (ยกเว้นฝนวันแรก) · ทะเลคลื่นแรง เรือโคลงเคลง
 {const sl0=setSail;setSail=function(){const r=sl0.apply(this,arguments);try{if(rainNow()&&!hasTool('sail'))setTimeout(()=>toast(L('ฝนตก ทะเลคลื่นแรง · เรือโคลงเคลงหน่อยนะ','Rain makes the sea rough · hold on tight'),3000),900)}catch(e){}return r}}
 {const su0=sailUpdate;sailUpdate=function(dt){try{if(rainNow()&&!hasTool('sail')){const t=performance.now()/1000;SAIL.vx+=Math.sin(t*.7)*14*dt;SAIL.vy+=Math.cos(t*.53)*10*dt}}catch(e){}return su0(dt)}}
-window.__g33={KIT,KITT,kitN};
+window.__g33={KIT,KITT,kitN,get doCraft(){return doCraft}};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}

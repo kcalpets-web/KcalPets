@@ -101,9 +101,9 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
     if(!await E(()=>__g32.chainOK('tent')))bad(phase,'กองไฟเสร็จแล้วเต็นท์ควรเปิด')}
   phase='pin';await E(()=>__g32.pinSet('hut'));await W(300);if(!await E(()=>document.getElementById('pinbar').classList.contains('on')))bad(phase,'แถบปักหมุดไม่ขึ้น');await thai('pin');
   await E(()=>__g2.openSheet('craft'));await E(()=>document.querySelector('#shbody [data-ccat="home"]').click());await W(300);await thai('build-home');await shot('06-build');await p.click('#backb');await E(()=>__g32.pinSet(null));
-  phase='crate';await E(()=>{const S=__g31.S;S.crates={};S.crNext={};__g32.crTick()});if(!await E(()=>!!__g32.crHere()))bad(phase,'ควรมีกล่องเกยหาด');
+  phase='crate';await skipCut();await close();await E(()=>{const S=__g31.S;S.crates={};S.crNext={};__g32.crTick()});await W(300);if(!await E(()=>!!__g32.crHere()))console.log('  crate dbg',await E(()=>JSON.stringify({cut:__g2.CUT.on,pm:__g2.PM.on,scn:__g31.SCN})));if(!await E(()=>!!__g32.crHere()))bad(phase,'ควรมีกล่องเกยหาด');
   else{await E(()=>__g32.crOpen());await W(400);await thai('crate');await close()}
-  phase='kit';await E(()=>{__g2.gainMat('branch',3);__g2.gainMat('fiber',1);__g2.doCraft('k_fence')});await close();
+  phase='kit';await E(()=>{__g2.gainMat('branch',3);__g2.gainMat('fiber',1);__g33.doCraft('k_fence')});await close();
   if(await E(()=>__g33.kitN('fence'))!==4)bad(phase,'ทำรั้วแล้วควรได้ 4 ชิ้น');
   await E(()=>__g2.openSheet('craft'));await E(()=>document.querySelector('#shbody [data-ccat="deco"]').click());await W(300);await thai('deco');await p.click('#backb');
   await E(()=>__g31.placeMode('fence'));await W(300);const fp=await E(()=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<9;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=px+i+(py+j)*G.MW;if(G.MAP[q]===2&&!G.OBJ[q]){__g2.stroke('fence',[[px+i,py+j]],1);return 1}}return 0});
