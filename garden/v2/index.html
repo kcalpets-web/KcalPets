@@ -693,10 +693,11 @@ function drawBridge(x,y){const X=x*TS,Y=y*TS,B=(a,b)=>obj(a,b)===O_BRIDGE,Ld=(a,
   else{g.fillRect(X+2,Y+16,12,2);for(let k=0;k<16;k+=4){g.fillStyle='#4a3428';g.fillRect(X+1,Y+k,14,4);g.fillStyle='#c9925f';g.fillRect(X+2,Y+k,12,3);g.fillStyle='#e0b080';g.fillRect(X+2,Y+k,12,1);g.fillStyle='#a8744c';g.fillRect(X+2,Y+k+2,12,1)}
     g.fillStyle='#6e4a32';g.fillRect(X+1,Y,1,16);g.fillRect(X+14,Y,1,16);
     if(!B(x,y-1)){g.fillStyle='#4a3428';g.fillRect(X,Y-3,3,5);g.fillRect(X+13,Y-3,3,5)}if(!B(x,y+1)){g.fillStyle='#4a3428';g.fillRect(X,Y+12,3,5);g.fillRect(X+13,Y+12,3,5)}}}
-function drawStair(x,y){const X=x*TS+1,top=y*TS+3,bot=y*TS+TS+13;
-  g.fillStyle='#4a3428';g.fillRect(X,top,14,bot-top+1);g.fillStyle='#8a8378';g.fillRect(X+1,top,12,bot-top);
-  for(let yy=top;yy<bot-1;yy+=4){g.fillStyle='#ece8e0';g.fillRect(X+1,yy,12,1);g.fillStyle='#cfc8bc';g.fillRect(X+1,yy+1,12,2);g.fillStyle='#9d968a';g.fillRect(X+1,yy+3,12,1)}
-  g.fillStyle='rgba(30,46,30,.3)';g.fillRect(X,bot+1,14,2)}
+function drawStair(x,y){const sl=obj(x-1,y)===O_STAIR&&hgt(x-1,y)===hgt(x,y),sr=obj(x+1,y)===O_STAIR&&hgt(x+1,y)===hgt(x,y);   // บันไดติดกัน = ขั้นเดียวกันยาวต่อเนื่อง
+  const X0=x*TS,L=sl?X0:X0+1,R=sr?X0+TS:X0+15,top=y*TS+3,bot=y*TS+TS+13+faceX(x,y),il=sl?L:L+1,ir=sr?R:R-1;
+  g.fillStyle='#4a3428';g.fillRect(L,top,R-L,bot-top+1);g.fillStyle='#8a8378';g.fillRect(il,top,ir-il,bot-top);
+  for(let yy=top;yy<bot-1;yy+=4){g.fillStyle='#ece8e0';g.fillRect(il,yy,ir-il,1);g.fillStyle='#cfc8bc';g.fillRect(il,yy+1,ir-il,2);g.fillStyle='#9d968a';g.fillRect(il,yy+3,ir-il,1)}
+  g.fillStyle='rgba(30,46,30,.3)';g.fillRect(L,bot+1,R-L,2)}
 function drawTree(x,y,Lt){const i=x+y*MW,v=hh(i)%3,cn=OS.trees[v],bx=x*TS+8,by=y*TS+13,s=Math.sin(T*1.1+x*.7+y*.3),sw=s>.7?1:s<-.7?-1:0;
   castShadow(bx,by,cn.width-6,24,Lt);ds(OS.trunk,bx,by);ds(cn,bx+sw,by-3)}
 function treeReflect(x,y){const v=hh(x+y*MW)%3,bx=x*TS+8,by=y*TS+13;reflect(OS.trunk,bx,by,by);reflect(OS.trees[v],bx,by-3,by)}
@@ -986,7 +987,7 @@ function applyTool(tool,x,y,st){if(!inb(x,y))return false;const i=x+y*MW;if(st.h
     case 'bridge':if(o||!(m===WATER||(m===SEA&&DEPTH[i]<=3)))return false;rec();OBJ[i]=O_BRIDGE;break;
     case 'up':if(!land||m===WATER||HGT[i]>=2||(o&&!soft))return false;rec();HGT[i]++;if(soft)OBJ[i]=0;break;
     case 'down':if(!HGT[i])return false;rec();HGT[i]--;break;
-    case 'stair':if(o||!isFace(x,y))return false;rec();OBJ[i]=O_STAIR;break;
+    case 'stair':if(o||m===WATER||!isFace(x,y))return false;rec();OBJ[i]=O_STAIR;break;
     case 'erase':if(o===O_FOOT||(PLACEO[o]&&PLACEO[o].foot[0]*PLACEO[o].foot[1]>1)){eraseStruct(x,y,st);break}if(o){rec();OBJ[i]=0}else if(m!==BASE[i]){rec();MAP[i]=BASE[i]}else return false;break;
     case 'bench':if(!land||m===WATER||o||isFace(x,y)||benchLeft()<1)return false;rec();OBJ[i]=O_BENCH;break;
     case 'reeds':if(o||isFace(x,y)||m===SEA)return false;rec();OBJ[i]=O_REED;break;
