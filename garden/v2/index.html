@@ -242,7 +242,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m30';
+const VER='2.0.0-m31';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4314,7 +4314,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['book',['สมุดสร้างมีแท็บด้านซ้าย แตะแล้วเลื่อนไปหมวดนั้นทันที · เอาแถบ "ปิดสมุด" ที่ทับรูปออก (กด "กลับ" ด้านบนแทน)','The build book has side tabs that jump to each section · the Close book bar that covered pictures is gone (use Back at the top)']],
+const NEWS=[['book',['สมุดสร้างมีแท็บด้านซ้ายเหมือนกระเป๋า แตะแล้วโชว์เฉพาะของในหมวดนั้น · เอาแถบ "ปิดสมุด" ที่ทับรูปออก (กด "กลับ" ด้านบนแทน)','The build book has side tabs like the bag: tap one to see just that section · the Close book bar that covered pictures is gone (use Back at the top)']],
   ['wool',['เกาะบ้านมีไก่ เป็ด แพะ แกะ เดินเล่นตั้งแต่แรก · สร้างเล้า/คอกแล้วมันจะย้ายเข้าไปอยู่ · คอกได้ทั้งนมและขนแกะ (ใช้ทอผ้าได้)','Hens, ducks, goats and sheep now roam your island · build a coop or pen and they move in · the pen gives milk and wool (for weaving)']],
   ['fence',['วางของทับหญ้า ดอกไม้ป่า และมอสได้เลย ไม่ต้องถอนก่อน','You can now place things right on top of grass, wildflowers and moss']],
   ['hut',['ดูจุดวางก่อนวาง: เขียว = วางได้ แดง = ติดของ · บอกขนาดกี่ช่อง แล้วกด "วางตรงนี้"','Preview before placing: green = fits, red = blocked · shows the size, then tap "Place here"']],
@@ -4509,18 +4509,20 @@ drawGoats=function(x,y,list){const cx=x*TS+16,cy=y*TS+18,F=[['goat',-8,0],['shee
     list.push([hy,()=>{g.fillStyle='rgba(60,40,20,.2)';g.fillRect(Math.round(hx)-4,Math.round(hy),9,2);g.save();if(dir){g.translate(Math.round(hx)*2,0);g.scale(-1,1)}
       ds(kind==='goat'?SP5.goat:FSP.sheep[0],Math.round(hx),Math.round(hy)+eat);g.restore()}])}};
 /* ===== a56 · สมุดสร้าง: แท็บด้านซ้ายแบบกระเป๋า/สมุดบันทึก · แตะแท็บ = แสดงเฉพาะหมวดนั้น (GB.tab) ===== */
-{const toc0=gbTOC;gbTOC=function(){let h=toc0();const k=h.indexOf('<div class="gbnav">');const nav=k>=0?h.slice(k):'',body=k>=0?h.slice(0,k):h;let n=0;const tabs=[];
-  const L3=gbList(),cic=[];for(const [k] of CCATS){const r=L3.find(r=>r.cc===k);if(r)cic.push(bigURL(MSP[r.id],MSP[r.id].width>30?1:2))}let ci=0;
-  const b2=body.replace(/<div class="gbc( rdy)?"><b>([^<]*)<\/b>([\s\S]*?<img src="([^"]*)")?/g,(a,rdy,nm0,rest,src)=>{const i=n++;tabs.push([i,rdy?L('ทำได้','Ready'):({'เครื่องนุ่งห่ม':'เสื้อผ้า'}[nm0]||nm0),rdy?icon('hammer',2):cic[ci++]||src||icon('qm',2),!!rdy]);
-    return a.replace('<div class="gbc','<div data-gbs="'+i+'" class="gbc'+(i===(GB.tab|0)?'':' gbhide'))});
-  if(tabs.length<2)return h;if((GB.tab|0)>=tabs.length){GB.tab=0;return gbTOC()}
-  const tb=tabs.map(([i,t,src,rdy],j)=>`<button class="btn ${i===(GB.tab|0)?'y':'w'}${rdy?' gbr':''}" data-gbj="${i}"><img src="${src}" alt=""><span>${t}</span></button>`).join('');
+{const toc0=gbTOC;gbTOC=function(){let h=toc0();const tip=!S.gbTip;
+  h=h.replace(/<div class="gbt">[^<]*<\/div><p class="gbn">([^<]*)<\/p>/,(m0,t)=>tip?`<p class="gbn gbtip">${t}</p>`:'');
+  const k=h.indexOf('<div class="gbnav">');const nav=k>=0?h.slice(k):'',body=k>=0?h.slice(0,k):h;let n=0;const tabs=[];
+  const L3=gbList(),cic=[];for(const [k] of CCATS){const r=L3.find(r=>r.cc===k);if(r)cic.push(bigURL(MSP[r.id],MSP[r.id].width>30?1:2))}let ci=0;const nms=[...body.matchAll(/<div class="gbc( rdy)?"><b>([^<]*)<\/b>/g)].map(m=>m[1]?'*':m[2]);let cur=Math.max(0,nms.indexOf(GB.tabK));GB.tab=cur;
+  const b2=body.replace(/<div class="gbc( rdy)?"><b>([^<]*)<\/b>([\s\S]*?<img src="([^"]*)")?/g,(a,rdy,nm0,rest,src)=>{const i=n++;tabs.push([i,rdy?L('ทำได้เลย','Ready'):({'เครื่องนุ่งห่ม':'เสื้อผ้า'}[nm0]||nm0),rdy?icon('hammer',2):cic[ci++]||src||icon('qm',2),!!rdy]);
+    return a.replace('<div class="gbc','<div data-gbs="'+i+'" class="gbc'+(i===cur?'':' gbhide'))});
+  if(tabs.length<2)return h;
+  const tb=tabs.map(([i,t,src,rdy],j)=>`<button class="btn ${i===cur?'y':'w'}${rdy?' gbr':''}" data-gbj="${i}" data-gbk="${nms[i]}"><img src="${src}" alt=""><span>${t}</span></button>`).join('');
   return `<div class="sbk gbk"><div class="stabs">${tb}</div><div class="smain">${b2}</div></div>`}}   // ไม่มีแถบ "ปิดสมุด" ในสารบัญ (ใช้ปุ่มกลับด้านบน · แถบที่ค้างอยู่ทับรูป)
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gbj]');if(!b||!$('shbody').contains(b))return;e.stopPropagation();const i=+b.dataset.gbj;if(i===(GB.tab|0))return;sfx('tap');
-  GB.tab=i;const sb=$('shbody'),ts=sb.querySelector('.stabs'),tsY=ts?ts.scrollTop:0;refreshSheet();sb.scrollTop=0;const t2=sb.querySelector('.stabs');if(t2)t2.scrollTop=tsY},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gbj]');if(!b||!$('shbody').contains(b))return;e.stopPropagation();const i=+b.dataset.gbj;if(i===(GB.tab|0))return;const nm1=b.dataset.gbk;sfx('tap');
+  GB.tab=i;GB.tabK=nm1;S.gbTip=1;const sb=$('shbody'),ts=sb.querySelector('.stabs'),tsY=ts?ts.scrollTop:0;refreshSheet();sb.scrollTop=0;const t2=sb.querySelector('.stabs');if(t2)t2.scrollTop=tsY},true);
 {const rs=refreshSheet;refreshSheet=function(){rs();if(sheetKind!=='gbook'||GB.i>=0)return;const ts=$('shbody').querySelector('.gbk .stabs'),y=ts&&ts.querySelector('.btn.y');if(!y)return;
   if(y.offsetTop+y.offsetHeight>ts.scrollTop+ts.clientHeight||y.offsetTop<ts.scrollTop)ts.scrollTop=Math.max(0,y.offsetTop-ts.clientHeight+y.offsetHeight+6)}}
-{const st=document.createElement('style');st.textContent='.gbk .stabs .btn span{white-space:normal;word-break:keep-all}.gbk .gb{padding-left:16px}.gbk .gbhide{display:none}.gbk .gbc{margin-top:6px}.gbk .gbc.rdy{margin-left:-4px;margin-right:-4px}.gbk .stabs{max-height:calc(var(--fh) * .78 - 100px)}#app.land .gbk .stabs{max-height:calc(var(--fh) - 100px)}.sh-body .gbnav{z-index:2}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='.gbk .stabs .btn span{white-space:normal;word-break:keep-all}.gbk .gb{padding-left:16px}.gbk .gbhide{display:none}.gbk .gbc{margin-top:0}.gbk .gbc>b{font-size:17px;display:block;margin:0 0 4px}.gbk .gbc.rdy{padding-top:4px}.gbk .gbtip{margin:0 0 8px;font-size:12px}.gbk .gbc.rdy{margin-left:-4px;margin-right:-4px}.gbk .stabs{max-height:calc(var(--fh) * .78 - 100px)}#app.land .gbk .stabs{max-height:calc(var(--fh) - 100px)}.sh-body .gbnav{z-index:2}';document.head.appendChild(st)}
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
