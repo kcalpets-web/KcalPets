@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ARTRA · ฉากทดลอง 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#0d1220;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(10,8,20,.35) 100%)}
+#ui{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
+#ui button{font:600 14px system-ui,"Noto Sans Thai",sans-serif;padding:9px 13px;border-radius:14px;border:2px solid #4a3428;background:#fff4dc;color:#4a3428;box-shadow:0 3px 0 #4a3428}
+#ui button:active{transform:translateY(2px);box-shadow:0 1px 0 #4a3428}
+#title{position:fixed;left:14px;top:calc(env(safe-area-inset-top) + 12px);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5);z-index:4;pointer-events:none}
+#title b{font-size:22px;letter-spacing:3px}#title div{font-size:12px;opacity:.85}
+#info{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);color:#fff;font:11px monospace;opacity:.7;z-index:4;pointer-events:none}
+#joy{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08);display:none;z-index:3;pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.7)}
+#tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 40px);text-align:center;color:#fff;font-size:14px;text-shadow:0 2px 4px rgba(0,0,0,.6);pointer-events:none;transition:opacity 1s;z-index:4}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="title"><b>ARTRA</b><div>ฉากทดลอง 3D · จุดยานตก</div></div>
+<div id="ui">
+  <button id="bPet">แมว</button>
+  <button id="bCol">สีขน</button>
+  <button id="bSit">นั่ง</button>
+  <button id="bCam">มุมกล้อง</button>
+</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="tip">ลากนิ้วเพื่อเดิน · ลากไกล = วิ่ง</div>
+<div id="info"></div>
+<script type="module">
+import * as THREE from '../lib/three.module.min.js';
+
+/* ---------- พื้นฐาน ---------- */
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+const FOGC=new THREE.Color('#cfdcd2');
+scene.fog=new THREE.Fog(FOGC,28,150);
+const cam=new THREE.PerspectiveCamera(48,1,.1,900);
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?52:42;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+/* ---------- noise ---------- */
+function hash(x,z){let n=Math.imul(x|0,374761393)+Math.imul(z|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295}
+function vnoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf);
+  const a=hash(xi,zi),b=hash(xi+1,zi),c=hash(xi,zi+1),d=hash(xi+1,zi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,z){return vnoise(x,z)*.55+vnoise(x*2.1+5,z*2.1+9)*.3+vnoise(x*4.3+11,z*4.3+3)*.15}
+let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+
+/* ---------- ภูมิประเทศ ---------- */
+const SHIP={x:0,z:-7};
+function trenchD(x,z){ // ระยะจากรอยไถลของยาน (เส้นตรงจากยานไปทางใต้... ไปทาง -z)
+  const t=Math.max(0,Math.min(1,(SHIP.z-z)/22)),px=SHIP.x+t*3,pz=SHIP.z-t*22;return Math.hypot(x-px,z-pz)}
+function groundH(x,z){
+  let h=(fbm(x*.035,z*.035)-.5)*4.2+(fbm(x*.16+40,z*.16)-.5)*.35;
+  const r=Math.hypot(x,z);h+=Math.pow(Math.max(0,r-34)*.12,1.6);              // เนินรอบหุบ
+  const d=Math.hypot(x-SHIP.x,z-SHIP.z);h+=-1.3*Math.exp(-d*d/26)+.55*Math.exp(-(d-6.2)*(d-6.2)/3.5);
+  const td=trenchD(x,z);if(z<SHIP.z+1)h-=.55*Math.exp(-td*td/2.2);
+  return h}
+function dirtK(x,z){const d=Math.hypot(x-SHIP.x,z-SHIP.z),td=z<SHIP.z+1?trenchD(x,z):99;
+  return Math.max(Math.min(1,Math.max(0,(6.8-d)/2.2)),Math.min(1,Math.max(0,(1.9-td)/1)))}
+function scorchK(x,z){const d=Math.hypot(x-SHIP.x,z-SHIP.z);return Math.min(1,Math.max(0,(4.2-d)/2.5))}
+{
+  const S=200,N=200,g=new THREE.PlaneGeometry(S,S,N,N);g.rotateX(-Math.PI/2);
+  const p=g.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
+  const G1=new THREE.Color('#5f9e43'),G2=new THREE.Color('#87b951'),G3=new THREE.Color('#3f7a37'),D1=new THREE.Color('#8a6643'),SC=new THREE.Color('#3a302a');
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=groundH(x,z);p.setY(i,y);
+    const n=fbm(x*.09+7,z*.09);c.copy(G3).lerp(G1,Math.min(1,n*1.6)).lerp(G2,Math.max(0,n-.55)*2);
+    const dk=dirtK(x,z);if(dk>0)c.lerp(D1.clone().multiplyScalar(.85+.3*fbm(x*.5,z*.5)),dk);
+    const sk=scorchK(x,z);if(sk>0)c.lerp(SC,sk*.8);
+    col.set([c.r,c.g,c.b],i*3)}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
+  const nc=document.createElement('canvas');nc.width=nc.height=256;const nx=nc.getContext('2d');nx.fillStyle='#e6e6e6';nx.fillRect(0,0,256,256);
+  for(let i=0;i<5000;i++){const v=170+Math.random()*85|0;nx.fillStyle=`rgb(${v},${v},${v})`;nx.fillRect(Math.random()*256|0,Math.random()*256|0,1+(Math.random()*2|0),1+(Math.random()*3|0))}
+  const nt=new THREE.CanvasTexture(nc);nt.wrapS=nt.wrapT=THREE.RepeatWrapping;nt.repeat.set(90,90);nt.anisotropy=4;
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,map:nt}));m.receiveShadow=true;scene.add(m);
+}
+
+/* ---------- ท้องฟ้า ---------- */
+{
+  const g=new THREE.SphereGeometry(600,32,16);
+  const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{},
+    vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec3 vP;void main(){float y=vP.y;
+      vec3 top=vec3(.16,.27,.48),mid=vec3(.47,.68,.82),hor=vec3(.98,.80,.64),low=vec3(.81,.86,.82);
+      vec3 c=y>0.?mix(mix(hor,mid,smoothstep(0.,.22,y)),top,smoothstep(.22,.85,y)):low;
+      gl_FragColor=vec4(c,1.);}`});
+  scene.add(new THREE.Mesh(g,m));
+  // ดาวเคราะห์วงแหวน
+  const pl=new THREE.Group();
+  const ps=new THREE.Mesh(new THREE.SphereGeometry(48,32,24),new THREE.MeshBasicMaterial({color:'#c3a9e6',fog:false}));
+  const shade=new THREE.Mesh(new THREE.SphereGeometry(48.3,32,24,0,Math.PI),new THREE.MeshBasicMaterial({color:'#7a63a8',fog:false,transparent:true,opacity:.55}));
+  shade.rotation.y=-.6;
+  const ring=new THREE.Mesh(new THREE.RingGeometry(62,82,64),new THREE.MeshBasicMaterial({color:'#efe2c8',fog:false,side:THREE.DoubleSide,transparent:true,opacity:.8}));
+  ring.rotation.x=-1.25;ring.rotation.y=.25;
+  pl.add(ps,shade,ring);pl.position.set(-170,150,-420);scene.add(pl);
+  const moon=new THREE.Mesh(new THREE.SphereGeometry(9,16,12),new THREE.MeshBasicMaterial({color:'#f3e6d8',fog:false}));moon.position.set(140,120,-430);scene.add(moon);
+}
+
+/* ---------- แสง ---------- */
+const hemi=new THREE.HemisphereLight('#cfe6ff','#5a4a32',1.25);scene.add(hemi);
+const sun=new THREE.DirectionalLight('#ffe6c4',2.6);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);const SC=sun.shadow.camera;SC.left=-22;SC.right=22;SC.top=22;SC.bottom=-22;SC.near=1;SC.far=120;
+sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;scene.add(sun,sun.target);
+const SUNOFF=new THREE.Vector3(28,40,-22);
+
+/* ---------- วัสดุช่วย ---------- */
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+function addI(geo,mat,list,shadow=true){ // instanced จาก [matrix,color]
+  const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((e,i)=>{im.setMatrixAt(i,e[0]);if(e[1])im.setColorAt(i,e[1])});
+  im.castShadow=shadow;im.receiveShadow=true;scene.add(im);return im}
+const _o=new THREE.Object3D();
+function mtx(x,y,z,ry=0,s=1,sy=s,rx=0,rz=0){_o.position.set(x,y,z);_o.rotation.set(rx,ry,rz);_o.scale.set(s,sy,s);_o.updateMatrix();return _o.matrix.clone()}
+
+/* ---------- ต้นไม้ หิน ---------- */
+const TREES=[];
+{
+  seed=7;const pine=[],round=[];
+  for(let i=0;i<900&&TREES.length<190;i++){
+    const a=rnd()*Math.PI*2,r=14+Math.pow(rnd(),.7)*70,x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(dirtK(x,z)>.1||Math.hypot(x-SHIP.x,z-SHIP.z)<11)continue;
+    if(Math.abs(x-3)<5&&z>-2&&z<18)continue; // ทางเปิดด้านหน้า
+    if(fbm(x*.05+20,z*.05)<.42&&r<40)continue; // ทุ่งโล่งเป็นหย่อม
+    if(TREES.some(t=>Math.hypot(t.x-x,t.z-z)<2.6))continue;
+    const s=.8+rnd()*.7;TREES.push({x,z,s,r:.45*s});(rnd()<.55?pine:round).push({x,z,s,y:groundH(x,z)});
+  }
+  const trunkG=new THREE.CylinderGeometry(.14,.22,1.6,6);trunkG.translate(0,.8,0);
+  const trunks=[...pine,...round].map(t=>[mtx(t.x,t.y-.1,t.z,rnd()*6,t.s)]);
+  addI(trunkG,M('#6b4a32',{roughness:.95}),trunks);
+  const coneG=new THREE.ConeGeometry(1,1.6,7);const cones=[];
+  const pc=['#2f6b3c','#3a7d44','#2b5e3a','#457f3b'];
+  pine.forEach(t=>{const c=new THREE.Color(pc[(rnd()*4)|0]);const ry=rnd()*6;
+    for(let k=0;k<3;k++)cones.push([mtx(t.x,t.y+1.2*t.s+k*.85*t.s,t.z,ry+k,(1.35-k*.33)*t.s,1.1*t.s),c.clone().offsetHSL(0,0,k*.04)])});
+  addI(coneG,M('#ffffff',{flatShading:true,roughness:.85}),cones);
+  const icoG=new THREE.IcosahedronGeometry(1,1);const blobs=[];
+  const rc=['#5a9c3e','#6fae45','#4d8c3a','#7bb84e'];
+  round.forEach(t=>{const c=new THREE.Color(rc[(rnd()*4)|0]);
+    for(let k=0;k<4;k++){const ox=(rnd()-.5)*1.3*t.s,oz=(rnd()-.5)*1.3*t.s,oy=1.9*t.s+rnd()*.9*t.s,s=(.75+rnd()*.5)*t.s;
+      blobs.push([mtx(t.x+ox,t.y+oy,t.z+oz,rnd()*6,s,s*.85),c.clone().offsetHSL(0,0,(rnd()-.5)*.08)])}});
+  addI(icoG,M('#ffffff',{flatShading:true,roughness:.85}),blobs);
+  // หิน
+  const rockG=new THREE.DodecahedronGeometry(1,0);{const p=rockG.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*(1+(hash(i,3)-.5)*.3),p.getY(i)*.7,p.getZ(i)*(1+(hash(i,5)-.5)*.3));rockG.computeVertexNormals()}
+  const rocks=[];
+  for(let i=0;i<70;i++){const a=rnd()*6.28,r=5+rnd()*50,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-SHIP.x,z-SHIP.z)<4)continue;
+    const s=.25+rnd()*rnd()*1.1;rocks.push([mtx(x,groundH(x,z)+s*.15,z,rnd()*6,s,s,rnd()*.3),new THREE.Color().setHSL(.08,.08,.45+rnd()*.15)]);
+    TREES.push({x,z,r:s*.9})}
+  addI(rockG,M('#ffffff',{flatShading:true,roughness:.9}),rocks);
+}
+
+/* ---------- หญ้า (instanced + ลม) ---------- */
+const WIND={value:0};
+{
+  const bg=new THREE.BufferGeometry();
+  const v=[],c=[],seg=3,H=1,W=.09;
+  for(let i=0;i<=seg;i++){const t=i/seg,w=W*(1-t)*.5,y=t*H,bend=t*t*.12;v.push(-w,y,bend,w,y,bend);
+    const k=.45+t*.75;c.push(k,k,k,k,k,k)}
+  const idx=[];for(let i=0;i<seg;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+  bg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(c,3));bg.setIndex(idx);bg.computeVertexNormals();
+  const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  mat.onBeforeCompile=s=>{s.uniforms.uT=WIND;
+    s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      vec4 ip=instanceMatrix[3];float hy=position.y*position.y;
+      transformed.x+=sin(uT*1.7+ip.x*.35+ip.z*.22)*hy*.22+sin(uT*3.1+ip.z*.9)*hy*.05;
+      transformed.z+=cos(uT*1.3+ip.x*.2)*hy*.12;`);
+    s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n objectNormal=vec3(0.,1.,0.);');
+    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal=normalize(vNormal);');};
+  seed=33;const L=[];const GC=['#7fbf4e','#93c95a','#6aa944','#a3cf62','#5d9a3e'];
+  for(let i=0;i<8000;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*40,x0=Math.cos(a)*r+2,z0=Math.sin(a)*r+2;
+    const dk=dirtK(x0,z0);if(dk>rnd()*.8)continue;const den=fbm(x0*.12,z0*.12+50);if(den<.3&&rnd()<.6)continue;
+    const base=new THREE.Color(GC[(rnd()*5)|0]),big=den>.55?1.5:1;
+    for(let k=0;k<6;k++){const x=x0+(rnd()-.5)*.35,z=z0+(rnd()-.5)*.35;
+      const s=(.1+rnd()*.13)*big;L.push([mtx(x,groundH(x,z)-.02,z,rnd()*6.28,s*1.8,s*(1+rnd()*.8),(rnd()-.5)*.5,(rnd()-.5)*.5),base.clone().offsetHSL(0,0,(rnd()-.5)*.08)])}}
+  const im=addI(bg,mat,L,false);im.receiveShadow=true;
+  // ดอกไม้
+  const fg=new THREE.SphereGeometry(.06,6,4);const FL=[];const FC=['#ffd75e','#ffffff','#f7a6c4','#c7a6f0'];
+  for(let i=0;i<700;i++){const a=rnd()*6.28,r=4+Math.sqrt(rnd())*40,x=Math.cos(a)*r,z=Math.sin(a)*r;if(dirtK(x,z)>.05)continue;
+    FL.push([mtx(x,groundH(x,z)+.18+rnd()*.12,z,0,1),new THREE.Color(FC[(rnd()*4)|0])])}
+  addI(fg,M('#fff',{roughness:.6,emissive:'#222'}),FL,false);
+}
+
+/* ---------- ยาน HALI-7 ---------- */
+const FIRE=[],SMOKE=[];
+{
+  const ship=new THREE.Group();
+  const white=M('#eef0ec',{roughness:.45,metalness:.15}),orange=M('#f08a2c',{roughness:.5}),dark=M('#1e2a3a',{roughness:.15,metalness:.5}),grey=M('#8b95a0',{roughness:.5,metalness:.6});
+  const hull=new THREE.Mesh(new THREE.CapsuleGeometry(1.35,4.2,8,24),white);hull.rotation.x=Math.PI/2;hull.scale.set(1,1,.82);
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(1.37,1.37,.42,32,1,true),orange);band.rotation.x=Math.PI/2;band.scale.set(1,1,.82);band.position.z=.6;
+  const band2=band.clone();band2.position.z=-1.3;band2.scale.set(1,.4,.82);
+  const cock=new THREE.Mesh(new THREE.SphereGeometry(.7,24,16,0,Math.PI*2,0,Math.PI/2.2),M('#3d6f93',{roughness:.1,metalness:.3}));cock.position.set(0,.72,1.9);cock.scale.set(1,.55,1.3);cock.rotation.x=.25;
+  const wingG=new THREE.BoxGeometry(2.6,.12,1.4);
+  const wL=new THREE.Mesh(wingG,white);wL.position.set(-2.2,-.2,-.6);wL.rotation.z=.12;
+  const wR=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,1.4),white);wR.position.set(1.7,-.35,-.6);wR.rotation.z=-.5;wR.rotation.y=.2; // ปีกหัก
+  const tipL=new THREE.Mesh(new THREE.BoxGeometry(.35,.14,1.42),orange);tipL.position.set(-3.4,-.06,-.6);tipL.rotation.z=.12;
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(.12,1.3,1.4),white);fin.position.set(0,1.3,-2.4);fin.rotation.x=-.35;
+  const finT=new THREE.Mesh(new THREE.BoxGeometry(.14,.3,1.0),orange);finT.position.set(0,1.85,-2.65);finT.rotation.x=-.35;
+  const engG=new THREE.CylinderGeometry(.42,.52,.9,16);
+  const eng1=new THREE.Mesh(engG,grey);eng1.rotation.x=Math.PI/2;eng1.position.set(-.6,-.25,-3.2);
+  const eng2=eng1.clone();eng2.position.x=.6;
+  const glowM=new THREE.MeshBasicMaterial({color:'#6fe6ff'});
+  const g1=new THREE.Mesh(new THREE.CircleGeometry(.36,16),glowM);g1.position.set(-.6,-.25,-3.66);g1.rotation.y=Math.PI;
+  const g2=g1.clone();g2.position.x=.6;
+  const hatch=new THREE.Mesh(new THREE.BoxGeometry(.05,1.1,.8),M('#2a2f38',{roughness:.6}));hatch.position.set(1.36,.05,.9);
+  // ป้ายชื่อ
+  const tc=document.createElement('canvas');tc.width=256;tc.height=64;const tx=tc.getContext('2d');
+  tx.fillStyle='#1f2a3a';tx.font='bold 44px monospace';tx.textAlign='center';tx.fillText('HALI-7',128,48);
+  const tt=new THREE.CanvasTexture(tc);tt.colorSpace=THREE.SRGBColorSpace;
+  const name=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.4),new THREE.MeshStandardMaterial({map:tt,transparent:true,roughness:.5}));
+  name.position.set(1.12,.62,-.4);name.rotation.y=Math.PI/2;name.rotation.x=-.0;
+  // รอยไหม้บนตัวยาน
+  const burn=new THREE.Mesh(new THREE.SphereGeometry(1.38,16,12,0,.7,1.3,.5),M('#4a403a',{roughness:1}));burn.rotation.x=Math.PI/2;burn.scale.set(1,1,.82);burn.position.z=-1.9;
+  ship.add(hull,band,band2,cock,wL,wR,tipL,fin,finT,eng1,eng2,g1,g2,hatch,name,burn);
+  ship.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  ship.position.set(SHIP.x,groundH(SHIP.x,SHIP.z)+1.05,SHIP.z);ship.rotation.set(-.12,.18,.14);
+  scene.add(ship);
+  // เศษชิ้นส่วน
+  seed=91;
+  for(let i=0;i<16;i++){const a=rnd()*6.28,r=3+rnd()*6,x=SHIP.x+Math.cos(a)*r,z=SHIP.z-2+Math.sin(a)*r*1.4;
+    const b=new THREE.Mesh(new THREE.BoxGeometry(.2+rnd()*.6,.06,.15+rnd()*.5),rnd()<.3?orange:(rnd()<.5?white:grey));
+    b.position.set(x,groundH(x,z)+.04,z);b.rotation.set(rnd()*.5,rnd()*6,rnd()*.5);b.castShadow=b.receiveShadow=true;scene.add(b)}
+  // ไฟ
+  const fc=document.createElement('canvas');fc.width=fc.height=64;const fx=fc.getContext('2d');
+  const gr=fx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  fx.fillStyle=gr;fx.fillRect(0,0,64,64);const soft=new THREE.CanvasTexture(fc);
+  [[-1.6,-9.6],[1.9,-10.2],[-.4,-11.1]].forEach(([x,z],k)=>{
+    const g=new THREE.Group();g.position.set(x,groundH(x,z),z);
+    for(let j=0;j<3;j++){const f=new THREE.Mesh(new THREE.ConeGeometry(.16-j*.03,.6-j*.12,6),new THREE.MeshBasicMaterial({color:['#ff7a2a','#ffb03a','#fff0a0'][j],transparent:true,opacity:.92}));
+      f.position.y=.25;g.add(f)}
+    const l=new THREE.PointLight('#ff8a3a',3,6,1.6);l.position.y=.5;g.add(l);scene.add(g);FIRE.push({g,l,k})});
+  for(let i=0;i<34;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:'#6d6a68',transparent:true,depthWrite:false,opacity:0}));
+    scene.add(s);SMOKE.push({s,t:i/34*6,src:FIRE[i%3].g.position})}
+}
+
+/* ---------- เครื่องจักรเก่าที่ต้นไม้ขึ้นคลุม ---------- */
+{
+  const rust=M('#8a6a56',{roughness:.8,metalness:.3}),moss=M('#5e8f3e',{roughness:1}),stone=M('#a8a39a',{roughness:.9}),eye=new THREE.MeshBasicMaterial({color:'#2d3440'});
+  // หัวหุ่นยักษ์จมดิน
+  const hx=14,hz=-20,hy=groundH(hx,hz);const head=new THREE.Group();
+  const sk=new THREE.Mesh(new THREE.SphereGeometry(3.2,24,18),M('#c9c2b0',{roughness:.7,metalness:.2}));
+  const vis=new THREE.Mesh(new THREE.SphereGeometry(3.25,24,12,-.9,1.8,1.2,.6),eye);
+  const mos=new THREE.Mesh(new THREE.SphereGeometry(3.28,20,10,0,Math.PI*2,0,.8),moss);
+  const ant=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,2.4,6),rust);ant.position.set(1.2,3.2,0);ant.rotation.z=-.4;
+  head.add(sk,vis,mos,ant);head.position.set(hx,hy+.6,hz);head.rotation.set(.25,-.7,.2);
+  head.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});scene.add(head);
+  // เสาเก่า
+  [[-12,-16,7],[-18,4,9],[20,6,6],[-6,24,8]].forEach(([x,z,h])=>{const y=groundH(x,z);
+    const p=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,h,8),stone);p.position.set(x,y+h/2-.3,z);p.rotation.z=(hash(x,z)-.5)*.25;
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(1.8,.4,1.8),rust);cap.position.set(0,h/2,0);p.add(cap);
+    const vine=new THREE.Mesh(new THREE.TorusGeometry(.62,.12,6,16),moss);vine.rotation.x=Math.PI/2;vine.position.y=-h*.15;p.add(vine);
+    const vine2=vine.clone();vine2.position.y=h*.2;vine2.scale.setScalar(.9);p.add(vine2);
+    const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshBasicMaterial({color:'#7ff0ff'}));lamp.position.y=h/2+.35;p.add(lamp);
+    p.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});scene.add(p);TREES.push({x,z,r:.9})});
+  TREES.push({x:hx,z:hz,r:3.2});
+}
+
+/* ---------- ฝุ่น/เกสรลอย ---------- */
+const DUST=(()=>{const n=260,g=new THREE.BufferGeometry(),p=new Float32Array(n*3);seed=5;
+  for(let i=0;i<n;i++){p[i*3]=(rnd()-.5)*40;p[i*3+1]=rnd()*5;p[i*3+2]=(rnd()-.5)*40}
+  g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  const m=new THREE.Points(g,new THREE.PointsMaterial({color:'#fff6d0',size:.06,transparent:true,opacity:.8,depthWrite:false}));scene.add(m);return m})();
+
+/* ================= น้องหมา / น้องแมว ================= */
+const PALS={
+  dog:[{n:'ชิบะส้ม',main:'#d9853b',light:'#f7e6cb',dark:'#2a1d18',inner:'#f2d3b0',nose:'#2a1d18'},
+       {n:'ชิบะดำ',main:'#2f2a2c',light:'#f3e2c8',dark:'#151012',inner:'#d9a874',nose:'#151012',tan:'#c98a4a'},
+       {n:'ขาว',main:'#f4efe6',light:'#ffffff',dark:'#2a1d18',inner:'#f4c7c0',nose:'#3a2a28'}],
+  cat:[{n:'ส้มลาย',main:'#e8963f',light:'#fbeedd',dark:'#2a1d18',inner:'#f4a7a7',nose:'#e8828a',stripe:'#b8642a'},
+       {n:'เทาลาย',main:'#9a9ba3',light:'#eeeef0',dark:'#1d1f24',inner:'#f0b0b4',nose:'#d88a92',stripe:'#5f6068'},
+       {n:'ดำ',main:'#26232a',light:'#3a3640',dark:'#e6c84a',inner:'#6a4a54',nose:'#3a2a30',eyeC:'#e6c84a'}]};
+function makePet(kind,pal){
+  const cat=kind==='cat';
+  const P=cat?{bR:.12,bL:.40,up:.16,lo:.155,lR:.036,hR:.135,fz:.19,bz:-.19,hx:.075}
+             :{bR:.155,bL:.34,up:.155,lo:.14,lR:.048,hR:.155,fz:.18,bz:-.17,hx:.085};
+  const mm=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+  const mMain=mm(pal.main),mLight=mm(pal.light),mDark=new THREE.MeshStandardMaterial({color:pal.eyeC||'#141014',roughness:.2}),mInner=mm(pal.inner),mNose=new THREE.MeshStandardMaterial({color:pal.nose,roughness:.35});
+  const mStripe=pal.stripe?mm(pal.stripe):null,mTan=pal.tan?mm(pal.tan):null;
+  const root=new THREE.Group(),body=new THREE.Group();root.add(body);
+  const hipY=P.up+P.lo+P.lR*.6;const BY=hipY+.02;body.position.y=BY;
+  // ลำตัว: lathe เนียนชิ้นเดียว + เท็กซ์เจอร์ (ท้องขาว · ลายแมว)
+  const R0=P.bR;
+  const tc=document.createElement('canvas');tc.width=tc.height=128;const tx=tc.getContext('2d');tx.fillStyle=pal.main;tx.fillRect(0,0,128,128);
+  const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  if(pal.stripe){tx.strokeStyle=pal.stripe;tx.lineCap='round';
+    for(let k=0;k<9;k++){const y=10+k*12.5;tx.lineWidth=4+Math.random()*3;tx.beginPath();let on=false;
+      for(let u=0;u<=128;u+=3){const c=Math.cos(u/128*Math.PI*2);if(c>.15){on=false;continue}const yy=y+Math.sin(u*.13+k*2)*3;if(!on){tx.moveTo(u,yy);on=true}else tx.lineTo(u,yy)}tx.stroke()}}
+  for(let u=0;u<128;u++){const c=Math.cos((u+.5)/128*Math.PI*2);
+    for(let y=0;y<128;y++){const v=1-y/128;const bel=sm(.35,.62,c)*sm(.1,.3,v)*sm(1.02,.85,v),bib=sm(-.15,.3,c)*sm(.68,.86,v);const a=Math.max(bel,bib);
+      if(a>0){tx.globalAlpha=a;tx.fillStyle=pal.light;tx.fillRect(u,y,1,1)}}}
+  tx.globalAlpha=1;
+  const btex=new THREE.CanvasTexture(tc);btex.colorSpace=THREE.SRGBColorSpace;
+  const mBody=new THREE.MeshStandardMaterial({map:btex,roughness:.75});
+  const prof=[[0,-.62],[.5,-.6],[.8,-.54],[.95,-.42],[.97,-.28],[.92,-.1],[.93,.08],[1,.24],[1.04,.38],[.98,.5],[.78,.6],[.4,.66],[0,.68]];
+  const pts=prof.map(([r,y])=>new THREE.Vector2(r*R0,y*P.bL*1.25));
+  const lg=new THREE.LatheGeometry(pts,28);lg.rotateX(Math.PI/2);
+  const torso=new THREE.Mesh(lg,mBody);torso.scale.set(cat?.92:.96,1.04,1);body.add(torso);
+  // คอ
+  const neckM=new THREE.Mesh(new THREE.CapsuleGeometry(R0*.62,R0*.5,6,12),mMain);neckM.position.set(0,R0*.6,P.bL*.52);neckM.rotation.x=.75;body.add(neckM);
+  const neckL=new THREE.Mesh(new THREE.CapsuleGeometry(R0*.5,R0*.4,6,12),mLight);neckL.position.set(0,R0*.42,P.bL*.6);neckL.rotation.x=.75;body.add(neckL);
+  // หัว
+  const neck=new THREE.Group();neck.position.set(0,P.bR*.75,P.bL/2+.05);body.add(neck);
+  const head=new THREE.Group();head.position.set(0,cat?.1:.11,.05);neck.add(head);
+  const skull=new THREE.Mesh(new THREE.SphereGeometry(P.hR,20,16),mMain);skull.scale.set(cat?1.08:1,cat?.92:.95,cat?.95:1);head.add(skull);
+  const muz=new THREE.Mesh(new THREE.SphereGeometry(cat?.065:.085,14,10),mLight);
+  muz.position.set(0,cat?-.045:-.04,cat?.11:.13);muz.scale.set(cat?1.3:1.05,cat?.75:.72,cat?.8:1.15);head.add(muz);
+  if(!cat){const ck=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),mLight);ck.position.set(-.07,-.045,.07);const ck2=ck.clone();ck2.position.x=.07;head.add(ck,ck2)}
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(cat?.018:.028,10,8),mNose);nose.position.set(0,cat?-.025:-.012,cat?.165:.22);nose.scale.set(1.2,.8,.8);head.add(nose);
+  const eyes=[];
+  [-1,1].forEach(sx=>{const e=new THREE.Group();e.position.set(sx*(cat?.058:.062),cat?.025:.035,P.hR*.84);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(cat?.03:.026,12,10),mDark);ball.scale.set(1,cat?1.15:1,.6);
+    const hl=new THREE.Mesh(new THREE.SphereGeometry(.008,6,6),new THREE.MeshBasicMaterial({color:'#ffffff'}));hl.position.set(sx*.006,.01,.016);
+    if(pal.eyeC){const pu=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),new THREE.MeshBasicMaterial({color:'#111'}));pu.scale.set(.5,1.4,.5);pu.position.z=.016;e.add(pu)}
+    if(mTan){const br=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),mTan);br.position.set(0,.04,-.005);e.add(br)}
+    e.add(ball,hl);head.add(e);eyes.push(e)});
+  const ears=[];
+  [-1,1].forEach(sx=>{const ear=new THREE.Group();ear.position.set(sx*P.hx,P.hR*.72,-.01);ear.rotation.z=-sx*(cat?.32:.22);
+    const o=new THREE.Mesh(new THREE.ConeGeometry(cat?.068:.062,cat?.13:.12,cat?4:8),mMain);o.position.y=cat?.05:.045;o.scale.z=.55;o.rotation.y=cat?Math.PI/4:0;
+    const i=new THREE.Mesh(new THREE.ConeGeometry(cat?.042:.04,cat?.09:.08,cat?4:8),mInner);i.position.set(0,cat?.04:.035,.018);i.scale.z=.35;i.rotation.y=cat?Math.PI/4:0;
+    ear.add(o,i);head.add(ear);ears.push(ear)});
+  if(cat){const wm=new THREE.MeshBasicMaterial({color:'#f4eee6'});
+    [-1,1].forEach(sx=>{for(let k=0;k<2;k++){const w=new THREE.Mesh(new THREE.CylinderGeometry(.002,.002,.13,3),wm);w.rotation.z=Math.PI/2+sx*(k?.18:-.05);w.position.set(sx*.09,-.04-k*.012,.12);head.add(w)}})}
+  // ขา
+  const legs=[];
+  [[1,P.fz],[-1,P.fz],[1,P.bz],[-1,P.bz]].forEach(([sx,z],i)=>{
+    const hip=new THREE.Group();hip.position.set(sx*P.bR*.55,-P.bR*.3,z);body.add(hip);
+    const th=new THREE.Mesh(new THREE.CylinderGeometry(P.lR*(i>1?1.55:1.2),P.lR*.95,P.up,12),mMain);th.position.y=-P.up/2;hip.add(th);
+    const kn=new THREE.Mesh(new THREE.SphereGeometry(P.lR*.98,10,8),mMain);kn.position.y=-P.up;hip.add(kn);const hb=new THREE.Mesh(new THREE.SphereGeometry(P.lR*(i>1?1.75:1.35),12,10),mMain);hb.scale.set(.85,1.1,1.05);hip.add(hb);
+    const knee=new THREE.Group();knee.position.y=-P.up;hip.add(knee);
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(P.lR*.92,P.lR*.78,P.lo,12),mMain);sh.position.y=-P.lo/2;knee.add(sh);
+    const paw=new THREE.Mesh(new THREE.SphereGeometry(P.lR*1.15,10,8),mLight);paw.position.set(0,-P.lo,.015);paw.scale.set(1,.65,1.25);knee.add(paw);
+    if(!cat){const sock=new THREE.Mesh(new THREE.CapsuleGeometry(P.lR*.93,P.lo*.3,4,10),mLight);sock.position.y=-P.lo*.75;knee.add(sock)}
+    legs.push({hip,knee,front:i<2})});
+  // หาง
+  const tail=new THREE.Group();tail.position.set(0,P.bR*.6,-P.bL/2-.06);body.add(tail);const tsegs=[];
+  if(cat){let par=tail;for(let i=0;i<10;i++){const g=new THREE.Group();g.position.y=i?.042:0;par.add(g);
+      const r=.026-i*.0008;const s=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),(mStripe&&i%3===2)?mStripe:(i===9&&!mStripe?mMain:mMain));s.scale.y=2.3;s.position.y=.021;g.add(s);tsegs.push(g);par=g}
+    tail.rotation.x=-2.1;}
+  else{const t=new THREE.Mesh(new THREE.TorusGeometry(.075,.04,10,18,Math.PI*1.45),mMain);t.rotation.y=Math.PI/2;t.position.set(0,.07,.0);
+    const tip=new THREE.Mesh(new THREE.SphereGeometry(.042,10,8),mLight);tip.position.set(0,.07+.075*Math.sin(Math.PI*1.45),.075*Math.cos(Math.PI*1.45));
+    const base=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),mMain);
+    const under=new THREE.Mesh(new THREE.TorusGeometry(.075,.025,8,14,Math.PI*.8),mLight);under.rotation.y=Math.PI/2;under.position.set(-.0,.07,0);under.rotation.x=Math.PI*.15;under.scale.setScalar(1.02);
+    tail.add(t,tip,base);tail.rotation.x=.25}
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  // อนิเมชัน
+  const A={ph:0,t:0,blink:2,bk:0,ear:3,earK:0,sit:0,look:0,BY};
+  function anim(dt,spd,sitT){A.t+=dt;const t=A.t;
+    A.sit+=(sitT-A.sit)*Math.min(1,dt*5);const sk=A.sit;
+    if(spd>.02)A.ph+=dt*(5.5+7.5*spd);
+    const amp=Math.min(1,spd*2.2)*(.5+.25*spd)*(1-sk);
+    legs.forEach((l,i)=>{const p=A.ph+((i===0||i===3)?0:Math.PI)+(l.front?0:.4);
+      let u=-Math.sin(p)*amp,k=Math.max(0,Math.cos(p))*amp*1.25;
+      if(l.front){u+=.5*sk;k+=0}else{u+=-1.25*sk;k+=2.1*sk}
+      l.hip.rotation.x=u;l.knee.rotation.x=l.front?-Math.max(0,-Math.cos(p))*amp*.2+k*.9:k});
+    const br=1+Math.sin(t*2.6)*.018*(1-spd);torso.scale.y=1.04*br;
+    body.position.y=BY+Math.abs(Math.sin(A.ph))*.03*amp-.105*sk;body.position.z=-.07*sk;
+    body.rotation.x=-.5*sk+Math.sin(A.ph*2)*.03*amp;body.rotation.z=Math.sin(A.ph)*.03*amp;
+    // หัว
+    A.look+=dt;const lk=Math.sin(A.look*.45)*.45*(1-Math.min(1,spd*3));
+    head.rotation.y+=(lk-head.rotation.y)*Math.min(1,dt*3);
+    head.rotation.x=.35*sk-.08+Math.sin(A.ph*2)*.04*amp+Math.sin(t*.7)*.04*(1-spd);
+    head.rotation.z=Math.sin(t*.53)*.06*(1-spd);
+    // กะพริบตา
+    A.blink-=dt;if(A.blink<0){A.bk=.14;A.blink=1.8+Math.random()*3.5}
+    if(A.bk>0){A.bk-=dt}const ey=A.bk>0?.12:1;eyes.forEach(e=>e.scale.y=ey);
+    // หูกระดิก
+    A.ear-=dt;if(A.ear<0){A.earK=.35;A.ear=2+Math.random()*4;A.earSide=Math.random()<.5?0:1}
+    if(A.earK>0)A.earK-=dt;ears.forEach((e,i)=>{const sx=i?1:-1;e.rotation.z=-sx*(cat?.32:.22)+(A.earK>0&&A.earSide===i?Math.sin(A.earK*40)*.25:0)-sx*spd*.15;e.rotation.x=-spd*.3});
+    // หาง
+    if(cat){tsegs.forEach((g,i)=>{g.rotation.x=.16+Math.sin(t*1.6-i*.45)*.07+(spd>.02?-.05:0)-(sk*.12);g.rotation.z=Math.sin(t*1.1-i*.35)*.12*(1+spd)});tail.rotation.x=-2.1+.6*sk+Math.sin(A.ph)*.05*amp}
+    else{tail.rotation.z=Math.sin(t*(spd>.02?16:7))*(.22+.1*spd)}
+  }
+  return{root,anim,P,A};
+}
+
+/* ---------- A44 โดรน ---------- */
+function makeA44(){
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
+  const shell=M('#ece6d8',{roughness:.35,metalness:.25}),dk=M('#1b2330',{roughness:.15,metalness:.6}),cy=new THREE.MeshBasicMaterial({color:'#6ff3ff'}),gr=M('#7c8794',{metalness:.7,roughness:.35});
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.17,24,18),shell);body.scale.set(1.15,.9,1);
+  const vis=new THREE.Mesh(new THREE.SphereGeometry(.172,24,12,-1.1,2.2,1.05,.75),dk);vis.scale.set(1.15,.9,1);vis.rotation.y=Math.PI/2;
+  const eyes=[];[-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.CapsuleGeometry(.022,.025,4,8),cy);e.rotation.z=Math.PI/2;e.position.set(s*.055,.0,.168);inner.add(e);eyes.push(e)});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,8,24),gr);ring.rotation.x=Math.PI/2;ring.position.y=-.12;
+  const glow=new THREE.Mesh(new THREE.CircleGeometry(.09,16),cy);glow.rotation.x=Math.PI/2;glow.position.y=-.125;
+  const ant=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.12,4),gr);ant.position.set(.06,.19,-.02);ant.rotation.z=-.3;
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),new THREE.MeshBasicMaterial({color:'#ff6a5a'}));tip.position.set(.078,.25,-.02);
+  const finG=new THREE.BoxGeometry(.11,.02,.07);
+  const f1=new THREE.Mesh(finG,shell);f1.position.set(-.21,-.02,-.02);f1.rotation.z=.3;const f2=f1.clone();f2.position.x=.21;f2.rotation.z=-.3;
+  inner.add(body,vis,ring,glow,ant,tip,f1,f2);
+  const light=new THREE.PointLight('#6ff3ff',1.2,2.5,2);light.position.y=-.2;g.add(light);
+  inner.traverse(o=>{if(o.isMesh&&o.material!==cy)o.castShadow=true});
+  return{g,inner,eyes,tip,t:0,blink:3}}
+
+/* ---------- ตั้งค่า ---------- */
+let kind='dog',palI=0,pet=makePet(kind,PALS[kind][palI]);scene.add(pet.root);
+const st={x:3,z:4,h:Math.PI,spd:0,sit:0,vx:0,vz:0};
+const a44=makeA44();scene.add(a44.g);a44.g.position.set(st.x+1,2,st.z+1);
+function swapPet(k,pi){scene.remove(pet.root);kind=k;palI=pi;pet=makePet(kind,PALS[kind][palI]);scene.add(pet.root);
+  document.getElementById('bPet').textContent=kind==='dog'?'แมว':'หมา'}
+document.getElementById('bPet').onclick=e=>{e.stopPropagation();swapPet(kind==='dog'?'cat':'dog',0)};
+document.getElementById('bCol').onclick=e=>{e.stopPropagation();swapPet(kind,(palI+1)%PALS[kind].length)};
+document.getElementById('bSit').onclick=e=>{e.stopPropagation();st.sit=st.sit?0:1};
+let camMode=0;document.getElementById('bCam').onclick=e=>{e.stopPropagation();camMode=(camMode+1)%3};
+
+/* ---------- ควบคุม ---------- */
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');
+const IN={on:false,id:-1,x0:0,y0:0,dx:0,dy:0};const KEY={};
+cv.addEventListener('pointerdown',e=>{if(IN.on)return;IN.on=true;IN.id=e.pointerId;IN.x0=e.clientX;IN.y0=e.clientY;IN.dx=IN.dy=0;
+  joy.style.display='block';joy.style.left=e.clientX+'px';joy.style.top=e.clientY+'px';knob.style.transform='';document.getElementById('tip').style.opacity=0});
+addEventListener('pointermove',e=>{if(!IN.on||e.pointerId!==IN.id)return;let dx=e.clientX-IN.x0,dy=e.clientY-IN.y0;const l=Math.hypot(dx,dy),mx=55;if(l>mx){dx*=mx/l;dy*=mx/l}
+  IN.dx=dx/mx;IN.dy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`});
+const end=e=>{if(e.pointerId!==IN.id)return;IN.on=false;IN.dx=IN.dy=0;joy.style.display='none'};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+addEventListener('keydown',e=>KEY[e.key.toLowerCase()]=1);addEventListener('keyup',e=>KEY[e.key.toLowerCase()]=0);
+
+/* ---------- กล้อง ---------- */
+let camYaw=Math.PI,camT=0;const cp=new THREE.Vector3(),cl=new THREE.Vector3(),tmp=new THREE.Vector3();
+cp.set(st.x,4,st.z+6);cl.set(st.x,.5,st.z);
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock();let fpsT=0,fpsN=0,fps=0;
+function frame(){
+  const dt=Math.min(.05,clock.getDelta());WIND.value+=dt;camT+=dt;
+  // input
+  let ix=IN.dx,iy=IN.dy;if(KEY.a||KEY.arrowleft)ix=-1;if(KEY.d||KEY.arrowright)ix=1;if(KEY.w||KEY.arrowup)iy=-1;if(KEY.s||KEY.arrowdown)iy=1;
+  const mag=Math.min(1,Math.hypot(ix,iy));
+  if(mag>.12){st.sit=0;
+    const fx=Math.sin(camYaw),fz=Math.cos(camYaw); // ทิศที่กล้องมอง
+    const wx=fx*(-iy)-fz*ix,wz=fz*(-iy)+fx*ix;
+    const want=Math.atan2(wx,wz);let d=want-st.h;d=Math.atan2(Math.sin(d),Math.cos(d));st.h+=d*Math.min(1,dt*9);
+    const tgt=mag<.7?mag*1.6*.6/.7*1.0:2.8+(mag-.7)/.3*1.4;st.spd+=(tgt-st.spd)*Math.min(1,dt*6)}
+  else st.spd+=(0-st.spd)*Math.min(1,dt*8);
+  if(st.spd<.01)st.spd=0;
+  let nx=st.x+Math.sin(st.h)*st.spd*dt,nz=st.z+Math.cos(st.h)*st.spd*dt;
+  for(const t of TREES){const d=Math.hypot(nx-t.x,nz-t.z),rr=t.r+.25;if(d<rr){nx=t.x+(nx-t.x)/d*rr;nz=t.z+(nz-t.z)/d*rr}}
+  {const sx=nx-SHIP.x,sz=nz-SHIP.z;const ex=sx/2.3,ez=(sz+.5)/4.4;const e=Math.hypot(ex,ez);if(e<1){nx=SHIP.x+sx/e;nz=SHIP.z-.5+(sz+.5)/e}}
+  const rr=Math.hypot(nx,nz);if(rr>60){nx*=60/rr;nz*=60/rr}
+  st.x=nx;st.z=nz;
+  const gy=groundH(st.x,st.z);
+  pet.root.position.set(st.x,gy,st.z);pet.root.rotation.y=st.h;
+  // เอียงตามพื้น
+  const gx=groundH(st.x+Math.sin(st.h)*.25,st.z+Math.cos(st.h)*.25)-groundH(st.x-Math.sin(st.h)*.25,st.z-Math.cos(st.h)*.25);
+  pet.root.rotation.x=-Math.atan2(gx,.5)*.8;
+  const s01=Math.min(1,st.spd/4.2);pet.anim(dt,s01,st.sit);
+  // A44
+  a44.t+=dt;const side=new THREE.Vector3(Math.cos(st.h),0,-Math.sin(st.h));
+  const at=tmp.set(st.x,0,st.z).addScaledVector(side,.75).addScaledVector(new THREE.Vector3(Math.sin(st.h),0,Math.cos(st.h)),-.3);
+  at.y=gy+1.05+Math.sin(a44.t*2.2)*.07;
+  a44.g.position.lerp(at,Math.min(1,dt*2.5));
+  const lookAt=camMode===0&&st.spd<.3?cam.position:pet.root.position.clone().add(new THREE.Vector3(Math.sin(st.h)*3,.5,Math.cos(st.h)*3));
+  const ang=Math.atan2(lookAt.x-a44.g.position.x,lookAt.z-a44.g.position.z);
+  let da=ang-a44.inner.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));a44.inner.rotation.y+=da*Math.min(1,dt*3);
+  a44.inner.rotation.z=Math.sin(a44.t*1.3)*.08;a44.inner.rotation.x=Math.sin(a44.t*1.7)*.05+st.spd*.04;
+  a44.blink-=dt;if(a44.blink<0)a44.blink=2.5+Math.random()*3;const eb=a44.blink<.12?.15:1;a44.eyes.forEach(e=>e.scale.x=eb);
+  a44.tip.material.color.setHSL(.01,1,.5+.2*Math.sin(a44.t*5));
+  // ไฟ ควัน
+  for(const f of FIRE){const k=f.k;f.g.children.forEach((c,j)=>{if(c.isMesh){c.scale.set(1+Math.sin(camT*13+j+k)*.15,1+Math.sin(camT*17+j*2+k*3)*.25,1);c.rotation.y+=dt*(1+j)}});f.l.intensity=2.5+Math.sin(camT*23+k)*.7+Math.sin(camT*7.3)*.5}
+  for(const s of SMOKE){s.t+=dt;const L=6;if(s.t>L)s.t-=L;const u=s.t/L;
+    s.s.position.set(s.src.x+Math.sin(u*5+s.t)*.3+u*1.6,s.src.y+.6+u*7,s.src.z+u*.8);s.s.scale.setScalar(.5+u*2.6);s.s.material.opacity=Math.sin(u*Math.PI)*.45}
+  // ฝุ่น
+  DUST.position.set(Math.round(st.x/40)*40*0+st.x*0,0,0);{const p=DUST.geometry.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    y+=dt*.12;x+=Math.sin(WIND.value*.7+i)*dt*.15;if(y>5)y=0;if(x-st.x>20)x-=40;if(x-st.x<-20)x+=40;if(z-st.z>20)z-=40;if(z-st.z<-20)z+=40;p.setXYZ(i,x,y,z)}p.needsUpdate=true}
+  // กล้อง
+  if(camMode===0){
+    if(st.spd>.3){let d=st.h-camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d*Math.min(1,dt*.9)}
+    const dist=3.6+st.spd*.25,hgt=1.55+st.spd*.08;
+    tmp.set(st.x-Math.sin(camYaw)*dist,gy+hgt,st.z-Math.cos(camYaw)*dist);tmp.y=Math.max(tmp.y,groundH(tmp.x,tmp.z)+.6);
+    cp.lerp(tmp,Math.min(1,dt*4));cl.lerp(tmp.set(st.x,gy+.45,st.z),Math.min(1,dt*6));
+  }else if(camMode===1){ // ภาพใกล้
+    const a=camT*.25;tmp.set(st.x+Math.sin(a)*1.6,gy+.55,st.z+Math.cos(a)*1.6);cp.lerp(tmp,Math.min(1,dt*3));cl.lerp(tmp.set(st.x,gy+.35,st.z),Math.min(1,dt*5));
+  }else if(camMode===2){ // มุมกว้าง
+    const a=camT*.06;tmp.set(SHIP.x+Math.sin(a)*22,groundH(0,0)+9,SHIP.z+Math.cos(a)*22);cp.lerp(tmp,Math.min(1,dt*1.5));cl.lerp(tmp.set(SHIP.x,1.5,SHIP.z),Math.min(1,dt*2));
+  }
+  cam.position.copy(cp);cam.lookAt(cl);
+  sun.position.set(st.x+SUNOFF.x,SUNOFF.y,st.z+SUNOFF.z);sun.target.position.set(st.x,0,st.z);
+  R.render(scene,cam);
+  fpsN++;fpsT+=dt;if(fpsT>.5){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0;
+    document.getElementById('info').textContent=`${fps} fps · draw ${R.info.render.calls} · ${(R.info.render.triangles/1000|0)}k tri · ${PALS[kind][palI].n}`}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- hook ทดสอบ ---------- */
+window.__lab={st,setPet:swapPet,cam:m=>{camMode=m},get pet(){return pet},R,set(x,z,h){st.x=x;st.z=z;if(h!==undefined){st.h=h;camYaw=h}cp.set(x,5,z-6)},
+  shot(p,l){camMode=9;const y=groundH(st.x,st.z);cp.set(st.x+p[0],y+p[1],st.z+p[2]);cl.set(st.x+l[0],y+l[1],st.z+l[2])}};
+</script>
+</body>
+</html>
