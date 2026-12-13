@@ -119,7 +119,7 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   await E(()=>__g2.openSheet('craft'));await E(()=>document.querySelector('#shbody [data-ccat="farm"]').click());await W(300);await thai('farm');await shot('07-farm');
   await E(()=>document.querySelector('#shbody [data-ccat="proc"]').click());await W(200);await thai('proc');await p.click('#backb');
   for(const id of ['compost','coop']){await E(id=>__g32.startSite(id),id);await W(300);
-    const fk=await E(id=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){let ok=1;for(let u=0;u<2;u++){const q=px+i+u+(py+j)*G.MW;if(G.MAP[q]!==2||G.OBJ[q])ok=0}if(ok){__g2.stroke(id,[[px+i,py+j]],1);return (px+i)+','+(py+j)}}},id);await p.click('#pdone');await W(400);
+    const fk=await E(id=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){let ok=1;for(let u=0;u<2;u++){const q=px+i+u+(py+j)*G.MW;if(G.MAP[q]!==2||G.OBJ[q])ok=0}if(ok){__g2.stroke(id,[[px+i,py+j]],1);const k=(px+i)+','+(py+j);if(G.S.sites&&G.S.sites[k])return k}}},id);await p.click('#pdone');await W(400);
     if(!fk){bad(phase,id+' วางไม่ได้');continue}await E(k=>{if(__g31.S.sites[k])__g32.siteAdd(k)},fk);
     await E(()=>{for(const k in __g31.S.sites)if(__g31.S.sites[k].end)__g31.S.sites[k].end=Date.now()-1});await W(2500);await skipCut();await W(300);await close();
     if(await E(k=>{const [x,y]=k.split(',').map(Number);return !__g34.farmAt(x,y)},fk))bad(phase,id+' สร้างเสร็จแล้วควรใช้งานได้');

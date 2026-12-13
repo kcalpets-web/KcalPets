@@ -4291,7 +4291,7 @@ $('ptools').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)r
 {let lt=null;$('ptools').addEventListener('pointerdown',e=>{const b=e.target.closest('.tb');if(!b)return;clearTimeout(lt);lt=setTimeout(()=>{lt=null;tdShow(b.dataset.tool)},480)});
   for(const ev of ['pointerup','pointercancel','pointerleave'])$('ptools').addEventListener(ev,()=>{clearTimeout(lt)});$('ptools').addEventListener('scroll',()=>clearTimeout(lt),{passive:true})}
 setTimeout(hintApply,0);
-window.__g47={hintOn,hintSet,hintApply,TDESC,tdShow};
+window.__g47={hintOn,hintSet,hintApply,TDESC,tdShow,plan:(a,b)=>plan(a,b),canStep:(...a)=>canStep(...a)};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
