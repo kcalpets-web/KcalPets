@@ -3447,6 +3447,7 @@ function digDo(x,y,m){if(!digOK(x,y,m))return;const i=x+y*MW,X=x*TS+8,Y=y*TS+8;
   if(m==='dig'){MAP[i]=SOIL;OBJ[i]=0;gainMat('dirt',1,X,Y)}else if(m==='deep'){MAP[i]=WATER;gainMat('dirt',1,X,Y);sfx('water')}else{MAP[i]=SOIL;addInv('dirt',-1);sfx('pop')}
   for(let k=0;k<6;k++)part('dirt',X,Y+2,{vy:-18-Math.random()*10,vx:(Math.random()-.5)*30,g:60,life:.5});markDirty(x,y);flushDirty();unstick();saveMap();if(m==='dig')S.d1dig=1}
 // ตัวจัดการแตะ (ก่อน gatherTap เดิม)
+let DIGT=null;
 {const g0=gatherTap;gatherTap=function(tx,ty){if(SCN==='sea')return false;
   let x=tx,y=ty,o=obj(x,y);if(o!==O_STUMP&&o!==O_SCREE&&(obj(tx,ty+1)===O_STUMP)){y=ty+1;o=O_STUMP}
   if(o===O_STUMP||o===O_SCREE){const i=x+y*MW,lf=cutLeft(i),info=lf?L('งอกใหม่อีก ','Regrows in ')+fmtLeft(lf):'';
@@ -3456,8 +3457,11 @@ function digDo(x,y,m){if(!digOK(x,y,m))return;const i=x+y*MW,X=x*TS+8,Y=y*TS+8;
     sfx('tap');return true}
   if(SCN==='home'){if(!S.isleLocked)return g0(tx,ty);
     // ขุด/ถม: เมนูเล็กเหนือช่อง
-    if(at(tx,ty)===WATER&&!obj(tx,ty)&&inv('dirt')>0){const fx=()=>goDo(tx,ty,0,'fill'),items=[{ic:icT('dirt'),t:L('ถมดิน','Fill'),f:fx}];if(found('rod'))items.unshift({ic:bigURL(ISP.rod||MSP.axe,3),t:L('ตกปลา','Fish'),f:()=>{const p=planFish(tx,ty);if(p){P.path=p;P.act={k:'fish',x:p.target[0],y:p.target[1]};sfx('tap')}}});tilePop(tx,ty,items);return true}
-    if(hasTool('shovel')&&digOK(tx,ty,'dig')&&!obj(tx,ty)){tilePop(tx,ty,[{ic:icon('pin',3),t:L('เดิน','Walk'),f:()=>{const p=plan(tx,ty);if(p){P.path=p;mark={x:tx*TS+8,y:ty*TS+12,a:1}}}},{ic:icT('shovel'),t:L('ขุดดิน','Dig'),f:()=>goDo(tx,ty,0,'dig')}]);return true}
+    // แตะครั้งแรก = เดิน/ตกปลาตามปกติ · แตะช่องเดิมซ้ำ (ภายใน 10 วิ) = ตัวเลือกขุด/ถม
+    const rep=DIGT&&DIGT.x===tx&&DIGT.y===ty&&Date.now()-DIGT.t<1e4;DIGT={x:tx,y:ty,t:Date.now()};
+    if(at(tx,ty)===WATER&&!obj(tx,ty)&&inv('dirt')>0){if(!rep)return g0(tx,ty);DIGT=null;if(FISH.st!=='idle')endFish();P.path=[];P.act=null;tilePop(tx,ty,[{ic:icT('dirt'),t:L('ถมดิน','Fill'),f:()=>goDo(tx,ty,0,'fill')}]);return true}
+    if(hasTool('shovel')&&digOK(tx,ty,'dig')&&!obj(tx,ty)){if(!rep){if(!S.digHint){S.digHint=1;save();setTimeout(()=>toast(L('แตะช่องเดิมซ้ำเพื่อขุดดิน','Tap the same spot again to dig'),2600),300)}return g0(tx,ty)}
+      DIGT=null;tilePop(tx,ty,[{ic:icT('shovel'),t:L('ขุดดิน','Dig'),f:()=>goDo(tx,ty,0,'dig')}]);return true}
 }
   return g0(tx,ty)}}
 // แปลงดินว่าง: เมนูเมล็ด + ขุดเป็นบ่อ
@@ -3782,7 +3786,7 @@ const GUIDE={
  axe:['แตะต้นไม้เพื่อตัด · ตอไม้จะงอกเป็นต้นใหม่เองในอีกไม่กี่วัน','Tap a tree to chop it · the stump grows back in a few days'],
  sickle:['แตะกกหรือหญ้าสูงเพื่อเกี่ยว · ได้ฟางเพิ่มด้วย','Tap reeds or tall grass to cut them · you get straw too'],
  pick:['แตะหินก้อนใหญ่เพื่อทุบ · ได้หินหลายก้อน','Tap a boulder to break it · gives several stones'],
- shovel:['ใช้ขุดแปลงปลูกผัก ขุดบ่อ ขุดตอไม้ และขุดดินเหนียวริมน้ำ','Dig crop plots, ponds, stumps, and clay by the water'],
+ shovel:['ที่เกาะบ้าน: แตะพื้นหญ้า 2 ครั้ง (ช่องเดิม) → ขุดเป็นแปลง ได้ดิน 1 · แตะแปลงว่าง → ขุดเป็นบ่อ · แตะบ่อ 2 ครั้ง → ถมดิน · ขุดตอไม้ และขุดดินเหนียวริมน้ำได้ด้วย','At home: tap grass twice (same spot) → dig a plot, +1 dirt · tap an empty plot → dig a pond · tap a pond twice → fill it · also digs stumps and clay by the water'],
  chime:['ทำแล้วกด "วาง" แล้วแตะพื้นที่อยากแขวน','Make it, press "Place", then tap where to hang it'],
  lantern:['ทำแล้วกด "วาง" · ส่องทางตอนกลางคืน','Make it, press "Place" · lights the way at night'],
  hut:['เริ่มสร้างแล้ววางผังบนพื้น · แตะไซต์เพื่อใส่ของ · เสร็จแล้วได้เตียงนอน','Start, then place the site · tap it to add materials · comes with a bed'],
@@ -4168,7 +4172,7 @@ function zgEnd(){if(!ZG.on)return;ZG.on=false;const zd=Math.max(ZG.base-ZN+1,Mat
   else{const r=cv.getBoundingClientRect();o=SCN==='sea'?[r.width/2,r.height/2]:[(P.x-cam.x)*SCALE,(P.y-8-cam.y)*SCALE]}
   if(Math.abs(kk-1)>.01){cv.style.transformOrigin=`${o[0]}px ${o[1]}px`;cv.style.transform=`scale(${kk})`;void cv.offsetWidth;cv.style.transition='transform .16s ease-out';cv.style.transform='';setTimeout(()=>{if(!ZG.on)cv.style.transition=''},200)}
   pinch0=0;PM.pan=null}
-window.__g43={ZG,zgStart,zgMove,zgEnd};
+window.__g43={ZG,zgStart,zgMove,zgEnd,get cam(){return cam},get SCALE(){return SCALE},get DIGT(){return DIGT}};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
