@@ -809,6 +809,7 @@ function render(){
   for(const i of COAST){const x=i%MW,y=(i/MW)|0;if(x<x0||x>x1||y<y0||y>y1)continue;const h=(x*31+y*17)%23,ph=Math.sin(T*1.6+h);if(ph>.2){g.fillStyle=`rgba(234,248,255,${(ph-.2)*.8})`;
     const lx=at(x-1,y)!==SEA,rx=at(x+1,y)!==SEA,uy=at(x,y-1)!==SEA,dy=at(x,y+1)!==SEA,o=Math.round(ph*2);
     if(uy)g.fillRect(x*TS+3+(h%6),y*TS+o+1,6,1);if(dy)g.fillRect(x*TS+4+(h%5),y*TS+14-o,6,1);if(lx)g.fillRect(x*TS+o+1,y*TS+4+(h%5),1,5);if(rx)g.fillRect(x*TS+14-o,y*TS+3+(h%6),1,5)}}
+  drawFalls(x0,x1,y0,y1);
   // หญ้าไหวตามลม (คลื่นลมพัดผ่านเป็นแถบ)
   if(SCN!=='north')for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(MAP[x+y*MW]!==GRASS||(x*31+y*17)%5||OBJ[x+y*MW]||isFace(x,y))continue;const X=x*TS+((x*5+y*3)%9)+3,Y=y*TS+12,gust=Math.sin(T*1.3-x*.35-y*.15),sw=gust>.35?1:gust<-.8?-1:0;
     g.fillStyle='#5f9e4c';g.fillRect(X,Y-3,1,4);g.fillRect(X+2,Y-2,1,3);g.fillRect(X-2,Y-2,1,3);g.fillStyle='#7cbe66';g.fillRect(X+sw,Y-5,1,2);g.fillRect(X+2+sw,Y-4,1,2);g.fillRect(X-2+sw,Y-4,1,2)}
@@ -4216,6 +4217,43 @@ Object.assign(GUIDE,{hut:['บ้านของคุณมีหลังเ�
   house2:['กด "อัปเกรดบ้าน" จากบ้านอิฐ · ใช้ผ้าจากกี่ทอผ้าและดินเผาจากเตาเผาดิน · รอ 12 ชม.','Tap "Upgrade house" from the brick house · needs cloth from the loom and clayware from the kiln · 12 h']});
 {const bc7=builtCut;builtCut=function(k){const s=S.sites[k];bc7(k);if(s&&s.up&&CUT.on&&CUT.site===k)setTimeout(()=>toast(L(`อัปเกรดเสร็จแล้ว! บ้านของคุณเป็น${MAT[s.id].th}แล้ว`,`Upgrade done! Your home is now a ${MAT[s.id].en.toLowerCase()}`),3400),3700)}}
 window.__g45={HOUSES,myHouse,upgradeHouse};
+/* ===== a46 · น้ำตก: วาดน้ำลงบนหน้าผาได้ ถ้ามีทางน้ำอยู่ด้านบน · แอ่งน้ำด้านล่างเกิดเอง · น้ำไหล+ฟองขยับ · เสียงซ่าเบาๆ เมื่อเดินใกล้ ===== */
+const isFall=(x,y)=>at(x,y)===WATER&&isFace(x,y);
+const FALLSOFT=o=>!o||o===O_FLOWER||o===O_TALL||o===O_SHELL||o===O_MUSH||o===O_REED||o===O_MOSS||o===O_BELL;
+const FALLAUTO=new Map();   // แอ่งน้ำที่เกิดเอง → ช่องน้ำตกต้นทาง (ในเส้นที่กำลังลาก)
+{const a8=applyTool;applyTool=function(tool,x,y,st){
+  if(tool==='water'&&!PM.place&&inb(x,y)&&isFace(x,y)){const i=x+y*MW;if(st.has(i)||MAP[i]===SEA||MAP[i]===WATER||!FALLSOFT(OBJ[i]))return false;
+    st.set(i,[MAP[i],HGT[i],OBJ[i]]);MAP[i]=WATER;OBJ[i]=0;markDirty(x,y);
+    // แอ่งรับน้ำ 2 ช่องใต้หน้าผา
+    for(let k=1;k<=2;k++){const yy=y+k,j=x+yy*MW;if(!inb(x,yy)||MAP[j]===WATER)break;if(MAP[j]===SEA||isFace(x,yy)||!FALLSOFT(OBJ[j])||st.has(j))break;
+      st.set(j,[MAP[j],HGT[j],OBJ[j]]);MAP[j]=WATER;OBJ[j]=0;FALLAUTO.set(j,i);markDirty(x,yy)}
+    return true}
+  return a8(tool,x,y,st)}}
+// จบเส้น: น้ำตกที่ไม่มีน้ำด้านบน → คืนค่า (พร้อมแอ่งที่เกิดเอง)
+{const se=strokeEnd;strokeEnd=function(cancel){const st=PM.stroke;
+  if(st&&!cancel){let bad=0;const ks=[...st.keys()].sort((a,b)=>a-b);
+    for(const i of ks){const x=i%MW,y=(i/MW)|0;if(!isFall(x,y)||at(x,y-1)===WATER)continue;bad++;
+      const back=j=>{const v=st.get(j);MAP[j]=v[0];HGT[j]=v[1];OBJ[j]=v[2];st.delete(j);markDirty(j%MW,(j/MW)|0)};back(i);
+      for(const [j,src] of [...FALLAUTO])if(src===i&&st.has(j))back(j)}
+    if(bad&&!S.fallHint){S.fallHint=1;toast(L('น้ำตก: วาดทางน้ำบนที่สูงให้ถึงขอบหน้าผาก่อน แล้วลากลงมา','Waterfall: paint water on the high ground up to the cliff edge, then drag down'),4200)}
+    else if(bad)toast(L('ต้องมีทางน้ำอยู่บนหน้าผาก่อน','There must be water above the cliff first'),2200)}
+  FALLAUTO.clear();return se(cancel)}}
+// ภาพนิ่งบนแผนที่: สายน้ำแทนหินหน้าผา + ฟองที่ฐาน
+{const dc=drawCliff;drawCliff=function(b,x,y){dc(b,x,y);if(!isFall(x,y))return;const X=x*TS,Y=y*TS,top=Y+4,bot=Y+TS+13;
+  const l=isFall(x-1,y)?X:X+2,r=isFall(x+1,y)?X+TS:X+TS-2;
+  const n=bot-top;for(let xx=l;xx<r;xx++){const s=hh(xx*7+y*13)%7;b.fillStyle=['#5fb4e6','#6cc0ea','#4fa6dc','#7ccbee','#58aee2','#a8def6','#6cc0ea'][s];b.fillRect(xx,top,1,n)}
+  for(let j=0;j<n;j++){const a=j/n;if(a>.35){b.fillStyle=`rgba(30,80,130,${((a-.35)*.32).toFixed(3)})`;b.fillRect(l,top+j,r-l,1)}}
+  b.fillStyle='#e8f8ff';b.fillRect(l,top,r-l,2);b.fillStyle='#9fd9f4';b.fillRect(l,top+2,r-l,1);
+  if(l>X){b.fillStyle='#3d2d24';b.fillRect(l-1,top,1,n);b.fillStyle='rgba(20,50,80,.35)';b.fillRect(l,top+2,1,n-2)}if(r<X+TS){b.fillStyle='#3d2d24';b.fillRect(r,top,1,n)}
+  for(let xx=l-2;xx<r+2;xx++){const k=hh(xx*5+y)%4,e=xx<l||xx>=r;b.fillStyle=e?'#dff4fc':'#f4fcff';b.fillRect(xx,bot-3-k+(e?2:0),1,4+k-(e?2:0));b.fillStyle='#bfe8f8';b.fillRect(xx,bot+1,1,1+(k&1))}}}
+// ภาพเคลื่อนไหว: เส้นน้ำไหลลง + ฟองกระเซ็นที่ฐาน
+function drawFalls(x0,x1,y0,y1){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(!isFall(x,y))continue;const X=x*TS,Y=y*TS,top=Y+6,bot=Y+TS+10,len=bot-top,
+    l=isFall(x-1,y)?X:X+2,r=isFall(x+1,y)?X+TS:X+TS-2;
+  for(let xx=l;xx<r;xx++){const h=hh(xx*13+y*7);if(h%3===2)continue;const sp=30+h%26,o=(T*sp+h%97)%(len+10)-10,a=Math.max(0,o),e=Math.min(len,o+4+h%5);
+    if(e>a){g.fillStyle=h&4?'rgba(255,255,255,.85)':'rgba(220,245,255,.6)';g.fillRect(xx,top+a,1,e-a)}}
+  for(let k=0;k<9;k++){const h=hh(x*31+y*7+k*17),ph=(T*1.6+h/97)%1,fx=l-2+(h>>3)%Math.max(1,r-l+4),dx=((h>>5)&1?1:-1)*Math.round(ph*4),fy=bot+1-Math.round(Math.sin(ph*Math.PI)*7),s=ph<.4?2:1;
+    g.fillStyle=`rgba(255,255,255,${(.95*(1-ph*.8)).toFixed(2)})`;g.fillRect(fx+dx,fy,s,s)}}}
+window.__g46={isFall,drawFalls,fallNear:()=>fallNear(),hgt,isFace,at,get P(){return P}};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -4285,6 +4323,11 @@ function ambTick(){if(!AC)return;if(!ambOK()){if(AMB.on)for(const k of ['wave','
   ambEv('owl',14,30,night&&!rain&&(isl==='shroom'||isl==='marsh'||isl==='home'));
   ambEv('crack',.08,.6,A.fire>.15);
   ambEv('thunder',25,70,rain&&!cut)}
+// เสียงน้ำตก: ช่องเสียงใหม่ ดังตามระยะ (≤7 ช่อง)
+{const as=ambStart;ambStart=function(){const was=AMB.on;as();if(!was&&AMB.on&&!AMB.L.fall)ambLayer('fall',[['highpass',350],['lowpass',1800,.4]])}}
+function fallNear(){if(SCN==='sea')return 0;const px=Math.floor(P.x/TS),py=Math.floor(P.y/TS);let best=0;
+  for(let j=-7;j<=7;j++)for(let i=-7;i<=7;i++)if(isFall(px+i,py+j)){const d=Math.hypot(i,j);best=Math.max(best,1-d/8)}return best}
+{const at9=ambTick;ambTick=function(){at9();if(!AC||!AMB.on)return;ambSet('fall',ambOK()&&AC.state!=='suspended'?fallNear()*.07:0,.6)}}
 setInterval(()=>{try{ambTick()}catch(e){}},250);
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend&&AC.suspend();else if(S.sound)AC.resume&&AC.resume()});
 addEventListener('pointerdown',()=>{if(AC&&AC.state==='suspended'&&S.sound&&!document.hidden)AC.resume()},true);
