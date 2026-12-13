@@ -1443,7 +1443,7 @@ const FLIPC={};function flipC(id){return FLIPC[id]||(FLIPC[id]=flip(ASP[id]))}
 function animalAt(wx,wy){return AN.find(a=>a.st!=='hide'&&!a.hide&&Math.abs(a.x-wx)<11&&wy>a.y-(a.id==='heron'||a.id==='deer'?18:12)-(a.z||0)&&wy<a.y+4-(a.id==='owl'?a.z:0)+(a.id==='firefly'?8:0))}
 /* น้องดมหาของ: ของที่ยังไม่เคยเจอในระยะ ~7 ช่อง → เดินไปนั่งข้าง ๆ แล้วเห่า/ร้อง */
 function sniffTarget(){if(SCN==='sea')return null;let best=null,bd=1e9;for(const d of dropsHere()){if(d.sn||MAT[d.id]||found(d.id))continue;const x=d.x*TS+8,y=d.y*TS+12,dd=Math.hypot(x-P.x,y-P.y);
-  if(dd<(S.petBoost===dayKey()?200:112)&&dd<bd&&hgt(d.x,d.y)===hgt(Math.floor(P.x/TS),Math.floor(P.y/TS))){bd=dd;best=d}}return best}
+  if(dd<(112)&&dd<bd&&hgt(d.x,d.y)===hgt(Math.floor(P.x/TS),Math.floor(P.y/TS))){bd=dd;best=d}}return best}
 function petArrive(){if(pet.sniffD){const d=pet.sniffD;pet.sniffD=null;d.sn=1;pet.alert=2.6;pet.dir='d';sfx(S.pet.kind==='cat'?'meow':'woof');
   toast(L(`${S.pet.name}ดมเจออะไรบางอย่าง!`,`${S.pet.name} sniffed something out!`),2400)}}
 /* แผนที่ */
@@ -2030,8 +2030,8 @@ function craftHTML(){let h=`<div class="tabs">${CCATS.map(([k,th,en])=>`<button 
     h+=`<div class="page"><div class="pt"><img class="big" src="${bigURL(MSP[r.id],r.place&&MSP[r.id].width>30?2:4)}" alt=""><div class="tx"><b>${nm(r)}</b><small>${food?foodUse(r.id):L(...r.use)}</small>
       <span class="tag">${r.at==='tent'?L('ทำที่เต็นท์','At the tent'):r.at==='fire'?L('ทำที่กองไฟ','At the campfire'):r.at==='bench'?L('ทำที่โต๊ะช่าง','At the workbench'):L('ทำด้วยมือ ที่ไหนก็ได้','By hand, anywhere')}</span></div></div>
       ${own?'':`<div class="mats">${Object.keys(r.need).map(k=>{const s=seenG(k),have=invG(k)>=r.need[k];return `<div class="mt ${have?'':'short'}"><img src="${s?iconG(k,3):matSil(k,3)}" alt=""><div><b>${s?nmOf(k):'???'} <span>${invG(k)}/${r.need[k]}</span></b><small>${L(...srcOf2(k))}</small></div></div>`}).join('')}</div>`}
-      <div class="pf"><small>${r.place?pfTxt(r,pl):(food||r.cc==='med')?L(`มีอยู่ ${inv(r.id)}`,`You have ${inv(r.id)}`):''}</small>
-      <span class="seg">${own?'':pinBtn(r)}${r.place&&pl>0?`<button class="btn" data-placeit="${r.id}">${L('วาง','Place')}</button>`:''}${own?`<span class="done">${L('มีแล้ว','Owned')}</span>`:SITEI[r.id]?siteBtn(r):`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${food?L('ทำอาหาร','Cook'):L('ทำ','Make')}</button>`}</span></div></div>`}
+      <div class="pf"><small>${r.kit?kitPf(r):r.place?pfTxt(r,pl):(food||r.cc==='med')?L(`มีอยู่ ${inv(r.id)}`,`You have ${inv(r.id)}`):''}</small>
+      <span class="seg">${own?'':pinBtn(r)}${r.kit?kitPlaceBtn(r):''}${r.place&&pl>0?`<button class="btn" data-placeit="${r.id}">${L('วาง','Place')}</button>`:''}${own?`<span class="done">${L('มีแล้ว','Owned')}</span>`:SITEI[r.id]?siteBtn(r):`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${food?L('ทำอาหาร','Cook'):L('ทำ','Make')}</button>`}</span></div></div>`}
   return h}
 function logHTMLf(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ปลา','Fish')],['find',L('ของที่เก็บได้','Finds')],['animal',L('สัตว์','Animals')],['friend',L('สัตว์ที่ช่วย','Helped')],['clue',L('เบาะแส','Clues')]];
   const fr=Object.keys(LIKE),nf=fr.filter(a=>S.friends&&S.friends[a]).length;
@@ -2199,7 +2199,7 @@ const medOK=m=>!MAT[m].isl||!!(S.visited&&S.visited[MAT[m].isl]);
 function firstDay(){try{if(!S)return false}catch(e){return false}
   if(S.firstDay===undefined)S.firstDay=Object.keys(S.found||{}).length?'old':dayKey();return S.firstDay===dayKey()}
 function rainNow(){if(RAIN_OVERRIDE!==null)return RAIN_OVERRIDE;if(firstDay())return true;const d=new Date();const h=HOUR_OVERRIDE!==null?Math.floor(HOUR_OVERRIDE):d.getHours();return hh(Math.floor(Date.now()/864e5)*24+h+777)%100<14}
-const sailBlocked=()=>SCN==='home'&&rainNow()&&!hasTool('sail');
+const sailBlocked=()=>SCN==='home'&&rainNow()&&!hasTool('sail')&&(d1Rain()||(firstDay()&&!d1New()));
 function rainSailMsg(){sfx('pop');dialog(`<div class="found"><small>${L('ฝนตก คลื่นลมแรง','Rain and rough seas')}</small><img src="${icon('anchor',4)}" alt=""><b>${L('ยังออกเรือไม่ได้','Can\'t set sail yet')}</b><p>${firstDay()?L('วันนี้ฝนตกทั้งวัน ลองสำรวจเกาะบ้านให้ทั่วก่อน · พรุ่งนี้ค่อยออกเรือนะ (ฝนช่วยรดผักให้ด้วย)','It\'s raining all day today, so explore your home island first · set sail tomorrow (the rain waters your crops too)'):L('รอฝนหยุดก่อนนะ · ฝนช่วยรดผักให้ด้วย','Wait for the rain to stop · it waters your crops in the meantime')+(found('note3')?L(' · เรือใบลำใหญ่แล่นฝ่าฝนได้',' · a big sailboat can sail through rain'):'')}</p></div>`,[[t('ok'),'y',null]])}
 // ---- สัตว์ต้องการความช่วยเหลือ: หิว (อาหาร) หรือ ป่วย (ยา) ----
 function hurtToday(){const k=dayKey();if(S.hurt&&S.hurt.day===k)return S.hurt;
@@ -2233,7 +2233,7 @@ function drawCare(a){const x=Math.round(a.x),y=Math.round(a.y-(a.z||0)),s=ASP[a.
     else{g.fillStyle='#ef5b63';g.fillRect(x-1,by+1,3,6);g.fillRect(x-3,by+3,7,2)}}
   else if(a.love>0)ds(SP.heart,x,top-2-Math.round((1.8-a.love)*4))}
 // ---- น้องเป็นหวัด (วันฝนตก · หลังเคยเจอดินเหนียว) ----
-const petSick=()=>!!S.petCold&&S.petCold===dayKey();
+const petSick=()=>false;
 function coldTick(){if(!S||!S.pet)return;if(S.petCold&&S.petCold!==dayKey())S.petCold=null;
   const dn=Math.floor(Date.now()/864e5);
   if(!S.petCold&&S.petCured!==dayKey()&&!firstDay()&&found('clay')&&rainNow()&&hh(dn*11+3)%100<40){S.petCold=dayKey();save();
@@ -3376,9 +3376,9 @@ $('brush').onclick=()=>{audioInit();if((S.tip||0)<3)S.tip=3;if(PM.on){$('pdone')
 // หลังล็อก: วางของที่สร้างแล้วจากหน้า "สร้าง" (โหมดวางของ = เครื่องมือเฉพาะของที่มี + ยางลบเฉพาะสิ่งก่อสร้าง)
 function placeMode(id){closeSheet();if(SCN!=='home'){toast(L('วางของได้ที่เกาะบ้าน','You can place things on your home island'));return}PM.place=true;PM.tool=id;$('ptools').dataset.built='';paintMode(true);
   toast(L('แตะช่องว่างเพื่อวาง · เสร็จแล้วกด "เสร็จ"','Tap an empty spot to place it · then tap "Done"'),2600)}
-{const a0=applyTool;applyTool=function(tool,x,y,st){if(PM.place){if(tool==='erase'){const o=obj(x,y);if(!(o===O_FOOT||PLACEO[o]))return false}else if(!(MAT[tool]&&MAT[tool].place))return false}return a0(tool,x,y,st)}}
+{const a0=applyTool;applyTool=function(tool,x,y,st){if(PM.place){if(tool==='erase'){const o=obj(x,y);if(!(o===O_FOOT||PLACEO[o]||KITO[o]||(!o&&inb(x,y)&&MAP[x+y*MW]===PATH)))return false}else if(!(MAT[tool]&&MAT[tool].place)&&!(KITT[tool]&&kitN(tool)>0))return false}return a0(tool,x,y,st)}}
 {const u0=paintUI;paintUI=function(){const el=$('ptools'),k=(PM.place?'p':'a')+S.lang;if(el.dataset.mode!==k){el.dataset.mode=k;el.dataset.built=''}u0();
-  if(PM.place)el.querySelectorAll('.tb').forEach(b=>{const id=b.dataset.tool;b.style.display=id==='erase'||(MAT[id]&&MAT[id].place)?'':'none'});
+  if(PM.place)el.querySelectorAll('.tb').forEach(b=>{const id=b.dataset.tool;b.style.display=id==='erase'||(MAT[id]&&MAT[id].place)||(KITT[id]&&kitN(id)>0)?'':'none'});
   $('psize').style.display=PM.place?'none':''}}
 $('shbody').addEventListener('click',e=>{const el=e.target.closest('[data-placeit]');if(el)placeMode(el.dataset.placeit)},true);
 
@@ -3606,6 +3606,47 @@ PZACT.crate=()=>crOpen();
 // วันแรก: กองไฟต้องสร้างเสร็จจริง
 {const w=WISH.find(w=>w.k==='fire');if(w){w.s=['หน้าสร้าง → เริ่มสร้าง แล้วใส่ กิ่งไม้ 4 · หิน 4','Build page → Start, then add 4 branches · 4 stones'];w.ok=()=>!!(S.done&&S.done.campfire>0)}}
 window.__g32={SITEI,CHAIN,chainOK,startSite,siteAdd,siteDlg,siteAt,crTick,crOpen,crRoll,crHere,pinSet,pinUI,get sites(){return S.sites}};
+/* ===== v0.31 รอบ 2b (a33): ของตกแต่งชิ้นเล็กทำจากวัตถุดิบ · ปลูกต้นกล้า · ตัดของที่ตกลงไว้ ===== */
+// ---- ชุดของวาง (ทำทีละหลายชิ้น เก็บใน S.kit[เครื่องมือ]) ----
+const KIT={
+ k_fence:{t:'fence',n:4,th:'รั้วไม้',en:'Fence',need:{branch:3,fiber:1},use:['ได้รั้ว 4 ช่อง · วางเป็นแนวกั้นสวน','Makes 4 fence pieces · line your garden'],art:["k.k.k.k.","bkbkbkbk","nnnnnnnn","bkbkbkbk","nnnnnnnn","bkbkbkbk","bkbkbkbk","kkkkkkkk"]},
+ k_path:{t:'path',n:6,th:'ทางเดินหิน',en:'Stone path',need:{pebble:3},use:['ได้ทางเดิน 6 ช่อง','Makes 6 path tiles'],art:[".kkk.kkk.","kmmmkmmnk","kmnnkmnnk",".kkk.kkk.","kkk.kkk..","mmnkmmnk.","mnnkmnnk.","kkk.kkk.."]},
+ k_bridge:{t:'bridge',n:2,th:'สะพานไม้',en:'Wooden bridge',need:{wood:2,fiber:2},use:['ได้สะพาน 2 ช่อง · วางบนน้ำตื้นหรือบ่อ','Makes 2 bridge tiles · for ponds and shallow water'],art:["k.......k","bkkkkkkkb","bnnnnnnnb","bBBBBBBBb","bnnnnnnnb","bBBBBBBBb","bnnnnnnnb","kkkkkkkkk"]},
+ k_stair:{t:'stair',n:1,th:'บันไดหิน',en:'Stone steps',need:{wood:1,pebble:3},use:['ได้บันได 1 ช่อง · วางบนหน้าผาด้านใต้','Makes 1 step · place it on a south-facing cliff'],art:["kkkkkkkk","kssssssk","kSSSSSSk","kkkkkkkk","kssssssk","kSSSSSSk","kkkkkkkk","kssssssk","kSSSSSSk","kkkkkkkk"]},
+ k_flower:{t:'flower',n:4,th:'เมล็ดดอกไม้',en:'Flower seeds',need:{leaf:2},use:['ได้ดอกไม้ 4 กอ','Makes 4 flower patches'],art:["..k...k..",".kpk.kyk.","kpwpkyhyk",".kpk.kyk.","..g...g..",".kgk.kgk.","..g...g..","kkkkkkkkk"]},
+ k_tree:{t:'tree',n:1,sap:1,th:'ต้นกล้าโอ๊ก',en:'Oak sapling',need:{acorn:1},use:['ปลูกแล้วโตเป็นต้นไม้ใหญ่ในอีกราว 2 วัน','Grows into a big tree in about 2 days']},
+ k_pine:{t:'pine',n:1,sap:1,th:'ต้นกล้าสน',en:'Pine sapling',need:{pinecone:1},use:['ปลูกแล้วโตเป็นต้นสนในอีกราว 2 วัน','Grows into a pine in about 2 days']},
+ k_palm:{t:'palm',n:1,sap:1,th:'ต้นกล้ามะพร้าว',en:'Palm sapling',need:{coconut:1},use:['ปลูกบนทรายหรือหญ้า โตในอีกราว 2 วัน','Plant on sand or grass · grows in about 2 days']},
+ k_willow:{t:'willow',n:1,sap:1,th:'กิ่งหลิวปักชำ',en:'Willow cutting',need:{willow:1},use:['ปลูกริมน้ำก็สวย โตในอีกราว 2 วัน','Lovely by the water · grows in about 2 days']}};
+const KITT={};for(const id in KIT)KITT[KIT[id].t]=id;
+const KITO={[O_FENCE]:'fence',[O_BRIDGE]:'bridge',[O_STAIR]:'stair',[O_FLOWER]:'flower'};
+CCATS.splice(2,0,['deco','ตกแต่ง','Decor']);
+for(const id in KIT){const k=KIT[id];const r={id,th:k.th,en:k.en,at:'hand',cc:'deco',cat:'kit',need:k.need,use:k.use,kit:1};RECIPES.push(r);MAT[id]=r;
+  MSP[id]=k.art?spr(k.art):SP.sapl}
+{const ti0=tabIc;tabIc=function(k){if(k==='deco')return bigURL(MSP.k_flower,2);return ti0(k)}}
+const kitN=t=>(S.kit&&S.kit[t])||0;
+{const dc2=doCraft;doCraft=function(id){const k=KIT[id];if(!k)return dc2(id);const r=MAT[id];if(!craftOK(r))return;for(const m in r.need)useG(m,r.need[m]);
+  S.kit=S.kit||{};S.kit[k.t]=kitN(k.t)+k.n;S.found=S.found||{};S.found[id]=1;if(S.pin===id){S.pin=null;pinUI()}sfx('found');save();
+  dialog(`<div class="found"><small>${L('ประดิษฐ์สำเร็จ!','Crafted!')}</small><img src="${bigURL(MSP[id],5)}" alt=""><b>${nm(r)} ×${k.n}</b><p>${L(...r.use)}</p><p>${L('กด "วาง" ในหน้าสร้าง ตอนอยู่ที่เกาะบ้าน','At home, tap "Place" on the Build page')}</p></div>`,[[t('ok'),'y',null]])}}
+function kitPf(r){const k=KIT[r.id];return L(`มีอยู่ ${kitN(k.t)} ชิ้น`,`You have ${kitN(k.t)}`)}
+function kitPlaceBtn(r){const k=KIT[r.id];return kitN(k.t)>0?`<button class="btn" data-placeit="${k.t}">${L('วาง','Place')}</button>`:''}
+// วาง/ลบในโหมดวางของ: นับชิ้น · ย้อนกลับได้ของคืน
+{const a1=applyTool;applyTool=function(tool,x,y,st){if(!PM.place)return a1(tool,x,y,st);const i=inb(x,y)?x+y*MW:-1,prev=i>=0?[MAP[i],OBJ[i]]:null;
+  if(KITT[tool]&&kitN(tool)<1)return false;const ok=a1(tool,x,y,st);if(!ok)return ok;const kd=st.kd||(st.kd={});
+  if(KITT[tool]){S.kit[tool]--;kd[tool]=(kd[tool]||0)-1;
+    if(KIT[KITT[tool]].sap){OBJ[i]=O_STUMP;S.cut=S.cut||{};S.cut.home=S.cut.home||{};S.cut.home[i]=[Date.now()-rgMs(OBJOF[tool])*.34,OBJOF[tool]];(st.pl||(st.pl=[])).push(i)}}
+  else if(tool==='erase'&&prev){const t2=KITO[prev[1]]||(!prev[1]&&prev[0]===PATH?'path':null);if(t2){S.kit=S.kit||{};S.kit[t2]=kitN(t2)+1;kd[t2]=(kd[t2]||0)+1}}
+  return ok}}
+{const u1=undoPaint;undoPaint=function(){const st=PM.undo[PM.undo.length-1];u1();if(!st||PM.undo[PM.undo.length-1]===st)return;
+  if(st.kd)for(const t2 in st.kd){S.kit=S.kit||{};S.kit[t2]=Math.max(0,kitN(t2)-st.kd[t2])}if(st.pl&&S.cut&&S.cut.home)for(const i of st.pl)delete S.cut.home[i];save();paintUI()}}
+{const se1=strokeEnd;strokeEnd=function(c){const st=PM.stroke;se1(c);if(PM.place&&st&&st.kd&&KITT[PM.tool]){save();const n=kitN(PM.tool);toast(n?L(`เหลืออีก ${n} ชิ้น`,`${n} left`):L('หมดแล้ว · ทำเพิ่มได้ในหน้าสร้าง','All used · make more on the Build page'),1800);paintUI()}}}
+{const u2=paintUI;paintUI=function(){u2();if(!PM.place)return;$('ptools').querySelectorAll('.tb').forEach(b=>{const id=b.dataset.tool;if(KITT[id])b.style.display=kitN(id)>0||PM.tool===id?'':'none'})}}
+// ---- ตัดออก (ตกลงกับผู้ออกแบบ) ----
+// น้องเป็นหวัด · ของโปรดเพิ่มระยะดม: ปิด (patch ใน petSick / sniffTarget)
+// ฝนตก: ออกเรือได้ (ยกเว้นฝนวันแรก) · ทะเลคลื่นแรง เรือโคลงเคลง
+{const sl0=setSail;setSail=function(){const r=sl0.apply(this,arguments);try{if(rainNow()&&!hasTool('sail'))setTimeout(()=>toast(L('ฝนตก ทะเลคลื่นแรง · เรือโคลงเคลงหน่อยนะ','Rain makes the sea rough · hold on tight'),3000),900)}catch(e){}return r}}
+{const su0=sailUpdate;sailUpdate=function(dt){try{if(rainNow()&&!hasTool('sail')){const t=performance.now()/1000;SAIL.vx+=Math.sin(t*.7)*14*dt;SAIL.vy+=Math.cos(t*.53)*10*dt}}catch(e){}return su0(dt)}}
+window.__g33={KIT,KITT,kitN};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
