@@ -191,6 +191,17 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 #wish .wi{display:flex;align-items:center;gap:6px;margin-top:5px;line-height:1.25}#wish .wi.ok>div{opacity:.55;text-decoration:line-through}#wish .wi small{display:block;font-size:11px;font-weight:500;opacity:.75;text-decoration:none}
 #wish .bx{width:18px;height:18px;border:2px solid var(--ink);border-radius:4px;background:#fff;flex:none;display:grid;place-items:center}#wish .bx img{width:14px;height:14px;image-rendering:pixelated}#wish .ic{width:24px;height:24px;image-rendering:pixelated;object-fit:contain;flex:none}
 #app.land #wish{width:min(40%,300px)}#app.wishon #toast{top:calc(env(safe-area-inset-top) + 300px)}#app.land.wishon #toast{top:calc(env(safe-area-inset-top) + 62px);left:auto;right:calc(env(safe-area-inset-right) + 96px);transform:none}#app.cutting #wish{display:none}
+#pinbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:3;display:none;align-items:center;gap:6px;max-width:calc(100% - 20px);background:rgba(255,248,239,.96);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:4px 10px;font:inherit;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden}
+#pinbar.on{display:flex}#pinbar img{image-rendering:pixelated}#pinbar .pi{width:14px;height:14px}#pinbar .it{height:22px;width:auto;max-width:30px}#pinbar b{font-size:12px;margin-right:2px}
+#pinbar span{display:inline-flex;align-items:center;gap:2px;font-weight:700;color:#c0394a}#pinbar span img{width:16px;height:16px}#pinbar span.ok{color:#3f8f4a}#pinbar em{font-style:normal;font-weight:700;color:#3f8f4a}#pinbar.all{background:#eef9e4}
+#app.pinon #tip,#app.pinon #fishui{bottom:calc(env(safe-area-inset-bottom) + 122px)}#app.pinon #dockb{bottom:calc(env(safe-area-inset-bottom) + 124px)}
+#app.land #pinbar{bottom:calc(env(safe-area-inset-bottom) + 10px)}#app.land.pinon #tip,#app.land.pinon #dockb,#app.land.pinon #fishui{bottom:calc(env(safe-area-inset-bottom) + 50px)}
+#app.cutting #pinbar,#app.painting #pinbar{display:none}
+.pinb{min-width:40px;padding:0 6px}.pinb img{width:14px;height:16px;image-rendering:pixelated;vertical-align:middle}
+.page.lockp{opacity:.75}.page.lockp .tx b{color:#8a7a66}
+.crl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}.cri{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;min-width:70px}
+.cri img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}.cri b{font-size:12px}.cri small{font-size:11px;color:#3f8f4a;font-weight:700}
+.sitedlg .mats{text-align:left}.sitedlg .mt img{width:30px;height:30px;margin:0}.sitedlg>img{max-height:110px}
 </style>
 </head>
 <body>
@@ -915,7 +926,7 @@ cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&PT.size)resetTouch();PT.se
   if(dr){const p=plan(dr.x,dr.y);if(p&&!p.far){P.path=p;P.act={k:'pick',d:dr};mark={x:dr.x*TS+8,y:dr.y*TS+12,a:1};sfx('tap');return}}
   if(at(tx,ty)===SOIL&&!OBJ[tx+ty*MW]){const p=plan(tx,ty);if(p&&!p.far){P.path=p;P.act={k:'soil',x:tx,y:ty};mark={x:tx*TS+8,y:ty*TS+12,a:1};sfx('tap');return}}
   if(SCN==='home'){const bi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_BENCH);if(bi){const p=planAdj(bi[0],bi[1]);if(p){P.path=p;P.act={k:'bench'};mark={x:bi[0]*TS+8,y:bi[1]*TS+12,a:1};sfx('tap');return}}
-    const fi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_FIRE);if(fi){const p=planAdj(fi[0],fi[1]);if(p){P.path=p;P.act={k:'fire'};mark={x:fi[0]*TS+8,y:fi[1]*TS+12,a:1};sfx('tap');return}}
+    const fi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_FIRE&&!bSite(x,y));if(fi){const p=planAdj(fi[0],fi[1]);if(p){P.path=p;P.act={k:'fire'};mark={x:fi[0]*TS+8,y:fi[1]*TS+12,a:1};sfx('tap');return}}
     for(const [x,y] of [[tx,ty],[tx,ty+1]]){const an=obj(x,y)===O_TENT?[x,y]:obj(x,y)===O_FOOT?anchorOf(x,y):null;if(an&&obj(an[0],an[1])===O_TENT&&!bSite(an[0],an[1])){const p=planAdj(x,y);if(p){P.path=p;P.act={k:'tent'};mark={x:x*TS+8,y:y*TS+12,a:1};sfx('tap');return}}}}
   if(gatherTap(tx,ty))return;
   if(wet(tx,ty)){if(!found('rod')){toast(L('ยังไม่มีคันเบ็ด… ลองเดินหาริมหาดดูสิ','No fishing rod yet… try looking along the beach'));return}
@@ -1711,7 +1722,7 @@ const MCOL={[O_CACTUS]:'#4f9450',[O_RIBS]:'#f1e4d4',[O_SKULL]:'#f1e4d4',[O_PILLA
 // แสงไฟตอนกลางคืน (วาดหลังทับสีกลางคืน)
 function drawGlows(Lt,x0,x1,y0,y1){if(Lt.dark<=.05)return;const a=Math.min(1,Lt.dark*1.4);
   for(let y=Math.max(0,y0-2);y<=Math.min(MH-1,y1+3);y++)for(let x=Math.max(0,x0-3);x<=x1;x++){const o=OBJ[x+y*MW];if(!o)continue;const X=x*TS+8,Y=y*TS+14;
-    if(o===O_FIRE){const fl=.85+.15*Math.sin(T*11+x);g.globalCompositeOperation='lighter';g.globalAlpha=a*fl;g.drawImage(OS.glow,X-48,Y-56);g.globalAlpha=1;g.globalCompositeOperation='source-over';drawFlame(g,X,Y-4,x+y)}
+    if(o===O_FIRE&&!bSite(x,y)){const fl=.85+.15*Math.sin(T*11+x);g.globalCompositeOperation='lighter';g.globalAlpha=a*fl;g.drawImage(OS.glow,X-48,Y-56);g.globalAlpha=1;g.globalCompositeOperation='source-over';drawFlame(g,X,Y-4,x+y)}
     else if(o===O_LAMP){g.globalCompositeOperation='lighter';g.globalAlpha=a*.8;g.drawImage(OS.glow,X-40,Y-70,80,80);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#ffe88a';g.fillRect(X-3,Y-24,6,5)}
     else if((o===O_BRICKH||o===O_HUT)&&!bSite(x,y)){const ws=o===O_BRICKH?[[X+16-26+9,Y+1-56+33,8,8],[X+16-26+37,Y+1-56+33,8,8]]:[[X+16-25+33,Y+1-46+28,7,6]];
       for(const [wx,wy,ww,wh] of ws){g.fillStyle=`rgba(255,214,120,${.55+.45*a})`;g.fillRect(wx,wy,ww,wh);g.globalCompositeOperation='lighter';g.globalAlpha=a*.5;g.drawImage(OS.glow,wx+ww/2-24,wy+wh/2-20,48,48);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}}}
@@ -1994,7 +2005,7 @@ const knowR=id=>!MAT[id].isl||!!(S.recipes&&S.recipes[id]);
 const LIKE={frog:['f_salad','f_soup'],duck:['f_soup','f_pie'],turtle:['f_salad','f_fish'],squirrel:['f_pie','f_mush'],hedgehog:['f_mush','f_pie'],crab:['f_fish','f_stew'],hermit:['f_pudding','f_soup'],
   lizard:['f_datebar','f_salad'],fennec:['f_datebar','f_fish'],cat:['f_fish','f_stew'],pigeon:['f_pie','f_soup'],snail:['f_salad','f_soup']};
 const PETFAV={dog:['f_treat','f_stew'],cat:['f_fish','f_treat']};
-const nearFire=()=>{if(SCN!=='home')return false;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(obj(tx+i,ty+j)===O_FIRE)return true;return false};
+const nearFire=()=>{if(SCN!=='home')return false;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(obj(tx+i,ty+j)===O_FIRE&&!bSite(tx+i,ty+j))return true;return false};
 function craftOK(r){for(const k in r.need)if(invG(k)<r.need[k])return false;if(r.cc==='food'&&!knowR(r.id))return false;return r.at==='bench'?nearBench():r.at==='fire'?nearFire():r.at==='tent'?nearTent():true}
 function doCraft(id){const r=MAT[id];if(!r||!craftOK(r)||(r.cc==='tool'&&!r.place&&hasTool(id))||(r.cc==='cloth'&&ownCl(id)))return;for(const k in r.need)useG(k,r.need[k]);
   if(r.cc==='cloth'){S.closet=S.closet||{};S.closet[id]=1;S.found=S.found||{};S.found[id]=1;S.wear=S.wear||{};S.wear[r.slot]=id;buildKid()}else if(r.cc==='food'||r.cc==='med'){addInv(id,1);S.found=S.found||{};S.found[id]=1}else if(r.place){S.made=S.made||{};S.made[id]=(S.made[id]||0)+1;$('ptools').dataset.built=''}else{S.tools=S.tools||{};S.tools[id]=1}
@@ -2013,13 +2024,14 @@ function craftHTML(){let h=`<div class="tabs">${CCATS.map(([k,th,en])=>`<button 
 
   for(const r of RECIPES.filter(r=>r.cc===craftCat&&!r.hide)){
     if(r.req&&!found(r.req)){h+=`<div class="page"><div class="pt"><img class="big" src="${matSil(r.id,4)}" alt=""><div class="tx"><b>???</b><small>${L('อ่านจดหมายของ ม. ให้ครบ 3 ฉบับก่อน','Read all three of M.\'s letters first')}</small></div></div></div>`;continue}
+    if(!chainOK(r.id)){h+=`<div class="page lockp"><div class="pt"><img class="big" src="${matSil(r.id,r.place&&MSP[r.id].width>30?2:4)}" alt=""><div class="tx"><b>${nm(r)}</b><small>${L(`สร้าง${MAT[CHAIN[r.id]].th}ก่อน แล้วจะเปิด`,`Build a ${MAT[CHAIN[r.id]].en.toLowerCase()} first to unlock`)}</small></div></div></div>`;continue}
     if(food&&!knowR(r.id)){const R2=ITEM['r_'+r.id];h+=`<div class="page"><div class="pt"><img class="big" src="${matSil(r.id,4)}" alt=""><div class="tx"><b>???</b><small>${L('ยังไม่มีสูตรนี้ · กระดาษสูตรอยู่ที่','No recipe yet · the recipe card is on')} ${L(...R2.hint)}</small></div></div></div>`;continue}
     const own=(r.cc==='tool'&&!r.place&&hasTool(r.id))||(r.cc==='cloth'&&ownCl(r.id)),ok=craftOK(r),pl=r.place?leftN(r.id):0;
     h+=`<div class="page"><div class="pt"><img class="big" src="${bigURL(MSP[r.id],r.place&&MSP[r.id].width>30?2:4)}" alt=""><div class="tx"><b>${nm(r)}</b><small>${food?foodUse(r.id):L(...r.use)}</small>
       <span class="tag">${r.at==='tent'?L('ทำที่เต็นท์','At the tent'):r.at==='fire'?L('ทำที่กองไฟ','At the campfire'):r.at==='bench'?L('ทำที่โต๊ะช่าง','At the workbench'):L('ทำด้วยมือ ที่ไหนก็ได้','By hand, anywhere')}</span></div></div>
       ${own?'':`<div class="mats">${Object.keys(r.need).map(k=>{const s=seenG(k),have=invG(k)>=r.need[k];return `<div class="mt ${have?'':'short'}"><img src="${s?iconG(k,3):matSil(k,3)}" alt=""><div><b>${s?nmOf(k):'???'} <span>${invG(k)}/${r.need[k]}</span></b><small>${L(...srcOf2(k))}</small></div></div>`}).join('')}</div>`}
-      <div class="pf"><small>${r.place?L(`มีอยู่ ${(S.made&&S.made[r.id])||0} · ยังไม่ได้วาง ${Math.max(0,pl)}`,`Owned ${(S.made&&S.made[r.id])||0} · not placed ${Math.max(0,pl)}`):(food||r.cc==='med')?L(`มีอยู่ ${inv(r.id)}`,`You have ${inv(r.id)}`):''}</small>
-      <span class="seg">${r.place&&pl>0?`<button class="btn" data-placeit="${r.id}">${L('วาง','Place')}</button>`:''}${own?`<span class="done">${L('มีแล้ว','Owned')}</span>`:`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${food?L('ทำอาหาร','Cook'):L('ทำ','Make')}</button>`}</span></div></div>`}
+      <div class="pf"><small>${r.place?pfTxt(r,pl):(food||r.cc==='med')?L(`มีอยู่ ${inv(r.id)}`,`You have ${inv(r.id)}`):''}</small>
+      <span class="seg">${own?'':pinBtn(r)}${r.place&&pl>0?`<button class="btn" data-placeit="${r.id}">${L('วาง','Place')}</button>`:''}${own?`<span class="done">${L('มีแล้ว','Owned')}</span>`:SITEI[r.id]?siteBtn(r):`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${food?L('ทำอาหาร','Cook'):L('ทำ','Make')}</button>`}</span></div></div>`}
   return h}
 function logHTMLf(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ปลา','Fish')],['find',L('ของที่เก็บได้','Finds')],['animal',L('สัตว์','Animals')],['friend',L('สัตว์ที่ช่วย','Helped')],['clue',L('เบาะแส','Clues')]];
   const fr=Object.keys(LIKE),nf=fr.filter(a=>S.friends&&S.friends[a]).length;
@@ -3075,7 +3087,7 @@ sailUpDialog=function(){const r=MAT.sail;sfx('pop');
   if(!riders&&SCN!=='sea'){const bw=22,bx=X-11,by=Y-42+bob;g.fillStyle='#4a3428';g.fillRect(bx-1,by-1,bw+2,5);g.fillStyle='#fff4dc';g.fillRect(bx,by,bw,3);g.fillStyle='#7cc46c';g.fillRect(bx,by,Math.max(1,Math.round(bw*p)),3)}}}
 // ตรวจทุกวินาที: นั่งร้านเสร็จ / เรือใบเสร็จ
 setInterval(()=>{try{if(!S||!S.look||CUT.on||dlgOpen||PM.on)return}catch(e){return}
-  if(SCN==='home'){bI();bOrphans();const k=Object.keys(S.sites).find(k=>S.sites[k].end<=Date.now());if(k)return builtCut(k)}
+  if(SCN==='home'){bI();bOrphans();const k=Object.keys(S.sites).find(k=>S.sites[k].end&&S.sites[k].end<=Date.now());if(k)return builtCut(k)}
   if(S.sailEnd&&!(S.tools&&S.tools.sail)&&Date.now()>=S.sailEnd&&SCN!=='sea'&&S.boatAt===SCN&&DOCK){delete S.sailEnd;S.tools=S.tools||{};S.tools.sail=1;SAILHIDE=true;save();boatCut()}},1000);
 setTimeout(()=>{try{if(S&&S.look)bI()}catch(e){}},1200);
 /* ===== v0.30: บทเกาะดาวเหนือ — เข็มทิศดาว (8 ชม.) · น้ำวน · หอดูดาว · ปริศนาแผ่นหินดาว · จดหมาย ม. ฉบับที่ 6 ===== */
@@ -3288,7 +3300,7 @@ function hud31(){if(!S||!S.look)return;const Lt=light(),h=hourNow(),hh2=Math.flo
   const w=rainNow()?'rain':Lt.phase==='night'?'moon':Lt.phase==='dawn'?'dawn':Lt.phase==='dusk'?'dusk':'sun';if(hudWx!==w){hudWx=w;$('i-zone').src=icon(w,3)}
   const k=S.lang+(S.isleLocked?1:0);if(hud31K!==k){hud31K=k;$('l-bag').textContent=L('กระเป๋า','Bag');$('l-craft').textContent=L('สร้าง','Build');$('l-book').textContent=L('สมุด','Journal');$('i-craft').src=icon('hammer',4);$('i-map').src=icon('mapsc',3)}
   $('brush').style.display=S.isleLocked||SCN!=='home'?'none':'';$('mapb').classList.toggle('bounce',!!(S.mapHint&&!S.mapSeen));
-  $('d-craft').classList.toggle('on',!!(S.sites&&Object.values(S.sites).some(s=>s.end<=Date.now())));
+  $('d-craft').classList.toggle('on',!!(S.sites&&Object.values(S.sites).some(s=>s.end&&s.end<=Date.now())));
   if(sheetKind==='wait'&&(T*2|0)%2===0)refreshSheet()}
 {const h0=hud;hud=function(){h0();try{hud31()}catch(e){}}}
 {const p0=paintMode;paintMode=function(on){p0(on);$('app').classList.toggle('painting',!!on)}}
@@ -3300,7 +3312,7 @@ function waitRows(){const now=Date.now(),R=[];const row=(img,name,sub,left,cls)=
     if(o.st==='ripe')row(iconOf(o.c,3),n,L('เกาะบ้าน','Home island'),L('สุกแล้ว เก็บได้เลย','Ready to pick'),'ok');
     else if(o.st==='dry')row(iconOf(o.c,3),n,L('ดินแห้ง','Dry soil'),L('รดน้ำก่อน · แล้วอีก ','Water first · then ')+fmtLeft(o.ms),'wt');
     else row(iconOf(o.c,3),n,L('โตขั้นต่อไป','Next stage'),leftTx(o.ms))}
-  for(const k in S.sites||{}){const s=S.sites[k];const ok=s.end<=now;row(matIcon(s.id,3),L('กำลังสร้าง','Building ')+nm(MAT[s.id]),L('เกาะบ้าน','Home island'),ok?L('เสร็จแล้ว!','Done!'):leftTx(s.end-now),ok?'ok':'')}
+  for(const k in S.sites||{}){const s=S.sites[k];if(!s.end&&s.need){const [a,b]=siteLeft(s);row(matIcon(s.id,3),L('ไซต์','Site: ')+nm(MAT[s.id]),L('รอใส่ของ','Needs materials'),`${a}/${b}`,'wt');continue}const ok=s.end<=now;row(matIcon(s.id,3),L('กำลังสร้าง','Building ')+nm(MAT[s.id]),L('เกาะบ้าน','Home island'),ok?L('เสร็จแล้ว!','Done!'):leftTx(s.end-now),ok?'ok':'')}
   if(S.sailEnd&&!(S.tools&&S.tools.sail))row(matIcon('sail',3),L('ติดใบเรือ','Fitting the sail'),'',S.sailEnd<=now?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTx(S.sailEnd-now),S.sailEnd<=now?'ok':'');
   if(S.compEnd)row(matIcon('sail',3),L('ติดเข็มทิศดาว','Fitting the star compass'),'',S.compEnd<=now?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTx(S.compEnd-now),S.compEnd<=now?'ok':'');
   try{for(const r of regrowRows())R.push(r)}catch(e){}
@@ -3476,6 +3488,124 @@ function wishUI(force){const el=$('wish');const on=!!(S&&S.look&&d1Rain()&&!PM.o
 {const h0=hud;hud=function(){h0();try{wishUI()}catch(e){}}}
 
 window.__g31={get S(){return S},WISH,wishN,d1Rain,digDo,digOK,applyCuts,cutLeft,rndIsle,rndIsleUI,lockIsle,goDo,tilePop,placeMode,get SCN(){return SCN},obj:(x,y)=>obj(x,y),at:(x,y)=>at(x,y),get P(){return P},O_STUMP,O_SCREE,O_TREE,O_ROCK,O_PALM,dayNo,waitRows,get MAP(){return MAP},get OBJ(){return OBJ},get MW(){return MW},get MH(){return MH},saveMap,useScene:id=>useScene(id),hasTool};
+/* ===== v0.31 รอบ 2 (a32): ไซต์ก่อสร้าง · ปลดตามสาย · แถบเป้าหมายปักหมุด · กล่องเกยหาด ===== */
+// ---- ไซต์ก่อสร้าง: เริ่มสร้างจากหน้าสร้าง → วางผัง → แตะไซต์ใส่ของ → ครบแล้วนับเวลาจริง ----
+BUILDT.campfire=6e4;BLD_O[O_FIRE]='campfire';
+const SITEI={campfire:1,tent:1,hut:1,brickh:1};
+{const b0=bI;bI=function(){b0();if(!S||!S.done)return;if(S.done.campfire===undefined)S.done.campfire=(S.made&&S.made.campfire)||0;S.pend=S.pend||{}}}
+const needSite=s=>s&&!s.end&&s.need;
+const siteLeft=s=>{let a=0,b=0;for(const k in s.need){a+=Math.min(s.got[k]||0,s.need[k]);b+=s.need[k]}return [a,b]};
+// วางผังเมื่อมีงานค้าง (S.pend) → ไซต์รอของ
+{const pa1=placeAt;placeAt=function(id,x,y,st){const k=x+','+y,had=!!(S.sites&&S.sites[k]),ok=pa1(id,x,y,st);
+  if(ok&&SITEI[id]&&SCN==='home'&&!had&&S.sites[k]&&S.pend&&S.pend[id]>0){S.pend[id]--;const s=S.sites[k];s.end=0;s.need=Object.assign({},MAT[id].need);s.got={};s.dur=BUILDT[id];save();
+    setTimeout(()=>toast(L(`วางผัง${MAT[id].th}แล้ว · แตะไซต์เพื่อใส่ของ`,`${MAT[id].en} site placed · tap it to add materials`),3200),80)}
+  return ok}}
+// ลบไซต์ที่ยังไม่ครบ → คืนของ + งานกลับไปรอวางใหม่
+{const bo0=bOrphans;bOrphans=function(){if(SCN==='home'&&S.sites)for(const k in S.sites){const s=S.sites[k];if(!needSite(s))continue;const [x,y]=k.split(',').map(Number);
+    if(!inb(x,y)||obj(x,y)!==MAT[s.id].o){for(const m in s.got)if(s.got[m]>0)addInv(m,s.got[m]);S.pend=S.pend||{};S.pend[s.id]=(S.pend[s.id]||0)+1;delete S.sites[k];save()}}
+  bo0()}}
+// วาด: ไซต์รอของ = ฐาน + กองวัสดุ + ป้ายค้อนลอย · กองไฟ = วงหิน
+SP.pin=spr(["...kkk...","..krrRk..",".krhrrRk.",".krrrrRk.","..kRRRk..","...kSk...","...kSk...","....k...."]);
+SP.crate=spr([".kkkkkkkkkk.","kbnbbnbbnbbk","kBBBBBBBBBBk","kbnbkyykbnbk","kbbbkyykbbbk","kBBBBBBBBBBk","kbnbbnbbnbbk","kBBBBBBBBBBk",".kkkkkkkkkk."]);
+function drawFireSite(x,y,list,s){const X=x*TS+8,Y=y*TS+14,now=Date.now(),[a,b]=needSite(s)?siteLeft(s):[1,1],p=needSite(s)?0:Math.min(1,Math.max(0,1-(s.end-now)/s.dur)),f=needSite(s)?a/b:1;
+  list.push([Y-1,()=>{g.fillStyle='rgba(60,40,20,.25)';g.fillRect(X-7,Y-3,14,5);g.fillStyle='#9b7a55';g.fillRect(X-6,Y-2,12,3);
+    const n=Math.round(8*f);for(let k=0;k<8;k++){const an=k/8*Math.PI*2,sx=Math.round(X+Math.cos(an)*6)-1,sy=Math.round(Y-1+Math.sin(an)*3)-1;if(k>=n){g.fillStyle='rgba(255,248,239,.55)';g.fillRect(sx,sy,2,1);continue}g.fillStyle='#4a3428';g.fillRect(sx-1,sy-1,4,3);g.fillStyle='#c9c2b6';g.fillRect(sx,sy,2,1)}
+    if(f>=.5){g.fillStyle='#8a6440';g.fillRect(X-4,Y-6,2,5);g.fillRect(X+2,Y-6,2,5);g.fillStyle='#c99a64';g.fillRect(X-2,Y-8,4,2)}
+    if(!needSite(s)){g.fillStyle='rgba(235,225,205,.7)';const t=T*2+x;g.fillRect(X-1+Math.round(Math.sin(t)*2),Y-12-Math.round((t*4)%6),2,2)}
+    if(needSite(s)){const bob=Math.round(Math.sin(T*2.4+x)*1.5),hy=Y-38+bob;g.fillStyle='#4a3428';g.fillRect(X-9,hy-1,18,15);g.fillStyle='#fff8ef';g.fillRect(X-8,hy,16,13);ds(SP.hammer,X,hy+12);g.fillStyle='#4a3428';g.fillRect(X-2,hy+14,4,2);g.fillRect(X-1,hy+16,2,1)}
+    const bw=16,bx=X-8,by=Y-18;g.fillStyle='#4a3428';g.fillRect(bx-1,by-1,bw+2,5);g.fillStyle='#fff4dc';g.fillRect(bx,by,bw,3);g.fillStyle=needSite(s)?'#e0a92e':'#7cc46c';g.fillRect(bx,by,Math.max(1,Math.round(bw*(needSite(s)?f:p))),3)}])}
+{const ds0=drawSite;drawSite=function(x,y,o,list,Lt,s){const id=BLD_O[o];if(id==='campfire')return drawFireSite(x,y,list,s);
+  if(!needSite(s))return ds0(x,y,o,list,Lt,s);
+  ds0(x,y,o,list,Lt,{id,end:Date.now()+1e12,dur:1e12});const fw=MAT[id].foot[0]*TS,cx=x*TS+fw/2,Y=y*TS+14,[a,b]=siteLeft(s);
+  list.push([Y+.5,()=>{const bob=Math.round(Math.sin(T*2.4+x)*1.5),by=Y-Math.round(OS[id].height*.3)-22+bob;g.fillStyle='#4a3428';g.fillRect(cx-9,by-1,18,15);g.fillStyle='#fff8ef';g.fillRect(cx-8,by,16,13);
+    ds(SP.hammer,cx,by+12);g.fillStyle='#4a3428';g.fillRect(cx-2,by+14,4,2);g.fillRect(cx-1,by+16,2,1);
+    const bw=20,bx=Math.round(cx-bw/2),yb=by-6;g.fillStyle='#4a3428';g.fillRect(bx-1,yb-1,bw+2,5);g.fillStyle='#fff4dc';g.fillRect(bx,yb,bw,3);g.fillStyle='#e0a92e';g.fillRect(bx,yb,Math.max(1,Math.round(bw*a/b)),3)}])}}
+// ไซต์ที่ยังไม่ครบ: ไม่จุดไฟ ไม่ทำอาหาร ไม่นับเวลา
+function siteAt(tx,ty){if(SCN!=='home'||!S.sites)return null;for(const [x,y] of [[tx,ty],[tx,ty+1],[tx,ty+2]]){if(!inb(x,y))continue;const o=obj(x,y),an=BLD_O[o]?[x,y]:o===O_FOOT?anchorOf(x,y):null;const s=an&&bSite(an[0],an[1]);if(s)return {s,x:an[0],y:an[1]}}return null}
+function siteDlg(k){const s=S.sites[k];if(!needSite(s))return;const r=MAT[s.id],can=Object.keys(s.need).some(m=>(s.got[m]||0)<s.need[m]&&invG(m)>0);sfx('pop');
+  const rows=Object.keys(s.need).map(m=>{const got=s.got[m]||0,nd=s.need[m],hv=invG(m),full=got>=nd;return `<div class="mt ${full?'':'short'}"><img src="${seenG(m)?iconG(m,3):matSil(m,3)}" alt=""><div><b>${seenG(m)?nmOf(m):'???'} <span>${got}/${nd}</span></b><small>${full?L('ครบแล้ว','Done'):hv>0?L(`ในกระเป๋ามี ${hv}`,`${hv} in your bag`):L(...srcOf2(m))}</small></div></div>`}).join('');
+  dialog(`<div class="found sitedlg"><small>${L('ไซต์ก่อสร้าง','Building site')}</small><img src="${bigURL(MSP[s.id],MSP[s.id].width>30?2:4)}" alt=""><b>${nm(r)}</b><p>${L(`ใส่ของให้ครบ แล้วจะเริ่มสร้าง · ใช้เวลา ${durTxt0(s.id,0)}`,`Add all the materials to start building · takes ${durTxt0(s.id,1)}`)}</p><div class="mats">${rows}</div></div>`,
+    [[t('ok'),'w',null],[S.pin===s.id?L('เลิกปักหมุด','Unpin'):L('ปักหมุด','Pin'),'w',()=>{pinSet(S.pin===s.id?null:s.id)}],[L('ใส่ของ','Add'),can?'y':'w',()=>{if(can)siteAdd(k)}]])}
+function siteAdd(k){const s=S.sites[k];if(!needSite(s))return;let n=0;for(const m in s.need){const want=s.need[m]-(s.got[m]||0),put=Math.min(want,invG(m));if(put>0){useG(m,put);s.got[m]=(s.got[m]||0)+put;n+=put}}
+  if(!n)return;const [a,b]=siteLeft(s),[x,y]=k.split(',').map(Number);sfx('chop');for(let i=0;i<8;i++)part('puff',x*TS+8+(Math.random()-.5)*20,y*TS+8,{vy:-10,vx:(Math.random()-.5)*20,life:.6,c:'#c99a64'});
+  if(a>=b){s.end=Date.now()+BUILDT[s.id];s.dur=BUILDT[s.id];delete s.need;delete s.got;if(S.pin===s.id)S.pin=null;sfx('found');
+    setTimeout(()=>toast(L(`ของครบแล้ว! เริ่มสร้าง${MAT[s.id].th} · เสร็จในอีก ${fmtLeft(BUILDT[s.id])}`,`All set! Building the ${MAT[s.id].en.toLowerCase()} · ready in ${fmtLeft(BUILDT[s.id])}`),3400),60)}
+  else toast(L(`ใส่ของแล้ว ${a}/${b} · ยังขาดอีก ${b-a} ชิ้น`,`Added · ${a}/${b} · ${b-a} more to go`),2800);
+  save();hud()}
+PZACT.site=a=>siteDlg(a.sk);
+{const gt3=gatherTap;gatherTap=function(tx,ty){const f=siteAt(tx,ty);if(f&&needSite(f.s)){const k=f.x+','+f.y,p=planAdj(f.x,f.y);sfx('tap');
+    if(p&&p.length>1){P.path=p;P.act={k:'pz',f:'site',sk:k};mark={x:f.x*TS+8,y:f.y*TS+12,a:1}}else siteDlg(k);return true}
+  return gt3(tx,ty)}}
+// เสร็จแล้ว: ข้อความตามชนิด · บ้านได้เตียงฟาง
+{const bc0=builtCut;builtCut=function(k){const s=S.sites[k];if(!s||CUT.on)return;if(!OS.campfire)OS.campfire=MSP.campfire;bc0(k);if(!CUT.on||CUT.site!==k)return;
+  if(s.id==='campfire')CUT.done=()=>toast(L('กองไฟพร้อมแล้ว · ยืนข้างกองไฟเพื่อทำอาหาร','The campfire is ready · stand next to it to cook'),3600);
+  else if(s.id==='hut'||s.id==='brickh'){const d0=CUT.done;CUT.done=()=>{d0&&d0();if(s.bed)setTimeout(()=>toast(L('+ ได้เตียงฟางมาพร้อมบ้าน · กด "วาง" ในหน้าสร้าง','+ A straw bed came with the house · tap "Place" on the Build page'),3400),3800)}}}}
+{const bf0=builtFin;builtFin=function(){const k=CUT.site,s=k&&S.sites[k];if(s&&s.bed&&(s.id==='hut'||s.id==='brickh')){S.made=S.made||{};S.made.bed=(S.made.bed||0)+1;S.found=S.found||{};S.found.bed=1}bf0()}}
+// ---- ปลดตามสาย ----
+const CHAIN={tent:'campfire',hut:'tent',brickh:'hut',lantern:'campfire'};
+const builtAny=id=>!!((S.done&&S.done[id]>0)||(!SITEI[id]&&S.made&&S.made[id]>0));
+const chainOK=id=>!CHAIN[id]||builtAny(CHAIN[id])||!!(S.made&&S.made[id]>0)||!!(S.done&&S.done[id]>0);
+// ---- ปุ่มในหน้าสร้าง ----
+function siteBtn(r){if(S.pend&&S.pend[r.id]>0)return '';return `<button class="btn y" data-site="${r.id}">${L('เริ่มสร้าง','Start')}</button>`}
+function pinBtn(r){return `<button class="btn ${S.pin===r.id?'y':'w'} pinb" data-pin="${r.id}" aria-label="${L('ปักหมุด','Pin')}"><img src="${icon('pin',2)}" alt=""></button>`}
+function pfTxt(r,pl){if(SITEI[r.id]){const ns=Object.values(S.sites||{}).filter(s=>s.id===r.id).length;return L(`สร้างแล้ว ${(S.done&&S.done[r.id])||0}${ns?` · กำลังสร้าง ${ns}`:''}${pl>0?` · รอวาง ${pl}`:''}`,`Built ${(S.done&&S.done[r.id])||0}${ns?` · in progress ${ns}`:''}${pl>0?` · to place ${pl}`:''}`)}
+  return L(`มีอยู่ ${(S.made&&S.made[r.id])||0} · ยังไม่ได้วาง ${Math.max(0,pl)}`,`Owned ${(S.made&&S.made[r.id])||0} · not placed ${Math.max(0,pl)}`)}
+function startSite(id){if(!chainOK(id))return;if(SCN!=='home'){toast(L('เริ่มสร้างได้ที่เกาะบ้าน','You can start building on your home island'));return}
+  bI();S.made=S.made||{};S.made[id]=(S.made[id]||0)+1;S.pend[id]=(S.pend[id]||0)+1;S.found=S.found||{};S.found[id]=1;save();placeMode(id);
+  setTimeout(()=>toast(L(`เลือกที่วาง${MAT[id].th} · ยังไม่ใช้ของ`,`Choose a spot for the ${MAT[id].en.toLowerCase()} · no materials used yet`),3000),120)}
+// ไซต์ใหม่ของบ้านจำว่าได้เตียง
+{const pa2=placeAt;placeAt=function(id,x,y,st){const ok=pa2(id,x,y,st);const s=ok&&S.sites&&S.sites[x+','+y];if(s&&(id==='hut'||id==='brickh')&&s.need)s.bed=1;return ok}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-site],[data-pin]');if(!b||!$('shbody').contains(b))return;e.stopPropagation();
+  if(b.dataset.site)startSite(b.dataset.site);else{pinSet(S.pin===b.dataset.pin?null:b.dataset.pin);refreshSheet()}},true);
+{const dc1=doCraft;doCraft=function(id){if(!chainOK(id))return;const m0=JSON.stringify([S.made,S.tools,S.inv&&S.inv[id],S.closet]);dc1(id);if(S.pin===id&&JSON.stringify([S.made,S.tools,S.inv&&S.inv[id],S.closet])!==m0){S.pin=null;pinUI()}}}
+// ---- แถบเป้าหมายปักหมุด ----
+function pinSet(id){S.pin=id||null;save();pinUI();if(id)toast(L(`ปักหมุด${MAT[id].th}แล้ว · ดูของที่ต้องใช้ได้เหนือแถบล่าง`,`Pinned the ${MAT[id].en.toLowerCase()} · see what you need above the bottom bar`),2600)}
+function pinUI(){let el=$('pinbar');if(!el){el=document.createElement('button');el.id='pinbar';$('app').appendChild(el);el.onclick=()=>{const id=S.pin;if(!id||!MAT[id])return;sfx('tap');openCraft(MAT[id].cc)}}
+  const id=S&&S.pin,r=id&&MAT[id];if(!r||!r.need){el.classList.remove('on');$('app').classList.remove('pinon');return}
+  const site=Object.values(S.sites||{}).find(s=>s.id===id&&needSite(s));let all=1;
+  const parts=Object.keys(r.need).map(k=>{const nd=r.need[k],hv=Math.min(nd,(site?(site.got[k]||0):0)+invG(k));if(hv<nd)all=0;return `<span class="${hv>=nd?'ok':''}"><img src="${seenG(k)?iconG(k,2):matSil(k,2)}" alt="">${hv}/${nd}</span>`}).join('');
+  const html=`<img class="pi" src="${icon('pin',2)}" alt=""><img class="it" src="${bigURL(MSP[id],MSP[id].width>30?1:2)}" alt=""><b>${nm(r)}</b>${parts}${all?`<em>${L('ครบแล้ว!','Ready!')}</em>`:''}`;
+  if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}el.classList.add('on');el.classList.toggle('all',!!all);$('app').classList.add('pinon')}
+{const h2=hud;hud=function(){h2();try{pinUI()}catch(e){}}}
+setInterval(()=>{try{if(S&&S.look)pinUI()}catch(e){}},1500);
+// ---- กล่องเกยหาด ----
+const CR_LEAN={home:['wood','fiber','clay'],marsh:['clay','fiber','leaf'],shroom:['resin','wood'],shore:['coral','fiber'],desert:['cactus','bone'],ruins:['brick','scrap'],light:['scrap','resin'],fly:['resin','wood'],north:['scrap','resin']};
+const CR_RARE=['resin','coral','cactus','bone','brick','scrap','clay'];
+function crRoll(isl){const out={},add=(k,n)=>{if(MAT[k])out[k]=(out[k]||0)+n},ri=n=>(Math.random()*n)|0;
+  if(isl==='home'&&!S.crFirst){S.crFirst=1;add('wood',3);add('fiber',4);add('pebble',2);return {m:out,seed:crSeed(),dec:null}}
+  const ln=(CR_LEAN[isl]||CR_LEAN.home).filter(k=>MAT[k]);add(ln[ri(ln.length)],2+ri(3));
+  if(Math.random()<.55){const rv=CR_RARE.filter(k=>MAT[k]&&(!MAT[k].isl||(S.visited&&S.visited[MAT[k].isl])||ln.includes(k)));if(rv.length)add(rv[ri(rv.length)],1+ri(2))}else add(ln[ri(ln.length)],1+ri(2));
+  const sd=Math.random()<.35?crSeed():null,dec=!sd&&Math.random()<.25?(Math.random()<.6?'chime':'lantern'):null;
+  if(!sd&&!dec)add(['branch','pebble','leaf'][ri(3)],2+ri(2));return {m:out,seed:sd,dec}}
+function crSeed(){const c=CROPS.filter(c=>!c.from&&!hasSeed(c.id)).sort((a,b)=>a.min-b.min);return c.length?c[0].id:null}
+function crSpot(){const D=bfs(Math.floor(P.x/TS),Math.floor(P.y/TS)).D,c=[],busy=new Set(dropsHere().map(d=>d.x+','+d.y));if(S.jar&&SCN==='home')busy.add(S.jar.x+','+S.jar.y);
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=x+y*MW;if(MAP[i]!==SAND||OBJ[i]||D[i]<0||busy.has(x+','+y))continue;if(DOCK&&Math.abs(DOCK.x-x)+Math.abs(DOCK.y-y)<4)continue;
+    let sea=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]])if(inb(x+a,y+b)&&MAP[x+a+(y+b)*MW]===SEA)sea=1;if(sea)c.push([x,y,D[i]])}
+  if(!c.length)return null;c.sort((a,b)=>b[2]-a[2]);const far=c.slice(0,Math.max(6,c.length>>1));return far[(Math.random()*far.length)|0]}
+function crTick(){if(!S||!S.look||SCN==='sea'||CUT.on||PM.on)return;if(SCN==='home'&&(!S.isleLocked||S.creating))return;S.crates=S.crates||{};S.crNext=S.crNext||{};
+  if(S.crates[SCN])return;const nx=S.crNext[SCN];if(nx!==undefined&&dayIdx()<nx)return;const sp=crSpot();if(!sp)return;S.crates[SCN]={x:sp[0],y:sp[1]};save()}
+setInterval(()=>{try{crTick()}catch(e){}},4000);
+{const sh3=sceneHook12;sceneHook12=function(id){sh3(id);setTimeout(()=>{try{crTick()}catch(e){}},600)}}
+const crHere=()=>SCN!=='sea'&&S.crates&&S.crates[SCN]||null;
+{const dd3=drawDrops;drawDrops=function(){dd3();const c=crHere();if(!c)return;const x=c.x*TS+8,y=c.y*TS+14;if(!inView(x,y,16))return;if(FOG&&!FOG[c.x+c.y*MW])return;
+  g.fillStyle='rgba(20,60,90,.25)';g.fillRect(x-6,y,13,2);const w=Math.round(Math.sin(T*1.6+c.x)*.6);ds(SP.crate,x+w,y);
+  g.fillStyle='#e8dcc4';g.fillRect(x-6,y-1,2,1);g.fillRect(x+4,y-1,3,1);
+  const k=(T*.35)%1;if(k<.15){g.fillStyle='#fffbe8';g.globalAlpha=1-k/.15;g.fillRect(x+4,y-10,1,3);g.fillRect(x+3,y-9,3,1);g.globalAlpha=1}}}
+function crOpen(){const c=crHere();if(!c)return;const isl=SCN,R=crRoll(isl);delete S.crates[isl];S.crNext=S.crNext||{};S.crNext[isl]=dayIdx()+2+(Math.random()<.5?1:0);S.crN=(S.crN||0)+1;
+  const it=[];for(const k in R.m){gainMat(k,R.m[k]);it.push(`<div class="cri"><img src="${matIcon(k,4)}" alt=""><b>${nm(MAT[k])}</b><small>+${R.m[k]}</small></div>`)}
+  if(R.seed){S.seeds=S.seeds||{};S.seeds[R.seed]=1;const cp=CROPS.find(o=>o.id===R.seed);it.push(`<div class="cri"><img src="${iconOf(R.seed,4)}" alt=""><b>${L('เมล็ด'+cp.th,cp.en+' seeds')}</b><small>${L('ใหม่!','New!')}</small></div>`)}
+  if(R.dec){S.made=S.made||{};S.made[R.dec]=(S.made[R.dec]||0)+1;S.found=S.found||{};S.found[R.dec]=1;it.push(`<div class="cri"><img src="${bigURL(MSP[R.dec],3)}" alt=""><b>${nm(MAT[R.dec])}</b><small>${L('วางได้','To place')}</small></div>`)}
+  sfx('found');for(let k=0;k<10;k++)part('spark',c.x*TS+8+(Math.random()-.5)*12,c.y*TS+6,{vy:-25-Math.random()*20,vx:(Math.random()-.5)*30,life:.7});save();
+  dialog(`<div class="found"><small>${L('กล่องเกยหาด','Washed-up crate')}</small><img src="${bigURL(SP.crate,5)}" alt=""><b>${L('เปิดกล่องแล้ว!','You opened the crate!')}</b><div class="crl">${it.join('')}</div><p><small>${S.crN<=1?L('กล่องแบบนี้ลอยมาเกยหาดได้ทุกเกาะ · ลองเดินดูรอบ ๆ หาดบ่อย ๆ','Crates like this wash up on every island · walk the beaches now and then'):L('ไม่มีชื่อผู้ส่ง','No sender\'s name')}</small></p></div>`,[[t('ok'),'y',null]])}
+PZACT.crate=()=>crOpen();
+{const gt4=gatherTap;gatherTap=function(tx,ty){const c=crHere();if(c&&c.x===tx&&(c.y===ty||c.y===ty+1)){sfx('tap');const near=Math.hypot(c.x*TS+8-P.x,c.y*TS+12-P.y)<22;
+    if(near){P.dir=c.x*TS+8>P.x?'r':'l';crOpen();return true}const p=plan(c.x,c.y)||planAdj(c.x,c.y);if(!p){toast(t('cantReach'));return true}P.path=p;P.act={k:'pz',f:'crate'};mark={x:c.x*TS+8,y:c.y*TS+12,a:1};return true}
+  return gt4(tx,ty)}}
+// น้องดมเจอกล่อง
+{const sn1=sniffTarget;sniffTarget=function(){const b=sn1();if(b)return b;const c=crHere();if(!c||c.sn||(typeof petSick==='function'&&petSick()))return null;const d=Math.hypot(c.x*TS+8-P.x,c.y*TS+12-P.y);return d<150&&hgt(c.x,c.y)===hgt(Math.floor(P.x/TS),Math.floor(P.y/TS))?c:null}}
+// วันแรก: กองไฟต้องสร้างเสร็จจริง
+{const w=WISH.find(w=>w.k==='fire');if(w){w.s=['หน้าสร้าง → เริ่มสร้าง แล้วใส่ กิ่งไม้ 4 · หิน 4','Build page → Start, then add 4 branches · 4 stones'];w.ok=()=>!!(S.done&&S.done.campfire>0)}}
+window.__g32={SITEI,CHAIN,chainOK,startSite,siteAdd,siteDlg,siteAt,crTick,crOpen,crRoll,crHere,pinSet,pinUI,get sites(){return S.sites}};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -3523,7 +3653,7 @@ function ambEv(k,lo,hi,ok){const now=performance.now()/1000;if(!ok){AMB.next[k]=
 // สัดส่วนน้ำทะเลรอบตัว (0–1) · หาไฟใกล้ตัว
 function ambAround(){if(SCN==='sea')return {sea:1,fire:0};const px=Math.floor(P.x/TS),py=Math.floor(P.y/TS);let s=0,n=0,fire=0;
   for(let j=-10;j<=10;j+=2)for(let i=-10;i<=10;i+=2){const x=px+i,y=py+j;n++;if(!inb(x,y)||at(x,y)===SEA)s+=1-Math.hypot(i,j)/16}
-  for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++)if(obj(px+i,py+j)===O_FIRE){const d=Math.hypot(i,j);fire=Math.max(fire,1-d/6)}
+  for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++)if(obj(px+i,py+j)===O_FIRE&&!bSite(px+i,py+j)){const d=Math.hypot(i,j);fire=Math.max(fire,1-d/6)}
   return {sea:Math.min(1,s/n*3),fire}}
 function ambTick(){if(!AC)return;if(!ambOK()){if(AMB.on)for(const k of ['wave','foam','wind','whis','rain','fire'])ambSet(k,0,.3);return}
   if(!AMB.on)ambStart();if(AC.state==='suspended')return;

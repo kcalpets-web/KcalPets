@@ -91,6 +91,18 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   phase='place';await E(()=>{const G=__g2;G.gainMat('branch',8);G.gainMat('pebble',8);G.doCraft('campfire')});await close();
   await E(()=>__g31.placeMode('campfire'));await W(300);await thai('place');await E(()=>{const G=__g31,x=Math.floor(G.P.x/16)+2,y=Math.floor(G.P.y/16)-3;__g2.stroke('campfire',[[x,y]],1)});await p.click('#pdone');await W(400);
   await E(()=>document.getElementById('stpill').click());await W(400);await thai('wait');await shot('03-wait');await p.click('#backb');
+  // 8c) v0.31 รอบ 2: ไซต์ก่อสร้าง · ปลดตามสาย · ปักหมุด · กล่องเกยหาด
+  phase='site';await E(()=>__g32.startSite('campfire'));await W(300);
+  const sk=await E(()=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<10;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=px+i+(py+j)*G.MW;if(G.MAP[q]===2&&!G.OBJ[q]){__g2.stroke('campfire',[[px+i,py+j]],1);return (px+i)+','+(py+j)}}});await p.click('#pdone');await W(400);
+  if(!sk||!await E(k=>!!(__g31.S.sites[k]&&__g31.S.sites[k].need),sk))bad(phase,'ควรมีไซต์รอของ');
+  else{await E(k=>{__g2.gainMat('branch',4);__g2.gainMat('pebble',4);__g32.siteDlg(k)},sk);await W(300);await thai('site-dlg');await shot('05-site');await close();
+    await E(k=>__g32.siteAdd(k),sk);if(!await E(k=>__g31.S.sites[k]&&__g31.S.sites[k].end>0,sk))bad(phase,'ใส่ของครบแล้วควรเริ่มนับเวลา');
+    await E(()=>{for(const k in __g31.S.sites)__g31.S.sites[k].end=Date.now()-1});await W(2500);await skipCut();await W(500);await skipCut();await W(500);await close();
+    if(!await E(()=>__g32.chainOK('tent')))bad(phase,'กองไฟเสร็จแล้วเต็นท์ควรเปิด')}
+  phase='pin';await E(()=>__g32.pinSet('hut'));await W(300);if(!await E(()=>document.getElementById('pinbar').classList.contains('on')))bad(phase,'แถบปักหมุดไม่ขึ้น');await thai('pin');
+  await E(()=>__g2.openSheet('craft'));await E(()=>document.querySelector('#shbody [data-ccat="home"]').click());await W(300);await thai('build-home');await shot('06-build');await p.click('#backb');await E(()=>__g32.pinSet(null));
+  phase='crate';await E(()=>{const S=__g31.S;S.crates={};S.crNext={};__g32.crTick()});if(!await E(()=>!!__g32.crHere()))bad(phase,'ควรมีกล่องเกยหาด');
+  else{await E(()=>__g32.crOpen());await W(400);await thai('crate');await close()}
 
   // 9) ขวดโหล + บันทึก/โหลด
   phase='jar';await E(()=>{__g2.S.jarDay='x'});await W(2000);await E(()=>__g2.openJar());await W(1200);await thai('jar');await close();
