@@ -125,6 +125,18 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
     if(await E(k=>{const [x,y]=k.split(',').map(Number);return !__g34.farmAt(x,y)},fk))bad(phase,id+' สร้างเสร็จแล้วควรใช้งานได้');
     else{await E(k=>{const [x,y]=k.split(',').map(Number),f=__g34.farmAt(x,y);__g34.farmUse(x,y,f[2])},fk);await W(300);await thai('farm-use');await close()}}
   await E(()=>__g2.openSheet('wait'));await W(300);await thai('wait-farm');await p.click('#backb');
+  // 8e) รอบ 4–5: สายไฟ + กังหันน้ำ
+  phase='fire';await E(()=>{for(const m of ['wood','clay','pebble','charcoal','brick','pottery','plank','rope'])__g2.gainMat(m,30)});
+  for(const id of ['ckiln','kiln']){await E(id=>__g32.startSite(id),id);await W(300);
+    const fk=await E(id=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=px+i+(py+j)*G.MW;if(G.MAP[q]===2&&!G.OBJ[q]){__g2.stroke(id,[[px+i,py+j]],1);return (px+i)+','+(py+j)}}return null},id);
+    await W(300);await close();
+    if(!fk){bad(phase,id+' วางไม่ได้');continue}await E(k=>{if(__g31.S.sites[k])__g32.siteAdd(k)},fk);
+    await E(()=>{for(const k in __g31.S.sites)if(__g31.S.sites[k].end)__g31.S.sites[k].end=Date.now()-1});await W(2500);await skipCut();await W(300);await close();
+    const f=await E(k=>{const [x,y]=k.split(',').map(Number);return __g39.stnAt(x,y)},fk);
+    if(!f)bad(phase,id+' สร้างเสร็จแล้วควรใช้งานได้');else{await E(f=>__g39.stnUse(f[0],f[1],f[2]),f);await W(300);await thai('stn-'+id);await p.click('#dlg .acts button:last-child');await W(200);await close();
+      if(!await E(k=>!!(__g34.FARM()[k]&&__g34.FARM()[k].list.length),fk))bad(phase,id+' ใส่ของไม่ได้')}}
+  await E(()=>__g2.openSheet('wait'));await W(300);await thai('wait-fire');await shot('08-fire-wait');await p.click('#backb');
+  await E(()=>{__g35.gbOpen('wheel')});await W(300);await thai('gbook-wheel');await p.click('#backb');
 
   // 9) ขวดโหล + บันทึก/โหลด
   phase='jar';await E(()=>{__g2.S.jarDay='x'});await W(2000);await E(()=>__g2.openJar());await W(1200);await thai('jar');await close();
