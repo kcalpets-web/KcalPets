@@ -528,6 +528,7 @@ const at=(x,y)=>inb(x,y)?MAP[x+y*MW]:SEA;
 const hgt=(x,y)=>inb(x,y)?HGT[x+y*MW]:0;
 const obj=(x,y)=>inb(x,y)?OBJ[x+y*MW]:0;
 const isFace=(x,y)=>hgt(x,y)>hgt(x,y+1);
+const faceX=(x,y)=>hgt(x,y)-hgt(x,y+1)>=2?8:0;   // หน้าผาที่ลดลง 2 ชั้นในช่องเดียว สูงขึ้น 8px
 const wet=(x,y)=>{const m=at(x,y);return (m===SEA||m===WATER)&&obj(x,y)!==O_BRIDGE&&obj(x,y)!==O_STONES};
 function genIsland(){const cx=MW/2,cy=MH/2,rx=MW*.36,ry=MH*.37;
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const a=Math.atan2(y-cy,x-cx);
@@ -611,7 +612,7 @@ function drawCliff(b,x,y){const h=hgt(x,y);if(!h)return;const X=x*TS,Y=y*TS;
   if(hgt(x-1,y)<h){b.fillStyle='rgba(40,70,40,.35)';b.fillRect(X-1,Y,1,topEnd-Y);b.fillStyle=lipT;b.fillRect(X,Y,1,topEnd-Y)}
   if(hgt(x+1,y)<h){b.fillStyle='rgba(40,70,40,.45)';b.fillRect(X+TS,Y,1,topEnd-Y);b.fillStyle='rgba(40,70,40,.18)';b.fillRect(X+TS+1,Y,1,topEnd-Y);b.fillStyle=SN?'#cbdcea':DS?'#d9b877':'#86c46e';b.fillRect(X+TS-1,Y,1,topEnd-Y)}
   if(!face)return;
-  const top=Y+5,bot=Y+TS+13;
+  const top=Y+5,bot=Y+TS+13+faceX(x,y);
   b.save();b.beginPath();b.rect(X,top-2,TS,bot-top+8);b.clip();
   b.fillStyle='#6e4f38';b.fillRect(X,top,TS,bot-top);
   let row=0;for(let yy=top+1;yy<bot;row++){const rh=4+hh(row*7+y*31+h)%3,sh=(row&1)*4;
@@ -4239,7 +4240,7 @@ const FALLAUTO=new Map();   // แอ่งน้ำที่เกิดเอ�
     else if(bad)toast(L('ต้องมีทางน้ำอยู่บนหน้าผาก่อน','There must be water above the cliff first'),2200)}
   FALLAUTO.clear();return se(cancel)}}
 // ภาพนิ่งบนแผนที่: สายน้ำแทนหินหน้าผา + ฟองที่ฐาน
-{const dc=drawCliff;drawCliff=function(b,x,y){dc(b,x,y);if(!isFall(x,y))return;const X=x*TS,Y=y*TS,top=Y+4,bot=Y+TS+13;
+{const dc=drawCliff;drawCliff=function(b,x,y){dc(b,x,y);if(!isFall(x,y))return;const X=x*TS,Y=y*TS,top=Y+4,bot=Y+TS+13+faceX(x,y);
   const l=isFall(x-1,y)?X:X+2,r=isFall(x+1,y)?X+TS:X+TS-2;
   const n=bot-top;for(let xx=l;xx<r;xx++){const s=hh(xx*7+y*13)%7;b.fillStyle=['#5fb4e6','#6cc0ea','#4fa6dc','#7ccbee','#58aee2','#a8def6','#6cc0ea'][s];b.fillRect(xx,top,1,n)}
   for(let j=0;j<n;j++){const a=j/n;if(a>.35){b.fillStyle=`rgba(30,80,130,${((a-.35)*.32).toFixed(3)})`;b.fillRect(l,top+j,r-l,1)}}
@@ -4247,7 +4248,7 @@ const FALLAUTO=new Map();   // แอ่งน้ำที่เกิดเอ�
   if(l>X){b.fillStyle='#3d2d24';b.fillRect(l-1,top,1,n);b.fillStyle='rgba(20,50,80,.35)';b.fillRect(l,top+2,1,n-2)}if(r<X+TS){b.fillStyle='#3d2d24';b.fillRect(r,top,1,n)}
   for(let xx=l-2;xx<r+2;xx++){const k=hh(xx*5+y)%4,e=xx<l||xx>=r;b.fillStyle=e?'#dff4fc':'#f4fcff';b.fillRect(xx,bot-3-k+(e?2:0),1,4+k-(e?2:0));b.fillStyle='#bfe8f8';b.fillRect(xx,bot+1,1,1+(k&1))}}}
 // ภาพเคลื่อนไหว: เส้นน้ำไหลลง + ฟองกระเซ็นที่ฐาน
-function drawFalls(x0,x1,y0,y1){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(!isFall(x,y))continue;const X=x*TS,Y=y*TS,top=Y+6,bot=Y+TS+10,len=bot-top,
+function drawFalls(x0,x1,y0,y1){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(!isFall(x,y))continue;const X=x*TS,Y=y*TS,top=Y+6,bot=Y+TS+10+faceX(x,y),len=bot-top,
     l=isFall(x-1,y)?X:X+2,r=isFall(x+1,y)?X+TS:X+TS-2;
   for(let xx=l;xx<r;xx++){const h=hh(xx*13+y*7);if(h%3===2)continue;const sp=30+h%26,o=(T*sp+h%97)%(len+10)-10,a=Math.max(0,o),e=Math.min(len,o+4+h%5);
     if(e>a){g.fillStyle=h&4?'rgba(255,255,255,.85)':'rgba(220,245,255,.6)';g.fillRect(xx,top+a,1,e-a)}}
