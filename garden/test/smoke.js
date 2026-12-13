@@ -81,10 +81,10 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
 
   // 8b) v0.31: ตอไม้ งอกใหม่ ขุดตอ ขุด/ถมดิน วางของ
   phase='stump';await E(()=>{const G=__g2;G.rain=false;G.hour=10;G.useScene('home');G.S.tools=Object.assign(G.S.tools||{},{axe:1,shovel:1,pick:1})});await W(600);
-  const tr=await E(()=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);let best=null,bd=1e9;for(let y=0;y<G.MH;y++)for(let x=0;x<G.MW;x++)if(G.obj(x,y)===G.O_TREE){const d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=[x,y]}}return best});
+  await close();const tr=await E(()=>{const G=__g31;for(let y=0;y<G.MH-1;y++)for(let x=0;x<G.MW;x++)if(G.obj(x,y)===G.O_TREE&&__g2.walkable(x,y+1)){G.P.x=x*16+8;G.P.y=(y+1)*16+12;G.P.path=[];return [x,y]}return null});await W(300);
   if(tr){await E(([x,y])=>__g2.tapWorld(x*16+8,y*16+8),tr);await W(9000);await close();
     if(await E(([x,y])=>__g31.obj(x,y),tr)!==await E(()=>__g31.O_STUMP))bad(phase,'ตัดแล้วควรเหลือตอ');
-    await E(([x,y])=>{const G=__g31,i=x+y*G.MW;G.S.cut.home[i][0]-=3.1*864e5;G.applyCuts('home')},tr);
+    else await E(([x,y])=>{const G=__g31,i=x+y*G.MW;G.S.cut.home[i][0]-=3.1*864e5;G.applyCuts('home')},tr);
     if(await E(([x,y])=>__g31.obj(x,y),tr)!==await E(()=>__g31.O_TREE))bad(phase,'ครบ 3 วันต้นไม้ควรงอกกลับ')}
   phase='dig';const gr=await E(()=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<10;r++)for(let y=py-r;y<=py+r;y++)for(let x=px-r;x<=px+r;x++)if(G.digOK(x,y,'dig')&&!G.obj(x,y))return [x,y]});
   if(gr){await E(([x,y])=>{__g31.digDo(x,y,'dig');__g31.digDo(x,y,'deep');__g31.digDo(x,y,'fill')},gr);if(await E(([x,y])=>__g31.at(x,y),gr)!==4)bad(phase,'ขุด→บ่อ→ถม ควรกลับเป็นแปลงดิน')}
