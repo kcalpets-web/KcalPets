@@ -239,7 +239,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m28';
+const VER='2.0.0-m29';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -829,7 +829,7 @@ function render(){
     else if(o===O_LOG)list.push([y*TS+12,()=>{castShadow(x*TS+8,y*TS+13,12,5,Lt);ds(OS.log,x*TS+8,y*TS+14)}]);else if(o===O_BRIDGE)drawBridge(x,y);else if(o===O_STAIR)drawStair(x,y);
     else if(o===O_TREE){treeReflect(x,y);list.push([y*TS+13,()=>drawTree(x,y,Lt)])}
     else if(o===O_ROCK)list.push([y*TS+12,()=>{const r=OS.rock[hh(x*3+y*MW)%3];castShadow(x*TS+8,y*TS+13,r.width-2,6,Lt);ds(r,x*TS+8,y*TS+14)}]);
-    else if(o===O_BUSH)list.push([y*TS+12,()=>{const r=OS.bush[hh(x*5+y*MW)%3];castShadow(x*TS+8,y*TS+13,r.width-2,8,Lt);ds(r,x*TS+8,y*TS+14)}]);
+    else if(o===O_BUSH)list.push([y*TS+12,()=>{const r=bushPk(x,y)?bushPS():OS.bush[hh(x*5+y*MW)%3];castShadow(x*TS+8,y*TS+13,r.width-2,8,Lt);ds(r,x*TS+8,y*TS+14)}]);
     else if(o===O_TALL)list.push([y*TS+10,()=>drawTall(x,y)]);
     else if(o===O_FENCE)list.push([y*TS+13,()=>drawFence(x,y)])}
   drawCrops();drawDrops();drawMark(false);
@@ -4309,12 +4309,10 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['t_water',['น้ำตก: วาดทางน้ำบนที่สูงแล้วลากลงหน้าผา','Waterfalls: paint water on high ground and drag it over a cliff']],
-  ['t_stair',['บันไดวางชิดกันเป็นบันไดกว้าง · หน้าผาสูง 2 ชั้นดูสูงขึ้น','Stairs side by side join into wide stairs · 2-level cliffs look taller']],
-  ['hut',['บ้านมีหลังเดียว อัปเกรดตรงที่เดิม: กระท่อม → บ้านอิฐ → บ้านสองชั้น','One home, upgraded in place: hut → brick → two-storey']],
-  ['loom',['ของใหม่: กี่ทอผ้า โม่หิน คอกแพะ ขนมปัง แพนเค้ก ถมทะเล ลานไม้','New: loom, mill, goat pen, bread, pancakes, land fill, decks']],
-  ['gear',['ตั้งค่า → คำแนะนำ: เลือกเปิดหรือปิดได้ทีละอย่าง','Settings → Hints: turn each one on or off']],
-  ['axe',['ต้นไม้และบ้านตัวใหญ่ขึ้น · หนีบซูมลื่นขึ้น · แตะหญ้าซ้ำเพื่อขุด','Bigger trees and homes · smoother pinch zoom · tap grass twice to dig']]];
+const NEWS=[['anchor',['แผนที่ทะเล: แตะเกาะ เรือจะแล่นไปเอง (แตะทะเลเพื่อบังคับเอง)','Sea map: tap an island and the boat sails there (tap the sea to steer)']],
+  ['crate',['กล่องเกยหาดมีไอคอนบนแผนที่ · บนแผนที่ทะเลบอกว่าเกาะไหนมีกล่องรอ','Washed-up crates show on the map · the sea map shows which islands have one']],
+  ['t_bush',['พุ่มที่เก็บใบแล้วจะดูโล่ง รู้ได้ทันทีว่าวันนี้เก็บไปแล้ว','Picked bushes look bare, so you know you took them today']],
+  ['book',['"สิ่งที่อยากทำ" ย่อเองตอนเดิน ไม่บังทาง หยุดแล้วกางคืน','"Things to do" folds while you walk and opens again when you stop']]];
 function newsIcon(k){try{if(MSP[k])return bigURL(MSP[k],MSP[k].width>30?1:2);return icon(k,3)}catch(e){return ''}}
 function newsDlg(){dialog(`<div class="found"><small>${L('อัปเดตใหม่','What\'s new')} · v${VER}</small><b>${L('มีอะไรใหม่','What\'s new')}</b></div>`+
   `<div style="text-align:left;margin:6px 0">`+NEWS.map(([ic,t])=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><img src="${newsIcon(ic)}" alt="" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:none"><span style="font-size:14px;line-height:1.3">${L(t[0],t[1])}</span></div>`).join('')+`</div>`,
@@ -4323,13 +4321,73 @@ setTimeout(()=>{try{if(!S||!S.look)return;if(!S.isleLocked){S.verSeen=VER;return
   if(old&&!dlgOpen&&!(typeof CUT!=='undefined'&&CUT.on))newsDlg()}catch(e){}},2600);
 {const lk2=lockIsle;lockIsle=function(){const r=lk2.apply(this,arguments);S.verSeen=VER;return r}}
 window.__g48={fixDrops,newsDlg,NEWS};
+/* ===== a49 · พุ่มที่เก็บแล้วดูโล่ง · กล่องเกยหาดบนแผนที่ · ย่อ "สิ่งที่อยากทำ" ตอนเดิน · แตะเกาะบนแผนที่ทะเล = แล่นไปเอง ===== */
+// พุ่มที่เก็บใบวันนี้: ใช้ภาพพุ่มบางลง (มีช่องโหว่ เห็นกิ่ง ไม่มีดอก/ผล) จนถึงวันใหม่
+const bushPk=(x,y)=>!!(S&&S.bushDay&&S.bushDay[SCN+':'+(x+y*MW)]===dayKey());
+let BUSHP=null;
+function bushPS(){if(BUSHP)return BUSHP;const s=OS.bush[0],c=mk(s.width,s.height),b=c.getContext('2d');b.drawImage(s,0,0);
+  const d=b.getImageData(0,0,c.width,c.height),a=d.data,W=c.width,H=c.height,R=hrng(717);
+  // ทรงบางลง: ตัดขอบบน/ข้างออกบางส่วน + เจาะช่องโหว่ด้านใน (เห็นหญ้าข้างหลัง)
+  const A=(x,y)=>a[(y*W+x)*4+3],cut=(x,y)=>{if(x>=0&&y>=0&&x<W&&y<H)a[(y*W+x)*4+3]=0};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!A(x,y))continue;const edge=!(x&&A(x-1,y))||!(x<W-1&&A(x+1,y))||!(y&&A(x,y-1));if(edge&&y<H-4&&R()<.3)cut(x,y)}
+  for(let n=0;n<8;n++){const x=2+((R()*(W-4))|0),y=1+((R()*(H-5))|0);cut(x,y);if(R()<.6)cut(x+1,y);if(R()<.4)cut(x,y+1)}
+  // ใบซีดลงเล็กน้อย
+  for(let q=0;q<a.length;q+=4)if(a[q+3]){a[q]=Math.min(255,a[q]*.88+28);a[q+1]=a[q+1]*.9+8;a[q+2]=a[q+2]*.8+8}
+  b.putImageData(d,0,0);
+  // กิ่งแตกแขนง (ลำต้นสั้น + ก้านเฉียง)
+  const cx=(W/2)|0;b.fillStyle='#6e4a2e';b.fillRect(cx,H-4,1,3);
+  for(const [x,y] of [[cx-1,H-5],[cx-2,H-6],[cx-3,H-7],[cx+1,H-5],[cx+2,H-6],[cx+2,H-7],[cx+3,H-8],[cx,H-6],[cx,H-7],[cx-1,H-8],[cx-4,H-8]])b.fillRect(x,y,1,1);
+  b.fillStyle='#8a6440';b.fillRect(cx+1,H-4,1,1);b.fillRect(cx-2,H-5,1,1);
+  return BUSHP=c}
+// กล่องเกยหาดบนแผนที่ (เห็นแม้ยังอยู่ในหมอก) + ในทะเลติดไอคอนกล่องข้างชื่อเกาะที่มีกล่องรอ
+{const mh0=mapHook12;mapHook12=function(b,k){mh0(b,k);try{const ic=SP.crate,w=Math.round(ic.width*1.5),h=Math.round(ic.height*1.5);b.imageSmoothingEnabled=false;
+  if(SCN==='sea'){b.font=`bold ${Math.max(10,k*3)}px Mali,sans-serif`;for(const I of ISLES)if(I.open&&S.crates&&S.crates[I.id]){const tw=b.measureText(nm(I)).width,X=I.cx*k+tw/2+4,Y=(I.cy-I.ry-2)*k-h+2;b.fillStyle='#4a3428';b.fillRect(X-1,Y-2,w+4,h+4);b.fillStyle='#fffbe8';b.fillRect(X,Y-1,w+2,h+2);b.drawImage(ic,X+1,Y,w,h)}return}
+  const c=crHere();if(!c)return;const X=(c.x+.5)*k,Y=(c.y+.5)*k,p=.5+.5*Math.sin(performance.now()/300);
+  b.fillStyle='#4a3428';b.fillRect(X-w/2-3,Y-h-6,w+6,h+6);b.fillStyle='#fffbe8';b.fillRect(X-w/2-2,Y-h-5,w+4,h+4);b.drawImage(ic,X-w/2,Y-h-3,w,h);
+  b.fillStyle='#4a3428';b.fillRect(X-2,Y-1,4,3);b.fillStyle=`rgba(255,215,94,${p.toFixed(2)})`;b.fillRect(X-1,Y,2,1)}catch(e){}}}
+{const mx0=mapHTML;mapHTML=function(){let h=mx0();
+  if(SCN==='sea')h=h.replace(/<div class="note">[^<]*<\/div>/,`<div class="note">${L('แตะเกาะบนแผนที่ เรือจะแล่นไปเอง · หรือกดค้างบนทะเลเพื่อบังคับเอง','Tap an island on the map to sail there · or hold on the sea to steer')}</div>`);
+  else if(SCN!=='home'&&crHere())h+=`<div class="note">${L('มีกล่องเกยหาดรออยู่ (ไอคอนกล่องบนแผนที่)','A washed-up crate is waiting (crate icon on the map)')}</div>`;
+  return h}}
+// ย่อ "สิ่งที่อยากทำ" ตอนเดิน (แค่ซ่อนรายการชั่วคราว ไม่เปลี่ยนค่าที่ผู้เล่นตั้ง) · หยุดเดิน 1.2 วิ แล้วกางคืน
+{const st=document.createElement('style');st.textContent='#wish.walk .wi{display:none}#wish.walk>b::after{content:" ▾";opacity:.5}';document.head.append(st);
+  let lastMove=0;setInterval(()=>{try{const el=$('wish');if(!el||!P)return;const mv=P.path&&P.path.length>0;if(mv)lastMove=Date.now();
+    el.classList.toggle('walk',mv||Date.now()-lastMove<1200)}catch(e){}},150)}
+// แล่นเรืออัตโนมัติไปยังเกาะ: หาเส้นทางบนทะเล (BFS) แล้วบังคับเรือตามจุด · แตะทะเลเอง = ยกเลิก
+let AUTO=null;
+function sailPath(I){return sailPath1(I,1)||sailPath1(I,0)}
+function sailPath1(I,strict){const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);
+  const sea=(x,y)=>inb(x,y)&&MAP[x+y*MW]===SEA,ok=(x,y)=>sea(x,y)&&(!strict||Math.abs(x-tx)+Math.abs(y-ty)<4||sea(x-1,y)&&sea(x+1,y));
+  const goal=(x,y)=>{if(Math.hypot((x+.5-I.cx)/I.rx,(y+.5-I.cy)/I.ry)>=1.7)return false;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(inb(x+i,y+j)&&MAP[x+i+(y+j)*MW]!==SEA)return true;return false};
+  const PR=new Int32Array(MW*MH).fill(-2),s0=tx+ty*MW;if(!inb(tx,ty))return null;PR[s0]=-1;const q=[s0];let end=-1;
+  for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i/MW)|0;if(goal(x,y)){end=i;break}
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy,n=nx+ny*MW;if(!ok(nx,ny)||PR[n]!==-2)continue;if(dx&&dy&&!(ok(x+dx,y)&&ok(x,y+dy)))continue;PR[n]=i;q.push(n)}}
+  if(end<0)return null;const out=[];for(let i=end;i>=0&&i!==s0;i=PR[i])out.push([(i%MW+.5)*TS,((i/MW|0)+.5)*TS]);return out.reverse()}
+function autoSail(I){if(SCN!=='sea')return false;if(!I.open){toast(L(`หมอกรอบ${I.th}หนาเกินไป… ยังไปไม่ได้`,`The fog around ${I.en} is too thick… not yet`),2600);return false}
+  if(SAIL.near===I){toast(L('อยู่ที่นี่แล้ว · กด "ขึ้นฝั่ง"','You\'re here · tap "Go ashore"'),2200);return true}
+  const pt=sailPath(I);if(!pt){toast(L('หาทางไปไม่เจอ ลองบังคับเรือเองนะ','Can\'t find a way: try steering yourself'),2600);return false}
+  if(!pt.length)pt.push([P.x,P.y]);AUTO={I,pt,t:0,best:1e9,stuck:0};sfx('tap');toast(L(`กำลังแล่นไป${nm(I)}… แตะทะเลเพื่อบังคับเอง`,`Sailing to ${nm(I)}… tap the sea to steer`),2600);return true}
+{const su=sailUpdate;sailUpdate=function(dt){if(!AUTO||SCN!=='sea'){AUTO=null;return su(dt)}
+  if(SAIL.hold){AUTO=null;return su(dt)} // ผู้เล่นแตะทะเลเอง
+  const A=AUTO;while(A.pt.length>1&&Math.hypot(A.pt[0][0]-P.x,A.pt[0][1]-P.y)<TS*1.2)A.pt.shift();
+  const look=A.pt[Math.min(A.pt.length-1,2)];SAIL.hold=true;SAIL.tx=look[0];SAIL.ty=look[1];
+  try{su(dt)}finally{SAIL.hold=false}
+  const e=A.pt[A.pt.length-1],d=Math.hypot(e[0]-P.x,e[1]-P.y);A.t+=dt;
+  if(d<A.best-4){A.best=d;A.stuck=0}else A.stuck+=dt;
+  if(SAIL.near===A.I){AUTO=null;SAIL.vx*=.4;SAIL.vy*=.4;sfx('found');toast(L(`ถึง${nm(A.I)}แล้ว · กด "ขึ้นฝั่ง"`,`Reached ${nm(A.I)} · tap "Go ashore"`),2600);const b=$('dockb');b.classList.add('bounce');setTimeout(()=>b.classList.remove('bounce'),2400);return}
+  if(A.stuck>2.5){const p=sailPath(A.I);if(p&&A.t<90){A.pt=p;A.best=1e9;A.stuck=0}else{AUTO=null;toast(L('เรือติดอยู่ ลองบังคับเองนะ','The boat is stuck: try steering yourself'),2400)}}}}
+document.addEventListener('click',e=>{const c=e.target;if(!c||c.id!=='mapc'||SCN!=='sea')return;const r=c.getBoundingClientRect(),k=Math.max(2,Math.floor(Math.min(320/MW,400/MH)));
+  const tx=(e.clientX-r.left)*c.width/r.width/k,ty=(e.clientY-r.top)*c.height/r.height/k;let best=null,bd=1e9;
+  for(const I of ISLES){const d=Math.hypot((tx-I.cx)/(I.rx+3),(ty-I.cy)/(I.ry+3));if(d<bd){bd=d;best=I}}
+  if(!best||bd>1.4)return;if(best.open){closeSheet();setTimeout(()=>autoSail(best),120)}else autoSail(best)});
+window.__g49={OS,dayKey:()=>dayKey(),bushPk,bushPS,sailPath,autoSail,get AUTO(){return AUTO}};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
 const sndLv=()=>S.sound?(S.vol==null?3:S.vol):0,ambLv=()=>S.sound&&S.amb!==false?(S.avol==null?3:S.avol):0;
 const sfxK=()=>Math.pow((S.vol==null?3:S.vol)/3,1.6),ambK=()=>Math.pow((S.avol==null?3:S.avol)/3,1.6);
 const volHTML=(k,lv)=>`<div class="vol"><button class="btn w" data-vol="${k}-">−</button>${[1,2,3,4,5].map(i=>`<button class="vb ${i<=lv?'on':''}" data-vol="${k}${i}" style="height:${8+i*4}px" aria-label="${i}"></button>`).join('')}<button class="btn w" data-vol="${k}+">+</button></div>`;
-function tone(f,d,type,vol,when,f2){if(!AC||!S.sound)return;const t0=AC.currentTime+(when||0);const o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+function tone(f,d,type,vol,when,f2){if(!AC||!S.sound||!isFinite(f)||!isFinite(when||0)||!isFinite(vol||0))return;const t0=AC.currentTime+(when||0);const o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
   gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime((vol||.12)*sfxK(),t0+.01);gn.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(gn);gn.connect(AC.destination);o.start(t0);o.stop(t0+d+.02)}
 function sfx(k){if(!AC)return;({tap:()=>tone(700,.05,'triangle',.05),pet:()=>{tone(740,.12,'sine',.1);tone(990,.16,'sine',.08,.1)},pop:()=>tone(400,.08,'triangle',.1,0,250),
   start:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.1,i*.09)),
@@ -4350,10 +4408,10 @@ function ambStart(){if(AMB.on||!AC)return;AMB.on=true;AMB.nb=ambNoise();AMB.m=AC
   ambLayer('rain',[['highpass',900],['lowpass',6500]]);ambLayer('fire',[['lowpass',260,.7]])}
 function ambSet(k,v,tau){const gn=AMB.L[k];if(!gn)return;v=Math.max(0,v);if(Math.abs((AMB.lv[k]||0)-v)<.0002)return;AMB.lv[k]=v;gn.gain.setTargetAtTime(v,AC.currentTime,tau||.6)}
 // เสียงสั้นที่ส่งเข้าช่องบรรยากาศ
-function aTone(f,d,type,vol,when,f2,lp){const t0=AC.currentTime+(when||0),o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+function aTone(f,d,type,vol,when,f2,lp){if(!isFinite(f)||!isFinite(when||0)||!isFinite(vol))return;const t0=AC.currentTime+(when||0),o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
   gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(vol,t0+Math.min(.03,d*.3));gn.gain.exponentialRampToValueAtTime(.0005,t0+d);let n=o;
   if(lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}n.connect(gn);gn.connect(AMB.m);o.start(t0);o.stop(t0+d+.05)}
-function aBurst(d,vol,when,type,f,q,att){const t0=AC.currentTime+(when||0),src=AC.createBufferSource();src.buffer=AMB.nb;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;
+function aBurst(d,vol,when,type,f,q,att){if(!isFinite(when||0)||!isFinite(vol))return;const t0=AC.currentTime+(when||0),src=AC.createBufferSource();src.buffer=AMB.nb;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;
   const gn=AC.createGain();gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(vol,t0+(att||.003));gn.gain.exponentialRampToValueAtTime(.0005,t0+d);src.connect(fl);fl.connect(gn);gn.connect(AMB.m);src.start(t0,Math.random()*1.5);src.stop(t0+d+.05)}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const AEV={
