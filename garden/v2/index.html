@@ -4110,7 +4110,7 @@ const MILK_MS=12*FHR;
   return R}}
 {const bc6=builtCut;builtCut=function(k){const s=S.sites[k];bc6(k);if(!s||!CUT.on||CUT.site!==k)return;
   const m={loom:L('กี่ทอผ้าพร้อมแล้ว · แตะเพื่อทอผ้า','The loom is ready · tap it to weave cloth'),mill:L('โม่หินพร้อมแล้ว · บดข้าวโพดหรือลูกโอ๊กเป็นแป้ง','The millstone is ready · grind corn or acorns into flour'),
-    pen:L('คอกแพะพร้อมแล้ว · แพะ 2 ตัวย้ายเข้ามาแล้ว!','The goat pen is ready · two goats moved in!'),house2:L('บ้านสองชั้นเสร็จแล้ว! · ได้เตียงฟางมาด้วย','Your two-storey house is done! · a straw bed came with it')}[s.id];
+    pen:L('คอกแพะพร้อมแล้ว · แพะ 2 ตัวย้ายเข้ามาแล้ว!','The goat pen is ready · two goats moved in!'),house2:s.up?null:L('บ้านสองชั้นเสร็จแล้ว! · ได้เตียงฟางมาด้วย','Your two-storey house is done! · a straw bed came with it')}[s.id];
   if(m)setTimeout(()=>toast(m,3400),3700)}}
 Object.assign(GUIDE,{loom:['แตะกี่ → ใส่เส้นใย 4 → 4 ชม. ได้ผ้า 1 · ใส่ได้ 3 ชุด','Tap it → add 4 fibre → 1 cloth in 4 h · up to 3 batches'],
   mill:['แตะโม่ → บดข้าวโพด 2 (ได้แป้ง 2) หรือลูกโอ๊ก 3 (ได้แป้ง 1) · 2 ชม.','Tap it → grind 2 corn (2 flour) or 3 acorns (1 flour) · 2 h'],
@@ -4186,6 +4186,36 @@ setTimeout(()=>{try{if(!S||S.kitGift||S.creating||!S.pet)return;const got=giveKi
 Object.assign(WISH[0],{t:['ตัดต้นไม้ 1 ต้น','Chop a tree'],s:['แตะต้นไม้ · ขวานอยู่ในกล่องเครื่องมือจากเรือ','Tap a tree · the axe came in your boat\'s toolbox'],ok:()=>!!S.d1chop});
 WISH[2].s=['แตะพื้นหญ้า 2 ครั้ง (ช่องเดิม) → ขุดดิน','Tap grass twice (same spot) → Dig'];
 window.__g44={KIT0,giveKit0,kit0Dlg};
+/* ===== a45 · บ้านของผู้เล่นมีหลังเดียว: กระท่อม → บ้านอิฐ → บ้านสองชั้น อัปเกรดตรงที่เดิม (ไซต์ครอบบ้านเดิม) · เตียงฟางได้ครั้งแรกครั้งเดียว ===== */
+const HOUSES=['hut','brickh','house2'];
+function myHouse(){const H=SCN==='home'?{OBJ,MW}:SCX.home;if(!H)return null;let best=null;
+  for(let i=0;i<H.OBJ.length;i++){const id=BLD_O[H.OBJ[i]];if(!id||!HOUSES.includes(id))continue;const x=i%H.MW,y=(i/H.MW)|0,s=S.sites&&S.sites[x+','+y],t=HOUSES.indexOf(id),
+    c={x,y,id,t:s&&s.up?HOUSES.indexOf(s.up):s?-1:t,s};if(!best||c.t>best.t||(c.s&&!best.s))best=c}
+  return best}
+function upgradeHouse(id){const hs=myHouse();if(SCN!=='home'){toast(L('อัปเกรดบ้านได้ที่เกาะบ้าน','Upgrade your house on your home island'));return}
+  if(!hs||hs.s||HOUSES.indexOf(id)!==hs.t+1||!chainOK(id))return;const k=hs.x+','+hs.y,r=MAT[id];
+  OBJ[hs.x+hs.y*MW]=r.o;S.sites=S.sites||{};S.sites[k]={id,end:0,need:Object.assign({},r.need),got:{},dur:BUILDT[id],up:hs.id};
+  S.made=S.made||{};S.made[hs.id]=Math.max(0,(S.made[hs.id]||1)-1);S.made[id]=(S.made[id]||0)+1;S.found=S.found||{};S.found[id]=1;saveMap();save();sfx('found');
+  closeSheet&&closeSheet();P.path=planAdj(hs.x,hs.y)||[];P.act={k:'pz',f:'site',sk:k};mark={x:hs.x*TS+8,y:hs.y*TS+12,a:1};
+  setTimeout(()=>toast(L(`ตั้งนั่งร้านรอบบ้านแล้ว · ใส่ของให้ครบเพื่ออัปเกรดเป็น${r.th}`,`Scaffolding is up around your house · add the materials to make it a ${r.en.toLowerCase()}`),3600),120)}
+{const sb=siteBtn;siteBtn=function(r){if(!HOUSES.includes(r.id))return sb(r);const hs=myHouse();if(!hs)return sb(r);const ti=HOUSES.indexOf(r.id);
+  if(hs.s&&(hs.s.id===r.id))return '';if(ti<=hs.t)return `<span class="done">${L('มีแล้ว','Owned')}</span>`;
+  if(ti===hs.t+1&&!hs.s)return `<button class="btn y" data-hup="${r.id}">${L('อัปเกรดบ้าน','Upgrade house')}</button>`;return ''}}
+{const ss=startSite;startSite=function(id){if(HOUSES.includes(id)&&myHouse()){upgradeHouse(id);return}return ss(id)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hup]');if(!b)return;e.stopPropagation();upgradeHouse(b.dataset.hup)},true);
+// ระหว่างอัปเกรด: วาดบ้านเดิมไว้ใต้นั่งร้าน
+{const ds7=drawSite;drawSite=function(x,y,o,list,Lt,s){if(s&&s.up&&OS[s.up]){const X=x*TS+8,Y=y*TS+14,sp=OS[s.up];list.push([Y-.6,()=>{castShadow(X+16,Y-1,46,34,Lt);ds(sp,X+16,Y+1)}])}return ds7(x,y,o,list,Lt,s)}}
+// ห้ามลบไซต์อัปเกรด (บ้านเดิมจะหาย)
+{const a7=applyTool;applyTool=function(tool,x,y,st){if(tool==='erase'&&PM.place&&inb(x,y)){const o=obj(x,y),an=BLD_O[o]?[x,y]:o===O_FOOT?anchorOf(x,y):null,s=an&&bSite(an[0],an[1]);
+    if(s&&s.up){if(!st.hw){st.hw=1;toast(L('บ้านกำลังอัปเกรดอยู่ · ลบไม่ได้','Your house is being upgraded · it can\'t be erased'),2200)}return false}}return a7(tool,x,y,st)}}
+MAT.brickh.use=['อัปเกรดจากกระท่อม · บ้านอิฐแข็งแรง มีปล่องไฟ หน้าต่างสว่างตอนกลางคืน','Upgrade from the hut · a sturdy brick home with a chimney and glowing windows'];
+MAT.house2.use=['อัปเกรดจากบ้านอิฐ · หลังคากระเบื้องดินเผา มีระเบียงชั้นบน','Upgrade from the brick house · clay-tile roof and an upstairs balcony'];
+MAT.hut.use=['บ้านของคุณ (มีได้หลังเดียว · อัปเกรดได้) · ได้เตียงฟางมาด้วย','Your home (just one · upgrade it later) · comes with a straw bed'];
+Object.assign(GUIDE,{hut:['บ้านของคุณมีหลังเดียว · สร้างกระท่อมก่อน แล้วอัปเกรดเป็นบ้านอิฐ และบ้านสองชั้นตรงที่เดิม','You get one home · build the hut, then upgrade it in place to brick and two-storey'],
+  brickh:['เปิดหน้านี้แล้วกด "อัปเกรดบ้าน" · นั่งร้านขึ้นรอบกระท่อม ใส่ของให้ครบแล้วรอ 8 ชม.','Open this page and tap "Upgrade house" · scaffolding goes up around the hut · add materials, then wait 8 h'],
+  house2:['กด "อัปเกรดบ้าน" จากบ้านอิฐ · ใช้ผ้าจากกี่ทอผ้าและดินเผาจากเตาเผาดิน · รอ 12 ชม.','Tap "Upgrade house" from the brick house · needs cloth from the loom and clayware from the kiln · 12 h']});
+{const bc7=builtCut;builtCut=function(k){const s=S.sites[k];bc7(k);if(s&&s.up&&CUT.on&&CUT.site===k)setTimeout(()=>toast(L(`อัปเกรดเสร็จแล้ว! บ้านของคุณเป็น${MAT[s.id].th}แล้ว`,`Upgrade done! Your home is now a ${MAT[s.id].en.toLowerCase()}`),3400),3700)}}
+window.__g45={HOUSES,myHouse,upgradeHouse};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -4368,7 +4398,7 @@ function frame(now){const dt=Math.min(.1,(now-lastF)/1000);lastF=now;T+=dt;
   render();requestAnimationFrame(frame)}
 function enterGame(){buildKid();buildPet();if(!S.inv){S.inv={};for(const k in S.got||{})if(ITEM[k]&&ITEM[k].cat!=='animal'&&k!=='rod')S.inv[k]=S.got[k]}S.boatAt=S.boatAt||'home';useScene(S.scene||'home');S.crops=S.crops||{};cropTick(Math.min(8*3600e3,Math.max(0,Date.now()-(S.last||Date.now()))));const p=SCN==='home'?S.pos:(S.posBy||{})[SCN];P.x=p?p[0]:SPAWN[0];P.y=p?p[1]:SPAWN[1];P.path=[];
   if(SCN!=='sea'&&!walkable(Math.floor(P.x/TS),Math.floor(P.y/TS))){P.x=SPAWN[0];P.y=SPAWN[1]}
-  pet.x=P.x+14;pet.y=P.y+4;pet.mode='sit';pet.t=2;trail.length=0;zoomI=S.zoom===undefined?99:Math.max(0,S.zoom|0);layout();hud();
+  pet.x=P.x+14;pet.y=P.y+4;pet.mode='sit';pet.t=2;trail.length=0;zoomI=S.zoom===undefined?99:Math.max(0,S.zoom|0);layout();if(S.zoom===undefined&&ZN>1){zoomI=ZN-2;layout()}hud();
   spawnDaily();if(!running){running=true;requestAnimationFrame(frame)}}
 buildObjs();buildObjs3();buildObjs8();buildObjs9();buildItems();buildCraft();buildAnimals();buildBoat();useScene('home');
 SP.zone=SP.isle;$('i-gear').src=icon('gear',4);$('i-brush').src=icon('t_brush',4);$('i-book').src=icon('book',4);$('i-bag').src=icon('bag',4);
