@@ -44,11 +44,16 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
 
   // 4) ทุกหน้าเมนู ทุกแท็บ
   phase='sheets';
-  for(const sh of ['map','bag','book','craft','settings','wait']){await E(s=>__g2.openSheet(s),sh);await W(300);await thai('sheet-'+sh);
+  for(const sh of ['map','bag','book','craft','settings','wait','ward']){await E(s=>__g2.openSheet(s),sh);await W(300);await thai('sheet-'+sh);
     const tabs=await E(()=>[...document.querySelectorAll('#shbody [data-tab],#shbody [data-bag],#shbody [data-ccat]')].map(b=>Object.entries(b.dataset)[0]));
     for(const [k,v] of tabs){await p.click(`#shbody [data-${k}="${v}"]`);await W(150);await thai(`${sh}:${v}`)}
     if(sh==='book'){await p.click('#shbody [data-tab="clue"]').catch(()=>{});await W(150);await shot('02-clues')}
     await p.click('#backb');await W(200)}
+  // สมุดสร้าง: ทุกหน้า + หน้าต่างคำอธิบาย
+  phase='gbook';await p.click('#craftb',{force:true});await W(300);await thai('gbook-toc');
+  {const n=await E(()=>__g35.gbList().length);for(let i=0;i<n;i++){await E(i=>{__g35.GB.i=i;__g2.openSheet('gbook')},i);await W(60);await thai('gbook-'+i);
+    if(await E(()=>!!document.querySelector('#shbody [data-gbq]'))){await p.click('#shbody [data-gbq]');await W(120);await thai('gbhelp-'+i);await p.click('#dlg .acts button');await W(80)}}}
+  await p.click('#backb');await W(200);
   // เปิดเบาะแสทุกชิ้น
   phase='clues';const clues=await E(()=>Object.keys(__g2.ITEM).filter(k=>__g2.ITEM[k].cat==='clue'));
   for(const c of clues){await E(c=>{__g2.S.found[c]=1},c)}

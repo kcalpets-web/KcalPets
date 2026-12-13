@@ -213,7 +213,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 .gmats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.gm{display:flex;gap:6px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:4px 6px}@media (max-height:600px){.gm small{display:none}.gb.pg .gbg2{font-size:11px}.gb.pg .gbimg{width:60px;height:60px}}.gm img{width:24px;height:24px;image-rendering:pixelated;flex:none;margin-top:2px}.gm div{min-width:0;display:flex;flex-wrap:wrap;column-gap:4px;line-height:1.25}.gm b{font-size:12.5px}.gm span{font-size:12.5px;font-weight:700;color:#4a8a3a}.gm.short span{color:#c8453a}.gm small{display:none!important}.gm{align-items:center}.gbhelp .gbg2{text-align:left;font-size:13px;background:#eef6e4;border:1.5px dashed #9cc48a;border-radius:10px;padding:6px 8px;margin:8px 0;line-height:1.45}.gbhelp .gbg2 b{font-size:inherit;display:inline;margin:0}.gbhelp .mats b{font-size:14px;margin:0}.gbhelp .hs{font-size:12px;font-weight:700;text-align:left;margin-top:8px}.gbpin{display:flex;gap:6px;align-items:center}.gbq{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:#fffaf0;font:inherit;font-weight:700;font-size:15px;color:var(--ink);padding:0;line-height:1}.gm small{flex-basis:100%;font-size:10px;opacity:.7;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .gb.toc .gbt{margin-bottom:0}.gbc{margin-top:10px}.gbc>b{font-size:13px}.gbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:4px}
 .gbg button{background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:11px;color:var(--ink);min-height:64px}
-.gbg button img{height:30px;width:auto;max-width:56px;image-rendering:pixelated}.gbg button{position:relative}.gbg button .dot{top:-4px;right:-4px;width:11px;height:11px}.gbc.rdy{background:#f2fbe9;border-radius:10px;padding:6px;margin-left:-6px;margin-right:-6px}.gm{cursor:pointer}.gbg button.ok{border-color:#7cc46c;background:#f2fbe9}.gbg button.lk{opacity:.6}
+.gbg button img{height:30px;width:auto;max-width:56px;image-rendering:pixelated}.gbg button{position:relative}.stnr{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0;flex-wrap:nowrap}.stnr span{display:flex;align-items:center;gap:3px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:3px 7px;font-weight:700;font-size:13px;white-space:nowrap}.stnr span.short{color:#c8453a}.stnr span.out{background:#f2fbe9;border-color:#9cc48a}.stnr img{width:20px;height:20px;image-rendering:pixelated;object-fit:contain}.stnr i{font-style:normal;font-weight:700}.bsub{font-size:13px;font-weight:700;margin:12px 0 6px}.bsub:first-child{margin-top:0}.plist{display:flex;flex-direction:column;gap:6px}.prow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 8px}.prow img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}.prow b{flex:1;font-size:14px}.prow small{opacity:.7}.prow .btn{min-height:40px}.gbg button .dot{top:-4px;right:-4px;width:11px;height:11px}.gbc.rdy{background:#f2fbe9;border-radius:10px;padding:6px;margin-left:-6px;margin-right:-6px}.gm{cursor:pointer}.gbg button.ok{border-color:#7cc46c;background:#f2fbe9}.gbg button.lk{opacity:.6}
 </style>
 </head>
 <body>
@@ -1531,7 +1531,7 @@ function drawWork(){const w=P.work;if(!w)return;const tool=GTOOL[w.g];if(!tool)r
 // กระเป๋า
 let bagTab='mat';
 
-/* ===== v0.11: สมุดคราฟ · ที่พัก · เกาะใหม่ 3 เกาะ (หาดทราย · ทะเลทราย · เมืองร้าง) · เบาะแสตามหาคน ===== */
+/* ===== v0.11: สมุดสร้าง · ที่พัก · เกาะใหม่ 3 เกาะ (หาดทราย · ทะเลทราย · เมืองร้าง) · เบาะแสตามหาคน ===== */
 const O_FIRE=24,O_TENT=25,O_LAMP=26,O_HUT=27,O_BED=28,O_BRICKH=29,O_FOOT=30,O_CHIME=31,O_CACTUS=32,O_RIBS=33,O_SKULL=34,O_BONEP=35,O_PILLAR=36,O_WALL=37,O_RUBBLE=38,O_SCRAP=39,O_WELL=40,O_CORAL=41,O_WRECK=42,O_DRY=43,O_ASH=44;
 Object.assign(BLOCK,{24:1,25:1,26:1,27:1,28:1,29:1,30:1,31:1,32:1,33:1,34:1,36:1,37:1,38:1,40:1,42:1});
 let GEN='';   // ฉากที่กำลังสร้าง/วาดพื้น (ใช้เลือกสีหน้าผา ลายทราย ลายหินปู)
@@ -1540,7 +1540,7 @@ let GEN='';   // ฉากที่กำลังสร้าง/วาดพ�
  {id:'coral',th:'ปะการัง',en:'Coral',art:[".k.k..k..","kpkpk.kpk","kpPpk.kPk",".kpPkkpPk","..kpPpPk.","...kpPk..","..kkPPkk.","..kkkkkk."]},
  {id:'bone',th:'กระดูก',en:'Bone',art:[".kk......kk.","kwmk....kwmk","kwwmkkkkkmsk",".kmwwwwwwmk.","kwmmkkkkkmsk","kwsk....kwsk",".kk......kk."]},
  {id:'cactus',th:'เนื้อกระบองเพชร',en:'Cactus flesh',art:["...kkk...","..kglgk..",".kgwlggk.",".kglgwGk.",".kgGgGGk.","..kGGGk..","...kkk..."]},
- {id:'brick',th:'อิฐเก่า',en:'Old brick',pal:{a:'#c8643c',A:'#9a4630',z:'#e08a5c'},art:["..kkkkkkkk",".kzzazzzak","kzaaaaaaAk","kaaaaaaAAk","kAAAAAAAk.","kkkkkkkkk."]},
+ {id:'brick',th:'อิฐ',en:'Brick',pal:{a:'#c8643c',A:'#9a4630',z:'#e08a5c'},art:["..kkkkkkkk",".kzzazzzak","kzaaaaaaAk","kaaaaaaAAk","kAAAAAAAk.","kkkkkkkkk."]},
  {id:'scrap',th:'เศษเหล็ก',en:'Scrap metal',pal:{x:'#8a8f98',X:'#5d6168',t:'#b8683a',T:'#8a4a2a',v:'#c9ced6'},art:["..kkkkk...",".kvxxxxkk.","kvxxtxxxXk","kxxtTtxxXk","kxxxtxxXXk",".kXXXXXXk.","..kkkkkk.."]}
 ].forEach(m=>{m.cat='mat';MATS.push(m);MAT[m.id]=m});
 const MSRC={branch:['ทุกเกาะ · ตกอยู่ตามพื้น · เก็บจากพุ่มไม้','Every island · on the ground · from bushes'],
@@ -2040,7 +2040,7 @@ function craftHTML(){let h=`<div class="tabs">${CCATS.map(([k,th,en])=>`<button 
     if(food&&!knowR(r.id)){const R2=ITEM['r_'+r.id];h+=`<div class="page"><div class="pt"><img class="big" src="${matSil(r.id,4)}" alt=""><div class="tx"><b>???</b><small>${L('ยังไม่มีสูตรนี้ · กระดาษสูตรอยู่ที่','No recipe yet · the recipe card is on')} ${L(...R2.hint)}</small></div></div></div>`;continue}
     const own=(r.cc==='tool'&&!r.place&&hasTool(r.id))||(r.cc==='cloth'&&ownCl(r.id)),ok=craftOK(r),pl=r.place?leftN(r.id):0;
     h+=`<div class="page"><div class="pt"><img class="big" src="${bigURL(MSP[r.id],r.place&&MSP[r.id].width>30?2:4)}" alt=""><div class="tx"><b>${nm(r)}</b><small>${food?foodUse(r.id):L(...r.use)}</small>
-      <span class="tag">${r.at==='tent'?L('ทำที่เต็นท์','At the tent'):r.at==='fire'?L('ทำที่กองไฟ','At the campfire'):r.at==='bench'?L('ทำที่โต๊ะช่าง','At the workbench'):L('ทำด้วยมือ ที่ไหนก็ได้','By hand, anywhere')}</span></div></div>
+      <span class="tag">${r.at==='tent'?L('ทำที่เต็นท์','At the tent'):r.at==='oven'?L('ทำที่เตาอบดิน','At the clay oven'):r.at==='fire'?L('ทำที่กองไฟ','At the campfire'):r.at==='bench'?L('ทำที่โต๊ะช่าง','At the workbench'):L('ทำด้วยมือ ที่ไหนก็ได้','By hand, anywhere')}</span></div></div>
       ${own?'':`<div class="mats">${Object.keys(r.need).map(k=>{const s=seenG(k),have=invG(k)>=r.need[k];return `<div class="mt ${have?'':'short'}"><img src="${s?iconG(k,3):matSil(k,3)}" alt=""><div><b>${s?nmOf(k):'???'} <span>${invG(k)}/${r.need[k]}</span></b><small>${L(...srcOf2(k))}</small></div></div>`}).join('')}</div>`}
       <div class="pf"><small>${r.kit?kitPf(r):r.place?pfTxt(r,pl):(food||r.cc==='med')?L(`มีอยู่ ${inv(r.id)}`,`You have ${inv(r.id)}`):''}</small>
       <span class="seg">${own?'':pinBtn(r)}${r.kit?kitPlaceBtn(r):''}${r.place&&pl>0?`<button class="btn" data-placeit="${r.id}">${L('วาง','Place')}</button>`:''}${own?`<span class="done">${L('มีแล้ว','Owned')}</span>`:SITEI[r.id]?siteBtn(r):`<button class="btn ${ok?'y':'w'}" data-craft="${r.id}" ${ok?'':'disabled'}>${food?L('ทำอาหาร','Cook'):L('ทำ','Make')}</button>`}</span></div></div>`}
@@ -2056,13 +2056,13 @@ function logHTMLf(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ป�
 function bagHTML(){if(bagTab==='craft')bagTab='mat';const tabs=[['mat',L('วัตถุดิบ','Materials')],['food',L('อาหาร','Food')],['med',L('ยา','Remedies')],['wear',L('แต่งตัว','Dress up')],['item',L('ของที่เก็บ','Collected')]];
   let h=`<div class="tabs">${tabs.map(([k,n])=>`<button class="btn ${bagTab===k?'y':'w'}" data-bag="${k}">${n}</button>`).join('')}</div>`;
   if(bagTab==='mat'){h+=`<div class="cards">${MATS.map(m=>{const s=seenMat(m.id);return `<div class="card ${inv(m.id)?'':'un'}"><img src="${s?bigURL(MSP[m.id],4):matSil(m.id,4)}" alt=""><b>${s?nm(m):'???'}</b><small>${s?'× '+inv(m.id):L(...srcOf(m.id))}</small></div>`}).join('')}</div>`;
-    const tl=RECIPES.filter(r=>r.cc==='tool'&&!r.place&&hasTool(r.id));h+=`<div class="note" style="margin-top:12px">${L('เครื่องมือ','Tools')}: ${tl.length?tl.map(r=>nm(r)).join(' · '):L('ยังไม่มี · ดูวิธีทำในสมุดคราฟ','none yet · see the craft book')}</div>`;
+    const tl=RECIPES.filter(r=>r.cc==='tool'&&!r.place&&hasTool(r.id));h+=`<div class="note" style="margin-top:12px">${L('เครื่องมือ','Tools')}: ${tl.length?tl.map(r=>nm(r)).join(' · '):L('ยังไม่มี · ดูวิธีทำในสมุดสร้าง','none yet · see the build book')}</div>`;
     h+=`<div class="note">${L('วัตถุดิบบางอย่างมีแค่บนบางเกาะ ออกเรือไปสำรวจดูนะ · ของงอกใหม่ใน 8 ชั่วโมง','Some materials only exist on certain islands, so set sail and explore · things grow back in 8 hours')}</div>`}
-  else if(bagTab==='med'){const ms=MEDS.filter(m=>inv(m.id)>0);h+=ms.length?`<div class="cards">${ms.map(m=>`<div class="card"><img src="${bigURL(MSP[m.id],4)}" alt=""><b>${nm(m)}</b><small>× ${inv(m.id)}</small></div>`).join('')}</div>`:`<div class="note">${L('ยังไม่มียา · ดูวิธีทำในสมุดคราฟ หน้ายา','No remedies yet · see the Remedies pages of the craft book')}</div>`}
+  else if(bagTab==='med'){const ms=MEDS.filter(m=>inv(m.id)>0);h+=ms.length?`<div class="cards">${ms.map(m=>`<div class="card"><img src="${bigURL(MSP[m.id],4)}" alt=""><b>${nm(m)}</b><small>× ${inv(m.id)}</small></div>`).join('')}</div>`:`<div class="note">${L('ยังไม่มียา · ดูวิธีทำในสมุดสร้าง หน้ายา','No remedies yet · see the Remedies pages of the build book')}</div>`}
   else if(bagTab==='wear'){h+=wardHTML()}
   else if(bagTab==='food'){const fs=FOODS.filter(f=>inv(f.id)>0);
     const pf=PETFAV[S.pet.kind]||[];h+=fs.length?`<div class="cards">${fs.map(f=>`<div class="card fc">${pf.includes(f.id)?`<img class="fav" src="${icon('heart',2)}" alt="">`:''}<img src="${bigURL(MSP[f.id],4)}" alt=""><b>${nm(f)}</b><small>× ${inv(f.id)}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">${L(`แตะที่${S.pet.name}เพื่อป้อน`,`Tap ${S.pet.name} to feed`)}</div>`
-      :`<div class="note">${L('ยังไม่มีอาหาร · ทำได้ที่กองไฟบนเกาะบ้าน (ดูสมุดคราฟ หน้าอาหาร)','No food yet · cook at a campfire at home (see the Food pages of the craft book)')}</div>`}
+      :`<div class="note">${L('ยังไม่มีอาหาร · ทำได้ที่กองไฟบนเกาะบ้าน (ดูสมุดสร้าง หน้าอาหาร)','No food yet · cook at a campfire at home (see the Food pages of the build book)')}</div>`}
   else{const ids=Object.keys(S.inv||{}).filter(k=>ITEM[k]&&ITEM[k].cat!=='animal'&&ITEM[k].cat!=='clue'&&inv(k)>0);
     h+=ids.length?`<div class="cards">${ids.map(k=>`<div class="card"><img src="${iconOf(k,4)}" alt=""><b>${nm(ITEM[k])}</b><small>× ${inv(k)}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">${L('ผัก ปลา และของป่า ใช้ทำอาหารได้ · เปลือกหอย ไม้ลอยน้ำ ใช้คราฟได้','Crops, fish and wild finds are cooking ingredients · shells and driftwood are crafting materials')}</div>`:`<div class="note">${L('ยังไม่มีของ','Nothing yet')}</div>`}
   return sideTabs(h)}
@@ -2090,12 +2090,12 @@ function addRecipeFinds(id){const sx=Math.floor(SPAWN[0]/TS),sy=Math.floor(SPAWN
   for(const f of FOODS)if(f.isl===id){const p=pickFinds(sx,sy,R,[['r_'+f.id]]);EXTRA.finds=(EXTRA.finds||[]).concat(p)}}
 function gainRecipe(id,x,y){const r=ITEM[id];S.got=S.got||{};S.got[id]=(S.got[id]||0)+1;S.found=S.found||{};S.found[id]=1;S.recipes=S.recipes||{};S.recipes[r.food]=1;
   if(x!==undefined)for(let k=0;k<5;k++)part('spark',x+(Math.random()-.5)*10,y-8,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.7});sfx('found');
-  dialog(`<div class="found"><small>${L('ได้สูตรอาหารใหม่!','New recipe!')}</small><img src="${bigURL(MSP[r.food],6)}" alt=""><b>${nm(MAT[r.food])}</b><p>${foodUse(r.food)}</p><p>${L('ดูวิธีทำในสมุดคราฟ หน้าอาหาร','See the Food pages of your craft book')}</p></div>`,[[t('ok'),'y',null]]);save()}
+  dialog(`<div class="found"><small>${L('ได้สูตรอาหารใหม่!','New recipe!')}</small><img src="${bigURL(MSP[r.food],6)}" alt=""><b>${nm(MAT[r.food])}</b><p>${foodUse(r.food)}</p><p>${L('ดูวิธีทำในสมุดสร้าง หน้าอาหาร','See the Food pages of your build book')}</p></div>`,[[t('ok'),'y',null]]);save()}
 // วาดสัตว์บาดเจ็บ (ผ้าพันแผล + ฟองคำพูด) / เพื่อน (หัวใจ)
 function mapHook12(b,k){for(const a of AN)if(a.hurt){const X=a.x/TS*k,Y=a.y/TS*k;b.fillStyle='#4a3428';b.fillRect(X-6,Y-6,12,12);b.fillStyle='#fff8ef';b.fillRect(X-5,Y-5,10,10);b.fillStyle='#ef5b63';b.fillRect(X-1,Y-4,3,8);b.fillRect(X-4,Y-1,8,3)}}
 function recipeDropFix(){if(SCN==='home'||SCN==='sea')return;const dr=dropsHere();for(const [id,[x,y]] of EXTRA.finds||[])if(ITEM[id].cat==='recipe'&&!found(id)&&!dr.some(d=>d.id===id))dr.push({id,x,y})}
 
-/* ===== v0.12b: สมุดบันทึก / สมุดคราฟ แยกกัน · แท็บหัวข้ออยู่ด้านข้าง ===== */
+/* ===== v0.12b: สมุดบันทึก / สมุดสร้าง แยกกัน · แท็บหัวข้ออยู่ด้านข้าง ===== */
 function openCraft(cat){if(cat)craftCat=cat;openSheet('craft')}
 function bookHTML(){bookMode='log';if(bookTab==='friend')return sideTabs(logHTMLf());
   return sideTabs(mergeCount(logHTML()).replace(`data-tab="animal">${L('สัตว์','Animals')}</button>`,`data-tab="animal">${L('สัตว์','Animals')}</button><button class="btn w" data-tab="friend">${L('สัตว์ที่ช่วย','Helped')}</button>`))}
@@ -2177,8 +2177,8 @@ function wardHTML(){const Lk=wearLook(lookFull(S.look)),pal=lookPal(Lk),w=S.wear
   const PR={head:[0,8],top:[7,13],bot:[12,15],shoe:[13,16]};
   for(const [k,th,en] of SLOTS){const list=[null,...CLOTHES.filter(c=>c.slot===k&&ownCl(c.id)).map(c=>c.id)],i=Math.max(0,list.indexOf(w[k]||null)),c=MAT[list[i]];
     const img=c?bigURL(MSP[c.id],3):partIcon(lookFull(S.look),...PR[k]),one=list.length<2;
-    h+=`<div class="hd2">${L(th,en)}</div><div class="cyc wcy${one?' one':''}"><button class="ar" data-wcy="${k}" data-d="-1" aria-label="prev"><img src="${icon('arr_l',3)}" alt=""></button><div class="cvb"><img src="${img}" alt=""><div><b>${c?nm(c):L('ชุดเดิม','Default')}</b><small>${one?L('ยังไม่มีชิ้นอื่น · ทำได้ในสมุดคราฟ','Nothing else yet · make some in the craft book'):(i+1)+' / '+list.length}</small></div></div><button class="ar" data-wcy="${k}" data-d="1" aria-label="next"><img src="${icon('arr_r',3)}" alt=""></button></div>`}
-  h+=`<div class="note" style="margin-top:8px">${n?L(`มีเสื้อผ้า ${n} จาก ${CLOTHES.length} ชิ้น · `,`${n} of ${CLOTHES.length} pieces · `):''}${L('ทำเสื้อผ้าได้ในสมุดคราฟ หมวดเสื้อผ้า · กด ‹ › เพื่อเปลี่ยน · "ชุดเดิม" = ชุดที่เลือกตอนสร้างตัวละคร','Make clothes in the craft book (Clothes) · tap ‹ › to swap · "Default" = the outfit you picked when creating your character')}</div>`;
+    h+=`<div class="hd2">${L(th,en)}</div><div class="cyc wcy${one?' one':''}"><button class="ar" data-wcy="${k}" data-d="-1" aria-label="prev"><img src="${icon('arr_l',3)}" alt=""></button><div class="cvb"><img src="${img}" alt=""><div><b>${c?nm(c):L('ชุดเดิม','Default')}</b><small>${one?L('ยังไม่มีชิ้นอื่น · ทำได้ในสมุดสร้าง','Nothing else yet · make some in the build book'):(i+1)+' / '+list.length}</small></div></div><button class="ar" data-wcy="${k}" data-d="1" aria-label="next"><img src="${icon('arr_r',3)}" alt=""></button></div>`}
+  h+=`<div class="note" style="margin-top:8px">${n?L(`มีเสื้อผ้า ${n} จาก ${CLOTHES.length} ชิ้น · `,`${n} of ${CLOTHES.length} pieces · `):''}${L('ทำเสื้อผ้าได้ในสมุดสร้าง หมวดเสื้อผ้า · กด ‹ › เพื่อเปลี่ยน · "ชุดเดิม" = ชุดที่เลือกตอนสร้างตัวละคร','Make clothes in the build book (Clothes) · tap ‹ › to swap · "Default" = the outfit you picked when creating your character')}</div>`;
   return h}
 
 /* ---- v0.13b แตะน้อง = ลูบ + ฟองเลือกอาหาร ---- */
@@ -2229,7 +2229,7 @@ function helpDialog(a){const D=ITEM[a.id];if(!found(a.id)){S.found=S.found||{};S
   const A=AILS[k],m=A.med,n=inv(m);
   dialog(`<div class="found"><small>${L('สัตว์ป่วย','A sick animal')}</small><img src="${iconOf(a.id,6)}" alt=""><b>${nm(D)}</b><p>${L(A.th,A.en)}</p>
     <div class="need" style="justify-content:center"><span class="${n?'':'short'}"><img src="${bigURL(MSP[m],2)}" alt="">${nm(MAT[m])} ${n}</span></div>
-    <p>${n?L('ให้ยาไหม?','Give it the remedy?'):L(`ต้องใช้${nm(MAT[m])} · ดูวิธีทำในสมุดคราฟ หน้ายา แล้วรีบกลับมานะ (มันจะรออยู่ตรงนี้ทั้งวัน)`,`It needs ${nm(MAT[m])} · see the Remedies pages of the craft book, then hurry back (it will wait here all day)`)}</p></div>`,
+    <p>${n?L('ให้ยาไหม?','Give it the remedy?'):L(`ต้องใช้${nm(MAT[m])} · ดูวิธีทำในสมุดสร้าง หน้ายา แล้วรีบกลับมานะ (มันจะรออยู่ตรงนี้ทั้งวัน)`,`It needs ${nm(MAT[m])} · see the Remedies pages of the build book, then hurry back (it will wait here all day)`)}</p></div>`,
     n?[[t('cancel'),'w',null],[L('ให้ยา','Give remedy'),'y',()=>helpAnimal(a,m)]]:[[t('ok'),'y',null]])}
 function sceneHook12(id){
   hurtKey='';markHurt();recipeDropFix();const h=S.hurt;if(h&&h.id&&!h.done&&h.isl===id)setTimeout(()=>{if(SCN===id&&S.hurt&&!S.hurt.done)toast(L('ได้ยินเสียงร้องเบา ๆ… มีสัตว์ต้องการความช่วยเหลืออยู่บนเกาะนี้','A faint cry… an animal on this island needs help'),3600)},4300)}
@@ -2683,7 +2683,7 @@ function openJar(){if(!S.jar)return;const x=S.jar.x*TS+8,y=S.jar.y*TS+8;S.jar=nu
   else if(r.k==='seed'){S.seeds=S.seeds||{};S.seeds[r.id]=1;const c=CROPS.find(c=>c.id===r.id);img=ISP[r.id]?iconOf(r.id,6):matIcon('fiber',6);name=L(`เมล็ด${c.th}`,`${c.en} seeds`)}
   else if(r.k==='cloth'){S.closet=S.closet||{};S.closet[r.id]=1;S.found[r.id]=1;img=bigURL(MSP[r.id],6);name=nm(MAT[r.id])}
   else if(r.k==='decor'){S.made=S.made||{};S.made[r.id]=(S.made[r.id]||0)+1;$('ptools').dataset.built='';const sp=MSP[r.id];big=sp.width>30?2:5;img=bigURL(sp,big);name=nm(MAT[r.id])}
-  const ln=r.k==='seed'?[`${name} · ${jarDate()}`,`${name} · ${jarDate()}`]:JAR_LINES[(Math.random()*JAR_LINES.length)|0],sub=r.k==='cloth'?L('ใส่ได้ที่สมุดคราฟ หมวดเสื้อผ้า','Wear it from the craft book, Clothes'):r.k==='decor'?L('วางบนเกาะบ้านด้วยพู่กัน','Place it at home with the brush'):r.k==='seed'?L('ปลูกได้ที่แปลงผัก','Plant it in your garden'):'';
+  const ln=r.k==='seed'?[`${name} · ${jarDate()}`,`${name} · ${jarDate()}`]:JAR_LINES[(Math.random()*JAR_LINES.length)|0],sub=r.k==='cloth'?L('ใส่ได้ที่สมุดสร้าง หมวดเสื้อผ้า','Wear it from the build book, Clothes'):r.k==='decor'?L('วางบนเกาะบ้านด้วยพู่กัน','Place it at home with the brush'):r.k==='seed'?L('ปลูกได้ที่แปลงผัก','Plant it in your garden'):'';
   save();sfx('found');
   dialog(`<div class="found jar"><small>${L('ขวดโหลปริศนา','Mystery jar')}</small><img src="${img}" alt=""><b>${name}</b>${sub?`<p>${sub}</p>`:''}<p class="jnote">“${L(...ln)}”<br><small>${L('— ไม่มีชื่อผู้ส่ง','— no name')}</small></p></div>`,[[t('ok'),'y',null]])}
 // ---- ระฆังเมืองร้าง ----
@@ -3029,7 +3029,7 @@ const bSite=(x,y)=>SCN==='home'&&S&&S.sites&&S.sites[x+','+y]||null;
 function fmtLeft(ms){const m=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(m/60),mm=m%60;
   return h?L(`${h} ชม.${mm?' '+mm+' นาที':''}`,`${h}h${mm?' '+mm+'m':''}`):L(`${mm} นาที`,`${mm}m`)}
 const durTxt=id=>{const ms=BUILDT[id],h=ms/36e5;return h>=1?L(`${h} ชั่วโมง`,`${h} hour${h>1?'s':''}`):L(`${ms/6e4} นาที`,`${ms/6e4} minutes`)};
-// คำอธิบายในสมุดคราฟ: บอกเวลาสร้าง
+// คำอธิบายในสมุดสร้าง: บอกเวลาสร้าง
 for(const id of ['tent','hut','brickh']){const u=MAT[id].use;MAT[id].use=[u[0]+' · วางแล้วใช้เวลาสร้าง '+durTxt0(id,0),u[1]+' · takes '+durTxt0(id,1)+' to build once placed']}
 function durTxt0(id,en){const ms=BUILDT[id],h=ms/36e5;return en?(h>=1?`${h} hour${h>1?'s':''}`:`${ms/6e4} minutes`):(h>=1?`${h} ชั่วโมง`:`${ms/6e4} นาที`)}
 // ตรวจนั่งร้านที่ถูกลบ/ย้อนกลับ → เก็บเวลาที่เหลือไว้ใช้ตอนวางใหม่
@@ -3556,7 +3556,7 @@ PZACT.site=a=>siteDlg(a.sk);
 // ---- ปลดตามสาย ----
 const CHAIN={tent:'campfire',hut:'tent',brickh:'hut',lantern:'campfire'};
 const builtAny=id=>!!((S.done&&S.done[id]>0)||(!SITEI[id]&&S.made&&S.made[id]>0));
-const chainOK=id=>!CHAIN[id]||builtAny(CHAIN[id])||!!(S.made&&S.made[id]>0)||!!(S.done&&S.done[id]>0);
+const chainOK=id=>!CHAIN[id]||builtAny(CHAIN[id])||!!(S.bp&&S.bp[id])||!!(S.made&&S.made[id]>0)||!!(S.done&&S.done[id]>0);
 // ---- ปุ่มในหน้าสร้าง ----
 function siteBtn(r){if(S.pend&&S.pend[r.id]>0)return '';return `<button class="btn y" data-site="${r.id}">${L('เริ่มสร้าง','Start')}</button>`}
 function pinBtn(r){return `<button class="btn ${S.pin===r.id?'y':'w'} pinb" data-pin="${r.id}" aria-label="${L('ปักหมุด','Pin')}"><img src="${icon('pin',2)}" alt=""></button>`}
@@ -3572,7 +3572,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const dc1=doCraft;doCraft=function(id){if(!chainOK(id))return;const m0=JSON.stringify([S.made,S.tools,S.inv&&S.inv[id],S.closet]);dc1(id);if(S.pin===id&&JSON.stringify([S.made,S.tools,S.inv&&S.inv[id],S.closet])!==m0){S.pin=null;pinUI()}}}
 // ---- แถบเป้าหมายปักหมุด ----
 function pinSet(id){S.pin=id||null;save();pinUI();if(id)toast(L(`ปักหมุด${MAT[id].th}แล้ว · ดูของที่ต้องใช้ได้เหนือแถบล่าง`,`Pinned the ${MAT[id].en.toLowerCase()} · see what you need above the bottom bar`),2600)}
-function pinUI(){let el=$('pinbar');if(!el){el=document.createElement('button');el.id='pinbar';$('app').appendChild(el);el.onclick=()=>{const id=S.pin;if(!id||!MAT[id])return;sfx('tap');openCraft(MAT[id].cc)}}
+function pinUI(){let el=$('pinbar');if(!el){el=document.createElement('button');el.id='pinbar';$('app').appendChild(el);el.onclick=()=>{const id=S.pin;if(!id||!MAT[id])return;sfx('tap');gbOpen(id)}}
   const id=S&&S.pin,r=id&&MAT[id];if(!r||!r.need){el.classList.remove('on');$('app').classList.remove('pinon');return}
   const site=Object.values(S.sites||{}).find(s=>s.id===id&&needSite(s));let all=1;
   const parts=Object.keys(r.need).map(k=>{const nd=r.need[k],hv=Math.min(nd,(site?(site.got[k]||0):0)+invG(k));if(hv<nd)all=0;return `<span class="${hv>=nd?'ok':''}"><img src="${seenG(k)?iconG(k,2):matSil(k,2)}" alt="">${hv}/${nd}</span>`}).join('');
@@ -3811,7 +3811,7 @@ function gbPage(){const L2=gbList();GB.i=Math.max(0,Math.min(L2.length-1,GB.i));
   if(s.lock)return `<div class="gb pg"><div class="gbtop"><div class="gbimg"><img src="${matSil(r.id,MSP[r.id].width>30?2:4)}" alt=""></div><div class="gbtx">${chip}<div class="gbt">${s.q?'???':nm(r)}</div><p class="gbn lock">${s.lock}</p></div></div></div>`+gbNav();
   const ok=craftOK(r),pl=r.place?leftN(r.id):0;
   let h=`<div class="gb pg"><div class="gbtop"><div class="gbimg"><img src="${gbIcon(r)}" alt=""></div><div class="gbtx"><div class="gbh">${chip}<span class="gbpin"><button class="gbq" data-gbq="${r.id}" aria-label="${L('คำอธิบาย','Details')}">?</button>${own?'':pinBtn(r)}</span></div><div class="gbt">${nm(r)}</div><p class="gbn">${food?foodUse(r.id):L(...r.use)}</p></div></div>`;
-  h+=`<div class="gbs"><b>${L('ส่วนผสม','Ingredients')}</b><span class="tag">${r.at==='tent'?L('ทำที่เต็นท์','At the tent'):r.at==='fire'?L('ทำที่กองไฟ','At the campfire'):SITEI[r.id]?L('ไซต์ก่อสร้าง','Building site'):L('ทำด้วยมือ','By hand')}</span></div>`;
+  h+=`<div class="gbs"><b>${L('ส่วนผสม','Ingredients')}</b><span class="tag">${r.at==='tent'?L('ทำที่เต็นท์','At the tent'):r.at==='oven'?L('ทำที่เตาอบดิน','At the clay oven'):r.at==='fire'?L('ทำที่กองไฟ','At the campfire'):SITEI[r.id]?L('ไซต์ก่อสร้าง','Building site'):L('ทำด้วยมือ','By hand')}</span></div>`;
   if(own)h+=`<p class="gbn">${L('มีแล้ว','Owned')}</p>`;
   else h+=`<div class="gmats">${Object.keys(r.need).map(k=>{const sn=seenG(k),have=invG(k)>=r.need[k];return `<div class="gm ${have?'':'short'}" data-gbq="${r.id}"><img src="${sn?iconG(k,2):matSil(k,2)}" alt=""><div><b>${sn?nmOf(k):'???'}</b><span>${invG(k)}/${r.need[k]}</span><small>${L(...srcOf2(k))}</small></div></div>`}).join('')}</div>`;
   const pf=r.kit?kitPf(r):r.place?pfTxt(r,pl):(food||r.cc==='med'||r.mk)?L(`มีอยู่ ${inv(r.id)}`,`You have ${inv(r.id)}`):'';
@@ -3836,6 +3836,155 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {let sx=null,sy=0;$('shbody').addEventListener('touchstart',e=>{if(sheetKind!=='gbook'||GB.i<0)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  $('shbody').addEventListener('touchend',e=>{if(sx===null)return;if(dlgOpen){sx=null;return}const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx))return;const n=gbList().length,ni=GB.i+(dx<0?1:-1);if(ni<0||ni>=n)return;GB.i=ni;sfx('tap');refreshSheet();$('shbody').scrollTop=0},{passive:true})}
 window.__g35={GB,gbOpen,gbList};
+/* ===== a36 · UX รวม: กระเป๋า 3 แท็บ · แต่งตัวในตั้งค่า · เสียงแถบเดียว · อาการสัตว์ 2 แบบ ===== */
+const EDIBLE=(()=>{const s=new Set();for(const f of FOODS)for(const k in f.need){if(GRP[k])GRP[k].ids().forEach(i=>s.add(i));else s.add(k)}return s})();
+function bagCards(ids,fn){return `<div class="cards">${ids.map(fn).join('')}</div>`}
+{const b0=bagHTML;bagHTML=function(){if(!['mat','eat','place'].includes(bagTab))bagTab=bagTab==='food'||bagTab==='med'?'eat':'mat';
+  const tabs=[['mat',L('วัตถุดิบ','Materials')],['eat',L('อาหาร·ยา','Food')],['place',L('ของวางได้','To place')]];
+  let h=`<div class="tabs">${tabs.map(([k,n])=>`<button class="btn ${bagTab===k?'y':'w'}" data-bag="${k}">${n}</button>`).join('')}</div>`;
+  const own=Object.keys(S.inv||{}).filter(k=>ITEM[k]&&!['animal','clue','recipe'].includes(ITEM[k].cat)&&!MAT[k]&&inv(k)>0);
+  if(bagTab==='mat'){h+=bagCards(MATS.filter(m=>seenMat(m.id)),m=>`<div class="card ${inv(m.id)?'':'un'}"><img src="${bigURL(MSP[m.id],4)}" alt=""><b>${nm(m)}</b><small>× ${inv(m.id)}</small></div>`);
+    const oth=own.filter(k=>!EDIBLE.has(k));if(oth.length)h+=`<div class="bsub">${L('ของที่เก็บมา','Things you found')}</div>`+bagCards(oth,k=>`<div class="card"><img src="${iconOf(k,4)}" alt=""><b>${nm(ITEM[k])}</b><small>× ${inv(k)}</small></div>`);
+    const tl=RECIPES.filter(r=>r.cc==='tool'&&!r.place&&hasTool(r.id));h+=`<div class="note" style="margin-top:12px">${L('เครื่องมือ','Tools')}: ${tl.length?tl.map(r=>nm(r)).join(' · '):L('ยังไม่มี · ดูวิธีทำในสมุดสร้าง','none yet · see the build book')}</div>`}
+  else if(bagTab==='eat'){const pf=PETFAV[S.pet.kind]||[],fs=FOODS.filter(f=>inv(f.id)>0),ms=MEDS.filter(m=>inv(m.id)>0),ing=own.filter(k=>EDIBLE.has(k));
+    if(fs.length)h+=`<div class="bsub">${L('อาหาร','Food')}</div>`+bagCards(fs,f=>`<div class="card fc">${pf.includes(f.id)?`<img class="fav" src="${icon('heart',2)}" alt="">`:''}<img src="${bigURL(MSP[f.id],4)}" alt=""><b>${nm(f)}</b><small>× ${inv(f.id)}</small></div>`);
+    if(ms.length)h+=`<div class="bsub">${L('ยา','Remedies')}</div>`+bagCards(ms,m=>`<div class="card"><img src="${bigURL(MSP[m.id],4)}" alt=""><b>${nm(m)}</b><small>× ${inv(m.id)}</small></div>`);
+    if(ing.length)h+=`<div class="bsub">${L('ของสด ใช้ทำอาหาร','Fresh ingredients')}</div>`+bagCards(ing,k=>`<div class="card"><img src="${iconOf(k,4)}" alt=""><b>${nm(ITEM[k])}</b><small>× ${inv(k)}</small></div>`);
+    h+=`<div class="note" style="margin-top:10px">${fs.length||ms.length?L(`แตะที่${S.pet.name}เพื่อป้อน · ยาใช้กับสัตว์ที่บาดเจ็บ`,`Tap ${S.pet.name} to feed · remedies are for hurt animals`):L('ทำอาหารที่กองไฟ · ทำยาที่เต็นท์ (ดูสมุดสร้าง)','Cook at the campfire · make remedies at the tent (see the build book)')}</div>`}
+  else{const ks=Object.keys(KIT).filter(id=>kitN(KIT[id].t)>0),ps=RECIPES.filter(r=>r.place&&!SITEI[r.id]&&leftN(r.id)>0);
+    h+=ks.length||ps.length?`<div class="plist">${ks.map(id=>`<div class="prow"><img src="${bigURL(MSP[id],MSP[id].width>30?1:2)}" alt=""><b>${nm(MAT[id])}</b><small>× ${kitN(KIT[id].t)}</small><button class="btn y" data-placeit="${KIT[id].t}">${L('วาง','Place')}</button></div>`).join('')}${ps.map(r=>`<div class="prow"><img src="${bigURL(MSP[r.id],MSP[r.id].width>30?1:2)}" alt=""><b>${nm(r)}</b><small>× ${leftN(r.id)}</small><button class="btn y" data-placeit="${r.id}">${L('วาง','Place')}</button></div>`).join('')}</div>`
+      :`<div class="note">${L('ยังไม่มีของวาง · ทำรั้ว ทางเดิน ต้นกล้า ฯลฯ ได้ในสมุดสร้าง หมวดตกแต่ง','Nothing to place yet · make fences, paths, saplings and more in the Decor pages of the build book')}</div>`}
+  return sideTabs(h)}}
+{const ti1=tabIc;tabIc=function(k){if(k==='eat')return bigURL(MSP.f_soup,2);if(k==='place')return bigURL(MSP.k_fence,2);return ti1(k)}}
+// แต่งตัว: หน้าเดียวในตั้งค่า (ชุดที่ทำ + สีผิว/ทรงผม)
+{const r2=refreshSheet;refreshSheet=function(){r2();
+  if(sheetKind==='settings'){const b=$('shbody').querySelector('[data-look]');if(b){b.removeAttribute('data-look');b.dataset.ward='1'}
+    const v=$('shbody').querySelector('[data-vol^="a"]');if(v){const row=v.closest('.row');row.querySelector('.vol').outerHTML=`<div class="seg"><button class="btn ${S.amb!==false?'y':'w'}" data-amb="1">${L('เปิด','On')}</button><button class="btn ${S.amb===false?'y':'w'}" data-amb="0">${L('ปิด','Off')}</button></div>`;
+      const sm=row.querySelector('small');if(sm)sm.textContent=L('คลื่น ลม ฝน นก (ดังตามแถบเสียง)','Waves, wind, rain, birds (follows the sound level)')}}
+  if(sheetKind==='ward'){$('backb').textContent=t('back');$('shtitle').textContent=L('แต่งตัว','Outfit');$('shicon').src=kidIcon();
+    $('shbody').innerHTML=`<div class="row"><img class="ic" src="${kidIcon()}"><div class="tx"><b>${L('หน้าตา','Look')}</b><small>${L('สีผิว ทรงผม ชุดเดิม','Skin, hair, base outfit')}</small></div><button class="btn w" data-look="1">${L('เปลี่ยน','Change')}</button></div>`+wardHTML()}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ward]');if(!b)return;e.stopPropagation();openSheet('ward')},true);
+// อาการสัตว์ 2 แบบ: หิว (อาหารที่ชอบ) · บาดเจ็บ (ยาอะไรก็ได้)
+{const hd0=helpDialog;helpDialog=function(a){const k=hurtK();if(k==='food')return hd0(a);const D=ITEM[a.id];if(!found(a.id)){S.found=S.found||{};S.found[a.id]=1}sfx('pop');
+  const ms=MEDS.filter(m=>inv(m.id)>0);
+  dialog(`<div class="found"><small>${L('สัตว์บาดเจ็บ','A hurt animal')}</small><img src="${iconOf(a.id,6)}" alt=""><b>${nm(D)}</b><p>${L(AILS[k].th,AILS[k].en)}</p>
+    <p>${ms.length?L('ให้ยาอะไรก็ได้ 1 อย่าง','Give it any one remedy'):L('ต้องใช้ยา 1 อย่าง · ทำได้ที่เต็นท์ (ผ้าพันแผลทำง่ายสุด) แล้วรีบกลับมานะ (มันจะรออยู่ตรงนี้ทั้งวัน)','It needs one remedy · make one at the tent (a bandage is easiest), then hurry back (it will wait here all day)')}</p></div>`,
+    ms.length?[[t('cancel'),'w',null],...ms.slice(0,3).map(m=>[nm(m),'y',()=>helpAnimal(a,m.id)])]:[[t('ok'),'y',null]])}}
+// ปุ่มใหม่เด้งครั้งแรก (หยุดเมื่อกด)
+function nudgeUI(){if(!S||!S.isleLocked)return;if(!S.btnSeen)S.btnSeen=Object.keys(S.found||{}).length>12?{bag:1,book:1}:{};const sn=S.btnSeen;
+  const want={craftb:1,bag:Object.keys(S.inv||{}).some(k=>inv(k)>0),book:Object.keys(S.inv||{}).some(k=>ITEM[k]&&ITEM[k].cat==='clue')||Object.keys(S.found||{}).length>3};
+  for(const id in want){const el=$(id);if(el)el.classList.toggle('bounce',!!want[id]&&!sn[id]&&!$('app').classList.contains('painting'))}}
+for(const id of ['craftb','bag','book'])$(id).addEventListener('click',()=>{S.btnSeen=S.btnSeen||{};S.btnSeen[id]=1;$(id).classList.remove('bounce')},true);
+setInterval(nudgeUI,1500);
+/* ===== a37 · สิ่งที่อยากทำ วันที่ 2–3 (ONBOARDING) ===== */
+{const co0=crOpen;crOpen=function(){const isl=SCN;if(crHere()){S.crIsl=S.crIsl||{};S.crIsl[isl]=1}return co0()}}
+const crOther=()=>Object.keys(S.crIsl||{}).filter(k=>k!=='home').length;
+const WISHD={
+ 2:[{ic:()=>bigURL(MSP.shovel,3),t:['รดน้ำผัก','Water your crops'],s:['แตะผักที่ดินแห้ง','Tap a crop on dry soil'],ok:()=>!!S.d2water},
+    {ic:()=>icon('anchor',3),t:['ไปบึงบัว แล้วเปิดกล่องเกยหาด','Sail to the marsh and open a washed-up crate'],s:['แผนที่ → บึงบัว · กล่องอยู่ริมหาด','Map → Lotus Marsh · crates sit by the shore'],ok:()=>!!(S.crIsl&&S.crIsl.marsh)||crOther()>0},
+    {ic:()=>bigURL(MSP.tent,2),t:['สร้างเต็นท์','Build a tent'],s:['สมุดสร้าง → เต็นท์ใบไม้ → เริ่มสร้าง','Build book → Leaf tent → Start'],ok:()=>!!(S.done&&S.done.tent)||Object.values(S.sites||{}).some(s=>s.id==='tent'&&s.end)}],
+ 3:[{ic:()=>bigURL(MSP.compost,2),t:['เลือกสายแรก: ปุ๋ย เล้าไก่ หรือลอบปลา','Pick a first line: compost, coop or fish trap'],s:['ดูหมวดฟาร์มในสมุดสร้าง','See the Farm pages of the build book'],ok:()=>Object.keys(S.farm3||{}).length>0},
+    {ic:()=>iconOf('note1',3),t:['ไปเกาะใหม่ หาจดหมายของ ม.','Visit a new island and find M.\'s letter'],s:['ลองไปหาดทราย','Try Sandy Shore'],ok:()=>found('note1')},
+    {ic:()=>bigURL(SP.crate,2),t:['เปิดกล่องเกยหาดบนอีกเกาะ','Open a crate on another island'],s:['ทุกเกาะมีกล่องของตัวเอง','Every island has its own crates'],ok:()=>crOther()>=2}]};
+const wishList=()=>{if(d1Rain())return WISH;const d=dayNo();return WISHD[d]||null};
+{let pw={};setInterval(()=>{try{if(!S||!S.crops)return;const nw={};for(const k in S.crops){const c=S.crops[k];nw[k]=!!c.w;if(c.w&&pw[k]===false&&dayNo()>=2&&!S.d2water)S.d2water=dayNo()}pw=nw}catch(e){}},1500)}
+wishUI=function(force){const el=$('wish');const W=S&&S.look&&wishList(),d=dayNo();
+  const done=W&&W.every(w=>w.ok());if(W&&W!==WISH&&done&&!(S.wishDone||{})[d]){S.wishDone=S.wishDone||{};S.wishDone[d]=1;sfx('found');toast(L('ทำครบแล้ว! พรุ่งนี้มีเรื่องใหม่รออยู่','All done! Something new awaits tomorrow'),3600)}
+  const on=!!(W&&!PM.on&&SCN!=='sea'&&!(W!==WISH&&done));el.classList.toggle('on',on);$('app').classList.toggle('wishon',on&&!S.wishMin);if(!on)return;
+  const n=W.filter(w=>w.ok()).length,k=S.lang+d+n+(S.wishMin?1:0)+W.map(w=>w.ok()?1:0).join('');if(!force&&k===wishK)return;wishK=k;
+  el.innerHTML=`<b>${L('สิ่งที่อยากทำ','Things to do')} <span>${n}/${W.length}</span></b>`+(S.wishMin?'':W.map(w=>{const ok=w.ok();return `<div class="wi ${ok?'ok':''}"><span class="bx">${ok?`<img src="${icon('t_ok',2)}" alt="">`:''}</span><img class="ic" src="${w.ic()}" alt=""><div><div>${L(...w.t)}</div>${ok?'':`<small>${L(...w.s)}</small>`}</div></div>`}).join(''))};
+window.__g37={WISHD,wishList};
+/* ===== a38 · กล่องเกยหาด: การ์ดแบบ (ข้ามลำดับ 1 ชิ้น) · เศษป้าย ===== */
+const SCRAPS=[
+ {id:'sc1',th:'เศษป้ายไม้',en:'Piece of a wooden sign',art:["........","kkkkkkkk","kmmmmmmk","kmSmSmmk","kmmmSSmk","kkkkkkkk","...kk...","...kk..."],text:['ไม้ผุ ๆ ตัวอักษรเลือนเกือบหมด อ่านออกแค่ "…ท่าเรือ…" กับลูกศรที่ชี้ไปทางเหนือ','Rotten wood, the letters almost gone. Only "…harbour…" is readable, with an arrow pointing north.']},
+ {id:'sc2',th:'ตราประทับครั่ง',en:'Wax seal',art:["..kkkk..",".krrrrk.","krryrrrk","krrrrrrk","krSrSrSk","krrrrrrk",".krrrrk.","..kkkk.."],text:['ครั่งสีแดงหักครึ่ง เป็นรูปดาวหนึ่งดวงอยู่เหนือคลื่นสามเส้น','A red wax seal snapped in half: one star above three waves.']},
+ {id:'sc3',th:'ป้ายข้างลัง',en:'Crate label',art:["kkkkkkkk","kwwwwwwk","kwSSSwwk","kwwwwwwk","kwSSwSwk","kwwwwwwk","kkkkkkkk","........"],text:['กระดาษติดข้างลังเปียกน้ำ เขียนว่า "ขวดเปล่า 12 ใบ · ส่งคืน" ไม่มีชื่อผู้ส่ง ไม่มีชื่อผู้รับ','A soggy label on the side of a crate: "12 empty jars · return". No sender, no recipient.']},
+ {id:'sc4',th:'เศษผ้าใบเรือ',en:'Scrap of sailcloth',art:["k.......","kk......","kwk.....","kwwk....","kwSwk...","kwwwwk..","kwwwwwk.","kkkkkkkk"],text:['ผ้าใบหนา ๆ ขาดเป็นชิ้น รอยเย็บตะเข็บเหมือนใบเรือที่เราใช้อยู่เป๊ะ','A torn piece of heavy canvas. The stitching is exactly like the sail you use.']}];
+SCRAPS.forEach(f=>{f.cat='clue';f.isl='home';f.hint=['ในกล่องเกยหาด','In a washed-up crate'];ITEM[f.id]=f;CLUES.push(f)});
+let lastCR=null;
+{const cr0=crRoll;crRoll=function(isl){const R=cr0(isl);if(isl==='home'&&!S.crN){lastCR=R;return R}
+  const cand=Object.keys(CHAIN).filter(id=>MAT[id]&&!chainOK(id)&&chainOK(CHAIN[id])&&!(S.bp&&S.bp[id]));
+  if(cand.length&&Math.random()<.18)R.bp=cand[(Math.random()*cand.length)|0];
+  const sc=SCRAPS.filter(s=>!found(s.id));if(sc.length&&(S.crN||0)>=2&&Math.random()<.22)R.sc=sc[0].id;lastCR=R;return R}}
+{const co1=crOpen;crOpen=function(){lastCR=null;const r=co1();const R=lastCR,box=$('dlg').querySelector('.crl');if(!R||!box)return r;
+  if(R.bp){S.bp=S.bp||{};S.bp[R.bp]=1;box.insertAdjacentHTML('beforeend',`<div class="cri"><img src="${bigURL(MSP[R.bp],MSP[R.bp].width>30?1:2)}" alt=""><b>${L('การ์ดแบบ: ','Blueprint: ')+nm(MAT[R.bp])}</b><small>${L('เปิดหน้าในสมุดสร้างแล้ว','Page unlocked in the build book')}</small></div>`)}
+  if(R.sc){S.found[R.sc]=1;S.got=S.got||{};S.got[R.sc]=1;box.insertAdjacentHTML('beforeend',`<div class="cri"><img src="${iconOf(R.sc,4)}" alt=""><b>${nm(ITEM[R.sc])}</b><small>${L('อ่านได้ในสมุด หน้าเบาะแส','Read it in the journal, Clues page')}</small></div>`)}
+  save();return r}}
+window.__g38={SCRAPS,get lastCR(){return lastCR},get crOpen(){return crOpen}};
+/* ===== a39 · รอบ 4: สายไฟ · เตาเผาถ่าน เตาเผาดิน โอ่งน้ำฝน เตาอบดิน ห้องรมควัน · ถ่าน ดินเผา ===== */
+const ART4={"ckiln": ["......kkkk......", "....kkkeekkk....", "...knnnkknnnk...", "..knnbnnnnnbnk..", ".knnnnnnbnnnnnk.", ".knbnnnnnnnnbnk.", "knnnnnnnnnnnnnnk", "knnnbnkkkknnnbnk", "knnnnkeoOekbnnnk", "kbnnnkOyoOknnnnk", "knnnnkkkkkknnbnk", "kkkkkkkkkkkkkkkk"], "kiln": ["..........kkk...", ".........kSSSk..", ".........kSsSk..", ".....kkkkkSsSk..", "...kkQQQQQkSSkk.", "..kQQQRQQQQQkRk.", ".kQQRQQQQQRQQQQk", ".kRQQQQQQQQQRQQk", ".kkkkkkkkkkkkkkk", ".kQRQQRQQkRQQRQk", ".kQQQQQQkeekQQQk", ".kRQQRQkeoyOeRQk", ".kQQQQQQkOykQQQk", ".kkkkkkkkkkkkkkk", ".kSsSsSsSsSsSsSk", ".kkkkkkkkkkkkkkk"], "jar": ["...kkkkkk...", "..kOOOOOOk..", "..kccCccck..", ".kkOOOOOOkk.", "kOooooooooOk", "kOoyooooooOk", "kOooooooooOk", "kOoooooooOOk", "kOOooooooOOk", ".kOOooooOOk.", "..kOOOOOOk..", "...kkkkkk..."], "oven": [".....kkkkkk.....", "...kkooooookk...", "..kooOooooOook..", ".kooooooooooOok.", ".kOooookkkoooook", "koooookeeekooOok", "kooOokeoyOekoook", "koooookeOyekooOk", "kooookkkkkkkoook", "kkkkkkkkkkkkkkkk", "kSsSsSsSsSsSsSsk", "kkkkkkkkkkkkkkkk"], "smoker": ["...s......s.....", "....s....s......", ".....kkkkkk.....", "....kBBBBBBk....", "...kBBBBBBBBk...", "..kBBBBBBBBBBk..", ".kkkkkkkkkkkkkk.", "..kbnbbnbbnbbk..", "..kbnbkkkknbbk..", "..kbnbkeekkbbk..", "..kbnbkSeSknbk..", "..kbnbkeeekbbk..", "..kbnbkkkkknbk..", "..kkkkkkkkkkkk.."], "charcoal": ["..kkk....", ".kexek...", "kexxekkk.", "kexekxek.", ".kkkexxek", "..kexxxek", "..keeexk.", "...kkkk.."], "pottery": ["..kkkkk..", ".kOOOOOk.", "..kOoOk..", ".kooooOk.", "kooyoooOk", "koooooOOk", ".kOOOOOk.", "..kkkkk.."], "ovfish": ["....kkkk....", "..kkGgggkk..", ".kGgglgggGk.", "kGgggGgggggk", "kgggkkkkgggk", "kGgkwccwkgGk", ".kgkkkkkkgk.", "..kkkkkkkk.."], "egtart": ["..kkkkkk..", ".knyyyyyk.", "knyyhyyYnk", "knyyyyYYnk", "knnyYYYnnk", ".kknnnnkk.", "...kkkk..."], "smoked": ["....kkkkk.....", "..kkBbbbbkk.kk", ".kBbbBbbbbbkBk", "kBebbbBbbbbbBk", "kBbbbbbbBbbkBk", ".kkBbbbbbbkk.k", "...kkkkkkk...."]};
+const SP4={};for(const k in ART4)SP4[k]=spr(ART4[k]);
+const O_CKILN=68,O_KILN=69,O_JAR=70,O_OVEN=71,O_SMOKE=72;for(const o of [O_CKILN,O_KILN,O_JAR,O_OVEN,O_SMOKE])BLOCK[o]=1;
+Object.assign(MCOL,{[O_CKILN]:'#d9a86c',[O_KILN]:'#e3a982',[O_JAR]:'#c96f22',[O_OVEN]:'#f59a3c',[O_SMOKE]:'#6e4a32'});
+// ข้อมูลใน a34 ที่ยังไม่ได้ใส่ FOODS (ไข่เจียว ขนมน้ำผึ้ง) → ใส่ให้กระเป๋า/ป้อนน้องเห็น
+for(const id of ['f_omelet','f_hcake'])if(MAT[id]&&!FOODS.includes(MAT[id]))FOODS.push(MAT[id]);
+for(const [id,th,en,a,src] of [['charcoal','ถ่าน','Charcoal','charcoal',['เตาเผาถ่าน · ไม้ 3 ได้ถ่าน 2','Charcoal kiln · 3 wood make 2 charcoal']],
+  ['pottery','ดินเผา','Fired clay','pottery',['เตาเผาดิน · ดินเหนียว 2 + ถ่าน 1','Clay kiln · 2 clay + 1 charcoal']]]){
+  MATS.push({id,th,en,cat:'mat',art:ART4[a]});MAT[id]=MATS[MATS.length-1];MSRC[id]=src}
+if(MSRC.brick)MSRC.brick=[MSRC.brick[0]+' · เตาเผาดินที่บ้าน',MSRC.brick[1]+' · your clay kiln at home'];
+CCATS.splice(CCATS.findIndex(c=>c[0]==='farm')+1,0,['fire','ไฟ','Fire']);
+{const ti4=tabIc;tabIc=function(k){if(k==='fire')return bigURL(SP4.ckiln,1);return ti4(k)}}
+[{id:'ckiln',th:'เตาเผาถ่าน',en:'Charcoal kiln',o:O_CKILN,need:{pebble:6,clay:3,wood:2},t:30*6e4,use:['ใส่ไม้ 3 → ถ่าน 2 ใน 6 ชม. · ถ่านใช้เผาดินและอิฐ','3 wood → 2 charcoal in 6 h · charcoal fires clay and bricks']},
+ {id:'kiln',th:'เตาเผาดิน',en:'Clay kiln',o:O_KILN,need:{pebble:8,clay:6,charcoal:2},t:36e5,use:['เผาอิฐ หรือ ดินเผา · ใช้ดินเหนียว + ถ่าน','Fires bricks or clayware · uses clay + charcoal']},
+ {id:'jar',th:'โอ่งน้ำฝน',en:'Rain jar',o:O_JAR,need:{pottery:2,clay:2},t:20*6e4,use:['รองน้ำฝน · รดผักใกล้โอ่ง ทีเดียวเปียกทั้ง 9 ช่องรอบ ๆ','Catches rain · water a crop near it and the 9 tiles around get wet too']},
+ {id:'oven',th:'เตาอบดิน',en:'Clay oven',o:O_OVEN,need:{brick:6,clay:4,charcoal:2},t:36e5,use:['ยืนข้างเตาเพื่ออบอาหารเมนูใหม่','Stand beside it to bake new dishes']},
+ {id:'smoker',th:'ห้องรมควัน',en:'Smokehouse',o:O_SMOKE,need:{wood:6,brick:4,charcoal:2},t:2*36e5,use:['ใส่ปลา 2 → ปลารมควัน 2 ใน 8 ชม.','2 fish → 2 smoked fish in 8 h']}
+].forEach(r=>{Object.assign(r,{foot:[1,1],at:'hand',cat:'place',place:1,cc:'fire'});RECIPES.push(r);MAT[r.id]=r;PLACEO[r.o]=r;BUILDT[r.id]=r.t;BLD_O[r.o]=r.id;SITEI[r.id]=1;
+  const sp=SP4[r.id==='smoker'?'smoker':r.id];OS[r.id]=sp;MSP[r.id]=sp;TOOLS.splice(TOOLS.findIndex(t2=>t2.id==='erase'),0,{id:r.id,th:r.th,en:r.en,inv:1});TOOLC[r.id]='#e0b080'});
+Object.assign(CHAIN,{ckiln:'campfire',kiln:'ckiln',jar:'kiln',oven:'kiln',smoker:'kiln',f_ovfish:'oven',f_egtart:'oven'});
+// อาหารใหม่: อบที่เตาอบดิน · ปลารมควันได้จากห้องรมควัน
+[{id:'f_ovfish',th:'ปลาอบห่อใบไม้',en:'Leaf-baked fish',need:{'*fish':1,leaf:2,clay:1},art:ART4.ovfish,at:'oven'},{id:'f_egtart',th:'ทาร์ตไข่น้ำผึ้ง',en:'Honey egg tart',need:{egg:2,honey:1},art:ART4.egtart,at:'oven'}].forEach(f=>{f.cat='food';f.cc='food';f.use=['',''];MAT[f.id]=f;RECIPES.push(f);FOODS.push(f);MSP[f.id]=spr(f.art)});
+{const f={id:'f_smoked',th:'ปลารมควัน',en:'Smoked fish',need:{},art:ART4.smoked,cat:'food',cc:'food',at:'smoker',use:['',''],hide:1};MAT.f_smoked=f;FOODS.push(f);MSP.f_smoked=spr(f.art)}
+LIKE.cat.push('f_smoked','f_ovfish');LIKE.fennec.push('f_smoked');LIKE.turtle.push('f_ovfish');LIKE.squirrel.push('f_egtart');LIKE.duck.push('f_egtart');PETFAV.cat.push('f_smoked');PETFAV.dog.push('f_egtart');
+const nearOven=()=>{if(SCN!=='home')return false;const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(obj(tx+i,ty+j)===O_OVEN&&!bSite(tx+i,ty+j))return true;return false};
+{const co=craftOK;craftOK=function(r){if(r.at!=='oven')return co(r);for(const k in r.need)if(invG(k)<r.need[k])return false;return nearOven()}}
+Object.assign(GUIDE,{ckiln:['แตะเตา → ใส่ไม้ 3 → 6 ชม. ได้ถ่าน 2 · ใส่ได้ 3 ชุด','Tap it → add 3 wood → 2 charcoal in 6 h · up to 3 batches'],
+ kiln:['แตะเตา → เลือก "เผาอิฐ" หรือ "เผาดินเผา" (ดินเหนียว 2 + ถ่าน 1) · 8 ชม.','Tap it → pick "Bricks" or "Clayware" (2 clay + 1 charcoal) · 8 h'],
+ jar:['วางใกล้แปลงผัก · รดผักช่องไหนในระยะ 4 ช่องจากโอ่ง ช่องรอบ ๆ เปียกด้วย','Put it near your plots · water any crop within 4 tiles and its neighbours get wet too'],
+ oven:['ยืนข้างเตาอบแล้วกดอบ · ปลดเมนูปลาอบห่อใบไม้ และทาร์ตไข่น้ำผึ้ง','Stand beside it and bake · unlocks leaf-baked fish and honey egg tarts'],
+ smoker:['แตะห้อง → ใส่ปลา 2 → 8 ชม. ได้ปลารมควัน 2 (อาหารที่แมวชอบมาก)','Tap it → add 2 fish → 2 smoked fish in 8 h (cats adore it)']});
+// ---- สถานีผลิตแบบใส่ของเป็นชุด ----
+const STN={[O_CKILN]:{id:'ckiln',ms:6*FHR,cap:3,rec:[{out:'charcoal',n:2,in:{wood:3},t:['ใส่ไม้ 3','Add 3 wood']}]},
+ [O_KILN]:{id:'kiln',ms:8*FHR,cap:3,rec:[{out:'brick',n:2,in:{clay:2,charcoal:1},t:['เผาอิฐ','Bricks']},{out:'pottery',n:1,in:{clay:2,charcoal:1},t:['เผาดินเผา','Clayware']}]},
+ [O_SMOKE]:{id:'smoker',ms:8*FHR,cap:2,rec:[{out:'f_smoked',n:2,in:{'*fish':2},t:['ใส่ปลา 2','Add 2 fish']}]}};
+function stnState(k,st){const f=FARM()[k]||{},q=(f.list||[]).length,done=q?Math.min(q,Math.floor((Date.now()-f.t)/st.ms)):0;return {q,done,list:f.list||[],next:q>done?f.t+(done+1)*st.ms-Date.now():0}}
+function stnTake(k,st,x,y){const f=FARM()[k],s=stnState(k,st);if(!s.done)return 0;for(let n=0;n<s.done;n++){const r=st.rec[f.list[n]];if(MAT[r.out]&&MAT[r.out].cat==='mat')gainMat(r.out,r.n,x*TS+8,y*TS+4);else{addInv(r.out,r.n);S.found=S.found||{};S.found[r.out]=1;toast(`+${r.n} ${nm(MAT[r.out])}`,1800)}}
+  f.list.splice(0,s.done);f.t=f.list.length?f.t+s.done*st.ms:0;sfx('found');save();return s.done}
+function stnDlg(x,y,o){const st=STN[o],k=fk(x,y);if(stnTake(k,st,x,y))return;const s=stnState(k,st),r0=MAT[st.id];sfx('pop');
+  const qtxt=s.q?L(`กำลังทำ ${s.q} ชุด · ชุดถัดไปอีก ${fmtLeft(s.next)}`,`${s.q} batch${s.q>1?'es':''} · next in ${fmtLeft(s.next)}`):L('ยังว่างอยู่','Empty');
+  const acts=st.rec.map((r,i)=>{const ok=s.q<st.cap&&Object.keys(r.in).every(m=>invG(m)>=r.in[m]);return [L(...r.t),ok?'y':'w',()=>{if(!ok){toast(s.q>=st.cap?L('เต็มแล้ว รอให้เสร็จก่อน','Full · wait for a batch to finish'):L('ของยังไม่พอ','Not enough materials'),2200);return}
+    for(const m in r.in)useG(m,r.in[m]);const f=FARM()[k]||(FARM()[k]={list:[],t:0});f.list=f.list||[];if(!f.list.length)f.t=Date.now();f.list.push(i);sfx('rip');save();toast(L(`เริ่มแล้ว · เสร็จในอีก ${fmtLeft(stnState(k,st).next)}`,`Started · done in ${fmtLeft(stnState(k,st).next)}`),2600)}]});
+  dialog(`<div class="found"><small>${nm(r0)}</small><img src="${bigURL(SP4[st.id],4)}" alt=""><p>${L(...r0.use)}</p><p><b>${qtxt}</b></p>
+    ${st.rec.map(r=>`<div class="stnr">${Object.keys(r.in).map(m=>`<span class="${invG(m)>=r.in[m]?'':'short'}"><img src="${iconG(m,2)}" alt="">${r.in[m]}</span>`).join('')}<i>→</i><span class="out"><img src="${bigURL(MSP[r.out],2)}" alt="">${nm(MAT[r.out])} ${r.n}</span></div>`).join('')}<p><small>${[...new Set(st.rec.flatMap(r=>Object.keys(r.in)))].map(m=>`${nmOf(m)} ${invG(m)}`).join(' · ')}</small></p></div>`,[[t('ok'),'w',null],...acts])}
+function stnAt(tx,ty){if(SCN!=='home')return null;for(const [x,y] of [[tx,ty],[tx,ty+1]]){if(!inb(x,y))continue;const o=obj(x,y);if((STN[o]||o===O_JAR||o===O_OVEN)&&!bSite(x,y))return [x,y,o]}return null}
+function stnUse(x,y,o){if(STN[o])return stnDlg(x,y,o);sfx('pop');
+  if(o===O_OVEN){gbOpen(['f_ovfish','f_egtart'].find(id=>!craftOK(MAT[id]))||'f_ovfish');return}
+  if(o===O_JAR)toast(L('โอ่งน้ำฝนเต็มแล้ว · รดผักในระยะ 4 ช่อง ช่องรอบ ๆ จะเปียกด้วย','The rain jar is full · water a crop within 4 tiles and its neighbours get wet too'),3200)}
+PZACT.stn=a=>stnUse(a.fx,a.fy,a.fo);
+{const gt6=gatherTap;gatherTap=function(tx,ty){const f=stnAt(tx,ty);if(f){const [x,y,o]=f,near=Math.hypot(x*TS+8-P.x,y*TS+12-P.y)<26;sfx('tap');
+    if(near){stnUse(x,y,o);return true}const p=planAdj(x,y);if(!p){toast(t('cantReach'));return true}P.path=p;P.act={k:'pz',f:'stn',fx:x,fy:y,fo:o};mark={x:x*TS+8,y:y*TS+12,a:1};return true}
+  return gt6(tx,ty)}}
+// โอ่งน้ำฝน: รดช่องหนึ่ง → ช่องรอบ ๆ เปียกด้วย
+const jarNear=(x,y)=>{for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)if(obj(x+i,y+j)===O_JAR&&!bSite(x+i,y+j))return true;return false};
+{const st5=soilTap;soilTap=function(x,y){const i=x+y*MW,c=(S.crops||{})[i],dry=c&&!c.w&&c.st<3;const r=st5(x,y);
+  if(dry&&S.crops[i]&&S.crops[i].w&&jarNear(x,y)){let n=0;for(let j=-1;j<=1;j++)for(let a=-1;a<=1;a++){const c2=S.crops[(x+a)+(y+j)*MW];if(c2&&!c2.w&&c2.st<3){c2.w=1;n++;for(let k=0;k<3;k++)part('drop',(x+a)*TS+4+Math.random()*8,(y+j)*TS+2,{vy:30,vx:0,g:60,life:.35})}}if(n)save()}
+  return r}}
+// ---- วาด ----
+function smokeAt(X,Y){if(rainNow()&&Math.random()<.5)return;const ph=(T*.8+X*.13)%1;for(let k=0;k<3;k++){const p=(ph+k/3)%1;g.globalAlpha=.5*(1-p);g.fillStyle='#e6e1d6';g.fillRect(Math.round(X+Math.sin(p*5+k)*2-1),Math.round(Y-p*14),2+((p*3)|0),2)}g.globalAlpha=1}
+{const d4=drawObj11;drawObj11=function(x,y,o,list,Lt){if(o<O_CKILN||o>O_SMOKE)return d4(x,y,o,list,Lt);if(BLD_O[o]&&bSite(x,y))return d4(x,y,o,list,Lt);const X=x*TS+8,Y=y*TS+14;
+  const sp=o===O_CKILN?SP4.ckiln:o===O_KILN?SP4.kiln:o===O_JAR?SP4.jar:o===O_OVEN?SP4.oven:SP4.smoker;
+  list.push([Y,()=>{castShadow(X,Y-1,sp.width-2,10,Lt);ds(sp,X,Y+1);const st=STN[o];if(st&&SCN==='home'){const s=stnState(fk(x,y),st);
+    if(s.q>s.done)smokeAt(o===O_KILN?X+3:o===O_SMOKE?X:X,Y-sp.height+1);if(s.done)readyMark(X,Y-sp.height-4)}}])}}
+// ---- กำลังรอ ----
+{const rr2=regrowRows;regrowRows=function(){const R=rr2(),h=SCX.home;if(!h||!S.farm3)return R;
+  for(const k in S.farm3){const [x,y]=k.split(',').map(Number),o=h.OBJ[x+y*h.MW],st=STN[o];if(!st)continue;const s=stnState(k,st);if(!s.q)continue;const r=st.rec[s.list[0]];
+    R.push({img:bigURL(MSP[r.out],MSP[r.out].width>12?2:3),name:nm(MAT[r.out]),sub:L(`${nm(MAT[st.id])} · ${s.q} ชุด`,`${nm(MAT[st.id])} · ${s.q} batch${s.q>1?'es':''}`),left:s.done?L('พร้อมเก็บ','Ready'):leftTx(s.next),cls:s.done?'ok':''})}
+  return R}}
+{const bc4=builtCut;builtCut=function(k){const s=S.sites[k];bc4(k);if(!s||!CUT.on||CUT.site!==k)return;
+  const m={ckiln:L('เตาเผาถ่านพร้อมแล้ว · แตะเพื่อใส่ไม้','The charcoal kiln is ready · tap it to add wood'),kiln:L('เตาเผาดินพร้อมแล้ว · เผาอิฐและดินเผาได้','The clay kiln is ready · fire bricks and clayware'),jar:L('โอ่งน้ำฝนพร้อมแล้ว','The rain jar is ready'),oven:L('เตาอบดินพร้อมแล้ว · มีเมนูใหม่ในสมุดสร้าง','The clay oven is ready · new dishes in the build book'),smoker:L('ห้องรมควันพร้อมแล้ว','The smokehouse is ready')}[s.id];
+  if(m)setTimeout(()=>toast(m,3200),3700)}}
+CR_RARE.push('charcoal');CR_LEAN.ruins.push('charcoal');
+window.__g39={O_CKILN,O_KILN,O_JAR,O_OVEN,O_SMOKE,STN,stnState,stnUse,stnAt,SP4,nearOven,jarNear};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -3931,7 +4080,7 @@ function refreshSheet(){if(!sheetKind)return;const b=$('shbody');$('backb').text
   if(sheetKind==='map'){$('shtitle').textContent=sceneName(SCN);$('shicon').src=icon('isle',3);h=mapHTML()}
   if(sheetKind==='bag'){$('shtitle').textContent=L('กระเป๋า','Bag');$('shicon').src=icon('bag',3);h=bagHTML()}
   if(sheetKind==='book'){$('shtitle').textContent=L('สมุดบันทึก','Journal');$('shicon').src=icon('book',3);h=bookHTML()}
-  if(sheetKind==='craft'){$('shtitle').textContent=L('สมุดคราฟ','Craft book');$('shicon').src=bigURL(MSP.axe,3);h=craftBookHTML()}
+  if(sheetKind==='craft'){$('shtitle').textContent=L('สมุดสร้าง','Build book');$('shicon').src=bigURL(MSP.axe,3);h=craftBookHTML()}
   if(sheetKind==='settings'){$('shtitle').textContent=t('settings');$('shicon').src=icon('gear',3);const B=BREED[S.pet.breed];
     h+=`<div class="row"><div class="tx"><b>${t('lang')}</b></div><div class="seg"><button class="btn ${S.lang==='th'?'y':'w'}" data-lang="th">ไทย</button><button class="btn ${S.lang==='en'?'y':'w'}" data-lang="en">English</button></div></div>
       <div class="row"><div class="tx"><b>${t('sound')}</b><small>${sndLv()?L('ระดับ ','Level ')+sndLv():L('ปิดอยู่','Off')}</small></div>${volHTML('s',sndLv())}</div>
