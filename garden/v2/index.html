@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>สวนจิ๋ว · Tiny Garden</title>
 <link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="A cozy pixel-art island game for phones. You start on an empty island with a dog or cat you pick, then paint the land with your finger: ponds, trees, paths, fences, bridges, cliffs and stairs. Find things washed up on the beach, grow vegetables, fish with a hold-to-reel rod and fill a journal; light follows the real time of day. Thai and English.">
@@ -4381,10 +4384,10 @@ document.addEventListener('click',e=>{const c=e.target;if(!c||c.id!=='mapc'||SCN
   for(const I of ISLES){const d=Math.hypot((tx-I.cx)/(I.rx+3),(ty-I.cy)/(I.ry+3));if(d<bd){bd=d;best=I}}
   if(!best||bd>1.4)return;if(best.open){closeSheet();setTimeout(()=>autoSail(best),120)}else autoSail(best)});
 window.__g49={OS,dayKey:()=>dayKey(),bushPk,bushPS,sailPath,autoSail,get AUTO(){return AUTO}};
-/* ===== a50 · สมุดสร้าง: ปุ่มกลับจากหน้าสูตร → สารบัญ (อยู่สารบัญแล้วค่อยปิด) · แถบดำบน/ล่าง (แถบสถานะ iPhone + ขอบล่าง) ===== */
+/* ===== a50 · สมุดสร้าง: ปุ่มกลับจากหน้าสูตร → สารบัญ (อยู่สารบัญแล้วค่อยปิด) · เปิดจากหน้าจอโฮม: ฉากเกมเต็มจอใต้แถบสถานะ (black-translucent) + เงาจาง ๆ ให้อ่านเวลาออก ===== */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#backb');if(!b||sheetKind!=='gbook'||GB.i<0)return;
   e.stopImmediatePropagation();e.preventDefault();GB.i=-1;sfx('tap');refreshSheet();const bd=$('shbody');if(bd)bd.scrollTop=0},true);
-{const st=document.createElement('style');st.textContent='html,body{background:#000}#stage{background:#000}#app::after{content:"";position:absolute;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom);background:#000;z-index:2;pointer-events:none}';document.head.append(st);
+{const st=document.createElement('style');st.textContent='html,body{background:#000}#stage{background:#000}#app::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 14px);background:linear-gradient(rgba(20,14,10,.38),rgba(20,14,10,0));z-index:2;pointer-events:none}';document.head.append(st);
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#000000'}
 /* ================= sound ================= */
 let AC=null;
