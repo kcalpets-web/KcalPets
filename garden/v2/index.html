@@ -985,14 +985,14 @@ function applyTool(tool,x,y,st){if(!inb(x,y))return false;const i=x+y*MW;if(st.h
   switch(tool){
     case 'water':if(!land||m===WATER||!soft||isFace(x,y))return false;rec();MAP[i]=WATER;OBJ[i]=0;break;
     case 'soil':case 'path':{const nm2=tool==='soil'?SOIL:PATH;if(!land||m===WATER||m===nm2||!soft)return false;rec();MAP[i]=nm2;OBJ[i]=0;break}
-    case 'tree':case 'rock':case 'bush':case 'fence':case 'palm':case 'log':case 'willow':case 'pine':case 'giant':case 'cactus':case 'pillar':if(!land||m===WATER||o||isFace(x,y))return false;rec();OBJ[i]=OBJOF[tool];break;
-    case 'flower':case 'tall':case 'shells':case 'mush':case 'moss':case 'bells':case 'coral':if(!land||m===WATER||o||isFace(x,y))return false;rec();OBJ[i]=OBJOF[tool];break;
+    case 'tree':case 'rock':case 'bush':case 'fence':case 'palm':case 'log':case 'willow':case 'pine':case 'giant':case 'cactus':case 'pillar':if(!land||m===WATER||(o&&!GRASSO(o))||isFace(x,y))return false;rec();OBJ[i]=OBJOF[tool];break;
+    case 'flower':case 'tall':case 'shells':case 'mush':case 'moss':case 'bells':case 'coral':if(!land||m===WATER||(o&&!GRASSO(o))||isFace(x,y))return false;rec();OBJ[i]=OBJOF[tool];break;
     case 'bridge':if(o||!(m===WATER||(m===SEA&&DEPTH[i]<=3)))return false;rec();OBJ[i]=O_BRIDGE;break;
     case 'up':if(!land||m===WATER||HGT[i]>=2||(o&&!soft))return false;rec();HGT[i]++;if(soft)OBJ[i]=0;break;
     case 'down':if(!HGT[i])return false;rec();HGT[i]--;break;
     case 'stair':if(o||m===WATER||!isFace(x,y))return false;rec();OBJ[i]=O_STAIR;break;
     case 'erase':if(o===O_FOOT||(PLACEO[o]&&PLACEO[o].foot[0]*PLACEO[o].foot[1]>1)){eraseStruct(x,y,st);break}if(o){rec();OBJ[i]=0}else if(m!==BASE[i]){rec();MAP[i]=BASE[i]}else return false;break;
-    case 'bench':if(!land||m===WATER||o||isFace(x,y)||benchLeft()<1)return false;rec();OBJ[i]=O_BENCH;break;
+    case 'bench':if(!land||m===WATER||(o&&!GRASSO(o))||isFace(x,y)||benchLeft()<1)return false;rec();OBJ[i]=O_BENCH;break;
     case 'reeds':if(o||isFace(x,y)||m===SEA)return false;rec();OBJ[i]=O_REED;break;
     case 'lotus':if(o||m!==WATER)return false;rec();OBJ[i]=O_LOTUS;break;
     case 'stones':if(o||!(m===WATER||(m===SEA&&DEPTH[i]<=2)))return false;rec();OBJ[i]=O_STONES;break;
@@ -1748,8 +1748,10 @@ function placedN(id){const h=SCX.home;if(!h)return 0;const o=MAT[id].o;let n=0;f
 const leftN=id=>((S.made&&S.made[id])||0)-placedN(id);
 function footTiles(r,x,y){const [w,h]=r.foot||[1,1],out=[];for(let j=0;j<h;j++)for(let i=0;i<w;i++)out.push([x+i,y-j]);return out}
 function anchorOf(x,y){for(let j=0;j<=2;j++)for(let i=0;i<=4;i++){const ax=x-i,ay=y+j,o=obj(ax,ay),r=PLACEO[o]||BIGO[o];if(r&&footTiles(r,ax,ay).some(([a,b])=>a===x&&b===y))return [ax,ay,r]}return null}
+// หญ้า/ดอกไม้ป่า/มอส = วางของทับได้ (หายไปเอง)
+function GRASSO(o){return o===O_TALL||o===O_FLOWER||o===O_MOSS||o===O_BELL||(typeof O_DRY!=='undefined'&&o===O_DRY)}
 function placeAt(id,x,y,st){const r=MAT[id];if(leftN(id)<1)return false;const t=footTiles(r,x,y),h0=hgt(x,y);
-  for(const [a,b] of t){if(!inb(a,b))return false;const j=a+b*MW,m=MAP[j];if(m===SEA||m===WATER||OBJ[j]||isFace(a,b)||HGT[j]!==h0||st.has(j))return false}
+  for(const [a,b] of t){if(!inb(a,b))return false;const j=a+b*MW,m=MAP[j];if(m===SEA||m===WATER||(OBJ[j]&&!GRASSO(OBJ[j]))||isFace(a,b)||HGT[j]!==h0||st.has(j))return false}
   for(const [a,b] of t){const j=a+b*MW;st.set(j,[MAP[j],HGT[j],OBJ[j]]);OBJ[j]=O_FOOT;markDirty(a,b)}OBJ[x+y*MW]=r.o;return true}
 function eraseStruct(x,y,st){let ax=x,ay=y,r=PLACEO[obj(x,y)];if(obj(x,y)===O_FOOT){const a=anchorOf(x,y);if(!a){const i=x+y*MW;st.set(i,[MAP[i],HGT[i],OBJ[i]]);OBJ[i]=0;markDirty(x,y);return true}[ax,ay,r]=a}
   for(const [a,b] of footTiles(r,ax,ay)){if(!inb(a,b))continue;const j=a+b*MW;if(!st.has(j))st.set(j,[MAP[j],HGT[j],OBJ[j]]);OBJ[j]=0;markDirty(a,b)}return true}
@@ -4313,6 +4315,7 @@ if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
 const NEWS=[['wool',['เกาะบ้านมีไก่ เป็ด แพะ แกะ เดินเล่นตั้งแต่แรก · สร้างเล้า/คอกแล้วมันจะย้ายเข้าไปอยู่ · คอกได้ทั้งนมและขนแกะ (ใช้ทอผ้าได้)','Hens, ducks, goats and sheep now roam your island · build a coop or pen and they move in · the pen gives milk and wool (for weaving)']],
+  ['fence',['วางของทับหญ้า ดอกไม้ป่า และมอสได้เลย ไม่ต้องถอนก่อน','You can now place things right on top of grass, wildflowers and moss']],
   ['hut',['ดูจุดวางก่อนวาง: เขียว = วางได้ แดง = ติดของ · บอกขนาดกี่ช่อง แล้วกด "วางตรงนี้"','Preview before placing: green = fits, red = blocked · shows the size, then tap "Place here"']],
   ['book',['สมุดสร้าง: กด "กลับ" จากหน้าของ จะกลับไปสารบัญ','Build book: "Back" from a page returns to the contents']],
   ['anchor',['แผนที่ทะเล: แตะเกาะ เรือจะแล่นไปเอง (แตะทะเลเพื่อบังคับเอง)','Sea map: tap an island and the boat sails there (tap the sea to steer)']],
@@ -4400,11 +4403,11 @@ function tileOK(tool,x,y){if(!inb(x,y))return false;const i=x+y*MW,m=MAP[i],o=OB
     case 'bridge':return !o&&(m===WATER||(m===SEA&&DEPTH[i]<=3));case 'up':return land&&m!==WATER&&HGT[i]<2&&soft;case 'down':return HGT[i]>0;
     case 'stair':return !o&&m!==WATER&&f;case 'erase':return !!o||m!==BASE[i];case 'reeds':return !o&&!f&&m!==SEA;case 'lotus':case 'trap':return !o&&m===WATER;
     case 'stones':return !o&&(m===WATER||(m===SEA&&DEPTH[i]<=2));case 'trellis':return m===SOIL&&!o;case 'bamb':return (m===GRASS||m===SAND)&&!o&&!f;
-    default:return land&&m!==WATER&&!o&&!f}}
+    default:return land&&m!==WATER&&(!o||GRASSO(o))&&!f}}
 // ช่องทั้งหมดที่ของชิ้นนี้จะใช้ + วางได้ไหม + เหตุผล
 function fpOf(tool,x,y){if(ghostTool(tool)){const r=MAT[tool],[w,h]=r.foot||[1,1],h0=hgt(x,y);let why='';
-    const t=footTiles(r,x,y).map(([a,b])=>{let ok=inb(a,b);if(ok){const j=a+b*MW,m=MAP[j];ok=!(m===SEA||m===WATER||OBJ[j]||isFace(a,b)||HGT[j]!==h0);
-      if(!ok&&!why)why=OBJ[j]?L('ทับของที่มีอยู่','Something is in the way'):(m===SEA||m===WATER)?L('ทับน้ำ','On water'):L('พื้นไม่เรียบ (ต่างระดับ)','Uneven ground')}else if(!why)why=L('ออกนอกเกาะ','Off the island');return [a,b,ok]});
+    const t=footTiles(r,x,y).map(([a,b])=>{let ok=inb(a,b);if(ok){const j=a+b*MW,m=MAP[j];ok=!(m===SEA||m===WATER||(OBJ[j]&&!GRASSO(OBJ[j]))||isFace(a,b)||HGT[j]!==h0);
+      if(!ok&&!why)why=(OBJ[j]&&!GRASSO(OBJ[j]))?L('ทับของที่มีอยู่','Something is in the way'):(m===SEA||m===WATER)?L('ทับน้ำ','On water'):L('พื้นไม่เรียบ (ต่างระดับ)','Uneven ground')}else if(!why)why=L('ออกนอกเกาะ','Off the island');return [a,b,ok]});
     let ok=t.every(q=>q[2]);if(leftN(tool)<1){ok=false;why=L('ไม่มีของชิ้นนี้แล้ว','None left');t.forEach(q=>q[2]=false)}
     if(ok&&tool==='wheel'&&typeof waterNb==='function'&&!waterNb(x,y)){ok=false;why=L('ต้องอยู่ติดน้ำ','Must be next to water')}
     return {t,ok,w,h,why}}
