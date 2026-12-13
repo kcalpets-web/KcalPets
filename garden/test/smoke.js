@@ -129,7 +129,7 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   phase='fire';await E(()=>{for(const m of ['wood','clay','pebble','charcoal','brick','pottery','plank','rope'])__g2.gainMat(m,30)});
   for(const id of ['ckiln','kiln']){await E(id=>__g32.startSite(id),id);await W(300);
     const fk=await E(id=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=px+i+(py+j)*G.MW;if(G.MAP[q]===2&&!G.OBJ[q]){__g2.stroke(id,[[px+i,py+j]],1);const k=(px+i)+','+(py+j);if(G.S.sites[k])return k}}return null},id);
-    await W(300);await close();
+    await p.click('#pdone');await W(400);await close();
     if(!fk){bad(phase,id+' วางไม่ได้ '+await E(id=>JSON.stringify({ch:__g32.chainOK(id),scn:__g31.SCN,pend:__g31.S.pend,pm:__g2.PM&&__g2.PM.on}),id));continue}await E(k=>{if(__g31.S.sites[k])__g32.siteAdd(k)},fk);
     await E(()=>{for(const k in __g31.S.sites)if(__g31.S.sites[k].end)__g31.S.sites[k].end=Date.now()-1});await W(2500);await skipCut();await W(300);await close();
     const f=await E(k=>{const [x,y]=k.split(',').map(Number);return __g39.stnAt(x,y)},fk);
