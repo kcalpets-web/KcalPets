@@ -4418,7 +4418,8 @@ function fpBox(t,ok){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [x,y] of t){a=Math.
 let GH=null;   // {tool,x,y,drag}
 function fpDraw(){if(GH&&(GH.tool!==PM.tool||!PM.on)){ghClear()}
   if(GH){const f=fpOf(GH.tool,GH.x,GH.y);let a=1e9,b=1e9,c=-1e9;for(const [x,y] of f.t){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x)}const W0=(c-a+1)*TS;
-    const ic=MSP[GH.tool];if(ic){g.globalAlpha=.8;const s=Math.min(2,Math.max(1,Math.floor(W0/ic.width)));g.drawImage(ic,Math.round(a*TS+W0/2-ic.width*s/2),Math.round(b*TS+TS*f.h/2-ic.height*s/2),ic.width*s,ic.height*s);g.globalAlpha=1}
+    let drew=false;try{const L2=[],o2=MAT[GH.tool].o;if(o2){drawObj11(GH.x,GH.y,o2,L2,light());if(L2.length){g.globalAlpha=.62;L2.sort((p,q)=>p[0]-q[0]).forEach(q=>q[1]());g.globalAlpha=1;drew=true}}}catch(e){g.globalAlpha=1}
+    const ic=!drew&&MSP[GH.tool];if(ic){g.globalAlpha=.8;const s=Math.min(2,Math.max(1,Math.floor(W0/ic.width)));g.drawImage(ic,Math.round(a*TS+W0/2-ic.width*s/2),Math.round(b*TS+TS*f.h/2-ic.height*s/2),ic.width*s,ic.height*s);g.globalAlpha=1}
     for(const [x,y,ok] of f.t)fpTile(x,y,ok);const [X,Y,W]=fpBox(f.t,f.ok);
     fpLabel(X+W/2,Y-3,`${f.w}×${f.h}`,f.ok);ghUI(f);return}
   if(PM.hover&&PM.stroke&&!ghostTool(PM.tool)){const [hx,hy]=PM.hover,f=fpOf(PM.tool,hx,hy);for(const [x,y,ok] of f.t)fpTile(x,y,ok);fpBox(f.t,f.ok)}}
