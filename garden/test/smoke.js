@@ -101,13 +101,14 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   if(!await p2.evaluate(()=>__g2.S.pet&&__g2.S.pet.name==='Old'))bad(phase,'โหลดเซฟเก่าไม่ได้');
   await p2.evaluate(()=>{__g2.rain=false;__g2.hour=10;__g2.useScene('home')});await p2.waitForTimeout(1500);
   // เซฟเก่าที่มีเกาะแล้ว: กดพู่กัน → ถาม → แก้ต่อ → เสร็จ → ถาม → ยืนยัน
-  phase='legacy-lock';await p2.evaluate(l=>{localStorage.setItem('tinygarden2_save',JSON.stringify({v:1,lang:l,pet:{kind:'dog',breed:'shiba',name:'Old'},look:{skin:0,hair:0,fit:0},found:{shell:1},map:null,firstDay:'old'}))},LANG);await p2.reload();await p2.waitForTimeout(2500);
-  await p2.evaluate(()=>{for(let k=0;k<6;k++){const b=document.querySelector('#dlg.on .acts button:last-child');if(b)b.click()}});
-  await p2.click('#brush');await p2.waitForTimeout(300);await p2.click('#dlg.on .acts button:first-child');await p2.waitForTimeout(300);
-  if(!await p2.evaluate(()=>__g2.PM.on))bad(phase,'แก้ต่อแล้วควรเข้าโหมดพู่กัน');
-  await p2.click('#pdone');await p2.waitForTimeout(300);await p2.click('#dlg.on .acts button:last-child');await p2.waitForTimeout(500);
-  if(!await p2.evaluate(()=>__g31.S.isleLocked===1&&!__g2.PM.on))bad(phase,'ยืนยันแล้วควรล็อก');
+  phase='legacy-lock';await p2.close();const p3=await ctx.newPage();p3.on('pageerror',e=>bad(phase,'pageerror: '+e.message));
+  await p3.addInitScript(l=>{if(!sessionStorage.getItem('ll')){sessionStorage.setItem('ll',1);localStorage.setItem('tinygarden2_save',JSON.stringify({v:1,lang:l,pet:{kind:'dog',breed:'shiba',name:'Old'},look:{skin:0,hair:0,fit:0},found:{shell:1},map:null,firstDay:'old'}))}},LANG);await p3.goto(URL);await p3.waitForTimeout(2500);
+  await p3.evaluate(()=>{for(let k=0;k<6;k++){const b=document.querySelector('#dlg.on .acts button:last-child');if(b)b.click()}});
+  await p3.click('#brush');await p3.waitForTimeout(300);await p3.click('#dlg.on .acts button:first-child');await p3.waitForTimeout(300);
+  if(!await p3.evaluate(()=>__g2.PM.on))bad(phase,'แก้ต่อแล้วควรเข้าโหมดพู่กัน');
+  await p3.click('#pdone');await p3.waitForTimeout(300);await p3.click('#dlg.on .acts button:last-child');await p3.waitForTimeout(500);
+  if(!await p3.evaluate(()=>__g31.S.isleLocked===1&&!__g2.PM.on))bad(phase,'ยืนยันแล้วควรล็อก');
   // แนวนอน
-  phase='landscape';await p2.setViewportSize({width:844,height:390});await p2.waitForTimeout(800);await p2.evaluate(()=>__g2.openSheet('craft'));await p2.waitForTimeout(400);await p2.screenshot({path:`${OUT}/${LANG}-04-land.png`});
+  phase='landscape';await p3.setViewportSize({width:844,height:390});await p3.waitForTimeout(800);await p3.evaluate(()=>__g2.openSheet('craft'));await p3.waitForTimeout(400);await p3.screenshot({path:`${OUT}/${LANG}-04-land.png`});
   await ctx.close();await b.close();
   console.log(`\n${LANG}: ${problems.length?problems.length+' ปัญหา':'ผ่าน'}`);fs.writeFileSync(`${OUT}/${LANG}-problems.txt`,problems.join('\n'));process.exit(problems.length?1:0)})().catch(e=>{console.error('CRASH',phase=e.message);process.exit(2)});
