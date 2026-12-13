@@ -1020,7 +1020,7 @@ function saveMap(){const s=n=>{let o='';for(let i=0;i<n.length;i+=1000)o+=String
 function loadMap(){const m=S.map;MAP.set(BASE);HGT.fill(0);OBJ.fill(0);if(!m||m.w!==MW||m.h!==MH)return;
   for(let i=0;i<MW*MH;i++){MAP[i]=(m.g.charCodeAt(i)-48)||0;HGT[i]=(m.z.charCodeAt(i)-48)||0;OBJ[i]=(m.o.charCodeAt(i)-48)||0;if(BASE[i]===SEA&&MAP[i]!==SEA)MAP[i]=SEA}}
 function paintMode(on){PM.on=on;PM.stroke=null;P.path=[];mark=null;$('pbar').classList.toggle('on',on);$('brush').classList.toggle('act',on);$('tip').classList.remove('on');
-  if(on){paintUI();if(!S.ptip){S.ptip=1;toast(L('ลากนิ้วเพื่อวาด · สองนิ้วเลื่อน/ซูม','Drag to paint · two fingers to move/zoom'),3200)}}
+  if(on){paintUI();if(!S.ptip&&hintOn('teach')){S.ptip=1;toast(L('ลากนิ้วเพื่อวาด · สองนิ้วเลื่อน/ซูม','Drag to paint · two fingers to move/zoom'),3200)}}
   else{camTo(true);save();toast(L('บันทึกเกาะแล้ว','Island saved'))}sfx('tap')}
 function paintUI(){const el=$('ptools');if(!el.dataset.built||el.dataset.lang!==S.lang){el.dataset.built=1;el.dataset.lang=S.lang;
     el.innerHTML=TOOLS.filter(t2=>(!t2.need||found(t2.need))&&(!t2.inv||((S.made&&S.made[t2.id])||0)>0)).map(t2=>`<button class="tb" data-tool="${t2.id}"><img src="${icon('t_'+t2.id,3)}" alt=""><span>${L(t2.th,t2.en)}</span></button>`).join('');
@@ -1280,7 +1280,7 @@ function goScene(id,place){if(fading)return;fading=true;$('fade').classList.add(
 function setSail(){const from=SCN,ang=Math.atan2(DOCK[1]/TS-MH/2,DOCK[0]/TS-MW/2),moved=(S.dockBy||{})[from]!=null;S.sailed=1;goScene('sea',()=>{const I=ISLE[from];
     if(!moved){P.x=I.dock[0];P.y=I.dock[1]+22}else{const ca=Math.cos(ang),sa=Math.sin(ang);let r=1;while(r<20&&at(Math.round(I.cx+ca*r*I.rx/8),Math.round(I.cy+sa*r*I.ry/8))!==SEA)r+=.25;r+=2.2;P.x=(I.cx+ca*r*I.rx/8)*TS+8;P.y=(I.cy+sa*r*I.ry/8)*TS+8}
     P.dir='d';SAIL.vx=0;SAIL.vy=0;S.boatAt='sea'});
-  if(!S.seaTip){S.seaTip=1;setTimeout(()=>toast(L('แตะค้างที่ทะเลเพื่อแล่นเรือไปทางนั้น','Hold a finger on the sea to sail that way'),3600),700)}}
+  if(!S.seaTip&&hintOn('teach')){S.seaTip=1;setTimeout(()=>toast(L('แตะค้างที่ทะเลเพื่อแล่นเรือไปทางนั้น','Hold a finger on the sea to sail that way'),3600),700)}}
 function landAt(id,ang){goScene(id,()=>{S.dockBy=S.dockBy||{};if(ang!=null){S.dockBy[id]=ang;dockAt(ang);Object.assign(SCX[id],{DOCK,LAND})}P.x=LAND[0];P.y=LAND[1];P.dir='d';S.boatAt=id});
   if(id!=='home'&&!(S.visited&&S.visited[id])){S.visited=S.visited||{};S.visited[id]=1;setTimeout(()=>toast(L(`มาถึง${nm(ISLE[id])}! เกาะนี้มีของให้ค้นพบ ${isleItems(id).length} อย่าง`,`Welcome to ${nm(ISLE[id])}! ${isleItems(id).length} things to discover here`),3600),700)}}
 /* เรือ */
@@ -3463,7 +3463,7 @@ let DIGT=null;
     // แตะครั้งแรก = เดิน/ตกปลาตามปกติ · แตะช่องเดิมซ้ำ (ภายใน 10 วิ) = ตัวเลือกขุด/ถม
     const rep=DIGT&&DIGT.x===tx&&DIGT.y===ty&&Date.now()-DIGT.t<1e4;DIGT={x:tx,y:ty,t:Date.now()};
     if(at(tx,ty)===WATER&&!obj(tx,ty)&&inv('dirt')>0){if(!rep)return g0(tx,ty);DIGT=null;if(FISH.st!=='idle')endFish();P.path=[];P.act=null;tilePop(tx,ty,[{ic:icT('dirt'),t:L('ถมดิน','Fill'),f:()=>goDo(tx,ty,0,'fill')}]);return true}
-    if(hasTool('shovel')&&digOK(tx,ty,'dig')&&!obj(tx,ty)){if(!rep){if(!S.digHint){S.digHint=1;save();setTimeout(()=>toast(L('แตะช่องเดิมซ้ำเพื่อขุดดิน','Tap the same spot again to dig'),2600),300)}return g0(tx,ty)}
+    if(hasTool('shovel')&&digOK(tx,ty,'dig')&&!obj(tx,ty)){if(!rep){if(hintOn('teach')&&!S.dug1&&Date.now()-(S.digHintT||0)>45000){S.digHintT=Date.now();setTimeout(()=>toast(L('แตะช่องเดิมซ้ำเพื่อขุดดิน','Tap the same spot again to dig'),2600),300)}return g0(tx,ty)}
       DIGT=null;tilePop(tx,ty,[{ic:icT('shovel'),t:L('ขุดดิน','Dig'),f:()=>goDo(tx,ty,0,'dig')}]);return true}
 }
   return g0(tx,ty)}}
@@ -4237,7 +4237,7 @@ const FALLAUTO=new Map();   // แอ่งน้ำที่เกิดเอ�
     for(const i of ks){const x=i%MW,y=(i/MW)|0;if(!isFall(x,y)||at(x,y-1)===WATER)continue;bad++;
       const back=j=>{const v=st.get(j);MAP[j]=v[0];HGT[j]=v[1];OBJ[j]=v[2];st.delete(j);markDirty(j%MW,(j/MW)|0)};back(i);
       for(const [j,src] of [...FALLAUTO])if(src===i&&st.has(j))back(j)}
-    if(bad&&!S.fallHint){S.fallHint=1;toast(L('น้ำตก: วาดทางน้ำบนที่สูงให้ถึงขอบหน้าผาก่อน แล้วลากลงมา','Waterfall: paint water on the high ground up to the cliff edge, then drag down'),4200)}
+    if(bad&&!S.fallHint&&hintOn('teach')){S.fallHint=1;toast(L('น้ำตก: วาดทางน้ำบนที่สูงให้ถึงขอบหน้าผาก่อน แล้วลากลงมา','Waterfall: paint water on the high ground up to the cliff edge, then drag down'),4200)}
     else if(bad)toast(L('ต้องมีทางน้ำอยู่บนหน้าผาก่อน','There must be water above the cliff first'),2200)}
   FALLAUTO.clear();return se(cancel)}}
 // ภาพนิ่งบนแผนที่: สายน้ำแทนหินหน้าผา + ฟองที่ฐาน
@@ -4256,6 +4256,42 @@ function drawFalls(x0,x1,y0,y1){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){i
   for(let k=0;k<9;k++){const h=hh(x*31+y*7+k*17),ph=(T*1.6+h/97)%1,fx=l-2+(h>>3)%Math.max(1,r-l+4),dx=((h>>5)&1?1:-1)*Math.round(ph*4),fy=bot+1-Math.round(Math.sin(ph*Math.PI)*7),s=ph<.4?2:1;
     g.fillStyle=`rgba(255,255,255,${(.95*(1-ph*.8)).toFixed(2)})`;g.fillRect(fx+dx,fy,s,s)}}}
 window.__g46={isFall,drawFalls,fallNear:()=>fallNear(),hgt,isFace,at,get P(){return P}};
+/* ===== a47 · ตั้งค่าคำแนะนำ 4 กลุ่ม (S.hints[k]=0 คือปิด · ค่าเริ่มต้นเปิด) · tip = แถบล่างจอ · teach = ข้อความสอนครั้งแรก · dot = จุดแดง/ปุ่มเด้ง · wish = สิ่งที่อยากทำแบบเต็ม (ผูกกับ S.wishMin)
+   + คำอธิบายเครื่องมือวาดเกาะ (เลือกครั้งแรก / แตะค้าง) + สอนขุดซ้ำจนขุดสำเร็จครั้งแรก ===== */
+const HINTK=['tip','teach','dot','wish'];
+function hintOn(k){if(!S)return true;if(k==='wish')return !S.wishMin;return !S.hints||S.hints[k]!==0}
+function hintSet(k,v){if(k==='wish'){S.wishMin=!v;try{wishUI(1)}catch(e){}}else{S.hints=S.hints||{};S.hints[k]=v?1:0}hintApply();save()}
+function hintApply(){const a=$('app');if(!a||!S)return;a.classList.toggle('h-notip',!hintOn('tip'));a.classList.toggle('h-nodot',!hintOn('dot'))}
+{const st=document.createElement('style');st.textContent='#app.h-notip #tip{display:none!important}#app.h-nodot .dot{display:none!important}#app.h-nodot .bounce{animation:none!important}.hseg .btn{min-width:56px}.hhd{margin:16px 6px 6px}.hhd b{display:block;font-size:18px}.hhd small{opacity:.7;font-size:13px}.hall{display:flex;gap:8px;justify-content:center;margin:6px 0 10px}';document.head.appendChild(st)}
+const HINTT={tip:['แถบคำแนะนำล่างจอ','Tip bar','เช่น "แตะพื้นเพื่อเดิน"','e.g. "Tap the ground to walk"'],
+  teach:['สอนวิธีเล่น','How-to tips','ข้อความสอนครั้งแรก เช่น ขุดดิน ทำน้ำตก','First-time tips like digging or waterfalls'],
+  dot:['จุดแดงและปุ่มเด้ง','Red dots & bouncing','บอกว่ามีของใหม่','Show when something is new'],
+  wish:['สิ่งที่อยากทำ (แบบเต็ม)','Things to do (full)','ปิด = ย่อเหลือหัวข้อ แตะเพื่อเปิดดู','Off = folded, tap to open']};
+function hintRowsHTML(){const all=HINTK.every(hintOn);
+  return `<div class="hhd"><b>${L('คำแนะนำ','Hints')}</b><small>${L('เลือกเปิดหรือปิดได้ทีละอย่าง','Turn each one on or off')}</small></div>`+
+  HINTK.map(k=>{const on=hintOn(k),T=HINTT[k];return `<div class="row"><div class="tx"><b>${L(T[0],T[1])}</b><small>${L(T[2],T[3])}</small></div><div class="seg hseg"><button class="btn ${on?'y':'w'}" data-hnt="${k}:1">${L('เปิด','On')}</button><button class="btn ${on?'w':'y'}" data-hnt="${k}:0">${L('ปิด','Off')}</button></div></div>`}).join('')+
+  `<div class="hall"><button class="btn w" data-hall="${all?0:1}">${all?L('ปิดทั้งหมด','Turn all off'):L('เปิดทั้งหมด','Turn all on')}</button><button class="btn w" data-hre="1">${L('ดูคำแนะนำอีกครั้ง','Show tips again')}</button></div>`}
+$('shbody').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hnt],[data-hall],[data-hre]');if(!b)return;const d=b.dataset;sfx('tap');
+  if(d.hnt){const [k,v]=d.hnt.split(':');hintSet(k,v==='1')}
+  else if(d.hall){for(const k of HINTK)hintSet(k,d.hall==='1')}
+  else if(d.hre){for(const k of HINTK)hintSet(k,true);delete S.ptip;delete S.seaTip;delete S.fallHint;delete S.digHintT;S.tdSeen={};S.tip=0;$('tip').dataset.k='';save();toast(L('คำแนะนำจะขึ้นอีกครั้งตอนเล่น','Tips will show again as you play'),2400)}
+  refreshSheet()});
+// สอนขุดซ้ำจนขุดสำเร็จครั้งแรก
+{const d0=digDo;digDo=function(x,y,m){const ok=digOK(x,y,m);const r=d0(x,y,m);if(ok&&m==='dig'&&!S.dug1){S.dug1=1;save()}return r}}
+// คำอธิบายเครื่องมือวาดเกาะ
+const TDESC={water:['ทำบ่อ ลำธาร · ลากจากที่สูงลงหน้าผา = น้ำตก','Ponds and streams · drag over a cliff edge for a waterfall'],
+  up:['ยกพื้นสูงได้ 2 ชั้น · ขอบเป็นหน้าผา','Raise the ground up to 2 levels · edges become cliffs'],down:['ลดพื้นที่ยกไว้ลงทีละชั้น','Lower raised ground one level'],
+  stair:['วางบนหน้าผาให้เดินขึ้นลงได้ · วางชิดกันเป็นบันไดกว้าง','Place on a cliff to walk up and down · side by side makes wide stairs'],
+  bridge:['ข้ามน้ำหรือทะเลตื้น','Cross water or shallow sea'],stones:['หินก้าวข้ามน้ำตื้น','Step across shallow water'],
+  soil:['แปลงดินสำหรับปลูกผัก','Soil for growing crops'],path:['ทางเดินสวยๆ','A pretty path'],fence:['รั้วกั้น เดินผ่านไม่ได้','A fence · blocks the way'],
+  lotus:['วางบนน้ำเท่านั้น','Water only'],reeds:['วางริมน้ำหรือบนน้ำ','By or on the water'],erase:['ลบของ หรือคืนพื้นเดิม','Remove things or restore the ground']};
+function tdShow(id){const d=TDESC[id];if(!d)return;const tl=(TOOLS.find(t2=>t2.id===id)||{});toast(`${L(tl.th||'',tl.en||'')} · ${L(d[0],d[1])}`,3200)}
+$('ptools').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;const id=b.dataset.tool;if(PM.place||!TDESC[id])return;S.tdSeen=S.tdSeen||{};
+  if(!S.tdSeen[id]&&hintOn('teach')){S.tdSeen[id]=1;tdShow(id)}});
+{let lt=null;$('ptools').addEventListener('pointerdown',e=>{const b=e.target.closest('.tb');if(!b)return;clearTimeout(lt);lt=setTimeout(()=>{lt=null;tdShow(b.dataset.tool)},480)});
+  for(const ev of ['pointerup','pointercancel','pointerleave'])$('ptools').addEventListener(ev,()=>{clearTimeout(lt)});$('ptools').addEventListener('scroll',()=>clearTimeout(lt),{passive:true})}
+setTimeout(hintApply,0);
+window.__g47={hintOn,hintSet,hintApply,TDESC,tdShow};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -4363,6 +4399,7 @@ function refreshSheet(){if(!sheetKind)return;const b=$('shbody');$('backb').text
       <div class="row"><div class="tx"><b>${L('เสียงธรรมชาติ','Nature sounds')}</b><small>${L('คลื่น ลม ฝน นก จิ้งหรีด','Waves, wind, rain, birds, crickets')}</small></div>${volHTML('a',ambLv())}</div>
       <div class="row"><img class="ic" src="${kidIcon()}"><div class="tx"><b>${L('แต่งตัว','Outfit')}</b><small>${L('เปลี่ยนสีผิว ทรงผม และชุด','Change skin, hair and clothes')}</small></div><button class="btn y" data-look="1">${L('แต่งตัว','Change')}</button></div>
       <div class="row"><img class="ic" src="${petIcon(B)}"><div class="tx"><b>${escH(S.pet.name)}</b><small>${nm(B)} · ${L('ลูบหัวแล้ว','Pats')} ${S.pats||0}</small></div><button class="btn w" data-rename="1">${L('เปลี่ยนชื่อ','Rename')}</button></div>
+      ${hintRowsHTML()}
       <div class="row"><div class="tx"><b>${t('reset')}</b><small>v${VER}</small></div><button class="btn pink" data-reset="1">${t('reset')}</button></div>`}
   b.innerHTML=h;if(sheetKind==='map')drawMapC()}
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
