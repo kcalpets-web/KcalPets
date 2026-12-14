@@ -3330,7 +3330,7 @@ function waitRows(){const now=Date.now(),R=[];const row=(img,name,sub,left,cls)=
     if(o.st==='ripe')row(iconOf(o.c,3),n,L('เกาะบ้าน','Home island'),L('สุกแล้ว เก็บได้เลย','Ready to pick'),'ok');
     else if(o.st==='dry')row(iconOf(o.c,3),n,L('ดินแห้ง','Dry soil'),L('รดน้ำก่อน · แล้วอีก ','Water first · then ')+fmtLeft(o.ms),'wt');
     else row(iconOf(o.c,3),n,L('โตขั้นต่อไป','Next stage'),leftTx(o.ms))}
-  for(const k in S.sites||{}){const s=S.sites[k];if(!s.end&&s.need){const [a,b]=siteLeft(s);row(matIcon(s.id,3),L('ไซต์','Site: ')+nm(MAT[s.id]),L('รอใส่ของ','Needs materials'),`${a}/${b}`,'wt');continue}const ok=s.end<=now;row(matIcon(s.id,3),L('กำลังสร้าง','Building ')+nm(MAT[s.id]),L('เกาะบ้าน','Home island'),ok?L('เสร็จแล้ว!','Done!'):leftTx(s.end-now),ok?'ok':'')}
+  for(const k in S.sites||{}){const s=S.sites[k];if(!s.end&&s.need){const [a,b]=siteLeft(s);row(matIcon(s.id,3),L('ไซต์','Site: ')+nm(MAT[s.id]),L('รอใส่ของ','Needs materials'),`${a}/${b}`,'wt');continue}const ok=s.end<=now;row(matIcon(s.id,3),(s.raze?L('กำลังรื้อ','Taking down '):L('กำลังสร้าง','Building '))+nm(MAT[s.id]),L('เกาะบ้าน','Home island'),ok?L('เสร็จแล้ว!','Done!'):leftTx(s.end-now),ok?'ok':'')}
   if(S.sailEnd&&!(S.tools&&S.tools.sail))row(matIcon('sail',3),L('ติดใบเรือ','Fitting the sail'),'',S.sailEnd<=now?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTx(S.sailEnd-now),S.sailEnd<=now?'ok':'');
   if(S.compEnd)row(matIcon('sail',3),L('ติดเข็มทิศดาว','Fitting the star compass'),'',S.compEnd<=now?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTx(S.compEnd-now),S.compEnd<=now?'ok':'');
   try{for(const r of regrowRows())R.push(r)}catch(e){}
@@ -4555,6 +4555,41 @@ function faUnstick(){if(SCN!=='home')return;for(const a of FA){if(a.home||a.gone
   for(let r=1;r<=6&&!best;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const x=(tx+i)*TS+8,y=(ty+j)*TS+12;if(!faOK(a,x,y))continue;if(a.k!=='duck'&&MAP[(tx+i)+(ty+j)*MW]!==GRASS&&r<4)continue;const d=i*i+j*j;if(d<bd){bd=d;best=[x,y]}}
   if(best){a.x=best[0];a.y=best[1];a.tx=null;a.w=.5;if(Math.hypot(a.ax-a.x,a.ay-a.y)>5*TS){a.ax=a.x;a.ay=a.y}try{part('puff',a.x,a.y-6,{vy:-6,life:.8,c:'rgba(240,235,225,.8)'})}catch(e){}}}}
 setInterval(()=>{try{faUnstick()}catch(e){}},700);
+/* ===== a59 · รื้อถอน: ยางลบบนอาคารที่สร้างเสร็จ → ยืนยัน → นั่งร้านถอยหลัง (ครึ่งเวลาสร้าง ขั้นต่ำ 1 นาที) → ได้ของคืน 100% · บ้านรื้อไม่ได้ ===== */
+const razeMs=id=>Math.max(6e4,Math.round((BUILDT[id]||6e4)/2));
+function razeAnchor(x,y){if(SCN!=='home'||!inb(x,y))return null;const o=obj(x,y),an=BLD_O[o]?[x,y]:o===O_FOOT?anchorOf(x,y):null;if(!an)return null;const id=BLD_O[obj(an[0],an[1])];return id?{x:an[0],y:an[1],id}:null}
+function razeCollect(x,y){try{const o=obj(x,y),k=fk(x,y);let n=0;
+  if(o===O_COOP)n=prodState(k,EGG_MS,4).n;else if(o===O_PEN)n=prodState(k,MILK_MS,2).n;else if(o===O_HIVE)n=prodState(k,HONEY_MS,2).n;else if(o===O_COMP)n=compState(k).done;
+  if(n)farmUse(x,y,o)}catch(e){}}
+let razeT=0;
+function razeAsk(x,y){const a=razeAnchor(x,y);if(!a||Date.now()-razeT<900)return;razeT=Date.now();const {id}=a,k=a.x+','+a.y,r=MAT[id];
+  if(HOUSES.includes(id)){toast(L('บ้านรื้อไม่ได้ · อัปเกรดได้ในสมุดสร้าง','You can\'t take down your house · upgrade it in the build book'),2800);return}
+  const s=S.sites&&S.sites[k];if(s){if(s.raze)toast(L(`กำลังรื้อ${r.th}… อีก ${fmtLeft(s.end-Date.now())}`,`Taking down the ${r.en.toLowerCase()}… ${fmtLeft(s.end-Date.now())} left`),2600);return}
+  const back=Object.keys(r.need||{}).map(m=>`<span class="rzm"><img src="${iconG(m,2)}" alt="">${nmOf(m)} ×${r.need[m]}</span>`).join(' ');sfx('pop');
+  dialog(`<div class="found"><small>${L('รื้อถอน','Take down')}</small><img src="${bigURL(MSP[id],MSP[id].width>30?2:4)}" alt=""><b>${nm(r)}</b><p>${L(`ใช้เวลารื้อ ${fmtLeft(razeMs(id))} · ระหว่างนี้ใช้งานไม่ได้`,`Takes ${fmtLeft(razeMs(id))} · it won't work meanwhile`)}</p><p><small>${L('ได้ของคืนครบ','You get back')}: ${back}</small></p></div>`,
+    [[L('ยังก่อน','Not now'),'w',null],[L('รื้อ','Take down'),'y',()=>razeStart(a.x,a.y,id)]])}
+function razeStart(x,y,id){const k=x+','+y;if(S.sites&&S.sites[k])return;razeCollect(x,y);S.sites=S.sites||{};const d=razeMs(id);S.sites[k]={id,end:Date.now()+d,dur:d,raze:1};save();sfx('chop');
+  if(PM.on)paintMode(false);setTimeout(()=>toast(L(`เริ่มรื้อ${MAT[id].th}แล้ว · เสร็จในอีก ${fmtLeft(d)}`,`Taking down the ${MAT[id].en.toLowerCase()} · done in ${fmtLeft(d)}`),3000),120)}
+function razeFin(k){const s=S.sites[k];if(!s)return;delete S.sites[k];const [x,y]=k.split(',').map(Number),id=s.id,r=MAT[id];
+  if(obj(x,y)===r.o){eraseStruct(x,y,new Map());if(id==='pen'&&S.penBig)delete S.penBig[k];try{delete FARM()[fk(x,y)]}catch(e){}}
+  for(const m in r.need||{}){if(MAT[m])gainMat(m,r.need[m],x*TS+8,y*TS);else addInv(m,r.need[m])}
+  if(S.done&&S.done[id]>0)S.done[id]--;if(S.made&&S.made[id]>0)S.made[id]--;
+  try{saveMap()}catch(e){}save();try{faSpawn()}catch(e){}sfx('found');for(let i=0;i<12;i++)part('puff',x*TS+8+(Math.random()-.5)*30,y*TS+4,{vy:-10,vx:(Math.random()-.5)*20,life:.8,c:'rgba(235,225,205,.8)'});
+  toast(L(`รื้อ${r.th}เสร็จแล้ว · ได้ของคืนครบ`,`The ${r.en.toLowerCase()} is down · all materials returned`),3200)}
+{const bc=builtCut;builtCut=function(k){const s=S.sites&&S.sites[k];if(s&&s.raze)return razeFin(k);return bc(k)}}
+{const dsr=drawSite;drawSite=function(x,y,o,list,Lt,s){if(!s||!s.raze)return dsr(x,y,o,list,Lt,s);const now=Date.now(),left=Math.max(0,s.end-now);return dsr(x,y,o,list,Lt,{id:s.id,end:now+(s.dur-left),dur:s.dur})}}
+{const gr=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&S.sites)for(const [x,y] of [[tx,ty],[tx,ty+1],[tx,ty+2]]){const a=razeAnchor(x,y),s=a&&S.sites[a.x+','+a.y];
+    if(s&&s.raze){sfx('tap');toast(L(`กำลังรื้อ${MAT[s.id].th}… อีก ${fmtLeft(s.end-Date.now())}`,`Taking down the ${MAT[s.id].en.toLowerCase()}… ${fmtLeft(s.end-Date.now())} left`),2600);return true}}
+  return gr(tx,ty)}}
+// ยางลบบนอาคารที่สร้างเสร็จ = ถามรื้อ (ไม่ลบทันที)
+{const ar=applyTool;applyTool=function(tool,x,y,st){if(tool==='erase'&&PM.on){const a=razeAnchor(x,y);if(a&&(!S.sites||!S.sites[a.x+','+a.y]||S.sites[a.x+','+a.y].raze)){setTimeout(()=>razeAsk(x,y),30);return false}}return ar(tool,x,y,st)}}
+// ปุ่ม "รื้อ" ในหน้าสมุดสร้าง (มีที่สร้างเสร็จแล้ว · ไม่ใช่บ้าน)
+{const gp=gbPage;gbPage=function(){let h=gp();const r=gbList()[GB.i];if(r&&BUILDT[r.id]&&!HOUSES.includes(r.id)&&r.id!=='sail'&&S.done&&S.done[r.id]>0)
+    h=h.replace('<div class="gbnav">',`<p class="gbn sm rzh"><button class="btn w rzb" data-raze="${r.id}">${L('รื้อถอน…','Take one down…')}</button> ${L('ได้ของคืนครบ · ใช้เวลาครึ่งหนึ่งของเวลาสร้าง','all materials back · takes half the build time')}</p><div class="gbnav">`);return h}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-raze]');if(!b||!$('shbody').contains(b))return;e.stopPropagation();sfx('tap');placeMode('erase');
+  setTimeout(()=>toast(L('แตะอาคารที่จะรื้อ','Tap the building to take down'),3000),150)},true);
+{const st=document.createElement('style');st.textContent='.rzm{display:inline-flex;align-items:center;gap:2px;margin:0 4px 0 0;white-space:nowrap}.rzm img{width:16px;height:16px;image-rendering:pixelated}.rzh{display:flex;align-items:center;gap:8px;margin-top:8px}.rzb{flex:none;min-height:0;padding:4px 10px;font-size:13px}';document.head.appendChild(st)}
+window.__g59={razeAsk,razeStart,razeFin,razeMs,razeAnchor};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
