@@ -4603,11 +4603,13 @@ function faOut(id,x,y){const ks=Object.keys(FHOME).filter(k=>FHOME[k]===id);if(!
 window.__g59={faOut,razeAsk,razeStart,razeFin,razeMs,razeAnchor};
 /* ===== a60 · แผนที่เล็กมุมขวาบน (แทนปุ่มแผนที่) · ปักหมุด 3 หมุดต่อเกาะ · ป้ายเรือที่ขอบจอ ===== */
 {const st=document.createElement('style');st.textContent=`#mapb{display:none!important}
-#mm{pointer-events:auto;position:relative;flex-shrink:0;width:84px;height:96px;margin-left:-2px;border:3px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);background:#4ea4d6;overflow:hidden;cursor:pointer;padding:0}
+#mm{pointer-events:auto;position:relative;flex-shrink:0;width:90px;height:100px;margin:4px 0 0 -2px;border:0;background:none;padding:0;cursor:pointer}
+#mm .ring{position:absolute;left:0;top:0;width:90px;height:90px;border:3px solid var(--ink);border-radius:50%;box-shadow:0 3px 0 var(--ink);background:#4ea4d6;overflow:hidden;box-sizing:border-box}
 #mm canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
-#mm .lb{position:absolute;left:0;right:0;bottom:0;background:rgba(255,248,239,.93);border-top:2px solid var(--ink);font-size:10px;font-weight:800;text-align:center;padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-#mm .mn{position:absolute;right:3px;top:3px;width:20px;height:20px;border:2px solid var(--ink);border-radius:7px;background:#fff8ef;font-size:15px;line-height:14px;text-align:center;font-weight:900;color:var(--ink)}
-#mm.min{width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center}#mm.min canvas,#mm.min .lb,#mm.min .mn{display:none}#mm .mi{display:none;width:30px;height:30px;image-rendering:pixelated}#mm.min .mi{display:block}
+#mm .lb{position:absolute;left:50%;transform:translateX(-50%);bottom:0;max-width:96px;background:#fff8ef;border:2px solid var(--ink);border-radius:9px;font-size:10px;font-weight:800;text-align:center;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);line-height:15px}
+#mm .mn{position:absolute;left:-2px;top:2px;width:20px;height:20px;border:2px solid var(--ink);border-radius:50%;background:#fff8ef;font-size:14px;line-height:15px;text-align:center;font-weight:900;color:var(--ink)}
+#mm .nn{position:absolute;left:50%;top:-5px;transform:translateX(-50%);width:18px;height:18px;border:2px solid var(--ink);border-radius:50%;background:#ef5b63;color:#fff8ef;font-size:10px;font-weight:900;line-height:15px;text-align:center;font-family:sans-serif}
+#mm.min{width:44px;height:44px;margin-top:0;border:3px solid var(--ink);border-radius:50%;box-shadow:0 3px 0 var(--ink);background:var(--card);display:grid;place-items:center}#mm.min .ring,#mm.min .lb,#mm.min .mn,#mm.min .nn{display:none}#mm .mi{display:none;width:30px;height:30px;image-rendering:pixelated}#mm.min .mi{display:block}
 #app.painting #mm,#app.mmoff #mm{display:none}
 #boatea{position:absolute;z-index:3;width:42px;height:42px;margin:-21px 0 0 -21px;border:3px solid var(--ink);border-radius:50%;background:#fff8ef;box-shadow:0 2px 0 var(--ink);display:none;place-items:center;cursor:pointer}
 #boatea.on{display:grid}#boatea img{width:27px;image-rendering:pixelated;pointer-events:none}#boatea i{position:absolute;left:50%;top:50%;width:0;height:0;border-left:10px solid var(--ink);border-top:8px solid transparent;border-bottom:8px solid transparent;transform-origin:0 0;pointer-events:none}
@@ -4620,7 +4622,7 @@ const mpins=()=>{S.mpins=S.mpins||{};return S.mpins[SCN]=S.mpins[SCN]||[]};
 const boatHere=()=>!!(DOCK&&S.boatAt===SCN&&SCN!=='sea');
 HINTK.push('boat');HINTT.boat=['ป้ายเรือที่ขอบจอ','Boat marker at screen edge','บอกทางกลับไปที่เรือ','Points the way back to your boat'];
 // --- แผนที่เล็ก
-const mmEl=document.createElement('button');mmEl.id='mm';mmEl.setAttribute('aria-label','map');mmEl.innerHTML='<canvas width="200" height="228"></canvas><span class="mn">–</span><div class="lb"></div><img class="mi" alt="">';
+const mmEl=document.createElement('button');mmEl.id='mm';mmEl.setAttribute('aria-label','map');mmEl.innerHTML='<div class="ring"><canvas width="200" height="200"></canvas></div><span class="nn">N</span><span class="mn">–</span><div class="lb"></div><img class="mi" alt="">';
 $('hud').appendChild(mmEl);const mmC=mmEl.querySelector('canvas'),mmG=mmC.getContext('2d');
 let mmBase=null,mmBK='',mmBT=0;
 function mmBuild(){const c=mmBase&&mmBase.width===MW&&mmBase.height===MH?mmBase:mk(MW,MH),b=c.getContext('2d'),col={0:'#4ea4d6',1:'#f3dca2',2:'#96d67e',3:'#5cb0de',4:'#9a6744',5:'#e2c896'};
@@ -4632,14 +4634,14 @@ function mmDraw(){if(!S||!S.look||S.creating||!MAP){mmEl.style.visibility='hidde
   mmEl.classList.toggle('min',!!S.mmMin);mmEl.classList.toggle('bounce',!!(S.mapHint&&!S.mapSeen));
   const lb=sceneName(SCN);if(mmEl._lb!==lb){mmEl._lb=lb;mmEl.querySelector('.lb').textContent=lb;mmEl.querySelector('.mi').src=icon('isle',3)}
   if(S.mmMin)return;const now=Date.now();if(mmBK!==SCN+MW+'x'+MH||now-mmBT>1200){mmBK=SCN+MW+'x'+MH;mmBT=now;mmBuild()}
-  const R=SCN==='sea'?24:10,s=200/(2*R),px=P.x/TS,py=P.y/TS,ox=px-R,oy=py-104/s,g2=mmG;g2.imageSmoothingEnabled=false;g2.fillStyle=SCN==='sea'?'#4596cc':'#4ea4d6';g2.fillRect(0,0,200,228);
+  const R=SCN==='sea'?24:10,s=200/(2*R),px=P.x/TS,py=P.y/TS,ox=px-R,oy=py-R,g2=mmG;g2.imageSmoothingEnabled=false;g2.fillStyle=SCN==='sea'?'#4596cc':'#4ea4d6';g2.fillRect(0,0,200,200);
   g2.drawImage(mmBase,0,0,MW,MH,-ox*s,-oy*s,MW*s,MH*s);
   const its=mpins().map((p,i)=>[p[0]+.5,p[1]+.5,PINSP[MPC[i]],0]);if(boatHere())its.push([DOCK[0]/TS,DOCK[1]/TS,BOATI,1]);
   for(const [wx,wy,sp,isB] of its){const mx=(wx-ox)*s,my=(wy-oy)*s,near=Math.hypot(wx-px,wy-py)<2.2;
-    if(mx>12&&mx<188&&my>16&&my<184){const k2=isB?2.4:3,bob=!isB&&near?Math.round(Math.sin(T*6)*3)-3:0;g2.drawImage(sp,Math.round(mx-sp.width*k2/2),Math.round(my-sp.height*k2+(isB?8:2)+bob),sp.width*k2,sp.height*k2);continue}
-    const a=Math.atan2(my-104,mx-100),ex=100+Math.cos(a)*76,ey=98+Math.sin(a)*74;g2.save();g2.translate(ex,ey);g2.fillStyle='#fff8ef';g2.strokeStyle='#4a3428';g2.lineWidth=4;g2.beginPath();g2.arc(0,0,15,0,6.283);g2.fill();g2.stroke();
+    if(Math.hypot(mx-100,my-100)<74){const k2=isB?2.4:3,bob=!isB&&near?Math.round(Math.sin(T*6)*3)-3:0;g2.drawImage(sp,Math.round(mx-sp.width*k2/2),Math.round(my-sp.height*k2+(isB?8:2)+bob),sp.width*k2,sp.height*k2);continue}
+    const a=Math.atan2(my-100,mx-100),ex=100+Math.cos(a)*76,ey=100+Math.sin(a)*76;g2.save();g2.translate(ex,ey);g2.fillStyle='#fff8ef';g2.strokeStyle='#4a3428';g2.lineWidth=4;g2.beginPath();g2.arc(0,0,15,0,6.283);g2.fill();g2.stroke();
     const k2=isB?2:2.4;g2.drawImage(sp,-sp.width*k2/2,-sp.height*k2/2,sp.width*k2,sp.height*k2);g2.rotate(a);g2.fillStyle='#4a3428';g2.beginPath();g2.moveTo(24,0);g2.lineTo(16,-7);g2.lineTo(16,7);g2.fill();g2.restore()}
-  g2.save();g2.translate(100,104);g2.scale(.85,.85);mapFace(g2,0,0);g2.restore()}
+  g2.save();g2.translate(100,112);g2.scale(.85,.85);mapFace(g2,0,0);g2.restore()}
 mmEl.addEventListener('click',e=>{audioInit();if(e.target.closest('.mn')||S.mmMin){S.mmMin=!S.mmMin;save();sfx('tap');mmDraw();if(!S.mmMin||e.target.closest('.mn'))return}$('mapb').onclick()});
 // --- ป้ายเรือที่ขอบจอ
 const bea=document.createElement('div');bea.id='boatea';bea.innerHTML=`<img src="${bigURL(BOATI,3)}" alt=""><i></i>`;$('stage').appendChild(bea);
