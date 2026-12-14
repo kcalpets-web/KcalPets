@@ -4601,6 +4601,72 @@ function faOut(id,x,y){const ks=Object.keys(FHOME).filter(k=>FHOME[k]===id);if(!
   cv.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x0,e.clientY-lp.y0)>10)clr()});
   for(const ev of ['pointerup','pointercancel','pointerleave'])cv.addEventListener(ev,clr)}
 window.__g59={faOut,razeAsk,razeStart,razeFin,razeMs,razeAnchor};
+/* ===== a60 · แผนที่เล็กมุมขวาบน (แทนปุ่มแผนที่) · ปักหมุด 3 หมุดต่อเกาะ · ป้ายเรือที่ขอบจอ ===== */
+{const st=document.createElement('style');st.textContent=`#mapb{display:none!important}
+#mm{pointer-events:auto;position:relative;flex-shrink:0;width:84px;height:96px;margin-left:-2px;border:3px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);background:#4ea4d6;overflow:hidden;cursor:pointer;padding:0}
+#mm canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#mm .lb{position:absolute;left:0;right:0;bottom:0;background:rgba(255,248,239,.93);border-top:2px solid var(--ink);font-size:10px;font-weight:800;text-align:center;padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+#mm .mn{position:absolute;right:3px;top:3px;width:20px;height:20px;border:2px solid var(--ink);border-radius:7px;background:#fff8ef;font-size:15px;line-height:14px;text-align:center;font-weight:900;color:var(--ink)}
+#mm.min{width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center}#mm.min canvas,#mm.min .lb,#mm.min .mn{display:none}#mm .mi{display:none;width:30px;height:30px;image-rendering:pixelated}#mm.min .mi{display:block}
+#app.painting #mm,#app.mmoff #mm{display:none}
+#boatea{position:absolute;z-index:3;width:42px;height:42px;margin:-21px 0 0 -21px;border:3px solid var(--ink);border-radius:50%;background:#fff8ef;box-shadow:0 2px 0 var(--ink);display:none;place-items:center;cursor:pointer}
+#boatea.on{display:grid}#boatea img{width:27px;image-rendering:pixelated;pointer-events:none}#boatea i{position:absolute;left:50%;top:50%;width:0;height:0;border-left:10px solid var(--ink);border-top:8px solid transparent;border-bottom:8px solid transparent;transform-origin:0 0;pointer-events:none}
+#app.cutting #boatea,#app.painting #boatea{display:none}
+.mpin{margin:0 0 8px}.mpin p{display:flex;gap:6px;align-items:center;margin:0 0 6px;font-size:13px;font-weight:700}.mpin img{image-rendering:pixelated;width:12px}
+.mpin .row2{display:flex;gap:6px;flex-wrap:wrap}.mpin span{display:flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700;background:#fff8ef}.mpin span.off{opacity:.45}.mpin button{font-size:12px;padding:3px 10px}`;document.head.appendChild(st)}
+const MPC=['r','y','c'],PINSP={},BOATI=spr(["....k....","....kk...","....kwk..","....kwwk.","....kwwwk","....kkkkk","kkkkkkkkk","kbbbbbbbk",".kBBBBBk.","..kkkkk.."]);
+for(const c of MPC)PINSP[c]=spr(["..kkk..",".k"+c+c+c+"k.","k"+c+c+"w"+c+c+"k","k"+c+c+c+c+c+"k",".k"+c+c+c+"k.","..kBk..","..kBk..","...k..."]);
+const mpins=()=>{S.mpins=S.mpins||{};return S.mpins[SCN]=S.mpins[SCN]||[]};
+const boatHere=()=>!!(DOCK&&S.boatAt===SCN&&SCN!=='sea');
+HINTK.push('boat');HINTT.boat=['ป้ายเรือที่ขอบจอ','Boat marker at screen edge','บอกทางกลับไปที่เรือ','Points the way back to your boat'];
+// --- แผนที่เล็ก
+const mmEl=document.createElement('button');mmEl.id='mm';mmEl.setAttribute('aria-label','map');mmEl.innerHTML='<canvas width="200" height="228"></canvas><span class="mn">–</span><div class="lb"></div><img class="mi" alt="">';
+$('hud').appendChild(mmEl);const mmC=mmEl.querySelector('canvas'),mmG=mmC.getContext('2d');
+let mmBase=null,mmBK='',mmBT=0;
+function mmBuild(){const c=mmBase&&mmBase.width===MW&&mmBase.height===MH?mmBase:mk(MW,MH),b=c.getContext('2d'),col={0:'#4ea4d6',1:'#f3dca2',2:'#96d67e',3:'#5cb0de',4:'#9a6744',5:'#e2c896'};
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=x+y*MW;let cl=col[MAP[i]];if(MAP[i]===GRASS&&HGT[i])cl=HGT[i]>1?'#c4f0a8':'#aee894';const o=OBJ[i];
+    if(o===O_TREE||o===O_WILLOW||o===O_PALM)cl='#4f9a4c';if(o===O_PINE)cl='#2f6b3a';if(o===O_GIANT)cl='#dc4b55';if(MCOL[o])cl=MCOL[o];if(o===O_STONES||o===O_BRIDGE)cl='#b9a98e';if(isFace(x,y))cl='#9c7a56';
+    if(SCN==='sea'&&MAP[i]===SEA&&DEPTH[i]>3)cl='#4596cc';if(!FOG[i])cl=(x+y)%2?'#efe3c8':'#e6d8b8';b.fillStyle=cl;b.fillRect(x,y,1,1)}
+  mmBase=c}
+function mmDraw(){if(!S||!S.look||S.creating||!MAP){mmEl.style.visibility='hidden';return}mmEl.style.visibility='';
+  mmEl.classList.toggle('min',!!S.mmMin);mmEl.classList.toggle('bounce',!!(S.mapHint&&!S.mapSeen));
+  const lb=sceneName(SCN);if(mmEl._lb!==lb){mmEl._lb=lb;mmEl.querySelector('.lb').textContent=lb;mmEl.querySelector('.mi').src=icon('isle',3)}
+  if(S.mmMin)return;const now=Date.now();if(mmBK!==SCN+MW+'x'+MH||now-mmBT>1200){mmBK=SCN+MW+'x'+MH;mmBT=now;mmBuild()}
+  const R=SCN==='sea'?24:10,s=200/(2*R),px=P.x/TS,py=P.y/TS,ox=px-R,oy=py-104/s,g2=mmG;g2.imageSmoothingEnabled=false;g2.fillStyle=SCN==='sea'?'#4596cc':'#4ea4d6';g2.fillRect(0,0,200,228);
+  g2.drawImage(mmBase,0,0,MW,MH,-ox*s,-oy*s,MW*s,MH*s);
+  const its=mpins().map((p,i)=>[p[0]+.5,p[1]+.5,PINSP[MPC[i]],0]);if(boatHere())its.push([DOCK[0]/TS,DOCK[1]/TS,BOATI,1]);
+  for(const [wx,wy,sp,isB] of its){const mx=(wx-ox)*s,my=(wy-oy)*s,near=Math.hypot(wx-px,wy-py)<2.2;
+    if(mx>12&&mx<188&&my>16&&my<184){const k2=isB?2.4:3,bob=!isB&&near?Math.round(Math.sin(T*6)*3)-3:0;g2.drawImage(sp,Math.round(mx-sp.width*k2/2),Math.round(my-sp.height*k2+(isB?8:2)+bob),sp.width*k2,sp.height*k2);continue}
+    const a=Math.atan2(my-104,mx-100),ex=100+Math.cos(a)*76,ey=98+Math.sin(a)*74;g2.save();g2.translate(ex,ey);g2.fillStyle='#fff8ef';g2.strokeStyle='#4a3428';g2.lineWidth=4;g2.beginPath();g2.arc(0,0,15,0,6.283);g2.fill();g2.stroke();
+    const k2=isB?2:2.4;g2.drawImage(sp,-sp.width*k2/2,-sp.height*k2/2,sp.width*k2,sp.height*k2);g2.rotate(a);g2.fillStyle='#4a3428';g2.beginPath();g2.moveTo(24,0);g2.lineTo(16,-7);g2.lineTo(16,7);g2.fill();g2.restore()}
+  g2.save();g2.translate(100,104);g2.scale(.85,.85);mapFace(g2,0,0);g2.restore()}
+mmEl.addEventListener('click',e=>{audioInit();if(e.target.closest('.mn')||S.mmMin){S.mmMin=!S.mmMin;save();sfx('tap');mmDraw();if(!S.mmMin||e.target.closest('.mn'))return}$('mapb').onclick()});
+// --- ป้ายเรือที่ขอบจอ
+const bea=document.createElement('div');bea.id='boatea';bea.innerHTML=`<img src="${bigURL(BOATI,3)}" alt=""><i></i>`;$('stage').appendChild(bea);
+function beaUpd(){const on=S&&S.look&&!S.creating&&boatHere()&&hintOn('boat')&&!dlgOpen;if(!on){bea.classList.remove('on');return}
+  const r=$('stage').getBoundingClientRect(),vw=r.width,vh=r.height,sx=(DOCK[0]-cam.x)*SCALE,sy=(DOCK[1]-12-cam.y)*SCALE;
+  const top=S.mmMin?120:175,bot=vh-175,lft=30,rgt=vw-30;if(sx>-6&&sx<vw+6&&sy>40&&sy<vh-120){bea.classList.remove('on');return}
+  const cx=vw/2,cy=vh/2,a=Math.atan2(sy-cy,sx-cx),c=Math.cos(a),s=Math.sin(a);let t=1e9;if(c>0)t=Math.min(t,(rgt-cx)/c);if(c<0)t=Math.min(t,(lft-cx)/c);if(s>0)t=Math.min(t,(bot-cy)/s);if(s<0)t=Math.min(t,(top-cy)/s);
+  bea.style.left=(cx+c*t)+'px';bea.style.top=(cy+s*t)+'px';bea.querySelector('i').style.transform=`rotate(${a}rad) translate(25px,-8px)`;bea.classList.add('on')}
+bea.addEventListener('pointerdown',e=>{e.stopPropagation();if(!boatHere())return;const p=plan(Math.floor(LAND[0]/TS),Math.floor(LAND[1]/TS));if(p){P.path=p;P.act={k:'boat'};mark={x:LAND[0],y:LAND[1],a:1};sfx('tap')}});
+setInterval(()=>{try{mmDraw();beaUpd()}catch(e){}},120);
+// --- แผนที่ใหญ่: หมุด
+{const d0=drawMapC;drawMapC=function(){d0();const c=$('mapc');if(!c||!S)return;const b=c.getContext('2d'),k=c.width/MW;b.imageSmoothingEnabled=false;
+  if(boatHere())b.drawImage(BOATI,DOCK[0]/TS*k-11,DOCK[1]/TS*k-16,22,24);
+  mpins().forEach((p,i)=>b.drawImage(PINSP[MPC[i]],(p[0]+.5)*k-9,(p[1]+.5)*k-20,18,21));
+  const pf=P.x/TS*k,pfy=P.y/TS*k;mapFace(b,Math.round(pf),Math.round(pfy))}}
+{const m0=mapHTML;mapHTML=function(){const ps=mpins();
+  return `<div class="mpin"><p><img src="${bigURL(PINSP.r,2)}" alt="">${L('แตะค้างบนแผนที่เพื่อปักหมุด · แตะค้างที่หมุดเพื่อเอาออก','Hold on the map to drop a pin · hold a pin to remove it')}</p><div class="row2">${MPC.map((c,i)=>`<span class="${ps[i]?'':'off'}"><img src="${bigURL(PINSP[c],2)}" alt="">${ps[i]?L('หมุด '+(i+1),'Pin '+(i+1)):L('ว่าง','Empty')}</span>`).join('')}${ps.length?`<button class="btn w" data-mpclr="1">${L('ล้างหมุด','Clear pins')}</button>`:''}</div></div>`+m0()}}
+$('shbody').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mpclr]');if(!b)return;e.stopPropagation();S.mpins[SCN]=[];save();sfx('tap');refreshSheet()},true);
+{let lt=null,lp=null,ldone=0;
+ document.addEventListener('pointerdown',e=>{const c=e.target;if(!c||c.id!=='mapc')return;const r=c.getBoundingClientRect(),tx=Math.floor((e.clientX-r.left)/r.width*MW),ty=Math.floor((e.clientY-r.top)/r.height*MH);lp=[e.clientX,e.clientY];
+   clearTimeout(lt);lt=setTimeout(()=>{lt=null;ldone=Date.now();const ps=mpins(),i=ps.findIndex(p=>Math.hypot(p[0]-tx,p[1]-ty)<2.5);
+     if(i>=0){ps.splice(i,1);toast(L('เอาหมุดออกแล้ว','Pin removed'),1400)}else if(ps.length>=3){toast(L('ปักได้ 3 หมุดต่อเกาะ · แตะค้างที่หมุดเพื่อเอาออก','Up to 3 pins per island · hold a pin to remove it'),2400);return}else{ps.push([tx,ty]);toast(L('ปักหมุดแล้ว · ดูได้ที่แผนที่เล็ก','Pin dropped · see it on the mini map'),1600)}
+     try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}save();sfx('pop');refreshSheet()},500)},true);
+ const cancel=e=>{if(lt&&(e.type!=='pointermove'||Math.hypot(e.clientX-lp[0],e.clientY-lp[1])>10)){clearTimeout(lt);lt=null}};
+ for(const t of ['pointermove','pointerup','pointercancel','pointerleave'])document.addEventListener(t,cancel,true);
+ document.addEventListener('click',e=>{if(e.target&&e.target.id==='mapc'&&Date.now()-ldone<700){e.stopPropagation();e.preventDefault()}},true)}
+window.__g60={mmDraw,beaUpd,mpins,boatHere};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
