@@ -1461,7 +1461,7 @@ function animalAt(wx,wy){return AN.find(a=>a.st!=='hide'&&!a.hide&&Math.abs(a.x-
 function sniffTarget(){if(SCN==='sea')return null;let best=null,bd=1e9;for(const d of dropsHere()){if(d.sn||MAT[d.id]||found(d.id))continue;const x=d.x*TS+8,y=d.y*TS+12,dd=Math.hypot(x-P.x,y-P.y);
   if(dd<(112)&&dd<bd&&hgt(d.x,d.y)===hgt(Math.floor(P.x/TS),Math.floor(P.y/TS))){bd=dd;best=d}}return best}
 function petArrive(){if(pet.sniffD){const d=pet.sniffD;pet.sniffD=null;d.sn=1;pet.alert=2.6;pet.dir='d';sfx(S.pet.kind==='cat'?'meow':'woof');
-  toast(L(`${S.pet.name}ดมเจออะไรบางอย่าง!`,`${S.pet.name} sniffed something out!`),2400)}}
+  toast(L(`${S.pet.name} ดมเจออะไรบางอย่าง!`,`${S.pet.name} sniffed something out!`),2400)}}
 /* แผนที่ */
 function drawMapC(){const c=$('mapc');if(!c)return;const k=Math.max(2,Math.floor(Math.min(320/MW,400/MH)));c.width=MW*k;c.height=MH*k;const b=c.getContext('2d');
   const col={0:'#4ea4d6',1:'#f3dca2',2:'#96d67e',3:'#5cb0de',4:'#9a6744',5:'#e2c896'};
@@ -2067,7 +2067,7 @@ function bagHTML(){if(bagTab==='craft')bagTab='mat';const tabs=[['mat',L('วั
   else if(bagTab==='med'){const ms=MEDS.filter(m=>inv(m.id)>0);h+=ms.length?`<div class="cards">${ms.map(m=>`<div class="card"><img src="${bigURL(MSP[m.id],4)}" alt=""><b>${nm(m)}</b><small>× ${inv(m.id)}</small></div>`).join('')}</div>`:`<div class="note">${L('ยังไม่มียา · ดูวิธีทำในสมุดสร้าง หน้ายา','No remedies yet · see the Remedies pages of the build book')}</div>`}
   else if(bagTab==='wear'){h+=wardHTML()}
   else if(bagTab==='food'){const fs=FOODS.filter(f=>inv(f.id)>0);
-    const pf=PETFAV[S.pet.kind]||[];h+=fs.length?`<div class="cards">${fs.map(f=>`<div class="card fc">${pf.includes(f.id)?`<img class="fav" src="${icon('heart',2)}" alt="">`:''}<img src="${bigURL(MSP[f.id],4)}" alt=""><b>${nm(f)}</b><small>× ${inv(f.id)}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">${L(`แตะที่${S.pet.name}เพื่อป้อน`,`Tap ${S.pet.name} to feed`)}</div>`
+    const pf=PETFAV[S.pet.kind]||[];h+=fs.length?`<div class="cards">${fs.map(f=>`<div class="card fc">${pf.includes(f.id)?`<img class="fav" src="${icon('heart',2)}" alt="">`:''}<img src="${bigURL(MSP[f.id],4)}" alt=""><b>${nm(f)}</b><small>× ${inv(f.id)}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">${L(`แตะที่${S.pet.name} เพื่อป้อน`,`Tap ${S.pet.name} to feed`)}</div>`
       :`<div class="note">${L('ยังไม่มีอาหาร · ทำได้ที่กองไฟบนเกาะบ้าน (ดูสมุดสร้าง หน้าอาหาร)','No food yet · cook at a campfire at home (see the Food pages of the build book)')}</div>`}
   else{const ids=Object.keys(S.inv||{}).filter(k=>ITEM[k]&&ITEM[k].cat!=='animal'&&ITEM[k].cat!=='clue'&&inv(k)>0);
     h+=ids.length?`<div class="cards">${ids.map(k=>`<div class="card"><img src="${iconOf(k,4)}" alt=""><b>${nm(ITEM[k])}</b><small>× ${inv(k)}</small></div>`).join('')}</div><div class="note" style="margin-top:10px">${L('ผัก ปลา และของป่า ใช้ทำอาหารได้ · เปลือกหอย ไม้ลอยน้ำ ใช้คราฟได้','Crops, fish and wild finds are cooking ingredients · shells and driftwood are crafting materials')}</div>`:`<div class="note">${L('ยังไม่มีของ','Nothing yet')}</div>`}
@@ -2075,7 +2075,7 @@ function bagHTML(){if(bagTab==='craft')bagTab='mat';const tabs=[['mat',L('วั
 function feedPet(fid){if(inv(fid)<1)return;addInv(fid,-1);closeSheet();S.fedPet=(S.fedPet||0)+1;const fav=(PETFAV[S.pet.kind]||[]).includes(fid);
   pet.happy=2;pet.hop=.9;pet.mode='sit';pet.t=5;pet.dir='d';sfx(S.pet.kind==='cat'?'meow':'woof');setTimeout(()=>sfx('pet'),250);
   for(let k=0;k<(fav?6:3);k++)part('heart',pet.x+(k%3-1)*6,pet.y-12,{vy:-16-k*4,vx:(k%3-1)*6,life:1.3});
-  if(fav){S.petBoost=dayKey();toast(L(`${S.pet.name}ชอบมาก! วันนี้ดมหาของได้ไกลขึ้น`,`${S.pet.name} loves it! Their nose reaches further today`),3000)}else toast(L(`${S.pet.name}กินอร่อยเลย`,`${S.pet.name} enjoyed that`));save()}
+  if(fav){S.petBoost=dayKey();toast(L(`${S.pet.name} ชอบมาก! วันนี้ดมหาของได้ไกลขึ้น`,`${S.pet.name} loves it! Their nose reaches further today`),3000)}else toast(L(`${S.pet.name} กินอร่อยเลย`,`${S.pet.name} enjoyed that`));save()}
 // ---- สัตว์บาดเจ็บ (วันละตัว บนเกาะที่เคยไป) ----
 let hurtKey='';
 function markHurt(){const h=hurtToday();hurtKey=h.day+SCN+(h.done?1:0);let set=false;for(const a of AN){if(a.friend)continue;a.hurt=0;if(!set&&h.id&&!h.done&&SCN===h.isl&&a.id===h.id){a.hurt=1;set=true;a.st='idle';a.z=a.pz||0;a.hide=false}}}
@@ -2255,14 +2255,14 @@ const petSick=()=>false;
 function coldTick(){if(!S||!S.pet)return;if(S.petCold&&S.petCold!==dayKey())S.petCold=null;
   const dn=Math.floor(Date.now()/864e5);
   if(!S.petCold&&S.petCured!==dayKey()&&!firstDay()&&found('clay')&&rainNow()&&hh(dn*11+3)%100<40){S.petCold=dayKey();save();
-    toast(L(`${S.pet.name}เป็นหวัด จามฟุดฟิด · ดมหาของไม่ได้ · ชาสมุนไพรหม้อดินช่วยได้`,`${S.pet.name} caught a cold · too sniffly to sniff things out · clay-pot herb tea will help`),4200)}
+    toast(L(`${S.pet.name} เป็นหวัด จามฟุดฟิด · ดมหาของไม่ได้ · ชาสมุนไพรหม้อดินช่วยได้`,`${S.pet.name} caught a cold · too sniffly to sniff things out · clay-pot herb tea will help`),4200)}
   if(petSick()&&typeof pet!=='undefined'){const d=pet.dir==='l'?-1:1;for(let k=0;k<4;k++)part('puff',pet.x+d*5,pet.y-6,{c:'#ffffff',vx:d*(18+k*6),vy:-6+k*3,life:.5});pet.hop=.25;sfx('pop')}}
 setInterval(()=>{try{coldTick()}catch(e){}},7000);
 {const s0=sniffTarget;sniffTarget=function(){return petSick()?null:s0()}}
 {const f0=feedPet;feedPet=function(fid){if(fid!=='m_tea')return f0(fid);if(inv(fid)<1)return;addInv(fid,-1);closeSheet();
   pet.happy=2;pet.hop=.9;pet.mode='sit';pet.t=5;pet.dir='d';sfx(S.pet.kind==='cat'?'meow':'woof');for(let k=0;k<5;k++)part('heart',pet.x+(k%3-1)*6,pet.y-12,{vy:-16-k*4,vx:(k%3-1)*6,life:1.3});
-  if(petSick()){S.petCold=null;S.petCured=dayKey();toast(L(`${S.pet.name}หายหวัดแล้ว! จมูกกลับมาดมเก่งเหมือนเดิม`,`${S.pet.name} is over the cold! That nose is back to work`),3200)}else toast(L(`${S.pet.name}ดื่มชาอุ่น ๆ สบายตัวเลย`,`${S.pet.name} enjoyed a warm cup of tea`));save()}}
-function petPop(){const e=$('petpop'),fs=FOODS.filter(f=>inv(f.id)>0).concat(petSick()&&inv('m_tea')>0?[MAT.m_tea]:[]);if(!e||!fs.length){hidePetPop();if(petSick())toast(L(`${S.pet.name}เป็นหวัดอยู่ · ทำชาสมุนไพรหม้อดินให้หน่อยนะ`,`${S.pet.name} has a cold · make some clay-pot herb tea`));return}
+  if(petSick()){S.petCold=null;S.petCured=dayKey();toast(L(`${S.pet.name} หายหวัดแล้ว! จมูกกลับมาดมเก่งเหมือนเดิม`,`${S.pet.name} is over the cold! That nose is back to work`),3200)}else toast(L(`${S.pet.name} ดื่มชาอุ่น ๆ สบายตัวเลย`,`${S.pet.name} enjoyed a warm cup of tea`));save()}}
+function petPop(){const e=$('petpop'),fs=FOODS.filter(f=>inv(f.id)>0).concat(petSick()&&inv('m_tea')>0?[MAT.m_tea]:[]);if(!e||!fs.length){hidePetPop();if(petSick())toast(L(`${S.pet.name} เป็นหวัดอยู่ · ทำชาสมุนไพรหม้อดินให้หน่อยนะ`,`${S.pet.name} has a cold · make some clay-pot herb tea`));return}
   const pf=PETFAV[S.pet.kind]||[];
   e.innerHTML=fs.map(f=>`<button data-pfeed="${f.id}" aria-label="${nm(f)}"><img class="f" src="${bigURL(MSP[f.id],3)}" alt="">${pf.includes(f.id)?`<img class="h" src="${icon('heart',1)}" alt="">`:''}×${inv(f.id)}</button>`).join('');
   const st=$('stage'),r=cv.getBoundingClientRect(),sr=st.getBoundingClientRect();
@@ -3853,14 +3853,14 @@ function bagCards(ids,fn){return `<div class="cards">${ids.map(fn).join('')}</di
   const tabs=[['mat',L('วัตถุดิบ','Materials')],['eat',L('อาหาร·ยา','Food')],['place',L('ของวางได้','To place')]];
   let h=`<div class="tabs">${tabs.map(([k,n])=>`<button class="btn ${bagTab===k?'y':'w'}" data-bag="${k}">${n}</button>`).join('')}</div>`;
   const own=Object.keys(S.inv||{}).filter(k=>ITEM[k]&&!['animal','clue','recipe'].includes(ITEM[k].cat)&&!MAT[k]&&inv(k)>0);
-  if(bagTab==='mat'){h+=bagCards(MATS.filter(m=>seenMat(m.id)),m=>`<div class="card ${inv(m.id)?'':'un'}"><img src="${bigURL(MSP[m.id],4)}" alt=""><b>${nm(m)}</b><small>× ${inv(m.id)}</small></div>`);
+  if(bagTab==='mat'){if(!MATS.some(m=>seenMat(m.id))&&!own.some(k=>!EDIBLE.has(k)))h+=`<div class="note" style="margin:6px 0 0">${L('ยังไม่มีของในกระเป๋า · ลองแตะต้นไม้ ก้อนหิน หรือของบนหาดดูสิ','Nothing in your bag yet · try tapping a tree, a rock or something on the beach')}</div>`;h+=bagCards(MATS.filter(m=>seenMat(m.id)),m=>`<div class="card ${inv(m.id)?'':'un'}"><img src="${bigURL(MSP[m.id],4)}" alt=""><b>${nm(m)}</b><small>× ${inv(m.id)}</small></div>`);
     const oth=own.filter(k=>!EDIBLE.has(k));if(oth.length)h+=`<div class="bsub">${L('ของที่เก็บมา','Things you found')}</div>`+bagCards(oth,k=>`<div class="card"><img src="${iconOf(k,4)}" alt=""><b>${nm(ITEM[k])}</b><small>× ${inv(k)}</small></div>`);
     const tl=RECIPES.filter(r=>r.cc==='tool'&&!r.place&&hasTool(r.id));h+=`<div class="note" style="margin-top:12px">${L('เครื่องมือ','Tools')}: ${tl.length?tl.map(r=>nm(r)).join(' · '):L('ยังไม่มี · ดูวิธีทำในสมุดสร้าง','none yet · see the build book')}</div>`}
   else if(bagTab==='eat'){const pf=PETFAV[S.pet.kind]||[],fs=FOODS.filter(f=>inv(f.id)>0),ms=MEDS.filter(m=>inv(m.id)>0),ing=own.filter(k=>EDIBLE.has(k));
     if(fs.length)h+=`<div class="bsub">${L('อาหาร','Food')}</div>`+bagCards(fs,f=>`<div class="card fc">${pf.includes(f.id)?`<img class="fav" src="${icon('heart',2)}" alt="">`:''}<img src="${bigURL(MSP[f.id],4)}" alt=""><b>${nm(f)}</b><small>× ${inv(f.id)}</small></div>`);
     if(ms.length)h+=`<div class="bsub">${L('ยา','Remedies')}</div>`+bagCards(ms,m=>`<div class="card"><img src="${bigURL(MSP[m.id],4)}" alt=""><b>${nm(m)}</b><small>× ${inv(m.id)}</small></div>`);
     if(ing.length)h+=`<div class="bsub">${L('ของสด ใช้ทำอาหาร','Fresh ingredients')}</div>`+bagCards(ing,k=>`<div class="card"><img src="${iconOf(k,4)}" alt=""><b>${nm(ITEM[k])}</b><small>× ${inv(k)}</small></div>`);
-    h+=`<div class="note" style="margin-top:10px">${fs.length||ms.length?L(`แตะที่${S.pet.name}เพื่อป้อน · ยาใช้กับสัตว์ที่บาดเจ็บ`,`Tap ${S.pet.name} to feed · remedies are for hurt animals`):L('ทำอาหารที่กองไฟ · ทำยาที่เต็นท์ (ดูสมุดสร้าง)','Cook at the campfire · make remedies at the tent (see the build book)')}</div>`}
+    h+=`<div class="note" style="margin-top:10px">${fs.length||ms.length?L(`แตะที่${S.pet.name} เพื่อป้อน · ยาใช้กับสัตว์ที่บาดเจ็บ`,`Tap ${S.pet.name} to feed · remedies are for hurt animals`):L('ทำอาหารที่กองไฟ · ทำยาที่เต็นท์ (ดูสมุดสร้าง)','Cook at the campfire · make remedies at the tent (see the build book)')}</div>`}
   else{const ks=Object.keys(KIT).filter(id=>kitN(KIT[id].t)>0),ps=RECIPES.filter(r=>r.place&&!SITEI[r.id]&&leftN(r.id)>0);
     h+=ks.length||ps.length?`<div class="plist">${ks.map(id=>`<div class="prow"><img src="${bigURL(MSP[id],MSP[id].width>30?1:2)}" alt=""><b>${nm(MAT[id])}</b><small>× ${kitN(KIT[id].t)}</small><button class="btn y" data-placeit="${KIT[id].t}">${L('วาง','Place')}</button></div>`).join('')}${ps.map(r=>`<div class="prow"><img src="${bigURL(MSP[r.id],MSP[r.id].width>30?1:2)}" alt=""><b>${nm(r)}</b><small>× ${leftN(r.id)}</small><button class="btn y" data-placeit="${r.id}">${L('วาง','Place')}</button></div>`).join('')}</div>`
       :`<div class="note">${L('ยังไม่มีของวาง · ทำรั้ว ทางเดิน ต้นกล้า ฯลฯ ได้ในสมุดสร้าง หมวดตกแต่ง','Nothing to place yet · make fences, paths, saplings and more in the Decor pages of the build book')}</div>`}
@@ -4546,6 +4546,14 @@ function penAnimals(x,y,list){const L0=x*TS,T0=y*TS,F=[['goat',12,-2,0],['sheep'
   list.push([Y-30,()=>{castShadow(cx,by-2,50,14,Lt);ds(SP5.penB,cx,by)}]);
   penAnimals(x,y,list);
   list.push([Y,()=>{ds(SP5.penF,cx,by);if(SCN==='home'&&prodState(fk(x,y),MILK_MS,2).n)readyMark(cx+4,by-40)}])}}
+/* ===== a58 · ซ่อนป้าย "สิ่งที่อยากทำ" ตอนเปิดหน้าต่าง · สัตว์ที่ถูกวางของทับเดินออกมาเอง ===== */
+{const o0=openSheet;openSheet=function(k){o0(k);document.body.classList.add('shon')}}
+{const c0=closeSheet;closeSheet=function(){c0();document.body.classList.remove('shon')}}
+{const st=document.createElement('style');st.textContent='body.shon #wish{visibility:hidden}';document.head.appendChild(st)}
+function faUnstick(){if(SCN!=='home')return;for(const a of FA){if(a.home||a.gone||faOK(a,a.x,a.y))continue;const tx=Math.floor(a.x/TS),ty=Math.floor(a.y/TS);let best=null,bd=1e9;
+  for(let r=1;r<=6&&!best;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const x=(tx+i)*TS+8,y=(ty+j)*TS+12;if(!faOK(a,x,y))continue;if(a.k!=='duck'&&MAP[(tx+i)+(ty+j)*MW]!==GRASS&&r<4)continue;const d=i*i+j*j;if(d<bd){bd=d;best=[x,y]}}
+  if(best){a.x=best[0];a.y=best[1];a.tx=null;a.w=.5;if(Math.hypot(a.ax-a.x,a.ay-a.y)>5*TS){a.ax=a.x;a.ay=a.y}try{part('puff',a.x,a.y-6,{vy:-6,life:.8,c:'rgba(240,235,225,.8)'})}catch(e){}}}}
+setInterval(()=>{try{faUnstick()}catch(e){}},700);
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
@@ -4723,7 +4731,7 @@ function drawNew(){const el=$('new'),lk=NW.look,en=S.lang==='en';
     else if(v==='next'){if(NW.mode==='look'){S.look=NW.look;buildKid();save();closeNew();toast(L('แต่งตัวเรียบร้อย','New look saved!'))}else{NW.step=1;drawNew();el.scrollTop=0}}
     else if(v==='back'){if(NW.step===1){NW.step=0;drawNew()}else closeNew()}
     else if(v==='go'){const B=curBreed();S.look=NW.look;S.pet={kind:B.kind,breed:B.id,name:(NW.name.trim()||defName(B.kind))};S.pos=null;S.tip=0;closeNew();enterGame();sfx('start');
-      setTimeout(()=>toast(L(`ยินดีต้อนรับสู่เกาะ! ${S.pet.name}มาด้วยนะ`,`Welcome to the island! ${S.pet.name} came along`),2800),500);save()}})}
+      setTimeout(()=>toast(L(`ยินดีต้อนรับสู่เกาะ! ${S.pet.name} มาด้วยนะ`,`Welcome to the island! ${S.pet.name} came along`),2800),500);save()}})}
 
 /* ================= loop & boot ================= */
 let lastF=performance.now(),saveT=0,uiT=0,running=false;
