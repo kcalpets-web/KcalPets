@@ -2032,6 +2032,7 @@ function drawSeaMist(){for(const I of ISLES){if(I.open)continue;const X=I.cx*TS+
 
 /* ===== v0.12: อาหาร · ป้อนน้อง · ช่วยสัตว์บาดเจ็บ → เพื่อนที่เกาะบ้าน ===== */
 const GRP={'*fish':{th:'ปลาอะไรก็ได้',en:'Any fish',ids:()=>FISHES.map(f=>f.id),icon:'mackerel',src:['ตกได้ที่ทะเล บ่อ และบึง','Catch them in the sea, ponds or the marsh']},
+  '*sea':{th:'ปลาทะเลอะไรก็ได้',en:'Any sea fish',ids:()=>FISHES.filter(f=>f.w==='sea').map(f=>f.id),icon:'mackerel',src:['ตกจากทะเลรอบเกาะ (ไม่ใช่บ่อหรือบึง)','Catch them in the sea (not ponds or the marsh)']},
   '*veg':{th:'ผักอะไรก็ได้',en:'Any vegetable',ids:()=>CROPS.map(c=>c.id),icon:'carrot',src:['ปลูกที่แปลงผักบนเกาะบ้าน','Grow them in your garden at home']}};
 const invG=k=>GRP[k]?GRP[k].ids().reduce((s,id)=>s+inv(id),0):inv(k);
 function useG(k,n){if(!GRP[k]){addInv(k,-n);return}while(n>0){const ids=GRP[k].ids().filter(id=>inv(id)>0).sort((a,b)=>inv(b)-inv(a));if(!ids.length)return;addInv(ids[0],-1);n--}}
@@ -5064,7 +5065,7 @@ const DWA={
     if(y===0&&(x===15||x===16))ch='k';if(y===23&&x>=3&&x<=28)ch='k';s+=ch}R.push(s)}
   R[4]=R[4].slice(0,15)+'yy'+R[4].slice(17);return R})()};
 const DWS={};for(const k in DWA)DWS[k]=spr(DWA[k]);
-const DWARFS=[{id:'d1',isl:'marsh',th:'คนแคระช่างตีเหล็ก',en:'the blacksmith dwarf',foods:['f_romelet','f_wmilk']}];
+const DWARFS=[{id:'d1',isl:'marsh',th:'คนแคระช่างตีเหล็ก',en:'the blacksmith dwarf',foods:['f_romelet','f_fsoup']}];
 const dwS=id=>{S.dw=S.dw||{};return S.dw[id]=S.dw[id]||{}};
 const dwHome=()=>DWARFS.filter(d=>dwS(d.id).home).length;
 const buildSlots=()=>1+dwHome();
@@ -5073,8 +5074,9 @@ const buildSlots=()=>1+dwHome();
   c.cat='crop';c.hint=['โต 45 นาที','Grows in 45 min'];CROPS.push(c);ITEM.rice=c;ISP.rice=spr(c.art)}
 // ---- อาหาร 2 เมนู (ทำที่กองไฟ · เห็นในสมุดเมื่อคุยกับคนแคระแล้ว) ----
 const ARTDW={romelet:["....kkkkkk....","..kkyyYyyykk..",".kyyYyyyyYyyk.","kwwyyyyYyyyywk","kwwwwwwwwwwwwk","kcwwwwwwwwwwck",".kcccccccccck.","..kCCCCCCCCk..","...kkkkkkkk..."],
+ fsoup:["...s....s.....","....s....s....",".kkkkkkkkkkkk.","khgwphhhcCeCkk","khwPwhhhCCCCck","kbnnnnnnnnnnbk",".kbnnnnnnnnbk.","..kbnnnnnnbk..","...kkkkkkkk..."],
  wmilk:["..s...s..","...s.s...","..s...s..","kkkkkkk..","kwwwwwkkk","kmwwwwk.k","kmwwwwk.k","kmmwwwkkk","kmmmmmk..",".kkkkk..."]};
-[{id:'f_romelet',th:'ข้าวไข่เจียว',en:'Omelette on rice',need:{rice:2,egg:1},art:ARTDW.romelet,at:'fire'},{id:'f_wmilk',th:'นมแพะอุ่น',en:'Warm goat milk',need:{milk:1,branch:1},art:ARTDW.wmilk,at:'fire'}].forEach(f=>{
+[{id:'f_romelet',th:'ข้าวไข่เจียว',en:'Omelette on rice',need:{rice:2,egg:1},art:ARTDW.romelet,at:'fire'},{id:'f_fsoup',th:'ซุปปลาทะเลหัวผักกาด',en:'Sea fish & turnip soup',need:{'*sea':1,turnip:2},art:ARTDW.fsoup,at:'fire'},{id:'f_wmilk',th:'นมแพะอุ่น',en:'Warm goat milk',need:{milk:1,branch:1},art:ARTDW.wmilk,at:'fire'}].forEach(f=>{
   f.cat='food';f.cc='food';f.use=['',''];MAT[f.id]=f;RECIPES.push(f);FOODS.push(f);MSP[f.id]=spr(f.art);Object.defineProperty(f,'hide',{get:()=>!(S&&S.dw&&S.dw.d1&&S.dw.d1.met),configurable:true})});
 // ---- เต็นท์คนแคระ (ที่พัก · ไซต์ก่อสร้าง) ----
 const O_DTENT=79,O_DWF=80;BLOCK[O_DTENT]=1;BLOCK[O_DWF]=1;MCOL[O_DTENT]='#f59a3c';MCOL[O_DWF]='#ef5b63';BIGO[O_DWF]={foot:[2,1]};
@@ -5145,15 +5147,15 @@ PZACT.dwarf=()=>dwTalk();
 function dwTalk(){const d=DWARFS.find(q=>q.isl===SCN)||DWARFS[0],s=dwS(d.id),img=`<img src="${bigURL(DWS.d0,6)}" alt="">`;sfx('pop');
   const fl=d.foods.map(f=>{const hv=inv(f)>0;return `<div class="mt ${hv?'':'short'}"><img src="${bigURL(MSP[f],3)}" alt=""><div><b>${nm(MAT[f])} <span>${hv?L('มีแล้ว','Got it'):L('ยังไม่มี','Not yet')}</span></b><small>${L('ทำที่กองไฟ · ','At the campfire · ')+Object.keys(MAT[f].need).map(m=>`${nmOf(m)} ${MAT[f].need[m]}`).join(' · ')}</small></div></div>`}).join('');
   if(!s.met){s.met=1;S.seeds=S.seeds||{};S.seeds.rice=1;S.found=S.found||{};S.found.rice=1;save();
-    dialog(`<div class="found sitedlg"><small>${L('บึงบัว','Lotus Marsh')}</small>${img}<b>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</b><p>${L('"โอ้! มีคนมาเยี่ยมด้วย! ข้าตีเหล็กอยู่ที่บึงนี้มานานแสนนาน แต่รู้อะไรไหม… ข้าไม่เคยได้กินของอร่อยเลยสักครั้ง ข้าวที่ปลูกไว้ก็ได้แต่ต้มจืด ๆ กิน"','"Oh! A visitor! I\'ve been smithing by this marsh for ages, but you know what… I\'ve never once had a tasty meal. All I do is boil the rice I grow."')}</p><p>${L('"ถ้าเจ้าทำ ข้าวไข่เจียว กับ นมแพะอุ่น ๆ มาให้ข้าลองชิม ข้าจะยอมไปอยู่ด้วยเลย! เอาเมล็ดข้าวนี่ไปปลูกสิ"','"If you bring me an omelette on rice and some warm goat milk, I\'ll come and live with you! Here, take some rice seeds."')}</p><div class="mats">${fl}</div><p><small>${L('+ ได้เมล็ดข้าว · สูตรอาหาร 2 เมนูอยู่ในสมุดสร้าง หมวดอาหาร','+ Rice seeds · both recipes are in the build book under Food')}</small></p></div>`,[[t('ok'),'y',null]]);return}
+    dialog(`<div class="found sitedlg"><small>${L('บึงบัว','Lotus Marsh')}</small>${img}<b>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</b><p>${L('"โอ้! มีคนมาเยี่ยมด้วย! ข้าตีเหล็กอยู่ที่บึงนี้มานานแสนนาน แต่รู้อะไรไหม… ข้าไม่เคยได้กินของอร่อยเลยสักครั้ง ข้าวที่ปลูกไว้ก็ได้แต่ต้มจืด ๆ กิน"','"Oh! A visitor! I\'ve been smithing by this marsh for ages, but you know what… I\'ve never once had a tasty meal. All I do is boil the rice I grow."')}</p><p>${L('"ถ้าเจ้าทำ ข้าวไข่เจียว กับ ซุปปลาทะเลหัวผักกาด มาให้ข้าลองชิม ข้าจะยอมไปอยู่ด้วยเลย! เอาเมล็ดข้าวนี่ไปปลูกสิ"','"If you bring me an omelette on rice and a sea fish & turnip soup, I\'ll come and live with you! Here, take some rice seeds."')}</p><div class="mats">${fl}</div><p><small>${L('+ ได้เมล็ดข้าว · สูตรอาหาร 2 เมนูอยู่ในสมุดสร้าง หมวดอาหาร','+ Rice seeds · both recipes are in the build book under Food')}</small></p></div>`,[[t('ok'),'y',null]]);return}
   if(!s.fed){const can=dwHas(d);
-    dialog(`<div class="found sitedlg"><small>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</small>${img}<p>${can?L('"กลิ่นหอมมาแต่ไกลเลย! นั่นของข้าใช่ไหม?"','"I can smell it from here! Is that for me?"'):L('"ข้ายังรอชิมอยู่นะ… ข้าวไข่เจียว กับ นมแพะอุ่น ๆ"','"Still waiting for a taste… omelette on rice and warm goat milk."')}</p><div class="mats">${fl}</div>${can?'':`<p><small>${L('ข้าวปลูกที่แปลงผัก · ไข่จากเล้าไก่ · นมจากคอกแพะ','Grow rice in your garden · eggs from the coop · milk from the goat pen')}</small></p>`}</div>`,
+    dialog(`<div class="found sitedlg"><small>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</small>${img}<p>${can?L('"กลิ่นหอมมาแต่ไกลเลย! นั่นของข้าใช่ไหม?"','"I can smell it from here! Is that for me?"'):L('"ข้ายังรอชิมอยู่นะ… ข้าวไข่เจียว กับ ซุปปลาทะเลหัวผักกาด"','"Still waiting for a taste… omelette on rice and sea fish & turnip soup."')}</p><div class="mats">${fl}</div>${can?'':`<p><small>${L('ข้าวปลูกที่แปลงผัก · ไข่จากไก่หรือเป็ด · ปลาทะเลตกรอบเกาะ · หัวผักกาดจากแปลง','Grow rice in your garden · eggs from hens or ducks · catch sea fish · turnips from your garden')}</small></p>`}</div>`,
       can?[[L('ยังก่อน','Not yet'),'w',null],[L('ให้อาหาร','Give'),'y',()=>dwFeed(d)]]:[[t('ok'),'y',null]]);return}
   if(!s.home){dialog(`<div class="found sitedlg"><small>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</small>${img}<p>${L('"ข้าเก็บของเสร็จแล้ว! สร้างเต็นท์ให้ข้าบนเกาะของเจ้าสักหลังนะ เสร็จเมื่อไรข้าจะไปทันที"','"I\'ve packed my things! Build me a tent on your island, and I\'ll come as soon as it\'s ready."')}</p></div>`,
     [[t('ok'),'w',null],[L('เปิดสมุดสร้าง','Build book'),'y',()=>gbOpen('dtent')]]);return}}
 function dwFeed(d){if(!dwHas(d))return;for(const f of d.foods)addInv(f,-1);const s=dwS(d.id);s.fed=1;s.ft=NOW();save();sfx('found');
   for(let k=0;k<10;k++)part('spark',P.x+(Math.random()-.5)*30,P.y-14-Math.random()*16,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.7});
-  setTimeout(()=>dialog(`<div class="found sitedlg"><small>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</small><img src="${bigURL(DWS.d0,6)}" alt=""><b>${L('"อร่อยที่สุดในชีวิตข้าเลย!"','"Best thing I\'ve ever eaten!"')}</b><p>${L('"ไข่นุ่ม ข้าวหอม นมก็อุ่นกำลังดี… ตัดสินใจแล้ว! ข้าจะย้ายไปอยู่กับเจ้า แล้วจะช่วยเจ้าก่อสร้างทุกอย่างเอง สร้างเต็นท์ให้ข้าสักหลังนะ"','"Fluffy egg, fragrant rice, milk just warm enough… That settles it! I\'m moving in with you, and I\'ll help you build everything. Just put up a tent for me."')}</p><p><small>${L('เต็นท์คนแคระ เปิดในสมุดสร้าง หมวดที่พักแล้ว','The dwarf tent is now in the build book under Shelter')}</small></p></div>`,
+  setTimeout(()=>dialog(`<div class="found sitedlg"><small>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</small><img src="${bigURL(DWS.d0,6)}" alt=""><b>${L('"อร่อยที่สุดในชีวิตข้าเลย!"','"Best thing I\'ve ever eaten!"')}</b><p>${L('"ไข่นุ่ม ข้าวหอม ซุปก็ร้อนกำลังดี… ตัดสินใจแล้ว! ข้าจะย้ายไปอยู่กับเจ้า แล้วจะช่วยเจ้าก่อสร้างทุกอย่างเอง สร้างเต็นท์ให้ข้าสักหลังนะ"','"Fluffy egg, fragrant rice, soup piping hot… That settles it! I\'m moving in with you, and I\'ll help you build everything. Just put up a tent for me."')}</p><p><small>${L('เต็นท์คนแคระ เปิดในสมุดสร้าง หมวดที่พักแล้ว','The dwarf tent is now in the build book under Shelter')}</small></p></div>`,
     [[t('ok'),'w',null],[L('เปิดสมุดสร้าง','Build book'),'y',()=>gbOpen('dtent')]]),350)}
 window.__g64={sAdd:k=>siteAdd(k),DWARFS,DWS,dwS,dwTalk,dwFeed,dwPlace,dwMoveIn,buildSlots,sActive,sWaiting,queueTick,dwAssign,O_DTENT,O_DWF};
 /* a66 คำใบ้เมล็ด: บอกจำนวนวัน */
@@ -5448,6 +5450,44 @@ setTimeout(()=>{try{if(S&&S.isleLocked&&!S.q&&pxMet())qTick(true)}catch(e){}},25
 {const ds0=d1Stop;d1Stop=function(why){if(!pxMet())return ds0(why);S.firstDry=dayKey();save();sfx('found');pet.alert=2;pet.happy=2;setTimeout(()=>pxToast(L('ฝนหยุดแล้ว! ปีกฉันแห้งพอดีเลย','The rain stopped! Just in time to dry my wings')),2600)}}
 window.__g73={QCH,qCur,qTick,qActive,pxToast};
 pxHint=function(){const q=qActive()&&qCur();if(q&&pxMet())return `${L(...q.t)} · ${qTx(q.s)}`;const h=hourNow();return h>=19||h<6?L('ดึกแล้วนะ… นอนในเต็นท์ได้ถ้ามี','It\'s late… you can sleep in a tent if you have one'):rainNow()?L('ฝนตกแบบนี้ ปีกฉันเปียกหมดเลย','All this rain is soaking my wings'):L('ฉันอยู่ตรงนี้นะ! มีอะไรให้ช่วยไหม?','I\'m right here! Need any help?')};
+/* ===== a74 บท 1 บึงบัว · เปิดเกาะตามบท · ล็อกของในสมุดสร้างตามบท ===== */
+{const dw=()=>dwS('d1'),sit=id=>((S.done||{})[id]||0)>0||Object.values(S.sites||{}).some(s=>s.id===id&&s.end&&!s.raze);
+QCH.push({n:['บทที่ 1 · บึงบัว','Chapter 1 · Lotus Marsh'],q:[
+ {id:'view',ic:()=>icon('anchor',3),t:['ขึ้นจุดชมวิวบึงบัว','Climb the marsh lookout'],s:['เดินขึ้นเนินกลางเกาะ · หมอกจะจางไปทั้งเกาะ','Walk up the hill · the fog clears from the whole island'],ok:()=>!!(S.views&&S.views.marsh),
+  say:['บึงบัวกว้างจัง! ขึ้นไปดูบนเนินก่อน จะได้เห็นทั้งเกาะ','The marsh is huge! Let\'s climb the hill and look around']},
+ {id:'clay',ic:()=>matIcon('clay',3),t:['ขุดดินเหนียว 5 ก้อน','Dig 5 clay'],s:()=>[`หลุมโคลนบนบึงบัว · ใช้พลั่ว (${inv('clay')}/5)`,`Mud pits on the marsh · use the shovel (${inv('clay')}/5)`],ok:()=>inv('clay')>=5,
+  say:['เห็นหลุมโคลนนั่นไหม? ดินเหนียวเอาไปทำของได้หลายอย่างเลย','See those mud pits? Clay is useful for lots of things']},
+ {id:'bamb',ic:()=>matIcon('bamboo',3),t:['ตัดไม้ไผ่ 2 ลำ','Cut 2 bamboo'],s:()=>[`กอไผ่ · ใช้ขวาน (${inv('bamboo')}/2)`,`Bamboo clumps · use the axe (${inv('bamboo')}/2)`],ok:()=>inv('bamboo')>=2,
+  say:['ไผ่ตรงนั้นสูงดีนะ ตัดเก็บไว้หน่อย','That bamboo looks sturdy. Let\'s cut some']},
+ {id:'dwarf',ic:()=>bigURL(DWS.d0,2),t:['ตามหาเสียงตอกเหล็ก','Follow the clanging sound'],s:['ใครบางคนตีเหล็กอยู่บนบึงบัว · แตะเพื่อคุย','Someone is hammering on the marsh · tap to talk'],ok:()=>!!dw().met,
+  say:['ได้ยินไหม… เสียงโป๊ก ๆ มาจากทางนั้น!','Hear that? Clang, clang… over there!']},
+ {id:'coop',ic:()=>bigURL(MSP.coop,2),t:['เริ่มสร้างเล้าไก่','Start building a coop'],s:['เคียวเกี่ยวหญ้าสูง/กกได้ฟาง · ไม้ 6 ฟาง 6 กิ่ง 4','Sickle tall grass or reeds for straw · 6 wood · 6 straw · 4 branches'],ok:()=>sit('coop'),
+  say:['ข้าวไข่เจียวต้องใช้ไข่… สร้างเล้าให้ไก่ออกไข่ทุกวันกัน','Omelettes need eggs… a coop makes the hens lay every day']},
+ {id:'romelet',ic:()=>bigURL(MSP.f_romelet,3),t:['ทำข้าวไข่เจียว','Cook omelette on rice'],s:['กองไฟ · ข้าว 2 ไข่ 1 · ข้าวที่ปลูกไว้ต้องโตก่อน','Campfire · 2 rice, 1 egg · wait for your rice to grow'],ok:()=>inv('f_romelet')>0||!!dw().fed,
+  say:['ไข่หอม ๆ บนข้าวร้อน ๆ… หิวเลย!','Fluffy egg on warm rice… now I\'m hungry!']},
+ {id:'fsoup',ic:()=>bigURL(MSP.f_fsoup,3),t:['ทำซุปปลาทะเลหัวผักกาด','Cook sea fish & turnip soup'],s:['กองไฟ · ปลาทะเล 1 หัวผักกาด 2 · ตกปลาจากทะเล','Campfire · 1 sea fish, 2 turnips · fish in the sea'],ok:()=>inv('f_fsoup')>0||!!dw().fed,
+  say:['คนแคระอยู่บึงมานาน คงไม่เคยกินปลาทะเลแน่ ๆ','The dwarf has lived by the marsh forever. I bet he\'s never had sea fish']},
+ {id:'feed',ic:()=>bigURL(DWS.d0,2),t:['เอาอาหารไปให้คนแคระ','Bring the food to the dwarf'],s:['ขึ้นเรือไปบึงบัว แล้วแตะคนแคระ','Sail to the marsh and tap the dwarf'],ok:()=>!!dw().fed,
+  say:['ครบแล้ว! รีบเอาไปให้ตอนยังร้อน ๆ','All done! Let\'s take it to him while it\'s hot']},
+ {id:'dtent',ic:()=>bigURL(MSP.dtent,2),t:['สร้างเต็นท์คนแคระ','Build the dwarf a tent'],s:['สร้าง → เต็นท์คนแคระ · ไม้ 6 เส้นใย 8 ฟาง 4','Build → Dwarf tent · 6 wood · 8 fibre · 4 straw'],ok:()=>!!dw().home,
+  say:['เขาจะย้ายมาอยู่ด้วย! สร้างเต็นท์ให้เขาบนเกาะเรา','He\'s moving in! Let\'s build him a tent on our island']},
+ {id:'kiln',ic:()=>bigURL(MSP.ckiln,2),t:['เผาถ่าน 2 ก้อน','Make 2 charcoal'],s:()=>sit('ckiln')&&((S.done||{}).ckiln||0)>0?['แตะเตาเผาถ่าน · ใส่ไม้ 3 → ถ่าน 2','Tap the charcoal kiln · 3 wood → 2 charcoal']:['สร้าง → เตาเผาถ่าน · คนแคระช่วยสร้างได้','Build → Charcoal kiln · the dwarf can help'],ok:()=>found('charcoal'),
+  say:['คนแคระบอกว่า ถ้ามีถ่าน ไฟจะร้อนพอเผาดินเหนียวได้!','The dwarf says charcoal burns hot enough to fire clay!']}],
+ end:['เก่งมาก! เมื่อคืนฉันเห็นอะไรวาว ๆ บนหาดทรายทางตะวันออก… หมอกตรงนั้นจางแล้ว ไปดูกันไหม?','Well done! Last night I saw something glinting on the sandy cay to the east… the fog has lifted there. Shall we look?']})}
+// จบบท → บทถัดไป (ข้อความจบบทขึ้นก่อน แล้วค่อยบอกข้อแรกของบทใหม่)
+qTick=function(quiet){if(!S||!S.isleLocked||S.creating)return;S.q=S.q||{c:0,i:0};let moved=0,nc=0;
+  while(true){const c=QCH[S.q.c];if(!c)break;const q=c.q[S.q.i];
+    if(!q){if(!S.q.e){S.q.e=1;if(!quiet)setTimeout(()=>pxToast(L(...c.end),7000),900)}if(QCH[S.q.c+1]){S.q.c++;S.q.i=0;S.q.e=0;nc=1;moved++;const f=QCH[S.q.c].q[0];if(f&&f.go)f.go();continue}break}
+    if(q.ok()){S.q.i++;moved++;const nq=c.q[S.q.i];if(nq&&nq.go)nq.go();continue}break}
+  if(moved){save();const q=qCur();if(!quiet&&q&&q.say&&pxMet())setTimeout(()=>pxToast(L(...q.say)),nc?8200:moved>1?200:900);if(!quiet)sfx('found');try{wishUI(1)}catch(e){}}};
+// เปิดเกาะตามบท (เฉพาะผู้เล่นที่มีเควส · เกาะที่เคยไปแล้วยังเปิดอยู่ · บทที่ยังไม่เขียน = เปิดเมื่อจบบทล่าสุด)
+const qOn=()=>!!(S&&S.q),qReach=n=>!!(S&&S.q)&&S.q.c+(S.q.e?1:0)>=Math.min(n,QCH.length);
+const ICH={marsh:0,shore:2,shroom:3,desert:4,ruins:5};
+for(const I of ISLES)if(ICH[I.id]!=null){let b=I.open;Object.defineProperty(I,'open',{get:()=>!!b&&(!qOn()||!!(S.visited&&S.visited[I.id])||qReach(ICH[I.id])),set:v=>{b=v},configurable:true})}
+// ของในสมุดสร้าง: เป็นเงาจนถึงบทที่ปลด
+const BCH={coop:1,ckiln:1,dtent:1,k_trap:1,k_trellis:1,hut:2,kiln:2,jar:2,lantern:2,hive:3,mill:3,loom:3,pen:3,brickh:5,oven:5,smoker:5,wheel:5,house2:6};
+{const gs=gbState;gbState=function(r){const n=BCH[r.id];if(n!=null&&qOn()&&!qReach(n)&&!((S.done||{})[r.id]||(S.made||{})[r.id]))return {lock:L(`เปิดในบทที่ ${n}`,`Opens in chapter ${n}`),q:1};return gs(r)}}
+window.__g74={ICH,BCH,qReach,ISLE,MAT,gbState};
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
