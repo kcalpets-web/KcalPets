@@ -5002,6 +5002,112 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 .dstab img{object-fit:contain}`;document.head.appendChild(st)}
 setInterval(()=>{try{if(S&&S.look&&SCN==='home')custGC()}catch(e){}},5000);
 window.__g63={DS,DPART,DTPL,dsRows,dsSpr,dsNeed,dsAb,custNew,custReg,boatStart,boatFin,boatSync,dsOpen,dsSet,CSO};
+/* ===== a64 · คนแคระช่างตีเหล็ก (บึงบัว) · ข้าว · ข้าวไข่เจียว · นมแพะอุ่น · เต็นท์คนแคระ · คิวก่อสร้าง (ผู้เล่น 1 + คนแคระคนละ 1)
+   S.dw[id]={met,fed,home,ft} · DWARFS = รายชื่อ (ตอนนี้ 1 คน · พี่น้องอีก 3 คนเพิ่มทีหลัง) · ไซต์ที่ของครบแต่ช่างไม่ว่าง = s.wait (end ไกลมาก) ===== */
+const DWA={
+ d0:["....kkkk....","..kkrrrrkk..",".krrrrrrrrk.",".kRRRRRRRRk.",".kqeqqqqeqk.",".kqqqppqqqk.","kooooooooook","kCoOooooOoCk","kqCooooooCqk",".kkbooOobkk.","..kbbybbbk..","..kBkkkkBk..","..kkk..kkk.."],
+ db:["....kkkk....","..kkrrrrkk..",".krrrrrrrrk.",".kRRRRRRRRk.",".kqkqqqqkqk.",".kqqqppqqqk.","kooooooooook","kCoOooooOoCk","kqCooooooCqk",".kkbooOobkk.","..kbbybbbk..","..kBkkkkBk..","..kkk..kkk.."],
+ h0:["......kkk...","...kkkksSk..","..krrrrSSk..",".krrrrrkbk..",".kRRRRRRkbk.",".kRqqqqekbk.",".kRqqqqqqpk.","..kqoooooook","..kCooooqOk.",".kbbbooOk...",".kbbbybbk...","..kBkkBk....","..kkk.kkk..."],
+ h1:["...kkkk.........","..krrrrkk.......",".krrrrrrrk......",".kRRRRRRRk......",".kRqqqqeqk......",".kRqqqqqqpk.....","..kqoooooook....","..kCoooooOqbbk..","..kCkooooOkksSk.",".kbbbooOk...kSSk",".kbbbybbk....kk.","..kBkkBk........","..kkk.kkk......."],
+ sit:["....kkkk....","..kkrrrrkk..",".krrrrrrrrk.",".kRRRRRRRRk.",".kqeqqqqeqk.",".kqqqppqqqk.","kooooooooook","kCoOooooOoCk","kqCooooooCqk","kbbbooOobbbk","kBkkkkkkkkBk","kkk......kkk"],
+ anvil:["kkkkkkkkkk","kwssssssSk",".kkSSSSkk.","..kSSSSk..",".kbbbbbbk.",".kBbbbbBk.",".kkkkkkkk."],
+ tent:(()=>{const W=32,H=24,R=[];for(let y=0;y<H;y++){let s='';for(let x=0;x<W;x++){const c=15.5,half=Math.max(0,(y-1)*15/21),dx=Math.abs(x-c);let ch='.';
+    if(y>=1&&y<=22&&dx<=half+.5){const edge=dx>half-.6||y===22;ch=edge?'k':(dx<3.2&&y>=12)?(dx<2.2?'e':'k'):(((x+(y>>1))>>1)%3===0?'O':'o')}
+    if(y===0&&(x===15||x===16))ch='k';if(y===23&&x>=3&&x<=28)ch='k';s+=ch}R.push(s)}
+  R[4]=R[4].slice(0,15)+'yy'+R[4].slice(17);return R})()};
+const DWS={};for(const k in DWA)DWS[k]=spr(DWA[k]);
+const DWARFS=[{id:'d1',isl:'marsh',th:'คนแคระช่างตีเหล็ก',en:'the blacksmith dwarf',foods:['f_romelet','f_wmilk']}];
+const dwS=id=>{S.dw=S.dw||{};return S.dw[id]=S.dw[id]||{}};
+const dwHome=()=>DWARFS.filter(d=>dwS(d.id).home).length;
+const buildSlots=()=>1+dwHome();
+// ---- ข้าว (พืชบึงบัว) ----
+{const c={id:'rice',th:'ข้าว',en:'Rice',min:45,from:'marsh',art:["...y.y.y..","..yYyYyY..","...Y.Y.Y..","..kykykyk.","...g.g.g..","...gGgGg..","....gGg...","....GgG...","....g.g..."]};
+  c.cat='crop';c.hint=['โต 45 นาที','Grows in 45 min'];CROPS.push(c);ITEM.rice=c;ISP.rice=spr(c.art)}
+// ---- อาหาร 2 เมนู (ทำที่กองไฟ · เห็นในสมุดเมื่อคุยกับคนแคระแล้ว) ----
+const ARTDW={romelet:["....kkkkkk....","..kkyyYyyykk..",".kyyYyyyyYyyk.","kwwyyyyYyyyywk","kwwwwwwwwwwwwk","kcwwwwwwwwwwck",".kcccccccccck.","..kCCCCCCCCk..","...kkkkkkkk..."],
+ wmilk:["..s...s..","...s.s...","..s...s..","kkkkkkk..","kwwwwwkkk","kmwwwwk.k","kmwwwwk.k","kmmwwwkkk","kmmmmmk..",".kkkkk..."]};
+[{id:'f_romelet',th:'ข้าวไข่เจียว',en:'Omelette on rice',need:{rice:2,egg:1},art:ARTDW.romelet,at:'fire'},{id:'f_wmilk',th:'นมแพะอุ่น',en:'Warm goat milk',need:{milk:1,branch:1},art:ARTDW.wmilk,at:'fire'}].forEach(f=>{
+  f.cat='food';f.cc='food';f.use=['',''];MAT[f.id]=f;RECIPES.push(f);FOODS.push(f);MSP[f.id]=spr(f.art);Object.defineProperty(f,'hide',{get:()=>!(S&&S.dw&&S.dw.d1&&S.dw.d1.met),configurable:true})});
+// ---- เต็นท์คนแคระ (ที่พัก · ไซต์ก่อสร้าง) ----
+const O_DTENT=79,O_DWF=80;BLOCK[O_DTENT]=1;BLOCK[O_DWF]=1;MCOL[O_DTENT]='#f59a3c';MCOL[O_DWF]='#ef5b63';BIGO[O_DWF]={foot:[2,1]};
+{const r={id:'dtent',th:'เต็นท์คนแคระ',en:'Dwarf tent',o:O_DTENT,foot:[2,1],cc:'home',need:{wood:6,fiber:8,straw:4},t:2*36e5,use:['ที่พักของคนแคระ · ย้ายมาแล้วช่วยก่อสร้าง (สร้างพร้อมกันได้เพิ่ม 1 อย่าง)','A home for a dwarf · once moved in, they help you build (one more build at a time)']};
+  Object.assign(r,{at:'hand',cat:'place',place:1});RECIPES.push(r);MAT.dtent=r;PLACEO[O_DTENT]=r;BUILDT.dtent=r.t;BLD_O[O_DTENT]='dtent';SITEI.dtent=1;OS.dtent=MSP.dtent=DWS.tent;
+  try{TOOLS.splice(TOOLS.findIndex(t2=>t2.id==='erase'),0,{id:'dtent',th:r.th,en:r.en,inv:1});TOOLC.dtent='#f59a3c'}catch(e){}}
+GUIDE.dtent=['เริ่มสร้างแล้ววางผังบนเกาะบ้าน · แตะไซต์เพื่อใส่ของ · เสร็จแล้วคนแคระย้ายมาอยู่','Start, then place the site at home · tap it to add materials · the dwarf moves in when it\'s done'];
+{const gs=gbState;gbState=function(r){if(r.id==='dtent'){const need=DWARFS.filter(d=>dwS(d.id).fed).length,have=((S.done&&S.done.dtent)||0)+Object.values(S.sites||{}).filter(s=>s.id==='dtent').length+((S.pend&&S.pend.dtent)||0);
+    if(!need)return {lock:L('ช่วยคนแคระที่บึงบัวก่อน แล้วหน้านี้จะเปิด','Help the dwarf at Lotus Marsh first to open this page'),q:1};
+    if(have>=need)return {lock:L('สร้างเต็นท์ให้คนแคระครบแล้ว','Every dwarf has a tent')}}return gs(r)}}
+{const ss=startSite;startSite=function(id){if(id==='dtent'&&gbState(MAT.dtent).lock)return;return ss(id)}}
+// เต็นท์เสร็จ → คนแคระที่ให้อาหารแล้วย้ายมา
+function dwMoveIn(){let n=(S.done&&S.done.dtent)||0;for(const d of DWARFS){const s=dwS(d.id);if(s.home){n--;continue}}
+  for(const d of DWARFS){const s=dwS(d.id);if(s.home||!s.fed||n<=0)continue;s.home=1;n--;save();
+    setTimeout(()=>{const o=()=>{if(dlgOpen||CUT.on)return setTimeout(o,700);sfx('found');dialog(`<div class="found"><small>${L('เพื่อนบ้านใหม่','A new neighbour')}</small><img src="${bigURL(DWS.d0,6)}" alt=""><b>${L('คนแคระย้ายมาอยู่แล้ว!','The dwarf has moved in!')}</b><p>${L('"เต็นท์อุ่นดีจริง ๆ! ต่อไปนี้ข้าจะช่วยเจ้าก่อสร้างเอง"','"What a cosy tent! From now on I\'ll help you build."')}</p><p><small>${L(`สร้างพร้อมกันได้ ${buildSlots()} อย่าง · คนแคระจะไปตอกค้อนที่ไซต์`,`You can now build ${buildSlots()} things at once · the dwarf hammers away at the site`)}</small></p></div>`,[[t('ok'),'y',null]])};o()},400)}}
+{const bf=builtFin;builtFin=function(){const k=CUT.site,s=k&&S.sites[k],was=s&&s.id==='dtent'&&!s.raze;bf();if(was)dwMoveIn()}}
+{const ra=razeAsk;razeAsk=function(x,y){const a=razeAnchor(x,y);if(a&&a.id==='dtent'&&dwHome()>0&&!(S.sites&&S.sites[a.x+','+a.y])){toast(L('คนแคระอาศัยอยู่ในเต็นท์นี้ · รื้อไม่ได้','A dwarf lives in this tent · it can\'t be taken down'),2800);return}return ra(x,y)}}
+// ---- คิวก่อสร้าง ----
+const sActive=()=>Object.entries(S.sites||{}).filter(([k,s])=>s.end&&!s.wait&&!s.raze&&!s.need&&s.end>Date.now());
+const sWaiting=()=>Object.entries(S.sites||{}).filter(([k,s])=>s.wait).sort((a,b)=>(a[1].qt||0)-(b[1].qt||0));
+{const sa=siteAdd;siteAdd=function(k){const s0=S.sites&&S.sites[k],need0=!!(s0&&s0.need);sa(k);const s=S.sites&&S.sites[k];
+  if(need0&&s&&s.end&&!s.need&&sActive().filter(([kk])=>kk!==k).length>=buildSlots()){s.wait=1;s.qt=Date.now();s.end=Date.now()+1e12;save();
+    setTimeout(()=>toast(L(`ของครบแล้ว · ช่างไม่ว่าง ต่อคิวไว้ (คิวที่ ${sWaiting().findIndex(q=>q[0]===k)+1}) · เริ่มเองเมื่องานก่อนหน้าเสร็จ`,`All set · the builders are busy, so it's queued (#${sWaiting().findIndex(q=>q[0]===k)+1}) · it starts when a build finishes`),3600),500)}}}
+function queueTick(){if(!S||!S.sites)return;let free=buildSlots()-sActive().length;for(const [k,s] of sWaiting()){if(free<=0)break;delete s.wait;delete s.qt;s.end=Date.now()+s.dur;free--;save();
+  if(SCN==='home')toast(L(`เริ่มสร้าง${MAT[s.id].th}แล้ว · เสร็จในอีก ${fmtLeft(s.dur)}`,`Started building the ${MAT[s.id].en.toLowerCase()} · ready in ${fmtLeft(s.dur)}`),3000)}}
+setInterval(()=>{try{if(S&&S.look)queueTick()}catch(e){}},1000);
+{const dr=drawSite;drawSite=function(x,y,o,list,Lt,s){if(s&&s.wait){const now=Date.now();dr(x,y,o,list,Lt,{id:s.id,end:now+s.dur,dur:s.dur});const fw=MAT[s.id].foot[0]*TS,cx=x*TS+fw/2,Y=y*TS+14;
+    list.push([Y+.6,()=>{const bob=Math.round(Math.sin(T*2+x)*1.5),by=Y-Math.round(((OS[s.id]||MSP[s.id]||{height:16}).height)*.3)-20+bob;g.fillStyle='#4a3428';g.fillRect(cx-8,by-1,16,13);g.fillStyle='#fff8ef';g.fillRect(cx-7,by,14,11);g.fillStyle='#4a3428';g.fillRect(cx-1,by+2,2,5);g.fillRect(cx-1,by+6,4,1)}]);return}return dr(x,y,o,list,Lt,s)}}
+const withoutWait=f=>{const sv={};for(const [k,s] of sWaiting()){sv[k]=s;delete S.sites[k]}try{return f()}finally{Object.assign(S.sites,sv)}};
+{const wr=waitRows;waitRows=function(){const W2=sWaiting(),R=withoutWait(wr);W2.forEach(([k,s],i)=>R.push({img:matIcon(s.id,3),name:nm(MAT[s.id]),sub:L('ของครบแล้ว','Materials ready'),left:L(`รอคิวช่าง (${i+1})`,`Queued (#${i+1})`),cls:'wt'}));return R}}
+{const tl=teaList;teaList=function(){return withoutWait(tl)}}
+{const gt=gatherTap;gatherTap=function(tx,ty){const f=siteAt(tx,ty);if(f&&f.s&&f.s.wait){sfx('tap');const i=sWaiting().findIndex(q=>q[1]===f.s)+1;toast(L(`รอคิวช่าง (คิวที่ ${i}) · สร้างพร้อมกันได้ ${buildSlots()} อย่าง`,`Waiting for a builder (#${i}) · ${buildSlots()} build${buildSlots()>1?'s':''} at a time`),2800);return true}return gt(tx,ty)}}
+// ---- คนแคระที่บึงบัว: เตาตีเหล็ก (O_DWF 2×1) ----
+function dwSpot(d){const s=dwS(d.id);if(s.pos){const [x,y]=s.pos;if(inb(x,y)&&inb(x+1,y))return s.pos}
+  const st=LAND||[P.x,P.y],sx=Math.floor(st[0]/TS),sy=Math.floor(st[1]/TS);let best=null;try{const {D,list}=bfs(sx,sy);for(const i of list){const x=i%MW,y=(i/MW)|0;if(D[i]<5||D[i]>12)continue;let ok=1;
+    for(const [a,b] of [[x,y],[x+1,y],[x,y-1],[x+1,y-1]]){if(!inb(a,b)){ok=0;break}const j=a+b*MW;if(MAP[j]!==GRASS||(OBJ[j]&&!GRASSO(OBJ[j]))||isFace(a,b)||HGT[j]!==HGT[i])ok=0}
+    if(ok&&(!best||D[i]<best[2]))best=[x,y,D[i]]}}catch(e){}
+  if(!best)return null;s.pos=[best[0],best[1]];save();return s.pos}
+function dwPlace(){for(const d of DWARFS){if(SCN!==d.isl)continue;const s=dwS(d.id);for(let i=0;i<MW*MH;i++)if(OBJ[i]===O_DWF){OBJ[i]=0;if(OBJ[i+1]===O_FOOT)OBJ[i+1]=0}
+    if(s.home)continue;const p=dwSpot(d);if(!p)continue;const [x,y]=p;OBJ[x+y*MW]=O_DWF;OBJ[x+1+y*MW]=O_FOOT;markDirty(x,y);markDirty(x+1,y)}}
+{const h0=sceneHook12;sceneHook12=function(id){h0(id);try{setTimeout(dwPlace,60)}catch(e){}}}
+setTimeout(()=>{try{dwPlace()}catch(e){}},1400);
+function dwHas(d){return d.foods.every(f=>inv(f)>0)}
+{const d8=drawObj11;drawObj11=function(x,y,o,list,Lt){
+  if(o===O_DWF){const X=x*TS,Y=y*TS+14,d=DWARFS.find(q=>q.isl===SCN)||DWARFS[0],s=dwS(d.id),ph=(T*1.6)%1,hit=ph>.5;
+    if(hit&&!DWS.lastHit){DWS.lastHit=1;if(inView(X+20,Y,40))for(let k=0;k<4;k++)part('spark',X+24,Y-6,{vy:-18-Math.random()*18,vx:(Math.random()-.5)*26,life:.35})}if(!hit)DWS.lastHit=0;
+    list.push([Y,()=>{castShadow(X+16,Y-1,26,8,Lt);ds(DWS.anvil,X+23,Y+1);ds(hit?DWS.h1:DWS.h0,X+(hit?10:8),Y+1);
+      if(!s.met||(!s.fed&&dwHas(d)))readyMark(X+8,Y-18);else if(s.fed){const bob=Math.round(Math.sin(T*3)*1.5);ds(MSP.dtent,X+8,Y-16+bob)}}]);return}
+  if(o===O_DTENT&&!bSite(x,y)){const X=x*TS+16,Y=y*TS+14,busy=dwBusy();
+    list.push([Y,()=>{castShadow(X,Y-1,30,10,Lt);ds(DWS.tent,X,Y+2);if(dwHome()>0&&!busy){ds(DWS.sit,X+20,Y+2)}
+      if(dwHome()>0&&Lt.dark>.2){g.fillStyle=`rgba(255,215,94,${Math.min(.8,Lt.dark)})`;g.fillRect(X-2,Y-8,4,8)}}]);return}
+  const r=d8(x,y,o,list,Lt);
+  // คนแคระตอกค้อนข้างไซต์ที่กำลังสร้าง
+  if(BLD_O[o]&&SCN==='home'){const s=bSite(x,y);if(s&&!s.raze&&!s.wait&&!s.need&&s.end>Date.now()&&dwOn(x+','+y)){const fw=(MAT[s.id].foot||[1,1])[0]*TS,X=x*TS+fw+4,Y=y*TS+14,hit=((T*1.6+x*.3)%1)>.5;
+    list.push([Y+.2,()=>{g.save();g.translate(X*2,0);g.scale(-1,1);ds(hit?DWS.h1:DWS.h0,X,Y+1);g.restore()}])}}
+  return r}}
+// คนแคระที่บ้านอยู่ที่ไซต์ไหน: งานที่เริ่มก่อน ได้คนแคระก่อน
+function dwAssign(){return sActive().filter(([k])=>S.sites[k].id!=='dtent'||true).sort((a,b)=>(a[1].end-a[1].dur)-(b[1].end-b[1].dur)).slice(0,dwHome()).map(q=>q[0])}
+const dwOn=k=>dwAssign().includes(k);
+const dwBusy=()=>dwAssign().length>=dwHome();
+// แตะคนแคระ
+{const gt=gatherTap;gatherTap=function(tx,ty){for(const [x,y] of [[tx,ty],[tx,ty+1],[tx-1,ty],[tx-1,ty+1]]){if(!inb(x,y)||obj(x,y)!==O_DWF)continue;sfx('tap');const p=planAdj(x,y);
+    if(p&&p.length>1){P.path=p;P.act={k:'pz',f:'dwarf'};mark={x:x*TS+8,y:y*TS+12,a:1}}else dwTalk();return true}
+  if(SCN==='home'){for(const [x,y] of [[tx,ty],[tx,ty+1]]){if(!inb(x,y))continue;const o=obj(x,y),an=o===O_DTENT?[x,y]:o===O_FOOT?anchorOf(x,y):null;if(an&&obj(an[0],an[1])===O_DTENT&&!bSite(an[0],an[1])&&dwHome()>0){sfx('tap');
+    toast(dwBusy()?L('คนแคระไปช่วยก่อสร้างอยู่','The dwarf is off helping with a build'):L('"มีอะไรให้ข้าสร้างไหม?" · เริ่มสร้างจากสมุดสร้างได้เลย','"Anything for me to build?" · start one from the build book'),2800);return true}}}
+  return gt(tx,ty)}}
+PZACT.dwarf=()=>dwTalk();
+function dwTalk(){const d=DWARFS.find(q=>q.isl===SCN)||DWARFS[0],s=dwS(d.id),img=`<img src="${bigURL(DWS.d0,6)}" alt="">`;sfx('pop');
+  const fl=d.foods.map(f=>{const hv=inv(f)>0;return `<div class="mt ${hv?'':'short'}"><img src="${bigURL(MSP[f],3)}" alt=""><div><b>${nm(MAT[f])} <span>${hv?L('มีแล้ว','Got it'):L('ยังไม่มี','Not yet')}</span></b><small>${L('ทำที่กองไฟ · ','At the campfire · ')+Object.keys(MAT[f].need).map(m=>`${nmOf(m)} ${MAT[f].need[m]}`).join(' · ')}</small></div></div>`}).join('');
+  if(!s.met){s.met=1;S.seeds=S.seeds||{};S.seeds.rice=1;S.found=S.found||{};S.found.rice=1;save();
+    dialog(`<div class="found sitedlg"><small>${L('บึงบัว','Lotus Marsh')}</small>${img}<b>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</b><p>${L('"โอ้! มีคนมาเยี่ยมด้วย! ข้าตีเหล็กอยู่ที่บึงนี้มานานแสนนาน แต่รู้อะไรไหม… ข้าไม่เคยได้กินของอร่อยเลยสักครั้ง ข้าวที่ปลูกไว้ก็ได้แต่ต้มจืด ๆ กิน"','"Oh! A visitor! I\'ve been smithing by this marsh for ages, but you know what… I\'ve never once had a tasty meal. All I do is boil the rice I grow."')}</p><p>${L('"ถ้าเจ้าทำ ข้าวไข่เจียว กับ นมแพะอุ่น ๆ มาให้ข้าลองชิม ข้าจะยอมไปอยู่ด้วยเลย! เอาเมล็ดข้าวนี่ไปปลูกสิ"','"If you bring me an omelette on rice and some warm goat milk, I\'ll come and live with you! Here, take some rice seeds."')}</p><div class="mats">${fl}</div><p><small>${L('+ ได้เมล็ดข้าว · สูตรอาหาร 2 เมนูอยู่ในสมุดสร้าง หมวดอาหาร','+ Rice seeds · both recipes are in the build book under Food')}</small></p></div>`,[[t('ok'),'y',null]]);return}
+  if(!s.fed){const can=dwHas(d);
+    dialog(`<div class="found sitedlg"><small>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</small>${img}<p>${can?L('"กลิ่นหอมมาแต่ไกลเลย! นั่นของข้าใช่ไหม?"','"I can smell it from here! Is that for me?"'):L('"ข้ายังรอชิมอยู่นะ… ข้าวไข่เจียว กับ นมแพะอุ่น ๆ"','"Still waiting for a taste… omelette on rice and warm goat milk."')}</p><div class="mats">${fl}</div>${can?'':`<p><small>${L('ข้าวปลูกที่แปลงผัก · ไข่จากเล้าไก่ · นมจากคอกแพะ','Grow rice in your garden · eggs from the coop · milk from the goat pen')}</small></p>`}</div>`,
+      can?[[L('ยังก่อน','Not yet'),'w',null],[L('ให้อาหาร','Give'),'y',()=>dwFeed(d)]]:[[t('ok'),'y',null]]);return}
+  if(!s.home){dialog(`<div class="found sitedlg"><small>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</small>${img}<p>${L('"ข้าเก็บของเสร็จแล้ว! สร้างเต็นท์ให้ข้าบนเกาะของเจ้าสักหลังนะ เสร็จเมื่อไรข้าจะไปทันที"','"I\'ve packed my things! Build me a tent on your island, and I\'ll come as soon as it\'s ready."')}</p></div>`,
+    [[t('ok'),'w',null],[L('เปิดสมุดสร้าง','Build book'),'y',()=>gbOpen('dtent')]]);return}}
+function dwFeed(d){if(!dwHas(d))return;for(const f of d.foods)addInv(f,-1);const s=dwS(d.id);s.fed=1;s.ft=Date.now();save();sfx('found');
+  for(let k=0;k<10;k++)part('spark',P.x+(Math.random()-.5)*30,P.y-14-Math.random()*16,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.7});
+  setTimeout(()=>dialog(`<div class="found sitedlg"><small>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</small><img src="${bigURL(DWS.d0,6)}" alt=""><b>${L('"อร่อยที่สุดในชีวิตข้าเลย!"','"Best thing I\'ve ever eaten!"')}</b><p>${L('"ไข่นุ่ม ข้าวหอม นมก็อุ่นกำลังดี… ตัดสินใจแล้ว! ข้าจะย้ายไปอยู่กับเจ้า แล้วจะช่วยเจ้าก่อสร้างทุกอย่างเอง สร้างเต็นท์ให้ข้าสักหลังนะ"','"Fluffy egg, fragrant rice, milk just warm enough… That settles it! I\'m moving in with you, and I\'ll help you build everything. Just put up a tent for me."')}</p><p><small>${L('เต็นท์คนแคระ เปิดในสมุดสร้าง หมวดที่พักแล้ว','The dwarf tent is now in the build book under Shelter')}</small></p></div>`,
+    [[t('ok'),'w',null],[L('เปิดสมุดสร้าง','Build book'),'y',()=>gbOpen('dtent')]]),350)}
+window.__g64={sAdd:k=>siteAdd(k),DWARFS,DWS,dwS,dwTalk,dwFeed,dwPlace,dwMoveIn,buildSlots,sActive,sWaiting,queueTick,dwAssign,O_DTENT,O_DWF};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}

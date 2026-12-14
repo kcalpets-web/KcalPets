@@ -102,7 +102,7 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   if(!sk||!await E(k=>!!(__g31.S.sites[k]&&__g31.S.sites[k].need),sk))bad(phase,'ควรมีไซต์รอของ');
   else{await E(k=>{__g2.gainMat('branch',4);__g2.gainMat('pebble',4);__g32.siteDlg(k)},sk);await W(300);await thai('site-dlg');await shot('05-site');await close();
     await E(k=>__g32.siteAdd(k),sk);if(!await E(k=>__g31.S.sites[k]&&__g31.S.sites[k].end>0,sk))bad(phase,'ใส่ของครบแล้วควรเริ่มนับเวลา');
-    await E(()=>{for(const k in __g31.S.sites)__g31.S.sites[k].end=Date.now()-1});await W(2500);await skipCut();await W(500);await skipCut();await W(500);await close();
+    await E(()=>{for(const k in __g31.S.sites)(delete __g31.S.sites[k].wait,__g31.S.sites[k].end=Date.now()-1)});await W(2500);await skipCut();await W(500);await skipCut();await W(500);await close();
     if(!await E(()=>__g32.chainOK('tent')))bad(phase,'กองไฟเสร็จแล้วเต็นท์ควรเปิด')}
   phase='pin';await E(()=>__g32.pinSet('hut'));await W(300);if(!await E(()=>document.getElementById('pinbar').classList.contains('on')))bad(phase,'แถบปักหมุดไม่ขึ้น');await thai('pin');
   await E(()=>__g2.openSheet('craft'));await E(()=>document.querySelector('#shbody [data-ccat="home"]').click());await W(300);await thai('build-home');await shot('06-build');await p.click('#backb');await E(()=>__g32.pinSet(null));
@@ -121,7 +121,7 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   for(const id of ['compost','coop']){await E(id=>__g32.startSite(id),id);await W(300);
     const fk=await E(id=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){let ok=1;for(let u=0;u<2;u++){const q=px+i+u+(py+j)*G.MW;if(G.MAP[q]!==2||G.OBJ[q])ok=0}if(ok){__g2.stroke(id,[[px+i,py+j]],1);const k=(px+i)+','+(py+j);if(G.S.sites&&G.S.sites[k])return k}}},id);await p.click('#pdone');await W(400);
     if(!fk){bad(phase,id+' วางไม่ได้');continue}await E(k=>{if(__g31.S.sites[k])__g32.siteAdd(k)},fk);
-    await E(()=>{for(const k in __g31.S.sites)if(__g31.S.sites[k].end)__g31.S.sites[k].end=Date.now()-1});await W(2500);await skipCut();await W(300);await close();
+    await E(()=>{for(const k in __g31.S.sites)if(__g31.S.sites[k].end)(delete __g31.S.sites[k].wait,__g31.S.sites[k].end=Date.now()-1)});await W(2500);await skipCut();await W(300);await close();
     if(await E(k=>{const [x,y]=k.split(',').map(Number);return !__g34.farmAt(x,y)},fk))bad(phase,id+' สร้างเสร็จแล้วควรใช้งานได้');
     else{await E(k=>{const [x,y]=k.split(',').map(Number),f=__g34.farmAt(x,y);__g34.farmUse(x,y,f[2])},fk);await W(300);await thai('farm-use');await close()}}
   await E(()=>__g2.openSheet('wait'));await W(300);await thai('wait-farm');await p.click('#backb');
@@ -131,7 +131,7 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
     const fk=await E(id=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=px+i+(py+j)*G.MW;if(G.MAP[q]===2&&!G.OBJ[q]){__g2.stroke(id,[[px+i,py+j]],1);const k=(px+i)+','+(py+j);if(G.S.sites[k])return k}}return null},id);
     await p.click('#pdone');await W(400);await close();
     if(!fk){bad(phase,id+' วางไม่ได้ '+await E(id=>JSON.stringify({ch:__g32.chainOK(id),scn:__g31.SCN,pend:__g31.S.pend,pm:__g2.PM&&__g2.PM.on}),id));continue}await E(k=>{if(__g31.S.sites[k])__g32.siteAdd(k)},fk);
-    await E(()=>{for(const k in __g31.S.sites)if(__g31.S.sites[k].end)__g31.S.sites[k].end=Date.now()-1});await W(2500);await skipCut();await W(300);await close();
+    await E(()=>{for(const k in __g31.S.sites)if(__g31.S.sites[k].end)(delete __g31.S.sites[k].wait,__g31.S.sites[k].end=Date.now()-1)});await W(2500);await skipCut();await W(300);await close();
     const f=await E(k=>{const [x,y]=k.split(',').map(Number);return __g39.stnAt(x,y)},fk);
     if(!f)bad(phase,id+' สร้างเสร็จแล้วควรใช้งานได้');else{await E(f=>__g39.stnUse(f[0],f[1],f[2]),f);await W(300);await thai('stn-'+id);await p.click('#dlg .acts button:last-child');await W(200);await close();
       if(!await E(k=>!!(__g34.FARM()[k]&&__g34.FARM()[k].list.length),fk))bad(phase,id+' ใส่ของไม่ได้')}}
