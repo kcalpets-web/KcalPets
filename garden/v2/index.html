@@ -242,7 +242,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m34';
+const VER='2.0.0-m35';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4314,7 +4314,8 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['pen',['รื้อถอนอาคารได้แล้ว · กดค้างที่อาคาร หรือกดปุ่มในสมุดสร้าง · ได้ของคืนครบ ใช้เวลาครึ่งหนึ่งของเวลาสร้าง · รื้อคอกหรือเล้าแล้วสัตว์จะเดินออกมา','Take down buildings · hold a building or use the button in the build book · get every material back in half the build time · animals walk out of a razed pen or coop']],
+const NEWS=[['isle',['แผนที่เล็กวงกลมมุมขวาบน มีทิศเหนือ · แตะเพื่อขยาย ย่อได้ · แตะค้างบนแผนที่ใหญ่เพื่อปักหมุด 3 หมุดต่อเกาะ · ป้ายเรือที่ขอบจอบอกทางกลับ แตะแล้วเดินไปที่เรือ','A round mini map in the top corner with north · tap to open, fold it away · hold on the big map to drop up to 3 pins · a boat marker at the screen edge shows the way back, tap to walk there']],
+  ['pen',['รื้อถอนอาคารได้แล้ว · กดค้างที่อาคาร หรือกดปุ่มในสมุดสร้าง · ได้ของคืนครบ ใช้เวลาครึ่งหนึ่งของเวลาสร้าง · รื้อคอกหรือเล้าแล้วสัตว์จะเดินออกมา','Take down buildings · hold a building or use the button in the build book · get every material back in half the build time · animals walk out of a razed pen or coop']],
   ['bag',['ป้าย "สิ่งที่อยากทำ" ซ่อนตอนเปิดกระเป๋าหรือสมุด · สัตว์ที่โดนวางของทับจะเดินออกมาเอง · กระเป๋าว่างมีคำบอกว่าควรเริ่มเก็บอะไร','The wish list hides while the bag or a book is open · animals step out if you build on top of them · an empty bag tells you what to gather first']],
   ['pen',['คอกสัตว์ใหญ่ขึ้นเป็น 3×2 ช่อง มีลานล้อมรั้ว แพะกับแกะเดินเล่นอยู่ข้างใน · คอกเดิมขยายเองถ้ามีที่ว่าง · เล้าไก่มีเสาครบสองข้าง','The animal pen is now 3×2 with a fenced yard where your goats and sheep roam · existing pens grow if there is room · the coop now stands on two legs']],
   ['book',['สมุดสร้างมีแท็บด้านซ้ายเหมือนกระเป๋า แตะแล้วโชว์เฉพาะของในหมวดนั้น · เอาแถบ "ปิดสมุด" ที่ทับรูปออก (กด "กลับ" ด้านบนแทน)','The build book has side tabs like the bag: tap one to see just that section · the Close book bar that covered pictures is gone (use Back at the top)']],
