@@ -5155,7 +5155,7 @@ function sleepNow(){const skip=sleepSkip(),fd=$('fade');fd.classList.add('on');s
 {const gs0=gtShift;gtShift=function(ms){if(ms>=0)return gs0(ms);const now=Date.now();for(const k in S.sites||{}){const s=S.sites[k];if(s&&s.end&&!s.wait&&s.end>now)s.end=Math.max(now,s.end+ms)}
   for(const f of ['sailEnd','compEnd','boatEnd'])if(S[f]&&S[f]>now)S[f]=Math.max(now,S[f]+ms)}}
 window.__g68={tentAsk,sleepNow,sleepSkip};
-/* a69 กองไฟ: จุด/ดับ (S.fireOff[x,y]) · หม้อ 10 ช่อง ใส่ของสด → ทำอาหาร (หม้อเด้ง) · ตรงสูตร (ได้หลายจาน/หลายสูตร) · ไม่ตรง = อาหารไหม้ · สูตรใหม่บันทึกลง S.recipes
+/* a69 กองไฟ: จุด/ดับ (S.fireOff[x,y]) · หม้อ 10 ช่อง ใส่ของสด → ทำอาหาร (หม้อเด้ง) · ตรงสูตรเดียว (หลายจานได้ถ้าสูตรเดียวกัน · ผสมหลายสูตร = ไหม้) · ไม่ตรง = อาหารไหม้ · สูตรใหม่บันทึกลง S.recipes
    + เอาสัตว์ป่วย/ยาออก: สัตว์ที่ต้องช่วยมีแต่หิว · สูตรยาซ่อน */
 {const ht0=hurtToday;hurtToday=function(){const h=ht0();if(h&&h.k&&h.k!=='food')h.k='food';return h}}
 MEDS.forEach(m=>{m.hide=true});{const i=CCATS.findIndex(c=>c[0]==='med');if(i>=0)CCATS.splice(i,1)}
@@ -5175,8 +5175,9 @@ function cookFit(pot){const left=Object.assign({},pot),rs=cookRecipes().slice().
   const empty=()=>Object.values(left).every(n=>n<=0);
   function take(r){const used=[];const keys=Object.keys(r.need).sort((a,b)=>(GRP[a]?1:0)-(GRP[b]?1:0));
     for(const k of keys){let n=r.need[k];const ids=GRP[k]?GRP[k].ids():[k];for(const id of ids){while(n>0&&(left[id]||0)>0){left[id]--;used.push(id);n--}}if(n>0){used.forEach(id=>left[id]++);return null}}return used}
-  const out=[];function dfs(d){if(empty())return true;if(d>10)return false;for(const r of rs){const u=take(r);if(!u)continue;out.push(r.id);if(dfs(d+1))return true;out.pop();u.forEach(id=>left[id]++)}return false}
-  return dfs(0)?out:null}
+  // ทำได้ทีละสูตร (หลายจานได้ถ้าเป็นสูตรเดียวกัน)
+  const base=Object.assign({},left);for(const r of rs){Object.assign(left,base);const out=[];while(!empty()){if(!take(r))break;out.push(r.id)}if(out.length&&empty())return out}
+  return null}
 let POT=[];
 function cookHTML(){const cnt={};POT.forEach(i=>cnt[i]=(cnt[i]||0)+1);const ing=cookIngr().filter(i=>inv(i)-(cnt[i]||0)>0||cnt[i]);
   const pot=`<div class="ckpot"><img src="${bigURL(MSP.cpot,4)}" alt=""></div>`;
