@@ -242,7 +242,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m37';
+const VER='2.0.0-m38';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4314,7 +4314,8 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['coop',['เล้าไก่ใหม่ 3×2 ช่อง มีลานล้อมตาข่าย ไก่ 4 ตัวเดินเล่นข้างใน · เล้าเก่าขยายให้เองถ้ามีที่ว่าง · แผนที่มีจุดบอกตำแหน่งสัตว์','New 3×2 chicken coop with a mesh-fenced yard and 4 hens · old coops grow on their own if there is room · maps now show animal dots']],
+const NEWS=[['hut',['ออกแบบเองได้แล้ว! สมุดสร้าง → แท็บ "ออกแบบเอง" · ประกอบอาคารหรือเรือจากชิ้นส่วน บอกจำนวนชิ้นและวัตถุดิบที่ต้องใช้ · บันทึกแบบ ปักหมุดเมื่อของไม่พอ · มีแบบตัวอย่าง · เรือ: ใบเรือ เข็มทิศ หางเสือ ทำให้ไปได้ไกลขึ้น','Design your own! Build book → "Design" tab · assemble a building or a boat from parts, see how many pieces and materials it needs · save designs, pin when short · examples included · boats: sails, compass and rudder take you further']],
+  ['coop',['เล้าไก่ใหม่ 3×2 ช่อง มีลานล้อมตาข่าย ไก่ 4 ตัวเดินเล่นข้างใน · เล้าเก่าขยายให้เองถ้ามีที่ว่าง · แผนที่มีจุดบอกตำแหน่งสัตว์','New 3×2 chicken coop with a mesh-fenced yard and 4 hens · old coops grow on their own if there is room · maps now show animal dots']],
   ['tea',['ภารกิจรายวัน 3 ข้อ (ตั้งแต่วันที่ 4) · ส่งของได้ชาสมุนไพร · ดื่มแล้วของที่กำลังสร้างเสร็จเร็วขึ้น 30 นาที · ข้อที่ค้างอยู่ต่อ ภารกิจใหม่มาตอนเที่ยงคืน','3 daily tasks (from day 4) · hand in items for herbal tea · each cup finishes a build 30 min sooner · unfinished tasks stay, new ones arrive at midnight']],
   ['isle',['แผนที่เล็กวงกลมมุมขวาบน มีทิศเหนือ · แตะเพื่อขยาย ย่อได้ · แตะค้างบนแผนที่ใหญ่เพื่อปักหมุด 3 หมุดต่อเกาะ · ป้ายเรือที่ขอบจอบอกทางกลับ แตะแล้วเดินไปที่เรือ','A round mini map in the top corner with north · tap to open, fold it away · hold on the big map to drop up to 3 pins · a boat marker at the screen edge shows the way back, tap to walk there']],
   ['pen',['รื้อถอนอาคารได้แล้ว · กดค้างที่อาคาร หรือกดปุ่มในสมุดสร้าง · ได้ของคืนครบ ใช้เวลาครึ่งหนึ่งของเวลาสร้าง · รื้อคอกหรือเล้าแล้วสัตว์จะเดินออกมา','Take down buildings · hold a building or use the button in the build book · get every material back in half the build time · animals walk out of a razed pen or coop']],
@@ -4746,6 +4747,261 @@ function coopHens(x,y,list){const L0=x*TS,T0=y*TS,F=[[20,-3,0],[30,2,1.6],[38,-4
   coopHens(x,y,list);
   list.push([Y,()=>{ds(SP5.coopF,cx,by);if(SCN==='home'&&prodState(fk(x,y),EGG_MS,4).n)readyMark(cx-12,by-40)}])}}
 window.__g62={coopGrow,coopBigAt};
+/* ===== a63 · ออกแบบเอง: อาคารตกแต่ง + เรือ ประกอบจากชิ้นส่วน 8×8 · บอกชิ้นส่วน/วัตถุดิบ · บันทึกแบบ · ปักหมุด · แบบตัวอย่าง
+   อาคาร: แต่ละหลังที่เริ่มสร้าง = ช่อง (slot) ของตัวเอง S.cslot['cuNNN']={k,n,t,c,o} → MAT/OS/BUILDT/BLD_O/PLACEO ปกติ ใช้ไซต์ รื้อ ชา ได้เหมือนอาคารอื่น
+   เรือ: S.boatD = แบบเรือที่ใช้อยู่ · S.boatEnd/S.boatNext = กำลังสร้าง · ใบเรือ+เสา (หลังพบ note3) = ฝ่าฝน/หมอก · เข็มทิศ+หางเสือ (หลังต่อแผนที่ครบ) = ทะเลเหนือ
+   เซฟเก่าไม่มี S.boatD → เรือเดิมทุกอย่าง ===== */
+const DT={};{const F=f=>{const r=[];for(let y=0;y<8;y++){let s='';for(let x=0;x<8;x++)s+=f(x,y)||'.';r.push(s)}return r};
+  const RP={straw:(x,y)=>((x-y)&3)===0?'Y':'y',tile:(x,y)=>y%3===2?'R':((x+(y>2?2:0))%4===0?'R':'r'),shing:(x,y)=>y%3===2?'B':((x+(y>2?3:0))%6===0?'B':'b'),blue:(x,y)=>y%3===2?'C':((x+(y>2?2:0))%4===0?'C':'c')};
+  DT.w_wood=F((x,y)=>x%3===2?'B':(x%3===0?'n':'b'));
+  DT.w_brick=F((x,y)=>y%4===3?'m':((x+(y>3?3:0))%6===0?'m':(y%4===0?'o':'O')));
+  DT.w_stone=F((x,y)=>(y===4||y===0&&x>5)?'S':((x+(y>4?4:0))%7===3?'S':(y===1&&x%3?'w':'s')));
+  DT.w_plaster=F((x,y)=>(x===0||y===0)?'b':'m');
+  for(const k in RP){const p=RP[k];DT['rL_'+k]=F((x,y)=>y>=7-x?p(x,y):'');DT['rR_'+k]=F((x,y)=>y>=x?p(x,y):'');DT['rM_'+k]=F(p)}
+  DT.door_t=F((x,y)=>(x<=1||x>=6||y===0)?'k':(x%2?'c':'C'));
+  DT.door_b=F((x,y)=>(x<=1||x>=6)?'k':(x===5&&y===1)?'y':(x%2?'c':'C'));
+  DT.win=F((x,y)=>(x===0||x===7||y===0||y===7)?'k':(x===4||y===4)?'k':(x===1&&y===1)?'w':'c');
+  DT.rwin=F((x,y)=>{const d=(x-3.5)**2+(y-3.5)**2;return d>15?'':d>9?'k':(x===2&&y===2)?'w':'c'});
+  DT.chim=F((x,y)=>x<2||x>5?'':(x===2||x===5||y===0)?'k':'s');
+  DT.flower=F((x,y)=>y<4?'':y===4?['p','g','y','g','r','g','u','g'][x]:y===7?'k':(x===0||x===7)?'k':'B');
+  DT.lamp=F((x,y)=>(x>=2&&x<=5&&y>=1&&y<=6)?((x===2||x===5||y===1||y===6)?'k':(y<4?'y':'Y')):(x===3||x===4)&&y===0?'k':'');
+  DT.awn=F((x,y)=>y>4?'':y===4?(x%2?'r':'w'):((x>>1)%2?'r':'w'));
+  const hull=(x,y)=>y===0?'n':y===1?'B':y===3?'r':y===4?'R':(x%4===0?'B':'b');
+  DT.hL=F((x,y)=>x>=y?hull(x,y):'');DT.hM=F(hull);DT.hR=F((x,y)=>7-x>=y?hull(x,y):'');
+  DT.mast=F((x,y)=>(x===3||x===4)?(x===3?'b':'B'):'');
+  DT.sailL=F((x,y)=>x>=7-y?(x===7?'k':(y%3===2?'m':'w')):'');DT.sailR=F((x,y)=>x<=y?(x===0?'k':(y%3===2?'m':'w')):'');
+  DT.sailS=F((x,y)=>(y%4===3)?'R':(y%4===1?'r':'w'));
+  DT.flag=F((x,y)=>x===0?'B':(y<4&&x<=7-y*2?'r':''));
+  DT.cabin=F((x,y)=>y===0?'R':(x>=2&&x<=5&&y>=2&&y<=5)?((x===2||x===5||y===2||y===5)?'k':'c'):(x%3===2?'B':'b'));
+  DT.crate=F((x,y)=>y<2?'':(x===0||x===7||y===2||y===7)?'k':(x===y||x+y===9)?'B':'n');
+  DT.compass=F((x,y)=>{const d=(x-3.5)**2+(y-3.5)**2;return d<12?(d>7?'k':(x===3&&y<4||x===4&&y<4)?'r':(y>=4&&(x===3||x===4))?'S':'w'):''});
+  DT.rudder=F((x,y)=>x>=3&&x<=5?(x===3?'S':'s'):(y===4&&x<7?'S':''))}
+// ชิ้นส่วน: k = h อาคาร / b เรือ / hb ทั้งคู่ · cat หมวด · need วัตถุดิบต่อชิ้น
+const DPART={
+ wood:{k:'h',cat:'wall',th:'ผนังไม้',en:'Wood wall',need:{plank:1},a:'w_wood'},
+ plaster:{k:'h',cat:'wall',th:'ผนังปูน',en:'Plaster wall',need:{clay:1},a:'w_plaster'},
+ brick:{k:'h',cat:'wall',th:'ผนังอิฐ',en:'Brick wall',need:{brick:1},a:'w_brick'},
+ stone:{k:'h',cat:'wall',th:'ผนังหิน',en:'Stone wall',need:{pebble:2},a:'w_stone'},
+ rstraw:{k:'h',cat:'roof',th:'หลังคาฟาง',en:'Straw roof',need:{straw:1},roof:'straw'},
+ rtile:{k:'h',cat:'roof',th:'กระเบื้อง',en:'Clay tiles',need:{pottery:1},roof:'tile'},
+ rshing:{k:'h',cat:'roof',th:'ไม้เกล็ด',en:'Wood shingles',need:{plank:1},roof:'shing'},
+ rblue:{k:'h',cat:'roof',th:'กระเบื้องฟ้า',en:'Blue tiles',need:{pottery:1},roof:'blue'},
+ door:{k:'h',cat:'open',th:'ประตู',en:'Door',need:{plank:2},tall:1},
+ win:{k:'h',cat:'open',th:'หน้าต่าง',en:'Window',need:{plank:1},a:'win',glow:1},
+ rwin:{k:'h',cat:'open',th:'หน้าต่างกลม',en:'Round window',need:{pebble:1},a:'rwin',glow:1},
+ chim:{k:'h',cat:'deco',th:'ปล่องไฟ',en:'Chimney',need:{pebble:2},a:'chim'},
+ flower:{k:'h',cat:'deco',th:'กระบะดอกไม้',en:'Flower box',need:{dirt:1},a:'flower'},
+ awn:{k:'h',cat:'deco',th:'กันสาด',en:'Awning',need:{fiber:2},a:'awn'},
+ hull:{k:'b',cat:'hull',th:'ตัวเรือ',en:'Hull',need:{plank:1}},
+ cabin:{k:'b',cat:'hull',th:'ห้องเรือ',en:'Cabin',need:{plank:2},a:'cabin',glow:1},
+ mast:{k:'b',cat:'sail',th:'เสากระโดง',en:'Mast',need:{wood:1},a:'mast'},
+ sail:{k:'b',cat:'sail',th:'ใบเรือ',en:'Sail',need:{fiber:3}},
+ compass:{k:'b',cat:'gear',th:'เข็มทิศดาว',en:'Star compass',need:{scrap:2,amber:2,seaglass:2},a:'compass'},
+ rudder:{k:'b',cat:'gear',th:'หางเสือเหล็ก',en:'Iron rudder',need:{scrap:2,resin:3},a:'rudder'},
+ flag:{k:'b',cat:'deco',th:'ธง',en:'Flag',need:{fiber:1},a:'flag'},
+ crate:{k:'b',cat:'deco',th:'ลังไม้',en:'Crate',need:{plank:1},a:'crate'},
+ lamp:{k:'hb',cat:'deco',th:'โคม',en:'Lamp',need:{resin:1},a:'lamp',glow:1}};
+const DCATS={h:[['wall','ผนัง','Walls'],['roof','หลังคา','Roofs'],['open','ประตู·หน้าต่าง','Doors·windows'],['deco','ของแต่ง','Decor']],
+  b:[['hull','ตัวเรือ','Hull'],['sail','ใบเรือ','Sails'],['gear','อุปกรณ์','Gear'],['deco','ของแต่ง','Decor']]};
+const DGRID={h:[8,8],b:[8,6]};
+const DTPL={h:[
+  {th:'กระท่อมฟาง',en:'Straw cottage',c:[[2,5,'wood'],[3,5,'wood'],[4,5,'wood'],[5,5,'wood'],[2,6,'wood'],[2,7,'wood'],[4,6,'win'],[4,7,'wood'],[5,6,'wood'],[5,7,'wood'],[3,7,'door'],[3,2,'rstraw'],[4,2,'rstraw'],[2,3,'rstraw'],[3,3,'rstraw'],[4,3,'rstraw'],[5,3,'rstraw'],[1,4,'rstraw'],[2,4,'rstraw'],[3,4,'rstraw'],[4,4,'rstraw'],[5,4,'rstraw'],[6,4,'rstraw'],[1,7,'flower'],[6,7,'flower']]},
+  {th:'บ้านปูนหลังคาแดง',en:'Red-roof cottage',c:[[1,5,'plaster'],[2,5,'plaster'],[3,5,'plaster'],[4,5,'plaster'],[5,5,'plaster'],[6,5,'plaster'],[1,6,'flower'],[3,6,'plaster'],[4,6,'lamp'],[6,6,'flower'],[1,7,'plaster'],[2,7,'plaster'],[3,7,'plaster'],[5,7,'plaster'],[6,7,'plaster'],[2,6,'win'],[5,6,'win'],[4,7,'door'],[5,2,'chim'],[3,2,'rtile'],[4,2,'rtile'],[2,3,'rtile'],[3,3,'rtile'],[4,3,'rtile'],[5,3,'rtile'],[1,4,'rtile'],[2,4,'rtile'],[3,4,'rtile'],[4,4,'rtile'],[5,4,'rtile'],[6,4,'rtile']]},
+  {th:'บ้านหินหลังคาฟ้า',en:'Blue-roof stone house',c:[[1,5,'stone'],[2,5,'rwin'],[3,5,'stone'],[4,5,'stone'],[5,5,'rwin'],[6,5,'stone'],[1,6,'stone'],[2,6,'awn'],[3,6,'stone'],[5,6,'awn'],[6,6,'stone'],[1,7,'stone'],[2,7,'stone'],[3,7,'lamp'],[5,7,'stone'],[6,7,'stone'],[4,7,'door'],[2,2,'chim'],[3,2,'rblue'],[4,2,'rblue'],[2,3,'rblue'],[3,3,'rblue'],[4,3,'rblue'],[5,3,'rblue'],[1,4,'rblue'],[2,4,'rblue'],[3,4,'rblue'],[4,4,'rblue'],[5,4,'rblue'],[6,4,'rblue'],[0,7,'flower'],[7,7,'flower']]}],
+ b:[
+  {th:'เรือเล็ก',en:'Little boat',c:[[2,5,'hull'],[3,5,'hull'],[4,5,'hull'],[5,5,'hull'],[4,4,'crate']]},
+  {th:'เรือใบ',en:'Sailboat',c:[[1,5,'hull'],[2,5,'hull'],[3,5,'hull'],[4,5,'hull'],[5,5,'hull'],[6,5,'hull'],[4,0,'flag'],[4,1,'mast'],[4,2,'mast'],[4,3,'mast'],[4,4,'mast'],[3,1,'sail'],[3,2,'sail'],[3,3,'sail'],[5,2,'sail'],[5,3,'sail'],[6,4,'cabin'],[1,4,'lamp']]},
+  {th:'เรือสำรวจ',en:'Explorer ship',c:[[1,5,'hull'],[2,5,'hull'],[3,5,'hull'],[4,5,'hull'],[5,5,'hull'],[6,5,'hull'],[0,5,'rudder'],[3,0,'flag'],[3,1,'mast'],[3,2,'mast'],[3,3,'mast'],[3,4,'mast'],[2,1,'sail'],[2,2,'sail'],[2,3,'sail'],[4,1,'sail'],[4,2,'sail'],[4,3,'sail'],[5,4,'cabin'],[2,4,'compass'],[1,4,'crate'],[6,4,'lamp']]}]};
+// ---- ประกอบภาพ ----
+function dsRes(d){const has=(c,r,f)=>d.c.some(q=>q[0]===c&&q[1]===r&&f(q[2])),out=[],isR=p=>DPART[p]&&DPART[p].roof;
+  for(const [c,r,p] of d.c){const P=DPART[p];if(!P)continue;
+    if(P.roof){const l=has(c-1,r,isR),rr=has(c+1,r,isR);out.push([c,r,'r'+(!l&&rr?'L':l&&!rr?'R':'M')+'_'+P.roof,p])}
+    else if(p==='hull'){const l=has(c-1,r,q=>q==='hull'),rr=has(c+1,r,q=>q==='hull');out.push([c,r,!l&&rr?'hL':l&&!rr?'hR':'hM',p])}
+    else if(p==='sail'){const up=has(c,r-1,q=>q==='sail'),ml=has(c-1,r,q=>q==='mast'),mr=has(c+1,r,q=>q==='mast');out.push([c,r,!up&&mr&&!ml?'sailL':!up&&ml&&!mr?'sailR':'sailS',p])}
+    else if(p==='door'){out.push([c,r,'door_b',p]);if(r>0)out.push([c,r-1,'door_t',p])}
+    else out.push([c,r,P.a,p])}return out}
+// rows ทั้งกริด (+เส้นขอบอัตโนมัติ) · glow = แถวภาพตอนกลางคืน (หน้าต่างเป็นไฟ)
+function dsRows(d,crop){const [cols,rows]=DGRID[d.k],W=cols*8,H=rows*8,px=[...Array(H)].map(()=>Array(W).fill(null)),gl=[...Array(H)].map(()=>Array(W).fill(0));
+  for(const [c,r,a,p] of dsRes(d)){const t=DT[a];if(!t||c<0||r<0||c>=cols||r>=rows)continue;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const ch=t[y][x];if(ch!=='.'){px[r*8+y][c*8+x]=ch;gl[r*8+y][c*8+x]=DPART[p].glow?1:0}}}
+  // ปล่องไฟต่อลงไปหลังหลังคา (เติมเฉพาะช่องว่างของช่องด้านล่าง)
+  for(const [c,r,p] of d.c){if(p!=='chim'||r+1>=rows)continue;for(let y=0;y<8;y++)for(let x=2;x<=5;x++){const Y=(r+1)*8+y,X=c*8+x;if(px[Y][X])continue;px[Y][X]=(x===2||x===5)?'k':'s'}}
+  const out=px.map(r=>r.slice());for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!px[y][x])continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!(px[y+b]&&px[y+b][x+a])))out[y][x]='k'}
+  let x0=0,y0=0,x1=W-1,y1=H-1;if(crop){x0=W;y0=H;x1=-1;y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(out[y][x]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}if(x1<0)return null}
+  const day=[],night=[];for(let y=y0;y<=y1;y++){let a='',b='';for(let x=x0;x<=x1;x++){const c=out[y][x];a+=c||'.';b+=c&&gl[y][x]&&(c==='c'||c==='C'||c==='w')?(c==='w'?'h':'y'):'.'}day.push(a);night.push(b)}
+  return {day,night,x0,y0,w:x1-x0+1,h:y1-y0+1}}
+const DSC={};function dsSpr(d){const key=JSON.stringify([d.k,d.c]);if(DSC[key])return DSC[key];const R=dsRows(d,1);if(!R)return null;
+  return DSC[key]={sp:spr(R.day),nt:R.night.some(r=>/[^.]/.test(r))?spr(R.night):null,w:R.w,h:R.h,x0:R.x0,y0:R.y0}}
+const dsNeed=d=>{const n={};for(const [,,p] of d.c){const P=DPART[p];if(!P)continue;for(const m in P.need)n[m]=(n[m]||0)+P.need[m]}return n};
+const dsName=d=>d.n||(d.t!=null&&DTPL[d.k][d.t]?L(DTPL[d.k][d.t].th,DTPL[d.k][d.t].en):d.k==='b'?L('เรือของฉัน','My boat'):L('อาคารของฉัน','My building'));
+const dsDur=d=>d.k==='b'?Math.min(12*36e5,Math.max(30*6e4,d.c.length*6*6e4)):Math.min(8*36e5,Math.max(10*6e4,d.c.length*3*6e4));
+const dsFoot=d=>{const s=dsSpr(d),w=s?Math.max(1,Math.ceil(s.w/16)):1;return [w,w>=3?2:1]};
+const dsAb=d=>{const n=p=>d.c.filter(q=>q[2]===p).length;const sail=n('sail')>=2&&n('mast')>=1,comp=n('compass')>=1&&n('rudder')>=1;
+  return {hull:n('hull'),sail,comp,sailOn:sail&&found('note3'),compOn:sail&&comp&&found('note3')&&found('fullmap')}};
+// ---- ช่องอาคาร (slot) ----
+const CSO={};   // o → id
+function custReg(id){const d=S.cslot[id];if(!d)return;const s=dsSpr(d);if(!s)return;const nmT=d.n||(d.t!=null?DTPL.h[d.t].th:'อาคารของฉัน'),nmE=d.n||(d.t!=null?DTPL.h[d.t].en:'My building');
+  const r=MAT[id]||(MAT[id]={});Object.assign(r,{id,th:nmT,en:nmE,cat:'place',place:1,cc:'farm',at:'hand',o:d.o,foot:dsFoot(d),need:dsNeed(d),use:['อาคารที่ออกแบบเอง','A building you designed'],cust:1,hide:1});
+  OS[id]=MSP[id]=s.sp;BUILDT[id]=dsDur(d);BLD_O[d.o]=id;PLACEO[d.o]=r;SITEI[id]=1;BLOCK[d.o]=1;MCOL[d.o]='#e08a5c';CSO[d.o]=id}
+function custInit(){if(!S)return;S.cslot=S.cslot||{};for(const id in S.cslot)try{custReg(id)}catch(e){}}
+custInit();
+function custNew(d){S.cslot=S.cslot||{};const used=new Set(Object.values(S.cslot).map(q=>q.o));let o=150;while(used.has(o)&&o<250)o++;if(o>=250)return null;
+  const id='cu'+o;S.cslot[id]={k:'h',n:d.n||'',t:d.t,c:d.c.map(q=>q.slice()),o};custReg(id);return id}
+// ล้างช่องที่รื้อแล้ว (ไม่มีของ ไม่มีไซต์ ไม่มีงานค้าง)
+function custGC(){if(!S||!S.cslot)return;for(const id in S.cslot){if(((S.made&&S.made[id])||0)>0||placedN(id)>0||Object.values(S.sites||{}).some(s=>s.id===id))continue;const o=S.cslot[id].o;delete S.cslot[id];delete CSO[o];delete BLD_O[o];delete PLACEO[o];if(S.done)delete S.done[id];if(S.pend)delete S.pend[id]}}
+// วาดอาคารที่เสร็จแล้ว (ไซต์/นั่งร้าน ใช้ของเดิม)
+{const d9=drawObj11;drawObj11=function(x,y,o,list,Lt){const id=CSO[o];if(!id||bSite(x,y))return d9(x,y,o,list,Lt);const d=S.cslot[id];const s=d&&dsSpr(d);if(!s)return;const fw=MAT[id].foot[0]*TS,cx=x*TS+fw/2,by=y*TS+15,Y=y*TS+14;
+  list.push([Y,()=>{castShadow(cx,by-1,Math.max(16,s.w-4),14,Lt);ds(s.sp,cx,by);if(s.nt&&Lt.dark>.15){g.globalAlpha=Math.min(1,Lt.dark*1.4);ds(s.nt,cx,by);g.globalAlpha=1}}])}}
+// ---- เรือที่ออกแบบเอง ----
+function boatSync(){if(!S||!S.boatD)return;const a=dsAb(S.boatD);S.tools=S.tools||{};const s0=!!S.tools.sail,c0=!!S.tools.compass;S.tools.sail=a.sailOn?1:0;S.tools.compass=a.compOn?1:0;if(s0!==!!S.tools.sail||c0!==!!S.tools.compass)save()}
+{const sr=sailReady;sailReady=function(){if(S.boatD||S.boatEnd)return false;return sr()}}
+{const sn=sailNeedHTML;sailNeedHTML=function(){if(S.boatEnd)return `<p class="sneed"><b>${L('กำลังต่อเรือลำใหม่…','Building your new boat…')}</b><br><small>${S.boatEnd<=Date.now()?L('เสร็จแล้ว! รอที่ท่าเรือ','Done! Waiting at the dock'):L(`อีก ${fmtLeft(S.boatEnd-Date.now())}`,`${fmtLeft(S.boatEnd-Date.now())} left`)}</small></p>`;if(S.boatD)return '';return sn()}}
+function boatDraw(d,x,wy,left,riders){const s=dsSpr(d);if(!s)return false;const bob=Math.round(Math.sin(T*2+x*.01));
+  // แถวตัวเรือต่ำสุด → ระดับน้ำ
+  let hr=-1;for(const q of d.c)if(q[2]==='hull')hr=Math.max(hr,q[1]);if(hr<0)hr=Math.max(...d.c.map(q=>q[1]));
+  const bot=(hr+1)*8-s.y0,deck=hr*8-s.y0,X=Math.round(x),Y=Math.round(wy);
+  g.save();g.translate(X,Y);if(left)g.scale(-1,1);
+  g.fillStyle='rgba(20,60,90,.3)';g.fillRect(-Math.round(s.w/2),2,s.w+1,2);
+  const ox=-Math.round(s.w/2),oy=2-bot+bob;g.drawImage(s.sp,ox,oy);
+  if(riders){const k=KID.s0;g.drawImage(k,0,0,12,10,-12,oy+deck-9,12,10);const ps=sitSpr(BREED[S.pet.breed]||BREEDS[0]);g.drawImage(ps,0,0,16,9,2,oy+deck-8,16,9);
+    g.drawImage(s.sp,0,deck,s.w,s.h-deck,ox,oy+deck,s.w,s.h-deck)}
+  if(s.nt){const Lt=light();if(Lt.dark>.15){g.globalAlpha=Math.min(1,Lt.dark*1.4);g.drawImage(s.nt,ox,oy);g.globalAlpha=1}}
+  g.restore();const k2=(T*1.1)%1;g.fillStyle=`rgba(255,255,255,${.45*(1-k2)})`;const rw=Math.round(s.w/2)+Math.round(k2*6);g.fillRect(X-rw,Y+2,rw*2+1,1);return true}
+{const db=drawBoat;drawBoat=function(x,wy,left,riders){let done=false;
+  if(S.boatD&&!SAILHIDE){if(SCN==='sea'&&riders){try{drawWhirls()}catch(e){}}done=boatDraw(S.boatD,x,wy,left,riders)}
+  if(!done)db(x,wy,left,riders);
+  if(S.boatEnd&&!riders&&SCN!=='sea'){const X=Math.round(x),Y=Math.round(wy),p=Math.min(1,Math.max(0,1-(S.boatEnd-Date.now())/(S.boatDur||1))),bw=24,bx=X-12,by=Y-52+Math.round(Math.sin(T*3)*1.5);
+    g.fillStyle='#4a3428';g.fillRect(bx-1,by-1,bw+2,5);g.fillStyle='#fff4dc';g.fillRect(bx,by,bw,3);g.fillStyle='#7cc46c';g.fillRect(bx,by,Math.max(1,Math.round(bw*p)),3);
+    if(T>=SCAF.nx&&!CUT.on){SCAF.nx=T+1.4+Math.random()*1.4;for(let k=0;k<3;k++)part('spark',X+(Math.random()-.5)*24,Y-6-Math.random()*14,{vy:-12-Math.random()*12,vx:(Math.random()-.5)*20,life:.4})}}}}
+function boatStart(d){if(S.boatEnd)return;const nd=dsNeed(d);if(!Object.keys(nd).every(m=>invG(m)>=nd[m]))return;for(const m in nd)useG(m,nd[m]);
+  S.boatNext={k:'b',n:d.n||'',t:d.t,c:d.c.map(q=>q.slice())};S.boatDur=dsDur(d);S.boatEnd=Date.now()+S.boatDur;if(S.pin==='cupin')S.pin=null;save();sfx('chop');hud();
+  setTimeout(()=>toast(L(`เริ่มต่อเรือแล้ว · เสร็จในอีก ${fmtLeft(S.boatDur)} · ระหว่างนี้ใช้เรือเดิมได้`,`Started building your boat · ready in ${fmtLeft(S.boatDur)} · your old boat still works`),3400),200)}
+function boatFin(){const d=S.boatNext;delete S.boatEnd;delete S.boatNext;delete S.boatDur;if(!d)return;S.boatD=d;boatSync();save();sfx('found');const a=dsAb(d),s=dsSpr(d);
+  if(DOCK){for(let k=0;k<14;k++)part('puff',DOCK[0]+(Math.random()-.5)*44,DOCK[1]-Math.random()*30,{vy:-8-Math.random()*10,vx:(Math.random()-.5)*20,life:.9});for(let k=0;k<10;k++)part('spark',DOCK[0]+(Math.random()-.5)*40,DOCK[1]-10-Math.random()*30,{vy:-25-Math.random()*20,vx:(Math.random()-.5)*30,life:.8})}
+  dialog(`<div class="found"><small>${L('ต่อเรือเสร็จแล้ว!','Your boat is ready!')}</small>${s?`<img src="${bigURL(s.sp,Math.max(2,Math.floor(150/s.w)))}" alt="">`:''}<b>${dsName(d)}</b>${dsAbHTML(d)}</div>`,[[t('ok'),'y',null]])}
+setInterval(()=>{try{if(!S||!S.look)return;boatSync();if(CUT.on||dlgOpen||PM.on)return}catch(e){return}
+  if(S.boatEnd&&Date.now()>=S.boatEnd&&SCN!=='sea'&&S.boatAt===SCN&&DOCK)boatFin()},1000);
+// รายการรอ + ชาสมุนไพร
+{const wr=waitRows;waitRows=function(){const R=wr();if(S.boatEnd){const now=Date.now(),ok=S.boatEnd<=now;R.push({img:matIcon('sail',3),name:L('ต่อเรือลำใหม่','New boat'),sub:'',left:ok?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTx(S.boatEnd-now),cls:ok?'ok':''})}return R}}
+{const tl=teaList;teaList=function(){const R=tl(),now=Date.now();if(S.boatEnd&&S.boatEnd>now)R.push({k:'boat',img:matIcon('sail',3),name:L('ต่อเรือลำใหม่','New boat'),left:S.boatEnd-now});return R}}
+{const tu=teaUse;teaUse=function(k){if(k!=='boat')return tu(k);if(inv('tea')<1||!S.boatEnd)return false;S.boatEnd=Math.max(Date.now(),S.boatEnd-TEA_MS);addInv('tea',-1);sfx('pop');toast(L('ดื่มชาสมุนไพร · เร็วขึ้น 30 นาที','Herbal tea · 30 min sooner'),1800);save();return true}}
+// ---- ปักหมุดแบบ (ยังไม่เริ่มสร้าง) ----
+function pinDsReg(){const d=S&&S.pinD;if(!d){delete MAT.cupin;return}const s=dsSpr(d);MAT.cupin={id:'cupin',th:dsName(d),en:dsName(d),need:dsNeed(d),cat:'place'};if(s)MSP.cupin=s.sp}
+try{pinDsReg()}catch(e){}
+{const pu=pinUI;pinUI=function(){if(S&&S.pin==='cupin'){pinDsReg();if(!MAT.cupin){S.pin=null}}return pu()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pinbar');if(!b||!S)return;const id=S.pin;if(id!=='cupin'&&!(id&&S.cslot&&S.cslot[id]))return;e.stopImmediatePropagation();sfx('tap');
+  if(id==='cupin'&&S.pinD){DS.d=JSON.parse(JSON.stringify(S.pinD));DS.k=DS.d.k;DS.si=null}dsOpen()},true);
+// ---- หน้าออกแบบ (ในสมุดสร้าง) ----
+const DS={k:'h',cat:null,part:null,tool:'put',d:null,si:null};
+function dsBlank(k){return {k,n:'',t:null,c:[]}}
+function dsCur(){if(!DS.d||DS.d.k!==DS.k){DS.d=(S.dsCur&&S.dsCur[DS.k])||(DS.k==='b'&&!S.boatD?JSON.parse(JSON.stringify(dsBoatNow())):dsBlank(DS.k));DS.si=null}
+  if(!DS.cat||!DCATS[DS.k].some(c=>c[0]===DS.cat))DS.cat=DCATS[DS.k][0][0];if(!DS.part||!dsPartOK(DS.part))DS.part=Object.keys(DPART).find(p=>dsPartOK(p)&&DPART[p].cat===DS.cat);return DS.d}
+const dsPartOK=p=>DPART[p]&&DPART[p].k.includes(DS.k);
+// เรือปัจจุบันของเซฟเก่า → แบบตั้งต้น
+function dsBoatNow(){if(S.boatD)return S.boatD;const T0=DTPL.b;return {k:'b',n:'',t:S.tools&&S.tools.compass?2:S.tools&&S.tools.sail?1:0,c:(S.tools&&S.tools.compass?T0[2]:S.tools&&S.tools.sail?T0[1]:T0[0]).c.map(q=>q.slice())}}
+function dsKeep(){S.dsCur=S.dsCur||{};S.dsCur[DS.k]=DS.d;save()}
+function dsOpen(){GB.dsg=1;GB.i=-1;if(sheetKind!=='gbook')openSheet('gbook');else refreshSheet();const sb=$('shbody');if(sb)sb.scrollTop=0}
+function dsPartIcon(p,s){const P=DPART[p];let rows;if(P.roof)rows=DT['rM_'+P.roof];else if(p==='hull')rows=DT.hM;else if(p==='sail')rows=DT.sailS;else if(p==='door')rows=DT.door_t.concat(DT.door_b);else rows=DT[P.a];
+  const k='pi:'+p+s;return DSC[k]||(DSC[k]=bigURL(spr(rows),s))}
+function dsThumb(d,s){const sp=dsSpr(d);if(!sp)return '';const k='th:'+JSON.stringify(d.c)+s;return DSC[k]||(DSC[k]=bigURL(sp.sp,s))}
+function dsAbHTML(d){const a=dsAb(d),row=(on,ic,tx)=>`<div class="${on?'':'off'}"><img src="${ic}" alt=""><span>${tx}</span></div>`;
+  let h=`<div class="dab"><b>${L('เรือลำนี้ทำได้','This boat can')}</b>`;
+  h+=row(a.hull>=3,dsPartIcon('hull',2),a.hull>=3?L('ล่องทะเลรอบเกาะ','Sail between islands'):L('ต้องมีตัวเรืออย่างน้อย 3 ช่อง','Needs at least 3 hull pieces'));
+  h+=row(a.sailOn,dsPartIcon('sail',2),a.sail?(found('note3')?L('ใบเรือ · ออกเรือตอนฝนตก ฝ่าหมอกไปเกาะใหม่ได้','Sails · set out in the rain and through the fog to new islands'):L('ใบเรือ · ใช้ได้เมื่อพบข้อความสลักบนหินที่เมืองร้าง','Sails · work once you find the carved words in the ruins')):L('ใส่เสากระโดง 1 + ใบเรือ 2 ช่อง เพื่อฝ่าฝนและหมอก','Add 1 mast + 2 sails to brave rain and fog'));
+  h+=row(a.compOn,dsPartIcon('compass',2),a.comp?(a.compOn?L('เข็มทิศดาว + หางเสือ · ไปทะเลไกลทางเหนือได้','Star compass + rudder · reach the far northern sea'):L('เข็มทิศดาว + หางเสือ · ใช้ได้เมื่อมีใบเรือและต่อแผนที่ครบ','Star compass + rudder · work with sails once the map is complete')):L('ใส่เข็มทิศดาว + หางเสือเหล็ก เพื่อไปทะเลไกล','Add a star compass + iron rudder for the far sea'));
+  h+=row(true,dsPartIcon('flag',2),L('ธง โคม ลัง · แต่งให้สวย','Flags, lamps, crates · just for looks'));
+  return h+`</div>`}
+function dsSumHTML(){const d=dsCur(),nd=dsNeed(d),cnt={};for(const [,,p] of d.c)cnt[p]=(cnt[p]||0)+1;const s=dsSpr(d);
+  let h=`<div class="nm"><b>${dsName(d)}</b><small>${d.c.length?(DS.k==='h'?L(`กว้าง ${dsFoot(d)[0]} ช่อง · สร้าง ${fmtLeft(dsDur(d))}`,`${dsFoot(d)[0]} tiles wide · builds in ${fmtLeft(dsDur(d))}`):L(`ต่อเรือ ${fmtLeft(dsDur(d))}`,`Builds in ${fmtLeft(dsDur(d))}`)):''}</small></div>`;
+  if(!d.c.length)return h+`<p class="gbn sm">${L('แตะชิ้นส่วนด้านล่าง แล้วแตะช่องบนตารางเพื่อวาง · ลากนิ้วเพื่อวางหลายช่อง','Pick a part below, then tap the grid to place it · drag to place several')}</p>`;
+  if(DS.k==='b')h+=dsAbHTML(d);
+  h+=`<div class="gbs"><b>${L('ชิ้นส่วนที่ใช้','Parts used')}</b><span class="tag">${L(`${d.c.length} ชิ้น`,`${d.c.length} pieces`)}</span></div><div class="used">`+Object.keys(cnt).map(p=>`<span><img src="${dsPartIcon(p,2)}" alt="">${L(DPART[p].th,DPART[p].en)} ×${cnt[p]}</span>`).join('')+`</div>`;
+  h+=`<div class="gbs"><b>${L('ส่วนผสมรวม','Total materials')}</b></div><div class="gmats">`+Object.keys(nd).map(m=>{const sn=seenG(m),hv=invG(m);return `<div class="gm ${hv>=nd[m]?'':'short'}"><img src="${sn?iconG(m,2):matSil(m,2)}" alt=""><div><b>${sn?nmOf(m):'???'}</b><span>${hv}/${nd[m]}</span><small>${L(...srcOf2(m))}</small></div></div>`}).join('')+`</div>`;
+  const sh=Object.keys(nd).filter(m=>invG(m)<nd[m]);if(sh.length)h+=`<p class="gbn sm">${L('ยังขาด','Still need')} ${sh.map(m=>`${seenG(m)?nmOf(m):'???'} ${nd[m]-invG(m)}`).join(' · ')}</p>`;
+  return h}
+function dsBtns(){const d=dsCur(),nd=dsNeed(d),all=d.c.length&&Object.keys(nd).every(m=>invG(m)>=nd[m]),pinned=S.pin==='cupin'&&S.pinD&&JSON.stringify(S.pinD.c)===JSON.stringify(d.c);
+  const ok=DS.k==='h'?d.c.length>=2:(dsAb(d).hull>=3&&all&&!S.boatEnd&&!S.sailEnd&&!S.compEnd);
+  return `<div class="bt3"><button class="btn w" data-dsv>${DS.si!=null?L('บันทึกทับ','Save'):L('บันทึกแบบ','Save design')}</button><button class="btn ${pinned?'y':'w'}" data-dspin ${d.c.length?'':'disabled'}>${pinned?L('เลิกปักหมุด','Unpin'):L('ปักหมุด','Pin')}</button><button class="btn ${ok?'y':'w'}" data-dsgo ${ok?'':'disabled'}>${L('เริ่มสร้าง','Start')}</button></div>`+
+    (DS.k==='h'?`<p class="gbn sm">${L('เริ่มสร้างแล้ววางผังบนเกาะบ้าน · ใส่ของที่ไซต์ทีหลังได้','Start, then place the site at home · add materials at the site later')}</p>`:S.boatEnd?`<p class="gbn sm">${L('กำลังต่อเรืออยู่ ','A boat is being built · ')+fmtLeft(S.boatEnd-Date.now())}</p>`:(S.sailEnd||S.compEnd)?`<p class="gbn sm">${L('รอให้งานที่เรือตอนนี้เสร็จก่อน','Wait for the current boat work to finish')}</p>`:`<p class="gbn sm">${L('ใช้ของตอนกดเริ่มสร้าง · เสร็จแล้วเรือลำใหม่จะรออยู่ที่ท่าเรือ','Materials are used when you start · the new boat waits at the dock')}</p>`)}
+function dsHTML(){const d=dsCur(),[cols,rows]=DGRID[DS.k];
+  let h=`<div class="ed"><div class="seg"><button class="btn ${DS.k==='h'?'y':'w'}" data-dsk="h">${L('อาคาร','Building')}</button><button class="btn ${DS.k==='b'?'y':'w'}" data-dsk="b">${L('เรือ','Boat')}</button></div>`;
+  h+=`<div class="cv ${DS.k==='b'?'sea':''}"><canvas id="dscv" width="${cols*32}" height="${rows*32}"></canvas></div>`;
+  h+=`<div class="tools"><button class="btn ${DS.tool==='put'?'y':'w'}" data-dst="put">${L('วาง','Place')}</button><button class="btn ${DS.tool==='del'?'y':'w'}" data-dst="del">${L('ลบ','Erase')}</button><button class="btn w" data-dsf>${L('กลับด้าน','Flip')}</button><button class="btn w" data-dsc>${L('ล้าง','Clear')}</button><button class="btn w" data-dsrn>${L('ตั้งชื่อ','Name')}</button></div>`;
+  h+=`<div class="cats">`+DCATS[DS.k].map(([k,th,en])=>`<button class="${DS.cat===k?'on':''}" data-dscat="${k}">${L(th,en)}</button>`).join('')+`</div>`;
+  h+=`<div class="tray">`+Object.keys(DPART).filter(p=>dsPartOK(p)&&DPART[p].cat===DS.cat).map(p=>{const P=DPART[p],m=Object.keys(P.need);return `<button class="pc ${DS.part===p&&DS.tool==='put'?'on':''}" data-dsp="${p}"><img src="${dsPartIcon(p,4)}" alt="">${L(P.th,P.en)}<small>${m.map(k=>`<img src="${seenG(k)?iconG(k,2):matSil(k,2)}" alt="">${P.need[k]}`).join(' ')}</small></button>`}).join('')+`</div>`;
+  const tip={roof:L('หลังคาเลือกทรงเอียงให้เองตามช่องข้าง ๆ','Roofs pick their slope from the pieces beside them'),open:L('ประตูสูง 2 ช่อง · หน้าต่างมีไฟตอนกลางคืน','Doors are 2 tall · windows glow at night'),hull:L('ตัวเรือเรียงแถวเดียวกัน หัวท้ายเรียวให้เอง','Line up hull pieces · bow and stern shape themselves'),sail:L('ใบเรือติดข้างเสา ทรงเปลี่ยนให้เอง','Put sails beside the mast · they shape themselves')}[DS.cat];
+  if(tip)h+=`<p class="gbn sm" style="margin:6px 2px">${tip}</p>`;
+  h+=`<div class="dsum">${dsSumHTML()}</div><div class="dbt">${dsBtns()}</div>`;
+  const my=(S.dsg||[]).map((q,i)=>[q,i]).filter(([q])=>q.k===DS.k);
+  h+=`<div class="gbs"><b>${L('แบบของฉัน','My designs')}</b><span class="tag">${my.length}/8</span></div>`;
+  h+=my.length?`<div class="tpl">`+my.map(([q,i])=>`<div class="${DS.si===i?'on':''}"><button data-dsl="${i}"><img src="${dsThumb(q,1)}" alt=""><span>${dsName(q)}</span></button><button class="x" data-dsx="${i}">${L('ลบ','Delete')}</button></div>`).join('')+`</div>`:`<p class="gbn sm">${L('ยังไม่มี · กด "บันทึกแบบ" เพื่อเก็บไว้ใช้ทีหลัง','None yet · tap "Save design" to keep one for later')}</p>`;
+  h+=`<div class="gbs"><b>${L('แบบตัวอย่าง','Examples')}</b></div><div class="tpl">`+DTPL[DS.k].map((q,i)=>`<div><button data-dstp="${i}"><img src="${dsThumb({k:DS.k,c:q.c},1)}" alt=""><span>${L(q.th,q.en)}</span></button></div>`).join('')+`</div>`;
+  if(DS.k==='h'){const wait=Object.keys(S.cslot||{}).filter(id=>leftN(id)>0);
+    if(wait.length)h+=`<div class="gbs"><b>${L('รอวาง','Ready to place')}</b></div><div class="tpl">`+wait.map(id=>`<div><button data-dspl="${id}"><img src="${bigURL(MSP[id],1)}" alt=""><span>${nm(MAT[id])}</span></button></div>`).join('')+`</div>`}
+  return h+`</div>`}
+function dsDraw(){const c=$('dscv');if(!c)return;const d=dsCur(),[cols,rows]=DGRID[DS.k],x=c.getContext('2d'),Z=4;x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);
+  if(DS.k==='b'){x.fillStyle='#79cff2';x.fillRect(0,(rows-1)*32+16,c.width,16)}else{x.fillStyle='#9fd88a';x.fillRect(0,(rows-1)*32+28,c.width,4)}
+  x.fillStyle='rgba(74,52,40,.16)';for(let i=0;i<=cols;i++)x.fillRect(i*32,0,1,c.height);for(let j=0;j<=rows;j++)x.fillRect(0,j*32,c.width,1);
+  const R=dsRows(d,0);if(R){const sp=spr(R.day);x.drawImage(sp,0,0,sp.width*Z,sp.height*Z)}}
+function dsUpd(){dsDraw();const a=$('shbody').querySelector('.dsum'),b=$('shbody').querySelector('.dbt');if(a)a.innerHTML=dsSumHTML();if(b)b.innerHTML=dsBtns()}
+function dsSet(c,r){const d=dsCur(),[cols,rows]=DGRID[DS.k];if(c<0||r<0||c>=cols||r>=rows)return false;
+  const at=(cc,rr)=>d.c.findIndex(q=>q[0]===cc&&q[1]===rr),doorTop=(cc,rr)=>d.c.findIndex(q=>q[0]===cc&&q[1]===rr+1&&q[2]==='door');
+  const del=(cc,rr)=>{let i=at(cc,rr);if(i>=0){d.c.splice(i,1);return true}i=doorTop(cc,rr);if(i>=0){d.c.splice(i,1);return true}return false};
+  if(DS.tool==='del')return del(c,r);
+  const p=DS.part;if(!p)return false;const i0=at(c,r);if(i0>=0&&d.c[i0][2]===p)return false;
+  if(DPART[p].tall){if(r<1)return false;del(c,r);del(c,r-1)}else del(c,r);d.c.push([c,r,p]);return true}
+// แตะ/ลากบนตาราง
+{let drag=null;const cell=e=>{const c=$('dscv'),b=c.getBoundingClientRect();return [Math.floor((e.clientX-b.left)/b.width*c.width/32),Math.floor((e.clientY-b.top)/b.height*c.height/32)]};
+  document.addEventListener('pointerdown',e=>{if(!e.target||e.target.id!=='dscv')return;e.preventDefault();const [c,r]=cell(e);drag={k:c+','+r};if(dsSet(c,r)){sfx('tap');dsKeep();dsUpd()}});
+  document.addEventListener('pointermove',e=>{if(!drag||!$('dscv'))return;const [c,r]=cell(e),k=c+','+r;if(k===drag.k)return;drag.k=k;if(dsSet(c,r)){dsKeep();dsUpd()}});
+  for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>{drag=null})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dsk],[data-dst],[data-dsf],[data-dsc],[data-dsrn],[data-dscat],[data-dsp],[data-dsv],[data-dspin],[data-dsgo],[data-dsl],[data-dsx],[data-dstp],[data-dspl],[data-dsgb]');
+  if(!b||!$('shbody').contains(b))return;e.stopPropagation();const q=b.dataset,d=dsCur();sfx('tap');let full=1;
+  if(q.dsgb!=null){dsOpen();return}
+  if(q.dsk){if(DS.k!==q.dsk){DS.k=q.dsk;DS.d=null;DS.cat=null;DS.part=null}}
+  else if(q.dst)DS.tool=q.dst;
+  else if(q.dsf){const [cols]=DGRID[DS.k];d.c.forEach(z=>z[0]=cols-1-z[0]);dsKeep()}
+  else if(q.dsc){if(!d.c.length)return;dialog(`<p>${L('ล้างแบบนี้ทั้งหมด?','Clear this whole design?')}</p>`,[[t('cancel'),'w',null],[L('ล้าง','Clear'),'y',()=>{DS.d=dsBlank(DS.k);DS.si=null;dsKeep();refreshSheet()}]]);return}
+  else if(q.dsrn){dialog(`<div class="found"><small>${L('ตั้งชื่อแบบ','Name this design')}</small><input id="dsnm" maxlength="16" value="${(d.n||dsName(d)).replace(/"/g,'')}" style="font:inherit;font-size:16px;width:100%;box-sizing:border-box;border:3px solid var(--ink);border-radius:10px;padding:6px 8px;margin-top:6px"></div>`,
+    [[t('cancel'),'w',null],[t('ok'),'y',()=>{const v=($('dsnm')||{}).value;d.n=(v||'').trim().slice(0,16);dsKeep();refreshSheet()}]]);return}
+  else if(q.dscat){DS.cat=q.dscat;DS.part=Object.keys(DPART).find(p=>dsPartOK(p)&&DPART[p].cat===DS.cat);DS.tool='put'}
+  else if(q.dsp){DS.part=q.dsp;DS.tool='put'}
+  else if(q.dsv!=null){if(!d.c.length){toast(L('ยังไม่มีชิ้นส่วน','Nothing placed yet'),2000);return}S.dsg=S.dsg||[];const cp=JSON.parse(JSON.stringify(d));
+    if(DS.si!=null&&S.dsg[DS.si])S.dsg[DS.si]=cp;else{if(S.dsg.filter(z=>z.k===DS.k).length>=8){toast(L('แบบของฉันเต็มแล้ว (8 แบบ) · ลบแบบเก่าก่อน','My designs is full (8) · delete one first'),2600);return}S.dsg.push(cp);DS.si=S.dsg.length-1}
+    save();toast(L('บันทึกแบบแล้ว','Design saved'),2000)}
+  else if(q.dspin!=null){const on=S.pin==='cupin'&&S.pinD&&JSON.stringify(S.pinD.c)===JSON.stringify(d.c);if(on){S.pin=null;delete S.pinD}else{S.pinD=JSON.parse(JSON.stringify(d));S.pin='cupin';pinDsReg()}save();pinUI();
+    if(!on)toast(L('ปักหมุดแล้ว · ดูของที่ต้องใช้ได้เหนือแถบล่าง · แตะแถบเพื่อกลับมาที่แบบนี้','Pinned · see what you need above the bottom bar · tap it to come back here'),3000)}
+  else if(q.dsgo!=null){if(DS.k==='b'){boatStart(d);closeSheet();return}
+    if(SCN!=='home'){toast(L('เริ่มสร้างได้ที่เกาะบ้าน','You can start building on your home island'));return}
+    const id=custNew(d);if(!id){toast(L('มีอาคารที่ออกแบบเองเยอะเกินไปแล้ว','Too many custom buildings'),2600);return}
+    bI();S.made=S.made||{};S.made[id]=1;S.pend[id]=1;S.found=S.found||{};S.found[id]=1;if(S.pin==='cupin'&&S.pinD&&JSON.stringify(S.pinD.c)===JSON.stringify(d.c)){S.pin=id;delete S.pinD}save();placeMode(id);
+    setTimeout(()=>toast(L(`เลือกที่วาง${MAT[id].th} · ยังไม่ใช้ของ`,`Choose a spot for ${MAT[id].en} · no materials used yet`),3000),120);return}
+  else if(q.dsl!=null){const z=S.dsg[+q.dsl];if(z){DS.d=JSON.parse(JSON.stringify(z));DS.si=+q.dsl;dsKeep()}}
+  else if(q.dsx!=null){const i=+q.dsx;dialog(`<p>${L('ลบแบบนี้?','Delete this design?')}</p>`,[[t('cancel'),'w',null],[L('ลบ','Delete'),'y',()=>{S.dsg.splice(i,1);if(DS.si===i)DS.si=null;else if(DS.si>i)DS.si--;save();refreshSheet()}]]);return}
+  else if(q.dstp!=null){const z=DTPL[DS.k][+q.dstp];DS.d={k:DS.k,n:'',t:+q.dstp,c:z.c.map(w=>w.slice())};DS.si=null;dsKeep()}
+  else if(q.dspl){placeMode(q.dspl);return}
+  if(full){const sb=$('shbody'),y=sb.scrollTop,tr=sb.querySelector('.tpl');refreshSheet();sb.scrollTop=y}},true);
+// สมุดสร้าง: แท็บ "ออกแบบเอง" + หน้าออกแบบ
+{const toc=gbTOC;gbTOC=function(){const h=toc();const tb=`<button class="btn w dstab" data-dsgb><img src="${dsThumb({k:'h',c:DTPL.h[1].c},1)}" alt=""><span>${L('ออกแบบเอง','Design')}</span></button>`;
+  return h.replace('<div class="stabs">','<div class="stabs">'+tb)}}
+{const rs=refreshSheet;refreshSheet=function(){if(sheetKind==='gbook'&&GB.dsg){$('backb').textContent=t('back');$('shtitle').textContent=L('ออกแบบเอง','Design your own');$('shicon').src=icon('hammer',3);$('shbody').innerHTML=dsHTML();dsDraw();return}rs()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#backb');if(!b||sheetKind!=='gbook'||!GB.dsg)return;e.stopImmediatePropagation();e.preventDefault();GB.dsg=0;GB.i=-1;sfx('tap');refreshSheet();$('shbody').scrollTop=0},true);
+{const cs=closeSheet;closeSheet=function(){GB.dsg=0;cs()}}
+{const st=document.createElement('style');st.textContent=`.ed .seg{display:flex;gap:6px;margin:0 0 8px}.ed .seg .btn{flex:1;padding:6px 0;font-size:14px}
+.ed .cv{display:flex;justify-content:center;border:3px solid var(--ink);border-radius:12px;padding:8px 0;background:#d7f0c9}.ed .cv.sea{background:#e3f3fb}
+.ed canvas{image-rendering:pixelated;touch-action:none;max-width:100%;background:rgba(255,255,255,.35)}
+.ed .tools{display:flex;gap:5px;margin:8px 0}.ed .tools .btn{flex:1;font-size:13px;padding:6px 0;min-width:0}
+.ed .cats{display:flex;gap:4px;margin:4px 0}.ed .cats button{flex:1;font:inherit;font-size:12px;font-weight:800;color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:4px 0;background:#fff8ef;line-height:1.15}.ed .cats button.on{background:#ffd75e}
+.ed .tray{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ed .pc{font:inherit;color:var(--ink);border:3px solid var(--ink);border-radius:10px;background:#fff8ef;text-align:center;padding:4px 2px;font-size:11px;font-weight:700;line-height:1.2}
+.ed .pc.on{background:#ffd75e}.ed .pc>img{image-rendering:pixelated;display:block;margin:0 auto 2px;width:32px;height:32px;object-fit:contain}.ed .pc small{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;opacity:.85}.ed .pc small img{width:14px;height:14px;image-rendering:pixelated}
+.ed .used{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.ed .used span{display:flex;align-items:center;gap:3px;background:#fff8ef;border:2px solid var(--ink);border-radius:8px;padding:2px 6px;font-size:12px;font-weight:700}.ed .used img{image-rendering:pixelated;width:16px;height:16px;object-fit:contain}
+.ed .dab{border:3px dashed var(--ink);border-radius:10px;padding:6px 8px;margin:8px 0;font-size:13px;font-weight:700;background:#fff8ef}.ed .dab div,.found .dab div{display:flex;gap:6px;align-items:center;margin:3px 0;text-align:left}.dab img{image-rendering:pixelated;width:16px;height:16px;flex:none}.dab .off{opacity:.45}
+.found .dab{border:3px dashed var(--ink);border-radius:10px;padding:6px 8px;margin:8px 0;font-size:13px;font-weight:700;background:#fff8ef;text-align:left}
+.ed .bt3{display:flex;gap:6px;margin-top:8px}.ed .bt3 .btn{flex:1;font-size:14px;padding:9px 0;min-width:0}.ed .nm{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:8px 2px 4px}.ed .nm b{font-size:17px}.ed .nm small{opacity:.7;text-align:right}
+.ed .tpl{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.ed .tpl>div{flex:none;width:84px;display:flex;flex-direction:column;gap:3px}.ed .tpl>div>button:first-child{font:inherit;color:var(--ink);border:3px solid var(--ink);border-radius:10px;background:#fff8ef;text-align:center;font-size:11px;font-weight:700;padding:4px 2px;line-height:1.2}
+.ed .tpl>div.on>button:first-child{background:#ffd75e}.ed .tpl img{image-rendering:pixelated;height:44px;max-width:76px;object-fit:contain;display:block;margin:0 auto 2px}.ed .tpl .x{font:inherit;font-size:11px;color:var(--ink);border:2px solid var(--ink);border-radius:8px;background:#fff;padding:2px 0}
+.dstab img{object-fit:contain}`;document.head.appendChild(st)}
+setInterval(()=>{try{if(S&&S.look&&SCN==='home')custGC()}catch(e){}},5000);
+window.__g63={DS,DPART,DTPL,dsRows,dsSpr,dsNeed,dsAb,custNew,custReg,boatStart,boatFin,boatSync,dsOpen,dsSet,CSO};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
