@@ -3064,6 +3064,9 @@ function bI(){if(!S)return;if(!S.done){S.done={};for(const id of ['tent','hut','
 const bSite=(x,y)=>SCN==='home'&&S&&S.sites&&S.sites[x+','+y]||null;
 function fmtLeft(ms){const m=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(m/60),mm=m%60;
   return h?L(`${h} ชม.${mm?' '+mm+' นาที':''}`,`${h}h${mm?' '+mm+'m':''}`):L(`${mm} นาที`,`${mm}m`)}
+/* a70 เวลาเกม: 1 วินาทีจริง = 1 นาทีเกม · ใช้กับก่อสร้าง/รื้อ/เรือ */
+function fmtG(ms){const m=Math.max(1,Math.ceil(ms/1000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;
+  if(d)return h?L(`${d} วัน ${h} ชม.`,`${d}d ${h}h`):L(`${d} วัน`,`${d} day${d>1?'s':''}`);if(h)return L(`${h} ชม.`,`${h}h`);return L(`${mi} นาที`,`${mi} min`)}
 const durTxt=id=>{const ms=BUILDT[id],h=ms/36e5;return h>=1?L(`${h} ชั่วโมง`,`${h} hour${h>1?'s':''}`):L(`${ms/6e4} นาที`,`${ms/6e4} minutes`)};
 // คำอธิบายในสมุดสร้าง: บอกเวลาสร้าง
 for(const id of ['tent','hut','brickh']){const u=MAT[id].use;MAT[id].use=[u[0]+' · วางแล้วใช้เวลาสร้าง '+durTxt0(id,0),u[1]+' · takes '+durTxt0(id,1)+' to build once placed']}
@@ -3074,7 +3077,7 @@ function bOrphans(){if(SCN!=='home'||!S.sites)return;for(const k in S.sites){con
 {const pa0=placeAt;placeAt=function(id,x,y,st){const ok=pa0(id,x,y,st);if(!ok||!BUILDT[id]||id==='sail'||SCN!=='home')return ok;bI();bOrphans();
   const o=MAT[id].o;let n=0;for(const v of OBJ)if(v===o)n++;const ns=Object.values(S.sites).filter(s=>s.id===id).length;
   if(n>(S.done[id]||0)+ns&&!S.sites[x+','+y]){const pz=S.bpause[id]&&S.bpause[id].length?S.bpause[id].shift():BUILDT[id];S.sites[x+','+y]={id,end:Date.now()+pz,dur:BUILDT[id]};save();
-    setTimeout(()=>toast(L(`เริ่มสร้าง${MAT[id].th}แล้ว · เสร็จในอีก ${fmtLeft(pz)}`,`Building the ${MAT[id].en.toLowerCase()} · ready in ${fmtLeft(pz)}`),3200),50)}
+    setTimeout(()=>toast(L(`เริ่มสร้าง${MAT[id].th}แล้ว · เสร็จในอีก ${fmtG(pz)}`,`Building the ${MAT[id].en.toLowerCase()} · ready in ${fmtG(pz)}`),3200),50)}
   return ok}}
 // วาดนั่งร้าน
 const SCAF={nx:0};
@@ -3104,7 +3107,7 @@ function drawSite(x,y,o,list,Lt,s){const X=x*TS+8,Y=y*TS+14,id=BLD_O[o],sp=OS[id
 {const d0=drawObj11;drawObj11=function(x,y,o,list,Lt){if(BLD_O[o]){const s=bSite(x,y);if(s)return drawSite(x,y,o,list,Lt,s)}return d0(x,y,o,list,Lt)}}
 // แตะนั่งร้าน → บอกเวลาที่เหลือ
 {const gt2=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&S.sites)for(const [x,y] of [[tx,ty],[tx,ty+1],[tx,ty+2]]){if(!inb(x,y))continue;const o=obj(x,y),an=BLD_O[o]?[x,y]:o===O_FOOT?anchorOf(x,y):null;const s=an&&bSite(an[0],an[1]);
-    if(s){sfx('tap');toast(L(`กำลังสร้าง${MAT[s.id].th}… อีก ${fmtLeft(s.end-Date.now())}`,`Building the ${MAT[s.id].en.toLowerCase()}… ${fmtLeft(s.end-Date.now())} left`),2800);return true}}
+    if(s){sfx('tap');toast(L(`กำลังสร้าง${MAT[s.id].th}… อีก ${fmtG(s.end-Date.now())}`,`Building the ${MAT[s.id].en.toLowerCase()}… ${fmtG(s.end-Date.now())} left`),2800);return true}}
   return gt2(tx,ty)}}
 // คัตซีนสร้างเสร็จ
 function builtCut(k){const s=S.sites[k];if(!s||CUT.on)return;const [x,y]=k.split(',').map(Number),fw=MAT[s.id].foot[0]*TS;
@@ -3128,7 +3131,7 @@ sailUpDialog=function(){const r=MAT.sail;sfx('pop');
   dialog(`<div class="found"><small>${L('อัพเกรดเรือ','Boat upgrade')}</small><img src="${bigURL(MSP.sail,5)}" alt=""><b>${nm(r)}</b><p>${L(...r.use)}</p><p><small>${sailNeedTxt()}</small></p><p><b>${L('ใช้เวลาติดใบเรือ 12 ชั่วโมง · ระหว่างนี้ใช้เรือลำเล็กได้','Fitting the sail takes 12 hours · you can still use the small boat meanwhile')}</b></p></div>`,
     [[L('ยังก่อน','Not yet'),'w',null],[L('เริ่มสร้าง','Start building'),'y',()=>{if(!sailReady())return;for(const k in r.need)useG(k,r.need[k]);S.sailEnd=Date.now()+BUILDT.sail;save();sfx('chop');
       setTimeout(()=>toast(L('เริ่มติดใบเรือแล้ว · เสร็จในอีก 12 ชม.','Started fitting the sail · ready in 12h'),3400),300)}]])};
-{const sn0=sailNeedHTML;sailNeedHTML=function(){if(S.sailEnd&&!(S.tools&&S.tools.sail))return `<p class="sneed"><b>${L('กำลังติดใบเรือ…','Fitting the sail…')}</b><br><small>${L(`อีก ${fmtLeft(S.sailEnd-Date.now())} · ใช้เรือลำเล็กไปก่อนได้`,`${fmtLeft(S.sailEnd-Date.now())} left · the small boat still works`)}</small></p>`;return sn0()}}
+{const sn0=sailNeedHTML;sailNeedHTML=function(){if(S.sailEnd&&!(S.tools&&S.tools.sail))return `<p class="sneed"><b>${L('กำลังติดใบเรือ…','Fitting the sail…')}</b><br><small>${L(`อีก ${fmtG(S.sailEnd-Date.now())} · ใช้เรือลำเล็กไปก่อนได้`,`${fmtG(S.sailEnd-Date.now())} left · the small boat still works`)}</small></p>`;return sn0()}}
 {const db0=drawBoat;drawBoat=function(x,wy,left,riders){db0(x,wy,left,riders);if(!S.sailEnd||(S.tools&&S.tools.sail)||(CUT.on&&CUT.mode==='boat'))return;
   const X=Math.round(x),Y=Math.round(wy),bob=Math.round(Math.sin(T*2.2+x*.01)),p=Math.min(1,Math.max(0,1-(S.sailEnd-Date.now())/BUILDT.sail));
   g.fillStyle='#5a3e2a';g.fillRect(X,Y-34+bob,2,30);g.fillStyle='#8a6440';g.fillRect(X-8,Y-26+bob,18,2);g.fillStyle='#f6ecd6';const sh=Math.round(16*p);if(sh>0)g.fillRect(X+2,Y-24+bob,9,sh);
@@ -3294,7 +3297,7 @@ let COMPSP=null;const compSp=()=>COMPSP||(COMPSP=spr(COMPASS_ART));
   dialog(`<div class="found"><small>${L('อัพเกรดเรือ','Boat upgrade')}</small><img src="${bigURL(compSp(),6)}" alt=""><b>${L('เข็มทิศดาว + หางเสือเหล็ก','Star compass + iron rudder')}</b><p>${L('เข็มทิศชี้ไปหาดาวที่ไม่เคยขยับ · หางเสือเหล็กพาเรือฝ่าน้ำวนทางเหนือได้','The compass points to the star that never moves · the iron rudder lets you steer through the northern whirlpools')}</p><p><small>${compNeedTxt()}</small></p><p><b>${L('ใช้เวลาสร้าง 8 ชั่วโมง · ระหว่างนี้ใช้เรือได้ตามปกติ','Takes 8 hours to build · you can still use the boat meanwhile')}</b></p></div>`,
     [[L('ยังก่อน','Not yet'),'w',null],[L('เริ่มสร้าง','Start building'),'y',()=>{if(!compReady())return;for(const k in COMP_NEED)useG(k,COMP_NEED[k]);S.compEnd=Date.now()+BUILDT.comp;save();sfx('chop');setTimeout(()=>toast(L('เริ่มติดเข็มทิศดาวแล้ว · เสร็จในอีก 8 ชม.','Started fitting the star compass · ready in 8h'),3400),300)}]])}}
 {const sn1=sailNeedHTML;sailNeedHTML=function(){if(S.tools&&S.tools.sail&&found('fullmap')&&!S.tools.compass){
-    if(S.compEnd)return `<p class="sneed"><b>${L('กำลังติดเข็มทิศดาว…','Fitting the star compass…')}</b><br><small>${L(`อีก ${fmtLeft(S.compEnd-Date.now())}`,`${fmtLeft(S.compEnd-Date.now())} left`)}</small></p>`;
+    if(S.compEnd)return `<p class="sneed"><b>${L('กำลังติดเข็มทิศดาว…','Fitting the star compass…')}</b><br><small>${L(`อีก ${fmtG(S.compEnd-Date.now())}`,`${fmtG(S.compEnd-Date.now())} left`)}</small></p>`;
     return `<p class="sneed"><b>${L('อัพเกรด: เข็มทิศดาว + หางเสือเหล็ก','Upgrade: star compass + iron rudder')}</b><br><small>${compNeedTxt()}</small><br><small>${L('ไว้ฝ่าน้ำวนไปเกาะทางเหนือ · ของครบแล้วจะมีไอคอนที่เรือ','For the whirlpools to the north · an icon appears on the boat when you have everything')}</small></p>`}
   return sn1()}}
 {const db1=drawBoat;drawBoat=function(x,wy,left,riders){if(SCN==='sea'&&riders)drawWhirls();db1(x,wy,left,riders);const X=Math.round(x),Y=Math.round(wy);
@@ -3342,6 +3345,7 @@ fmtLeft=function(ms){const m=Math.max(1,Math.ceil(ms/6e4)),d=Math.floor(m/1440),
   if(d)return L(`${d} วัน${h?' '+h+' ชม.':''}`,`${d} d${h?' '+h+' h':''}`);
   if(h)return L(`${h} ชม.${mm?' '+mm+' นาที':''}`,`${h} h${mm?' '+mm+' min':''}`);return L(`${mm} นาที`,`${mm} min`)};
 const leftTx=ms=>L('อีก ','')+fmtLeft(ms)+L('',' left');
+const leftTxG=ms=>L('อีก ','')+fmtG(ms)+L('',' left');
 let hud31K='';
 function hud31(){if(!S||!S.look)return;const Lt=light(),h=hourNow(),hh2=Math.floor(h)%24,mi=Math.floor((h-Math.floor(h))*12)*5;
   $('clock').textContent=String(hh2).padStart(2,'0')+':'+String(mi).padStart(2,'0');{const dn=$('dayn');if(dn.style.display!=='none'){dn.style.display='none';const sp=dn.previousElementSibling;if(sp)sp.style.display='none'}}
@@ -3362,9 +3366,9 @@ function waitRows(){const now=Date.now(),R=[];const row=(img,name,sub,left,cls)=
     else if(o.st==='warn')row(iconOf(o.c,3),n,L('ไม่ได้รดน้ำมา 2 วัน','Unwatered for 2 days'),L('รดน้ำด่วน ไม่งั้นพรุ่งนี้เหี่ยว','Water now or it withers tomorrow'),'wt');
     else if(o.st==='dry')row(iconOf(o.c,3),n,L('ดินแห้ง','Dry soil'),L(`รดน้ำวันนี้ · อีก ${o.ms} วัน`,`Water today · ${o.ms} days left`),'wt');
     else row(iconOf(o.c,3),n,L('รดน้ำแล้ว','Watered'),L(`อีก ${o.ms} วัน`,`${o.ms} days left`))}
-  for(const k in S.sites||{}){const s=S.sites[k];if(!s.end&&s.need){const [a,b]=siteLeft(s);row(matIcon(s.id,3),L('ไซต์','Site: ')+nm(MAT[s.id]),L('รอใส่ของ','Needs materials'),`${a}/${b}`,'wt');continue}const ok=s.end<=now;row(matIcon(s.id,3),(s.raze?L('กำลังรื้อ','Taking down '):L('กำลังสร้าง','Building '))+nm(MAT[s.id]),L('เกาะบ้าน','Home island'),ok?L('เสร็จแล้ว!','Done!'):leftTx(s.end-now),ok?'ok':'')}
-  if(S.sailEnd&&!(S.tools&&S.tools.sail))row(matIcon('sail',3),L('ติดใบเรือ','Fitting the sail'),'',S.sailEnd<=now?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTx(S.sailEnd-now),S.sailEnd<=now?'ok':'');
-  if(S.compEnd)row(matIcon('sail',3),L('ติดเข็มทิศดาว','Fitting the star compass'),'',S.compEnd<=now?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTx(S.compEnd-now),S.compEnd<=now?'ok':'');
+  for(const k in S.sites||{}){const s=S.sites[k];if(!s.end&&s.need){const [a,b]=siteLeft(s);row(matIcon(s.id,3),L('ไซต์','Site: ')+nm(MAT[s.id]),L('รอใส่ของ','Needs materials'),`${a}/${b}`,'wt');continue}const ok=s.end<=now;row(matIcon(s.id,3),(s.raze?L('กำลังรื้อ','Taking down '):L('กำลังสร้าง','Building '))+nm(MAT[s.id]),L('เกาะบ้าน','Home island'),ok?L('เสร็จแล้ว!','Done!'):leftTxG(s.end-now),ok?'ok':'')}
+  if(S.sailEnd&&!(S.tools&&S.tools.sail))row(matIcon('sail',3),L('ติดใบเรือ','Fitting the sail'),'',S.sailEnd<=now?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTxG(S.sailEnd-now),S.sailEnd<=now?'ok':'');
+  if(S.compEnd)row(matIcon('sail',3),L('ติดเข็มทิศดาว','Fitting the star compass'),'',S.compEnd<=now?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTxG(S.compEnd-now),S.compEnd<=now?'ok':'');
   try{for(const r of regrowRows())R.push(r)}catch(e){}
   if(!S.jar&&S.jarDay===dayKey()){const d=new Date(),mid=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();row(iconOf('bottle',3),L('ขวดโหลใบใหม่','Next bottle'),L('หาดเกาะบ้าน','Home beach'),leftTx(mid-now))}
   return R}
@@ -3583,7 +3587,7 @@ function siteDlg(k){const s=S.sites[k];if(!needSite(s))return;const r=MAT[s.id],
 function siteAdd(k){const s=S.sites[k];if(!needSite(s))return;let n=0;for(const m in s.need){const want=s.need[m]-(s.got[m]||0),put=Math.min(want,invG(m));if(put>0){useG(m,put);s.got[m]=(s.got[m]||0)+put;n+=put}}
   if(!n)return;const [a,b]=siteLeft(s),[x,y]=k.split(',').map(Number);sfx('chop');for(let i=0;i<8;i++)part('puff',x*TS+8+(Math.random()-.5)*20,y*TS+8,{vy:-10,vx:(Math.random()-.5)*20,life:.6,c:'#c99a64'});
   if(a>=b){s.end=Date.now()+BUILDT[s.id];s.dur=BUILDT[s.id];delete s.need;delete s.got;if(S.pin===s.id)S.pin=null;sfx('found');
-    setTimeout(()=>toast(L(`ของครบแล้ว! เริ่มสร้าง${MAT[s.id].th} · เสร็จในอีก ${fmtLeft(BUILDT[s.id])}`,`All set! Building the ${MAT[s.id].en.toLowerCase()} · ready in ${fmtLeft(BUILDT[s.id])}`),3400),60)}
+    setTimeout(()=>toast(L(`ของครบแล้ว! เริ่มสร้าง${MAT[s.id].th} · เสร็จในอีก ${fmtG(BUILDT[s.id])}`,`All set! Building the ${MAT[s.id].en.toLowerCase()} · ready in ${fmtG(BUILDT[s.id])}`),3400),60)}
   else toast(L(`ใส่ของแล้ว ${a}/${b} · ยังขาดอีก ${b-a} ชิ้น`,`Added · ${a}/${b} · ${b-a} more to go`),2800);
   save();hud()}
 PZACT.site=a=>siteDlg(a.sk);
@@ -4595,7 +4599,7 @@ function faUnstick(){if(SCN!=='home')return;for(const a of FA){if(a.home||a.gone
   if(best){a.x=best[0];a.y=best[1];a.tx=null;a.w=.5;if(Math.hypot(a.ax-a.x,a.ay-a.y)>5*TS){a.ax=a.x;a.ay=a.y}try{part('puff',a.x,a.y-6,{vy:-6,life:.8,c:'rgba(240,235,225,.8)'})}catch(e){}}}}
 setInterval(()=>{try{faUnstick()}catch(e){}},700);
 /* ===== a59 · รื้อถอน: ยางลบบนอาคารที่สร้างเสร็จ → ยืนยัน → นั่งร้านถอยหลัง (ครึ่งเวลาสร้าง ขั้นต่ำ 1 นาที) → ได้ของคืน 100% · บ้านรื้อไม่ได้ ===== */
-const razeMs=id=>Math.max(6e4,Math.round((BUILDT[id]||6e4)/2));
+const razeMs=id=>Math.min(1440e3,Math.max(6e4,Math.round((BUILDT[id]||6e4)/2)));
 function razeAnchor(x,y){if(SCN!=='home'||!inb(x,y))return null;const o=obj(x,y),an=BLD_O[o]?[x,y]:o===O_FOOT?anchorOf(x,y):null;if(!an)return null;const id=BLD_O[obj(an[0],an[1])];return id?{x:an[0],y:an[1],id}:null}
 function razeCollect(x,y){try{const o=obj(x,y),k=fk(x,y);let n=0;
   if(o===O_COOP)n=prodState(k,EGG_MS,4).n;else if(o===O_PEN)n=prodState(k,MILK_MS,2).n;else if(o===O_HIVE)n=prodState(k,HONEY_MS,2).n;else if(o===O_COMP)n=compState(k).done;
@@ -4603,12 +4607,12 @@ function razeCollect(x,y){try{const o=obj(x,y),k=fk(x,y);let n=0;
 let razeT=0;
 function razeAsk(x,y){const a=razeAnchor(x,y);if(!a||Date.now()-razeT<900)return;razeT=Date.now();const {id}=a,k=a.x+','+a.y,r=MAT[id];
   if(HOUSES.includes(id)){toast(L('บ้านรื้อไม่ได้ · อัปเกรดได้ในสมุดสร้าง','You can\'t take down your house · upgrade it in the build book'),2800);return}
-  const s=S.sites&&S.sites[k];if(s){if(s.raze)toast(L(`กำลังรื้อ${r.th}… อีก ${fmtLeft(s.end-Date.now())}`,`Taking down the ${r.en.toLowerCase()}… ${fmtLeft(s.end-Date.now())} left`),2600);return}
+  const s=S.sites&&S.sites[k];if(s){if(s.raze)toast(L(`กำลังรื้อ${r.th}… อีก ${fmtG(s.end-Date.now())}`,`Taking down the ${r.en.toLowerCase()}… ${fmtG(s.end-Date.now())} left`),2600);return}
   const back=Object.keys(r.need||{}).map(m=>`<span class="rzm"><img src="${iconG(m,2)}" alt="">${nmOf(m)} ×${r.need[m]}</span>`).join(' ');sfx('pop');
-  dialog(`<div class="found"><small>${L('รื้อถอน','Take down')}</small><img src="${bigURL(MSP[id],MSP[id].width>30?2:4)}" alt=""><b>${nm(r)}</b><p>${L(`ใช้เวลารื้อ ${fmtLeft(razeMs(id))} · ระหว่างนี้ใช้งานไม่ได้`,`Takes ${fmtLeft(razeMs(id))} · it won't work meanwhile`)}</p><p><small>${L('ได้ของคืนครบ','You get back')}: ${back}</small></p></div>`,
+  dialog(`<div class="found"><small>${L('รื้อถอน','Take down')}</small><img src="${bigURL(MSP[id],MSP[id].width>30?2:4)}" alt=""><b>${nm(r)}</b><p>${L(`ใช้เวลารื้อ ${fmtG(razeMs(id))} · ระหว่างนี้ใช้งานไม่ได้`,`Takes ${fmtG(razeMs(id))} · it won't work meanwhile`)}</p><p><small>${L('ได้ของคืนครบ','You get back')}: ${back}</small></p></div>`,
     [[L('ยังก่อน','Not now'),'w',null],[L('รื้อ','Take down'),'y',()=>razeStart(a.x,a.y,id)]])}
 function razeStart(x,y,id){const k=x+','+y;if(S.sites&&S.sites[k])return;razeCollect(x,y);S.sites=S.sites||{};const d=razeMs(id);S.sites[k]={id,end:Date.now()+d,dur:d,raze:1};save();sfx('chop');
-  if(PM.on)paintMode(false);setTimeout(()=>toast(L(`เริ่มรื้อ${MAT[id].th}แล้ว · เสร็จในอีก ${fmtLeft(d)}`,`Taking down the ${MAT[id].en.toLowerCase()} · done in ${fmtLeft(d)}`),3000),120)}
+  if(PM.on)paintMode(false);setTimeout(()=>toast(L(`เริ่มรื้อ${MAT[id].th}แล้ว · เสร็จในอีก ${fmtG(d)}`,`Taking down the ${MAT[id].en.toLowerCase()} · done in ${fmtLeft(d)}`),3000),120)}
 function razeFin(k){const s=S.sites[k];if(!s)return;delete S.sites[k];const [x,y]=k.split(',').map(Number),id=s.id,r=MAT[id];
   if(obj(x,y)===r.o){eraseStruct(x,y,new Map());if(id==='pen'&&S.penBig)delete S.penBig[k];try{delete FARM()[fk(x,y)]}catch(e){}}
   for(const m in r.need||{}){if(MAT[m])gainMat(m,r.need[m],x*TS+8,y*TS);else addInv(m,r.need[m])}
@@ -4618,7 +4622,7 @@ function razeFin(k){const s=S.sites[k];if(!s)return;delete S.sites[k];const [x,y
 {const bc=builtCut;builtCut=function(k){const s=S.sites&&S.sites[k];if(s&&s.raze)return razeFin(k);return bc(k)}}
 {const dsr=drawSite;drawSite=function(x,y,o,list,Lt,s){if(!s||!s.raze)return dsr(x,y,o,list,Lt,s);const now=Date.now(),left=Math.max(0,s.end-now);return dsr(x,y,o,list,Lt,{id:s.id,end:now+(s.dur-left),dur:s.dur})}}
 {const gr=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&S.sites)for(const [x,y] of [[tx,ty],[tx,ty+1],[tx,ty+2]]){const a=razeAnchor(x,y),s=a&&S.sites[a.x+','+a.y];
-    if(s&&s.raze){sfx('tap');toast(L(`กำลังรื้อ${MAT[s.id].th}… อีก ${fmtLeft(s.end-Date.now())}`,`Taking down the ${MAT[s.id].en.toLowerCase()}… ${fmtLeft(s.end-Date.now())} left`),2600);return true}}
+    if(s&&s.raze){sfx('tap');toast(L(`กำลังรื้อ${MAT[s.id].th}… อีก ${fmtG(s.end-Date.now())}`,`Taking down the ${MAT[s.id].en.toLowerCase()}… ${fmtG(s.end-Date.now())} left`),2600);return true}}
   return gr(tx,ty)}}
 // ยางลบบนอาคารที่สร้างเสร็จ = ถามรื้อ (ไม่ลบทันที)
 {const ar=applyTool;applyTool=function(tool,x,y,st){if(tool==='erase'&&PM.on){const a=razeAnchor(x,y);if(a&&(!S.sites||!S.sites[a.x+','+a.y]||S.sites[a.x+','+a.y].raze)){setTimeout(()=>razeAsk(x,y),30);return false}}return ar(tool,x,y,st)}}
@@ -4753,7 +4757,7 @@ $('shbody').addEventListener('click',e=>{const b=e.target.closest&&e.target.clos
 // แตะนั่งร้านที่กำลังสร้าง → ถามดื่มชา (เมื่อมีชา)
 {const gt=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&S.sites&&inv('tea')>0)for(const [x,y] of [[tx,ty],[tx,ty+1],[tx,ty+2]]){if(!inb(x,y))continue;const o=obj(x,y),an=BLD_O[o]?[x,y]:o===O_FOOT?anchorOf(x,y):null;const s=an&&bSite(an[0],an[1]);
     if(s&&s.end&&!s.raze&&s.end>Date.now()){const k=an[0]+','+an[1];sfx('pop');
-      dialog(`<div class="found"><small>${L('ชาสมุนไพร','Herbal tea')}</small><img src="${iconG('tea',6)}" alt=""><b>${nm(MAT[s.id])} · ${L('อีก','')} ${fmtLeft(s.end-Date.now())}${L('',' left')}</b><p>${L('ดื่ม 1 แก้ว = เสร็จเร็วขึ้น 30 นาที','1 cup = 30 min sooner')}</p><p><small>${L(`มีอยู่ ${inv('tea')} แก้ว`,`You have ${inv('tea')}`)}</small></p></div>`,
+      dialog(`<div class="found"><small>${L('ชาสมุนไพร','Herbal tea')}</small><img src="${iconG('tea',6)}" alt=""><b>${nm(MAT[s.id])} · ${L('อีก','')} ${fmtG(s.end-Date.now())}${L('',' left')}</b><p>${L('ดื่ม 1 แก้ว = เสร็จเร็วขึ้น 30 นาที','1 cup = 30 min sooner')}</p><p><small>${L(`มีอยู่ ${inv('tea')} แก้ว`,`You have ${inv('tea')}`)}</small></p></div>`,
         [[L('ยังก่อน','Not now'),'w',null],[L('ดื่ม 1 แก้ว','Drink 1'),'y',()=>{teaUse(k)}]]);return true}}
   return gt(tx,ty)}}
 setInterval(()=>{try{if(dqTick())wishUI()}catch(e){}},5000);
@@ -4867,7 +4871,7 @@ const DSC={};function dsSpr(d){const key=JSON.stringify([d.k,d.c]);if(DSC[key])r
   return DSC[key]={sp:spr(R.day),nt:R.night.some(r=>/[^.]/.test(r))?spr(R.night):null,w:R.w,h:R.h,x0:R.x0,y0:R.y0}}
 const dsNeed=d=>{const n={};for(const [,,p] of d.c){const P=DPART[p];if(!P)continue;for(const m in P.need)n[m]=(n[m]||0)+P.need[m]}return n};
 const dsName=d=>d.n||(d.t!=null&&DTPL[d.k][d.t]?L(DTPL[d.k][d.t].th,DTPL[d.k][d.t].en):d.k==='b'?L('เรือของฉัน','My boat'):L('อาคารของฉัน','My building'));
-const dsDur=d=>d.k==='b'?Math.min(12*36e5,Math.max(30*6e4,d.c.length*6*6e4)):Math.min(8*36e5,Math.max(10*6e4,d.c.length*3*6e4));
+const dsDur=d=>Math.min(7*1440e3,Math.max(2*1440e3,d.c.length*6*6e4));
 const dsFoot=d=>{const s=dsSpr(d),w=s?Math.max(1,Math.ceil(s.w/16)):1;return [w,w>=3?2:1]};
 const dsAb=d=>{const n=p=>d.c.filter(q=>q[2]===p).length;const sail=n('sail')>=2&&n('mast')>=1,comp=n('compass')>=1&&n('rudder')>=1;
   return {hull:n('hull'),sail,comp,sailOn:sail&&found('note3'),compOn:sail&&comp&&found('note3')&&found('fullmap')}};
@@ -4888,7 +4892,7 @@ function custGC(){if(!S||!S.cslot)return;for(const id in S.cslot){if(((S.made&&S
 // ---- เรือที่ออกแบบเอง ----
 function boatSync(){if(!S||!S.boatD)return;const a=dsAb(S.boatD);S.tools=S.tools||{};const s0=!!S.tools.sail,c0=!!S.tools.compass;S.tools.sail=a.sailOn?1:0;S.tools.compass=a.compOn?1:0;if(s0!==!!S.tools.sail||c0!==!!S.tools.compass)save()}
 {const sr=sailReady;sailReady=function(){if(S.boatD||S.boatEnd)return false;return sr()}}
-{const sn=sailNeedHTML;sailNeedHTML=function(){if(S.boatEnd)return `<p class="sneed"><b>${L('กำลังต่อเรือลำใหม่…','Building your new boat…')}</b><br><small>${S.boatEnd<=Date.now()?L('เสร็จแล้ว! รอที่ท่าเรือ','Done! Waiting at the dock'):L(`อีก ${fmtLeft(S.boatEnd-Date.now())}`,`${fmtLeft(S.boatEnd-Date.now())} left`)}</small></p>`;if(S.boatD)return '';return sn()}}
+{const sn=sailNeedHTML;sailNeedHTML=function(){if(S.boatEnd)return `<p class="sneed"><b>${L('กำลังต่อเรือลำใหม่…','Building your new boat…')}</b><br><small>${S.boatEnd<=Date.now()?L('เสร็จแล้ว! รอที่ท่าเรือ','Done! Waiting at the dock'):L(`อีก ${fmtG(S.boatEnd-Date.now())}`,`${fmtG(S.boatEnd-Date.now())} left`)}</small></p>`;if(S.boatD)return '';return sn()}}
 function boatDraw(d,x,wy,left,riders){const s=dsSpr(d);if(!s)return false;const bob=Math.round(Math.sin(T*2+x*.01));
   // แถวตัวเรือต่ำสุด → ระดับน้ำ
   let hr=-1;for(const q of d.c)if(q[2]==='hull')hr=Math.max(hr,q[1]);if(hr<0)hr=Math.max(...d.c.map(q=>q[1]));
@@ -4908,14 +4912,14 @@ function boatDraw(d,x,wy,left,riders){const s=dsSpr(d);if(!s)return false;const 
     if(T>=SCAF.nx&&!CUT.on){SCAF.nx=T+1.4+Math.random()*1.4;for(let k=0;k<3;k++)part('spark',X+(Math.random()-.5)*24,Y-6-Math.random()*14,{vy:-12-Math.random()*12,vx:(Math.random()-.5)*20,life:.4})}}}}
 function boatStart(d){if(S.boatEnd)return;const nd=dsNeed(d);if(!Object.keys(nd).every(m=>invG(m)>=nd[m]))return;for(const m in nd)useG(m,nd[m]);
   S.boatNext={k:'b',n:d.n||'',t:d.t,c:d.c.map(q=>q.slice())};S.boatDur=dsDur(d);S.boatEnd=Date.now()+S.boatDur;if(S.pin==='cupin')S.pin=null;save();sfx('chop');hud();
-  setTimeout(()=>toast(L(`เริ่มต่อเรือแล้ว · เสร็จในอีก ${fmtLeft(S.boatDur)} · ระหว่างนี้ใช้เรือเดิมได้`,`Started building your boat · ready in ${fmtLeft(S.boatDur)} · your old boat still works`),3400),200)}
+  setTimeout(()=>toast(L(`เริ่มต่อเรือแล้ว · เสร็จในอีก ${fmtG(S.boatDur)} · ระหว่างนี้ใช้เรือเดิมได้`,`Started building your boat · ready in ${fmtG(S.boatDur)} · your old boat still works`),3400),200)}
 function boatFin(){const d=S.boatNext;delete S.boatEnd;delete S.boatNext;delete S.boatDur;if(!d)return;S.boatD=d;boatSync();save();sfx('found');const a=dsAb(d),s=dsSpr(d);
   if(DOCK){for(let k=0;k<14;k++)part('puff',DOCK[0]+(Math.random()-.5)*44,DOCK[1]-Math.random()*30,{vy:-8-Math.random()*10,vx:(Math.random()-.5)*20,life:.9});for(let k=0;k<10;k++)part('spark',DOCK[0]+(Math.random()-.5)*40,DOCK[1]-10-Math.random()*30,{vy:-25-Math.random()*20,vx:(Math.random()-.5)*30,life:.8})}
   dialog(`<div class="found"><small>${L('ต่อเรือเสร็จแล้ว!','Your boat is ready!')}</small>${s?`<img src="${bigURL(s.sp,Math.max(2,Math.floor(150/s.w)))}" alt="">`:''}<b>${dsName(d)}</b>${dsAbHTML(d)}</div>`,[[t('ok'),'y',null]])}
 setInterval(()=>{try{if(!S||!S.look)return;boatSync();if(CUT.on||dlgOpen||PM.on)return}catch(e){return}
   if(S.boatEnd&&Date.now()>=S.boatEnd&&SCN!=='sea'&&S.boatAt===SCN&&DOCK)boatFin()},1000);
 // รายการรอ + ชาสมุนไพร
-{const wr=waitRows;waitRows=function(){const R=wr();if(S.boatEnd){const now=Date.now(),ok=S.boatEnd<=now;R.push({img:matIcon('sail',3),name:L('ต่อเรือลำใหม่','New boat'),sub:'',left:ok?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTx(S.boatEnd-now),cls:ok?'ok':''})}return R}}
+{const wr=waitRows;waitRows=function(){const R=wr();if(S.boatEnd){const now=Date.now(),ok=S.boatEnd<=now;R.push({img:matIcon('sail',3),name:L('ต่อเรือลำใหม่','New boat'),sub:'',left:ok?L('เสร็จแล้ว! ไปที่ท่าเรือ','Done! Go to the dock'):leftTxG(S.boatEnd-now),cls:ok?'ok':''})}return R}}
 {const tl=teaList;teaList=function(){const R=tl(),now=Date.now();if(S.boatEnd&&S.boatEnd>now)R.push({k:'boat',img:matIcon('sail',3),name:L('ต่อเรือลำใหม่','New boat'),left:S.boatEnd-now});return R}}
 {const tu=teaUse;teaUse=function(k){if(k!=='boat')return tu(k);if(inv('tea')<1||!S.boatEnd)return false;S.boatEnd=Math.max(Date.now(),S.boatEnd-TEA_MS);addInv('tea',-1);sfx('pop');toast(L('ดื่มชาสมุนไพร · เร็วขึ้น 30 นาที','Herbal tea · 30 min sooner'),1800);save();return true}}
 // ---- ปักหมุดแบบ (ยังไม่เริ่มสร้าง) ----
@@ -4945,7 +4949,7 @@ function dsAbHTML(d){const a=dsAb(d),row=(on,ic,tx)=>`<div class="${on?'':'off'}
   h+=row(true,dsPartIcon('flag',2),L('ธง โคม ลัง · แต่งให้สวย','Flags, lamps, crates · just for looks'));
   return h+`</div>`}
 function dsSumHTML(){const d=dsCur(),nd=dsNeed(d),cnt={};for(const [,,p] of d.c)cnt[p]=(cnt[p]||0)+1;const s=dsSpr(d);
-  let h=`<div class="nm"><b>${dsName(d)}</b><small>${d.c.length?(DS.k==='h'?L(`กว้าง ${dsFoot(d)[0]} ช่อง · สร้าง ${fmtLeft(dsDur(d))}`,`${dsFoot(d)[0]} tiles wide · builds in ${fmtLeft(dsDur(d))}`):L(`ต่อเรือ ${fmtLeft(dsDur(d))}`,`Builds in ${fmtLeft(dsDur(d))}`)):''}</small></div>`;
+  let h=`<div class="nm"><b>${dsName(d)}</b><small>${d.c.length?(DS.k==='h'?L(`กว้าง ${dsFoot(d)[0]} ช่อง · สร้าง ${fmtG(dsDur(d))}`,`${dsFoot(d)[0]} tiles wide · builds in ${fmtG(dsDur(d))}`):L(`ต่อเรือ ${fmtG(dsDur(d))}`,`Builds in ${fmtG(dsDur(d))}`)):''}</small></div>`;
   if(!d.c.length)return h+`<p class="gbn sm">${L('แตะชิ้นส่วนด้านล่าง แล้วแตะช่องบนตารางเพื่อวาง · ลากนิ้วเพื่อวางหลายช่อง','Pick a part below, then tap the grid to place it · drag to place several')}</p>`;
   if(DS.k==='b')h+=dsAbHTML(d);
   h+=`<div class="gbs"><b>${L('ชิ้นส่วนที่ใช้','Parts used')}</b><span class="tag">${L(`${d.c.length} ชิ้น`,`${d.c.length} pieces`)}</span></div><div class="used">`+Object.keys(cnt).map(p=>`<span><img src="${dsPartIcon(p,2)}" alt="">${L(DPART[p].th,DPART[p].en)} ×${cnt[p]}</span>`).join('')+`</div>`;
@@ -4955,7 +4959,7 @@ function dsSumHTML(){const d=dsCur(),nd=dsNeed(d),cnt={};for(const [,,p] of d.c)
 function dsBtns(){const d=dsCur(),nd=dsNeed(d),all=d.c.length&&Object.keys(nd).every(m=>invG(m)>=nd[m]),pinned=S.pin==='cupin'&&S.pinD&&JSON.stringify(S.pinD.c)===JSON.stringify(d.c);
   const ok=DS.k==='h'?d.c.length>=2:(dsAb(d).hull>=3&&all&&!S.boatEnd&&!S.sailEnd&&!S.compEnd);
   return `<div class="bt3"><button class="btn w" data-dsv>${DS.si!=null?L('บันทึกทับ','Save'):L('บันทึกแบบ','Save design')}</button><button class="btn ${pinned?'y':'w'}" data-dspin ${d.c.length?'':'disabled'}>${pinned?L('เลิกปักหมุด','Unpin'):L('ปักหมุด','Pin')}</button><button class="btn ${ok?'y':'w'}" data-dsgo ${ok?'':'disabled'}>${L('เริ่มสร้าง','Start')}</button></div>`+
-    (DS.k==='h'?`<p class="gbn sm">${L('เริ่มสร้างแล้ววางผังบนเกาะบ้าน · ใส่ของที่ไซต์ทีหลังได้','Start, then place the site at home · add materials at the site later')}</p>`:S.boatEnd?`<p class="gbn sm">${L('กำลังต่อเรืออยู่ ','A boat is being built · ')+fmtLeft(S.boatEnd-Date.now())}</p>`:(S.sailEnd||S.compEnd)?`<p class="gbn sm">${L('รอให้งานที่เรือตอนนี้เสร็จก่อน','Wait for the current boat work to finish')}</p>`:`<p class="gbn sm">${L('ใช้ของตอนกดเริ่มสร้าง · เสร็จแล้วเรือลำใหม่จะรออยู่ที่ท่าเรือ','Materials are used when you start · the new boat waits at the dock')}</p>`)}
+    (DS.k==='h'?`<p class="gbn sm">${L('เริ่มสร้างแล้ววางผังบนเกาะบ้าน · ใส่ของที่ไซต์ทีหลังได้','Start, then place the site at home · add materials at the site later')}</p>`:S.boatEnd?`<p class="gbn sm">${L('กำลังต่อเรืออยู่ ','A boat is being built · ')+fmtG(S.boatEnd-Date.now())}</p>`:(S.sailEnd||S.compEnd)?`<p class="gbn sm">${L('รอให้งานที่เรือตอนนี้เสร็จก่อน','Wait for the current boat work to finish')}</p>`:`<p class="gbn sm">${L('ใช้ของตอนกดเริ่มสร้าง · เสร็จแล้วเรือลำใหม่จะรออยู่ที่ท่าเรือ','Materials are used when you start · the new boat waits at the dock')}</p>`)}
 function dsHTML(){const d=dsCur(),[cols,rows]=DGRID[DS.k];
   let h=`<div class="ed"><div class="seg"><button class="btn ${DS.k==='h'?'y':'w'}" data-dsk="h">${L('อาคาร','Building')}</button><button class="btn ${DS.k==='b'?'y':'w'}" data-dsk="b">${L('เรือ','Boat')}</button></div>`;
   h+=`<div class="cv ${DS.k==='b'?'sea':''}"><canvas id="dscv" width="${cols*32}" height="${rows*32}"></canvas></div>`;
@@ -5085,7 +5089,7 @@ const sWaiting=()=>Object.entries(S.sites||{}).filter(([k,s])=>s.wait).sort((a,b
   if(need0&&s&&s.end&&!s.need&&sActive().filter(([kk])=>kk!==k).length>=buildSlots()){s.wait=1;s.qt=Date.now();s.end=Date.now()+1e12;save();
     setTimeout(()=>toast(L(`ของครบแล้ว · ช่างไม่ว่าง ต่อคิวไว้ (คิวที่ ${sWaiting().findIndex(q=>q[0]===k)+1}) · เริ่มเองเมื่องานก่อนหน้าเสร็จ`,`All set · the builders are busy, so it's queued (#${sWaiting().findIndex(q=>q[0]===k)+1}) · it starts when a build finishes`),3600),500)}}}
 function queueTick(){if(!S||!S.sites)return;let free=buildSlots()-sActive().length;for(const [k,s] of sWaiting()){if(free<=0)break;delete s.wait;delete s.qt;s.end=Date.now()+s.dur;free--;save();
-  if(SCN==='home')toast(L(`เริ่มสร้าง${MAT[s.id].th}แล้ว · เสร็จในอีก ${fmtLeft(s.dur)}`,`Started building the ${MAT[s.id].en.toLowerCase()} · ready in ${fmtLeft(s.dur)}`),3000)}}
+  if(SCN==='home')toast(L(`เริ่มสร้าง${MAT[s.id].th}แล้ว · เสร็จในอีก ${fmtG(s.dur)}`,`Started building the ${MAT[s.id].en.toLowerCase()} · ready in ${fmtG(s.dur)}`),3000)}}
 setInterval(()=>{try{if(S&&S.look)queueTick()}catch(e){}},1000);
 {const dr=drawSite;drawSite=function(x,y,o,list,Lt,s){if(s&&s.wait){const now=Date.now();dr(x,y,o,list,Lt,{id:s.id,end:now+s.dur,dur:s.dur});const fw=MAT[s.id].foot[0]*TS,cx=x*TS+fw/2,Y=y*TS+14;
     list.push([Y+.6,()=>{const bob=Math.round(Math.sin(T*2+x)*1.5),by=Y-Math.round(((OS[s.id]||MSP[s.id]||{height:16}).height)*.3)-20+bob;g.fillStyle='#4a3428';g.fillRect(cx-8,by-1,16,13);g.fillStyle='#fff8ef';g.fillRect(cx-7,by,14,11);g.fillStyle='#4a3428';g.fillRect(cx-1,by+2,2,5);g.fillRect(cx-1,by+6,4,1)}]);return}return dr(x,y,o,list,Lt,s)}}
@@ -5208,6 +5212,16 @@ MSP.cpot=spr(["......s..s......",".......s..s.....","..kkkkkkkkkkkk..","kkxzzzzz
 .ckinv{display:grid;grid-template-columns:repeat(5,52px);gap:5px;justify-content:center;max-height:180px;overflow:auto}.cki{position:relative;width:52px;height:52px;border:2px solid #c9b08a;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}.cki b{position:absolute;right:3px;bottom:0;font-size:11px}.cki:disabled{opacity:.4}`;document.head.appendChild(st)}
 {const bh=bagHTML;bagHTML=function(){let h=bh();if(bagTab==='eat'&&inv('f_burnt')>0)h+=`<div class="bsub">${L('อื่น ๆ','Other')}</div>`+bagCards(['f_burnt'],k=>`<div class="card"><img src="${bigURL(MSP.f_burnt,4)}" alt=""><b>${L('อาหารไหม้','Burnt food')}</b><small>× ${inv(k)}</small></div>`);return h}}
 window.__g69={fireAsk,fireLit,cookOpen,cookFit,cookIngr,cookGo,get POT(){return POT},set POT(v){POT=v}};
+/* a70 เวลาก่อสร้างเป็นวันในเกม (นับเฉพาะตอนเล่น · 1 วัน = 1440e3 ms) · ของเล็ก (กองไฟ ปุ๋ยหมัก เต็นท์ใบไม้) ไม่กี่ชั่วโมง · ที่เหลือ 2–7 วัน
+   ไซต์ที่กำลังสร้างอยู่ ถ้าเหลือนานกว่าเวลาใหม่ ย่นให้เท่าเวลาใหม่ */
+const BH=6e4,BD=1440e3;
+const BDAYS={campfire:1*BH,compost:3*BH,tent:6*BH,ckiln:2*BD,coop:3*BD,hive:3*BD,dtent:3*BD,kiln:3*BD,mill:3*BD,loom:3*BD,jar:3*BD,oven:4*BD,smoker:4*BD,hut:5*BD,pen:5*BD,wheel:5*BD,brickh:6*BD,comp:6*BD,house2:7*BD,sail:7*BD};
+for(const k in BUILDT){const v=BDAYS[k]!==undefined?BDAYS[k]:/^cu/.test(k)?null:2*BD;if(v===null)continue;BUILDT[k]=v;if(MAT[k]&&MAT[k].t)MAT[k].t=v}
+setTimeout(()=>{try{if(!S)return;const now=Date.now();let ch=0;for(const k in S.sites||{}){const s=S.sites[k];if(!s||s.raze)continue;const nd=BUILDT[s.id];if(!nd)continue;
+  if(s.dur>nd){s.dur=nd;ch=1}if(s.end&&!s.wait&&s.end-now>nd){s.end=now+nd;ch=1}}
+  for(const [f,b] of [['sailEnd','sail'],['compEnd','comp']])if(S[f]&&S[f]-now>BUILDT[b]){S[f]=now+BUILDT[b];ch=1}
+  if(S.boatEnd&&S.boatD){const nd=dsDur(S.boatD);if(S.boatEnd-now>nd){S.boatEnd=now+nd;S.boatDur=nd;ch=1}}if(ch)save()}catch(e){}},1500);
+window.__g70={BDAYS,fmtG};
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
