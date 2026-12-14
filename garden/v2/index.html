@@ -641,7 +641,14 @@ let HOUR_OVERRIDE=null;
 /* a65 เวลาในเกม: 1 วัน = 24 นาทีจริง (1 วินาที = 1 นาทีในเกม) · S.clk = ส่วนต่างวินาที · เซฟเก่าเริ่มที่เวลาเดียวกับนาฬิกาจริง */
 const GDAY=1440;
 function clkOff(){try{if(!S)return 0}catch(e){return 0}if(S.clk===undefined){const d=new Date();S.clk=Math.round(d.getHours()*60+d.getMinutes()-(Date.now()/1000)%GDAY)}return S.clk}
-function gameSec(){return Date.now()/1000+clkOff()}
+/* a67 เวลาเดินเฉพาะตอนเล่น: S.gt = วินาทีเกมสะสม · หยุดเมื่อปิดเกม/สลับแอป/เปิดเมนูหรือหน้าต่าง (shade) · เวลาที่ไม่นับ เลื่อนกำหนดเสร็จของไซต์และเรือออกไปเท่ากัน */
+function gameSec(){try{if(!S)return Date.now()/1000}catch(e){return Date.now()/1000}if(S.gt===undefined)S.gt=Date.now()/1000+clkOff();return S.gt}
+function gtPaused(){const sh=document.getElementById('shade');return !!(sh&&sh.classList.contains('on'))}
+let gtLastReal=0;
+function gtShift(ms){if(ms<=0)return;const now=Date.now();for(const k in S.sites||{}){const s=S.sites[k];if(s&&s.end&&!s.wait&&s.end>now)s.end+=ms}
+  for(const f of ['sailEnd','compEnd','boatEnd'])if(S[f]&&S[f]>now)S[f]+=ms}
+function gtTick(dt){const now=Date.now();gameSec();const prev=gtLastReal||S.gtReal||now;gtLastReal=now;
+  const pz=gtPaused(),run=pz?0:dt,gap=now-prev;S.gt+=run;if(pz||gap>250)gtShift(gap-run*1000);S.gtReal=now}
 function hourNow(){if(HOUR_OVERRIDE!==null)return HOUR_OVERRIDE;return ((gameSec()%GDAY)+GDAY)%GDAY/60}
 // คืน {dark 0–1, tint (สีทับ), sx/sy ทิศเงา, len ความยาวเงา, phase}
 function light(){const h=hourNow();
@@ -1150,7 +1157,7 @@ function cLeftDays(c){return Math.max(0,cDays(c.c)-(c.d||0))}
 function cFix(c){if(c.d===undefined){c.d=Math.round(Math.min(3,c.st||0)/3*cDays(c.c));c.dry=0;delete c.p}}
 let cropLastT=0;
 function cropTick(ms){const rain=rainNow(),now=Date.now(),di=dawnIdx();if(S.cday===undefined)S.cday=di;
-  let steps=di-S.cday;if(steps<0)steps=0;const off=steps>0&&(!cropLastT||now-cropLastT>4000);cropLastT=now;
+  let steps=di-S.cday;if(steps<0)steps=0;const off=false;cropLastT=now;
   for(const k in S.crops||{}){const c=S.crops[k];const i=+k;if(SCN==='home'&&(MAP[i]!==SOIL||OBJ[i])){delete S.crops[k];continue}
     cFix(c);if(c.dead)continue;const N=cDays(c.c),st0=c.st;
     if(steps>0){if(off){if(c.w&&c.d<N)c.d++;c.w=0}
@@ -3397,7 +3404,7 @@ function rndIsleUI(){const st=new Map();for(let i=0;i<MW*MH;i++)st.set(i,[MAP[i]
   PM.undo.push(st);if(PM.undo.length>60)PM.undo.shift();markDirty(0,0);markDirty(MW-1,MH-1);unstick();saveMap();paintUI();sfx('found');
   for(let k=0;k<14;k++)part('puff',P.x+(Math.random()-.5)*120,P.y+(Math.random()-.5)*90,{vy:-12,life:.6,c:'#fff4c2'})}
 function lockIsle(){const isNew=!!S.creating;delete S.creating;if(isNew)delete S.firstDry;S.isleLocked=1;PM.undo=[];PM.place=false;paintMode(false);
-  if(isNew){S.clk=Math.round(480-(Date.now()/1000)%GDAY);S.day0=dayIdx();S.firstDay=dayKey();S.d1ms=0;spawnDaily(true)}
+  if(isNew){S.gt=480;S.gtReal=Date.now();S.day0=dayIdx();S.firstDay=dayKey();S.d1ms=0;spawnDaily(true)}
   $('cban').classList.remove('on');save();hud();sfx('start');
   setTimeout(()=>toast(L('เกาะนี้เป็นของคุณแล้ว! · เปลี่ยนได้ด้วยการลงมือทำ: ตัดไม้ ทุบหิน ขุดดิน ปลูกต้นไม้','This island is yours now! Change it by hand: chop, mine, dig and plant'),4200),400)}
 function lockAsk(later,laterF){dialog(`<p><b>${L('ยืนยันเกาะแบบนี้ไหม?','Keep the island like this?')}</b><br>${L('ยืนยันแล้วแก้ไม่ได้อีก','Once confirmed, it can\'t be repainted')}</p><p class="note">${L('วางทางเดิน สะพาน บันได และรั้วให้เรียบร้อยก่อนนะ · หลังจากนี้เกาะเปลี่ยนได้ด้วยการลงมือทำ (ตัดไม้ ทุบหิน ขุดดิน ปลูกต้นไม้)','Finish paths, bridges, stairs and fences first · after this the island changes by hand (chopping, mining, digging, planting)')}</p>`,
@@ -5137,7 +5144,7 @@ function dwFeed(d){if(!dwHas(d))return;for(const f of d.foods)addInv(f,-1);const
 window.__g64={sAdd:k=>siteAdd(k),DWARFS,DWS,dwS,dwTalk,dwFeed,dwPlace,dwMoveIn,buildSlots,sActive,sWaiting,queueTick,dwAssign,O_DTENT,O_DWF};
 /* a66 คำใบ้เมล็ด: บอกจำนวนวัน */
 for(const c of CROPS)c.hint=[`โต ${cDays(c.id)} วัน · รดน้ำทุกวัน`,`Grows in ${cDays(c.id)} days · water daily`];
-window.__g66={SOIL,get MAP(){return MAP},cropTick:ms=>cropTick(ms),soilTap:(x,y)=>soilTap(x,y),waitRows:()=>waitRows(),cDays,dawnIdx,cStage,cLeftDays,get lastT(){return cropLastT},set lastT(v){cropLastT=v}};
+window.__g66={gtPaused,gtShift,get gt(){return S.gt},SOIL,get MAP(){return MAP},cropTick:ms=>cropTick(ms),soilTap:(x,y)=>soilTap(x,y),waitRows:()=>waitRows(),cDays,dawnIdx,cStage,cLeftDays,get lastT(){return cropLastT},set lastT(v){cropLastT=v}};
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
@@ -5324,7 +5331,7 @@ let lastF=performance.now(),saveT=0,uiT=0,running=false;
 function frame(now){requestAnimationFrame(frame);   // ขอเฟรมถัดไปก่อน: ถ้าเฟรมนี้พัง เกมไม่ค้างทั้งเกม
   try{frame1(now)}catch(e){if(!frame.err||Date.now()-frame.err>5000){frame.err=Date.now();console.error('frame: '+e.message+' @ '+String(e.stack||'').split('\n').slice(1,4).join(' < '))}}}
 function frame1(now){const dt=Math.min(.1,(now-lastF)/1000);lastF=now;T+=dt;
-  flushDirty();playerUpdate(dt);petUpdate(dt);cropTick(dt*1000);fishTick(dt);if(AN.length)animalTick(dt);revT+=dt;if(revT>.3){revT=0;reveal(6)}camTo(false);
+  flushDirty();playerUpdate(dt);petUpdate(dt);gtTick(dt);cropTick(dt*1000);fishTick(dt);if(AN.length)animalTick(dt);revT+=dt;if(revT>.3){revT=0;reveal(6)}camTo(false);
   parts.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g)p.vy+=p.g*dt});parts=parts.filter(p=>p.life>0);
   saveT+=dt;if(saveT>5){saveT=0;save()}uiT+=dt;if(uiT>.5){uiT=0;hud()}
   render()}
