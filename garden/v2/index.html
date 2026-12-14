@@ -116,6 +116,8 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 #cut .cb.b span{text-align:center;padding:0 12px}
 .found.jar .jnote{margin-top:10px;padding:8px 10px;border-radius:10px;background:#fff3d6;font-style:italic;line-height:1.5}.found.jar .jnote small{font-style:normal;opacity:.6}
 #dlg .bslots,#dlg .sq{display:flex;gap:6px;justify-content:center;margin:10px 0;min-height:34px;font-size:22px;letter-spacing:2px}#dlg .bslots .bs{flex:1;padding:6px 2px;border:2px dashed #c9b48e;border-radius:10px;font-size:14px;letter-spacing:0}#dlg .bslots .bs.on{border-style:solid;background:#fff3d6}#dlg .bbtn{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#dlg .bbtn .btn{padding:8px 12px}#dlg .bbtn .btn:disabled{opacity:.35}
+#intro{position:absolute;inset:0;z-index:30;background:#000;display:none;opacity:1;transition:opacity .8s;touch-action:none}#intro.on{display:block}#intro.out{opacity:0;pointer-events:none}#intro canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#intro .itx{position:absolute;left:8%;right:8%;bottom:calc(env(safe-area-inset-bottom) + 64px);color:#fff8ef;text-align:center;font-weight:700;font-size:16px;line-height:1.45;text-shadow:0 2px 0 #000,0 0 6px #000;opacity:0;transition:opacity .5s;pointer-events:none}#intro .iskip{position:absolute;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.45);color:#fff8ef;border:2px solid rgba(255,248,239,.6);border-radius:12px;padding:4px 12px;font:700 14px inherit;font-family:inherit}
+.pxd{display:flex;gap:10px;align-items:flex-start;text-align:left}.pxd img{width:78px;height:78px;image-rendering:pixelated;flex:none;background:radial-gradient(circle,#fffbe0 0,#e9f8ff 60%,transparent 72%);border-radius:50%}.pxd b{color:#d0508e}.pxd p{margin:4px 0 0;line-height:1.45}
 #lcv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:4;display:none;opacity:0;transition:opacity .8s}#lcv.on{display:block}
 #cut .fl{position:absolute;inset:0;background:#fffbe8;opacity:0;transition:opacity .25s}
 .sneed{margin-top:8px;padding:8px;border-radius:10px;background:#fff3d6;line-height:1.5}
@@ -5228,6 +5230,169 @@ window.__g70={fmtL:ms=>fmtLeft(ms),BDAYS,fmtG,dayKey:()=>dayKey(),durTxt:id=>dur
 /* a71 ข้อความเวลาเหลือ = เวลาเกมทั้งหมด (fmtReal เฉพาะตัวจับเวลาฝนวันแรก) */
 const fmtReal=fmtLeft;fmtLeft=fmtG;
 for(const id of ['tent','hut','brickh'])if(MAT[id]&&MAT[id].use)MAT[id].use=[MAT[id].use[0].replace(/ · วางแล้วใช้เวลาสร้าง .*$/,' · วางแล้วใช้เวลาสร้าง '+durTxt0(id,0)),MAT[id].use[1].replace(/ · takes .* to build once placed$/,' · takes '+durTxt0(id,1)+' to build once placed')];
+/* ===== a72 เปิดเรื่อง: คัตซีนห้องนอน→ดาวหาง→ตื่นบนหาด · Pixie ในพุ่มไม้ ===== */
+const PXC={h:'#ff9ccf',H:'#e06aa6',w:['#bff3ff','#7fd8f5'],d:'#6fcf6a',d2:'#4aa84a',s:'#ffd9b8',k:'#3a2a2a'};
+const RB7=['#ff5d6c','#ffa14a','#ffe45c','#6ee27a','#5cc6ff','#a77bff'];
+// Pixie ตัวจริง 7×6 (เท่าผีเสื้อ) · x,y = มุมซ้ายบน
+function pxBody(b,x,y,up){const R=(a,c,w,h,col)=>{b.fillStyle=col;b.fillRect(x+a,y+c,w,h)};b.globalAlpha=.85;
+  if(up){R(0,0,2,3,PXC.w[0]);R(5,0,2,3,PXC.w[0]);R(0,2,2,1,PXC.w[1]);R(5,2,2,1,PXC.w[1])}else{R(0,2,2,2,PXC.w[0]);R(5,2,2,2,PXC.w[0]);R(0,3,2,1,PXC.w[1]);R(5,3,2,1,PXC.w[1])}
+  b.globalAlpha=1;R(2,0,3,2,PXC.h);R(3,1,1,1,PXC.s);R(3,-1,1,1,PXC.d);R(2,2,3,2,PXC.d);R(2,3,3,1,PXC.d2);R(2,4,1,1,PXC.s);R(4,4,1,1,PXC.s)}
+function pxGlow(b,cx,cy,r,a){const gr=b.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,`rgba(255,252,214,${a})`);gr.addColorStop(1,'rgba(255,252,214,0)');b.fillStyle=gr;b.fillRect(cx-r,cy-r,r*2,r*2)}
+// หน้า Pixie ขนาดใหญ่ 26×26 สำหรับกล่องคำพูด (วาดด้วยรูปทรง แล้วตีเส้นขอบ)
+let PXFACE=null;
+function pxFace(){if(PXFACE)return PXFACE;const N=26,A=[];for(let y=0;y<N;y++){A.push([]);for(let x=0;x<N;x++){let c=null;
+  const e=(cx,cy,rx,ry)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1;
+  if(e(4,12,4.2,6)||e(21,12,4.2,6))c=(y>13?'c2':'c1');
+  if(e(12.5,19.5,5,4)&&y>=17)c=y>=22?'d2':'d';
+  if(e(12.5,11,8.2,8.4))c='h';
+  if(e(12.5,13,6.2,5.6)&&y>=10&&!(y===10&&(x<9||x>16)))c='s';
+  if(y>=8&&y<=10&&x>=7&&x<=18&&(x+y)%3===0&&y<10)c='h';
+  if((x===9||x===10||x===15||x===16)&&(y===12||y===13))c='e';
+  if((x===9||x===15)&&y===12)c='w';
+  if((x===7||x===8||x===17||x===18)&&y===15)c='b';
+  if(y===16&&x>=12&&x<=13)c='m';
+  if((y===2||y===3)&&((x>=8&&x<=10)||(x>=15&&x<=17)))c=(x===9||x===16)&&y===2?'G':'g';
+  if(y===3&&x>=11&&x<=14)c='G';
+  A[y].push(c)}}
+  const col={h:PXC.h,s:PXC.s,e:PXC.k,w:'#fff',b:'#ff8aa0',m:'#c0504a',g:PXC.d,G:PXC.d2,d:PXC.d,d2:PXC.d2,c1:PXC.w[0],c2:PXC.w[1]};
+  const cv=mk(N+2,N+2),b=cv.getContext('2d');
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=A[y][x];if(c){b.globalAlpha=c[0]==='c'?.9:1;b.fillStyle=col[c];b.fillRect(x+1,y+1,1,1)}}
+  b.globalAlpha=1;const id=b.getImageData(0,0,N+2,N+2).data;b.fillStyle=PXC.k;
+  for(let y=0;y<N+2;y++)for(let x=0;x<N+2;x++){if(id[(y*(N+2)+x)*4+3])continue;const on=(a,c)=>a>=0&&c>=0&&a<N+2&&c<N+2&&id[(c*(N+2)+a)*4+3]>200;if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1))b.fillRect(x,y,1,1)}
+  PXFACE=cv;return cv}
+let PXFACEURL='';const pxFaceURL=()=>PXFACEURL||(PXFACEURL=bigURL(pxFace(),3));
+// กล่องคำพูด Pixie: ทีละบรรทัด · ปุ่ม ต่อไป › / ปิด
+function pxSay(lines,done,last){lines=lines.slice();const nx=()=>{const t=lines.shift();if(t==null){done&&done();return}
+  dialog(`<div class="pxd"><img src="${pxFaceURL()}" alt=""><div><b>Pixie</b><p>${t}</p></div></div>`,[[lines.length?L('ต่อไป ›','Next ›'):(last||L('ตกลง','OK')),'y',nx]]);sfx('pop')};nx()}
+
+/* ---------- คัตซีนเปิดเรื่อง (ภาพวาดเองบน canvas ซ้อนทับเกม) ---------- */
+const INTRO={on:false,t:0,i:0,cv:null,c:null,W:160,H:240,last:0,el:null,snd:{}};
+const ISC=[
+ {k:'bed',d:6,c:['คืนหนึ่ง… เด็กน้อยกำลังอ่านหนังสือ "เกาะมหัศจรรย์แห่งแฟรี่"','One night… a child was reading "The Wonder Isle of the Fairies"']},
+ {k:'book',d:6,c:['เกาะที่มีแฟรี่ตัวจิ๋วอาศัยอยู่ ไม่มีใครเคยไปถึง','An island where tiny fairies live, and no one has ever been']},
+ {k:'comet',d:7,c:['แล้วนอกหน้าต่าง… ดาวหางสีรุ้งดวงใหญ่ค่อย ๆ เคลื่อนผ่านไป','Then outside the window… a huge rainbow comet drifted slowly by']},
+ {k:'wish',d:7,c:['"ขอให้ได้พบแฟรี่และดินแดนมหัศจรรย์ สักครั้งหนึ่งในชีวิต…"','"Please let me meet a fairy and see a land of wonders, just once in my life…"']},
+ {k:'dark',d:4.5,c:['','']},
+ {k:'lick',d:5.5,c:['','']},
+ {k:'beach',d:6,c:['การผจญภัยเพื่อตามหาทางกลับบ้าน จึงเริ่มขึ้น','And so began the adventure to find the way home']}];
+function inSnd(k){if(!AC||!S.sound)return;
+  if(k==='comet'){[0,1,2,3,4,5].forEach(i=>tone([784,988,1175,1319,1568,1976][i],.5,'sine',.035,i*.22))}
+  else if(k==='wish'){[523,659,784,1047].forEach((f,i)=>tone(f,.9,'sine',.04,.4+i*.3))}
+  else if(k==='dark'){tone(520,.2,'sawtooth',.045,.6,760);tone(760,.22,'sawtooth',.045,.82,980);tone(980,.6,'sawtooth',.045,1.06,620);
+    try{if(!AMB.nb)ambStart();if(AMB.nb){aBurst(2.6,.35,2.2,'lowpass',520,0,1.1);aBurst(2.6,.3,3.6,'lowpass',480,0,1.2)}}catch(e){}}
+  else if(k==='lick'){[0,.5,1.1,1.6].forEach(w=>tone(1400,.06,'triangle',.05,.8+w,2200))}
+  else if(k==='beach'){try{if(AMB.nb)aBurst(2.8,.3,0,'lowpass',500,0,1.2)}catch(e){}sfx(S.pet.kind==='cat'?'meow':'woof')}}
+function introStart(done){if(INTRO.on)return;INTRO.done=done;
+  if(!INTRO.el){const d=document.createElement('div');d.id='intro';d.innerHTML='<canvas></canvas><div class="itx"></div><button class="iskip"></button>';$('app').appendChild(d);INTRO.el=d;INTRO.cv=d.querySelector('canvas');INTRO.c=INTRO.cv.getContext('2d');
+    d.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(e.target.classList.contains('iskip')){introEnd();return}introNext()})}
+  const r=$('app').getBoundingClientRect(),asp=r.width/Math.max(1,r.height);if(asp<160/240){INTRO.W=160;INTRO.H=Math.round(160/asp)}else{INTRO.H=240;INTRO.W=Math.min(480,Math.round(240*asp))}INTRO.cv.width=INTRO.W;INTRO.cv.height=INTRO.H;
+  INTRO.el.querySelector('.iskip').textContent=L('ข้าม ›','Skip ›');INTRO.el.classList.add('on');INTRO.on=true;INTRO.i=0;INTRO.t=0;INTRO.snd={};INTRO.last=performance.now();
+  INTRO.R=rng(77);INTRO.stars=[];for(let k=0;k<140;k++)INTRO.stars.push([INTRO.R(),INTRO.R(),INTRO.R()*6.28]);requestAnimationFrame(introTick)}
+function introNext(){if(INTRO.i>=ISC.length-1){introEnd();return}INTRO.i++;INTRO.t=0}
+function introEnd(){if(!INTRO.on)return;INTRO.on=false;S.intro=1;save();const el=INTRO.el;el.classList.add('out');setTimeout(()=>{el.classList.remove('on','out')},900);const d=INTRO.done;INTRO.done=null;d&&d()}
+function introTick(now){if(!INTRO.on)return;const dt=Math.min(.1,(now-INTRO.last)/1000);INTRO.last=now;INTRO.t+=dt;const s=ISC[INTRO.i];
+  if(!INTRO.snd[INTRO.i]){INTRO.snd[INTRO.i]=1;inSnd(s.k)}
+  if(INTRO.t>=s.d){introNext();if(!INTRO.on)return}
+  try{introDraw()}catch(e){}
+  const tx=INTRO.el.querySelector('.itx'),c=ISC[INTRO.i].c,txt=L(c[0],c[1]);if(tx.dataset.k!==INTRO.i+S.lang){tx.dataset.k=INTRO.i+S.lang;tx.textContent=txt;tx.style.opacity=0}
+  const ft=ISC[INTRO.i].d;tx.style.opacity=txt&&INTRO.t>.6&&INTRO.t<ft-.5?1:0;requestAnimationFrame(introTick)}
+function introDraw(){const b=INTRO.c,W=INTRO.W,H0=INTRO.H,oy=(H0-240)>>1,H=240,t=INTRO.t,s=ISC[INTRO.i],ox=(W-160)>>1,R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  b.imageSmoothingEnabled=false;b.globalAlpha=1;const big=(sp,x,y,k)=>b.drawImage(sp,Math.round(x),Math.round(y),sp.width*k,sp.height*k);
+  const fadeIn=Math.min(1,t/.6),fadeOut=Math.min(1,Math.max(0,(s.d-t)/.6));
+  const stars=(x0,y0,w,h)=>{for(const [u,v,p] of INTRO.stars){const tw=Math.sin(INTRO.t*2.5+p)>.6;R(x0+u*w,y0+v*h,1,1,tw?'#fff6c8':'#9aa6d8')}};
+  const spark=(x,y,c)=>{R(x,y-2,1,5,c);R(x-2,y,5,1,c)};
+  const comet=(hx,hy,len,ang,w)=>{for(let k=len;k>0;k-=1){const x=hx-Math.cos(ang)*k,y=hy-Math.sin(ang)*k,f=1-k/len;RB7.forEach((c,i)=>{const o=(i-2.5)*w*(.4+k/len);b.globalAlpha=f*.85;R(x-Math.sin(ang)*o,y+Math.cos(ang)*o,1.5,1.5,c)})}
+    b.globalAlpha=1;R(hx-3,hy-3,6,6,'#fffbe8');R(hx-2,hy-5,4,10,'#fffbe8');R(hx-5,hy-2,10,4,'#fffbe8');R(hx-1,hy-1,2,2,'#fff')};
+  const K=KID,PT=PETS,F=(c)=>R(0,-oy,W,H0,c),FB=(y,c)=>R(0,y,W,H0,c);b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,W,H0);b.translate(0,oy);
+  if(s.k==='bed'){F('#25284a');FB(170,'#3a2f3a');for(let x=0;x<W;x+=8)R(x,170,1,H0,'#33283a');
+    const wx=ox+92,wy=40;R(wx,wy,56,52,'#5a4a3a');R(wx+4,wy+4,48,44,'#0f1636');stars(wx+4,wy+4,48,44);R(wx+27,wy+4,2,44,'#5a4a3a');R(wx+4,wy+25,48,2,'#5a4a3a');
+    const gl=b.createRadialGradient(ox+30,118,2,ox+30,118,80);gl.addColorStop(0,'rgba(255,200,120,.45)');gl.addColorStop(1,'rgba(255,200,120,0)');b.fillStyle=gl;b.fillRect(0,-oy,W,H0);
+    R(ox+22,108,10,8,'#ffd27a');R(ox+26,116,2,22,'#6b4b2e');R(ox+18,138,20,32,'#7a5634');
+    R(ox+40,140,112,30,'#a0603a');R(ox+40,128,22,14,'#f3efe6');big(K.d0,ox+52,114,2);R(ox+44,148,104,22,'#6f8fd8');for(let x=44;x<148;x+=10)R(ox+x,148,5,22,'#7e9de0');
+    const fl=Math.floor(t*1.2)%4===3;R(ox+58,140,22,11,'#fff7e8');R(ox+68,140,2,11,'#c9b89a');if(fl)R(ox+70,139,9,12,'#f3e9d2');
+    big(PT.s0,ox+110,124+Math.round(Math.sin(t*2)*.6),2);R(ox+128,118,1,1,'#fff');if(Math.sin(t*1.7)>0)b.fillStyle='#cfd8ff',b.font='7px sans-serif',b.fillText('z',ox+132,114-((t*6)%8))}
+  else if(s.k==='book'){F('#2a2230');R(ox+8,54,144,116,'#7a4a2a');R(ox+12,58,66,108,'#fbf3df');R(ox+82,58,66,108,'#fbf3df');R(ox+78,58,4,108,'#d8c9a8');
+    R(ox+18,112,54,34,'#8fd3ff');R(ox+26,120,38,16,'#7ccf6a');R(ox+34,112,6,10,'#4f9f4a');R(ox+46,108,4,16,'#e7d6b0');R(ox+44,106,8,3,'#ff9ccf');
+    for(let i=0;i<9;i++){const a=t*1.5+i*1.9;if(Math.sin(a)>-.2)spark(ox+20+((i*29)%50),68+((i*17)%38),['#ffd84a','#ff9ccf','#8fe3ff'][i%3])}
+    const fx=ox+38,fy=74+Math.round(Math.sin(t*3)*2);pxGlow(b,fx+10,fy+9,16,.5);b.save();b.translate(fx,fy);b.scale(3,3);pxBody(b,0,0,Math.sin(t*14)>0);b.restore();
+    for(let y=70;y<156;y+=6)R(ox+88,y,(y%18?54:38),2,'#b9a98e');
+    const fp=t>4.4?Math.min(1,(t-4.4)/.8):0;if(fp>0){const w=66*(1-fp);R(ox+82,58,w,108,'#efe4c8');R(ox+82+w,58,1,108,'#c9b89a')}}
+  else if(s.k==='comet'){F('#0f1636');stars(0,-oy,W,180+oy);FB(180,'#0b0f22');
+    for(let x=0;x<W;x+=3){const h=6+((x*37)%11);R(x,180-h,3,h,'#0b0f22')}
+    const p=t/s.d,hx=-20+p*(W+60),hy=40+p*46;comet(hx,hy,130,Math.atan2(46,W+60),3.4);
+    R(0,-oy,6,H0,'#5a4a3a');R(W-6,-oy,6,H0,'#5a4a3a');R(0,H0-oy-10,W,10,'#5a4a3a');R(0,-oy,W,6,'#5a4a3a');R((W>>1)-1,-oy,3,H0,'#5a4a3a')}
+  else if(s.k==='wish'){F('#25284a');const wx=ox+20,wy=34;R(wx,wy,120,92,'#5a4a3a');R(wx+4,wy+4,112,84,'#0f1636');
+    b.save();b.beginPath();b.rect(wx+4,wy+4,112,84);b.clip();stars(wx+4,wy+4,112,84);const p=Math.min(1,t/s.d);comet(wx+40+p*90,wy+22+p*24,90,Math.atan2(24,90),2.2);b.restore();
+    R(wx+58,wy+4,2,84,'#5a4a3a');R(wx,wy+92,120,8,'#6b4b2e');big(K.u0,ox+80-K.u0.width*1.5,140,3);
+    for(let i=0;i<12;i++){const a=(t*.6+i/12)%1;if(t>1)spark(ox+50+((i*23)%60),196-a*80,RB7[i%6])}
+    if(t>s.d-1.6){b.globalAlpha=Math.min(1,(t-(s.d-1.6))/1.4);F('#000');b.globalAlpha=1}}
+  else if(s.k==='dark'){F('#000');b.textAlign='center';b.font='10px sans-serif';
+    if(t>.6){b.globalAlpha=Math.min(1,(t-.6)/.4);b.fillStyle='#fff';b.fillText(L('เอ้ก อี เอ้ก เอ้ก…','Cock-a-doodle-doo…'),W/2,104)}
+    if(t>2.2){b.globalAlpha=Math.min(1,(t-2.2)/.5);b.fillStyle='#8fd3ff';b.fillText(L('ซ่า… ซ่า…','Shhh… shhh…'),W/2,128)}b.globalAlpha=1;b.textAlign='left'}
+  else if(s.k==='lick'){F('#bfe6ff');FB(140,'#f3dfae');const B0=BREED[S.pet.breed]||BREEDS[0],sp=sitSpr(B0),k=6,bob=Math.round(Math.sin(t*5)*2);
+    big(sp,(W-sp.width*k)/2,62+bob,k);const lk=Math.sin(t*6)>.2;if(lk&&t>.8){R(W/2-6,62+bob+sp.height*k-30,12,14,'#ff8aa0');R(W/2-4,62+bob+sp.height*k-18,8,5,'#ff6f8c')}
+    if(t>1){b.fillStyle='#fff';b.font='bold 11px sans-serif';b.textAlign='center';b.fillText(L('แผล็บ แผล็บ!','Lick lick!'),W/2,52);b.textAlign='left'}
+    let o=Math.min(1,t/3.2);if(t<2.2)o*=.35+.65*Math.abs(Math.sin(t*1.4));b.setTransform(1,0,0,1,0,0);const lid=Math.round((H0/2)*(1-o));R(0,0,W,lid,'#000');R(0,H0-lid,W,lid,'#000');
+    if(lid>2){b.globalAlpha=.5;R(0,lid,W,6,'#000');R(0,H0-lid-6,W,6,'#000');b.globalAlpha=1}b.translate(0,oy)}
+  else if(s.k==='beach'){R(0,-oy,W,70+oy,'#ffd9a8');R(0,40,W,36,'#ffe9c4');R(ox+118,38,16,16,'#fff2b0');R(0,76,W,56,'#4fb3d9');
+    for(let i=0;i<14;i++){const x=((i*41+t*8)%(W+20))-10;R(x,80+((i*13)%46),8,1,'#bfeaff')}const sw=Math.round(Math.sin(t*1.6)*3);R(0,130+sw,W,5,'#fff');FB(134+sw,'#f3dfae');
+    for(let i=0;i<8;i++)R((i*53)%W,160+((i*31)%70),2,1,'#e3c896');
+    if(t<2.6){const kd=K.d0,c2=mk(kd.height,kd.width),cb=c2.getContext('2d');cb.translate(kd.height,0);cb.rotate(Math.PI/2);cb.drawImage(kd,0,0);big(c2,ox+52,178,2)}
+    else{const j=t<3.2?Math.round(Math.sin((t-2.6)*10)*2):0;big(K.d0,ox+56,168-K.d0.height*2+12-Math.abs(j),2)}
+    const hop=Math.abs(Math.round(Math.sin(t*5)*3));big(t>2.6?PT.s1:PT.s0,ox+100,170-PT.s0.height*2+10-hop,2);R(ox+20,196,6,4,'#fff');R(ox+130,206,5,3,'#f8c8d8')}
+  b.setTransform(1,0,0,1,0,0);if(fadeIn<1&&s.k!=='dark'){b.globalAlpha=1-fadeIn;R(0,0,W,H0,'#000');b.globalAlpha=1}
+  if(s.k==='beach'&&fadeOut<1){b.globalAlpha=1-fadeOut;R(0,0,W,H0,'#000');b.globalAlpha=1}}
+{const gp0=gtPaused;gtPaused=function(){return INTRO.on||gp0()}}
+// ผู้เล่นใหม่: ทำตัวละครเสร็จ → คัตซีน → สร้างเกาะ
+{const e0=enterGame;enterGame=function(){e0();if(S.creating&&!S.intro&&!S.isleLocked)setTimeout(()=>introStart(()=>{try{hud()}catch(e){}}),60)}}
+
+/* ---------- พุ่มไม้สั่น → พบ Pixie (หลังสร้างเกาะ · เซฟเก่าเจอที่เกาะบ้าน) ---------- */
+const PXF={x:0,y:0,on:false,trail:[],lt:0,pop:0};
+let PXBUSH=null;
+const pxMet=()=>!!(S&&S.px&&S.px.met);
+function pxBushSpot(){if(SCN!=='home'||!P)return null;const px=Math.floor(P.x/TS),py=Math.floor(P.y/TS),{D}=bfs(px,py);let best=null,bs=1e9;
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const d=D[x+y*MW];if(d<3||d>9||obj(x,y)||MAP[x+y*MW]!==GRASS||S.crops&&S.crops[x+y*MW])continue;
+    const sc=Math.abs(d-5)+(hgt(x,y)!==hgt(px,py)?4:0)+((x*7+y*3)%5)*.1;if(sc<bs){bs=sc;best=[x,y]}}return best}
+function pxBushOn(){if(pxMet()||!S.isleLocked||S.creating||SCN!=='home')return false;S.px=S.px||{};
+  if(S.px.b){const [x,y]=S.px.b;if(inb(x,y)&&!obj(x,y)&&walkable(x,y))return true}
+  const b=pxBushSpot();if(!b)return false;S.px.b=b;save();return true}
+const PXB_ART=['.....gggg.......','...gglgggGgg....','..gglggggggGg...','.gglgggllgggGg..','gglggglggggggGG.','gggggggggglgggGG','gglggggggggggGGG','ggggglgggggggGGG','.gggggggggggGGG.','..gGgggggggGGG..','...GGGGGGGGGG...','....BB....BB....'];
+let PXBS=null;
+{const dd=drawDrops;drawDrops=function(){dd();if(!pxBushOn())return;const [bx,by]=S.px.b,x=bx*TS+8,y=by*TS+15;if(!inView(x,y,20))return;
+  if(!PXBS)PXBS=spr(PXB_ART);const sh=(T%1.8)<.5?Math.round(Math.sin(T*40)*1.2):0;g.fillStyle='rgba(36,70,40,.25)';g.fillRect(x-8,y-1,16,2);ds(PXBS,x+sh,y);
+  if(sh&&Math.random()<.08)part('puff',x+(Math.random()*10-5),y-10,{vy:-8,life:.6});
+  if(Math.sin(T*3)>.3){g.fillStyle='#fff6b0';g.fillRect(x+4+sh,y-12,1,1)}
+  const ay=y-22-Math.round(Math.abs(Math.sin(T*4))*3);g.fillStyle=PAL.k;g.fillRect(x-3,ay-1,7,3);g.fillRect(x-2,ay+2,5,1);g.fillRect(x-1,ay+3,3,1);g.fillStyle='#ffd75e';g.fillRect(x-2,ay,5,1);g.fillRect(x-1,ay+1,3,1)}}
+// น้องวิ่งไปเห่าพุ่มไม้
+{const sn0=sniffTarget;sniffTarget=function(){if(SCN==='home'&&pxBushOn()){const [x,y]=S.px.b;if(Math.hypot(x*TS+8-P.x,y*TS+12-P.y)<220&&!(PXF.bark>performance.now()))return PXF.bo||(PXF.bo={x,y,sn:0,id:'pxbush'})}return sn0()}}
+{const pa0=petArrive;petArrive=function(){if(pet.sniffD&&pet.sniffD.id==='pxbush'){pet.sniffD=null;PXF.bo=null;PXF.bark=performance.now()+9000;pet.alert=2.6;pet.dir='d';pet.hop=.5;sfx(S.pet.kind==='cat'?'meow':'woof');
+  toast(L(`${S.pet.name} ${S.pet.kind==='cat'?'ขู่':'เห่า'}ใส่พุ่มไม้… มีอะไรอยู่ในนั้นนะ? ลองแตะดู`,`${S.pet.name} is ${S.pet.kind==='cat'?'hissing':'barking'} at a bush… what's in there? Tap it`),3200);return}return pa0()}}
+{const gt0=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&pxBushOn()&&tx===S.px.b[0]&&ty===S.px.b[1]){const p=planAdj(tx,ty);if(p){P.path=p;P.act={k:'pz',f:'pxmeet'}}return true}return gt0(tx,ty)}}
+PZACT.pxmeet=function(){if(pxMet()||!S.px||!S.px.b)return;const [bx,by]=S.px.b,x=bx*TS+8,y=by*TS+8;sfx('found');
+  for(let k=0;k<14;k++)part('spark',x+(Math.random()*16-8),y+(Math.random()*10-6),{vy:-10-Math.random()*20,vx:Math.random()*20-10,life:1.1});
+  for(let k=0;k<5;k++)part('puff',x+(k-2)*3,y+4,{vy:-6,life:.7});
+  S.px.met=1;PXF.on=true;PXF.x=x;PXF.y=y+2;PXF.pop=1.2;delete S.px.b;pet.alert=1.5;save();
+  setTimeout(()=>{pxSay([
+    L('ว้าย! ตกใจหมดเลย… สวัสดี! ฉันชื่อ Pixie','Eek! You startled me… Hello! My name is Pixie'),
+    L('เธอมากับดาวหางสีรุ้งเมื่อคืนใช่ไหม? ที่นี่คือดินแดนของแฟรี่นะ','Did you arrive with the rainbow comet last night? This is the land of the fairies'),
+    L('อยากกลับบ้านเหรอ… ฉันไม่รู้ทางหรอก แต่เคยมีเด็กแบบเธอมาที่นี่ก่อน เธอทิ้งจดหมายไว้ตามเกาะต่าง ๆ','You want to go home? I don\'t know the way… but another child like you came here once, and left letters on the islands'),
+    L('ก่อนอื่น ต้องมีที่พักก่อนค่ำ! เครื่องมือในกล่องนี้ใช้ได้เลย ฉันจะคอยบอกเอง','But first, you need shelter before dark! Use the tools in this box, I\'ll show you how')],
+    ()=>{try{kit0Dlg()}catch(e){}},L('ไปกันเลย!','Let\'s go!'))},1300)};
+// แทนกล่องเครื่องมือทันทีหลังล็อกเกาะ: เกมใหม่ไปเจอ Pixie ก่อน
+{const kd0=kit0Dlg;kit0Dlg=function(){if(!pxMet()&&S.isleLocked&&SCN==='home'&&!PXF.kitShown){PXF.kitShown=1;setTimeout(()=>toast(L(`${S.pet.name} ได้ยินเสียงอะไรบางอย่างในพุ่มไม้…`,`${S.pet.name} hears something in a bush…`),3400),300);return}return kd0()}}
+// Pixie บินตาม
+{const df0=drawFlyers;drawFlyers=function(){df0();if(!pxMet()||SCN==='sea'||!P)return;const now=performance.now(),dt=Math.min(.1,(now-(PXF.lt||now))/1000);PXF.lt=now;
+  if(!PXF.on||PXF.scn!==SCN){PXF.on=true;PXF.scn=SCN;PXF.x=P.x-12;PXF.y=P.y-26;PXF.trail=[]}
+  const side=P.dir==='l'?12:-12,tx=P.x+side+Math.sin(T*.9)*6,ty=P.y-26+Math.sin(T*1.7)*3;const k=PXF.pop>0?1.2:4;if(PXF.pop>0)PXF.pop-=dt;
+  PXF.x+=(tx-PXF.x)*Math.min(1,dt*k);PXF.y+=(ty-PXF.y)*Math.min(1,dt*k);
+  const sp=Math.hypot(tx-PXF.x,ty-PXF.y);if(Math.random()<dt*(sp>4?14:4))PXF.trail.push([PXF.x+(Math.random()*4-2),PXF.y+4,1]);
+  const Lt=light(),gk=.35+.45*(Lt.dark||0);pxGlow(g,Math.round(PXF.x),Math.round(PXF.y)+2,9,gk);
+  PXF.trail=PXF.trail.filter(p=>(p[2]-=dt*1.1)>0);for(const p of PXF.trail){g.globalAlpha=p[2]*.9;g.fillStyle='#fff6b0';g.fillRect(Math.round(p[0]),Math.round(p[1]+(1-p[2])*3),1,1)}g.globalAlpha=1;
+  pxBody(g,Math.round(PXF.x)-3,Math.round(PXF.y)-3,Math.sin(T*18)>0)}}
+// แตะ Pixie = คุยกัน (ชั่วคราว: คำทักทาย)
+{const gt1=gatherTap;gatherTap=function(tx,ty){if(pxMet()&&PXF.on&&SCN!=='sea'&&Math.abs(Math.floor(PXF.x/TS)-tx)<=0&&Math.abs(Math.floor((PXF.y+4)/TS)-ty)<=1&&!dlgOpen){pxSay([pxHint()]);return true}return gt1(tx,ty)}}
+function pxHint(){const h=hourNow();return h>=19||h<6?L('ดึกแล้วนะ… นอนในเต็นท์ได้ถ้ามี','It\'s late… you can sleep in a tent if you have one'):rainNow()?L('ฝนตกแบบนี้ ปีกฉันเปียกหมดเลย','All this rain is soaking my wings'):L('ฉันอยู่ตรงนี้นะ! มีอะไรให้ช่วยไหม?','I\'m right here! Need any help?')}
+window.__g72={INTRO,introStart,introEnd,introNext,ISC,PXF,pxBushOn,pxBushSpot,pxSay,pxFace,pxMet,PZACT};
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */

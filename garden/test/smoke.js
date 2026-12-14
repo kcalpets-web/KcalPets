@@ -18,7 +18,7 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   phase='new-game';await p.goto(URL);await W(1500);
   if(LANG==='en'){await p.click('[data-nl="en"]');await W(200)}
   await p.click('[data-cy="hair"][data-d="1"]');await p.click('[data-nv="next"]');await W(400);
-  await p.click('[data-kind="cat"]');await p.fill('#pname','Mochi');await thai('pet-pick');await p.click('[data-nv="go"]');await W(3000);
+  await p.click('[data-kind="cat"]');await p.fill('#pname','Mochi');await thai('pet-pick');await p.click('[data-nv="go"]');await W(1200);if(!await E(()=>__g72.INTRO.on))bad('intro','ควรมีคัตซีนเปิดเรื่อง');await thai('intro');await E(()=>__g72.introEnd());await W(1800);
   // 1b) สร้างเกาะ (v0.31): โหมดสร้าง → สุ่ม → เสร็จ → ยืนยันล็อก
   phase='create-isle';if(!await E(()=>!!__g31.S.creating))bad(phase,'ผู้เล่นใหม่ควรเข้าโหมดสร้างเกาะ');await thai('create');await shot('00-create');
   await p.click('#prnd');await W(600);await p.click('#pdone');await W(400);await thai('lock-ask');await p.click('#dlg.on .acts button:last-child');await W(1500);
