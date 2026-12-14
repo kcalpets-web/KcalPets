@@ -638,7 +638,11 @@ function paintWorld(){DEPTH=seaDepth();DEEPT=new Uint8Array(MW*MH);for(let y=1;y
 
 /* ================= เวลา & แสง (ตามนาฬิกาจริง) ================= */
 let HOUR_OVERRIDE=null;
-function hourNow(){if(HOUR_OVERRIDE!==null)return HOUR_OVERRIDE;const d=new Date();return d.getHours()+d.getMinutes()/60}
+/* a65 เวลาในเกม: 1 วัน = 24 นาทีจริง (1 วินาที = 1 นาทีในเกม) · S.clk = ส่วนต่างวินาที · เซฟเก่าเริ่มที่เวลาเดียวกับนาฬิกาจริง */
+const GDAY=1440;
+function clkOff(){try{if(!S)return 0}catch(e){return 0}if(S.clk===undefined){const d=new Date();S.clk=Math.round(d.getHours()*60+d.getMinutes()-(Date.now()/1000)%GDAY)}return S.clk}
+function gameSec(){return Date.now()/1000+clkOff()}
+function hourNow(){if(HOUR_OVERRIDE!==null)return HOUR_OVERRIDE;return ((gameSec()%GDAY)+GDAY)%GDAY/60}
 // คืน {dark 0–1, tint (สีทับ), sx/sy ทิศเงา, len ความยาวเงา, phase}
 function light(){const h=hourNow();
   const sunUp=h>=6&&h<18.5,u=sunUp?(h-6)/12.5:0;   // 0 เช้า → 1 เย็น
@@ -2216,7 +2220,7 @@ const medOK=m=>!MAT[m].isl||!!(S.visited&&S.visited[MAT[m].isl]);
 // ---- ฝน: วันแรกของเกมฝนตกทั้งวัน · ฝนตก = ออกเรือจากเกาะบ้านไม่ได้ ----
 function firstDay(){try{if(!S)return false}catch(e){return false}
   if(S.firstDay===undefined)S.firstDay=Object.keys(S.found||{}).length?'old':dayKey();return S.firstDay===dayKey()}
-function rainNow(){if(RAIN_OVERRIDE!==null)return RAIN_OVERRIDE;if(firstDay())return true;const d=new Date();const h=HOUR_OVERRIDE!==null?Math.floor(HOUR_OVERRIDE):d.getHours();return hh(Math.floor(Date.now()/864e5)*24+h+777)%100<14}
+function rainNow(){if(RAIN_OVERRIDE!==null)return RAIN_OVERRIDE;if(firstDay())return true;const gs=gameSec(),h=HOUR_OVERRIDE!==null?Math.floor(HOUR_OVERRIDE):Math.floor((gs%GDAY)/60);return hh(Math.floor(gs/GDAY)*8+Math.floor(h/3)+777)%100<14}
 const sailBlocked=()=>SCN==='home'&&rainNow()&&!hasTool('sail')&&(d1Rain()||(firstDay()&&!d1New()));
 function rainSailMsg(){sfx('pop');dialog(`<div class="found"><small>${L('ฝนตก คลื่นลมแรง','Rain and rough seas')}</small><img src="${icon('anchor',4)}" alt=""><b>${L('ยังออกเรือไม่ได้','Can\'t set sail yet')}</b><p>${firstDay()?L('วันนี้ฝนตกทั้งวัน ลองสำรวจเกาะบ้านให้ทั่วก่อน · พรุ่งนี้ค่อยออกเรือนะ (ฝนช่วยรดผักให้ด้วย)','It\'s raining all day today, so explore your home island first · set sail tomorrow (the rain waters your crops too)'):L('รอฝนหยุดก่อนนะ · ฝนช่วยรดผักให้ด้วย','Wait for the rain to stop · it waters your crops in the meantime')+(found('note3')?L(' · เรือใบลำใหญ่แล่นฝ่าฝนได้',' · a big sailboat can sail through rain'):'')}</p></div>`,[[t('ok'),'y',null]])}
 // ---- สัตว์ต้องการความช่วยเหลือ: หิว (อาหาร) หรือ ป่วย (ยา) ----
@@ -3313,8 +3317,8 @@ fmtLeft=function(ms){const m=Math.max(1,Math.ceil(ms/6e4)),d=Math.floor(m/1440),
   if(h)return L(`${h} ชม.${mm?' '+mm+' นาที':''}`,`${h} h${mm?' '+mm+' min':''}`);return L(`${mm} นาที`,`${mm} min`)};
 const leftTx=ms=>L('อีก ','')+fmtLeft(ms)+L('',' left');
 let hud31K='';
-function hud31(){if(!S||!S.look)return;const Lt=light(),h=hourNow(),hh2=Math.floor(h)%24,mi=Math.floor((h-Math.floor(h))*60);
-  $('clock').textContent=String(hh2).padStart(2,'0')+':'+String(mi).padStart(2,'0');$('dayn').textContent=L('วันที่ ','Day ')+dayNo();
+function hud31(){if(!S||!S.look)return;const Lt=light(),h=hourNow(),hh2=Math.floor(h)%24,mi=Math.floor((h-Math.floor(h))*12)*5;
+  $('clock').textContent=String(hh2).padStart(2,'0')+':'+String(mi).padStart(2,'0');{const dn=$('dayn');if(dn.style.display!=='none'){dn.style.display='none';const sp=dn.previousElementSibling;if(sp)sp.style.display='none'}}
   const w=rainNow()?'rain':Lt.phase==='night'?'moon':Lt.phase==='dawn'?'dawn':Lt.phase==='dusk'?'dusk':'sun';if(hudWx!==w){hudWx=w;$('i-zone').src=icon(w,3)}
   const k=S.lang+(S.isleLocked?1:0);if(hud31K!==k){hud31K=k;$('l-bag').textContent=L('กระเป๋า','Bag');$('l-craft').textContent=L('สร้าง','Build');$('l-book').textContent=L('สมุด','Journal');$('i-craft').src=icon('hammer',4);$('i-map').src=icon('mapsc',3)}
   $('brush').style.display=S.isleLocked||SCN!=='home'?'none':'';$('mapb').classList.toggle('bounce',!!(S.mapHint&&!S.mapSeen));
@@ -3372,7 +3376,7 @@ function rndIsleUI(){const st=new Map();for(let i=0;i<MW*MH;i++)st.set(i,[MAP[i]
   PM.undo.push(st);if(PM.undo.length>60)PM.undo.shift();markDirty(0,0);markDirty(MW-1,MH-1);unstick();saveMap();paintUI();sfx('found');
   for(let k=0;k<14;k++)part('puff',P.x+(Math.random()-.5)*120,P.y+(Math.random()-.5)*90,{vy:-12,life:.6,c:'#fff4c2'})}
 function lockIsle(){const isNew=!!S.creating;delete S.creating;if(isNew)delete S.firstDry;S.isleLocked=1;PM.undo=[];PM.place=false;paintMode(false);
-  if(isNew){S.day0=dayIdx();S.firstDay=dayKey();S.d1ms=0;spawnDaily(true)}
+  if(isNew){S.clk=Math.round(480-(Date.now()/1000)%GDAY);S.day0=dayIdx();S.firstDay=dayKey();S.d1ms=0;spawnDaily(true)}
   $('cban').classList.remove('on');save();hud();sfx('start');
   setTimeout(()=>toast(L('เกาะนี้เป็นของคุณแล้ว! · เปลี่ยนได้ด้วยการลงมือทำ: ตัดไม้ ทุบหิน ขุดดิน ปลูกต้นไม้','This island is yours now! Change it by hand: chop, mine, dig and plant'),4200),400)}
 function lockAsk(later,laterF){dialog(`<p><b>${L('ยืนยันเกาะแบบนี้ไหม?','Keep the island like this?')}</b><br>${L('ยืนยันแล้วแก้ไม่ได้อีก','Once confirmed, it can\'t be repainted')}</p><p class="note">${L('วางทางเดิน สะพาน บันได และรั้วให้เรียบร้อยก่อนนะ · หลังจากนี้เกาะเปลี่ยนได้ด้วยการลงมือทำ (ตัดไม้ ทุบหิน ขุดดิน ปลูกต้นไม้)','Finish paths, bridges, stairs and fences first · after this the island changes by hand (chopping, mining, digging, planting)')}</p>`,
