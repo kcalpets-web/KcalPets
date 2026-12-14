@@ -242,7 +242,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m39';
+const VER='2.0.0-m40';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4318,7 +4318,8 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['dtent',['มีเพื่อนใหม่ที่บึงบัว! คนแคระช่างตีเหล็กไม่เคยกินของอร่อยเลย · ทำข้าวไข่เจียวกับนมแพะอุ่นจากฟาร์มไปให้ชิม แล้วสร้างเต็นท์ให้เขาย้ายมาอยู่ · พืชใหม่: ข้าว · สร้างได้ทีละ 1 อย่าง คนแคระแต่ละคนช่วยเพิ่มอีก 1 คิว','A new friend at the marsh! The blacksmith dwarf has never had a tasty meal · cook egg-fried rice and warm goat milk from your farm, then build him a tent so he can move in · new crop: rice · you build one thing at a time, each dwarf adds one more slot']],
+const NEWS=[['moon',['เกาะมีกลางวันกลางคืนของตัวเองแล้ว! 1 วันบนเกาะ = 24 นาที · เล่นทีเดียวก็เห็นทั้งเช้า เย็น และค่ำ · นาฬิกาเดินทีละ 5 นาที · เล่นบนคอม: คลิกเพื่อเดิน หมุนเมาส์เพื่อซูม','The islands now have their own day and night! One island day = 24 minutes · see morning, dusk and night in one sitting · the clock moves in 5-minute steps · on a computer: click to walk, scroll to zoom']],
+ ['dtent',['มีเพื่อนใหม่ที่บึงบัว! คนแคระช่างตีเหล็กไม่เคยกินของอร่อยเลย · ทำข้าวไข่เจียวกับนมแพะอุ่นจากฟาร์มไปให้ชิม แล้วสร้างเต็นท์ให้เขาย้ายมาอยู่ · พืชใหม่: ข้าว · สร้างได้ทีละ 1 อย่าง คนแคระแต่ละคนช่วยเพิ่มอีก 1 คิว','A new friend at the marsh! The blacksmith dwarf has never had a tasty meal · cook egg-fried rice and warm goat milk from your farm, then build him a tent so he can move in · new crop: rice · you build one thing at a time, each dwarf adds one more slot']],
  ['hut',['ออกแบบเองได้แล้ว! สมุดสร้าง → แท็บ "ออกแบบเอง" · ประกอบอาคารหรือเรือจากชิ้นส่วน บอกจำนวนชิ้นและวัตถุดิบที่ต้องใช้ · บันทึกแบบ ปักหมุดเมื่อของไม่พอ · มีแบบตัวอย่าง · เรือ: ใบเรือ เข็มทิศ หางเสือ ทำให้ไปได้ไกลขึ้น','Design your own! Build book → "Design" tab · assemble a building or a boat from parts, see how many pieces and materials it needs · save designs, pin when short · examples included · boats: sails, compass and rudder take you further']],
   ['coop',['เล้าไก่ใหม่ 3×2 ช่อง มีลานล้อมตาข่าย ไก่ 4 ตัวเดินเล่นข้างใน · เล้าเก่าขยายให้เองถ้ามีที่ว่าง · แผนที่มีจุดบอกตำแหน่งสัตว์','New 3×2 chicken coop with a mesh-fenced yard and 4 hens · old coops grow on their own if there is room · maps now show animal dots']],
   ['tea',['ภารกิจรายวัน 3 ข้อ (ตั้งแต่วันที่ 4) · ส่งของได้ชาสมุนไพร · ดื่มแล้วของที่กำลังสร้างเสร็จเร็วขึ้น 30 นาที · ข้อที่ค้างอยู่ต่อ ภารกิจใหม่มาตอนเที่ยงคืน','3 daily tasks (from day 4) · hand in items for herbal tea · each cup finishes a build 30 min sooner · unfinished tasks stay, new ones arrive at midnight']],
