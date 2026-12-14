@@ -5109,6 +5109,8 @@ function dwFeed(d){if(!dwHas(d))return;for(const f of d.foods)addInv(f,-1);const
   setTimeout(()=>dialog(`<div class="found sitedlg"><small>${L('คนแคระช่างตีเหล็ก','The blacksmith dwarf')}</small><img src="${bigURL(DWS.d0,6)}" alt=""><b>${L('"อร่อยที่สุดในชีวิตข้าเลย!"','"Best thing I\'ve ever eaten!"')}</b><p>${L('"ไข่นุ่ม ข้าวหอม นมก็อุ่นกำลังดี… ตัดสินใจแล้ว! ข้าจะย้ายไปอยู่กับเจ้า แล้วจะช่วยเจ้าก่อสร้างทุกอย่างเอง สร้างเต็นท์ให้ข้าสักหลังนะ"','"Fluffy egg, fragrant rice, milk just warm enough… That settles it! I\'m moving in with you, and I\'ll help you build everything. Just put up a tent for me."')}</p><p><small>${L('เต็นท์คนแคระ เปิดในสมุดสร้าง หมวดที่พักแล้ว','The dwarf tent is now in the build book under Shelter')}</small></p></div>`,
     [[t('ok'),'w',null],[L('เปิดสมุดสร้าง','Build book'),'y',()=>gbOpen('dtent')]]),350)}
 window.__g64={sAdd:k=>siteAdd(k),DWARFS,DWS,dwS,dwTalk,dwFeed,dwPlace,dwMoveIn,buildSlots,sActive,sWaiting,queueTick,dwAssign,O_DTENT,O_DWF};
+/* a65 คอม: คำแนะนำใช้เมาส์ */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
