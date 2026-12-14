@@ -111,7 +111,7 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
   phase='kit';const kf0=await E(()=>__g33.kitN('fence'));await E(()=>{__g2.gainMat('branch',3);__g2.gainMat('fiber',1);__g33.doCraft('k_fence')});await close();
   if(await E(()=>__g33.kitN('fence'))!==kf0+4)bad(phase,'ทำรั้วแล้วควรได้ 4 ชิ้น');
   await E(()=>__g2.openSheet('craft'));await E(()=>document.querySelector('#shbody [data-ccat="deco"]').click());await W(300);await thai('deco');await p.click('#backb');
-  await E(()=>__g31.placeMode('fence'));await W(300);const fp=await E(()=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<9;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=px+i+(py+j)*G.MW;if(G.MAP[q]===2&&!G.OBJ[q]){__g2.stroke('fence',[[px+i,py+j]],1);return 1}}return 0});
+  await E(()=>__g31.placeMode('fence'));await W(300);const fp=await E(()=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<9;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=px+i+(py+j)*G.MW;if(G.MAP[q]===2&&!G.OBJ[q]&&__g51.fpOf('fence',px+i,py+j).ok){__g2.stroke('fence',[[px+i,py+j]],1);return 1}}return 0});
   if(fp&&await E(()=>__g33.kitN('fence'))!==kf0+3)bad(phase,'วางรั้วแล้วควรเหลือ 3');await p.click('#pdone');await W(400);
   // 8d) รอบ 3: ฟาร์ม
   phase='farm';await E(()=>{const S=__g31.S;for(const m of ['branch','leaf','wood','straw','bamboo','fiber'])__g2.gainMat(m,12);S.done.tent=Math.max(1,S.done.tent||0)});

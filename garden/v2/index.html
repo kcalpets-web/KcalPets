@@ -1470,7 +1470,7 @@ function drawMapC(){const c=$('mapc');if(!c)return;const k=Math.max(2,Math.floor
     if(SCN==='sea'&&MAP[i]===SEA&&DEPTH[i]>3)cl='#4596cc';b.fillStyle=cl;b.fillRect(x*k,y*k,k,k);
     if(!FOG[i]){b.fillStyle=(x+y)%2?'#efe3c8':'#e6d8b8';b.fillRect(x*k,y*k,k,k)}}
   if(SCN==='sea')for(const I of ISLES){if(!I.open){b.fillStyle='rgba(240,246,250,.85)';b.beginPath();b.ellipse(I.cx*k,I.cy*k,(I.rx+2)*k,(I.ry+2)*k,0,0,6.283);b.fill()}
-    b.font=`bold ${Math.max(10,k*3)}px Mali,sans-serif`;b.textAlign='center';b.fillStyle='#4a3428';b.fillText(I.open?nm(I):'???',I.cx*k,(I.cy-I.ry-2)*k)}
+    const fs=Math.max(10,k*3);b.font=`bold ${fs}px Mali,sans-serif`;b.textAlign='center';b.fillStyle='#4a3428';const tx=I.open?nm(I):'???',tw=b.measureText(tx).width;let ly=(I.cy-I.ry-2)*k;if(ly<fs+2)ly=(I.cy+I.ry+2)*k+fs;b.fillText(tx,Math.max(tw/2+3,Math.min(c.width-tw/2-3,I.cx*k)),ly)}
   const v=EXTRA.view;if(SCN!=='home'&&SCN!=='sea'&&v&&FOG[v[0]+v[1]*MW]){b.drawImage(SP.star,v[0]*k-5,v[1]*k-6,14,14)}
   if(DOCK){b.drawImage(SP.anchor,DOCK[0]/TS*k-7,DOCK[1]/TS*k-7,14,14)}
   mapHook12(b,k);const px=Math.round(P.x/TS*k),py=Math.round(P.y/TS*k);mapFace(b,px,py)}
@@ -4620,6 +4620,8 @@ window.__g59={faOut,razeAsk,razeStart,razeFin,razeMs,razeAnchor};
 .mpin .row2{display:flex;gap:6px;flex-wrap:wrap}.mpin span{display:flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700;background:#fff8ef}.mpin span.off{opacity:.45}.mpin button{font-size:12px;padding:3px 10px}`;document.head.appendChild(st)}
 const MPC=['r','y','c'],PINSP={},BOATI=spr(["....k....","....kk...","....kwk..","....kwwk.","....kwwwk","....kkkkk","kkkkkkkkk","kbbbbbbbk",".kBBBBBk.","..kkkkk.."]);
 for(const c of MPC)PINSP[c]=spr(["..kkk..",".k"+c+c+c+"k.","k"+c+c+"w"+c+c+"k","k"+c+c+c+c+c+"k",".k"+c+c+c+"k.","..kBk..","..kBk..","...k..."]);
+const FADC={hen:'#fff8ef',duck:'#ffd75e',goat:'#c9c2b6',sheep:'#fde9c9'};
+function faDots(b,k,ox,oy,r){if(SCN!=='home'||!FA)return;b.lineWidth=Math.max(1.5,r*.45);b.strokeStyle='#4a3428';for(const a of FA){if(a.gone)continue;b.fillStyle=FADC[a.k]||'#fff8ef';b.beginPath();b.arc((a.x/TS-ox)*k,(a.y/TS-oy)*k-r*.4,r,0,6.283);b.fill();b.stroke()}}
 const mpins=()=>{S.mpins=S.mpins||{};return S.mpins[SCN]=S.mpins[SCN]||[]};
 const boatHere=()=>!!(DOCK&&S.boatAt===SCN&&SCN!=='sea');
 HINTK.push('boat');HINTT.boat=['ป้ายเรือที่ขอบจอ','Boat marker at screen edge','บอกทางกลับไปที่เรือ','Points the way back to your boat'];
@@ -4638,6 +4640,7 @@ function mmDraw(){if(!S||!S.look||S.creating||!MAP){mmEl.style.visibility='hidde
   if(S.mmMin)return;const now=Date.now();if(mmBK!==SCN+MW+'x'+MH||now-mmBT>1200){mmBK=SCN+MW+'x'+MH;mmBT=now;mmBuild()}
   const R=SCN==='sea'?24:10,s=200/(2*R),px=P.x/TS,py=P.y/TS,ox=px-R,oy=py-R,g2=mmG;g2.imageSmoothingEnabled=false;g2.fillStyle=SCN==='sea'?'#4596cc':'#4ea4d6';g2.fillRect(0,0,200,200);
   g2.drawImage(mmBase,0,0,MW,MH,-ox*s,-oy*s,MW*s,MH*s);
+  faDots(g2,s,ox,oy,5);
   const its=mpins().map((p,i)=>[p[0]+.5,p[1]+.5,PINSP[MPC[i]],0]);if(boatHere())its.push([DOCK[0]/TS,DOCK[1]/TS,BOATI,1]);
   for(const [wx,wy,sp,isB] of its){const mx=(wx-ox)*s,my=(wy-oy)*s,near=Math.hypot(wx-px,wy-py)<2.2;
     if(Math.hypot(mx-100,my-100)<74){const k2=isB?2.4:3,bob=!isB&&near?Math.round(Math.sin(T*6)*3)-3:0;g2.drawImage(sp,Math.round(mx-sp.width*k2/2),Math.round(my-sp.height*k2+(isB?8:2)+bob),sp.width*k2,sp.height*k2);continue}
@@ -4657,6 +4660,7 @@ setInterval(()=>{try{mmDraw();beaUpd()}catch(e){}},120);
 // --- แผนที่ใหญ่: หมุด
 {const d0=drawMapC;drawMapC=function(){d0();const c=$('mapc');if(!c||!S)return;const b=c.getContext('2d'),k=c.width/MW;b.imageSmoothingEnabled=false;
   if(boatHere())b.drawImage(BOATI,DOCK[0]/TS*k-11,DOCK[1]/TS*k-16,22,24);
+  faDots(b,k,0,0,Math.max(3,k*.7));
   mpins().forEach((p,i)=>b.drawImage(PINSP[MPC[i]],(p[0]+.5)*k-9,(p[1]+.5)*k-20,18,21));
   const pf=P.x/TS*k,pfy=P.y/TS*k;mapFace(b,Math.round(pf),Math.round(pfy))}}
 {const m0=mapHTML;mapHTML=function(){const ps=mpins();
@@ -4743,12 +4747,12 @@ function ambLayer(k,fs){const src=AC.createBufferSource();src.buffer=AMB.nb;src.
 function ambStart(){if(AMB.on||!AC)return;AMB.on=true;AMB.nb=ambNoise();AMB.m=AC.createGain();AMB.m.gain.value=1.6*ambK();AMB.m.connect(AC.destination);
   ambLayer('wave',[['lowpass',380,.6]]);ambLayer('foam',[['bandpass',2200,.5]]);ambLayer('wind',[['bandpass',500,.9]]);ambLayer('whis',[['bandpass',1100,14]]);
   ambLayer('rain',[['highpass',900],['lowpass',6500]]);ambLayer('fire',[['lowpass',260,.7]])}
-function ambSet(k,v,tau){const gn=AMB.L[k];if(!gn)return;v=Math.max(0,v);if(Math.abs((AMB.lv[k]||0)-v)<.0002)return;AMB.lv[k]=v;gn.gain.setTargetAtTime(v,AC.currentTime,tau||.6)}
+function ambSet(k,v,tau){const gn=AMB.L[k];if(!gn||!isFinite(v))return;v=Math.max(0,v);if(Math.abs((AMB.lv[k]||0)-v)<.0002)return;AMB.lv[k]=v;gn.gain.setTargetAtTime(v,AC.currentTime,tau||.6)}
 // เสียงสั้นที่ส่งเข้าช่องบรรยากาศ
 function aTone(f,d,type,vol,when,f2,lp){if(!isFinite(f)||!isFinite(when||0)||!isFinite(vol))return;const t0=AC.currentTime+(when||0),o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
   gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(vol,t0+Math.min(.03,d*.3));gn.gain.exponentialRampToValueAtTime(.0005,t0+d);let n=o;
   if(lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}n.connect(gn);gn.connect(AMB.m);o.start(t0);o.stop(t0+d+.05)}
-function aBurst(d,vol,when,type,f,q,att){if(!isFinite(when||0)||!isFinite(vol))return;const t0=AC.currentTime+(when||0),src=AC.createBufferSource();src.buffer=AMB.nb;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;
+function aBurst(d,vol,when,type,f,q,att){if(!isFinite(when||0)||!isFinite(vol)||!isFinite(d)||!isFinite(f||0))return;const t0=AC.currentTime+(when||0),src=AC.createBufferSource();src.buffer=AMB.nb;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;
   const gn=AC.createGain();gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(vol,t0+(att||.003));gn.gain.exponentialRampToValueAtTime(.0005,t0+d);src.connect(fl);fl.connect(gn);gn.connect(AMB.m);src.start(t0,Math.random()*1.5);src.stop(t0+d+.05)}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const AEV={
