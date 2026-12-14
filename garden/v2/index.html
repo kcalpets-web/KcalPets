@@ -118,6 +118,8 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 #dlg .bslots,#dlg .sq{display:flex;gap:6px;justify-content:center;margin:10px 0;min-height:34px;font-size:22px;letter-spacing:2px}#dlg .bslots .bs{flex:1;padding:6px 2px;border:2px dashed #c9b48e;border-radius:10px;font-size:14px;letter-spacing:0}#dlg .bslots .bs.on{border-style:solid;background:#fff3d6}#dlg .bbtn{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#dlg .bbtn .btn{padding:8px 12px}#dlg .bbtn .btn:disabled{opacity:.35}
 #intro{position:absolute;inset:0;z-index:30;background:#000;display:none;opacity:1;transition:opacity .8s;touch-action:none}#intro.on{display:block}#intro.out{opacity:0;pointer-events:none}#intro canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#intro .itx{position:absolute;left:8%;right:8%;bottom:calc(env(safe-area-inset-bottom) + 64px);color:#fff8ef;text-align:center;font-weight:700;font-size:16px;line-height:1.45;text-shadow:0 2px 0 #000,0 0 6px #000;opacity:0;transition:opacity .5s;pointer-events:none}#intro .iskip{position:absolute;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.45);color:#fff8ef;border:2px solid rgba(255,248,239,.6);border-radius:12px;padding:4px 12px;font:700 14px inherit;font-family:inherit}
 .pxd{display:flex;gap:10px;align-items:flex-start;text-align:left}.pxd img{width:78px;height:78px;image-rendering:pixelated;flex:none;background:radial-gradient(circle,#fffbe0 0,#e9f8ff 60%,transparent 72%);border-radius:50%}.pxd b{color:#d0508e}.pxd p{margin:4px 0 0;line-height:1.45}
+#pxt{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 132px);transform:translate(-50%,8px);width:min(88%,340px);display:flex;gap:8px;align-items:center;background:rgba(255,248,239,.97);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:6px 10px 6px 6px;font-size:13px;font-weight:700;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:4}#pxt.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#pxt img{width:44px;height:44px;image-rendering:pixelated;flex:none;background:radial-gradient(circle,#fffbe0 0,#e9f8ff 60%,transparent 72%);border-radius:50%}#app.cutting #pxt{display:none}
+#wish.pxq .qn{display:flex;align-items:center;gap:4px;opacity:1}#wish.pxq .qn img{width:22px;height:22px;image-rendering:pixelated}#wish.pxq>b span:last-child{opacity:.6}
 #lcv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:4;display:none;opacity:0;transition:opacity .8s}#lcv.on{display:block}
 #cut .fl{position:absolute;inset:0;background:#fffbe8;opacity:0;transition:opacity .25s}
 .sneed{margin-top:8px;padding:8px;border-radius:10px;background:#fff3d6;line-height:1.5}
@@ -1146,7 +1148,7 @@ function spawnDaily(force){if(SCN!=='home'){spawnIsle();return}const k=dayKey();
     put(id,id==='acorn'?nearTree:id==='berry'?nearBush:id==='mushroom'&&nearTree.length&&Math.random()<.7?nearTree:grass)}
   for(let k=0;k<3;k++){if(k<2)put('branch',nearTree.length?nearTree:grass);put('pebble',beach)}
   if(S.drops.length>20)S.drops=S.drops.slice(-20);save()}
-function drawDrops(){for(const d of dropsHere()){const x=d.x*TS+8,y=d.y*TS+13;if(!inView(x,y,16))continue;const s=ISP[d.id],bob=Math.round(Math.sin(T*2+d.x)*1);
+function drawDrops(){for(const d of dropsHere()){const x=d.x*TS+8,y=d.y*TS+13;if(!inView(x,y,16))continue;const s=d.dk?duckEgg():ISP[d.id],bob=Math.round(Math.sin(T*2+d.x)*1);
   g.fillStyle='rgba(36,70,40,.2)';g.fillRect(x-4,y-1,9,2);ds(s,x,y-1+bob);if(((T*1.3+d.x*.7+d.y)%3)<.25){g.fillStyle='#fff';g.fillRect(x+3,y-s.height+bob,1,1);g.fillRect(x+2,y-s.height+1+bob,3,1);g.fillRect(x+3,y-s.height+2+bob,1,1)}}}
 /* ผัก: S.crops[ช่อง] = {c ชนิด, st ขั้น 0–3, p เวลาในขั้น (ms), w รดน้ำแล้ว} · ต้องรดน้ำทุกขั้น · ไม่เหี่ยวตาย */
 const stageMs=c=>ITEM[c].min*60000/3;
@@ -4550,8 +4552,11 @@ cv.addEventListener('pointerdown',e=>{if(PM.on||SCN!=='home'||dlgOpen||PT.size||
     toast(a.k==='hen'?L('ไก่ · สร้างเล้าไก่ให้มันมีบ้าน จะได้ไข่ทุกวัน','Hen · build a coop for it and get eggs every day'):a.k==='duck'?L('เป็ด · ชอบอยู่ริมน้ำ','Duck · loves the water'):L(`${n} · สร้างคอกสัตว์ให้มันมีบ้าน จะได้${a.k==='goat'?'นม':'ขนแกะ'}`,`${n} · build a pen for it and get ${a.k==='goat'?'milk':'wool'}`),3200)}},{capture:true});
 // ไข่/ขนนกตกวันละครั้ง (ไก่ยังไม่มีเล้า · เป็ด)
 setInterval(()=>{try{if(!S||SCN!=='home'||!FA.length||PM.on)return;const d=dayKey();S.faDrop=S.faDrop||{};const dr=dropsHere();
-  for(const [k,id] of [['hen','egg'],['duck','feather']]){if(S.faDrop[k]===d)continue;const a=FA.find(a=>a.k===k&&!a.home);if(!a)continue;const x=Math.floor(a.x/TS),y=Math.floor(a.y/TS);
-    if(!walkable(x,y)||OBJ[x+y*MW]||dr.some(q=>q.x===x&&q.y===y))continue;S.faDrop[k]=d;dr.push({id,x,y});save()}}catch(e){}},4000);
+  for(const [k,alt] of [['hen',null],['duck','feather']]){if(S.faDrop[k]===d)continue;const a=FA.find(a=>a.k===k&&!a.home);if(!a)continue;const di=dayIdx(),egg=di-(S.faDrop[k+'E']??-9)>=2,id=egg?'egg':alt;
+    if(!id){S.faDrop[k]=d;continue}const x=Math.floor(a.x/TS),y=Math.floor(a.y/TS);
+    if(!walkable(x,y)||OBJ[x+y*MW]||dr.some(q=>q.x===x&&q.y===y))continue;S.faDrop[k]=d;if(egg)S.faDrop[k+'E']=di;dr.push(egg&&k==='duck'?{id,x,y,dk:1}:{id,x,y});save()}}catch(e){}},4000);
+let DEGG=null;function duckEgg(){if(DEGG)return DEGG;const s0=ISP.egg,c=mk(s0.width,s0.height),b=c.getContext('2d');b.drawImage(s0,0,0);const im=b.getImageData(0,0,c.width,c.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const v=(d[i]+d[i+1]+d[i+2])/3;if(v>140){d[i]=Math.round(v*.78);d[i+1]=Math.round(v*.92);d[i+2]=Math.min(255,Math.round(v*1.02))}}b.putImageData(im,0,0);return DEGG=c}
 window.__g52={get FA(){return FA},faSpawn,faBuilt,FSP};
 /* ===== a54 · คอกสัตว์วาดแพะ 1 + แกะ 1 ยืนแยกกันหน้าคอก (คอก 2×1 กว้างพอแค่ 2 ตัว) ===== */
 drawGoats=function(x,y,list){const cx=x*TS+16,cy=y*TS+18,F=[['goat',-8,0],['sheep',7,2.4]];
@@ -5393,6 +5398,56 @@ PZACT.pxmeet=function(){if(pxMet()||!S.px||!S.px.b)return;const [bx,by]=S.px.b,x
 {const gt1=gatherTap;gatherTap=function(tx,ty){if(pxMet()&&PXF.on&&SCN!=='sea'&&Math.abs(Math.floor(PXF.x/TS)-tx)<=0&&Math.abs(Math.floor((PXF.y+4)/TS)-ty)<=1&&!dlgOpen){pxSay([pxHint()]);return true}return gt1(tx,ty)}}
 function pxHint(){const h=hourNow();return h>=19||h<6?L('ดึกแล้วนะ… นอนในเต็นท์ได้ถ้ามี','It\'s late… you can sleep in a tent if you have one'):rainNow()?L('ฝนตกแบบนี้ ปีกฉันเปียกหมดเลย','All this rain is soaking my wings'):L('ฉันอยู่ตรงนี้นะ! มีอะไรให้ช่วยไหม?','I\'m right here! Need any help?')}
 window.__g72={INTRO,introStart,introEnd,introNext,ISC,PXF,pxBushOn,pxBushSpot,pxSay,pxFace,pxMet,PZACT};
+/* ===== a73 เควสหลักกับ Pixie · บท 0 เกาะของฉัน (ใช้กล่อง #wish แสดงเควส) ===== */
+const cropsHas=id=>Object.values(S.crops||{}).some(c=>c&&c.c===id&&!c.dead);
+const QCH=[{n:['บทที่ 0 · เกาะของฉัน','Chapter 0 · My island'],q:[
+ {id:'meet',ic:()=>bigURL(spr(PXB_ART),2),t:['ดูพุ่มไม้ที่สั่นอยู่','Check the rustling bush'],s:()=>[`${S.pet.name} ${S.pet.kind==='cat'?'ขู่':'เห่า'}ใส่อะไรบางอย่าง`,`${S.pet.name} is ${S.pet.kind==='cat'?'hissing':'barking'} at something`],ok:()=>pxMet()},
+ {id:'chop',ic:()=>bigURL(MSP.axe,3),t:['ตัดต้นไม้ 1 ต้น','Chop down a tree'],s:['แตะต้นไม้ · ได้ไม้กับกิ่ง','Tap a tree · you get wood and branches'],ok:()=>!!S.d1chop||found('wood'),
+  say:['มาเริ่มกันเลย! ตัดต้นไม้สักต้นก่อน','Let\'s begin! Chop down a tree first']},
+ {id:'fire',ic:()=>bigURL(MSP.campfire,2),t:['ก่อกองไฟ','Build a campfire'],s:['สร้าง → กองไฟ → เริ่มสร้าง · กิ่ง 4 หิน 4','Build → Campfire → Start · 4 branches, 4 stones'],ok:()=>((S.done||{}).campfire||0)>0,
+  say:['มีไม้แล้ว! ก่อกองไฟให้อุ่น ๆ กันเถอะ ไฟใช้ทำอาหารได้ด้วยนะ','You have wood! Let\'s build a warm campfire. You can cook on it too']},
+ {id:'tent',ic:()=>bigURL(MSP.tent,2),t:['เริ่มสร้างเต็นท์ใบไม้','Start building a leaf tent'],s:['กิ่ง 4 ใบไม้ 8 เส้นใย 4 · สร้าง 6 ชม.','4 branches · 8 leaves · 4 fibres · 6 h to build'],
+  ok:()=>((S.done||{}).tent||0)>0||Object.values(S.sites||{}).some(s=>s.id==='tent'&&s.end),
+  say:['ฝนแบบนี้ต้องมีที่หลบ… สร้างเต็นท์ใบไม้กัน','In rain like this we need shelter… let\'s build a leaf tent']},
+ {id:'plant',ic:()=>iconOf('rice',3),t:['ปลูกหัวผักกาดกับข้าว','Plant turnip and rice'],s:['แตะหญ้าซ้ำเพื่อขุดแปลง · แตะแปลงเพื่อเลือกเมล็ด','Tap grass twice to dig · tap the plot to pick a seed'],ok:()=>cropsHas('turnip')&&cropsHas('rice'),
+  say:['ฉันเก็บเมล็ดข้าวไว้ให้ ปลูกคู่กับหัวผักกาดเลย ข้าวโตช้าหน่อยนะ','I saved some rice seeds for you! Plant them with turnips. Rice grows slowly'],go:()=>{S.seeds=S.seeds||{};S.seeds.rice=1;S.seeds.turnip=1;S.found=S.found||{}}},
+ {id:'water',ic:()=>icon('t_water',3),t:['รดน้ำผัก','Water your crops'],s:['แตะผักที่ดินแห้ง · ต้องรดทุกวัน','Tap a crop on dry soil · water every day'],ok:()=>Object.values(S.crops||{}).some(c=>c&&c.w)||!!S.d2water,
+  say:['อย่าลืมรดน้ำนะ ไม่รด 3 วันผักจะเหี่ยว','Don\'t forget to water! Three dry days and crops wilt']},
+ {id:'sleep',ic:()=>bigURL(MSP.tent,2),t:['นอนในเต็นท์','Sleep in the tent'],s:()=>((S.done||{}).tent||0)>0?['แตะเต็นท์แล้วเลือกนอน','Tap the tent and choose Sleep']:[`รอเต็นท์สร้างเสร็จ`,'Wait for the tent to finish'],ok:()=>!!S.slept,
+  say:['เต็นท์ใกล้เสร็จแล้ว! คืนนี้นอนพักกันนะ','The tent is nearly done! Let\'s rest there tonight']},
+ {id:'fish',ic:()=>iconOf('mackerel',3),t:['ตกปลา 2 ตัว','Catch 2 fish'],s:()=>found('rod')?['แตะน้ำ · ปลากินเบ็ดแล้วกดค้าง','Tap water · hold when a fish bites']:['หาคันเบ็ดที่ชายหาดก่อน','Find the fishing rod on the beach first'],ok:()=>invG('*fish')>=2||!!(S.cooked&&S.cooked.f_fish),
+  say:['อรุณสวัสดิ์! ท้องร้องแล้ว… ไปตกปลากัน','Good morning! I\'m hungry… let\'s go fishing']},
+ {id:'cook',ic:()=>bigURL(MSP.f_fish,3),t:['ทำปลาย่าง','Cook grilled fish'],s:['แตะกองไฟ → ทำอาหาร · ปลา 1 กิ่ง 1','Tap the campfire → Cook · 1 fish, 1 branch'],ok:()=>!!(S.cooked&&S.cooked.f_fish),
+  say:['ได้ปลาแล้ว! เอาไปย่างที่กองไฟกัน','Got fish! Let\'s grill it on the campfire']},
+ {id:'sail',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปบึงบัว','Sail to Lotus Marsh'],s:['แตะเรือที่ท่า แล้วเลือกบึงบัว','Tap the boat at the dock, then pick the marsh'],ok:()=>!!(S.visited&&S.visited.marsh),
+  say:['อิ่มแล้วออกเดินทางกัน! เรือลำนั้นพาไปบึงบัวได้นะ','Full and ready! That boat can take us to the Lotus Marsh']}],
+ end:['บึงบัวสวยใช่ไหม… ฉันได้ยินว่ามีคนแคระอาศัยอยู่แถวนี้ด้วยนะ','Isn\'t the marsh pretty? I heard a dwarf lives around here…']}];
+const qCur=()=>{const c=QCH[(S.q&&S.q.c)||0];return c&&c.q[(S.q&&S.q.i)||0]||null};
+const qActive=()=>!!(S&&S.isleLocked&&!S.creating&&S.look&&qCur()&&(pxMet()||S.q&&S.q.c===0&&(S.q.i||0)===0));
+const qTx=v=>L(...(typeof v==='function'?v():v));
+// Pixie พูดสั้น ๆ ไม่ขวางการเล่น
+function pxToast(t,ms){let el=$('pxt');if(!el){el=document.createElement('div');el.id='pxt';$('stage').appendChild(el);el.onclick=()=>el.classList.remove('on')}
+  el.innerHTML=`<img src="${pxFaceURL()}" alt=""><span>${t}</span>`;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms||5200);sfx('pop')}
+function qTick(quiet){if(!S||!S.isleLocked||S.creating)return;S.q=S.q||{c:0,i:0};let moved=0;
+  while(true){const c=QCH[S.q.c];if(!c)break;const q=c.q[S.q.i];if(!q){if(!S.q.e){S.q.e=1;if(!quiet)setTimeout(()=>pxToast(L(...c.end),6500),900)}break}
+    if(q.ok()){S.q.i++;moved++;const nq=c.q[S.q.i];if(nq&&nq.go)nq.go();continue}break}
+  if(moved){save();const q=qCur();if(!quiet&&q&&q.say&&pxMet())setTimeout(()=>pxToast(L(...q.say)),moved>1?200:900);if(!quiet&&moved)sfx('found');try{wishUI(1)}catch(e){}}}
+setInterval(()=>{try{if(!dlgOpen&&!CUT.on&&!INTRO.on)qTick()}catch(e){}},1000);
+// ตอนเปิดเกม: ข้ามเควสที่ทำแล้วเงียบ ๆ (เซฟเก่า)
+setTimeout(()=>{try{if(S&&S.isleLocked&&!S.q&&pxMet())qTick(true)}catch(e){}},2500);
+// ฝนวันแรกหยุดเมื่อเริ่มสร้างเต็นท์ (เดิม = ทำ 3 ข้อในการ์ด)
+{const qi=()=>(S.q&&S.q.c>0)?99:((S.q&&S.q.i)||0);WISH[0].ok=()=>qi()>=2;WISH[1].ok=()=>qi()>=3;WISH[2].ok=()=>qi()>=4}
+// นับการนอน
+{const sl0=sleepNow;sleepNow=function(){S.slept=(S.slept||0)+1;return sl0.apply(this,arguments)}}
+// การ์ดเควส: แทนกล่องสิ่งที่อยากทำ/ภารกิจรายวัน ระหว่างที่ยังมีเควสหลัก
+{const w1=wishUI;let qk='';wishUI=function(force){if(!qActive())return w1(force);const el=$('wish'),q=qCur(),c=QCH[S.q?S.q.c:0];
+  const on=!PM.on&&SCN!=='sea';el.classList.toggle('on',on);$('app').classList.toggle('wishon',on&&!S.wishMin);el.classList.add('pxq');if(!on)return;
+  const n=(S.q&&S.q.i)||0,k=S.lang+n+(S.wishMin?1:0)+qTx(q.s);if(!force&&k===qk&&el.dataset.q)return;qk=k;el.dataset.q=1;
+  el.innerHTML=`<b><span class="qn"><img src="${pxFaceURL()}" alt="">${L(...c.n)}</span><span>${n}/${c.q.length}</span></b>`+(S.wishMin?'':`<div class="wi"><span class="bx"></span><img class="ic" src="${q.ic()}" alt=""><div><div>${L(...q.t)}</div><small>${qTx(q.s)}</small></div></div>`)}}
+{const w2=wishUI;wishUI=function(f){const el=$('wish');if(!qActive()&&el.classList.contains('pxq')){el.classList.remove('pxq');delete el.dataset.q;wishK=''}return w2(f)}}
+{const ds0=d1Stop;d1Stop=function(why){if(!pxMet())return ds0(why);S.firstDry=dayKey();save();sfx('found');pet.alert=2;pet.happy=2;setTimeout(()=>pxToast(L('ฝนหยุดแล้ว! ปีกฉันแห้งพอดีเลย','The rain stopped! Just in time to dry my wings')),2600)}}
+window.__g73={QCH,qCur,qTick,qActive,pxToast};
+pxHint=function(){const q=qActive()&&qCur();if(q&&pxMet())return `${L(...q.t)} · ${qTx(q.s)}`;const h=hourNow();return h>=19||h<6?L('ดึกแล้วนะ… นอนในเต็นท์ได้ถ้ามี','It\'s late… you can sleep in a tent if you have one'):rainNow()?L('ฝนตกแบบนี้ ปีกฉันเปียกหมดเลย','All this rain is soaking my wings'):L('ฉันอยู่ตรงนี้นะ! มีอะไรให้ช่วยไหม?','I\'m right here! Need any help?')};
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
