@@ -895,7 +895,7 @@ function playerUpdate(dt){if(SCN==='sea'){sailUpdate(dt);return}
     else if(a.k==='soil')soilTap(a.x,a.y);
     else if(a.k==='gather')startWork(a);
     else if(a.k==='bench')openCraft('tool');
-    else if(a.k==='fire')openCraft('food');
+    else if(a.k==='fire')fireAsk(a.x,a.y);
     else if(a.k==='tent')tentAsk();
     else if(a.k==='lh')lhTap();
     else if(a.k==='elder')elderTap();
@@ -955,7 +955,7 @@ cv.addEventListener('pointerdown',e=>{if(e.isPrimary&&PT.size)resetTouch();PT.se
   if(dr){const p=plan(dr.x,dr.y);if(p&&!p.far){P.path=p;P.act={k:'pick',d:dr};mark={x:dr.x*TS+8,y:dr.y*TS+12,a:1};sfx('tap');return}}
   if(at(tx,ty)===SOIL&&!OBJ[tx+ty*MW]){const p=plan(tx,ty);if(p&&!p.far){P.path=p;P.act={k:'soil',x:tx,y:ty};mark={x:tx*TS+8,y:ty*TS+12,a:1};sfx('tap');return}}
   if(SCN==='home'){const bi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_BENCH);if(bi){const p=planAdj(bi[0],bi[1]);if(p){P.path=p;P.act={k:'bench'};mark={x:bi[0]*TS+8,y:bi[1]*TS+12,a:1};sfx('tap');return}}
-    const fi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_FIRE&&!bSite(x,y));if(fi){const p=planAdj(fi[0],fi[1]);if(p){P.path=p;P.act={k:'fire'};mark={x:fi[0]*TS+8,y:fi[1]*TS+12,a:1};sfx('tap');return}}
+    const fi=[[tx,ty],[tx,ty+1]].find(([x,y])=>obj(x,y)===O_FIRE&&!bSite(x,y));if(fi){const p=planAdj(fi[0],fi[1]);if(p){P.path=p;P.act={k:'fire',x:fi[0],y:fi[1]};mark={x:fi[0]*TS+8,y:fi[1]*TS+12,a:1};sfx('tap');return}}
     for(const [x,y] of [[tx,ty],[tx,ty+1]]){const an=obj(x,y)===O_TENT?[x,y]:obj(x,y)===O_FOOT?anchorOf(x,y):null;if(an&&obj(an[0],an[1])===O_TENT&&!bSite(an[0],an[1])){const p=planAdj(x,y);if(p){P.path=p;P.act={k:'tent'};mark={x:x*TS+8,y:y*TS+12,a:1};sfx('tap');return}}}}
   if(gatherTap(tx,ty))return;
   if(wet(tx,ty)){if(!found('rod')){toast(L('ยังไม่มีคันเบ็ด… ลองเดินหาริมหาดดูสิ','No fishing rod yet… try looking along the beach'));return}
@@ -2083,7 +2083,7 @@ function craftHTML(){let h=`<div class="tabs">${CCATS.map(([k,th,en])=>`<button 
 function logHTMLf(){const tabs=[['crop',L('ผัก','Crops')],['fish',L('ปลา','Fish')],['find',L('ของที่เก็บได้','Finds')],['animal',L('สัตว์','Animals')],['friend',L('สัตว์ที่ช่วย','Helped')],['clue',L('เบาะแส','Clues')]];
   const fr=Object.keys(LIKE),nf=fr.filter(a=>S.friends&&S.friends[a]).length;
   let h=`<div class="tabs">${tabs.map(([k,n])=>`<button class="btn ${bookTab===k?'y':'w'}" data-tab="${k}">${n}</button>`).join('')}</div>
-    <div class="note">${L('ทุกวันจะมีสัตว์ต้องการความช่วยเหลืออยู่บนเกาะสักแห่ง · หิว = ให้อาหารที่ชอบ · ป่วย = ให้ยาที่ตรงอาการ','Each day an animal somewhere needs help · hungry = give a food it loves · sick = give the right remedy')} · ${nf} / ${fr.length}</div><div class="cards">`;
+    <div class="note">${L('ทุกวันจะมีสัตว์ต้องการความช่วยเหลืออยู่บนเกาะสักแห่ง · หิว = ให้อาหารที่ชอบ','Each day an animal somewhere needs help · hungry = give a food it loves')} · ${nf} / ${fr.length}</div><div class="cards">`;
   for(const a of fr){const o=ITEM[a],f=S.friends&&S.friends[a],seen=found(a);
     h+=`<div class="card ${f?'':'un'}"><img src="${seen?iconOf(a,4):silURL(a,4)}" alt=""><b>${seen?nm(o):'???'}</b><small>${f?L('ช่วยแล้ว ♥','Helped ♥'):L('ชอบ: ','Loves: ')+LIKE[a].map(x=>knowR(x)?nm(MAT[x]):'???').join(L(' · ',', '))}</small></div>`}
   return h+'</div>'}
@@ -2705,7 +2705,7 @@ function jarRoll(){if(!S.jarSeed){const c=CROPS.filter(c=>!c.from&&!hasSeed(c.id
   const miss=S.jarMiss||0,pz=nextPuzzle();if(pz&&(miss>=4||Math.random()<.15)){S.jarMiss=0;return {k:'pz',id:pz}}S.jarMiss=miss+1;
   const pickA=a=>a[(Math.random()*a.length)|0],mat=()=>{const ms=MATS.filter(m=>seenMat(m.id));const m=ms.length?pickA(ms):MAT.wood;return {k:'mat',id:m.id,n:2+((Math.random()*3)|0)}};
   const k=pickW([['mat',35],['food',20],['seed',10],['cloth',10],['decor',10]]);
-  if(k==='food'){const ids=RECIPES.filter(r=>r.cc==='food'||r.cc==='med').map(r=>r.id);return ids.length?{k:'food',id:pickA(ids),n:1}:mat()}
+  if(k==='food'){const ids=RECIPES.filter(r=>r.cc==='food'&&!r.hide).map(r=>r.id);return ids.length?{k:'food',id:pickA(ids),n:1}:mat()}
   if(k==='seed'){const c=CROPS.filter(c=>!c.from&&!hasSeed(c.id));return c.length?{k:'seed',id:pickA(c).id}:mat()}
   if(k==='cloth'){const c=RECIPES.filter(r=>r.cc==='cloth'&&!ownCl(r.id));return c.length?{k:'cloth',id:pickA(c).id}:mat()}
   if(k==='decor'){const c=RECIPES.filter(r=>['chime','lantern'].includes(r.id));return c.length?{k:'decor',id:pickA(c).id}:mat()}
@@ -5144,10 +5144,10 @@ function dwFeed(d){if(!dwHas(d))return;for(const f of d.foods)addInv(f,-1);const
 window.__g64={sAdd:k=>siteAdd(k),DWARFS,DWS,dwS,dwTalk,dwFeed,dwPlace,dwMoveIn,buildSlots,sActive,sWaiting,queueTick,dwAssign,O_DTENT,O_DWF};
 /* a66 คำใบ้เมล็ด: บอกจำนวนวัน */
 for(const c of CROPS)c.hint=[`โต ${cDays(c.id)} วัน · รดน้ำทุกวัน`,`Grows in ${cDays(c.id)} days · water daily`];
-window.__g66={gtPaused,gtShift,get gt(){return S.gt},SOIL,get MAP(){return MAP},cropTick:ms=>cropTick(ms),soilTap:(x,y)=>soilTap(x,y),waitRows:()=>waitRows(),cDays,dawnIdx,cStage,cLeftDays,get lastT(){return cropLastT},set lastT(v){cropLastT=v}};
+window.__g66={addInv:(a,b)=>addInv(a,b),gtPaused,gtShift,get gt(){return S.gt},SOIL,get MAP(){return MAP},cropTick:ms=>cropTick(ms),soilTap:(x,y)=>soilTap(x,y),waitRows:()=>waitRows(),cDays,dawnIdx,cStage,cLeftDays,get lastT(){return cropLastT},set lastT(v){cropLastT=v}};
 /* a68 นอนในเต็นท์: แตะเต็นท์ใบไม้ → นอน (ข้ามไป 06:00 ของวันถัดไป · ไซต์/เรือเดินตามเวลาที่ข้าม · ผักโตตามปกติ) หรือ ทำยา */
 function tentAsk(){dialog(`<div class="found"><img src="${bigURL(OS.tent,2)}" alt=""><b>${L('เต็นท์ใบไม้','Leaf tent')}</b><p>${L('นอนพักให้หายเหนื่อย แล้วตื่นมาตอนเช้า','Have a rest and wake up in the morning')}</p></div>`,
-  [[L('ทำยา','Make medicine'),'w',()=>openCraft('med')],[L('นอน','Sleep'),'y',()=>sleepNow()]])}
+  [[L('ยังก่อน','Not now'),'w',null],[L('นอน','Sleep'),'y',()=>sleepNow()]])}
 function sleepSkip(){const gt=gameSec(),next=(Math.floor((gt-360)/GDAY)+1)*GDAY+360;return next-gt}
 function sleepNow(){const skip=sleepSkip(),fd=$('fade');fd.classList.add('on');sfx('pop');
   setTimeout(()=>{S.gt+=skip;gtShift(-skip*1000);cropTick(16);save();hud();
@@ -5155,6 +5155,58 @@ function sleepNow(){const skip=sleepSkip(),fd=$('fade');fd.classList.add('on');s
 {const gs0=gtShift;gtShift=function(ms){if(ms>=0)return gs0(ms);const now=Date.now();for(const k in S.sites||{}){const s=S.sites[k];if(s&&s.end&&!s.wait&&s.end>now)s.end=Math.max(now,s.end+ms)}
   for(const f of ['sailEnd','compEnd','boatEnd'])if(S[f]&&S[f]>now)S[f]=Math.max(now,S[f]+ms)}}
 window.__g68={tentAsk,sleepNow,sleepSkip};
+/* a69 กองไฟ: จุด/ดับ (S.fireOff[x,y]) · หม้อ 10 ช่อง ใส่ของสด → ทำอาหาร (หม้อเด้ง) · ตรงสูตร (ได้หลายจาน/หลายสูตร) · ไม่ตรง = อาหารไหม้ · สูตรใหม่บันทึกลง S.recipes
+   + เอาสัตว์ป่วย/ยาออก: สัตว์ที่ต้องช่วยมีแต่หิว · สูตรยาซ่อน */
+{const ht0=hurtToday;hurtToday=function(){const h=ht0();if(h&&h.k&&h.k!=='food')h.k='food';return h}}
+MEDS.forEach(m=>{m.hide=true});{const i=CCATS.findIndex(c=>c[0]==='med');if(i>=0)CCATS.splice(i,1)}
+const BURNT={id:'f_burnt',th:'อาหารไหม้',en:'Burnt food',cat:'junk',art:["....s.s.....",".....s.s....","..kkkkkkkk..",".kxzxxzxxzk.","kxxzxxxzxxxk","kwwwwwwwwwwk",".kwwwwwwwwk.","..kkkkkkkk.."]};
+MSP.f_burnt=spr(BURNT.art);
+const fireLit=(x,y)=>!(S.fireOff&&S.fireOff[x+','+y]);
+function fireAsk(x,y){const lit=fireLit(x,y);
+  dialog(`<div class="found"><img src="${bigURL(OS.fireBase,4)}" alt=""><b>${L('กองไฟ','Campfire')}</b><p>${lit?L('ไฟกำลังลุก · ทำอาหารได้เลย','The fire is burning · ready to cook'):L('ไฟดับอยู่ · จุดไฟก่อนถึงจะทำอาหารได้','The fire is out · light it before cooking')}</p></div>`,
+    lit?[[L('ดับไฟ','Put out'),'w',()=>{S.fireOff=S.fireOff||{};S.fireOff[x+','+y]=1;sfx('water');save()}],[L('ทำอาหาร','Cook'),'y',()=>setTimeout(()=>cookOpen(),30)]]
+       :[[L('ยังก่อน','Not now'),'w',null],[L('จุดไฟ','Light it'),'y',()=>{if(S.fireOff)delete S.fireOff[x+','+y];sfx('chop');save();setTimeout(()=>fireAsk(x,y),30)}]])}
+{const df=drawFire;drawFire=function(x,y,Lt){if(fireLit(x,y))return df(x,y,Lt);const X=x*TS+8,Y=y*TS+14;castShadow(X,Y-1,14,4,Lt);ds(OS.fireBase,X,Y)}}
+{const ng=drawGlows;drawGlows=function(Lt,x0,x1,y0,y1){if(!S.fireOff||!Object.keys(S.fireOff).length)return ng(Lt,x0,x1,y0,y1);
+  const off=[];for(const k in S.fireOff){const [x,y]=k.split(',').map(Number);if(OBJ[x+y*MW]===O_FIRE){OBJ[x+y*MW]=0;off.push(x+y*MW)}}try{ng(Lt,x0,x1,y0,y1)}finally{for(const i of off)OBJ[i]=O_FIRE}}}
+const cookRecipes=()=>RECIPES.filter(r=>r.cc==='food'&&r.at==='fire'&&!r.hide);
+function cookIngr(){const s=new Set();for(const r of cookRecipes())for(const k in r.need){if(GRP[k])GRP[k].ids().forEach(i=>s.add(i));else s.add(k)}return [...s]}
+function cookFit(pot){const left=Object.assign({},pot),rs=cookRecipes().slice().sort((a,b)=>Object.values(b.need).reduce((x,y)=>x+y,0)-Object.values(a.need).reduce((x,y)=>x+y,0));
+  const empty=()=>Object.values(left).every(n=>n<=0);
+  function take(r){const used=[];const keys=Object.keys(r.need).sort((a,b)=>(GRP[a]?1:0)-(GRP[b]?1:0));
+    for(const k of keys){let n=r.need[k];const ids=GRP[k]?GRP[k].ids():[k];for(const id of ids){while(n>0&&(left[id]||0)>0){left[id]--;used.push(id);n--}}if(n>0){used.forEach(id=>left[id]++);return null}}return used}
+  const out=[];function dfs(d){if(empty())return true;if(d>10)return false;for(const r of rs){const u=take(r);if(!u)continue;out.push(r.id);if(dfs(d+1))return true;out.pop();u.forEach(id=>left[id]++)}return false}
+  return dfs(0)?out:null}
+let POT=[];
+function cookHTML(){const cnt={};POT.forEach(i=>cnt[i]=(cnt[i]||0)+1);const ing=cookIngr().filter(i=>inv(i)-(cnt[i]||0)>0||cnt[i]);
+  const pot=`<div class="ckpot"><img src="${bigURL(MSP.cpot,4)}" alt=""></div>`;
+  return `<div id="cookui"><b style="font-size:18px">${L('กองไฟ · ทำอาหาร','Campfire · Cooking')}</b>${pot}
+    <div style="font-size:13px;margin:2px 0 6px">${L(`ใส่ได้ 10 ชิ้น · ใส่แล้ว ${POT.length}/10`,`Up to 10 items · ${POT.length}/10 in the pot`)}</div>
+    <div class="ckslots">${Array.from({length:10},(_,i)=>POT[i]?`<button class="cks on" data-ckout="${i}"><img src="${iconOf(POT[i],3)}" alt=""></button>`:`<span class="cks"></span>`).join('')}</div>
+    <div style="margin:10px 0 4px;font-size:13px;font-weight:700;text-align:left">${L('ของในกระเป๋า (แตะเพื่อใส่)','In your bag (tap to add)')}</div>
+    <div class="ckinv">${ing.length?ing.map(i=>{const n=inv(i)-(cnt[i]||0);return `<button class="cki" data-ckin="${i}" ${n>0&&POT.length<10?'':'disabled'}><img src="${iconOf(i,3)}" alt=""><b>${n}</b></button>`}).join(''):`<div class="note">${L('ยังไม่มีของสดสำหรับทำอาหาร · ลองปลูกผักหรือตกปลาดูสิ','No ingredients yet · try growing crops or fishing')}</div>`}</div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:center"><button class="btn w" data-ckclr="1" ${POT.length?'':'disabled'}>${L('เทออก','Empty')}</button><button class="btn y" data-ckgo="1" ${POT.length?'':'disabled'}>${L('ทำอาหาร','Cook')}</button></div></div>`}
+function cookOpen(){POT=[];dialog(cookHTML(),[[t('cancel'),'w',null]])}
+function cookRefresh(){const e=$('cookui');if(e)e.outerHTML=cookHTML()}
+function cookGo(){if(!POT.length)return;const pot={};POT.forEach(i=>pot[i]=(pot[i]||0)+1);const fit=cookFit(pot);
+  POT.forEach(i=>addInv(i,-1));const n=POT.length;POT=[];
+  const e=$('cookui');if(e)e.innerHTML=`<b style="font-size:18px">${L('กำลังทำ…','Cooking…')}</b><div class="ckpot bounce"><img src="${bigURL(MSP.cpot,4)}" alt=""></div>`;
+  const acts=$('dlg').querySelector('.acts');if(acts)acts.style.visibility='hidden';sfx('pop');
+  setTimeout(()=>{if(acts)acts.style.visibility='';S.found=S.found||{};S.recipes=S.recipes||{};let html;
+    if(fit){const got={},nw=[];fit.forEach(id=>{got[id]=(got[id]||0)+1;if(!S.cooked||!S.cooked[id])nw.push(id)});S.cooked=S.cooked||{};
+      for(const id in got){addInv(id,got[id]);S.found[id]=1;S.recipes[id]=1;S.cooked[id]=1}sfx('found');
+      html=`<div class="found"><small>${L('ทำสำเร็จ!','Cooked!')}</small>${Object.keys(got).map(id=>`<div><img src="${bigURL(MSP[id],5)}" alt=""><b>${nm(MAT[id])} ×${got[id]}</b></div>`).join('')}${nw.length?`<p>${L('สูตรใหม่! บันทึกลงสมุดแล้ว','New recipe! Saved to your book')}</p>`:''}</div>`}
+    else{addInv('f_burnt',1);sfx('chop');html=`<div class="found"><small>${L('ไม่ตรงสูตร…','That\'s not a recipe…')}</small><img src="${bigURL(MSP.f_burnt,5)}" alt=""><b>${L('อาหารไหม้ ×1','Burnt food ×1')}</b><p>${L(`ของ ${n} ชิ้นไหม้หมดเลย · ลองดูสูตรในสมุดสร้าง หมวดอาหาร`,`All ${n} items burnt · check the food recipes in the build book`)}</p></div>`}
+    save();dialog(html,[[t('ok'),'y',null]])},2000)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ckin],[data-ckout],[data-ckclr],[data-ckgo]');if(!t||!$('cookui'))return;e.stopPropagation();
+  if(t.dataset.ckin){if(POT.length<10){POT.push(t.dataset.ckin);sfx('tap')}}else if(t.dataset.ckout!==undefined){POT.splice(+t.dataset.ckout,1);sfx('tap')}else if(t.dataset.ckclr){POT=[]}else if(t.dataset.ckgo){cookGo();return}cookRefresh()},true);
+MSP.cpot=spr(["......s..s......",".......s..s.....","..kkkkkkkkkkkk..","kkxzzzzzzzzzzxkk","..kxxxxxxxxxxk..","..kxxxxxxxxxxk..","..kxxxxxxxxxxk..","..kzxxxxxxxxzk..","...kzzzzzzzzk...","....kkkkkkkk....","...o.y.o.y.o....","..ooyooyooyoo..."]);
+{const st=document.createElement('style');st.textContent=`.ckpot{margin:6px auto 2px;width:96px;height:72px;display:flex;align-items:flex-end;justify-content:center}.ckpot img{image-rendering:pixelated;width:96px}
+.ckpot.bounce{height:140px}.ckpot.bounce img{animation:ckb .5s ease-in-out infinite}@keyframes ckb{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-26px) rotate(-9deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-22px) rotate(9deg)}100%{transform:translateY(0) rotate(0)}}
+.ckslots{display:grid;grid-template-columns:repeat(5,46px);gap:5px;justify-content:center}.cks{width:46px;height:46px;border:2px dashed #8a6a4a;border-radius:9px;background:#efe2c8;display:flex;align-items:center;justify-content:center;padding:0}.cks.on{border-style:solid;background:#fff}.cks img,.cki img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+.ckinv{display:grid;grid-template-columns:repeat(5,52px);gap:5px;justify-content:center;max-height:180px;overflow:auto}.cki{position:relative;width:52px;height:52px;border:2px solid #c9b08a;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}.cki b{position:absolute;right:3px;bottom:0;font-size:11px}.cki:disabled{opacity:.4}`;document.head.appendChild(st)}
+{const bh=bagHTML;bagHTML=function(){let h=bh();if(bagTab==='eat'&&inv('f_burnt')>0)h+=`<div class="bsub">${L('อื่น ๆ','Other')}</div>`+bagCards(['f_burnt'],k=>`<div class="card"><img src="${bigURL(MSP.f_burnt,4)}" alt=""><b>${L('อาหารไหม้','Burnt food')}</b><small>× ${inv(k)}</small></div>`);return h}}
+window.__g69={fireAsk,fireLit,cookOpen,cookFit,cookIngr,cookGo,get POT(){return POT},set POT(v){POT=v}};
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
