@@ -4604,8 +4604,8 @@ function faOut(id,x,y){const ks=Object.keys(FHOME).filter(k=>FHOME[k]===id);if(!
 window.__g59={faOut,razeAsk,razeStart,razeFin,razeMs,razeAnchor};
 /* ===== a60 · แผนที่เล็กมุมขวาบน (แทนปุ่มแผนที่) · ปักหมุด 3 หมุดต่อเกาะ · ป้ายเรือที่ขอบจอ ===== */
 {const st=document.createElement('style');st.textContent=`#mapb{display:none!important}
-#mm{pointer-events:auto;position:relative;flex-shrink:0;width:90px;height:100px;margin:4px 0 0 -2px;border:0;background:none;padding:0;cursor:pointer}
-#mm .ring{position:absolute;left:0;top:0;width:90px;height:90px;border:3px solid var(--ink);border-radius:50%;box-shadow:0 3px 0 var(--ink);background:#4ea4d6;overflow:hidden;box-sizing:border-box}
+#mm{pointer-events:auto;position:relative;flex-shrink:0;width:84px;height:94px;margin:4px 0 0 -3px;border:0;background:none;padding:0;cursor:pointer}
+#mm .ring{position:absolute;left:0;top:0;width:84px;height:84px;border:3px solid var(--ink);border-radius:50%;box-shadow:0 3px 0 var(--ink);background:#4ea4d6;overflow:hidden;box-sizing:border-box}
 #mm canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #mm .lb{position:absolute;left:50%;transform:translateX(-50%);bottom:0;max-width:96px;background:#fff8ef;border:2px solid var(--ink);border-radius:9px;font-size:10px;font-weight:800;text-align:center;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);line-height:15px}
 #mm .mn{position:absolute;left:-2px;top:2px;width:20px;height:20px;border:2px solid var(--ink);border-radius:50%;background:#fff8ef;font-size:14px;line-height:15px;text-align:center;font-weight:900;color:var(--ink)}
@@ -4670,6 +4670,53 @@ $('shbody').addEventListener('click',e=>{const b=e.target.closest&&e.target.clos
  for(const t of ['pointermove','pointerup','pointercancel','pointerleave'])document.addEventListener(t,cancel,true);
  document.addEventListener('click',e=>{if(e.target&&e.target.id==='mapc'&&Date.now()-ldone<700){e.stopPropagation();e.preventDefault()}},true)}
 window.__g60={mmDraw,beaUpd,mpins,boatHere};
+/* ===== a61 · ภารกิจรายวัน (3 ช่อง · เติมช่องว่างตอนเที่ยงคืน · ข้อที่ค้างอยู่ต่อ) · ชาสมุนไพร (เร่งการสร้าง 30 นาที) ===== */
+{const art=["...s..s.....","....s..s....","...s..s.....","kkkkkkkkk...","kgllllllgkk.","kmmmmmmmmkkk","kmmGGmmmmk.k","kmGgGmmmmk.k","kmmGmmmmmkkk",".kmmmmmmk...","..kkkkkk....","kkSsssssSkk.",".kkkkkkkkk.."];
+ MATS.push({id:'tea',th:'ชาสมุนไพร',en:'Herbal tea',cat:'mat',art});MAT.tea=MATS[MATS.length-1];MSRC.tea=['ภารกิจรายวัน · ดื่มแล้วของที่กำลังสร้างเสร็จเร็วขึ้น 30 นาที','Daily tasks · drink one to finish a build 30 min sooner'];MSP.tea=spr(art);ISP.tea=MSP.tea}
+const TEA_MS=30*6e4;
+{const st=document.createElement('style');st.textContent=`#wish{width:min(calc(100% - 122px),300px)}#app.land #wish{width:min(40%,300px)}#wish .dqn{flex:1}#wish .dqn small{display:block;font-size:11px;font-weight:500;opacity:.75}
+#wish .dqb{flex:none;border:2px solid var(--ink);border-radius:8px;background:#ffd75e;font-weight:800;font-size:12px;padding:2px 8px;color:var(--ink);font-family:inherit}
+#wish .dqs{flex:none;border:2px solid var(--ink);border-radius:8px;background:#fff8ef;font-size:11px;padding:1px 5px;font-weight:700;color:var(--ink);font-family:inherit}
+#wish .dqr{flex:none;display:flex;align-items:center;font-size:11px;gap:1px}#wish .dqr img{width:18px;height:18px;image-rendering:pixelated}
+#wish .wi.dqd{opacity:.5}#wish .wi.dqd .dqn{text-decoration:line-through}
+.teabox{border:2.5px solid var(--ink);border-radius:12px;background:#eef9e4;padding:8px 10px;margin:0 0 10px}.teabox>b{display:flex;align-items:center;gap:6px;font-size:14px}.teabox>b img{width:24px;image-rendering:pixelated}.teabox>small{display:block;opacity:.75;font-size:12px;margin:2px 0 4px}
+.teabox .tr{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;font-weight:700}.teabox .tr img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}.teabox .tr span{flex:1}.teabox .tr .btn{font-size:12px;padding:4px 10px}`;document.head.appendChild(st)}
+function dqPool(){const p=['branch','pebble','leaf','fiber'];if(hasTool('axe'))p.push('wood');if(hasTool('shovel'))p.push('dirt');if(S.done&&S.done.coop)p.push('egg');return p}
+function dqNew(skip){const pool=dqPool().filter(m=>!skip.includes(m));const m=pool[(Math.random()*pool.length)|0]||'branch';return {m,n:2+((Math.random()*2)|0)}}
+function dqOn(){return !!(S&&S.look&&S.isleLocked&&!S.creating&&!d1Rain()&&dayNo()>=4)}
+function dqTick(){if(!dqOn())return false;const d=dayIdx();let q=S.dq;
+  if(!q||q.day!==d){q=S.dq=q||{day:d,q:[]};q.q=q.q.filter(x=>!x.done);while(q.q.length<3)q.q.push(dqNew(q.q.map(x=>x.m)));q.day=d;save()}return true}
+function dqGive(i){const x=S.dq&&S.dq.q[i];if(!x||x.done||inv(x.m)<x.n)return;addInv(x.m,-x.n);x.done=1;gainMat('tea',1);sfx('found');
+  const left=S.dq.q.filter(y=>!y.done).length;setTimeout(()=>toast(left?L(`ได้ชาสมุนไพร 1 แก้ว · เหลืออีก ${left} ข้อ`,`Got 1 herbal tea · ${left} left`):L('ทำครบแล้ว! ภารกิจใหม่มาตอนเที่ยงคืน','All done! New tasks arrive at midnight'),2600),60);save();wishUI(1)}
+function dqSwap(i){const q=S.dq,x=q&&q.q[i];if(!x||x.done||q.sw===dayIdx())return;q.q[i]=dqNew(q.q.map(y=>y.m));q.sw=dayIdx();sfx('tap');save();wishUI(1)}
+{const w0=wishUI;let dk='';wishUI=function(force){const W=S&&S.look&&wishList&&wishList(),done=W&&W.every(w=>w.ok());
+  if(W&&!done||!dqTick()){dk='';return w0(force)}
+  const el=$('wish'),on=!PM.on&&SCN!=='sea';el.classList.toggle('on',on);$('app').classList.toggle('wishon',on&&!S.wishMin);if(!on)return;
+  const Q=S.dq.q,n=Q.filter(x=>x.done).length,k=[S.lang,S.wishMin?1:0,S.dq.sw===dayIdx()?1:0,...Q.map(x=>x.m+x.n+(x.done?1:0)+':'+Math.min(inv(x.m),x.n))].join('|');if(!force&&k===dk)return;dk=k;
+  const swOK=S.dq.sw!==dayIdx(),tea=`<span class="dqr"><img src="${iconG('tea',2)}" alt="">×1</span>`;
+  el.innerHTML=`<b>${L('ภารกิจวันนี้','Today\'s tasks')} <span>${n}/3</span></b>`+(S.wishMin?'':Q.map((x,i)=>{const have=Math.min(inv(x.m),x.n),ok=have>=x.n;
+    return `<div class="wi ${x.done?'dqd':''}"><img class="ic" src="${iconG(x.m,2)}" alt=""><div class="dqn">${nmOf(x.m)} ${x.done?x.n+'/'+x.n:have+'/'+x.n}${x.done?`<small>${L('ได้ชาแล้ว','Tea received')}</small>`:''}</div>${x.done?'':ok?`<button class="dqb" data-dqg="${i}">${L('ส่ง','Give')}</button>`:tea+(swOK?`<button class="dqs" data-dqs="${i}">${L('เปลี่ยน','Swap')}</button>`:'')}</div>`}).join('')+`<small style="display:block;font-size:10px;opacity:.6;margin-top:4px">${L('ภารกิจใหม่มาตอนเที่ยงคืน · ข้อที่ค้างยังอยู่','New tasks at midnight · unfinished ones stay')}</small>`)}}
+$('wish').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dqg],[data-dqs]');if(!b)return;e.stopPropagation();audioInit();if(b.dataset.dqg)dqGive(+b.dataset.dqg);else dqSwap(+b.dataset.dqs)},true);
+// --- ชาสมุนไพร: ของที่กำลังสร้าง
+function teaList(){const now=Date.now(),R=[];for(const k in S.sites||{}){const s=S.sites[k];if(s.end&&s.end>now)R.push({k,img:matIcon(s.id,3),name:(s.raze?L('รื้อ','Taking down '):'')+nm(MAT[s.id]),left:s.end-now})}
+  if(S.sailEnd&&!(S.tools&&S.tools.sail)&&S.sailEnd>now)R.push({k:'sail',img:matIcon('sail',3),name:L('ติดใบเรือ','Fitting the sail'),left:S.sailEnd-now});
+  if(S.compEnd&&S.compEnd>now)R.push({k:'comp',img:matIcon('sail',3),name:L('ติดเข็มทิศดาว','Fitting the star compass'),left:S.compEnd-now});return R}
+function teaUse(k){if(inv('tea')<1)return false;const now=Date.now();
+  if(k==='sail'){if(!S.sailEnd)return false;S.sailEnd=Math.max(now,S.sailEnd-TEA_MS)}else if(k==='comp'){if(!S.compEnd)return false;S.compEnd=Math.max(now,S.compEnd-TEA_MS)}
+  else{const s=S.sites&&S.sites[k];if(!s||!s.end)return false;s.end=Math.max(now,s.end-TEA_MS)}
+  addInv('tea',-1);sfx('pop');toast(L('ดื่มชาสมุนไพร · เร็วขึ้น 30 นาที','Herbal tea · 30 min sooner'),1800);save();return true}
+{const w0=waitHTML;waitHTML=function(){const R=teaList(),n=inv('tea');if(!R.length)return w0();
+  return `<div class="teabox"><b><img src="${iconG('tea',3)}" alt="">${L('ชาสมุนไพร','Herbal tea')} × ${n}</b><small>${n?L('ดื่ม 1 แก้ว = เสร็จเร็วขึ้น 30 นาที','1 cup = 30 min sooner'):L('ได้จากภารกิจรายวัน','Earned from daily tasks')}</small>`+
+    R.map(r=>`<div class="tr"><img src="${r.img}" alt=""><span>${r.name}<br><small style="font-weight:500;opacity:.75">${leftTx(r.left)}</small></span>${n?`<button class="btn y" data-tea="${r.k}">${L('ดื่ม 1 แก้ว','Drink 1')}</button>`:''}</div>`).join('')+`</div>`+w0()}}
+$('shbody').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tea]');if(!b)return;e.stopPropagation();if(teaUse(b.dataset.tea))refreshSheet()},true);
+// แตะนั่งร้านที่กำลังสร้าง → ถามดื่มชา (เมื่อมีชา)
+{const gt=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&S.sites&&inv('tea')>0)for(const [x,y] of [[tx,ty],[tx,ty+1],[tx,ty+2]]){if(!inb(x,y))continue;const o=obj(x,y),an=BLD_O[o]?[x,y]:o===O_FOOT?anchorOf(x,y):null;const s=an&&bSite(an[0],an[1]);
+    if(s&&s.end&&!s.raze&&s.end>Date.now()){const k=an[0]+','+an[1];sfx('pop');
+      dialog(`<div class="found"><small>${L('ชาสมุนไพร','Herbal tea')}</small><img src="${iconG('tea',6)}" alt=""><b>${nm(MAT[s.id])} · ${L('อีก','')} ${fmtLeft(s.end-Date.now())}${L('',' left')}</b><p>${L('ดื่ม 1 แก้ว = เสร็จเร็วขึ้น 30 นาที','1 cup = 30 min sooner')}</p><p><small>${L(`มีอยู่ ${inv('tea')} แก้ว`,`You have ${inv('tea')}`)}</small></p></div>`,
+        [[L('ยังก่อน','Not now'),'w',null],[L('ดื่ม 1 แก้ว','Drink 1'),'y',()=>{teaUse(k)}]]);return true}}
+  return gt(tx,ty)}}
+setInterval(()=>{try{if(dqTick())wishUI()}catch(e){}},5000);
+window.__g61={dqTick,dqGive,dqSwap,dqNew,dqOn,teaUse,teaList,TEA_MS,gt:(x,y)=>gatherTap(x,y)};
 /* ================= sound ================= */
 let AC=null;
 function audioInit(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
