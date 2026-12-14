@@ -896,7 +896,7 @@ function playerUpdate(dt){if(SCN==='sea'){sailUpdate(dt);return}
     else if(a.k==='gather')startWork(a);
     else if(a.k==='bench')openCraft('tool');
     else if(a.k==='fire')openCraft('food');
-    else if(a.k==='tent')openCraft('med');
+    else if(a.k==='tent')tentAsk();
     else if(a.k==='lh')lhTap();
     else if(a.k==='elder')elderTap();
     else if(a.k==='jar')openJar();
@@ -2306,7 +2306,7 @@ function popAt(e,wx,wy){const st=$('stage'),r=cv.getBoundingClientRect(),sr=st.g
   e.style.left=x+'px';e.style.top=y+'px';clearTimeout(popAt.t);popAt.t=setTimeout(hidePetPop,6000)}
 function soilTap(x,y){const i=x+y*MW,c=(S.crops||{})[i];hidePetPop();
   if(!c){seedPop(x,y);return}
-  if(c.dead){delete S.crops[i];addInv('straw',1);for(let k=0;k<4;k++)part('dirt',x*TS+8,y*TS+10,{vy:-12,vx:(Math.random()-.5)*14,g:40,life:.4});sfx('chop');toast(L(`${ITEM[c.c].th}เหี่ยวไปแล้ว · ได้ฟาง 1`,`The ${ITEM[c.c].en} withered · got 1 straw`));save();return}
+  if(c.dead){delete S.crops[i];for(let k=0;k<4;k++)part('dirt',x*TS+8,y*TS+10,{vy:-12,vx:(Math.random()-.5)*14,g:40,life:.4});sfx('chop');toast(L(`ถอน${ITEM[c.c].th}ที่เหี่ยวทิ้งแล้ว`,`Cleared the withered ${ITEM[c.c].en}`));save();return}
   if(c.st===3){delete S.crops[i];S.got=S.got||{};gainQuiet(c.c,x*TS+8,y*TS+10);P.joy=.5;save();return}
   if(!c.w){c.w=1;for(let k=0;k<4;k++)part('drop',x*TS+4+Math.random()*8,y*TS+2,{vy:30,vx:0,g:60,life:.35});sfx('water');save();return}
   cFix(c);const n=cLeftDays(c);toast(L(`${ITEM[c.c].th}รดน้ำแล้ว · อีก ${n} วันเก็บได้ (โตตอนเช้า)`,`${ITEM[c.c].en} is watered · ready in ${n} day${n>1?'s':''} (grows each morning)`))}
@@ -3358,7 +3358,7 @@ function waitRows(){const now=Date.now(),R=[];const row=(img,name,sub,left,cls)=
   const g={};for(const k in S.crops||{}){const c=S.crops[k];if(!ITEM[c.c])continue;cFix(c);const st=c.dead?'dead':c.st>=3?'ripe':!c.w?((c.dry||0)>=2?'warn':'dry'):'grow',key=c.c+':'+st;const o=g[key]=g[key]||{c:c.c,st,n:0,ms:1e15};o.n++;const ms=cLeftDays(c);if(ms<o.ms)o.ms=ms}
   for(const key in g){const o=g[key],it=ITEM[o.c],n=L(`${it.th} ${o.n} ต้น`,`${it.en} ×${o.n}`);
     if(o.st==='ripe')row(iconOf(o.c,3),n,L('เกาะบ้าน','Home island'),L('สุกแล้ว เก็บได้เลย','Ready to pick'),'ok');
-    else if(o.st==='dead')row(iconOf(o.c,3),n,L('เหี่ยวแล้ว','Withered'),L('แตะเก็บทิ้ง ได้ฟาง','Tap to clear for straw'),'wt');
+    else if(o.st==='dead')row(iconOf(o.c,3),n,L('เหี่ยวแล้ว','Withered'),L('แตะเพื่อถอนทิ้ง','Tap to clear'),'wt');
     else if(o.st==='warn')row(iconOf(o.c,3),n,L('ไม่ได้รดน้ำมา 2 วัน','Unwatered for 2 days'),L('รดน้ำด่วน ไม่งั้นพรุ่งนี้เหี่ยว','Water now or it withers tomorrow'),'wt');
     else if(o.st==='dry')row(iconOf(o.c,3),n,L('ดินแห้ง','Dry soil'),L(`รดน้ำวันนี้ · อีก ${o.ms} วัน`,`Water today · ${o.ms} days left`),'wt');
     else row(iconOf(o.c,3),n,L('รดน้ำแล้ว','Watered'),L(`อีก ${o.ms} วัน`,`${o.ms} days left`))}
@@ -5145,6 +5145,16 @@ window.__g64={sAdd:k=>siteAdd(k),DWARFS,DWS,dwS,dwTalk,dwFeed,dwPlace,dwMoveIn,b
 /* a66 คำใบ้เมล็ด: บอกจำนวนวัน */
 for(const c of CROPS)c.hint=[`โต ${cDays(c.id)} วัน · รดน้ำทุกวัน`,`Grows in ${cDays(c.id)} days · water daily`];
 window.__g66={gtPaused,gtShift,get gt(){return S.gt},SOIL,get MAP(){return MAP},cropTick:ms=>cropTick(ms),soilTap:(x,y)=>soilTap(x,y),waitRows:()=>waitRows(),cDays,dawnIdx,cStage,cLeftDays,get lastT(){return cropLastT},set lastT(v){cropLastT=v}};
+/* a68 นอนในเต็นท์: แตะเต็นท์ใบไม้ → นอน (ข้ามไป 06:00 ของวันถัดไป · ไซต์/เรือเดินตามเวลาที่ข้าม · ผักโตตามปกติ) หรือ ทำยา */
+function tentAsk(){dialog(`<div class="found"><img src="${bigURL(OS.tent,2)}" alt=""><b>${L('เต็นท์ใบไม้','Leaf tent')}</b><p>${L('นอนพักให้หายเหนื่อย แล้วตื่นมาตอนเช้า','Have a rest and wake up in the morning')}</p></div>`,
+  [[L('ทำยา','Make medicine'),'w',()=>openCraft('med')],[L('นอน','Sleep'),'y',()=>sleepNow()]])}
+function sleepSkip(){const gt=gameSec(),next=(Math.floor((gt-360)/GDAY)+1)*GDAY+360;return next-gt}
+function sleepNow(){const skip=sleepSkip(),fd=$('fade');fd.classList.add('on');sfx('pop');
+  setTimeout(()=>{S.gt+=skip;gtShift(-skip*1000);cropTick(16);save();hud();
+    setTimeout(()=>{fd.classList.remove('on');toast(L('อรุณสวัสดิ์! เช้าวันใหม่แล้ว','Good morning! A new day'))},700)},500)}
+{const gs0=gtShift;gtShift=function(ms){if(ms>=0)return gs0(ms);const now=Date.now();for(const k in S.sites||{}){const s=S.sites[k];if(s&&s.end&&!s.wait&&s.end>now)s.end=Math.max(now,s.end+ms)}
+  for(const f of ['sailEnd','compEnd','boatEnd'])if(S[f]&&S[f]>now)S[f]=Math.max(now,S[f]+ms)}}
+window.__g68={tentAsk,sleepNow,sleepSkip};
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
