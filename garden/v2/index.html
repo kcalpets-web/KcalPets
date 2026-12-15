@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m47';
+const VER='2.0.0-m48';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4360,7 +4360,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
+const NEWS=[['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
  ['book',['ป้ายเควสไม่บังการแตะแล้ว · ตอนเดินป้ายจะแคบลงและแตะทะลุได้ · ตอนหยุด แตะหัวข้อเพื่อย่อ/ขยาย','The quest card no longer blocks your taps · it shrinks and lets taps through while you walk · tap its title to fold or unfold']],
  ['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
  ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
@@ -5684,6 +5684,33 @@ QCH.push({n:['บทที่ 6 · ประภาคาร','Chapter 6 · Light
  end:['…เห็นไหม แสงกะพริบสามครั้งทางตะวันตก! แมรี่ก็เห็นแสงนี้ หมอกทางนั้นจางแล้ว ไปดูกัน','…See that? Three blinks of light in the west! Mary saw it too. The fog there has lifted, let\'s go']});
 __g78.HID[6]={letter:1,lbook:1};__g78.EXR[6]=[()=>[icon('anchor',2),L('เกาะใหม่ทางตะวันตก','A new isle to the west')]];
 window.__g81={sit,needSup,land:(...a)=>landAt(...a),get SCN(){return SCN}};}
+/* ===== a82 บท 7 เกาะหิ่งห้อย · ต้นไม้พันปี · จดหมาย 5 · รอยเท้า · เศษแผนที่ 6 ชิ้น · เข็มทิศดาว ===== */
+{const MAPI={mapscrap:'shroom',mp_marsh:'marsh',mp_shore:'shore',mp_desert:'desert',mp_light:'light',mp_fly:'fly'},
+  mapN=()=>MAPS.filter(found).length,comp=()=>!!(S.tools&&S.tools.compass),
+  isName=id=>{const I=ISLES.find(i=>i.id===id);return I?[I.th,I.en]:[id,id]};
+// ระหว่างตามหาเศษแผนที่: ขวดโหลรอบถัดไปมีกระดาษปริศนาเสมอ (ถ้ายังมีปริศนาเหลือ)
+setInterval(()=>{try{if(S&&S.q&&S.q.c===7&&!found('fullmap')&&(S.jarMiss||0)<4)S.jarMiss=4}catch(e){}},3000);
+QCH.push({n:['บทที่ 7 · เกาะหิ่งห้อย','Chapter 7 · Firefly Isle'],q:[
+ {id:'go',ic:()=>icon('anchor',3),t:['แล่นเรือไปทางตะวันตก','Sail west'],s:['ตามแสงที่กะพริบสามครั้ง','Follow the light that blinks three times'],ok:()=>!!(S.visited&&S.visited.fly),
+  say:['แสงสามครั้งนั่น… แมรี่ก็ตามมันไป ไปกันเถอะ!','Those three blinks… Mary followed them too. Let\'s go!']},
+ {id:'tree',ic:()=>iconOf('eleaf',3),t:['ดูต้นไม้พันปีตอนกลางคืน','See the ancient tree at night'],s:['แตะต้นไม้ใหญ่กลางเกาะ · กลางวันจะรอจนค่ำให้','Tap the great tree in the middle · in the day we\'ll wait for dusk'],ok:()=>!!S.flySeen,
+  say:['ต้นไม้ใหญ่ขนาดนั้น… รอให้มืดก่อนนะ ฉันว่ามีอะไรสวย ๆ แน่','A tree that big… let\'s wait for dark. I bet something beautiful happens']},
+ {id:'letter',ic:()=>iconOf('note5',3),t:['หาจดหมายใต้ต้นไม้','Find the note under the tree'],s:['โคนต้นไม้พันปี · ให้น้องช่วยดม','At the foot of the ancient tree · let your pet sniff around'],ok:()=>found('note5'),
+  say:['แสงที่ตอบไฟประภาคาร… คือหิ่งห้อยนับร้อย! แมรี่ต้องเคยมาที่นี่แน่','The light answering the lighthouse… hundreds of fireflies! Mary must have been here']},
+ {id:'prints',ic:()=>iconOf('fprint',3),t:['ตามรอยเท้าลงไปที่หาด','Follow the footprints to the beach'],s:['รอยเท้าจากหน้าต้นไม้ลงไปอีกฝั่งของเกาะ','Footprints lead from the tree down to the far shore'],ok:()=>found('fprint'),
+  say:['รอยเท้านี่… มีแค่สามนิ้ว ไม่ใช่ของแมรี่แน่ ๆ','These footprints… only three toes. They\'re not Mary\'s']},
+ {id:'maps',ic:()=>iconOf('mp_fly',3),t:['ต่อแผนที่ทั้งทะเล','Piece together the sea map'],s:()=>{if(found('fullmap'))return ['ครบแล้ว!','Complete!'];const m=MAPS.filter(k=>!found(k)).map(k=>isName(MAPI[k]));
+   return [`เศษแผนที่ ${mapN()}/6 · แก้ปริศนาบนเกาะ: ${m.map(x=>x[0]).join(' ')} · กระดาษปริศนามากับขวดโหล`,`Map scraps ${mapN()}/6 · solve the puzzles on: ${m.map(x=>x[1]).join(', ')} · puzzle notes come in the jar`]},ok:()=>found('fullmap'),
+  say:['แมรี่บอกว่าต้องไปเกาะที่ไกลที่สุด… ปริศนาบนแต่ละเกาะซ่อนเศษแผนที่ไว้ ขวดโหลจะพากระดาษปริศนามาให้นะ','Mary said we must reach the farthest isle… each island\'s puzzle hides a map scrap. The jar will bring the puzzle notes']},
+ {id:'mat',ic:()=>iconOf('amber',3),t:['หาอำพัน 2 แก้วทะเล 2','Find 2 amber and 2 sea glass'],s:()=>[`อำพันบนเกาะหิ่งห้อย · แก้วทะเลตามชายหาด (${Math.min(inv('amber'),2)+Math.min(inv('seaglass'),2)}/4)`,`Amber on Firefly Isle · sea glass on beaches (${Math.min(inv('amber'),2)+Math.min(inv('seaglass'),2)}/4)`],ok:()=>inv('amber')>=2&&inv('seaglass')>=2||!!S.compEnd||comp(),
+  say:['แผนที่ชี้ไปเกาะเหนือสุด ใต้ดาวที่ไม่ขยับ… ต้องมีเข็มทิศดาวถึงจะฝ่าน้ำวนไปได้','The map points to the far north, under the star that never moves… we need a star compass to get past the whirlpools']},
+ {id:'comp',ic:()=>icon('anchor',3),t:['เริ่มสร้างเข็มทิศดาว','Start building the star compass'],s:()=>{const n=COMP_NEED;return ['แตะเรือที่ท่า → อัปเกรด · '+Object.keys(n).map(k=>`${nm(MAT[k]||matObj(k))} ${n[k]}`).join(' · '),'Tap the boat at the dock → Upgrade · '+Object.keys(n).map(k=>`${n[k]} ${(MAT[k]||matObj(k)).en.toLowerCase()}`).join(' · ')]},ok:()=>!!S.compEnd||comp(),
+  say:['ของครบแล้ว! ไปติดเข็มทิศกับหางเสือที่เรือกัน','We have everything! Let\'s fit the compass and rudder to the boat']},
+ {id:'compd',ic:()=>icon('anchor',3),t:['เข็มทิศดาวเสร็จ','Finish the star compass'],s:['รอที่ท่าเรือบนเกาะบ้าน · ใช้ชาสมุนไพรเร่งได้','Wait at the home dock · herbal tea speeds it up'],ok:()=>comp(),
+  say:['อีกนิดเดียว… แล้วเราจะไปได้ไกลกว่าที่แมรี่เคยไป','Almost there… then we can go farther than Mary ever did']}],
+ end:['เข็มทิศชี้ไปทางเหนือ ใต้ดาวที่ไม่ขยับ… อากาศที่นั่นหนาวมากเลยนะ','The compass points north, under the star that never moves… it\'s going to be very cold there']});
+__g78.HID[7]={letter:1,prints:1};__g78.EXR[7]=[()=>[icon('anchor',2),L('เกาะไกลทางเหนือ','A far isle to the north')]];
+window.__g82={mapN,MAPI};}
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
