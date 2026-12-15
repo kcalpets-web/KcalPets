@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m50';
+const VER='2.0.0-m51';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4360,7 +4360,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['wool',['บทที่ 8 ดาวเหนือ (บทจบช่วงแรก): ทอผ้าขนสัตว์ ทำเสื้อกันหนาว เตรียมเสบียง ขึ้นเกาะดาวเหนือ ส่องกล้องดูดาว แล้วชมคัตซีนตอนจบ','Chapter 8, The North Star (end of Part One): weave wool cloth, make a warm coat, pack provisions, land on North Star Isle, look through the telescope, and watch the ending']],['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
+const NEWS=[['spirit',['ต้นไม้วิญญาณทุกเกาะ 9 ต้น: แตะแล้ว Pixie จะปลุกให้ · ปลุกต้นที่เกาะบ้านแล้ว Pixie จะมาเล่าข่าวทุกเช้า (เควส ผักสุก กล่องเกยหาด สัตว์ที่ต้องการความช่วยเหลือ) · ยิ่งปลุกมาก ยิ่งรู้ข่าวจากเกาะอื่นมาก','Spirit trees on all 9 islands: tap one and Pixie wakes it · Wake the one at home and Pixie brings you the news every morning (quests, ripe crops, washed-up crates, animals in need) · The more you wake, the more news from other islands']],['wool',['บทที่ 8 ดาวเหนือ (บทจบช่วงแรก): ทอผ้าขนสัตว์ ทำเสื้อกันหนาว เตรียมเสบียง ขึ้นเกาะดาวเหนือ ส่องกล้องดูดาว แล้วชมคัตซีนตอนจบ','Chapter 8, The North Star (end of Part One): weave wool cloth, make a warm coat, pack provisions, land on North Star Isle, look through the telescope, and watch the ending']],['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
  ['book',['ป้ายเควสไม่บังการแตะแล้ว · ตอนเดินป้ายจะแคบลงและแตะทะลุได้ · ตอนหยุด แตะหัวข้อเพื่อย่อ/ขยาย','The quest card no longer blocks your taps · it shrinks and lets taps through while you walk · tap its title to fold or unfold']],
  ['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
  ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
@@ -5836,6 +5836,101 @@ function endDraw(s){const b=INTRO.c,W=INTRO.W,H0=INTRO.H,oy=(H0-240)>>1,t=INTRO.
 // จบบท 8 → รอให้ว่าง แล้วเล่นคัตซีน
 let EW=0;setInterval(()=>{try{if(!S||S.end1||!S.q||S.q.c!==8||!S.q.e||EB.on||INTRO.on){EW=0;return}if(dlgOpen||CUT.on||(NIGHT&&NIGHT.on)||$('shade').classList.contains('on')){EW=0;return}if(++EW>=5){EW=0;endStart()}}catch(e){}},1000);
 window.__g84={endStart,ESC,warm,EB};}
+/* ===== a85 · ต้นไม้วิญญาณ (Spirit Tree) ทุกเกาะ 9 ต้น · แตะ = Pixie ปลุก · ข่าวเช้าจาก Pixie ทุกวัน ===== */
+// S.spirit={on:{เกาะ:1},pos:{เกาะ:[x,y]},nd:dawnIdx ที่เล่าข่าวล่าสุด,h:{เกาะ:1 คำใบ้แล้ว},all:1}
+const O_SPIRIT=81;BLOCK[O_SPIRIT]=1;MCOL[O_SPIRIT]='#79cff2';
+const SPI=['home','marsh','shore','shroom','desert','ruins','light','fly','north'];
+const SPT={a:null,fl:0};
+const spS=()=>{S.spirit=S.spirit||{};const s=S.spirit;s.on=s.on||{};s.pos=s.pos||{};s.h=s.h||{};return s};
+const spOn=i=>!!spS().on[i];
+const spN=()=>SPI.filter(spOn).length;
+{const rows=["......kkkkkkk......","....kkcchhcccckk...","...kcchhccpccccck..","..kccccccccpPccCck.",".kcpcccccccccCcCCk.",".kcPpcccCccccccCCk.",".kCcccccCCcpcCCCCk.","..kCCcCCCCcPCCCCk..","...kkCCkTtkCCkk....",".....kk.kTtk.kk....","........kTtk.......",".......kTttTk......",".......kThhTk......",".......kThhTk......","......kTTttTTk.....",".....kTk.kk.kTk....","...kssSkkkkkkSssk..","...kSSSSSSSSSSSSk..","....kkkkkkkkkkkk..."];
+  const AW={k:'#3d2f4a',c:'#9fe3f5',C:'#4fa6d6',h:'#fffbe0',p:'#ffb8d6',P:'#ea7fb0',t:'#efe6f7',T:'#b9a3d6',s:'#c9c2b6',S:'#8a8378'};
+  const DM={k:'#3d3a3a',c:'#a9b3a4',C:'#7d8a7a',h:'#4b4650',p:'#b9b0a8',P:'#958d86',t:'#b7aca0',T:'#8a7f74',s:'#b5afa5',S:'#7c766c'};
+  OS.spiritA=spr(rows,Object.assign({},PAL,AW));OS.spiritD=spr(rows,Object.assign({},PAL,DM))}
+// จุดวาง: ใกล้จุดขึ้นฝั่ง 3–9 ก้าว · รอบ 3×3 ว่างและระดับเดียวกัน (ไม่ปิดทาง)
+function spSpot(){const s=spS(),p=s.pos[SCN];if(p&&inb(p[0],p[1]))return p;if(!LAND)return null;
+  const sx=Math.floor(LAND[0]/TS),sy=Math.floor(LAND[1]/TS);let best=null;
+  try{const {D,list}=bfs(sx,sy);for(const i of list){if(D[i]<3||D[i]>9)continue;const x=i%MW,y=(i/MW)|0;let ok=1;
+    for(let b=y-1;b<=y+1&&ok;b++)for(let a=x-1;a<=x+1;a++){if(!inb(a,b)){ok=0;break}const j=a+b*MW,m=MAP[j];
+      if((m!==GRASS&&m!==SAND)||(OBJ[j]&&!GRASSO(OBJ[j]))||isFace(a,b)||HGT[j]!==HGT[i]){ok=0;break}}
+    if(ok&&(!best||Math.abs(D[i]-5)<Math.abs(best[2]-5)))best=[x,y,D[i]]}}catch(e){}
+  if(!best)return null;s.pos[SCN]=[best[0],best[1]];save();return s.pos[SCN]}
+function spPlace(){if(!S||!SCN||!SPI.includes(SCN))return;if(SCN==='home'&&(!S.isleLocked||S.creating))return;
+  const p=spSpot();if(!p)return;const j=p[0]+p[1]*MW;if(OBJ[j]===O_SPIRIT)return;
+  for(let i=0;i<MW*MH;i++)if(OBJ[i]===O_SPIRIT){OBJ[i]=0;markDirty(i%MW,(i/MW)|0)}
+  OBJ[j]=O_SPIRIT;markDirty(p[0],p[1])}
+{const h=sceneHook12;sceneHook12=function(id){h(id);try{setTimeout(spPlace,80)}catch(e){}}}
+setInterval(()=>{try{if(S&&S.look)spPlace()}catch(e){}},2000);
+// วาด
+{const d=drawObj11;drawObj11=function(x,y,o,list,Lt){if(o!==O_SPIRIT)return d(x,y,o,list,Lt);
+  const X=x*TS+8,Y=y*TS+15,on=spOn(SCN);
+  list.push([Y,()=>{castShadow(X,Y-1,18,6,Lt);
+    if(on){const a=Math.max(.12,Lt.dark*.55)+(SPT.fl>0?SPT.fl*.6:0)+Math.sin(T*1.6)*.04;pxGlow(g,X,Y-12,SPT.fl>0?34:24,Math.min(.85,a));
+      if(Math.random()<(Lt.dark>.2?.05:.02)&&inView(X,Y,40))part('spark',X+(Math.random()*16-8),Y-8-Math.random()*10,{vy:-8,life:.9})}
+    ds(on?OS.spiritA:OS.spiritD,X,Y);
+    if(!on&&pxMet()&&!SPT.a)readyMark(X,Y-22)}]);}}
+// แตะต้นไม้
+{const gt=gatherTap;gatherTap=function(tx,ty){for(const [x,y] of [[tx,ty],[tx,ty+1]]){if(!inb(x,y)||obj(x,y)!==O_SPIRIT)continue;sfx('tap');
+    if(pzGo(x,y,{k:'pz',f:'spirit'},30))spTap();return true}return gt(tx,ty)}}
+PZACT.spirit=()=>spTap();
+function spTap(){if(SPT.a)return;const p=spS().pos[SCN];if(!p)return;
+  if(!pxMet()){toast(L('ต้นไม้เล็ก ๆ ใบสีซีด… เหมือนกำลังหลับรอใครสักคนอยู่','A little tree with pale leaves… as if it\'s asleep, waiting for someone'),3200);return}
+  if(!spOn(SCN)){SPT.a={X:p[0]*TS+8,Y:p[1]*TS+15,t:0,isl:SCN};sfx('flap');return}
+  spNews(true)}
+// Pixie บินเข้าโพรง → ต้นไม้ตื่น
+{const pf=pxFindTick;pxFindTick=function(dt){if(SPT.fl>0)SPT.fl=Math.max(0,SPT.fl-dt*.6);const A=SPT.a;if(!A)return pf(dt);
+  if(SCN!==A.isl||CUT.on){SPT.a=null;PXF.fx=null;return}
+  A.t+=dt;PXF.f=null;PXF.fx=A.X;PXF.fy=A.Y-14;
+  if(Math.random()<dt*10)part('spark',PXF.x+(Math.random()*6-3),PXF.y+Math.random()*4,{vy:-6,life:.6});
+  if(A.t>1.4&&(Math.hypot(PXF.x-PXF.fx,PXF.y-PXF.fy)<6||A.t>3.2)){SPT.a=null;PXF.fx=null;PXF.pop=.6;spWake(A)}}}
+function spWake(A){const s=spS(),first=!spN();s.on[A.isl]=1;save();SPT.fl=1;SPT.w=1;
+  for(let k=0;k<18;k++)part('spark',A.X+(Math.random()*22-11),A.Y-6-Math.random()*16,{vy:-14-Math.random()*16,vx:(Math.random()-.5)*20,life:1});
+  if(AC&&S.sound)[659,784,988,1319].forEach((f,i)=>tone(f,.6,'sine',.04,i*.12));else sfx('found');
+  const n=spN(),isl=sceneName(A.isl),home=spOn('home');
+  setTimeout(()=>{const lines=[];
+    if(first)lines.push(L('ต้นไม้วิญญาณตื่นแล้ว! ต้นไม้แบบนี้มีอยู่ทุกเกาะเลยนะ','The spirit tree is awake! There\'s one like it on every island'),
+      L('ต้นที่ตื่นแล้วจะเล่าเรื่องบนเกาะนั้นให้ฉันฟัง ถึงเราจะอยู่ไกลแค่ไหนก็ตาม','An awakened tree tells me what\'s happening on its island, however far away we are'),
+      L('ทุกเช้าฉันจะมาเล่าข่าวให้ฟัง ว่าวันนี้มีอะไรรอเราอยู่บ้าง','Every morning I\'ll bring you the news and what\'s waiting for us today'));
+    else lines.push(L(`ตื่นแล้ว! ต่อไปนี้ฉันจะได้ยินข่าวจาก${isl}ด้วย (${n}/${SPI.length})`,`Awake! Now I'll hear the news from ${isl} too (${n}/${SPI.length})`));
+    if(!home)lines.push(L('อย่าลืมปลุกต้นที่เกาะบ้านด้วยนะ ข่าวเช้าจะเริ่มจากที่นั่น','Don\'t forget to wake the one on your home island · the morning news starts there'));
+    const all=n>=SPI.length&&!s.all;
+    if(all){s.all=1;addInv('tea',3);save();lines.push(L('ต้นไม้วิญญาณตื่นครบทุกเกาะแล้ว! ตอนนี้ฉันได้ยินทุกเรื่องในทะเลนี้เลย · นี่ชาสมุนไพร 3 ถ้วย ขอบคุณนะ','Every spirit tree is awake! Now I can hear everything across this sea · Here are 3 herbal teas, thank you'))}
+    pxSay(lines,()=>{SPT.w=0;if(A.isl==='home'&&s.nd!==dawnIdx())setTimeout(()=>spNews(),400)})},900)}
+// ข่าวเช้า
+function spNews(manual){const s=spS();
+  if(!spOn('home')){pxSay([L('ปลุกต้นไม้วิญญาณที่เกาะบ้านก่อนนะ แล้วฉันจะเล่าข่าวให้ฟังทุกเช้า','Wake the spirit tree on your home island first, then I\'ll tell you the news every morning')]);return}
+  s.nd=dawnIdx();save();const R=[],row=(img,t)=>R.push([img,t]),b=t=>`<b>${t}</b>`;
+  const Lt=light();row(icon(rainNow()?'rain':Lt.phase==='night'?'moon':'sun',3),rainNow()?L('ตอนนี้ฝนตก ผักได้น้ำเอง แต่ทะเลคลื่นแรงนะ','It\'s raining · the crops get watered, but the sea is rough'):L('ฟ้าใส เหมาะออกเรือ','Clear skies · good for sailing'));
+  try{if(qActive()){const q=qCur();if(q)row(q.ic(),L('เควสตอนนี้: ','Current quest: ')+b(qTx(q.t)))}}catch(e){}
+  // เกาะบ้าน
+  let ripe=0,dry=0,dead=0;for(const k in S.crops||{}){const c=S.crops[k];try{cFix(c)}catch(e){}if(c.dead)dead++;else if(c.st>=3)ripe++;else if(!c.w)dry++}
+  if(ripe)row(icon('sprout',3),L(`ผักสุกแล้ว ${b(ripe+' ต้น')} ที่เกาะบ้าน`,`${b(ripe)} crop${ripe>1?'s are':' is'} ready to pick at home`));
+  if(dry)row(icon('rain',3),L(`ผัก ${b(dry+' ต้น')} ยังไม่ได้รดน้ำ`,`${b(dry)} crop${dry>1?'s need':' needs'} watering`));
+  if(dead)row(icon('stump',3),L(`ผักเหี่ยว ${dead} ต้น แตะถอนทิ้งได้`,`${dead} withered crop${dead>1?'s':''} to clear`));
+  const now=NOW();for(const k in S.sites||{}){const st=S.sites[k];if(!MAT[st.id])continue;
+    if(st.need&&!st.end)row(matIcon(st.id,3),L(`ไซต์${nm(MAT[st.id])}รอใส่ของอยู่`,`The ${nm(MAT[st.id]).toLowerCase()} site needs materials`));
+    else if(st.end&&!st.wait&&st.end<=now)row(matIcon(st.id,3),L(`${nm(MAT[st.id])}สร้างเสร็จแล้ว!`,`The ${nm(MAT[st.id]).toLowerCase()} is finished!`))}
+  if(S.jar)row(iconOf('bottle',3),L('มีขวดโหลลอยมาที่หาดเกาะบ้าน','A bottle has washed up on the home beach'));
+  if(S.crates&&S.crates.home)row(icon('crate',3),L('มีกล่องเกยหาดที่เกาะบ้าน','A crate has washed up on your home island'));
+  // เกาะอื่นที่ต้นไม้ตื่นแล้ว
+  let far=0;for(const i of SPI){if(i==='home'||!spOn(i))continue;
+    if(S.crates&&S.crates[i]){row(icon('crate',3),L(`มีกล่องเกยหาดที่${sceneName(i)}`,`A crate has washed up on ${sceneName(i)}`));far++}}
+  try{const h=hurtToday();if(h&&h.id&&!h.done&&ITEM[h.id]){const hi=ITEM[h.id].isl;if(hi&&spOn(hi)){row(iconOf(h.id,3),L(`${nm(ITEM[h.id])}ที่${sceneName(hi)}ต้องการความช่วยเหลือ`,`A ${nm(ITEM[h.id]).toLowerCase()} on ${sceneName(hi)} needs help`));far++}}}catch(e){}
+  if(!far&&spN()>1)row(pxFaceURL(),L('เกาะอื่นเงียบสงบดี','All quiet on the other islands'));
+  const left=SPI.length-spN();if(left)row(OS.spiritD?bigURL(OS.spiritD,2):'',L(`ต้นไม้วิญญาณยังหลับอยู่ ${left} ต้น · ปลุกแล้วฉันจะได้ยินข่าวมากขึ้น`,`${left} spirit tree${left>1?'s are':' is'} still asleep · wake them so I can hear more`));
+  sfx('pop');
+  dialog(`<div class="pxd"><img src="${pxFaceURL()}" alt=""><div><b>Pixie</b><p>${manual?L('มีอะไรอยากรู้ไหม? นี่ข่าววันนี้นะ','Want to know what\'s up? Here\'s today\'s news'):L('อรุณสวัสดิ์! ข่าวเช้านี้มาแล้ว','Good morning! Here\'s the morning news')}</p></div></div>`+
+    `<div class="spnews">`+R.map(([im,t])=>`<div><img src="${im}" alt=""><span>${t}</span></div>`).join('')+`</div>`,[[L('ตกลง','OK'),'y',()=>{}]])}
+{const st=document.createElement('style');st.textContent='.spnews{text-align:left;margin:8px 0 2px}.spnews div{display:flex;gap:8px;align-items:center;margin:6px 0}.spnews img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:none}.spnews span{font-size:14px;line-height:1.35}';document.head.appendChild(st)}
+// ทุกเช้า (หลัง 06:00 เวลาเกม) Pixie มาเล่าข่าวเอง
+setInterval(()=>{try{if(!S||!S.isleLocked||S.creating||!pxMet()||!spOn('home'))return;if(dlgOpen||CUT.on||INTRO.on||SCN==='sea'||SPT.a||SPT.w)return;
+  if($('shade').classList.contains('on')||(typeof PM!=='undefined'&&PM.on))return;const s=spS();if(s.nd===dawnIdx())return;spNews()}catch(e){}},1500);
+// Pixie ชวนปลุกเมื่อเดินเข้าใกล้ต้นที่ยังหลับ (ครั้งเดียวต่อเกาะ)
+setInterval(()=>{try{if(!S||!pxMet()||!SPI.includes(SCN)||spOn(SCN)||dlgOpen||CUT.on)return;const s=spS(),p=s.pos[SCN];if(!p||s.h[SCN])return;
+  if(Math.hypot(p[0]*TS+8-P.x,p[1]*TS+8-P.y)<TS*6){s.h[SCN]=1;save();pxToast(L('ต้นไม้ต้นนั้นมีอะไรแปลก ๆ… ลองแตะดูสิ ฉันช่วยปลุกได้นะ','That little tree feels special… tap it, I can wake it up'),5200)}}catch(e){}},1200);
+{const ni=newsIcon;newsIcon=function(k){if(k==='spirit'&&OS.spiritA)return bigURL(OS.spiritA,2);return ni(k)}}
+window.__g85={SPT,spS,spTap,spNews,spPlace,spSpot,SPI,O_SPIRIT};
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
