@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m56';
+const VER='2.0.0-m57';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -826,7 +826,7 @@ function petFrame(){const moving=pet.mode==='walk';const d=pet.dir==='r'?'s':pet
 function kidFrame(){const moving=P.path.length>0;const f=Math.floor(P.anim*9)%4,st=moving?[1,0,2,0][f]:0;const d=P.dir==='r'?'s':P.dir;const blink=!moving&&d!=='u'&&((T+1.3)%3.6)<.14;return [blink?KID[d+'b']:KID[d+st],(moving&&st===0?1:0)]}
 function render(){
   const Lt=light(),cxp=Math.round(cam.x),cyp=Math.round(cam.y);
-  g.fillStyle='#3f8cc2';g.fillRect(0,0,VW,VH);g.drawImage(world,-cxp,-cyp);g.save();g.translate(-cxp,-cyp);
+  g.fillStyle='#3f8cc2';g.fillRect(0,0,VW,VH);g.drawImage(world,-cxp,-cyp);try{window.__nbDraw&&window.__nbDraw(cxp,cyp,Lt)}catch(e){}g.save();g.translate(-cxp,-cyp);
   const x0=Math.max(0,(cxp/TS|0)-1),x1=Math.min(MW-1,((cxp+VW)/TS|0)+1),y0=Math.max(0,(cyp/TS|0)-1),y1=Math.min(MH-1,((cyp+VH)/TS|0)+2);
   // น้ำ: ประกายแสง + ฟองคลื่นริมฝั่งขยับ
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(!wet(x,y))continue;const h=(x*73+y*151)%97,ph=(T*.8+h/13)%4;if(ph<.6){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x*TS+(h%11)+2,y*TS+(h%7)+4,ph<.3?2:3,1)}}
@@ -1632,11 +1632,11 @@ const FINDS11=[
  {id:'wildrose',isl:'ruins',th:'กุหลาบป่า',en:'Wild rose',art:["..kkk...",".kpPpk..","kpPwPpk.","kPpPpPk.",".kPPPk..","..kGkgk.","..kGgGk.","...kGk.."],hint:['เมืองร้าง · ข้างพุ่มไม้','Old Town · beside a bush']}];
 const CLUES=[
  {id:'note1',isl:'shore',th:'จดหมายใต้ก้อนหิน',en:'Note under a stone',art:["kkkkkkkk","kwwwwwmk","kwSSSwmk","kwwwwwmk","kwSSwwmk","kwwwwwmk","kmmmmmmk","kkkkkkkk"],hint:['หาดทราย · ข้างกองไฟเก่า','Sandy Cay · by an old campfire'],
-  text:['ถึงใครก็ตามที่เจอจดหมายนี้\n\nฉันชื่อแมรี่ อายุ 9 ขวบ\n\nคืนนั้นฉันแอบอ่านหนังสือเกาะแฟรี่ใต้ผ้าห่ม แล้วเห็นดาวหางสีรุ้งผ่านหน้าต่าง ฉันเลยอธิษฐานว่าอยากไปเกาะในหนังสือ… พอลืมตาอีกที ฉันก็นอนอยู่บนหาดนี้แล้ว\n\nวันนี้วันที่ 3 ฉันก่อไฟเองได้แล้ว กินหอยกับมะพร้าวทุกมื้อ คิดถึงแม่มาก\n\nถ้าเธอมาที่นี่แบบเดียวกับฉัน… เธอไม่ได้อยู่คนเดียวนะ\n\nจากบนเนินทรายฉันเห็นเกาะสีทองอยู่ทางตะวันออก ฉันจะไปดูว่ามีทางกลับบ้านไหม\n\n— แมรี่','To whoever finds this letter,\n\nMy name is Mary. I\'m 9 years old.\n\nThat night I was reading my fairy-island book under the blanket, and I saw a rainbow comet pass my window. I wished I could go to the island in the book… and when I opened my eyes, I was lying on this beach.\n\nToday is day 3. I can make a fire by myself now. I eat shellfish and coconut every meal. I miss Mum so much.\n\nIf you came here the same way I did… you\'re not alone.\n\nFrom the dunes I can see a golden island to the east. I\'m going to see if there\'s a way home.\n\n— Mary']},
+  text:['ถึงใครก็ตามที่เจอจดหมายนี้\n\nฉันชื่อแมรี่ อายุ 9 ขวบ\n\nคืนนั้นฉันอ่านหนังสือ "แฟรี่และดินแดนมหัศจรรย์" ใต้ผ้าห่มจนเผลอหลับ… พอลืมตาอีกที ฉันก็นอนอยู่บนหาดนี้ ในดินแดนในหนังสือจริง ๆ\n\nที่นี่มีแฟรี่ มีผู้คนและสัตว์ใจดี ทุกอย่างเต็มไปด้วยเวทมนตร์ ต้นไม้ยังร้องเพลงได้เลย\n\nทุกคนดูแลฉันดีมาก แต่บางคืนฉันก็คิดถึงแม่\n\nพรุ่งนี้ฉันจะเดินไปเที่ยวเนินทรายสีทองทางตะวันออกเฉียงเหนือ\n\n— แมรี่','To whoever finds this letter,\n\nMy name is Mary. I\'m 9 years old.\n\nThat night I was reading "Fairies and the Land of Wonders" under the blanket until I fell asleep… and when I opened my eyes, I was lying on this beach, inside the land from the book.\n\nThere are fairies here, and kind people and animals. Everything is full of magic. Even the trees can sing!\n\nEveryone takes good care of me, but some nights I miss Mum.\n\nTomorrow I\'m walking to the golden dunes in the northeast.\n\n— Mary']},
  {id:'note2',isl:'desert',th:'หน้าสมุดเปื้อนทราย',en:'Sandy diary page',art:[".kkkkkkk","kmmnmmmk","kmSSSmnk","kmmmmmmk","knSSmSmk","kmmmmnmk","kmSSSmmk",".kkk.kkk"],hint:['ทะเลทราย · ใต้โครงกระดูกยักษ์','Dune Isle · beneath the giant skeleton'],
-  text:['วันที่ 12\n\nทะเลทรายร้อนจนเท้าพอง ถ้าไม่เจอโอเอซิส ฉันคงแย่ไปแล้ว\n\nฉันนอนนับดาวทุกคืน เผื่อดาวหางสีรุ้งจะกลับมา ถ้ามันพาฉันมาได้ มันก็ต้องพาฉันกลับได้สิ… ใช่ไหม\n\nคืนนี้ไม่เห็นดาวหาง แต่เห็นแสงไฟกะพริบไกลมาก ๆ ทางทิศเหนือ\n\nพรุ่งนี้ฉันจะไปเมืองเก่าทางตะวันตกก่อน เผื่อคนที่เคยอยู่ที่นั่นรู้อะไรบ้าง\n\n— แมรี่\n\n(มุมกระดาษมีรูปดาวหางวาดด้วยดินสอสี)','Day 12\n\nThe desert is so hot my feet blistered. If I hadn\'t found the oasis, I\'d be in real trouble.\n\nI lie counting stars every night, in case the rainbow comet comes back. If it could bring me here, it must be able to take me home… right?\n\nNo comet tonight, but I saw a light blinking very, very far to the north.\n\nTomorrow I\'ll go to the old town in the west first, in case the people who lived there knew something.\n\n— Mary\n\n(A comet is drawn in coloured pencil in the corner)']},
+  text:['วันที่ 12\n\nเนินทรายร้อนจนเท้าพอง โชคดีที่ชาวโอเอซิสแบ่งน้ำเย็น ๆ ให้ฉันดื่ม\n\nกลางคืนที่นี่ดาวเยอะมาก แฟรี่บอกว่าดาวทุกดวงคือเวทมนตร์ที่ลอยขึ้นไปจากแผ่นดิน\n\nไกลมาก ๆ ทางเหนือมีแสงไฟกะพริบด้วย\n\nพรุ่งนี้ฉันจะเดินขึ้นไปเมืองเก่าทางเหนือ เขาว่ากำแพงเมืองมีรูปสลักเรื่องราวของดินแดนนี้\n\n— แมรี่\n\n(มุมกระดาษมีรูปดาวกับแฟรี่วาดด้วยดินสอสี)','Day 12\n\nThe dunes are so hot my feet blistered. Luckily the oasis folk shared cool water with me.\n\nThere are so many stars here at night. The fairies say every star is magic that rose up from the land.\n\nVery, very far to the north, a light was blinking too.\n\nTomorrow I\'ll walk up to the old town in the north. They say its walls are carved with the story of this land.\n\n— Mary\n\n(A star and a fairy are drawn in coloured pencil in the corner)']},
  {id:'note3',isl:'ruins',th:'ข้อความสลักบนหิน',en:'Words carved in stone',art:[".kkkkkk.","kssssssk","ksSkSkSk","kssssssk","ksSSkSsk","kssssssk","kSSSSSSk",".kkkkkk."],hint:['เมืองร้าง · ข้างบ่อน้ำเก่า','Old Town · beside the old well'],
-  text:['แมรี่ มาถึงที่นี่ · วันที่ 19\n\nบนกำแพงเมืองนี้มีรูปสลักดาวหางสีรุ้ง… มีคนเคยเห็นมันมาก่อนฉันอีก\n\nแสงไฟนั้นมาจากประภาคาร บนเกาะในหมอกทางทิศเหนือ เรือลำเล็กฝ่าหมอกไปไม่ได้ ฉันจะต่อเรือใบแล้วไปที่นั่น\n\nถ้าเธอตามมา… มองหาแสงไฟนะ','Mary was here · Day 19\n\nThere\'s a rainbow comet carved on the walls of this town… someone saw it before me.\n\nThe light comes from a lighthouse on the misty island to the north. A small boat can\'t get through the fog. I\'ll build a sailboat and go there.\n\nIf you\'re following… look for the light.']}];
+  text:['แมรี่ มาถึงที่นี่ · วันที่ 19\n\nกำแพงเมืองนี้สลักภาพดินแดนทั้งผืน แฟรี่ ผู้คน และสัตว์อยู่ด้วยกัน กลางภาพมีแสงสีรุ้งส่องออกมาจากหนังสือเล่มหนึ่ง… เหมือนเล่มของฉันเลย\n\nแสงไฟนั้นมาจากประภาคาร ข้ามอ่าวในหมอกไปทางตะวันออกเฉียงเหนือ เรือลำเล็กฝ่าหมอกไปไม่ได้ ชาวเมืองจะช่วยฉันต่อเรือใบ\n\nถ้าเธอตามมา… มองหาแสงไฟนะ','Mary was here · Day 19\n\nThe walls of this town are carved with the whole land: fairies, people and animals together. In the middle, a rainbow light shines out of a book… just like mine.\n\nThe light comes from a lighthouse across the misty bay to the northeast. A small boat can\'t get through the fog, so the townsfolk are helping me build a sailboat.\n\nIf you\'re following… look for the light.']}];
 FINDS11.forEach(f=>{f.cat='wild';FINDS.push(f);ITEM[f.id]=f});
 CLUES.forEach(f=>{f.cat='clue';ITEM[f.id]=f});
 // ---- สัตว์ 3 เกาะ (พฤติกรรมแบบรวม beh) ----
@@ -2431,7 +2431,7 @@ function lhTap(){const dk=light().dark>.3;
 // ---- เบาะแสใหม่ (ไม่เจอตัว ม.) ----
 const CLUES15=[
  {id:'note4',isl:'light',th:'จดหมายบนโต๊ะ',en:'Letter on the table',art:["kkkkkkkk","kwwwwwmk","kwrrrwmk","kwwwwwmk","kwSSwwmk","kwwwwwmk","kmmmmmmk","kkkkkkkk"],hint:['เกาะประภาคาร · หน้าบ้านคนเฝ้าประภาคาร','Lighthouse Isle · outside the keeper\'s cottage'],
-  text:['ถ้าเธอมาถึงที่นี่ได้ แปลว่าเธอเห็นแสงไฟของฉัน\n\nฉันซ่อมไฟประภาคารจนกลับมาสว่างอีกครั้ง บนยอดประภาคารมองเห็นทะเลได้ไกลที่สุด ถ้าดาวหางกลับมา ที่นี่คงเห็นก่อนใคร\n\nคืนก่อนฉันเห็นแสงอีกดวงทางตะวันตก กะพริบสามครั้ง… ยังมีคนอื่นอีก!\n\nฉันจะออกเรือไปตามหา ฝากจุดไฟทุกคืนด้วยนะ เผื่อมีใครหลงทางเหมือนเรา\n\n— แมรี่','If you made it here, you must have seen my light.\n\nI fixed the lighthouse lamp until it shone again. From the top you can see farther across the sea than anywhere. If the comet comes back, it will be seen from here first.\n\nThe other night I saw another light to the west. It blinked three times… there are others!\n\nI\'m sailing out to find them. Please light the lamp every night, in case someone is lost like us.\n\n— Mary']},
+  text:['ถ้าเธอมาถึงที่นี่ได้ แปลว่าเธอเห็นแสงไฟของฉัน\n\nฉันช่วยคุณตาเฝ้าประภาคารซ่อมไฟจนกลับมาสว่างอีกครั้ง คุณตาบอกว่าแสงนี้ช่วยให้เรือทุกลำหาทางกลับบ้านเจอ\n\nคืนก่อนฉันเห็นแสงอีกดวงทางตะวันตก กะพริบสามครั้ง… มีใครตอบไฟเราด้วย!\n\nฉันจะออกเรือไปดู ฝากจุดไฟทุกคืนด้วยนะ เผื่อมีใครหลงทาง\n\n— แมรี่','If you made it here, you must have seen my light.\n\nI helped the old keeper fix the lamp until it shone again. He says this light helps every boat find its way home.\n\nThe other night I saw another light to the west. It blinked three times… someone answered our light!\n\nI\'m sailing out to see. Please light the lamp every night, in case someone is lost.\n\n— Mary']},
  {id:'lbook',isl:'light',th:'สมุดบันทึกประภาคาร',en:'Lighthouse logbook',art:[".kkkkkkk","kbbbbbbk","kbyyyybk","kbbbbbbk","kbbnnbbk","kbbbbbbk","kbbbbbbk",".kkkkkkk"],hint:['เกาะประภาคาร · หน้าประภาคาร','Lighthouse Isle · at the foot of the lighthouse'],
   text:['วันที่ 31 — ซ่อมเลนส์เสร็จ ไฟสว่างแล้ว ทะเลมืดน้อยลงเยอะ\n\nวันที่ 33 — คืนนี้เห็นแสงไฟอีกดวงไกลทางตะวันตก กะพริบสามครั้งแล้วดับ…\n\nวันที่ 34 — รดน้ำผักครั้งสุดท้าย ต้มน้ำชาไว้ ใบเรือพร้อมแล้ว พรุ่งนี้เช้าจะออกเดินทาง\n\n— แมรี่','Day 31 — Finished fixing the lens. The lamp shines; the sea feels much less dark.\n\nDay 33 — Tonight I saw another light far to the west. It blinked three times, then went dark…\n\nDay 34 — Watered the garden one last time. Left the kettle on. The sail is ready; I leave at dawn.\n\n— Mary']}];
 CLUES15.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
@@ -3216,8 +3216,8 @@ const CLUES30=[
  {id:'starchart',isl:'north',th:'แผนที่ดาว',en:'Star chart',art:["kkkkkkkk","keeeeyek","keyeeeek","keeeyeek","kyeeeeek","keeyeeyk","keeeeeek","kkkkkkkk"],hint:['เกาะดาวเหนือ · ลานแผ่นหินหน้าหอดูดาว','North Star Isle · on the stone court before the observatory'],
   text:['แผนที่ดาวลายมือเก่า ๆ มีกลุ่มดาวห้ากลุ่ม\n\nข้างล่างเขียนไว้ว่า\n"ดาวที่ไม่เคยขยับอยู่ทางเหนือเสมอ\nดาวดวงใหญ่ที่สุดของทุกกลุ่ม ต้องชี้ขึ้นไปหามัน"','An old hand-drawn star chart with five constellations.\n\nBeneath them, someone wrote:\n"The star that never moves is always to the north.\nThe biggest star of every group must point up toward it."']},
  {id:'note6',isl:'north',th:'จดหมายในหอดูดาว',en:'Letter in the observatory',art:["kkkkkkkk","kwwwwwmk","kwrrrwmk","kwwwwwmk","kwSSwwmk","kwwwwwmk","kmmmmmmk","kkkkkkkk"],hint:['เกาะดาวเหนือ · บนโต๊ะในหอดูดาว','North Star Isle · on the table in the observatory'],
-  text:['ถ้าเธออ่านจดหมายนี้อยู่ แปลว่าเธอผ่านน้ำวนมาได้ เก่งมากเลย\n\nฉันตามดาวที่ไม่เคยขยับมาจนถึงที่นี่ คืนแรกฉันขึ้นไปส่องกล้องบนหอดูดาว… ไกลออกไปทางเหนือมีแสงเล็ก ๆ อยู่ดวงหนึ่ง มันไม่กะพริบเหมือนหิ่งห้อย มันนิ่ง และอุ่น เหมือนแสงไฟจากหน้าต่างบ้านใครสักคน\n\nที่ท่าเรือมีลังไม้ใส่ขวดเปล่าวางอยู่ ฉันไม่รู้ว่าเป็นของใคร\n\nฉันจะไปต่อ ถ้าเธอเห็นแสงนั้นเหมือนกัน ตามมานะ\n\n— แมรี่',
-   'If you\'re reading this, you made it through the whirlpools. Well done.\n\nI followed the star that never moves all the way here. On my first night I climbed up to the telescope… far to the north there was a tiny light. It didn\'t blink like the fireflies. It was steady, and warm, like light from someone\'s window.\n\nThere\'s a wooden crate of empty jars down by the dock. I don\'t know whose it is.\n\nI\'m going on. If you see that light too, follow me.\n\n— Mary']}];
+  text:['ถ้าเธออ่านจดหมายนี้อยู่ แปลว่าเธอผ่านน้ำวนมาได้ เก่งมากเลย\n\nนี่คือจดหมายฉบับสุดท้ายของฉัน\n\nเมื่อวานเกิดเสียงระเบิดดังสนั่น แผ่นดินเริ่มแตกร้าว เวทมนตร์ค่อย ๆ จางหายไป\n\nคืนนี้ ก่อนแผ่นดินจะแตกออกจากกัน ทุกคนมารวมกันบนยอดเกาะ ใต้ดาวที่ไม่เคยขยับ แฟรี่บอกว่าเวทมนตร์ที่เหลือ พอจะส่งฉันกลับไปหาพ่อกับแม่ได้แค่ครั้งเดียว\n\nทุกคนยิ้มให้ฉัน แต่ก็ร้องไห้ ฉันก็ร้องไห้ ฉันจะคิดถึงทุกคนมากเลย\n\nที่ท่าเรือมีลังไม้ใส่ขวดเปล่าวางอยู่ ฉันไม่รู้ว่าเป็นของใคร\n\nถ้าวันหนึ่งดินแดนนี้ต้องการใครสักคน… ฉันหวังว่าจะเป็นเธอนะ\n\n— แมรี่',
+   'If you\'re reading this, you made it through the whirlpools. Well done.\n\nThis is my last letter.\n\nYesterday there was a great explosion. The land began to crack, and the magic is fading.\n\nTonight, before the land breaks apart, everyone gathered on the top of this island, under the star that never moves. The fairies say the magic that\'s left is just enough to send me home to Mum and Dad, only once.\n\nEveryone smiled at me, but they cried too. So did I. I\'ll miss them all so much.\n\nThere\'s a wooden crate of empty jars down by the dock. I don\'t know whose it is.\n\nIf this land ever needs someone… I hope it\'s you.\n\n— Mary']}];
 CLUES30.forEach(f=>{f.cat='clue';ITEM[f.id]=f;CLUES.push(f)});
 // ---- สร้างเกาะ 60×54 ----
 function genNorth(){const R=rng(4242),cx=MW/2,cy=MH/2+2;shapeIsle(cx,cy,MW*.41,MH*.40,3.1,.88);const isG=(x,y)=>at(x,y)===GRASS;
@@ -4360,7 +4360,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['mapsc',['ซูมออกได้กว้างขึ้นอีก 1 ระดับ · เดินถึงขอบเกาะแล้วตัวละครไม่จมใต้ปุ่มอีกแล้ว','You can zoom out one step further · walking to the edge of an island no longer hides you behind the buttons']],['wshop',['หาดทราย: เรื่องของทิมเบอร์ เฮอร์มี และกัลลีครบ 10 หัวใจแล้ว! · สร้างโรงช่างไม้ แอ่งน้ำทะเล หอไปรษณีย์ ให้เพื่อนย้ายมาอยู่เกาะบ้าน · ทิมเบอร์ผ่าไม้ให้ประหยัดกว่า · ของขวัญจากเฮอร์มีและพัสดุจากกัลลีทุกเช้า · ซ่อมเรือที่หาดทราย','Sandy Cay: Timber, Hermie and Gully now go all the way to 10 hearts! · Build a workshop, a tide pool and a post tower so they can move in · Timber splits wood more thriftily · a morning gift from Hermie and a parcel from Gully every day · fix the old boat on the shore']],['forge',['บึงบัว: เรื่องของบรอม เมอร์เทิล และฮอปเปอร์ครบ 10 หัวใจแล้ว! · สร้างโรงตีเหล็ก ศาลาริมบ่อ เวทีใบบัว ให้เพื่อนย้ายมาอยู่เกาะบ้าน · เครื่องมือเหล็กได้ของ 2 เท่า · ชาดอกบัว ดอกไม้สีรุ้ง กล่องดนตรีเลือกเพลงได้','Lotus Marsh: Brom, Myrtle and Hopper now go all the way to 10 hearts! · Build a forge, a pond pavilion and a lily-pad stage so they can move in · iron tools double your haul · lotus tea, rainbow flowers, and a music box with tunes to pick']],['npc',['เพื่อนใหม่ 21 ตัวบนทุกเกาะ! เต่าแม่ค้า กบนักดนตรี ปูเสฉวน นางนวลไปรษณีย์ หมอเห็ด นกฮูก จิ้งจอกพ่อค้า หุ่นกระป๋อง วาฬน้อย แฟรี่ลูมา ต้นไม้พันปี และอีกเยอะ · แตะเพื่อทำความรู้จัก แล้วคุย ให้ของขวัญ ทำเควส','21 new friends across the isles! A seed-swapping tortoise, a musician frog, a hermit crab, a postal gull, a mushroom healer, an owl, a fennec trader, a tin robot, a little whale, Luma the fairy, the ancient tree and more · Tap to meet them, then chat, give gifts and do quests']],['f_romelet',['หัวใจเพื่อน: แตะบรอม (คนแคระช่างตีเหล็ก) เพื่อคุยและให้ของขวัญได้วันละครั้ง · ความสนิทสรุปทุกเช้า หัวใจขึ้นแล้วได้เควสใหม่','Friendship hearts: tap Brom (the blacksmith dwarf) to chat and give a gift once a day · Friendship is tallied each morning, and each new heart brings a new quest']],['spirit',['ต้นไม้วิญญาณทุกเกาะ 9 ต้น: แตะแล้ว Pixie จะปลุกให้ · ปลุกต้นที่เกาะบ้านแล้ว Pixie จะมาเล่าข่าวทุกเช้า (เควส ผักสุก กล่องเกยหาด สัตว์ที่ต้องการความช่วยเหลือ) · ยิ่งปลุกมาก ยิ่งรู้ข่าวจากเกาะอื่นมาก','Spirit trees on all 9 islands: tap one and Pixie wakes it · Wake the one at home and Pixie brings you the news every morning (quests, ripe crops, washed-up crates, animals in need) · The more you wake, the more news from other islands']],['wool',['บทที่ 8 ดาวเหนือ: ทอผ้าขนสัตว์ ทำเสื้อกันหนาว เตรียมเสบียง ขึ้นเกาะดาวเหนือ แล้วส่องกล้องดูดาว','Chapter 8, The North Star: weave wool cloth, make a warm coat, pack provisions, land on North Star Isle and look through the telescope']],['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
+const NEWS=[['isle',['เรื่องใหม่: หนังสือ "แฟรี่และดินแดนมหัศจรรย์" · ทำบทของเกาะครบ 10 ช่อง เกาะนั้นจะเคลื่อนกลับมาเชื่อมเป็นแผ่นดินเดียวกันจริง ๆ (มีคัตซีน) เดินข้ามไปได้เลยไม่ต้องลงเรือ · ทะเลจัดเกาะใหม่ตามแผนที่ · จดหมายของแมรี่เขียนใหม่ · และเมื่อทุกเกาะกลับมาเป็นผืนเดียว…','New story: the book "Fairies and the Land of Wonders" · finish an island\'s chapter (10 slots) and that island drifts back to join the land for real (with a cutscene), so you can walk there with no boat · the sea is laid out like the new map · Mary\'s letters are rewritten · and when every island is one land again…']],['mapsc',['ซูมออกได้กว้างขึ้นอีก 1 ระดับ · เดินถึงขอบเกาะแล้วตัวละครไม่จมใต้ปุ่มอีกแล้ว','You can zoom out one step further · walking to the edge of an island no longer hides you behind the buttons']],['wshop',['หาดทราย: เรื่องของทิมเบอร์ เฮอร์มี และกัลลีครบ 10 หัวใจแล้ว! · สร้างโรงช่างไม้ แอ่งน้ำทะเล หอไปรษณีย์ ให้เพื่อนย้ายมาอยู่เกาะบ้าน · ทิมเบอร์ผ่าไม้ให้ประหยัดกว่า · ของขวัญจากเฮอร์มีและพัสดุจากกัลลีทุกเช้า · ซ่อมเรือที่หาดทราย','Sandy Cay: Timber, Hermie and Gully now go all the way to 10 hearts! · Build a workshop, a tide pool and a post tower so they can move in · Timber splits wood more thriftily · a morning gift from Hermie and a parcel from Gully every day · fix the old boat on the shore']],['forge',['บึงบัว: เรื่องของบรอม เมอร์เทิล และฮอปเปอร์ครบ 10 หัวใจแล้ว! · สร้างโรงตีเหล็ก ศาลาริมบ่อ เวทีใบบัว ให้เพื่อนย้ายมาอยู่เกาะบ้าน · เครื่องมือเหล็กได้ของ 2 เท่า · ชาดอกบัว ดอกไม้สีรุ้ง กล่องดนตรีเลือกเพลงได้','Lotus Marsh: Brom, Myrtle and Hopper now go all the way to 10 hearts! · Build a forge, a pond pavilion and a lily-pad stage so they can move in · iron tools double your haul · lotus tea, rainbow flowers, and a music box with tunes to pick']],['npc',['เพื่อนใหม่ 21 ตัวบนทุกเกาะ! เต่าแม่ค้า กบนักดนตรี ปูเสฉวน นางนวลไปรษณีย์ หมอเห็ด นกฮูก จิ้งจอกพ่อค้า หุ่นกระป๋อง วาฬน้อย แฟรี่ลูมา ต้นไม้พันปี และอีกเยอะ · แตะเพื่อทำความรู้จัก แล้วคุย ให้ของขวัญ ทำเควส','21 new friends across the isles! A seed-swapping tortoise, a musician frog, a hermit crab, a postal gull, a mushroom healer, an owl, a fennec trader, a tin robot, a little whale, Luma the fairy, the ancient tree and more · Tap to meet them, then chat, give gifts and do quests']],['f_romelet',['หัวใจเพื่อน: แตะบรอม (คนแคระช่างตีเหล็ก) เพื่อคุยและให้ของขวัญได้วันละครั้ง · ความสนิทสรุปทุกเช้า หัวใจขึ้นแล้วได้เควสใหม่','Friendship hearts: tap Brom (the blacksmith dwarf) to chat and give a gift once a day · Friendship is tallied each morning, and each new heart brings a new quest']],['spirit',['ต้นไม้วิญญาณทุกเกาะ 9 ต้น: แตะแล้ว Pixie จะปลุกให้ · ปลุกต้นที่เกาะบ้านแล้ว Pixie จะมาเล่าข่าวทุกเช้า (เควส ผักสุก กล่องเกยหาด สัตว์ที่ต้องการความช่วยเหลือ) · ยิ่งปลุกมาก ยิ่งรู้ข่าวจากเกาะอื่นมาก','Spirit trees on all 9 islands: tap one and Pixie wakes it · Wake the one at home and Pixie brings you the news every morning (quests, ripe crops, washed-up crates, animals in need) · The more you wake, the more news from other islands']],['wool',['บทที่ 8 ดาวเหนือ: ทอผ้าขนสัตว์ ทำเสื้อกันหนาว เตรียมเสบียง ขึ้นเกาะดาวเหนือ แล้วส่องกล้องดูดาว','Chapter 8, The North Star: weave wool cloth, make a warm coat, pack provisions, land on North Star Isle and look through the telescope']],['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
  ['book',['ป้ายเควสไม่บังการแตะแล้ว · ตอนเดินป้ายจะแคบลงและแตะทะลุได้ · ตอนหยุด แตะหัวข้อเพื่อย่อ/ขยาย','The quest card no longer blocks your taps · it shrinks and lets taps through while you walk · tap its title to fold or unfold']],
  ['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
  ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
@@ -5283,13 +5283,13 @@ function pxSay(lines,done,last){lines=lines.slice();const nx=()=>{const t=lines.
 /* ---------- คัตซีนเปิดเรื่อง (ภาพวาดเองบน canvas ซ้อนทับเกม) ---------- */
 const INTRO={on:false,t:0,i:0,cv:null,c:null,W:160,H:240,last:0,el:null,snd:{}};
 const ISC=[
- {k:'bed',d:6,c:['คืนหนึ่ง… เด็กน้อยกำลังอ่านหนังสือ "เกาะมหัศจรรย์แห่งแฟรี่"','One night… a child was reading "The Wonder Isle of the Fairies"']},
- {k:'book',d:6,c:['เกาะที่มีแฟรี่ตัวจิ๋วอาศัยอยู่ ไม่มีใครเคยไปถึง','An island where tiny fairies live, and no one has ever been']},
- {k:'comet',d:7,c:['แล้วนอกหน้าต่าง… ดาวหางสีรุ้งดวงใหญ่ค่อย ๆ เคลื่อนผ่านไป','Then outside the window… a huge rainbow comet drifted slowly by']},
- {k:'wish',d:7,c:['"ขอให้ได้พบแฟรี่และดินแดนมหัศจรรย์ สักครั้งหนึ่งในชีวิต…"','"Please let me meet a fairy and see a land of wonders, just once in my life…"']},
+ {k:'bed',d:6,c:['คืนหนึ่ง… เด็กน้อยกำลังอ่านหนังสือ "แฟรี่และดินแดนมหัศจรรย์"','One night… a child was reading "Fairies and the Land of Wonders"']},
+ {k:'book',d:6,c:['ดินแดนที่แฟรี่ ผู้คน และสัตว์อยู่ด้วยกันด้วยเวทมนตร์… จนวันหนึ่งแผ่นดินแตกเป็นเก้าเกาะ','A land where fairies, people and animals lived together by magic… until one day it broke into nine islands']},
+ {k:'comet',d:7,c:['แล้วนอกหน้าต่าง… แสงสีรุ้งจากในหนังสือ ลอยผ่านไปเหมือนดาวหาง','Then outside the window… a rainbow light from the book drifted by like a comet']},
+ {k:'wish',d:7,c:['"ถ้าช่วยได้… ก็อยากช่วยให้เวทมนตร์ของพวกเขากลับมา"','"If only I could… I\'d help bring their magic back"']},
  {k:'dark',d:4.5,c:['','']},
  {k:'lick',d:5.5,c:['','']},
- {k:'beach',d:6,c:['การผจญภัยเพื่อตามหาทางกลับบ้าน จึงเริ่มขึ้น','And so began the adventure to find the way home']}];
+ {k:'beach',d:6,c:['การผจญภัยเพื่อฟื้นฟูเวทมนตร์ของดินแดนมหัศจรรย์ จึงเริ่มขึ้น','And so began the adventure to bring magic back to the Land of Wonders']}];
 function inSnd(k){if(!AC||!S.sound)return;
   if(k==='comet'){[0,1,2,3,4,5].forEach(i=>tone([784,988,1175,1319,1568,1976][i],.5,'sine',.035,i*.22))}
   else if(k==='wish'){[523,659,784,1047].forEach((f,i)=>tone(f,.9,'sine',.04,.4+i*.3))}
@@ -5389,8 +5389,9 @@ PZACT.pxmeet=function(){if(pxMet()||!S.px||!S.px.b)return;const [bx,by]=S.px.b,x
   S.px.met=1;PXF.on=true;PXF.x=x;PXF.y=y+2;PXF.pop=1.2;delete S.px.b;pet.alert=1.5;save();
   setTimeout(()=>{pxSay([
     L('ว้าย! ตกใจหมดเลย… สวัสดี! ฉันชื่อ Pixie','Eek! You startled me… Hello! My name is Pixie'),
-    L('เธอมากับดาวหางสีรุ้งเมื่อคืนใช่ไหม? ยินดีต้อนรับสู่หมู่เกาะทั้งเก้านะ','Did you arrive with the rainbow comet last night? Welcome to the Nine Isles'),
-    L('อยากกลับบ้านเหรอ… ฉันไม่รู้ทางหรอก แต่เคยมีเด็กแบบเธอมาที่นี่ก่อน เธอทิ้งจดหมายไว้ตามเกาะต่าง ๆ','You want to go home? I don\'t know the way… but another child like you came here once, and left letters on the islands'),
+    L('เธอมากับแสงสีรุ้งเมื่อคืนใช่ไหม? ฉันส่งไปเอง… มันคือเวทมนตร์ก้อนสุดท้ายของฉัน','Did you come with the rainbow light last night? I sent it… it was the last of my magic'),
+    L('ยินดีต้อนรับสู่ดินแดนมหัศจรรย์ ที่ตอนนี้แตกเป็นเก้าเกาะ… ถ้าทุกเกาะกลับมาเป็นแผ่นดินเดียว เวทมนตร์จะพอส่งเธอกลับบ้าน เหมือนที่เคยส่งแมรี่ เด็กที่มาก่อนเธอ กลับไป','Welcome to the Land of Wonders, broken now into nine islands… when they are one land again, there will be magic enough to send you home, like we once sent Mary, a child who came before you'),
+    L('แมรี่ทิ้งจดหมายไว้ตามเกาะต่าง ๆ ด้วยนะ ลองตามหาดู','Mary left letters on the islands too. Let\'s look for them'),
     L('ก่อนอื่น ต้องมีที่พักก่อนค่ำ! เครื่องมือในกล่องนี้ใช้ได้เลย ฉันจะคอยบอกเอง','But first, you need shelter before dark! Use the tools in this box, I\'ll show you how')],
     ()=>{try{kit0Dlg()}catch(e){}},L('ไปกันเลย!','Let\'s go!'))},1300)};
 // แทนกล่องเครื่องมือทันทีหลังล็อกเกาะ: เกมใหม่ไปเจอ Pixie ก่อน
@@ -5501,12 +5502,12 @@ window.__g74={ICH,BCH,qReach,ISLE,MAT,gbState};
   needTx=id=>{const n=MAT[id].need;return [Object.keys(n).map(k=>`${nm(MAT[k]||matObj(k))} ${n[k]}`).join(' · '),Object.keys(n).map(k=>`${n[k]} ${(MAT[k]||matObj(k)).en.toLowerCase()}`).join(' · ')]},
   houseDone=()=>{const h=myHouse();return !!(h&&!h.s)};
 QCH.push({n:['บทที่ 2 · หาดทราย','Chapter 2 · Sandy Cay'],q:[
- {id:'shore',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปหาดทราย','Sail to Sandy Cay'],s:['แตะเรือที่ท่า แล้วไปทางตะวันออก','Tap the boat at the dock and head east'],ok:()=>!!(S.visited&&S.visited.shore),
+ {id:'shore',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปหาดทราย','Sail to Sandy Cay'],s:['แตะเรือที่ท่า แล้วไปทางใต้','Tap the boat at the dock and head south'],ok:()=>!!(S.visited&&S.visited.shore),
   say:['ไปดูสิ่งที่วาว ๆ บนหาดทรายกัน!','Let\'s go and find that glint on the sandy cay!']},
  {id:'letter',ic:()=>iconOf('note1',3),t:['หาจดหมายใต้ก้อนหิน','Find the note under a stone'],s:['ข้างกองไฟเก่าบนหาดทราย','By the old campfire on the beach'],ok:()=>found('note1'),
   say:['มีกองไฟเก่าอยู่ตรงนั้น… มีคนเคยมาที่นี่!','There\'s an old campfire over there… someone has been here!']},
  {id:'plank',ic:()=>matIcon('plank',3),t:['ทำแผ่นไม้ 4 แผ่น','Make 4 planks'],s:()=>[`สร้าง → แปรรูป → แผ่นไม้ · ไม้ 2 ต่อแผ่น (${inv('plank')}/4)`,`Build → Processing → Plank · 2 wood each (${inv('plank')}/4)`],ok:()=>inv('plank')>=4||sit('hut'),
-  say:['แมรี่… มีเด็กอีกคนมาที่นี่ก่อนเรา! ฉันไม่เคยเจอเธอเลย ถ้าเราจะอยู่ตามหาทางกลับบ้าน เราต้องมีบ้านจริง ๆ แล้วล่ะ','Mary… another child came here before us! I\'ve never met her. If we\'re staying to find the way home, we need a real house']},
+  say:['จดหมายของแมรี่! เธอเคยอยู่ที่นี่ตอนเวทมนตร์ยังเต็มเปี่ยม… ถ้าเราจะช่วยฟื้นฟูดินแดนนี้ เราต้องมีบ้านจริง ๆ แล้วล่ะ','Mary\'s letter! She lived here when the magic was full… if we\'re going to bring this land back, we need a real house']},
  {id:'hut',ic:()=>matIcon('hut',1),t:['เริ่มสร้างกระท่อม','Start building a hut'],s:()=>needTx('hut'),ok:()=>sit('hut'),
   say:['แผ่นไม้ครบแล้ว! สร้างกระท่อมหลังแรกของเรากัน','Planks ready! Let\'s build our very first hut']},
  {id:'kiln',ic:()=>matIcon('kiln',2),t:['เริ่มสร้างเตาเผาดิน','Start building a clay kiln'],s:()=>needTx('kiln'),ok:()=>sit('kiln'),
@@ -5533,7 +5534,7 @@ window.__g75={houseAsk,knowR};}
   ck=id=>!!(S.cooked&&S.cooked[id])||inv(id)>0,
   needS=id=>!chainOK(id)&&CHAIN[id]?[`สร้าง${MAT[CHAIN[id]].th}ก่อน แล้ว${MAT[id].th}จะเปิด`,`Build a ${MAT[CHAIN[id]].en.toLowerCase()} first to unlock the ${MAT[id].en.toLowerCase()}`]:needTx(id);
 QCH.push({n:['บทที่ 3 · ป่าเห็ด','Chapter 3 · Mushroom Wood'],q:[
- {id:'go',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปเกาะป่าเห็ด','Sail to Mushroom Wood'],s:['แตะเรือที่ท่า แล้วไปทางเหนือ','Tap the boat at the dock and head north'],ok:()=>!!(S.visited&&S.visited.shroom),
+ {id:'go',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปเกาะป่าเห็ด','Sail to Mushroom Wood'],s:['แตะเรือที่ท่า แล้วไปทางตะวันตกเฉียงเหนือ','Tap the boat at the dock and head northwest'],ok:()=>!!(S.visited&&S.visited.shroom),
   say:['ไปตามกลิ่นสนกันเถอะ!','Let\'s follow the smell of pine!']},
  {id:'resin',ic:()=>matIcon('resin',3),t:['เก็บยางสน 4','Collect 4 pine resin'],s:()=>[`ตัดต้นสนบนป่าเห็ดด้วยขวาน (${inv('resin')}/4)`,`Chop pines on Mushroom Wood with the axe (${inv('resin')}/4)`],ok:()=>inv('resin')>=4,
   say:['ยางสนเหนียวหนึบ… เก็บไว้ใช้ทีหลังนะ','Sticky pine resin… let\'s keep some for later']},
@@ -5609,14 +5610,14 @@ STN[O_MILL].rec.push({out:'bonem',n:1,in:{bone:2},t:['บดกระดูก',
   st1(x,y)}}
 const sit=id=>((S.done||{})[id]||0)>0||Object.values(S.sites||{}).some(s=>s.id===id&&s.end&&!s.raze),built=id=>((S.done||{})[id]||0)>0;
 QCH.push({n:['บทที่ 4 · ทะเลทราย','Chapter 4 · Dune Isle'],q:[
- {id:'go',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปทะเลทราย','Sail to Dune Isle'],s:['แตะเรือที่ท่า แล้วไปทางตะวันออกเฉียงเหนือ','Tap the boat at the dock and head northeast'],ok:()=>!!(S.visited&&S.visited.desert),
+ {id:'go',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปทะเลทราย','Sail to Dune Isle'],s:['แตะเรือที่ท่า แล้วไปทางตะวันออก','Tap the boat at the dock and head east'],ok:()=>!!(S.visited&&S.visited.desert),
   say:['ร้อนจัง! แต่แมรี่อาจเคยมาที่นี่ ไปดูกัน','So hot! But Mary might have come here. Let\'s look']},
  {id:'letter',ic:()=>iconOf('note2',3),t:['หาหน้าสมุดเปื้อนทราย','Find the sandy diary page'],s:['ข้างโครงกระดูกยักษ์ · ให้น้องช่วยดม','Beside the giant skeleton · let your pet sniff around'],ok:()=>found('note2'),
   say:['โครงกระดูกใหญ่ขนาดนั้น… มีอะไรติดอยู่ข้าง ๆ ด้วยแน่ะ','A skeleton that big… and something is stuck beside it']},
  {id:'bone',ic:()=>matIcon('bone',3),t:['ขุดกระดูก 4 ชิ้น','Dig up 4 bones'],s:()=>[`กองกระดูกบนทะเลทราย · ใช้พลั่ว (${inv('bone')}/4)`,`Bone piles on Dune Isle · use the shovel (${inv('bone')}/4)`],ok:()=>inv('bone')>=4||found('bonem'),
-  say:['แมรี่นับดาวรอดาวหางทุกคืน… เราก็จะรอด้วยกันนะ ระหว่างนี้ กระดูกพวกนั้นบดเป็นปุ๋ยได้ดีมากเลย','Mary counted stars waiting for the comet… we\'ll wait too. Meanwhile, those bones make great fertiliser']},
+  say:['แมรี่เขียนว่าดาวทุกดวงคือเวทมนตร์ที่ลอยขึ้นไปจากแผ่นดิน… ระหว่างนี้ กระดูกพวกนั้นบดเป็นปุ๋ยได้ดีมากเลย','Mary wrote that every star is magic that rose from the land… Meanwhile, those bones make great fertiliser']},
  {id:'dates',ic:()=>matIcon('dates',3),t:['เก็บอินทผลัม 2 กระบองเพชร 2','Pick 2 dates and 2 cactus'],s:()=>[`อินทผลัมใต้ต้นปาล์มที่โอเอซิส · กระบองเพชรใช้เคียว (${Math.min(inv('dates'),2)+Math.min(inv('cactus'),2)}/4)`,`Dates under the oasis palms · cut cactus with the sickle (${Math.min(inv('dates'),2)+Math.min(inv('cactus'),2)}/4)`],ok:()=>inv('dates')>=2&&inv('cactus')>=2,
-  say:['แมรี่รอดเพราะโอเอซิส… ลองหาของกินแถวนั้นดู','Mary made it thanks to the oasis… let\'s find food around there']},
+  say:['ชาวโอเอซิสเคยแบ่งน้ำให้แมรี่… ลองหาของกินแถวนั้นดู','The oasis folk once shared water with Mary… let\'s find food around there']},
  {id:'pen',ic:()=>matIcon('pen',1),t:['เริ่มสร้างคอกสัตว์','Start building an animal pen'],s:()=>{const n=MAT.pen.need;return [Object.keys(n).map(k=>`${nm(MAT[k])} ${n[k]}`).join(' · '),Object.keys(n).map(k=>`${n[k]} ${MAT[k].en.toLowerCase()}`).join(' · ')]},ok:()=>sit('pen'),
   say:['ถ้ามีคอก แพะกับแกะจะมาอยู่ด้วย ได้นมกับขนทุกวันเลย','With a pen, goats and sheep will move in: milk and wool every day']},
  {id:'milk',ic:()=>matIcon('milk',3),t:['เก็บนมแพะครั้งแรก','Collect your first goat milk'],s:()=>built('pen')?['แตะคอกสัตว์ · ทุก 12 ชม.','Tap the pen · every 12 h']:['รอคอกสัตว์สร้างเสร็จ','Wait for the pen to finish'],ok:()=>found('milk'),
@@ -5627,18 +5628,18 @@ QCH.push({n:['บทที่ 4 · ทะเลทราย','Chapter 4 · Dune 
   say:['ลองใส่ที่ผักดูสิ โตทันตาเลย!','Try it on a crop. Watch it grow!']},
  {id:'pancake',ic:()=>MSP.f_pancake?bigURL(MSP.f_pancake,3):matIcon('f_pancake',3),t:['ทำแพนเค้กน้ำผึ้ง','Cook a honey pancake'],s:['กองไฟ · แป้ง 1 ไข่ 1 นมแพะ 1','Campfire · 1 flour, 1 egg, 1 goat milk'],ok:()=>!!(S.cooked&&S.cooked.f_pancake)||found('f_pancake'),
   say:['มีแป้ง ไข่ นม… ทำแพนเค้กได้แล้ว! ฉันขอชิ้นแรกนะ','Flour, eggs, milk… pancake time! I call the first bite']}],
- end:['แมรี่เขียนว่าจะไปเมืองเก่าทางตะวันตก… หมอกตรงนั้นจางแล้ว ไปตามรอยเธอกัน','Mary wrote she was heading to the old town in the west… the fog there has lifted. Let\'s follow her trail']});
+ end:['แมรี่เขียนว่าจะไปเมืองเก่าทางเหนือ… หมอกตรงนั้นจางแล้ว ไปตามรอยเธอกัน','Mary wrote she was heading to the old town in the north… the fog there has lifted. Let\'s follow her trail']});
 window.__g79={sit,get MW(){return MW},TPOP};}
 /* ===== a80 บท 5 เมืองร้าง · จดหมายแมรี่ 3 · อิฐ · เตาอบ · ห้องรมควัน · บ้านอิฐ · เรือใบ ===== */
 {const sit=id=>((S.done||{})[id]||0)>0||Object.values(S.sites||{}).some(s=>s.id===id&&s.end&&!s.raze),built=id=>((S.done||{})[id]||0)>0,
   sail=()=>!!(S.tools&&S.tools.sail),needTx=id=>{const n=MAT[id].need;return [Object.keys(n).map(k=>`${nm(MAT[k]||matObj(k))} ${n[k]}`).join(' · '),Object.keys(n).map(k=>`${n[k]} ${(MAT[k]||matObj(k)).en.toLowerCase()}`).join(' · ')]};
 QCH.push({n:['บทที่ 5 · เมืองร้าง','Chapter 5 · Old Town'],q:[
- {id:'go',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปเมืองร้าง','Sail to the Old Town'],s:['แตะเรือที่ท่า แล้วไปทางตะวันตก','Tap the boat at the dock and head west'],ok:()=>!!(S.visited&&S.visited.ruins),
-  say:['เมืองเก่าทางตะวันตก… แมรี่อาจทิ้งอะไรไว้ที่นั่น','The old town in the west… Mary may have left something there']},
+ {id:'go',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปเมืองร้าง','Sail to the Old Town'],s:['แตะเรือที่ท่า แล้วไปทางเหนือ','Tap the boat at the dock and head north'],ok:()=>!!(S.visited&&S.visited.ruins),
+  say:['เมืองเก่าทางเหนือ… แมรี่อาจทิ้งอะไรไว้ที่นั่น','The old town in the north… Mary may have left something there']},
  {id:'letter',ic:()=>iconOf('note3',3),t:['หาข้อความสลักบนหิน','Find the words carved in stone'],s:['ข้างบ่อน้ำเก่ากลางเมือง','Beside the old well in the town'],ok:()=>found('note3'),
   say:['บ่อน้ำเก่าตรงนั้น… เหมือนมีรอยขีดเขียนอยู่','That old well… looks like something is scratched on it']},
  {id:'brick',ic:()=>matIcon('brick',3),t:['เก็บอิฐเก่า 6 ก้อน','Collect 6 old bricks'],s:()=>[`ทุบกองอิฐในเมืองร้างด้วยอีเตอร์ (${inv('brick')}/6)`,`Break brick piles in the Old Town with the pick (${inv('brick')}/6)`],ok:()=>inv('brick')>=6||sit('oven'),
-  say:['แมรี่เห็นดาวหางสีรุ้งบนกำแพงนี้ด้วย! …อิฐพวกนี้ยังดีอยู่นะ เอาไปสร้างของกัน','Mary saw the rainbow comet on these walls too! …These bricks are still good. Let\'s build with them']},
+  say:['รูปสลักบนกำแพงนี้… คือดินแดนตอนที่ยังเป็นผืนเดียว! …อิฐพวกนี้ยังดีอยู่นะ เอาไปสร้างของกัน','These carvings… show the land when it was still one! …These bricks are still good. Let\'s build with them']},
  {id:'scrap',ic:()=>matIcon('scrap',3),t:['เก็บเศษเหล็ก 3 ชิ้น','Collect 3 scrap metal'],s:()=>[`เศษเหล็กตามพื้นเมืองร้าง · ทุบกองอิฐก็ได้บางที (${inv('scrap')}/3)`,`Scrap lies around the Old Town · brick piles sometimes drop it (${inv('scrap')}/3)`],ok:()=>inv('scrap')>=3||!!S.sailEnd||sail(),
   say:['แมรี่บอกว่าจะต่อเรือใบ… เราก็ต้องใช้เศษเหล็กเหมือนกัน','Mary said she would build a sailboat… we\'ll need scrap metal too']},
  {id:'oven',ic:()=>matIcon('oven',2),t:['เริ่มสร้างเตาอบดิน','Start building a clay oven'],s:()=>needTx('oven'),ok:()=>sit('oven'),
@@ -5650,10 +5651,10 @@ QCH.push({n:['บทที่ 5 · เมืองร้าง','Chapter 5 · Ol
  {id:'brickh',ic:()=>matIcon('brickh',1),t:['อัปเกรดเป็นบ้านอิฐ','Upgrade to a brick house'],s:()=>{const t=needTx('brickh');return [t[0]+' · เผาอิฐเพิ่มที่เตาเผาดิน',t[1]+' · fire more bricks in the clay kiln']},ok:()=>sit('brickh')||sit('house2'),
   say:['บ้านอิฐอุ่นกว่ากระท่อมเยอะ… ถ้าลมหนาวมาเราจะได้ไม่หนาว','A brick house is much warmer than a hut… we\'ll be cosy when the cold wind comes']},
  {id:'sail',ic:()=>icon('anchor',3),t:['เริ่มต่อเรือใบ','Start building the sailboat'],s:()=>{const t=needTx('sail');return ['แตะเรือที่ท่า → อัพเกรดเป็นเรือใบ · '+t[0],'Tap the boat at the dock → Upgrade to a sailboat · '+t[1]]},ok:()=>!!S.sailEnd||sail(),
-  say:['แสงไฟทางเหนือคือประภาคาร! เรือลำเล็กฝ่าหมอกไม่ได้ ต้องต่อเรือใบเหมือนแมรี่','The light in the north is a lighthouse! Our little boat can\'t get through the fog. We need a sailboat, like Mary']},
+  say:['แสงไฟทางตะวันออกเฉียงเหนือคือประภาคาร! เรือลำเล็กฝ่าหมอกไม่ได้ ต้องต่อเรือใบเหมือนแมรี่','The light in the northeast is a lighthouse! Our little boat can\'t get through the fog. We need a sailboat, like Mary']},
  {id:'saild',ic:()=>icon('anchor',3),t:['เรือใบเสร็จ','Finish the sailboat'],s:['รอที่ท่าเรือบนเกาะบ้าน · ใช้ชาสมุนไพรเร่งได้','Wait at the home dock · herbal tea speeds it up'],ok:()=>sail(),
   say:['ใบเรือใกล้เสร็จแล้ว… อีกนิดเดียว!','The sail is almost ready… just a little longer!']}],
- end:['เรือใบของเราพร้อมแล้ว! แมรี่บอกให้มองหาแสงไฟ… ไปประภาคารทางเหนือกัน','Our sailboat is ready! Mary said to look for the light… let\'s head north to the lighthouse']});
+ end:['เรือใบของเราพร้อมแล้ว! แมรี่บอกให้มองหาแสงไฟ… ไปประภาคารทางตะวันออกเฉียงเหนือกัน','Our sailboat is ready! Mary said to look for the light… let\'s head northeast to the lighthouse']});
 __g78.HID[5]={letter:1};__g78.EXR[5]=[()=>[icon('anchor',2),L('เรือใบ · ไปเกาะประภาคารได้','Sailboat · reach Lighthouse Isle')]];window.__g80={sit};}
 /* ===== a81 บท 6 ประภาคาร · เสบียงเรือ · จดหมายแมรี่ 4 · จุดไฟ · บ้านสองชั้น ===== */
 {ART3.supply=["...kkkkk...","..kCcCcCk..","..kcCkCck..",".kkkkkkkkk.","kbnbnbnbnbk","kbkkkkkkkbk","kbkoyyyokbk","kbkkkkkkkbk","kbnbnbnbnbk",".kkkkkkkkk."];SP3.supply=spr(ART3.supply);
@@ -5669,14 +5670,14 @@ const sit=id=>((S.done||{})[id]||0)>0||Object.values(S.sites||{}).some(s=>s.id==
 QCH.push({n:['บทที่ 6 · ประภาคาร','Chapter 6 · Lighthouse'],q:[
  {id:'supply',ic:()=>matIcon('supply',3),t:['เตรียมเสบียงเรือ','Pack ship provisions'],s:()=>{const t=needTx('supply');return ['สมุดสร้าง → แปรรูป · '+t[0],'Build book → Process · '+t[1]]},ok:()=>inv('supply')>0||!!S.supUsed||!!(S.visited&&S.visited.light),
   say:['ประภาคารอยู่ไกลกว่าทุกเกาะ… ห่อเสบียงไปด้วยนะ ปลารมควันกับขนมน้ำผึ้งเหมาะที่สุด','The lighthouse is farther than any island… let\'s pack food. Smoked fish and honey cake are perfect']},
- {id:'go',ic:()=>icon('anchor',3),t:['แล่นเรือใบไปประภาคาร','Sail to the lighthouse'],s:['ออกเรือแล้วไปทางเหนือ ฝ่าหมอก','Set sail and head north through the fog'],ok:()=>!!(S.visited&&S.visited.light),
+ {id:'go',ic:()=>icon('anchor',3),t:['แล่นเรือใบไปประภาคาร','Sail to the lighthouse'],s:['ออกเรือแล้วไปทางตะวันออกเฉียงเหนือ ฝ่าหมอก','Set sail and head northeast through the fog'],ok:()=>!!(S.visited&&S.visited.light),
   say:['เรือใบพร้อม เสบียงพร้อม… ไปตามแสงไฟกัน!','Sails up, food packed… let\'s follow the light!']},
  {id:'letter',ic:()=>iconOf('note4',3),t:['หาจดหมายบนโต๊ะ','Find the letter on the table'],s:['หน้าบ้านคนเฝ้าประภาคาร','In front of the keeper\'s cottage'],ok:()=>found('note4'),
   say:['บ้านหลังเล็กตรงนั้น… เหมือนมีคนเพิ่งอยู่ที่นี่เลย','That little cottage… it feels like someone was just here']},
  {id:'lbook',ic:()=>iconOf('lbook',3),t:['อ่านสมุดบันทึกประภาคาร','Read the lighthouse logbook'],s:['หน้าประภาคาร','In front of the lighthouse'],ok:()=>found('lbook'),
   say:['แมรี่ซ่อมไฟประภาคาร แล้วออกเรือไปตามแสงอีกดวง… ยังมีสมุดอีกเล่มตรงประตูประภาคารนะ','Mary fixed the lighthouse lamp, then sailed after another light… there\'s a book by the lighthouse door too']},
  {id:'lamp',ic:()=>matIcon('lantern',2),t:['จุดไฟประภาคาร','Light the lighthouse'],s:['แตะประภาคารตอนกลางคืน · กลางวันจะรอจนค่ำให้','Tap the lighthouse at night · in the day we\'ll wait for dusk'],ok:()=>!!S.lampOn,
-  say:['แมรี่ฝากให้จุดไฟทุกคืน… เผื่อมีใครหลงทางเหมือนเรา','Mary asked us to light it every night… in case someone is lost like us']},
+  say:['แมรี่ฝากให้จุดไฟทุกคืน… เผื่อมีใครหลงทาง','Mary asked us to light it every night… in case someone is lost']},
  {id:'cloth',ic:()=>matIcon('cloth',3),t:['ทอผ้า 2 ผืน','Weave 2 cloth'],s:()=>[`กี่ทอผ้า · เส้นใย 4 หรือขนแกะ 2 → ผ้า 1 (${inv('cloth')}/2)`,`Loom · 4 fibre or 2 wool → 1 cloth (${inv('cloth')}/2)`],ok:()=>inv('cloth')>=2||sit('house2'),
   say:['บนยอดประภาคารลมหนาวมาก… กลับบ้านไปทำบ้านให้อุ่นกว่านี้กันเถอะ','It\'s so windy up the lighthouse… let\'s go home and make our house cosier']},
  {id:'house2',ic:()=>matIcon('house2',1),t:['อัปเกรดเป็นบ้านสองชั้น','Upgrade to a two-storey house'],s:()=>needTx('house2'),ok:()=>sit('house2'),
@@ -5707,7 +5708,7 @@ QCH.push({n:['บทที่ 7 · เกาะหิ่งห้อย','Chapte
  {id:'comp',ic:()=>icon('anchor',3),t:['เริ่มสร้างเข็มทิศดาว','Start building the star compass'],s:()=>{const n=COMP_NEED;return ['แตะเรือที่ท่า → อัปเกรด · '+Object.keys(n).map(k=>`${nm(MAT[k]||matObj(k))} ${n[k]}`).join(' · '),'Tap the boat at the dock → Upgrade · '+Object.keys(n).map(k=>`${n[k]} ${(MAT[k]||matObj(k)).en.toLowerCase()}`).join(' · ')]},ok:()=>!!S.compEnd||comp(),
   say:['ของครบแล้ว! ไปติดเข็มทิศกับหางเสือที่เรือกัน','We have everything! Let\'s fit the compass and rudder to the boat']},
  {id:'compd',ic:()=>icon('anchor',3),t:['เข็มทิศดาวเสร็จ','Finish the star compass'],s:['รอที่ท่าเรือบนเกาะบ้าน · ใช้ชาสมุนไพรเร่งได้','Wait at the home dock · herbal tea speeds it up'],ok:()=>comp(),
-  say:['อีกนิดเดียว… แล้วเราจะไปได้ไกลกว่าที่แมรี่เคยไป','Almost there… then we can go farther than Mary ever did']}],
+  say:['อีกนิดเดียว… แล้วทุกเกาะจะกลับมาเป็นแผ่นดินเดียวกัน','Almost there… then every island will be one land again']}],
  end:['เข็มทิศชี้ไปทางเหนือ ใต้ดาวที่ไม่ขยับ… อากาศที่นั่นหนาวมากเลยนะ','The compass points north, under the star that never moves… it\'s going to be very cold there']});
 __g78.HID[7]={letter:1,prints:1};__g78.EXR[7]=[()=>[icon('anchor',2),L('เกาะไกลทางเหนือ','A far isle to the north')]];
 window.__g82={mapN,MAPI};}
@@ -6868,6 +6869,404 @@ function camPad(){try{const r=$('stage').getBoundingClientRect(),bb=$('bbar').ge
   const [pt,pb]=camPad(),m=MH*TS;if(m+pt+pb<=VH||(!pt&&!pb))return c9(snap);
   const tx0=cam.x,ty0=cam.y;c9(true);const tx=cam.x;let ty=Math.round(P.y)-(VH>>1)-8;ty=Math.max(-pt,Math.min(m-VH+pb,ty));
   if(snap){cam.x=tx;cam.y=ty;return}cam.x=tx0;cam.y=ty0;const st=(c,t)=>{const d=t-c;return Math.abs(d)<=2?t:c+Math.round(d*.18)||Math.sign(d)};cam.x=st(cam.x,tx);cam.y=st(cam.y,ty)}}
+/* ===== a91 เชื่อมเกาะ: จบบท = เกาะกลับมาเชื่อมกับแผ่นดินจริง (เติมทะเลระหว่างเกาะเป็นแผ่นดิน) · เดินข้ามรอยต่อได้ · เห็นเกาะข้าง ๆ ต่อกัน · คัตซีน · ทะเลจัดตำแหน่งใหม่ ===== */
+// พิกัดโลก (ช่อง): แต่ละเกาะยังเป็นแผนที่แยก (โหลดทีละเกาะ) แต่วางต่อกันเป็นสี่เหลี่ยมชิดขอบ · คู่ที่เชื่อม = ขอบที่ชนกัน
+// S.mg={เกาะ:1} เชื่อมแล้ว · S.mgF[คู่]={เกาะ:[i,len,t,…]} ช่องทะเลที่กลายเป็นแผ่นดิน · S.smk[เกาะ] แผนที่ย่อ 1 ช่อง = 2×2 (ใช้สร้างทะเล/คัตซีน)
+{
+const CHI={marsh:1,shore:2,shroom:3,desert:4,ruins:5,light:6,fly:7,north:8};
+const MIDS=['home','marsh','shore','shroom','desert','ruins','light','fly','north'];
+const WO={home:[0,0],marsh:[-80,10],shore:[14,56],desert:[50,-24],shroom:[-30,-80],ruins:[-10,-160],light:[70,-130],fly:[-74,-160],north:[-40,-214]};
+const PAR={marsh:'home',shore:'home',shroom:'home',desert:'home',ruins:'shroom',light:'ruins',fly:'ruins',north:'ruins'};
+const PAIRS=[['home','marsh'],['home','shore'],['home','shroom'],['home','desert'],['desert','shore'],['shroom','ruins'],['ruins','light'],['ruins','fly'],['ruins','north'],['fly','north']];
+// ขอบเขตแผ่นดินของแต่ละเกาะในแผนที่ตัวเอง (ใช้ตอนยังไม่เคยสร้างแผนที่เกาะนั้น)
+const LB={home:[8,5,43,47],marsh:[5,3,75,78],shroom:[6,7,74,79],shore:[5,3,69,58],desert:[4,4,83,77],ruins:[1,2,73,73],light:[5,6,49,51],fly:[5,4,59,63],north:[5,7,54,53]};
+const pk=p=>p[0]+'-'+p[1];
+const rectOf=id=>{const o=WO[id],z=ISZ[id];return [o[0],o[1],o[0]+z[0],o[1]+z[1]]};
+const cen=id=>{const r=rectOf(id);return [(r[0]+r[2])/2,(r[1]+r[3])/2]};
+// ขอบที่ชนกันของคู่ a,b: v=1 ขอบตั้ง (แกน x) · at = พิกัดเส้นขอบ · ช่วง [s0,s1) · da=+1 ถ้า b อยู่ฝั่งค่ามาก
+function border(a,b){const A=rectOf(a),B=rectOf(b);
+  if(A[2]===B[0]||B[2]===A[0]){const s0=Math.max(A[1],B[1]),s1=Math.min(A[3],B[3]);if(s1>s0)return {v:1,at:A[2]===B[0]?A[2]:A[0],s0,s1,da:A[2]===B[0]?1:-1}}
+  if(A[3]===B[1]||B[3]===A[1]){const s0=Math.max(A[0],B[0]),s1=Math.min(A[2],B[2]);if(s1>s0)return {v:0,at:A[3]===B[1]?A[3]:A[1],s0,s1,da:A[3]===B[1]?1:-1}}
+  return null}
+const DRIFT={};for(const id in PAR){const a=cen(PAR[id]),b=cen(id),dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;DRIFT[id]=[Math.round(dx/d*6)*2,Math.round(dy/d*6)*2]}
+const isMg=id=>id==='home'||!!(S&&S.mg&&S.mg[id]);
+const chDone=c=>!!(S&&S.q)&&(S.q.c>c||(S.q.c===c&&!!S.q.e));
+// เกาะที่ยังไม่เชื่อม อยู่ห่างออกไป (ลอยห่างจากเกาะแม่ + เกาะแม่ที่ยังไม่เชื่อม)
+function drift(id,f){let x=0,y=0,k=id;while(k&&k!=='home'){if(!isMg(k)||f){const d=DRIFT[k];x+=d[0];y+=d[1]}k=PAR[k]}return [x,y]}
+const pairOn=p=>isMg(p[0])&&isMg(p[1])&&!!(S&&S.mgF&&S.mgF[pk(p)]);
+const actPairs=id=>PAIRS.filter(p=>(p[0]===id||p[1]===id)&&pairOn(p));
+const other=(p,id)=>p[0]===id?p[1]:p[0];
+const MGV=['MW','MH','MAP','BASE','HGT','OBJ','DEPTH','COAST','world','WB','DEEPT','SPAWN','DOCK','LAND','AN','FOG','EXTRA'];
+function grab(){return {MW,MH,MAP,BASE,HGT,OBJ,DEPTH,COAST,world,WB,DEEPT,SPAWN,DOCK,LAND,AN,FOG,EXTRA,SCN,GEN}}
+function put(v){({MW,MH,MAP,BASE,HGT,OBJ,DEPTH,COAST,world,WB,DEEPT,SPAWN,DOCK,LAND,AN,FOG,EXTRA}=v);if(v.SCN!==undefined){SCN=v.SCN;GEN=v.GEN}}
+// ทำงานกับเกาะอื่นชั่วคราว (สลับตัวแปรโลกแล้วคืน)
+function withScene(id,fn){if(id===SCN)return fn();const c=SCX[id];if(!c)return;const sv=grab();put(c);SCN=id;GEN=id;
+  try{return fn()}finally{const now=grab();for(const k of MGV)c[k]=now[k];put(sv)}}
+// สร้างแผนที่เกาะไว้ก่อน (ไม่ย้ายผู้เล่น) · เหมือนส่วนสร้างใน useScene
+function ensureScene(id){if(SCX[id]||id==='sea'||!ISZ[id])return SCX[id];const sv=grab();
+  try{GEN=id;SCN=id;EXTRA={};const z=ISZ[id];alloc(z[0],z[1]);
+    if(id==='home'){genIsland();findSpawn();loadMap()}else if(id==='marsh'){genMarsh();addClay(31)}else if(id==='shroom'){genShroom();addClay(57)}else if(id==='shore')genShore();else if(id==='desert')genDesert();else if(id==='ruins')genRuins();else if(id==='light')genLight();else if(id==='fly')genFly();else if(id==='north')genNorth();
+    findDock();paintWorld();FOG=new Uint8Array(MW*MH);const fs=S.fog&&S.fog[id];if(id==='home')FOG.fill(1);else if(fs&&fs.length===MW*MH)for(let i=0;i<MW*MH;i++)FOG[i]=fs.charCodeAt(i)-48;
+    AN=id==='marsh'?spawnAnimals():id==='shroom'?spawnShroomAnimals():(id==='shore'||id==='desert'||id==='ruins')?spawnG(id):[];addRecipeFinds(id);
+    SCX[id]={MW,MH,MAP,BASE,HGT,OBJ,DEPTH,COAST,world,WB,DEEPT,SPAWN,DOCK,LAND,AN,FOG,EXTRA};const da=(S.dockBy||{})[id];if(da!=null){dockAt(da);Object.assign(SCX[id],{DOCK,LAND})}
+    mgApplyHere(id,true)}
+  catch(e){delete SCX[id]}finally{put(sv)}return SCX[id]}
+/* ---- คำนวณแผ่นดินที่งอกเชื่อมกัน (closing รัศมี R รอบเส้นขอบ) ---- */
+function mgCompute(p){const [a,b]=p,bd=border(a,b);if(!bd)return null;ensureScene(a);ensureScene(b);const A=SCX[a],B=SCX[b];if(!A||!B)return null;
+  const land=(wx,wy)=>{for(const [id,c] of [[a,A],[b,B]]){const o=WO[id],x=wx-o[0],y=wy-o[1];if(x>=0&&y>=0&&x<c.MW&&y<c.MH)return c.MAP[x+y*c.MW]!==SEA}return false};
+  const W2=(s,c)=>bd.v?[bd.at+c,s]:[s,bd.at+c];   // s = ตามแนวขอบ · c = ตั้งฉาก (c<0 ฝั่งค่าน้อย)
+  // ระยะจากเส้นขอบถึงแผ่นดินแต่ละฝั่ง → รัศมี
+  let G=99;for(let s=bd.s0;s<bd.s1;s++){let lo=0,hi=0;while(lo<30&&!land(...W2(s,-1-lo)))lo++;while(hi<30&&!land(...W2(s,hi)))hi++;if(lo<30&&hi<30)G=Math.min(G,lo+hi)}
+  if(G>=60)return null;const DM=30,R=9,M=DM+R+2;
+  const S0=bd.s0-R,S1=bd.s1+R,NS=S1-S0,NC=2*M,L=new Uint8Array(NS*NC),U=new Uint8Array(NS*NC),Dl=new Uint8Array(NS*NC),Cl=new Uint8Array(NS*NC);
+  for(let s=0;s<NS;s++)for(let c=0;c<NC;c++)L[s*NC+c]=land(...W2(S0+s,c-M))?1:0;
+  // 1) แถวที่ทั้งสองฝั่งมีแผ่นดินไม่ไกลจากขอบ: ถมทะเลระหว่างฝั่งทั้งแถว
+  for(let s=R;s<NS-R;s++){let lo=0,hi=0;while(lo<DM&&!L[s*NC+M-1-lo])lo++;while(hi<DM&&!L[s*NC+M+hi])hi++;if(lo>=DM||hi>=DM)continue;const S_=S0+s,u=Math.min(S_-bd.s0,bd.s1-1-S_);if(lo+hi>Math.min(2*DM-2,G+3+u*2.4))continue;for(let c=M-lo;c<M+hi;c++)U[s*NC+c]=1}
+  for(let i=0;i<U.length;i++)if(L[i])U[i]=1;
+  // 2) ปิดมุม (closing รัศมี R) ให้รอยต่อโค้งเป็นธรรมชาติ
+  const disk=[];for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)if(i*i+j*j<=R*R+R)disk.push([j,i]);
+  for(let s=0;s<NS;s++)for(let c=0;c<NC;c++){let v=0;for(const [j,i] of disk){const ss=s+j,cc=c+i;if(ss>=0&&cc>=0&&ss<NS&&cc<NC&&U[ss*NC+cc]){v=1;break}}Dl[s*NC+c]=v}
+  for(let s=0;s<NS;s++)for(let c=0;c<NC;c++){let v=1;for(const [j,i] of disk){const ss=s+j,cc=c+i;if(ss<0||cc<0||ss>=NS||cc>=NC)continue;if(!Dl[ss*NC+cc]){v=0;break}}Cl[s*NC+c]=v}
+  const F=new Uint8Array(NS*NC);for(let s=0;s<NS;s++)for(let c=0;c<NC;c++){const i=s*NC+c,S_=S0+s;if((Cl[i]||U[i])&&!L[i]&&S_>=bd.s0&&S_<bd.s1){const u=Math.min(S_-bd.s0,bd.s1-1-S_),d=Math.abs(c-M+.5)-.5,R0=11;if(d<R0&&u<R0-Math.sqrt(Math.max(0,R0*R0-(R0-d)*(R0-d))))continue;F[i]=1}}
+  {const seen=new Uint8Array(NS*NC),q=[];for(let s=0;s<NS;s++)for(const c of [M-1,M])if(F[s*NC+c]){seen[s*NC+c]=1;q.push(s*NC+c)}
+    for(let h=0;h<q.length;h++){const i=q[h],s=(i/NC)|0,c=i%NC;for(const [j,k] of [[1,0],[-1,0],[0,1],[0,-1]]){const ss=s+j,cc=c+k;if(ss<0||cc<0||ss>=NS||cc>=NC)continue;const n=ss*NC+cc;if(F[n]&&!seen[n]){seen[n]=1;q.push(n)}}}
+    for(let i=0;i<F.length;i++)if(!seen[i])F[i]=0}
+  // ขอบเว้าแหว่งแบบธรรมชาติ
+  {const nz=(x,y)=>.5+.25*Math.sin(x*.47+y*.13)+.15*Math.sin(y*.61-x*.29+1.7)+.1*Math.sin((x+y)*.9);const rm=[];
+    for(let s=0;s<NS;s++)for(let c=0;c<NC;c++){const i=s*NC+c;if(!F[i])continue;let sea=0;for(const [j,k] of [[1,0],[-1,0],[0,1],[0,-1]]){const ss=s+j,cc=c+k;if(ss<0||cc<0||ss>=NS||cc>=NC||(!L[ss*NC+cc]&&!F[ss*NC+cc]))sea++}
+      if(sea&&Math.abs(c-M+.5)>2){const [wx,wy]=W2(S0+s,c-M);if(nz(wx,wy)>.72)rm.push(i)}}for(const i of rm)F[i]=0}
+  // ชนิดพื้น: ริมทะเล = ทราย · ข้างใน = แบบเดียวกับเกาะนั้น
+  const inner={};for(const [id,c] of [[a,A],[b,B]]){let g=0,sd=0;for(let i=0;i<c.MAP.length;i++){if(c.MAP[i]===GRASS)g++;else if(c.MAP[i]===SAND)sd++}inner[id]=g>=sd*.6?GRASS:SAND}
+  const out={[a]:[],[b]:[]},isSea=(s,c)=>s<0||c<0||s>=NS||c>=NC||(!L[s*NC+c]&&!F[s*NC+c]);
+  for(let s=0;s<NS;s++)for(let c=0;c<NC;c++){if(!F[s*NC+c])continue;const [wx,wy]=W2(S0+s,c-M);let id=null;for(const k of [a,b]){const r=rectOf(k);if(wx>=r[0]&&wy>=r[1]&&wx<r[2]&&wy<r[3])id=k}if(!id)continue;
+    let rim=false;for(let j=-2;j<=2&&!rim;j++)for(let k=-2;k<=2;k++)if(isSea(s+j,c+k)){rim=true;break}
+    const off=Math.round((Math.sin(wx*.37+wy*.21)+Math.sin(wy*.53-wx*.17+2))*2.2),lowSide=bd.da>0?a:b,hiSide=bd.da>0?b:a,ts=(c-M+off)<0?lowSide:hiSide;
+    const c2=SCX[id],x=wx-WO[id][0],y=wy-WO[id][1];out[id].push(x+y*c2.MW,rim?SAND:inner[ts])}
+  for(const id of [a,b]){const v=out[id],pr=[];for(let k=0;k<v.length;k+=2)pr.push([v[k],v[k+1]]);pr.sort((u,w)=>u[0]-w[0]);const rl=[];
+    for(const [i,t] of pr){const L2=rl.length;if(L2&&rl[L2-3]+rl[L2-2]===i&&rl[L2-1]===t)rl[L2-2]++;else rl.push(i,1,t)}out[id]=rl}
+  return out}
+// ใส่แผ่นดินที่งอกลงในเกาะ (ตัวแปรโลกตอนนี้ = เกาะ id) · คืนจำนวนช่องที่เปลี่ยน
+function mgApplyHere(id,quiet){if(!S||!S.mgF||id==='sea')return 0;let n=0;
+  for(const p of actPairs(id)){const rl=(S.mgF[pk(p)]||{})[id];if(!rl)continue;for(let k=0;k<rl.length;k+=3)for(let i=rl[k];i<rl[k]+rl[k+1];i++){if(i<0||i>=MAP.length)continue;if(MAP[i]===SEA){MAP[i]=rl[k+2];HGT[i]=0;n++}if(BASE[i]===SEA)BASE[i]=rl[k+2]}}
+  if(n){paintWorld();if(id==='home'&&SCN==='home'&&!quiet)try{saveMap()}catch(e){}}
+  mgDockFix(id);mgMask(id);if(SCX[id]&&SCN===id)Object.assign(SCX[id],{MAP,BASE,HGT,OBJ,DEPTH,COAST,world,WB,DEEPT,DOCK,LAND});return n}
+/* ---- ท่าเรือ: ต้องติดทะเลเปิด (ไม่ใช่ทะเลสาบที่ถูกล้อม) ---- */
+const NODOCK={};
+function openSea(){const O=new Uint8Array(MW*MH),q=[];const edge=(x,y)=>{const i=x+y*MW;if(MAP[i]===SEA&&!O[i]){O[i]=1;q.push(i)}};
+  for(let x=0;x<MW;x++){edge(x,0);edge(x,MH-1)}for(let y=0;y<MH;y++){edge(0,y);edge(MW-1,y)}
+  for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i/MW)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(!inb(nx,ny))continue;const j=nx+ny*MW;if(!O[j]&&MAP[j]===SEA){O[j]=1;q.push(j)}}}
+  // ทะเลที่ต่อกับขอบฝั่งที่เชื่อมแล้วเท่านั้น (ล้อมด้วยแผ่นดินรวม) ไม่นับ: ต้องมีช่องห่างจากแผ่นดิน ≥3 อย่างน้อย 30 ช่อง
+  let big=0;for(let i=0;i<O.length;i++)if(O[i]&&DEPTH&&DEPTH[i]>=3)big++;return big>=30?O:null}
+function mgDockFix(id){if(id==='sea'||!DOCK||!actPairs(id).length){NODOCK[id]=0;return}const O=openSea();if(!O){NODOCK[id]=1;return}
+  const dx0=Math.floor(DOCK[0]/TS),dy0=Math.floor(DOCK[1]/TS);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const x=dx0+i,y=dy0+j;if(inb(x,y)&&O[x+y*MW]&&MAP[x+y*MW]===SEA){NODOCK[id]=0;return}}
+  const sx=Math.floor((LAND||SPAWN)[0]/TS),sy=Math.floor((LAND||SPAWN)[1]/TS);let rs;try{rs=reachSet(sx,sy)}catch(e){rs=[]}let best=-1,bd=1e9;
+  for(const i of rs){const x=i%MW,y=(i/MW)|0;if(HGT[i]||OBJ[i]===O_STONES||OBJ[i]===O_BRIDGE||MAP[i]===WATER||MAP[i]===SEA)continue;let ok=false;for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(inb(nx,ny)&&O[nx+ny*MW])ok=true}if(!ok)continue;
+    const d=Math.hypot(x-dx0,y-dy0);if(d<bd){bd=d;best=i}}
+  if(best<0){NODOCK[id]=1;return}NODOCK[id]=0;const x=best%MW,y=(best/MW)|0;LAND=[x*TS+8,y*TS+12];let dx=0,dy=1,f=false;
+  for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(inb(nx,ny)&&O[nx+ny*MW]){dx=a;dy=b;f=true;break}}
+  DOCK=dy!==0?[x*TS+8,(y+dy)*TS+(dy>0?12:4)]:[(x+dx)*TS+8+dx*8,y*TS+12];S.dockBy=S.dockBy||{};S.dockBy[id]=Math.atan2(y-MH/2,x-MW/2)}
+{const da0=dockAt;dockAt=function(ang){da0(ang);try{if(S&&GEN&&GEN!=='sea')mgDockFix(GEN)}catch(e){}}}
+/* ---- แผนที่ย่อ (1 ช่อง = 2×2) ---- */
+const OBC={[O_TREE]:'t',[O_PINE]:'p',[O_PALM]:'m',[O_WILLOW]:'w',[O_CACTUS]:'c',[O_PILLAR]:'l'};
+let seaDirty=0;
+function mgMask(id){if(!S||id==='sea')return;const cw=MW>>1,ch=MH>>1;let o='';
+  for(let v=0;v<ch;v++)for(let u=0;u<cw;u++){let ln=0,gr=0,wa=0,hi=0,ob='';for(let j=0;j<2;j++)for(let i=0;i<2;i++){const k=(u*2+i)+(v*2+j)*MW,m=MAP[k];if(m!==SEA){ln++;if(m===WATER)wa++;else if(m!==SAND)gr++;if(HGT[k])hi++;if(OBC[OBJ[k]])ob=OBC[OBJ[k]]}}
+    o+=ln<2?'0':wa>=3?'3':ob&&(u*7+v*3)%2?ob:gr>=2?(hi>=2?'4':'2'):'1'}
+  S.smk=S.smk||{};if(S.smk[id]!==o){S.smk[id]=o;seaDirty=1;SMV++}}
+function fallbackMask(id){const z=ISZ[id],cw=z[0]>>1,ch=z[1]>>1,b=LB[id],cx=(b[0]+b[2])/4,cy=(b[1]+b[3])/4,rx=(b[2]-b[0])/4+.5,ry=(b[3]-b[1])/4+.5;let o='';
+  for(let v=0;v<ch;v++)for(let u=0;u<cw;u++){const a=Math.atan2(v-cy,u-cx),d=Math.hypot((u+.5-cx)/rx,(v+.5-cy)/ry)-.08*Math.sin(a*3+cx);o+=d<.8?((u*13+v*7)%9===0?(id==='desert'?'c':id==='north'||id==='light'?'p':'t'):id==='desert'?'1':'2'):d<1?'1':'0'}return o}
+const maskOf=id=>{const m=S&&S.smk&&S.smk[id],z=ISZ[id];return m&&m.length===(z[0]>>1)*(z[1]>>1)?m:fallbackMask(id)};
+/* ---- ทะเลใหม่: เกาะวางตามแผนที่โลก (ย่อ 1/2) · เกาะที่ยังไม่เชื่อมลอยห่างออกไป ---- */
+let SO=[0,0];{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const id of MIDS){const r=rectOf(id),d=id==='home'?[0,0]:drift(id,1);x0=Math.min(x0,r[0]+Math.min(0,d[0]));y0=Math.min(y0,r[1]+Math.min(0,d[1]));x1=Math.max(x1,r[2]+Math.max(0,d[0]));y1=Math.max(y1,r[3]+Math.max(0,d[1]))}
+  SO=[x0-12,y0-12];ISZ.sea=[Math.ceil((x1-x0+24)/2),Math.ceil((y1-y0+24)/2)]}
+const seaPos=id=>{const d=drift(id),o=WO[id];return [(o[0]+d[0]-SO[0])>>1,(o[1]+d[1]-SO[1])>>1]};
+function isleLayout(){for(const I of ISLES){if(!WO[I.id])continue;const m=maskOf(I.id),z=ISZ[I.id],cw=z[0]>>1,[gx,gy]=seaPos(I.id);let x0=1e9,y0=1e9,x1=-1,y1=-1;
+    for(let i=0;i<m.length;i++)if(m[i]!=='0'){const u=i%cw,v=(i/cw)|0;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
+    if(x1<0){x0=0;y0=0;x1=cw-1;y1=(z[1]>>1)-1}I.cx=gx+Math.round((x0+x1)/2);I.cy=gy+Math.round((y0+y1)/2);I.rx=Math.max(4,Math.round((x1-x0)/2));I.ry=Math.max(4,Math.round((y1-y0)/2))}}
+isleLayout();
+const OBM={t:O_TREE,p:O_PINE,m:O_PALM,w:O_WILLOW,c:O_CACTUS,l:O_PILLAR};
+genSea=function(){isleLayout();
+  for(const I of ISLES){if(!WO[I.id])continue;const m=maskOf(I.id),z=ISZ[I.id],cw=z[0]>>1,[gx,gy]=seaPos(I.id);
+    for(let i=0;i<m.length;i++){const ch=m[i];if(ch==='0')continue;const x=gx+i%cw,y=gy+((i/cw)|0);if(!inb(x,y))continue;const k=x+y*MW;
+      MAP[k]=ch==='1'?SAND:ch==='3'?WATER:GRASS;if(OBM[ch])OBJ[k]=OBM[ch]}}
+  // ท่าเรือฝั่งทะเล: ช่องทะเลเปิดแรกนอกเกาะ (ลองทิศใต้ก่อน · ไม่เอาอ่าวที่ถูกล้อม)
+  const OP=new Uint8Array(MW*MH);{const q=[];const e=(x,y)=>{const i=x+y*MW;if(MAP[i]===SEA&&!OP[i]){OP[i]=1;q.push(i)}};for(let x=0;x<MW;x++){e(x,0);e(x,MH-1)}for(let y=0;y<MH;y++){e(0,y);e(MW-1,y)}
+    for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i/MW)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(!inb(nx,ny))continue;const j=nx+ny*MW;if(!OP[j]&&MAP[j]===SEA){OP[j]=1;q.push(j)}}}}
+  for(const I of ISLES){if(!WO[I.id])continue;let best=null;for(const [a,b] of [[0,1],[1,1],[-1,1],[1,0],[-1,0],[1,-1],[-1,-1],[0,-1]]){let x=I.cx,y=I.cy,k=0,ok=false;
+      while(k<60){x+=a;y+=b;k++;if(!inb(x,y))break;if(OP[x+y*MW]){let n=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(at(x+i,y+j)===SEA)n++;if(n>=8){ok=true;break}}}
+      if(ok){best=[x,y];break}}
+    if(!best)best=[I.cx,I.cy+I.ry+2];I.dock=[best[0]*TS+8,best[1]*TS+(best[1]>I.cy?12:4)]}
+  // น้ำวนรอบเกาะดาวเหนือ ย้ายตามเกาะ (ข้ามช่องที่เป็นแผ่นดิน)
+  try{const I=ISLE.north;WHIRL.forEach((w,k)=>{const a=(-40+k*32.5)*Math.PI/180,r=Math.max(I.rx,I.ry)+3.5;const x=I.cx+Math.cos(a)*r,y=I.cy+Math.sin(a)*r*.9;w.x=x*TS+8;w.y=y*TS+8;if(at(Math.round(x),Math.round(y))!==SEA)w.x=-9999})}catch(e){}};
+{const u0=useScene;useScene=function(id){if(id==='sea'&&seaDirty&&SCX.sea&&SCN!=='sea'){delete SCX.sea;seaDirty=0}const r=u0.apply(this,arguments);
+  if(id==='sea'&&!fading){const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);if(at(tx,ty)!==SEA){const I=ISLE[S.boatAt]||ISLE.home;if(I&&I.dock){P.x=I.dock[0];P.y=I.dock[1]+22}}}return r}}
+/* ---- เข้าเกาะ: ใส่แผ่นดินที่งอก · เตรียมเกาะข้าง ๆ ---- */
+let nbQ=[];
+{const sh=sceneHook12;sceneHook12=function(id){try{if(S&&id!=='sea'){mgApplyHere(id);nbQ=actPairs(id).map(p=>other(p,id)).filter(k=>!SCX[k])}}catch(e){}return sh.apply(this,arguments)}}
+setInterval(()=>{try{if(!nbQ.length||CUT.on||INTRO.on||fading)return;const id=nbQ.shift();ensureScene(id)}catch(e){}},350);
+/* ---- วาดเกาะข้าง ๆ ที่เชื่อมแล้ว (พื้น + ของ) นอกขอบแผนที่ ---- */
+const NBV={err:0};
+function nbObjs(list,Lt,x0,x1,y0,y1){
+  for(let y=y0;y<=Math.min(MH-1,y1+3);y++)for(let x=Math.max(0,x0-3);x<=x1;x++){const o=OBJ[x+y*MW];if(!o)continue;
+    if(o>=24)drawObj11(x,y,o,list,Lt);else if(o===O_BENCH)list.push([y*TS+13,()=>{castShadow(x*TS+8,y*TS+13,15,10,Lt);ds(OS.bench,x*TS+8,y*TS+14)}]);else if(o===O_CLAY)drawClay(x,y);else
+    if(o===O_PINE)list.push([y*TS+14,()=>drawPine(x,y,Lt)]);else if(o===O_GIANT)list.push([y*TS+14,()=>drawGiant(x,y,Lt)]);else if(o===O_MOSS)drawMoss(x,y);else if(o===O_BELL)drawBells(x,y);
+    else if(o===O_LOTUS)drawLotus(x,y);else if(o===O_STONES)drawStones(x,y);else if(o===O_WILLOW)list.push([y*TS+14,()=>drawWillow(x,y,Lt)]);else if(o===O_REED)list.push([y*TS+13,()=>drawReeds(x,y)]);
+    else if(o===O_VIEW)list.push([y*TS+13,()=>{castShadow(x*TS+8,y*TS+13,8,14,Lt);ds(OS.view,x*TS+8,y*TS+14)}]);else if(o===O_FLOWER)drawFlowers(x,y);else if(o===O_SHELL)drawShells(x,y);else if(o===O_MUSH)drawMush(x,y);else if(o===O_PALM)list.push([y*TS+14,()=>drawPalm(x,y,Lt)]);
+    else if(o===O_LOG)list.push([y*TS+12,()=>{castShadow(x*TS+8,y*TS+13,12,5,Lt);ds(OS.log,x*TS+8,y*TS+14)}]);else if(o===O_BRIDGE)drawBridge(x,y);else if(o===O_STAIR)drawStair(x,y);
+    else if(o===O_TREE){treeReflect(x,y);list.push([y*TS+13,()=>drawTree(x,y,Lt)])}
+    else if(o===O_ROCK)list.push([y*TS+12,()=>{const r=OS.rock[hh(x*3+y*MW)%3];castShadow(x*TS+8,y*TS+13,r.width-2,6,Lt);ds(r,x*TS+8,y*TS+14)}]);
+    else if(o===O_BUSH)list.push([y*TS+12,()=>{const r=bushPk(x,y)?bushPS():OS.bush[hh(x*5+y*MW)%3];castShadow(x*TS+8,y*TS+13,r.width-2,8,Lt);ds(r,x*TS+8,y*TS+14)}]);
+    else if(o===O_TALL)list.push([y*TS+10,()=>drawTall(x,y)]);
+    else if(o===O_FENCE)list.push([y*TS+13,()=>drawFence(x,y)])}
+
+  drawCrops();drawDrops()}
+window.__nbDraw=function(cxp,cyp,Lt){if(!S||SCN==='sea'||!WO[SCN]||PM.on)return;if(!isMg(SCN)&&!(S.mg&&Object.keys(S.mg).length))return;const me=WO[SCN];
+  for(const id of MIDS){if(id===SCN||!isMg(id)||!SCX[id])continue;const c=SCX[id],ox=(WO[id][0]-me[0])*TS,oy=(WO[id][1]-me[1])*TS;
+    if(ox+c.MW*TS<cxp||ox>cxp+VW||oy+c.MH*TS<cyp||oy>cyp+VH)continue;
+    // ต้องต่อถึงเกาะนี้ (ผ่านคู่ที่เชื่อมแล้ว) ถึงจะวาด
+    if(!reachG(SCN,id))continue;
+    g.drawImage(c.world,Math.round(ox-cxp),Math.round(oy-cyp));
+    if(NBV.err>3)continue;
+    withScene(id,()=>{const L=[];g.save();g.translate(Math.round(ox-cxp),Math.round(oy-cyp));
+      try{const lx=cxp-ox,ly=cyp-oy,x0=Math.max(0,(lx/TS|0)-1),x1=Math.min(MW-1,((lx+VW)/TS|0)+1),y0=Math.max(0,(ly/TS|0)-1),y1=Math.min(MH-1,((ly+VH)/TS|0)+2);
+        if(DOCK&&S.boatAt===id)L.push([DOCK[1],()=>drawBoat(DOCK[0],DOCK[1],false,false)]);
+        nbObjs(L,Lt,x0,x1,y0,y1);L.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]())}catch(e){NBV.err++;NBV.msg=e.message}finally{g.restore()}})}};
+function reachG(a,b){if(a===b)return true;const seen={[a]:1},q=[a];while(q.length){const k=q.shift();for(const p of actPairs(k)){const o=other(p,k);if(seen[o])continue;if(o===b)return true;seen[o]=1;q.push(o)}}return false}
+function routeG(a,b){const prev={[a]:null},q=[a];while(q.length){const k=q.shift();if(k===b)break;for(const p of actPairs(k)){const o=other(p,k);if(o in prev)continue;prev[o]=k;q.push(o)}}if(!(b in prev))return null;const out=[];let k=b;while(k!==a){out.unshift(k);k=prev[k]}return out}
+/* ---- กล้อง: เลื่อนเลยขอบด้านที่มีเกาะเชื่อมอยู่ได้ ---- */
+function camExt(){if(!S||SCN==='sea'||!WO[SCN])return null;const e={L:0,R:0,T:0,B:0};let any=0;
+  for(const p of actPairs(SCN)){const o=other(p,SCN),bd=border(SCN,o);if(!bd)continue;any=1;if(bd.v)e[bd.da>0?'R':'L']=1;else e[bd.da>0?'B':'T']=1}return any?e:null}
+{const c0=camTo;camTo=function(snap){const e=camExt();if(!e||CUT.on||PM.on)return c0(snap);
+  let pt=0,pb=0;try{[pt,pb]=camPad()}catch(er){}const mw=MW*TS,mh=MH*TS,hx=VW>>1,hy=VH>>1;
+  const cl=(v,lo,hi)=>hi<lo?Math.round((lo+hi)/2):Math.max(lo,Math.min(hi,v));
+  const tx=cl(Math.round(P.x)-hx,e.L?-hx:0,mw-VW+(e.R?hx:0)),ty=cl(Math.round(P.y)-hy-8,e.T?-hy:-pt,mh-VH+(e.B?hy:pb));
+  if(snap){cam.x=tx;cam.y=ty;return}const st=(c,t)=>{const d=t-c;return Math.abs(d)<=2?t:c+Math.round(d*.18)||Math.sign(d)};cam.x=st(cam.x,tx);cam.y=st(cam.y,ty)}}
+/* ---- เดินข้ามรอยต่อ ---- */
+let XW=null;
+function edgeTiles(a,b){const bd=border(a,b);if(!bd)return [];const o=WO[a],out=[];
+  for(let s=bd.s0;s<bd.s1;s++){const wx=bd.v?(bd.da>0?bd.at-1:bd.at):s,wy=bd.v?s:(bd.da>0?bd.at-1:bd.at),x=wx-o[0],y=wy-o[1];
+    const nx=bd.v?wx+bd.da:wx,ny=bd.v?wy:wy+bd.da,c=SCX[b];let ok=false;if(c){const lx=nx-WO[b][0],ly=ny-WO[b][1];if(lx>=0&&ly>=0&&lx<c.MW&&ly<c.MH){const m=c.MAP[lx+ly*c.MW];ok=m!==SEA&&m!==WATER}}
+    if(ok&&walkable(x,y))out.push([x,y])}return out}
+function mgRoute(W){const r=routeG(SCN,W.id);if(!r||!r.length)return false;const nx=r[0];if(!SCX[nx])ensureScene(nx);const cand=edgeTiles(SCN,nx);if(!cand.length)return false;
+  const {D,PR}=bfs(Math.floor(P.x/TS),Math.floor(P.y/TS)),me=WO[SCN];let best=-1,bs=1e9;
+  for(const [x,y] of cand){const i=x+y*MW;if(D[i]<0)continue;const sc=Math.hypot(x+me[0]-W.x,y+me[1]-W.y)+D[i]*.5;if(sc<bs){bs=sc;best=i}}
+  if(best<0)return false;const out=[];let c=best;while(c>=0){out.push([(c%MW)*TS+8,((c/MW)|0)*TS+12]);c=PR[c]}out.reverse();out.shift();
+  P.path=out;P.act=null;P.work=null;XW={via:nx,W};mark={x:(W.x-me[0])*TS+8,y:(W.y-me[1])*TS+12,a:1};return true}
+function sceneAtW(wx,wy){for(const id of MIDS){const r=rectOf(id);if(wx>=r[0]&&wy>=r[1]&&wx<r[2]&&wy<r[3])return id}return null}
+document.addEventListener('pointerdown',e=>{if(e.target!==cv)return;if(PT.size)return;XW=null;
+  try{if(!S||PM.on||SCN==='sea'||!WO[SCN]||dlgOpen||CUT.on||INTRO.on||fading||FISH.st!=='idle')return;
+    const [wx,wy]=toWorld(e),tx=Math.floor(wx/TS),ty=Math.floor(wy/TS);if(inb(tx,ty))return;const me=WO[SCN],W={x:tx+me[0],y:ty+me[1]},id=sceneAtW(W.x,W.y);
+    if(!id||id===SCN||!isMg(id)||!SCX[id]||!reachG(SCN,id))return;W.id=id;const c=SCX[id],lx=W.x-WO[id][0],ly=W.y-WO[id][1],m=c.MAP[lx+ly*c.MW];
+    e.stopPropagation();PT.set(e.pointerId,[e.clientX,e.clientY]);try{audioInit()}catch(er){}
+    if(m===SEA){return}if(mgRoute(W))sfx('tap');else toast(t('cantReach'))}catch(er){}},true);
+function xfer(nx){const bd=border(SCN,nx);if(!bd)return false;const me=WO[SCN],tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);
+  const wx=tx+me[0]+(bd.v?bd.da:0),wy=ty+me[1]+(bd.v?0:bd.da),from=SCN,dcx=(me[0]-WO[nx][0])*TS,dcy=(me[1]-WO[nx][1])*TS,cx0=cam.x+dcx,cy0=cam.y+dcy,dir=P.dir;
+  ensureScene(nx);const boatHere=S.boatAt===from;useScene(nx);let lx=wx-WO[nx][0],ly=wy-WO[nx][1];
+  if(!walkable(lx,ly)){let b=null,bd2=1e9;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){if(walkable(lx+i,ly+j)&&Math.hypot(i,j)<bd2){bd2=Math.hypot(i,j);b=[lx+i,ly+j]}}if(b)[lx,ly]=b}
+  P.x=lx*TS+8;P.y=ly*TS+12;P.dir=dir;cam.x=cx0;cam.y=cy0;
+  if(boatHere&&!NODOCK[nx]&&DOCK)S.boatAt=nx;
+  S.visited=S.visited||{};S.visited[nx]=1;try{hud()}catch(e){}try{spawnDaily()}catch(e){}save();return true}
+{const pu=playerUpdate;playerUpdate=function(dt){pu(dt);try{mgEdge()}catch(e){XW=null}}}
+function mgEdge(){if(!XW||SCN==='sea'||P.path.length||P.work||fading||CUT.on||INTRO.on||dlgOpen)return;const nx=XW.via,bd=border(SCN,nx);if(!bd){XW=null;return}
+  const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS),me=WO[SCN];const wx=tx+me[0],wy=ty+me[1];
+  const onEdge=bd.v?(wx===(bd.da>0?bd.at-1:bd.at)&&wy>=bd.s0&&wy<bd.s1):(wy===(bd.da>0?bd.at-1:bd.at)&&wx>=bd.s0&&wx<bd.s1);
+  if(!onEdge){XW=null;return}const W=XW.W;XW=null;xfer(nx);
+  if(W.id===SCN){const lx=W.x-WO[SCN][0],ly=W.y-WO[SCN][1],p=plan(lx,ly);if(p&&p.length){P.path=p;mark={x:lx*TS+8,y:ly*TS+12,a:1}}}else mgRoute(W)}
+/* ---- ประกายเวทมนตร์บนเกาะที่เชื่อมแล้ว ---- */
+{const df=drawFlyers;drawFlyers=function(){df.apply(this,arguments);try{if(!S||SCN==='sea'||!S.mg||!(isMg(SCN)&&(SCN!=='home'||Object.keys(S.mg).length)))return;
+  const Lt=light(),n=Lt.dark>.4?16:10;for(let k=0;k<n;k++){const px=(k*97.3+13)%1,py=(k*57.1+29)%1,sp=8+k%5*3,ph=(T*.12*(1+k%3*.3)+py)%1;
+    const x=Math.round(cam.x+px*VW+Math.sin(T*.8+k)*6),y=Math.round(cam.y+VH-ph*(VH+20));if(!inb(Math.floor(x/TS),Math.floor(y/TS))||MAP[Math.floor(x/TS)+Math.floor(y/TS)*MW]===SEA)continue;
+    const a=Math.sin(ph*Math.PI)*(Lt.dark>.4?.95:.7),c=['#fff6b0','#ffd6f0','#c8f0ff','#ffffff'][k%4];g.globalAlpha=a;g.fillStyle=c;g.fillRect(x,y,1,1);if(k%3===0){g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}g.globalAlpha=1}catch(e){}}}
+/* ---- ภาพรวมโลก (ใช้ในคัตซีน) ---- */
+const GCOL={home:'#8fd27a',marsh:'#74c46a',shore:'#a9d98a',shroom:'#7fae62',desert:'#e8c47e',ruins:'#a7c08c',light:'#8fcf7c',fly:'#4f9a74',north:'#eef4f8'};
+const OCOL={t:'#3f7f4a',p:'#2f6b3a',m:'#5fa04c',w:'#5a9a52',c:'#5f9a4c',l:'#e6dcc8'};
+let SMV=0,OVW=null;
+// รวมทุกเกาะเป็นตารางเดียว (1 ช่อง = 2×2) แล้ววาด: ขอบทราย/น้ำตื้นคิดจากทั้งโลก (รอยต่อไม่มีเส้นทราย)
+function ovPos(mv){const pos={};for(const id of MIDS){const o=WO[id];let d=drift(id);if(mv&&mv.id===id){const dp=drift(PAR[id]||'home'),e=DRIFT[id];d=[dp[0]+e[0]*mv.f,dp[1]+e[1]*mv.f]}pos[id]=[Math.round((o[0]+d[0])/2),Math.round((o[1]+d[1])/2)]}return pos}
+function ovWorld(mv){const pos=ovPos(mv),key=JSON.stringify(pos)+SMV+S.lang;if(OVW&&OVW.key===key)return OVW;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const id of MIDS){const z=ISZ[id],p=pos[id];x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]+(z[0]>>1));y1=Math.max(y1,p[1]+(z[1]>>1))}
+  x0-=2;y0-=2;x1+=2;y1+=2;const GW=x1-x0,GH=y1-y0,C=new Array(GW*GH).fill(null),Ow=new Array(GW*GH).fill(null);
+  for(const id of MIDS){const m=maskOf(id),z=ISZ[id],cw=z[0]>>1,p=pos[id];for(let i=0;i<m.length;i++){if(m[i]==='0')continue;const x=p[0]+i%cw-x0,y=p[1]+((i/cw)|0)-y0,k=x+y*GW;C[k]=m[i];Ow[k]=id}}
+  const c=mk(GW,GH),b=c.getContext('2d'),ld=(x,y)=>x>=0&&y>=0&&x<GW&&y<GH&&!!C[x+y*GW];
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const k=x+y*GW,ch=C[k];let cl=null;
+    if(!ch){let nb=0;for(const [a,bb] of [[1,0],[-1,0],[0,1],[0,-1]])if(ld(x+a,y+bb))nb=1;if(nb)cl='#7cc8ec'}
+    else{const id=Ow[k];let coast=false;for(const [a,bb] of [[1,0],[-1,0],[0,1],[0,-1]])if(!ld(x+a,y+bb))coast=true;
+      cl=ch==='1'||coast?'#f3dca2':ch==='3'?'#5cb0de':ch==='4'?'#b6e29a':OCOL[ch]||GCOL[id];
+      if(id==='north'&&!coast&&ch!=='3')cl=OCOL[ch]?'#5f8f7a':'#e6eef4';if(id==='desert'&&ch==='2')cl='#d9b46a'}
+    if(cl){b.fillStyle=cl;b.fillRect(x,y,1,1)}}
+  OVW={key,c,x0,y0,pos};return OVW}
+// วาดโลกลง b: จุดกลางภาพ (cx,cy) เป็นช่องย่อ · sc = พิกเซลต่อช่องย่อ · mv = {id,f} เกาะที่กำลังเลื่อน (f=ระยะลอยที่เหลือ 0–1)
+function ovDraw(b,W,H,cx,cy,sc,mv,t){b.imageSmoothingEnabled=false;b.fillStyle='#3f7fb8';b.fillRect(0,0,W,H);
+  for(let k=0;k<40;k++){const x=((k*53+t*6)%(W+20))-10,y=(k*37)%H;b.fillStyle='rgba(120,190,236,.35)';b.fillRect(Math.round(x),y,4+k%3*2,1)}
+  const w=ovWorld(mv);b.drawImage(w.c,Math.round(W/2+(w.x0-cx)*sc),Math.round(H/2+(w.y0-cy)*sc),w.c.width*sc,w.c.height*sc);return w.pos}
+/* ---- คัตซีนเชื่อมเกาะ (ใช้ระบบเดียวกับคัตซีนเปิดเรื่อง) ---- */
+const MG={on:false,list:[],i:0,saved:null,done:{}};
+const MBOOK=id=>({k:'gbook',id,d:6,c:[`บทที่ ${CHI[id]} · ${ISLE[id].th} ครบ 10/10 แล้ว… หัวใจของเกาะกลับมาเต้นอีกครั้ง`,`Chapter ${CHI[id]} · ${ISLE[id].en} is complete… the island's heart beats again`]});
+const MMOVE=id=>({k:'gmove',id,d:8,c:['แผ่นดินที่เคยแตกออกจากกัน ค่อย ๆ เคลื่อนกลับมาหากัน…','The land that broke apart slowly drifts back together…']});
+const MGLOW=id=>({k:'gglow',id,d:6.5,c:[`${ISLE[id].th}กลับมาเชื่อมกับแผ่นดินแล้ว! เวทมนตร์ไหลกลับมา · เดินข้ามไปได้เลย ไม่ต้องลงเรือ`,`${ISLE[id].en} is joined to the land again! The magic flows back · walk across, no boat needed`]});
+function mgPending(){if(!S||!S.q)return [];return Object.keys(CHI).filter(id=>chDone(CHI[id])&&!(S.mg&&S.mg[id])).sort((a,b)=>CHI[a]-CHI[b])}
+// เชื่อมเกาะ id กับเกาะข้าง ๆ ที่เชื่อมแล้ว (คำนวณ + ใส่แผ่นดิน + บันทึก)
+function mgMerge(id){if(!S||(S.mg&&S.mg[id]))return;S.mg=S.mg||{};S.mgF=S.mgF||{};
+  for(const p of PAIRS){if(p[0]!==id&&p[1]!==id)continue;const o=other(p,id);if(!isMg(o))continue;if(!S.mgF[pk(p)]){const f=mgCompute(p);if(f)S.mgF[pk(p)]=f}}
+  S.mg[id]=1;seaDirty=1;
+  for(const k of MIDS){if(!SCX[k])continue;if(k===SCN)mgApplyHere(k);else withScene(k,()=>mgApplyHere(k))}
+  SMV++;save()}
+function mgStart(list){if(INTRO.on||MG.on||!list.length)return;MG.on=true;MG.list=list;MG.done={};const sc=[];
+  list.forEach((id,k)=>{sc.push(MBOOK(id),MMOVE(id),MGLOW(id))});
+  if(list.length&&mgPending().length===list.length&&Object.keys(CHI).every(k=>(S.mg&&S.mg[k])||list.includes(k)))sc.push({k:'gall',id:'north',d:7,c:['ทุกเกาะกลับมาเป็นแผ่นดินเดียวกันแล้ว… ดินแดนมหัศจรรย์สว่างไสวอีกครั้ง','Every island is one land again… the Land of Wonders shines once more']});
+  // เตรียมแผนที่เกาะที่ต้องใช้ทีละเกาะระหว่างฉากหนังสือ
+  MG.prep=[];for(const id of list){MG.prep.push(id);for(const p of PAIRS)if(p.includes(id))MG.prep.push(other(p,id))}MG.prep=[...new Set(MG.prep)].filter(k=>!SCX[k]);
+  try{INTRO.el&&(INTRO.el.querySelector('.itx').dataset.k='')}catch(e){}MG.saved=ISC.splice(0,ISC.length,...sc);
+  introStart(()=>{ISC.splice(0,ISC.length,...MG.saved);try{INTRO.el.querySelector('.itx').dataset.k=''}catch(e){}MG.on=false;
+    for(const id of MG.list)mgMerge(id);try{hud()}catch(e){}try{camTo(true)}catch(e){}
+    const last=MG.list[MG.list.length-1];setTimeout(()=>{try{pxToast(L(`เดินข้ามรอยต่อไป${ISLE[last].th}ได้แล้วนะ! แตะแผ่นดินที่อยู่เลยขอบไปได้เลย`,`You can walk across to ${ISLE[last].en} now! Just tap the land past the edge`),6000)}catch(e){}},900);
+    if(Object.keys(CHI).every(k=>S.mg&&S.mg[k]))setTimeout(()=>{try{endingStart()}catch(e){}},2500)})}
+{const id0=introDraw;introDraw=function(){const s=ISC[INTRO.i];if(!s||s.k[0]!=='g'||!MG.on)return id0();mgDraw(s)}}
+{const is0=inSnd;inSnd=function(k){if(!MG.on||k[0]!=='g')return is0(k);if(!AC||!S.sound)return;
+  if(k==='gbook')[659,784,988,1319].forEach((f,i)=>tone(f,.7,'sine',.035,.3+i*.25));
+  else if(k==='gmove'){tone(196,2.4,'sine',.05,.2,262);tone(294,2.2,'triangle',.025,1.2,392);[523,659,784,1047,1319].forEach((f,i)=>tone(f,.9,'sine',.03,5.6+i*.16))}
+  else if(k==='gglow'||k==='gall')[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.6,'sine',.03,.3+i*.2))}}
+function mgDraw(s){const b=INTRO.c,W=INTRO.W,H=INTRO.H,t=INTRO.t,id=s.id,R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.imageSmoothingEnabled=false;
+  if(MG.prep&&MG.prep.length&&t>.4){const k=MG.prep.shift();try{ensureScene(k)}catch(e){}}
+  const spark=(x,y,r,n,sd)=>{for(let k=0;k<n;k++){const a=k*2.4+sd,ph=(t*.5+k*.137)%1,rr=r*(.3+.7*((k*.618)%1));const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr*.8-ph*18;b.globalAlpha=Math.sin(ph*Math.PI);R(px,py,1,1,['#fff6b0','#ffd6f0','#c8f0ff','#ffffff'][k%4]);if(k%4===0){R(px-1,py,3,1,'#fffbe0');R(px,py-1,1,3,'#fffbe0')}}b.globalAlpha=1};
+  if(s.k==='gbook'){const gr=b.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1b1838');gr.addColorStop(1,'#2e2550');b.fillStyle=gr;b.fillRect(0,0,W,H);
+    for(const [u,v,p] of INTRO.stars){if(Math.sin(t*2.5+p)>.5)R(u*W,v*H,1,1,'#fff6c8')}
+    const cx=W>>1,cy=(H>>1)-10,glow=.5+.5*Math.sin(t*2);pxGlow(b,cx,cy,70+glow*10,.45);
+    R(cx-58,cy-34,116,72,'#6b3f2a');R(cx-56,cy-36,54,70,'#fff4dc');R(cx+2,cy-36,54,70,'#fff4dc');R(cx-2,cy-36,4,72,'#c9a26e');R(cx-56,cy+32,112,2,'#e6d2b0');
+    b.textAlign='center';b.fillStyle='#6b3f2a';b.font='bold 9px Mali,sans-serif';b.fillText(L(`บทที่ ${CHI[id]}`,`Chapter ${CHI[id]}`),cx-29,cy-22);
+    b.font='bold 8px Mali,sans-serif';b.fillText(L(ISLE[id].th,ISLE[id].en),cx-29,cy-10);
+    const ds=Math.min(10,Math.floor(t*3));for(let k=0;k<10;k++){const x=cx+8+(k%5)*9,y=cy-24+Math.floor(k/5)*12;R(x,y,7,7,k<ds?'#ffd75e':'#e6d2b0');if(k<ds){R(x+2,y+2,3,3,'#fff6b0')}}
+    b.font='bold 10px Mali,sans-serif';b.fillStyle=ds>=10?'#e0574f':'#8a6a4a';b.fillText(`${ds}/10`,cx+29,cy+12);
+    if(ds>=10){spark(cx,cy-10,46,24,1);b.globalAlpha=.4+.3*Math.sin(t*5);pxGlow(b,cx+29,cy-14,26,.6);b.globalAlpha=1}
+    const fx=cx+40,fy=cy-58+Math.round(Math.sin(t*3)*3);pxGlow(b,fx+3,fy+3,12,.6);pxBody(b,fx,fy,Math.sin(t*16)>0);b.textAlign='left'}
+  else{const p=Math.min(1,t/s.d),par=PAR[id]||'home',A=cen(id),B=cen(par);let cx=(A[0]+B[0])/4,cy=(A[1]+B[1])/4,sc=W>=320?4:2;
+    if(s.k==='gall'){const w=ovWorld(null);sc=Math.max(1,Math.floor(Math.min(W/w.c.width,H/w.c.height)));cx=w.x0+w.c.width/2;cy=w.y0+w.c.height/2}
+    let f=0;if(s.k==='gmove'){const e=Math.min(1,p/.72);f=1-(e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2);if(p>=.72&&!MG.done[id]){MG.done[id]=1;try{mgMerge(id)}catch(er){}}}
+    const pos=ovDraw(b,W,H,cx,cy,sc,s.k==='gmove'&&!MG.done[id]?{id,f}:null,t);
+    const ip=pos[id],z=ISZ[id],X=W/2+(ip[0]+z[0]/4-cx)*sc,Y=H/2+(ip[1]+z[1]/4-cy)*sc;
+    if(s.k==='gmove'){if(p<.72){b.globalAlpha=.25+.2*Math.sin(t*4);pxGlow(b,X,Y,z[0]/4*sc,.5);b.globalAlpha=1;spark(X,Y,z[0]/4*sc,14,2)}
+      else{const fl=Math.max(0,1-(p-.72)/.2);b.globalAlpha=fl*.85;R(0,0,W,H,'#fffbe8');b.globalAlpha=1;spark(X,Y,z[0]/3*sc,30,3)}}
+    else if(s.k==='gglow'){pxGlow(b,X,Y,z[0]/3*sc*(1+.08*Math.sin(t*3)),.55);spark(X,Y,z[0]/3*sc,34,4);
+      const fx=X-4+Math.round(Math.sin(t*1.3)*14),fy=Y-z[1]/4*sc-14+Math.round(Math.sin(t*3)*3);pxGlow(b,fx+3,fy+3,10,.6);pxBody(b,fx,fy,Math.sin(t*16)>0)}
+    else if(s.k==='gall'){for(const k of MIDS){const q=pos[k],zz=ISZ[k];spark(W/2+(q[0]+zz[0]/4-cx)*sc,H/2+(q[1]+zz[1]/4-cy)*sc,zz[0]/4*sc,10,k.length)}}
+    // ป้ายชื่อเกาะ
+    b.textAlign='center';b.font='bold 8px Mali,sans-serif';for(const k of (s.k==='gall'?[]:[id,par])){const q=pos[k],zz=ISZ[k],x=W/2+(q[0]+zz[0]/4-cx)*sc,y=H/2+(q[1]+zz[1]/4-cy)*sc;const tx=L(ISLE[k].th,ISLE[k].en),tw=b.measureText(tx).width+8;
+      R(x-tw/2,y-6,tw,12,k===id?'#3f8f4a':'#4a3428');b.fillStyle='#fff8ef';b.fillText(tx,x,y+3)}b.textAlign='left'}
+  const fi=Math.min(1,t/.6),fo=Math.min(1,Math.max(0,(s.d-t)/.5));if(fi<1){b.globalAlpha=1-fi;R(0,0,W,H,'#000');b.globalAlpha=1}if(fo<1){b.globalAlpha=1-fo;R(0,0,W,H,'#000');b.globalAlpha=1}}
+// จบบทแล้ว → รอให้ว่างสักครู่ → คัตซีนเชื่อมเกาะ
+let MW8=0;setInterval(()=>{try{if(!S||S.creating||!S.isleLocked||INTRO.on||MG.on||CUT.on||fading||SCN==='sea'||(window.__g84&&__g84.EB&&__g84.EB.on)){MW8=0;return}
+  if(dlgOpen||(NIGHT&&NIGHT.on)||$('shade').classList.contains('on')){MW8=0;return}const pend=mgPending();if(!pend.length){MW8=0;return}if(++MW8>=6){MW8=0;mgStart(pend)}}catch(e){}},1000);
+// แผนที่เกาะบ้าน: บอกว่าเดินข้ามได้
+{const mh=mapHTML;mapHTML=function(){let h=mh.apply(this,arguments);try{if(SCN!=='sea'&&WO[SCN]&&actPairs(SCN).length){h=h.replace(L('เกาะของคุณ · เรือจอดอยู่ที่หาดด้านใต้','Your island · the boat is on the south beach'),L('เกาะของคุณ','Your island'));
+  h+=`<div class="note">${L('เกาะที่เชื่อมแล้ว: ','Joined islands: ')}${actPairs(SCN).map(p=>nm(ISLE[other(p,SCN)])).join(' · ')} · ${L('เดินข้ามรอยต่อไปได้เลย','walk across the seam')}</div>`}}catch(e){}return h}}
+// กระดานบท: รางวัลเชื่อมเกาะ
+try{for(const id in CHI){const n=CHI[id];__g78.EXR[n]=__g78.EXR[n]||[];__g78.EXR[n].unshift(()=>[icon('anchor',2),L(`${ISLE[id].th}เชื่อมกับแผ่นดิน · เดินไปได้`,`${ISLE[id].en} joins the land · walk there`)])}}catch(e){}
+window.__g91={WO,PAIRS,CHI,PAR,border,mgCompute,mgMerge,mgStart,mgPending,ensureScene,withScene,xfer,mgRoute,routeG,reachG,actPairs,isMg,maskOf,ovDraw,ovWorld,genSea,isleLayout,NODOCK,NBV,
+  get XW(){return XW},get SO(){return SO},seaPos,edgeTiles,camExt,MG,drift,openSea:()=>openSea(),get seaDirty(){return seaDirty}};
+}
+
+/* ===== a92 ฉากจบ: ทุกเกาะเชื่อมกัน → ขอบคุณ → เลือกอยู่ต่อ/กลับบ้าน → ฉากกลับบ้าน → เครดิต (เซฟยังอยู่) ===== */
+{
+const XB={on:false,saved:null,after:null};
+const XTH=()=>[
+ {k:'xglow',d:7,c:['เก้าเกาะกลับมาเป็นแผ่นดินเดียวกัน… เวทมนตร์ไหลกลับไปทั่วดินแดนมหัศจรรย์','The nine islands are one land again… magic flows through the whole Land of Wonders']},
+ {k:'xfriends',d:8,c:['ทุกคนมารวมกัน… "ขอบคุณนะ ที่ทำให้ดินแดนของเรากลับมามีชีวิตอีกครั้ง"','Everyone gathers… "Thank you for bringing our land back to life"']},
+ {k:'xpixie',d:7,c:['Pixie: "ตอนนี้เวทมนตร์มีพอจะส่งเธอกลับบ้านแล้วนะ… เธออยากกลับไหม?"','Pixie: "Now there\'s magic enough to send you home… do you want to go?"']}];
+const XHOME=()=>[
+ {k:'xbye',d:8,c:['ทุกคนยิ้มทั้งน้ำตา… "ไม่ต้องห่วงนะ เราจะดูแลดินแดนนี้ให้ดีที่สุด"','Everyone smiles through their tears… "Don\'t worry, we\'ll take good care of this land"']},
+ {k:'xlight',d:7,c:['เวทมนตร์ของทั้งดินแดน ห่อตัวเธอไว้อย่างอบอุ่น… เหมือนครั้งที่ส่งแมรี่กลับบ้าน','The magic of the whole land wraps around you, warm and bright… just as it once sent Mary home']},
+ {k:'xroom',d:7,c:['พอลืมตาอีกที… เธอก็อยู่ในห้องนอนของตัวเอง แสงเช้าส่องเข้ามาทางหน้าต่าง','When you open your eyes… you are in your own bedroom, with morning light at the window']},
+ {k:'xbook',d:8,c:['ในหนังสือ "แฟรี่และดินแดนมหัศจรรย์"… มีหน้าใหม่เพิ่มขึ้นมาหนึ่งหน้า','In "Fairies and the Land of Wonders"… there is one new page']},
+ {k:'xcred',d:28,c:['','']},
+ {k:'xfin',d:8,c:['','']}];
+const allMg=()=>!!(S&&S.mg&&Object.keys(__g91.CHI).every(k=>S.mg[k]));
+const friends=()=>{const ids=Object.keys(NPCH).filter(id=>{try{return !!NPCH[id].img()}catch(e){return false}});const met=ids.filter(id=>{try{return npMet(id)}catch(e){return false}});return (met.length>=3?met:ids).slice(0,10)};
+function xPlay(list,done){if(INTRO.on||XB.on)return false;XB.on=true;XB.fr=friends();try{INTRO.el&&(INTRO.el.querySelector('.itx').dataset.k='')}catch(e){}
+  XB.saved=ISC.splice(0,ISC.length,...list);
+  introStart(()=>{ISC.splice(0,ISC.length,...XB.saved);try{INTRO.el.querySelector('.itx').dataset.k=''}catch(e){}XB.on=false;try{hud()}catch(e){}done&&done()});return true}
+// ฉากขอบคุณ แล้วให้เลือก
+function endingStart(){if(!S||INTRO.on||XB.on||(__g91.MG&&__g91.MG.on))return;
+  xPlay(XTH(),()=>{S.endSeen=1;save();setTimeout(endChoice,500)})}
+function endChoice(){dialog(`<div class="found"><small>Pixie</small><b>${L('อยากกลับบ้านไหม?','Do you want to go home?')}</b><p>${L('เวทมนตร์ของดินแดนกลับมาครบแล้ว จะกลับไปหาพ่อกับแม่ หรือจะอยู่ที่นี่ต่ออีกหน่อยก็ได้นะ<br><small>เลือกแบบไหน เซฟก็ยังอยู่ครบ</small>','The land\'s magic is whole again. You can go home to Mum and Dad, or stay here a little longer<br><small>Either way, your save is kept</small>')}</p></div>`,
+  [[L('อยู่ต่อ','Stay'),'w',()=>setTimeout(endStay,200)],[L('กลับบ้าน','Go home'),'y',()=>setTimeout(endHome,200)]])}
+function endStay(){S.endChoice='stay';save();
+  try{pxSay([L('ดีใจจัง! งั้นเราอยู่ด้วยกันต่อนะ','Yay! Then let\'s stay together'),L('ถ้าวันไหนอยากกลับบ้าน แตะฉันแล้วบอกได้เสมอนะ','If you ever want to go home, just tap me and tell me')])}catch(e){}}
+function endHome(){xPlay(XHOME(),()=>{S.endChoice='home';S.endDone=(S.endDone||0)+1;save();
+  setTimeout(()=>{try{pxSay([L('…เธอกลับมาแล้ว! หนังสือเล่มนั้นพาเธอมาหาเราได้ทุกเมื่อนะ','…You\'re back! That book can bring you to us any time'),L('ดินแดนมหัศจรรย์ยังรอเธออยู่เสมอ มาเล่นด้วยกันต่อเถอะ','The Land of Wonders is always waiting for you. Let\'s keep playing together')])}catch(e){}},700)})}
+// แตะ Pixie หลังดูฉากจบแล้ว: ถามว่าจะกลับบ้านไหม
+{const gt0=gatherTap;gatherTap=function(tx,ty){try{if(S&&S.endSeen&&pxMet()&&PXF.on&&SCN!=='sea'&&!dlgOpen&&!INTRO.on&&Math.abs(Math.floor(PXF.x/TS)-tx)<=0&&Math.abs(Math.floor((PXF.y+4)/TS)-ty)<=1){
+  dialog(`<div class="found"><small>Pixie</small><b>${L('มีอะไรให้ช่วยไหม?','Need anything?')}</b></div>`,[[L('คุยเล่น','Chat'),'w',()=>setTimeout(()=>pxSay([pxHint()]),150)],[L('อยากกลับบ้าน','Go home'),'y',()=>setTimeout(endHome,200)]]);return true}}catch(e){}return gt0(tx,ty)}}
+// ทุกเกาะเชื่อมแล้วแต่ยังไม่เคยดูฉากจบ (เช่น ปิดเกมกลางคัน) → รอให้ว่างแล้วเล่น
+let XW=0;setInterval(()=>{try{if(!S||S.endSeen||!allMg()||S.creating||!S.isleLocked||INTRO.on||XB.on||__g91.MG.on||CUT.on||fading||SCN==='sea'){XW=0;return}
+  if(dlgOpen||(NIGHT&&NIGHT.on)||$('shade').classList.contains('on')){XW=0;return}if(++XW>=8){XW=0;endingStart()}}catch(e){}},1000);
+{const is0=inSnd;inSnd=function(k){if(!XB.on||k[0]!=='x')return is0(k);if(!AC||!S.sound)return;
+  if(k==='xglow')[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.9,'sine',.03,.3+i*.22));
+  else if(k==='xfriends'){[392,523,659,784].forEach((f,i)=>tone(f,.5,'triangle',.035,.4+i*.18));[659,784,1047].forEach((f,i)=>tone(f,.6,'sine',.03,1.6+i*.18))}
+  else if(k==='xpixie')[1175,1319,1568].forEach((f,i)=>tone(f,.4,'sine',.03,.5+i*.15));
+  else if(k==='xbye')[523,494,440,392].forEach((f,i)=>tone(f,1.1,'sine',.035,.3+i*.7));
+  else if(k==='xlight'){tone(262,5,'sine',.04,.2,523);[784,988,1175,1319,1568,1976,2349].forEach((f,i)=>tone(f,.6,'sine',.025,1+i*.55))}
+  else if(k==='xroom')[659,784,988].forEach((f,i)=>tone(f,.5,'triangle',.03,.8+i*.25));
+  else if(k==='xbook')[523,659,784,1047].forEach((f,i)=>tone(f,.9,'sine',.035,.6+i*.3));
+  else if(k==='xcred'){const m=[523,587,659,784,659,587,523,440,392,440,523,587,523,0,659,784,880,784,659,587,659,523];m.forEach((f,i)=>{if(f)tone(f,.55,'sine',.03,.5+i*.6)});m.forEach((f,i)=>{if(f&&i%2===0)tone(f/2,1,'triangle',.02,.5+i*.6)})}
+  else if(k==='xfin')[523,659,784,1047].forEach((f,i)=>tone(f,1.4,'sine',.03,.3+i*.12))}}
+{const id0=introDraw;introDraw=function(){const s=ISC[INTRO.i];if(!s||s.k[0]!=='x'||!XB.on)return id0();xDraw(s)}}
+function credits(){const pn=(S.pet&&S.pet.name)||'',out=[['h',L('สวนจิ๋ว','Tiny Garden')],['s',L('แฟรี่และดินแดนมหัศจรรย์','Fairies and the Land of Wonders')],['g'],
+  ['t',L('ออกแบบเกมและเรื่องราว','Game design & story')],['n','Pasakorn'],['g'],['t',L('ตัวละคร','Cast')],['n','Pixie'],['n',L('แมรี่','Mary')]];
+  if(pn)out.push(['n',pn]);for(const id in NPCH){const d=NPCH[id];if(d&&d.th)out.push(['n',L(d.th,d.en)])}
+  out.push(['g'],['t',L('และ','and')],['n',L('ผู้คน สัตว์ และแฟรี่ทุกตน','All the people, animals and fairies')],['g'],['t',L('ขอบคุณเป็นพิเศษ','Special thanks')],['n',L('ทุกคนที่มาเล่นสวนจิ๋ว','Everyone who played Tiny Garden')],['g'],['g'],['h',L('ขอบคุณที่เล่นนะ','Thank you for playing')]);return out}
+function xDraw(s){const b=INTRO.c,W=INTRO.W,H0=INTRO.H,oy=(H0-240)>>1,t=INTRO.t,ox=(W-160)>>1,R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  b.imageSmoothingEnabled=false;b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.clearRect(0,0,W,H0);
+  const big=(sp,x,y,k)=>sp&&b.drawImage(sp,Math.round(x),Math.round(y),sp.width*k,sp.height*k),F=c=>R(0,-oy,W,H0,c),
+    stars=y1=>{for(const [u,v,p] of INTRO.stars){const tw=Math.sin(t*2.5+p)>.6;R(u*W,-oy+v*(y1+oy),1,1,tw?'#fff6c8':'#9aa6d8')}},
+    spark=(x,y,r,n,sd)=>{for(let k=0;k<n;k++){const a=k*2.4+sd,ph=(t*.5+k*.137)%1,rr=r*(.3+.7*((k*.618)%1));const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr*.8-ph*18;b.globalAlpha=Math.sin(ph*Math.PI);R(px,py,1,1,['#fff6b0','#ffd6f0','#c8f0ff','#ffffff'][k%4]);if(k%4===0){R(px-1,py,3,1,'#fffbe0');R(px,py-1,1,3,'#fffbe0')}}b.globalAlpha=1},
+    fairy=(x,y,k)=>{pxGlow(b,x+3*k,y+3*k,10*k,.6);if(k===1)pxBody(b,Math.round(x),Math.round(y),Math.sin(t*16)>0);else{b.save();b.translate(Math.round(x),Math.round(y));b.scale(k,k);pxBody(b,0,0,Math.sin(t*14)>0);b.restore()}},
+    FT=(tx,x,y,sz,bo,c)=>{let z=sz;do{b.font=(bo?'bold ':'')+z+'px Mali,sans-serif'}while(b.measureText(tx).width>W-8&&--z>5);b.fillStyle=c;b.fillText(tx,x,y)},
+    petS=()=>{try{return sitSpr(BREED[S.pet.breed]||BREEDS[0])}catch(e){return PETS.d2}},
+    row=(gy,k,wave)=>{const fr=XB.fr||[],n=fr.length,sp=Math.min(30,(W-20)/Math.max(1,n));fr.forEach((id,i)=>{const im=NPCH[id].img(),x=W/2+(i-(n-1)/2)*sp-im.width*k/2,hop=wave?Math.max(0,Math.sin(t*4+i*1.3))*4:Math.max(0,Math.sin(t*3+i))*2;big(im,x,gy-im.height*k-hop,k)})};
+  if(s.k==='xglow'){const g9=window.__g91,w=g9.ovWorld(null),sc=Math.max(1,Math.floor(Math.min(W/w.c.width,H0/w.c.height))),cx=w.x0+w.c.width/2,cy=w.y0+w.c.height/2;
+    const pos=g9.ovDraw(b,W,H0,cx,cy,sc,null,t);const pu=.5+.5*Math.sin(t*2);b.globalAlpha=.25+.15*pu;pxGlow(b,W/2,H0/2,Math.max(W,H0)*.45,.5);b.globalAlpha=1;
+    for(const k in pos){const q=pos[k],z=ISZ[k];if(!z)continue;spark(W/2+(q[0]+z[0]/4-cx)*sc,H0/2+(q[1]+z[1]/4-cy)*sc,z[0]/4*sc,12,k.length)}
+    for(let i=0;i<30;i++){const a=(t*.35+i/30)%1;b.globalAlpha=Math.sin(a*Math.PI)*.8;R((i*53)%W,H0-a*H0,1,2,RB7[i%6])}b.globalAlpha=1}
+  else{b.translate(0,oy);
+  if(s.k==='xfriends'||s.k==='xbye'){const sun=s.k==='xbye';const gr=b.createLinearGradient(0,-oy,0,170);gr.addColorStop(0,sun?'#3a2a5a':'#5a8fd8');gr.addColorStop(1,sun?'#f39a6a':'#bfe6ff');b.fillStyle=gr;b.fillRect(0,-oy,W,170+oy);
+    if(sun){b.globalAlpha=.9;pxGlow(b,W/2,150,40,.6);b.globalAlpha=1;R(W/2-14,138,28,12,'#ffd08a')}
+    R(0,150,W,30,sun?'#3f6f9a':'#3f8cc2');for(let i=0;i<14;i++){const x=((i*41+t*6)%(W+20))-10;R(x,156+(i*7)%20,6,1,sun?'#f6b98a':'#8fd3ff')}
+    R(0,176,W,H0,'#e9d49a');R(0,176,W,2,'#f7e7b8');R(0,200,W,H0,'#7ccf6a');R(0,200,W,2,'#9ce07e');
+    row(212,2,!sun);const kx=W/2-KID.d0.width,ky=236-KID.d0.height*2;
+    if(sun){b.globalAlpha=.5+.3*Math.sin(t*3);pxGlow(b,W/2,ky+10,26,.6);b.globalAlpha=1}
+    big(sun?KID.u0:KID.d0,kx,ky+(sun?0:-Math.round(Math.max(0,Math.sin(t*5))*2)),2);const ps=petS();big(ps,W/2+12,236-ps.height*2,2);fairy(W/2-28,ky-18+Math.round(Math.sin(t*3)*3),1);
+    if(!sun){for(let i=0;i<26;i++){const a=(t*.4+i/26)%1;R((i*37+Math.sin(t+i)*6)%W,-oy+a*(200+oy),2,2,['#ff9ccf','#ffd75e','#8fe3ff','#9ce07e','#ffffff'][i%5])}}
+    else{for(let i=0;i<8;i++){const a=(t*.35+i/8)%1;b.globalAlpha=Math.sin(a*Math.PI);const hx=20+((i*61)%(W-40)),hy=190-a*120;R(hx,hy,2,2,'#ff7aa8');R(hx+3,hy,2,2,'#ff7aa8');R(hx,hy+1,5,2,'#ff7aa8');R(hx+1,hy+3,3,1,'#ff7aa8');R(hx+2,hy+4,1,1,'#ff7aa8')}b.globalAlpha=1}}
+  else if(s.k==='xpixie'){F('#0d1230');stars(240);const fx=W/2-10,fy=86+Math.round(Math.sin(t*2.4)*4);pxGlow(b,fx+10,fy+9,34,.7);b.save();b.translate(fx,fy);b.scale(3,3);pxBody(b,0,0,Math.sin(t*14)>0);b.restore();
+    spark(fx+10,fy+10,40,22,1);big(KID.u0,W/2-KID.u0.width*1.5,236-KID.u0.height*3,3)}
+  else if(s.k==='xlight'){F('#120c2a');stars(240);const p=Math.min(1,t/s.d),cx=W/2,cy=150;b.globalAlpha=Math.min(1,.3+p);pxGlow(b,cx,cy-10,30+p*60,.7);b.globalAlpha=1;
+    big(KID.d0,cx-KID.d0.width*1.5,cy+20-KID.d0.height*3,3);
+    for(let i=0;i<60;i++){const a=i*.61+t*(1.2+p*2),r=(10+(i%12)*4)*(1-p*.4),h=((t*30+i*9)%140);b.globalAlpha=.85;R(cx+Math.cos(a)*r,cy+20-h*(.4+p)+Math.sin(a)*r*.3,1.5,1.5,RB7[i%6])}b.globalAlpha=1;
+    fairy(cx+24+Math.cos(t*2)*20,cy-40+Math.sin(t*2)*8,1);
+    if(t>s.d-1.8){b.globalAlpha=Math.min(1,(t-(s.d-1.8))/1.2);F('#fffbe8');b.globalAlpha=1}}
+  else if(s.k==='xroom'){F('#f3e2c8');R(0,170,W,H0,'#c9a27a');for(let x=0;x<W;x+=8)R(x,170,1,H0,'#b98f68');
+    const wx=ox+92,wy=40;R(wx,wy,56,52,'#8a6a4a');R(wx+4,wy+4,48,44,'#9fd8ff');R(wx+6,wy+30,44,18,'#bfe6ff');pxGlow(b,wx+40,wy+14,14,.6);R(wx+37,wy+11,6,6,'#fff3b0');R(wx+27,wy+4,2,44,'#8a6a4a');R(wx+4,wy+25,48,2,'#8a6a4a');
+    b.globalAlpha=.25;b.fillStyle='#fff6c8';b.beginPath();b.moveTo(wx+4,wy+48);b.lineTo(wx+52,wy+48);b.lineTo(wx+30,170);b.lineTo(wx-40,170);b.fill();b.globalAlpha=1;
+    R(ox+40,140,112,30,'#a0603a');R(ox+40,128,22,14,'#f3efe6');big(KID.d0,ox+52,114,2);R(ox+44,148,104,22,'#6f8fd8');for(let x=44;x<148;x+=10)R(ox+x,148,5,22,'#7e9de0');
+    R(ox+62,140,22,11,'#fff7e8');R(ox+72,140,2,11,'#c9b89a');const ps=petS();big(ps,ox+112,146-ps.height*2+4,2);
+    if(Math.sin(t*1.3)>.7)spark(ox+73,140,8,6,2)}
+  else if(s.k==='xbook'){F('#2a2230');R(ox+8,54,144,116,'#7a4a2a');R(ox+12,58,66,108,'#fbf3df');R(ox+82,58,66,108,'#fbf3df');R(ox+78,58,4,108,'#d8c9a8');
+    try{const w=window.__g91.ovWorld(null),k=Math.min(58/w.c.width,90/w.c.height);b.imageSmoothingEnabled=true;b.drawImage(w.c,ox+45-w.c.width*k/2,112-w.c.height*k/2,w.c.width*k,w.c.height*k);b.imageSmoothingEnabled=false}catch(e){}
+    const pg=Math.min(1,t/1.6);R(ox+86,64,58,62,'#bfe6ff');R(ox+86,108,58,18,'#7ccf6a');big(KID.d0,ox+100,124-KID.d0.height*2,2);const ps=petS();big(ps,ox+118,124-ps.height,1);fairy(ox+124,78+Math.round(Math.sin(t*3)*2),1);
+    if(pg<1){R(ox+86,64+62*pg,58,62*(1-pg),'#fbf3df')}for(let y=134;y<160;y+=6)R(ox+88,y,(y%18?54:38),2,'#b9a98e');
+    if(t>3)spark(ox+115,96,40,16,3)}
+  else if(s.k==='xcred'){F('#14102a');stars(240);const L0=credits(),sp=(L0.length*16+H0+20)/(s.d-1.5);let y=H0-oy-(t*sp);b.textAlign='center';
+    for(const [ty,tx] of L0){if(ty==='g'){y+=14;continue}if(y>-oy-20&&y<H0-oy+20){if(ty==='h')FT(tx,W/2,y,15,1,'#fff6c8');else if(ty==='s')FT(tx,W/2,y,9,0,'#ffd6f0');else if(ty==='t')FT(tx,W/2,y,9,0,'#a8b0d8');else FT(tx,W/2,y,11,1,'#ffffff')}y+=ty==='h'?22:ty==='t'?13:16}
+    b.textAlign='left';fairy(W-30+Math.sin(t*.8)*6,40+Math.sin(t*1.6)*10-oy*0,1)}
+  else if(s.k==='xfin'){F('#1a1530');stars(240);b.textAlign='center';FT(L('จบ','The End'),W/2,80,18,1,'#fff6c8');FT(L('ดินแดนมหัศจรรย์ยังรอเธออยู่เสมอ','The Land of Wonders is always waiting for you'),W/2,98,9,0,'#c8d0f0');
+    const ps=petS();big(ps,W/2-ps.width,150,2);big(KID.d0,W/2-26-KID.d0.width,170-KID.d0.height*2+4,2);fairy(W/2+24,128+Math.round(Math.sin(t*3)*2),1);
+    if(t>2){b.globalAlpha=Math.min(1,(t-2)/1);FT(L('เซฟยังอยู่ครบ · แตะเพื่อกลับไปเล่นต่อ','Your save is kept · tap to keep playing'),W/2,206,8,0,'#a8b0d8')}b.globalAlpha=1;b.textAlign='left'}}
+  b.setTransform(1,0,0,1,0,0);const fi=Math.min(1,t/.8),fo=Math.min(1,Math.max(0,(s.d-t)/.6));if(fi<1){b.globalAlpha=1-fi;R(0,0,W,H0,s.k==='xroom'?'#fffbe8':'#000');b.globalAlpha=1}if(s.k!=='xfin'&&s.k!=='xlight'&&fo<1){b.globalAlpha=1-fo;R(0,0,W,H0,'#000');b.globalAlpha=1}}
+window.endingStart=endingStart;
+window.__g92={endingStart,endChoice,endStay,endHome,XB,credits,xPlay};
+}
+
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
