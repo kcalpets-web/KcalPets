@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m51';
+const VER='2.0.0-m52';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4360,7 +4360,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['spirit',['ต้นไม้วิญญาณทุกเกาะ 9 ต้น: แตะแล้ว Pixie จะปลุกให้ · ปลุกต้นที่เกาะบ้านแล้ว Pixie จะมาเล่าข่าวทุกเช้า (เควส ผักสุก กล่องเกยหาด สัตว์ที่ต้องการความช่วยเหลือ) · ยิ่งปลุกมาก ยิ่งรู้ข่าวจากเกาะอื่นมาก','Spirit trees on all 9 islands: tap one and Pixie wakes it · Wake the one at home and Pixie brings you the news every morning (quests, ripe crops, washed-up crates, animals in need) · The more you wake, the more news from other islands']],['wool',['บทที่ 8 ดาวเหนือ: ทอผ้าขนสัตว์ ทำเสื้อกันหนาว เตรียมเสบียง ขึ้นเกาะดาวเหนือ แล้วส่องกล้องดูดาว','Chapter 8, The North Star: weave wool cloth, make a warm coat, pack provisions, land on North Star Isle and look through the telescope']],['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
+const NEWS=[['f_romelet',['หัวใจเพื่อน: แตะบรอม (คนแคระช่างตีเหล็ก) เพื่อคุยและให้ของขวัญได้วันละครั้ง · ความสนิทสรุปทุกเช้า หัวใจขึ้นแล้วได้เควสใหม่ · หัวใจดวงที่ 4 มีเรื่องที่บรอมอยากเล่า','Friendship hearts: tap Brom (the blacksmith dwarf) to chat and give a gift once a day · Friendship is tallied each morning, and each new heart brings a new quest · At heart 4 Brom has a story to tell']],['spirit',['ต้นไม้วิญญาณทุกเกาะ 9 ต้น: แตะแล้ว Pixie จะปลุกให้ · ปลุกต้นที่เกาะบ้านแล้ว Pixie จะมาเล่าข่าวทุกเช้า (เควส ผักสุก กล่องเกยหาด สัตว์ที่ต้องการความช่วยเหลือ) · ยิ่งปลุกมาก ยิ่งรู้ข่าวจากเกาะอื่นมาก','Spirit trees on all 9 islands: tap one and Pixie wakes it · Wake the one at home and Pixie brings you the news every morning (quests, ripe crops, washed-up crates, animals in need) · The more you wake, the more news from other islands']],['wool',['บทที่ 8 ดาวเหนือ: ทอผ้าขนสัตว์ ทำเสื้อกันหนาว เตรียมเสบียง ขึ้นเกาะดาวเหนือ แล้วส่องกล้องดูดาว','Chapter 8, The North Star: weave wool cloth, make a warm coat, pack provisions, land on North Star Isle and look through the telescope']],['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
  ['book',['ป้ายเควสไม่บังการแตะแล้ว · ตอนเดินป้ายจะแคบลงและแตะทะลุได้ · ตอนหยุด แตะหัวข้อเพื่อย่อ/ขยาย','The quest card no longer blocks your taps · it shrinks and lets taps through while you walk · tap its title to fold or unfold']],
  ['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
  ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
@@ -5931,6 +5931,125 @@ setInterval(()=>{try{if(!S||!pxMet()||!SPI.includes(SCN)||spOn(SCN)||dlgOpen||CU
   if(Math.hypot(p[0]*TS+8-P.x,p[1]*TS+8-P.y)<TS*6){s.h[SCN]=1;save();pxToast(L('ต้นไม้ต้นนั้นมีอะไรแปลก ๆ… ลองแตะดูสิ ฉันช่วยปลุกได้นะ','That little tree feels special… tap it, I can wake it up'),5200)}}catch(e){}},1200);
 {const ni=newsIcon;newsIcon=function(k){if(k==='spirit'&&OS.spiritA)return bigURL(OS.spiritA,2);return ni(k)}}
 window.__g85={SPT,spS,spTap,spNews,spPlace,spSpot,SPI,O_SPIRIT};
+/* ===== a86 · หัวใจ NPC (เริ่มที่บรอม) · หัวใจมาก่อน เควสตามมา · สรุปทุกเช้าผ่านข่าวเช้า Pixie ===== */
+// S.hr[id]={p:ความสนิท,h:หัวใจ,qd:{ข้อ:1},t:วันที่คุย,g:วันที่ให้ของ,c4:0|1|2,sd:dawnIdx ที่สรุป} · หัวใจ 1–3 ของบรอม = เควสบทที่ 1 (เจอ/ให้อาหาร/เต็นท์)
+const HR_NEED=10,HR_TALK=2,HR_GIFT=2,HR_LIKE=5,HR_QUEST=4;
+const NPCH={d1:{th:'บรอม',en:'Brom',role:['คนแคระช่างตีเหล็ก','The blacksmith dwarf'],like:['f_romelet','f_fsoup','charcoal','f_pancake','f_smoked'],
+  img:()=>DWS.d0,
+  base:()=>{const s=dwS('d1');return s.home?3:s.fed?2:s.met?1:0},
+  where:()=>dwS('d1').home?L('เต็นท์คนแคระบนเกาะบ้าน','the dwarf tent on your home island'):L('บึงบัว','Lotus Marsh'),
+  talk:[[['"ฮึ่ม… วันนี้เตาร้อนดีจริง ๆ"','"Hmph… the forge is nice and hot today."'],['"เจ้าจะมาคุยกับข้าทุกวันเลยรึ? …ก็ไม่ได้ว่าอะไรหรอกนะ"','"Coming to chat every day, are you? …Not that I mind."'],['"ของกินที่นี่อร่อยกว่าบึงตั้งเยอะ"','"The food here beats the marsh by a mile."']],
+    [['"ข้าตีเหล็กมาตั้งแต่ตัวเท่าค้อนนี่แหละ"','"I\'ve been at the anvil since I was the size of this hammer."'],['"เสียงค้อนกระทบทั่ง… ฟังแล้วใจสงบ"','"The ring of hammer on anvil… it calms the heart."'],['"เจ้านี่ก็ใช้ได้นะ ไม่เหมือนที่ข้าคิดไว้เลย"','"You\'re all right, you know. Not what I expected."']]],
+  q:{3:{t:['สร้างเต็นท์คนแคระ','Build the dwarf tent'],legacy:1},
+    4:{t:['บรอมไม่ได้ตีเหล็กมานาน · หาเศษเหล็ก 5','Brom hasn\'t forged in ages · bring 5 scrap iron'],need:{scrap:5},
+       ask:['"มือข้ามันคันไปหมดแล้ว! ไม่ได้ตีเหล็กมานานเกินไป หาเศษเหล็กมาให้ข้าสัก 5 ชิ้นได้ไหม?"','"My hands are itching! It\'s been far too long since I forged anything. Could you find me 5 bits of scrap iron?"'],
+       done:['"เหล็กดีนี่! ฟังเสียงมันสิ เดี๋ยวข้าจะตีให้ดู"','"Good iron! Listen to it ring. I\'ll show you what I can do."']},
+    5:{t:['เตาต้องร้อนจัด · เอาถ่าน 6 มาให้','The forge needs to be hot · bring 6 charcoal'],need:{charcoal:6},
+       ask:['"เหล็กพร้อมแล้ว แต่เตาไม่ร้อนพอ ถ่านสัก 6 ก้อนน่าจะทำให้มันลุกโชน"','"The iron\'s ready, but the forge isn\'t hot enough. Six charcoal should get it roaring."'],
+       done:['"ฮ่า! ดูเปลวนั่นสิ! ขอบใจนะเจ้าหนู"','"Ha! Look at that flame! Thank you, little one."']}}}};
+const hrIds=()=>Object.keys(NPCH);
+function hrS(id){S.hr=S.hr||{};const s=S.hr[id]=S.hr[id]||{p:0,h:0,qd:{}};const b=NPCH[id].base();if(s.h<b)s.h=b;s.qd=s.qd||{};return s}
+const hrNm=id=>L(NPCH[id].th,NPCH[id].en);
+// เควสที่ค้าง: ข้อที่ตรงกับหัวใจปัจจุบัน และยังไม่เสร็จ
+function hrQ(id){const s=hrS(id),N=NPCH[id];if(s.h===2&&!dwS('d1').home&&id==='d1')return {n:3,q:N.q[3]};const q=N.q[s.h];if(q&&!q.legacy&&!s.qd[s.h])return {n:s.h,q};return null}
+const hrHas=q=>Object.keys(q.need||{}).every(m=>inv(m)>=q.need[m]);
+function hrAdd(id,n){const s=hrS(id);s.p=Math.min(HR_NEED,(s.p||0)+n);save()}
+// ภาพหัวใจ 9×8
+const HRS={};{const R=[".kk...kk.","krrk.krrk","krwrkrrrk","krrrrrrrk",".krrrrrk.","..krrrk..","...krk...","....k...."];
+  HRS.full=spr(R,Object.assign({},PAL,{k:'#4a3428',r:'#ef5b63',w:'#fff8ef'}));HRS.part=spr(R,Object.assign({},PAL,{k:'#4a3428',r:'#f7b7bd',w:'#fde3e5'}));HRS.none=spr(R,Object.assign({},PAL,{k:'#b8a48c',r:'#efe4d2',w:'#efe4d2'}))}
+function hrRow(id,sm){const s=hrS(id),u=k=>bigURL(HRS[k],3);return `<div class="hrow${sm?' sm':''}">`+Array.from({length:10},(_,i)=>`<img src="${i<s.h?u('full'):(i===s.h&&s.p>0)?u('part'):u('none')}" alt="">`).join('')+`</div>`}
+{const st=document.createElement('style');st.textContent=`.hrow{display:flex;gap:3px;justify-content:center;margin:6px 0 2px}.hrow img{width:24px;height:22px;image-rendering:pixelated}.hrow.sm img{width:18px;height:16px}.hbar{height:8px;border-radius:4px;background:#efe4d2;border:2px solid #4a3428;margin:4px 18px;overflow:hidden}.hbar i{display:block;height:100%;background:#ef5b63}.hsm{font-size:12px;color:#8a7a66}.hacts{display:flex;flex-direction:column;gap:6px;margin-top:10px}.hact{display:flex;align-items:center;gap:8px;border:2px solid #4a3428;border-radius:10px;padding:6px 10px;background:#fff8ef;text-align:left;font-size:14px;cursor:pointer}.hact img{width:28px;height:28px;image-rendering:pixelated;flex:none}.hact.dn{opacity:.55;cursor:default}.hact.go{background:#eaf7d8}.hact b{display:block}.hact small{color:#8a7a66}.ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;max-height:46vh;overflow:auto;padding:6px 6px 2px 0}.ggrid div{border:2px solid #4a3428;border-radius:8px;background:#fff8ef;padding:4px 2px;position:relative;font-size:11px;cursor:pointer;line-height:1.2}.ggrid img{width:32px;height:32px;image-rendering:pixelated;display:block;margin:0 auto}.ggrid .lv{position:absolute;top:-6px;right:-6px;width:18px;height:16px}.ggrid em{position:absolute;left:3px;top:2px;font-style:normal;font-size:10px;color:#8a7a66}`;document.head.appendChild(st)}
+const dlgX=()=>{const el=$('dlg');el.classList.remove('on');dlgOpen=false;if(!sheetKind)$('shade').classList.remove('on')};
+const hrIcon=k=>{try{return MAT[k]?matIcon(k,3):ITEM[k]?iconOf(k,3):''}catch(e){return ''}};
+const hrName=k=>nm(MAT[k]||ITEM[k]||{th:k,en:k});
+// หน้าคุย
+function hrOpen(id){const N=NPCH[id],s=hrS(id),di=dayIdx();
+  if(s.c4===1)return hrCut4(id,()=>hrOpen(id));
+  const talked=s.t===di,gifted=s.g===di,Q=hrQ(id),pct=Math.round(100*(s.p||0)/HR_NEED),full=s.p>=HR_NEED;
+  const nextQ=N.q[s.h+1];
+  let sub;if(Q)sub=full?L(`ความสนิทเต็มแล้ว · หัวใจดวงที่ ${s.h+1} ขึ้นหลังทำเควสเสร็จ`,`Friendship full · heart ${s.h+1} comes after the quest`):L('ทำเควสให้เสร็จก่อน หัวใจถึงจะขึ้น','Finish the quest before the next heart');
+  else if(s.h>=10)sub=L('สนิทกันที่สุดแล้ว','Best friends');
+  else if(!nextQ&&s.h>=3)sub=L(`เรื่องต่อไปของ${hrNm(id)} เร็ว ๆ นี้`,`More of ${hrNm(id)}'s story soon`);
+  else sub=full?L(`หัวใจดวงที่ ${s.h+1} · สรุปพรุ่งนี้เช้า`,`Heart ${s.h+1} · tallied tomorrow morning`):L(`หัวใจดวงที่ ${s.h+1} · คุยและให้ของขวัญทุกวัน`,`Heart ${s.h+1} · chat and give gifts every day`);
+  const tl=N.talk[s.h>=4?1:0],line=tl[(di+s.h)%tl.length];
+  let qrow='';if(Q){const q=Q.q;if(q.legacy)qrow=`<div class="hact go" data-hr="tent"><img src="${matIcon('dtent',3)}" alt=""><div><b>${L('เควส: ','Quest: ')+L(...q.t)}</b><small>${L('เปิดสมุดสร้าง','Open the build book')}</small></div></div>`;
+    else{const ks=Object.keys(q.need),ok=hrHas(q);qrow=`<div class="hact${ok?' go':''}" data-hr="q"><img src="${hrIcon(ks[0])}" alt=""><div><b>${L('เควส: ','Quest: ')+L(...q.t)}</b><small>${ks.map(m=>`${hrName(m)} ${Math.min(inv(m),q.need[m])}/${q.need[m]}`).join(' · ')}${ok?L(' · แตะเพื่อส่งของ',' · tap to deliver'):''}</small></div></div>`}}
+  sfx('pop');
+  dialog(`<div class="found"><small>${N.where()}</small><img src="${bigURL(N.img(),6)}" alt=""><b>${hrNm(id)} · ${L(...N.role)}</b></div>`+hrRow(id)+`<div class="hbar"><i style="width:${pct}%"></i></div><div class="hsm">${sub}</div><div class="hacts">`+
+    `<div class="hact${talked?' dn':''}" data-hr="talk"><img src="${icon('book',3)}" alt=""><div><b>${talked?L('คุยแล้ววันนี้','Chatted today'):L('คุย','Chat')}</b><small>${talked?L(...line):L('วันละ 1 ครั้ง','Once a day')}</small></div></div>`+
+    `<div class="hact${gifted?' dn':''}" data-hr="gift"><img src="${hrIcon(N.like[0])}" alt=""><div><b>${gifted?L('ให้ของขวัญแล้ววันนี้','Gift given today'):L('ให้ของขวัญ','Give a gift')}</b><small>${L('วันละ 1 ครั้ง','Once a day')}</small></div></div>`+qrow+`</div>`,[[L('ปิด','Close'),'y',null]]);
+  const el=$('dlg');el.querySelectorAll('[data-hr]').forEach(r=>r.onclick=()=>{const k=r.dataset.hr;
+    if(k==='talk'){if(talked)return;s.t=di;hrAdd(id,HR_TALK);sfx('pop');dlgX();setTimeout(()=>{hrOpen(id);toast(L(...line),3000)},120)}
+    else if(k==='gift'){if(gifted)return;dlgX();setTimeout(()=>hrGift(id),120)}
+    else if(k==='tent'){dlgX();setTimeout(()=>gbOpen('dtent'),120)}
+    else if(k==='q'){const q=Q&&Q.q;if(!q)return;if(!hrHas(q)){dlgX();setTimeout(()=>dialog(`<div class="found"><img src="${bigURL(N.img(),6)}" alt=""><b>${hrNm(id)}</b><p>${L(...q.ask)}</p></div>`,[[t('ok'),'y',()=>hrOpen(id)]]),120);return}
+      for(const m in q.need)addInv(m,-q.need[m]);s.qd[Q.n]=1;hrAdd(id,HR_QUEST);sfx('found');dlgX();
+      for(let k=0;k<10;k++)part('spark',P.x+(Math.random()-.5)*30,P.y-14-Math.random()*16,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.7});
+      setTimeout(()=>dialog(`<div class="found"><img src="${bigURL(N.img(),6)}" alt=""><b>${L('เควสเสร็จแล้ว!','Quest complete!')}</b><p>${L(...q.done)}</p><p><small>${N.q[s.h+1]?L('หัวใจดวงถัดไปจะสรุปตอนเช้า','The next heart is tallied in the morning'):L(`เรื่องต่อไปของ${hrNm(id)} เร็ว ๆ นี้`,`More of ${hrNm(id)}'s story soon`)}</small></p></div>`,[[t('ok'),'y',null]]),150)}})}
+// เลือกของขวัญ
+function hrGift(id){const N=NPCH[id],s=hrS(id),inv0=S.inv||{};
+  const ks=Object.keys(inv0).filter(k=>inv0[k]>0&&(MAT[k]||ITEM[k])&&hrIcon(k)).sort((a,b)=>(N.like.includes(b)?1:0)-(N.like.includes(a)?1:0));
+  if(!ks.length){dialog(`<div class="found"><b>${L('ไม่มีของในกระเป๋า','Your bag is empty')}</b></div>`,[[t('ok'),'y',()=>hrOpen(id)]]);return}
+  dialog(`<div class="found"><small>${L('ของขวัญถึง','A gift for ')+hrNm(id)}</small><b>${L('เลือกของ 1 ชิ้น','Pick one thing')}</b></div><div class="hsm">${L(`หัวใจแดง = ของที่${hrNm(id)}ชอบ`,`Red heart = ${hrNm(id)} loves it`)}</div><div class="ggrid">`+
+    ks.map(k=>`<div data-gk="${k}"><em>${inv0[k]}</em><img src="${hrIcon(k)}" alt="">${N.like.includes(k)?`<img class="lv" src="${bigURL(HRS.full,2)}" alt="">`:''}${hrName(k)}</div>`).join('')+`</div>`,[[L('ยกเลิก','Cancel'),'n',()=>hrOpen(id)]]);
+  $('dlg').querySelectorAll('[data-gk]').forEach(r=>r.onclick=()=>{const k=r.dataset.gk;if(!(inv(k)>0))return;addInv(k,-1);s.g=dayIdx();const lv=N.like.includes(k);hrAdd(id,lv?HR_LIKE:HR_GIFT);dlgX();sfx(lv?'found':'pop');
+    if(lv)for(let j=0;j<8;j++)part('spark',P.x+(Math.random()-.5)*24,P.y-16-Math.random()*12,{vy:-16,life:.8});
+    setTimeout(()=>dialog(`<div class="found"><img src="${bigURL(N.img(),6)}" alt=""><b>${hrNm(id)}</b><p>${lv?L('"นี่มัน… ของโปรดข้าเลย! ขอบใจมาก ๆ นะ"','"Why, this is my favourite! Thank you so much!"'):L('"โอ้ ให้ข้าเหรอ? ขอบใจนะ"','"Oh, for me? Thank you."')}</p></div>`,[[t('ok'),'y',()=>hrOpen(id)]]),150)})}
+// สรุปหัวใจตอนเช้า (วันละครั้ง) → แถวข่าวใน S.hrNews
+function hrSum(){if(!S||!S.isleLocked)return;const di=dawnIdx();S.hrNews=S.hrNews||[];
+  for(const id of hrIds()){const s=hrS(id),N=NPCH[id];if(s.sd===di)continue;if(s.sd===undefined){s.sd=di;continue}s.sd=di;
+    if(s.h<3||s.h>=10||hrQ(id)||s.p<HR_NEED||!N.q[s.h+1])continue;
+    s.h++;s.p-=HR_NEED;if(s.h===4&&!s.c4)s.c4=1;S.hrNews.push({id,h:s.h})}
+  save()}
+setInterval(()=>{try{if(S&&S.isleLocked&&!S.creating){hrSum();if(S.hrNews&&S.hrNews.length&&!spOn('home')&&!dlgOpen&&!CUT.on&&!INTRO.on){const n=S.hrNews.shift();save();pxToast(L(`${hrNm(n.id)}สนิทกับเธอมากขึ้นแล้ว! (หัวใจ ${n.h}/10) · มีเควสใหม่ด้วยนะ`,`${hrNm(n.id)} feels closer to you! (heart ${n.h}/10) · and has a new quest`),6000)}}}catch(e){}},2000);
+{const sn=spNews;spNews=function(manual){try{hrSum()}catch(e){}sn(manual);const box=$('dlg').querySelector('.spnews');const L0=S.hrNews||[];if(!box||!L0.length||manual)return;
+  let h='';for(const n of L0){const N=NPCH[n.id],q=N.q[n.h];h+=`<div><img src="${bigURL(N.img(),2)}" alt=""><span>${L(`${hrNm(n.id)}สนิทกับเธอมากขึ้นแล้ว!`,`${hrNm(n.id)} feels closer to you!`)}</span></div>`+hrRow(n.id,1).replace('<div class="hrow sm">','<div class="hrow sm" style="justify-content:flex-start;margin-left:36px">');
+    if(q&&!q.legacy)h+=`<div><img src="${hrIcon(Object.keys(q.need)[0])}" alt=""><span><b>${L(`เควสใหม่จาก${hrNm(n.id)}: `,`New quest from ${hrNm(n.id)}: `)}</b>${L(...q.t)}</span></div>`;
+    if(n.h===4||n.h===8)h+=`<div><img src="${bigURL(HRS.full,3)}" alt=""><span>${L(`วันนี้${hrNm(n.id)}มีเรื่องอยากเล่าให้ฟัง… ไปหาที่${N.where()}นะ`,`${hrNm(n.id)} has something to tell you today… visit at ${N.where()}`)}</span></div>`}
+  box.insertAdjacentHTML('afterbegin',h);S.hrNews=[];save()}}
+// แตะบรอม: หลังให้อาหารแล้ว = หน้าหัวใจ · ที่เกาะบ้าน แตะเต็นท์คนแคระ = หน้าหัวใจ
+{const dt=dwTalk;dwTalk=function(){const s=dwS('d1');if(s.met&&s.fed)return hrOpen('d1');return dt()}}
+{const gt=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&dwHome()>0){for(const [x,y] of [[tx,ty],[tx,ty+1]]){if(!inb(x,y))continue;const o=obj(x,y),an=o===O_DTENT?[x,y]:o===O_FOOT?anchorOf(x,y):null;
+  if(an&&obj(an[0],an[1])===O_DTENT&&!bSite(an[0],an[1])){sfx('tap');if(pzGo(an[0],an[1],{k:'pz',f:'hrd1'},44))hrOpen('d1');return true}}}return gt(tx,ty)}}
+PZACT.hrd1=()=>hrOpen('d1');
+// ป้ายหัวใจลอยเหนือเต็นท์ เมื่อมีเรื่องเล่า (♥4) หรือยังไม่ได้คุยวันนี้
+{const d=drawObj11;drawObj11=function(x,y,o,list,Lt){const r=d(x,y,o,list,Lt);if(o===O_DTENT&&SCN==='home'&&!bSite(x,y)&&dwHome()>0){const s=hrS('d1');if(s.c4===1||s.t!==dayIdx()){const X=x*TS+16,Y=y*TS-14;
+  list.push([y*TS+15,()=>{const bob=Math.round(Math.sin(T*3)*1.5);ds(HRS[s.c4===1?'full':'part'],X,Y+bob)}])}}return r}}
+// ---- คัตซีน ♥4 บรอม: ค้อนของพ่อ ----
+const HSC={d1:[
+ {k:'hd1a',d:6,c:['คืนนั้น บรอมนั่งเงียบ ๆ อยู่ข้างเตา ไม่บ่นสักคำ','That night, Brom sat quietly by the forge, not grumbling once']},
+ {k:'hd1b',d:6,c:['ในมือมีค้อนเล็ก ๆ ด้ามสลักชื่อไว้สี่ชื่อ','In his hands was a little hammer, four names carved on its handle']},
+ {k:'hd1c',d:6.5,c:['"ค้อนของพ่อข้า… พ่อแบ่งให้ลูกทั้งสี่ คนละเล่ม"','"My father\'s hammer… he made one for each of his four children."']},
+ {k:'hd1d',d:7,c:['"คืนที่พายุมา เรือแตก… ข้าไม่ได้เห็นหน้าพี่น้องอีกเลย"','"The night the storm came, the boat broke apart… I never saw my brothers again."']},
+ {k:'hd1e',d:7,c:['"…ข้าไม่เคยเล่าให้ใครฟังมาก่อนเลยนะ ขอบใจที่ฟัง เจ้าหนู"','"…I\'ve never told anyone that before. Thanks for listening, little one."']}]};
+const HB={on:false,saved:null};
+function hrCut4(id,done){if(INTRO.on||HB.on)return;HB.on=true;HB.id=id;try{INTRO.el.querySelector('.itx').dataset.k=''}catch(e){}HB.saved=ISC.splice(0,ISC.length,...HSC[id]);
+  introStart(()=>{ISC.splice(0,ISC.length,...HB.saved);try{INTRO.el.querySelector('.itx').dataset.k=''}catch(e){}HB.on=false;hrS(id).c4=2;save();try{hud()}catch(e){}done&&setTimeout(done,300)})}
+{const id0=introDraw;introDraw=function(){const s=ISC[INTRO.i];if(!s||!HB.on||s.k.slice(0,2)!=='hd')return id0();hrDraw(s)}}
+function hrDraw(s){const b=INTRO.c,W=INTRO.W,H0=INTRO.H,oy=(H0-240)>>1,t=INTRO.t,ox=(W-160)>>1,R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},
+    big=(sp,x,y,k)=>b.drawImage(sp,Math.round(x),Math.round(y),sp.width*k,sp.height*k);
+  b.imageSmoothingEnabled=false;b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.clearRect(0,0,W,H0);b.translate(0,oy);
+  const night=()=>{R(0,-oy,W,H0,'#120d1c');for(const [u,v,p] of INTRO.stars){if(v<.45)R(u*W,-oy+v*(160+oy),1,1,Math.sin(t*2.5+p)>.6?'#fff6c8':'#6a6a9a')}},
+    glow=(x,y,r,a)=>{const gr=b.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(255,150,60,${a})`);gr.addColorStop(1,'rgba(255,120,40,0)');b.fillStyle=gr;b.fillRect(x-r,y-r,r*2,r*2)},
+    ground=()=>{R(0,170,W,H0,'#2a1f1a');R(0,170,W,2,'#3b2c22')},
+    forge=(x,y)=>{R(x,y-26,30,26,'#5a4a44');R(x+2,y-24,26,22,'#6e5c54');R(x+8,y-16,14,10,'#2a1a14');const f=.6+Math.sin(t*9)*.15;R(x+10,y-14,10,6,`rgba(255,${140+Math.round(f*60)},60,1)`);R(x+12,y-12,6,3,'#ffe08a');glow(x+15,y-12,40,.45+Math.sin(t*7)*.08);
+      for(let i=0;i<5;i++){const a=(t*.8+i*.21)%1;R(x+12+Math.sin(i*3+t)*6,y-18-a*40,1,1,a<.6?'#ffd27a':'#a8603a')}},
+    hammer=(x,y,k)=>{const C={h:'#9aa4b0',H:'#5e6874',w:'#a8744c',W:'#6e4a32',n:'#3a2418'};const rows=["hhhhhhh..","hHHHHHh..","hhhhhhh..","...ww....","...wn....","...ww....","...wn....","...ww....","...wn....","...ww....","...wn....","...WW...."];
+      rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch!=='.')R(x+i*k,y+j*k,k,k,C[ch])}})};
+  const p=Math.min(1,t/s.d);
+  if(s.k==='hd1a'){night();ground();forge(ox+20,170);big(DWS.sit||DWS.d0,ox+78,170-(DWS.sit||DWS.d0).height*3,3);glow(ox+90,150,50,.15)}
+  else if(s.k==='hd1b'){R(0,-oy,W,H0,'#1a1210');glow(W/2,120,90,.35);hammer(W/2-27,70,6);
+    if(t>1.5){b.globalAlpha=Math.min(1,(t-1.5)/1.2);for(let i=0;i<4;i++)R(W/2-27+3*6+1,70+(4+i*2)*6+2,4,2,'#f7e2b0');b.globalAlpha=1}}
+  else if(s.k==='hd1c'){night();ground();forge(ox+8,170);big(DWS.d0,ox+70,170-DWS.d0.height*4,4);hammer(ox+118,118,2)}
+  else if(s.k==='hd1d'){const fl=Math.sin(t*3.3)>.93;R(0,-oy,W,H0,fl?'#5a6a9a':'#141a2e');for(let i=0;i<40;i++){const x=(i*37+t*90)%W,y=-oy+((i*53+t*140)%(H0));R(x,y,1,4,'#4a5a8a')}
+    R(0,140,W,H0,'#0d1426');for(let i=0;i<10;i++){const x=((i*29+t*20)%(W+20))-10;R(x,140+Math.sin(t*2+i)*4,14,2,'#2a3a6a')}
+    const bx=W/2-20+Math.sin(t*1.5)*6,by=128+Math.sin(t*2.2)*5,sp=p*30;R(bx-sp,by,18,5,'#6e4a32');R(bx+20+sp,by+3,16,5,'#6e4a32');
+    [[bx-sp+2,by-4],[bx-sp+10,by-4],[bx+22+sp,by-1],[bx+30+sp,by-1]].forEach(([x,y],i)=>{R(x,y,3,4,['#ef5b63','#f59a3c','#79cff2','#ffd75e'][i]);R(x,y-2,3,2,'#f7cfa6')});
+    if(fl){R(W*.7,-oy,2,60+oy,'#fff6c8');R(W*.7-6,60,8,2,'#fff6c8')}}
+  else if(s.k==='hd1e'){night();ground();forge(ox+4,170);big(DWS.d0,ox+62,170-DWS.d0.height*3,3);big(KID.u0||KID.d0,ox+108,170-(KID.u0||KID.d0).height*3,3);
+    if(t>2){for(let i=0;i<3;i++){const a=(t*.6+i/3)%1;b.globalAlpha=1-a;b.drawImage(HRS.full,Math.round(ox+96+i*6),Math.round(110-a*30));b.globalAlpha=1}}}
+  b.setTransform(1,0,0,1,0,0);const fi=Math.min(1,t/.8),fo=Math.min(1,Math.max(0,(s.d-t)/.6));if(fi<1){b.globalAlpha=1-fi;R(0,0,W,H0,'#000');b.globalAlpha=1}if(fo<1){b.globalAlpha=1-fo;R(0,0,W,H0,'#000');b.globalAlpha=1}}
+window.__g86={NPCH,hrS,hrOpen,hrGift,hrSum,hrQ,hrCut4,HSC,HB,HRS,news:m=>spNews(m)};
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
