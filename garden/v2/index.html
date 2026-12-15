@@ -5488,6 +5488,36 @@ for(const I of ISLES)if(ICH[I.id]!=null){let b=I.open;Object.defineProperty(I,'o
 const BCH={coop:1,ckiln:1,dtent:1,k_trap:1,k_trellis:1,hut:2,kiln:2,jar:2,lantern:2,hive:3,mill:3,loom:3,pen:3,brickh:5,oven:5,smoker:5,wheel:5,house2:6};
 {const gs=gbState;gbState=function(r){const n=BCH[r.id];if(n!=null&&qOn()&&!qReach(n)&&!((S.done||{})[r.id]||(S.made||{})[r.id]))return {lock:L(`เปิดในบทที่ ${n}`,`Opens in chapter ${n}`),q:1};return gs(r)}}
 window.__g74={ICH,BCH,qReach,ISLE,MAT,gbState};
+/* ===== a75 บท 2 หาดทราย · จดหมายแมรี่ · บ้านหลังแรก · นอนในบ้าน ===== */
+{const sit=id=>((S.done||{})[id]||0)>0||Object.values(S.sites||{}).some(s=>(s.id===id||s.up===id)&&s.end&&!s.raze),
+  needTx=id=>{const n=MAT[id].need;return [Object.keys(n).map(k=>`${nm(MAT[k]||matObj(k))} ${n[k]}`).join(' · '),Object.keys(n).map(k=>`${n[k]} ${(MAT[k]||matObj(k)).en.toLowerCase()}`).join(' · ')]},
+  houseDone=()=>{const h=myHouse();return !!(h&&!h.s)};
+QCH.push({n:['บทที่ 2 · หาดทราย','Chapter 2 · Sandy Cay'],q:[
+ {id:'shore',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปหาดทราย','Sail to Sandy Cay'],s:['แตะเรือที่ท่า แล้วไปทางตะวันออก','Tap the boat at the dock and head east'],ok:()=>!!(S.visited&&S.visited.shore),
+  say:['ไปดูสิ่งที่วาว ๆ บนหาดทรายกัน!','Let\'s go and find that glint on the sandy cay!']},
+ {id:'letter',ic:()=>iconOf('note1',3),t:['หาจดหมายใต้ก้อนหิน','Find the note under a stone'],s:['ข้างกองไฟเก่าบนหาดทราย','By the old campfire on the beach'],ok:()=>found('note1'),
+  say:['มีกองไฟเก่าอยู่ตรงนั้น… มีคนเคยมาที่นี่!','There\'s an old campfire over there… someone has been here!']},
+ {id:'plank',ic:()=>matIcon('plank',3),t:['ทำแผ่นไม้ 4 แผ่น','Make 4 planks'],s:()=>[`สร้าง → แปรรูป → แผ่นไม้ · ไม้ 2 ต่อแผ่น (${inv('plank')}/4)`,`Build → Processing → Plank · 2 wood each (${inv('plank')}/4)`],ok:()=>inv('plank')>=4||sit('hut'),
+  say:['แมรี่… มีเด็กอีกคนมาที่นี่ก่อนเรา! ฉันไม่เคยเจอเธอเลย ถ้าเราจะอยู่ตามหาทางกลับบ้าน เราต้องมีบ้านจริง ๆ แล้วล่ะ','Mary… another child came here before us! I\'ve never met her. If we\'re staying to find the way home, we need a real house']},
+ {id:'hut',ic:()=>matIcon('hut',1),t:['เริ่มสร้างกระท่อม','Start building a hut'],s:()=>needTx('hut'),ok:()=>sit('hut'),
+  say:['แผ่นไม้ครบแล้ว! สร้างกระท่อมหลังแรกของเรากัน','Planks ready! Let\'s build our very first hut']},
+ {id:'kiln',ic:()=>matIcon('kiln',2),t:['เริ่มสร้างเตาเผาดิน','Start building a clay kiln'],s:()=>needTx('kiln'),ok:()=>sit('kiln'),
+  say:['ระหว่างรอบ้าน… ถ่านที่เราเผาไว้ใช้ทำเตาเผาดินได้นะ','While the hut goes up… our charcoal can fire a clay kiln']},
+ {id:'pot',ic:()=>matIcon('pottery',3),t:['เผาดินเผา 2 ก้อน','Fire 2 pottery'],s:()=>((S.done||{}).kiln||0)>0?[`แตะเตาเผาดิน → ดินเผา · ดินเหนียว 2 ถ่าน 1 ต่อก้อน (${inv('pottery')}/2)`,`Tap the clay kiln → Pottery · 2 clay + 1 charcoal each (${inv('pottery')}/2)`]:['รอเตาเผาดินสร้างเสร็จ','Wait for the kiln to finish'],ok:()=>inv('pottery')>=2||sit('jar'),
+  say:['พอเตาเสร็จ เผาดินเผาไว้ทำโอ่งกันนะ','Once the kiln is ready, let\'s fire some pottery for a jar']},
+ {id:'jar',ic:()=>matIcon('jar',2),t:['เริ่มสร้างโอ่งน้ำฝน','Start building a rain jar'],s:()=>needTx('jar'),ok:()=>sit('jar'),
+  say:['มีโอ่งไว้ ผักรอบ ๆ จะเปียกเองตอนฝนตกนะ','With a rain jar, the crops around it stay watered']},
+ {id:'hsleep',ic:()=>matIcon('hut',1),t:['นอนในบ้านหลังใหม่','Sleep in your new house'],s:()=>houseDone()?['แตะบ้าน แล้วเลือกนอน','Tap the house and choose Sleep']:['รอกระท่อมสร้างเสร็จ','Wait for the hut to finish'],ok:()=>!!S.hslept,
+  say:['พอบ้านเสร็จ เราจะได้นอนอุ่น ๆ สักที','Once the house is done, we\'ll finally have a warm bed']}],
+ end:['บ้านหลังแรกของเรา! …เมื่อเช้าลมพัดกลิ่นสนมาจากทางเหนือ หมอกรอบเกาะป่าเห็ดจางแล้ว','Our very first home! …This morning the wind carried the smell of pine from the north. The fog around Mushroom Wood has lifted']});
+// แตะบ้านที่สร้างเสร็จ (เกาะบ้าน) → เดินไป → นอน
+function houseAsk(id){dialog(`<div class="found"><img src="${matIcon(id,2)}" alt=""><b>${nm(MAT[id])}</b><p>${L('บ้านของเรา · นอนพักแล้วตื่นมาตอนเช้า','Our home · rest and wake up in the morning')}</p></div>`,
+  [[L('ยังก่อน','Not now'),'w',null],[L('นอน','Sleep'),'y',()=>{S.hslept=(S.hslept||0)+1;sleepNow()}]])}
+PZACT.hsleep=()=>{const h=myHouse();if(h&&!h.s)houseAsk(h.id)};
+{const gt=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&!PM.on){for(const [x,y] of [[tx,ty],[tx,ty+1]]){if(!inb(x,y))continue;const o=obj(x,y),an=BLD_O[o]?[x,y]:o===O_FOOT?anchorOf(x,y):null;
+      if(!an)continue;const id=BLD_O[obj(an[0],an[1])];if(!HOUSES.includes(id)||bSite(an[0],an[1]))continue;const p=planAdj(x,y);if(p){P.path=p;P.act={k:'pz',f:'hsleep'};mark={x:x*TS+8,y:y*TS+12,a:1};sfx('tap');return true}}}
+  return gt(tx,ty)}}
+window.__g75={houseAsk};}
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
