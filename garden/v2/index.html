@@ -5552,6 +5552,46 @@ QCH.push({n:['บทที่ 3 · ป่าเห็ด','Chapter 3 · Mushroom
  {id:'cloth',ic:()=>matIcon('cloth',3),t:['ทอผ้าผืนแรก','Weave your first cloth'],s:()=>built('loom')?['แตะกี่ทอผ้า · เส้นใย 4 → ผ้า 1','Tap the loom · 4 fibre → 1 cloth']:needS('loom'),ok:()=>found('cloth'),
   say:['มีกี่ทอผ้า เราจะได้ทำเสื้อผ้าใหม่ ๆ กัน','With a loom we can make new clothes']}],
  end:['ป่าเห็ดใจดีกับเราจัง… ลมร้อนพัดทรายมาจากทางตะวันออก หมอกรอบทะเลทรายจางแล้ว แมรี่อาจเคยไปที่นั่นนะ','Mushroom Wood was kind to us… A hot wind is blowing sand in from the east. The fog around Dune Isle has lifted. Maybe Mary went there']});}
+/* ===== a78 กระดานบท: แตะไอคอนหนังสือบนป้ายเควส → ดูทุกข้อของบท · ข้อเรื่องราวซ่อนเป็น ??? จนถึง · แถบรางวัลท้ายบท ===== */
+{const HID={1:{dwarf:1,feed:1,dtent:1},2:{letter:1},3:{card:1}},TINT=['#dff0c8','#cfe9d6','#f6e7bf','#d9e6c4','#f3dcb0','#e2d9cc','#d8e4ee'];
+const st=document.createElement('style');st.textContent=`.qb{display:flex;flex-direction:column;gap:8px;text-align:left}
+.qb .qh{display:flex;align-items:center;gap:6px;justify-content:center;font-weight:700;font-size:17px}
+.qb .qh .ar{border:2px solid var(--ink);border-radius:10px;background:var(--card);width:32px;height:32px;font:inherit;font-weight:700;box-shadow:0 2px 0 var(--ink);flex:none}
+.qb .qh .ar:disabled{opacity:.3}.qb .qh b{flex:1;text-align:center}
+.qb .qg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:12px 10px;border:3px solid var(--ink);border-radius:14px;background-image:radial-gradient(rgba(74,52,40,.07) 1.5px,transparent 1.6px);background-size:10px 10px}
+.qb .qs{position:relative;aspect-ratio:1;border:2px solid var(--ink);border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;padding:0}
+.qb .qs img{width:78%;height:78%;object-fit:contain;image-rendering:pixelated}
+.qb .qs.f img{filter:brightness(0);opacity:.28}.qb .qs.f{background:rgba(255,248,239,.55);border-style:dashed}
+.qb .qs.c{background:var(--yel);box-shadow:0 0 0 3px #fff8ef,0 0 0 5px var(--ink)}
+.qb .qs.sel{outline:3px solid #e2725b;outline-offset:2px}
+.qb .qs .ok{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;background:var(--green);border:2px solid var(--ink);font-size:11px;line-height:14px;text-align:center;font-weight:700}
+.qb .qd{display:flex;gap:8px;align-items:center;min-height:62px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:8px}
+.qb .qd img{width:44px;height:44px;image-rendering:pixelated;object-fit:contain;flex:none}.qb .qd small{display:block;opacity:.7;margin-top:2px}
+.qb .qd i{font-style:normal;font-size:12px;font-weight:700;padding:1px 6px;border-radius:8px;border:1.5px solid var(--ink);margin-left:4px}
+.qb .qr{border:2px solid var(--ink);border-radius:12px;background:#fff3d6;padding:6px 10px;font-size:14px}
+.qb .qr b{display:block;text-align:center;margin-bottom:3px}.qb .qr .ri{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center}
+.qb .qr .ri span{display:inline-flex;align-items:center;gap:3px}.qb .qr img{width:22px;height:22px;image-rendering:pixelated}
+#wish.pxq .qbk{width:24px;height:24px;border:2px solid var(--ink);border-radius:7px;background:var(--card);display:inline-flex;align-items:center;justify-content:center;margin-left:4px;flex:none;pointer-events:auto}
+#wish.pxq .qbk img{width:18px;height:18px;image-rendering:pixelated}`;document.head.appendChild(st);
+const rew=c=>{const out=[];for(const I of ISLES)if(ICH[I.id]===c+1)out.push([icon('anchor',2),L('เปิด'+I.th,I.en+' opens')]);
+  if(c===0)out.push([icon('anchor',2),L('เปิดบทที่ 1 · บึงบัว','Chapter 1 · Lotus Marsh begins')]);
+  for(const id in BCH)if(BCH[id]===c+1&&MAT[id])out.push([matIcon(id,1),nm(MAT[id])]);return out};
+const st8=(c,i)=>{const q=S.q||{c:0,i:0};return c<q.c||c===q.c&&(i<(q.i||0)||q.e)?'d':c===q.c&&i===(q.i||0)?'c':'f'};
+function qBoard(c,sel){if(!S.q)return;c=c==null?S.q.c:c;const C=QCH[c];if(!C)return;const q=S.q,hid=HID[c]||{};
+  if(sel==null)sel=c===q.c?Math.min(q.i||0,C.q.length-1):0;
+  const cell=(Q,i)=>{const s=st8(c,i);return `<button class="qs ${s==='d'?'d':s==='c'?'c':'f'}${i===sel?' sel':''}" data-q="${i}"><img src="${Q.ic()}" alt="">${s==='d'?'<span class="ok">✓</span>':''}</button>`};
+  const Q=C.q[sel],s=st8(c,sel),hide=s==='f'&&hid[Q.id];
+  const det=`<div class="qd"><img src="${Q.ic()}" alt="" style="${s==='f'?'filter:brightness(0);opacity:.3':''}"><div><b>${hide?'???':L(...Q.t)}</b><i style="background:${s==='d'?'var(--green)':s==='c'?'var(--yel)':'var(--card)'}">${s==='d'?L('เสร็จแล้ว','Done'):s==='c'?L('กำลังทำ','Now'):L('ยังไม่ถึง','Later')}</i><small>${hide?L('ทำข้อก่อนหน้าให้เสร็จก่อนนะ','Finish the earlier steps first'):s==='d'?'':qTx(Q.s)}</small></div></div>`;
+  const R=rew(c),done=c<q.c||c===q.c&&q.e,nd=C.q.filter((_,i)=>st8(c,i)==='d').length;
+  dialog(`<div class="qb"><div class="qh"><button class="ar" data-c="-1" ${c<=0?'disabled':''}>‹</button><b>${L(...C.n)}<br><small style="font-weight:400;opacity:.7">${nd}/${C.q.length}</small></b><button class="ar" data-c="1" ${c>=q.c?'disabled':''}>›</button></div>
+  <div class="qg" style="background-color:${TINT[c%TINT.length]}">${C.q.map(cell).join('')}</div>${det}
+  ${R.length?`<div class="qr"><b>${done?L('ได้รับแล้ว','Unlocked'):L('รางวัลเมื่อจบบท','Chapter reward')}</b><div class="ri">${R.map(r=>`<span><img src="${r[0]}" alt="">${r[1]}</span>`).join('')}</div></div>`:''}</div>`,[[L('ปิด','Close'),'w',null]]);
+  const el=$('dlg');el.querySelectorAll('.qs').forEach(b=>b.onclick=e=>{e.stopPropagation();sfx('tap');qBoard(c,+b.dataset.q)});
+  el.querySelectorAll('.ar').forEach(b=>b.onclick=e=>{e.stopPropagation();sfx('tap');qBoard(c+ +b.dataset.c)})}
+// ไอคอนหนังสือบนหัวป้ายเควส (แตะที่อื่นยังย่อ/ขยายป้ายเหมือนเดิม)
+{const w3=wishUI;wishUI=function(f){const r=w3.apply(this,arguments),el=$('wish');if(el.classList.contains('pxq')&&el.classList.contains('on')&&!el.querySelector('.qbk')){const b=el.querySelector('b');
+  if(b){const k=document.createElement('span');k.className='qbk';k.innerHTML=`<img src="${icon('book',2)}" alt="">`;k.onclick=e=>{e.stopPropagation();sfx('tap');qBoard()};b.appendChild(k)}}return r}}
+window.__g78={qBoard,rew,HID}}
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
