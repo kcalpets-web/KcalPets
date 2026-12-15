@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m46';
+const VER='2.0.0-m47';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4360,7 +4360,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
+const NEWS=[['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
  ['book',['ป้ายเควสไม่บังการแตะแล้ว · ตอนเดินป้ายจะแคบลงและแตะทะลุได้ · ตอนหยุด แตะหัวข้อเพื่อย่อ/ขยาย','The quest card no longer blocks your taps · it shrinks and lets taps through while you walk · tap its title to fold or unfold']],
  ['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
  ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
@@ -5567,7 +5567,7 @@ const st=document.createElement('style');st.textContent=`.qb{display:flex;flex-d
 .qb .qs .ok{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;background:var(--green);border:2px solid var(--ink);font-size:11px;line-height:14px;text-align:center;font-weight:700}
 .qb .qd{display:flex;gap:8px;align-items:center;min-height:62px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:8px}
 .qb .qd img{width:44px;height:44px;image-rendering:pixelated;object-fit:contain;flex:none}.qb .qd small{display:block;opacity:.7;margin-top:2px}
-.qb .qd i{font-style:normal;font-size:12px;font-weight:700;padding:1px 6px;border-radius:8px;border:1.5px solid var(--ink);margin-left:4px}
+.qb .qd i{white-space:nowrap;font-style:normal;font-size:12px;font-weight:700;padding:1px 6px;border-radius:8px;border:1.5px solid var(--ink);margin-left:4px}
 .qb .qr{border:2px solid var(--ink);border-radius:12px;background:#fff3d6;padding:6px 10px;font-size:14px}
 .qb .qr b{display:block;text-align:center;margin-bottom:3px}.qb .qr .ri{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center}
 .qb .qr .ri span{display:inline-flex;align-items:center;gap:3px}.qb .qr img{width:22px;height:22px;image-rendering:pixelated}
@@ -5655,6 +5655,35 @@ QCH.push({n:['บทที่ 5 · เมืองร้าง','Chapter 5 · Ol
   say:['ใบเรือใกล้เสร็จแล้ว… อีกนิดเดียว!','The sail is almost ready… just a little longer!']}],
  end:['เรือใบของเราพร้อมแล้ว! แมรี่บอกให้มองหาแสงไฟ… ไปประภาคารทางเหนือกัน','Our sailboat is ready! Mary said to look for the light… let\'s head north to the lighthouse']});
 __g78.HID[5]={letter:1};__g78.EXR[5]=[()=>[icon('anchor',2),L('เรือใบ · ไปเกาะประภาคารได้','Sailboat · reach Lighthouse Isle')]];window.__g80={sit};}
+/* ===== a81 บท 6 ประภาคาร · เสบียงเรือ · จดหมายแมรี่ 4 · จุดไฟ · บ้านสองชั้น ===== */
+{ART3.supply=["...kkkkk...","..kCcCcCk..","..kcCkCck..",".kkkkkkkkk.","kbnbnbnbnbk","kbkkkkkkkbk","kbkoyyyokbk","kbkkkkkkkbk","kbnbnbnbnbk",".kkkkkkkkk."];SP3.supply=spr(ART3.supply);
+MATS.push({id:'supply',th:'เสบียงเรือ',en:'Ship provisions',cat:'mat',art:ART3.supply});MAT.supply=MATS[MATS.length-1];
+MSRC.supply=['ทำด้วยมือ (สมุดสร้าง · แปรรูป) · ปลารมควัน 2 ขนมน้ำผึ้ง 1','Make by hand (build book · Process) · 2 smoked fish, 1 honey cake'];
+Object.assign(MAT.supply,{at:'hand',cc:'proc',cat:'proc',need:{f_smoked:2,f_hcake:1},use:['ห่อเสบียงไว้กินระหว่างเดินทางไกล · ต้องมีตอนไปเกาะประภาคารครั้งแรก','Food packed for a long voyage · needed the first time you sail to Lighthouse Isle'],mk:1});RECIPES.push(MAT.supply);
+BCH.supply=6;
+// ไปประภาคารครั้งแรกในบทที่ 6 ต้องมีเสบียง (ใช้ 1 ห่อตอนขึ้นฝั่ง)
+const needSup=id=>id==='light'&&S.q&&S.q.c===6&&!(S.visited&&S.visited.light);
+{const la=landAt;landAt=function(id){if(needSup(id)){if(inv('supply')<1){sfx('pop');toast(L('ทางไปประภาคารไกลมาก… ต้องมีเสบียงเรือก่อน (สมุดสร้าง · แปรรูป)','The lighthouse is a long way… pack ship provisions first (build book · Process)'));return}addInv('supply',-1);S.supUsed=1}return la.apply(this,arguments)}}
+const sit=id=>((S.done||{})[id]||0)>0||Object.values(S.sites||{}).some(s=>s.id===id&&s.end&&!s.raze),
+  needTx=id=>{const n=MAT[id].need;return [Object.keys(n).map(k=>`${nm(MAT[k]||matObj(k))} ${n[k]}`).join(' · '),Object.keys(n).map(k=>`${n[k]} ${(MAT[k]||matObj(k)).en.toLowerCase()}`).join(' · ')]};
+QCH.push({n:['บทที่ 6 · ประภาคาร','Chapter 6 · Lighthouse'],q:[
+ {id:'supply',ic:()=>matIcon('supply',3),t:['เตรียมเสบียงเรือ','Pack ship provisions'],s:()=>{const t=needTx('supply');return ['สมุดสร้าง → แปรรูป · '+t[0],'Build book → Process · '+t[1]]},ok:()=>inv('supply')>0||!!S.supUsed||!!(S.visited&&S.visited.light),
+  say:['ประภาคารอยู่ไกลกว่าทุกเกาะ… ห่อเสบียงไปด้วยนะ ปลารมควันกับขนมน้ำผึ้งเหมาะที่สุด','The lighthouse is farther than any island… let\'s pack food. Smoked fish and honey cake are perfect']},
+ {id:'go',ic:()=>icon('anchor',3),t:['แล่นเรือใบไปประภาคาร','Sail to the lighthouse'],s:['ออกเรือแล้วไปทางเหนือ ฝ่าหมอก','Set sail and head north through the fog'],ok:()=>!!(S.visited&&S.visited.light),
+  say:['เรือใบพร้อม เสบียงพร้อม… ไปตามแสงไฟกัน!','Sails up, food packed… let\'s follow the light!']},
+ {id:'letter',ic:()=>iconOf('note4',3),t:['หาจดหมายบนโต๊ะ','Find the letter on the table'],s:['หน้าบ้านคนเฝ้าประภาคาร','In front of the keeper\'s cottage'],ok:()=>found('note4'),
+  say:['บ้านหลังเล็กตรงนั้น… เหมือนมีคนเพิ่งอยู่ที่นี่เลย','That little cottage… it feels like someone was just here']},
+ {id:'lbook',ic:()=>iconOf('lbook',3),t:['อ่านสมุดบันทึกประภาคาร','Read the lighthouse logbook'],s:['หน้าประภาคาร','In front of the lighthouse'],ok:()=>found('lbook'),
+  say:['แมรี่ซ่อมไฟประภาคาร แล้วออกเรือไปตามแสงอีกดวง… ยังมีสมุดอีกเล่มตรงประตูประภาคารนะ','Mary fixed the lighthouse lamp, then sailed after another light… there\'s a book by the lighthouse door too']},
+ {id:'lamp',ic:()=>matIcon('lantern',2),t:['จุดไฟประภาคาร','Light the lighthouse'],s:['แตะประภาคารตอนกลางคืน · กลางวันจะรอจนค่ำให้','Tap the lighthouse at night · in the day we\'ll wait for dusk'],ok:()=>!!S.lampOn,
+  say:['แมรี่ฝากให้จุดไฟทุกคืน… เผื่อมีใครหลงทางเหมือนเรา','Mary asked us to light it every night… in case someone is lost like us']},
+ {id:'cloth',ic:()=>matIcon('cloth',3),t:['ทอผ้า 2 ผืน','Weave 2 cloth'],s:()=>[`กี่ทอผ้า · เส้นใย 4 หรือขนแกะ 2 → ผ้า 1 (${inv('cloth')}/2)`,`Loom · 4 fibre or 2 wool → 1 cloth (${inv('cloth')}/2)`],ok:()=>inv('cloth')>=2||sit('house2'),
+  say:['บนยอดประภาคารลมหนาวมาก… กลับบ้านไปทำบ้านให้อุ่นกว่านี้กันเถอะ','It\'s so windy up the lighthouse… let\'s go home and make our house cosier']},
+ {id:'house2',ic:()=>matIcon('house2',1),t:['อัปเกรดเป็นบ้านสองชั้น','Upgrade to a two-storey house'],s:()=>needTx('house2'),ok:()=>sit('house2'),
+  say:['บ้านสองชั้น! ขึ้นไปชั้นบนจะได้มองเห็นไฟประภาคารของเราด้วย','A two-storey house! From upstairs we\'ll see our lighthouse shining']}],
+ end:['…เห็นไหม แสงกะพริบสามครั้งทางตะวันตก! แมรี่ก็เห็นแสงนี้ หมอกทางนั้นจางแล้ว ไปดูกัน','…See that? Three blinks of light in the west! Mary saw it too. The fog there has lifted, let\'s go']});
+__g78.HID[6]={letter:1,lbook:1};__g78.EXR[6]=[()=>[icon('anchor',2),L('เกาะใหม่ทางตะวันตก','A new isle to the west')]];
+window.__g81={sit,needSup,land:(...a)=>landAt(...a),get SCN(){return SCN}};}
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
