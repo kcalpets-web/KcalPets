@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m45';
+const VER='2.0.0-m46';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4360,7 +4360,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
+const NEWS=[['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
  ['book',['ป้ายเควสไม่บังการแตะแล้ว · ตอนเดินป้ายจะแคบลงและแตะทะลุได้ · ตอนหยุด แตะหัวข้อเพื่อย่อ/ขยาย','The quest card no longer blocks your taps · it shrinks and lets taps through while you walk · tap its title to fold or unfold']],
  ['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
  ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
@@ -5573,8 +5573,9 @@ const st=document.createElement('style');st.textContent=`.qb{display:flex;flex-d
 .qb .qr .ri span{display:inline-flex;align-items:center;gap:3px}.qb .qr img{width:22px;height:22px;image-rendering:pixelated}
 #wish.pxq .qbk{width:24px;height:24px;border:2px solid var(--ink);border-radius:7px;background:var(--card);display:inline-flex;align-items:center;justify-content:center;margin-left:4px;flex:none;pointer-events:auto}
 #wish.pxq .qbk img{width:18px;height:18px;image-rendering:pixelated}`;document.head.appendChild(st);
-const rew=c=>{const out=[];for(const I of ISLES)if(ICH[I.id]===c+1)out.push([icon('anchor',2),L('เปิด'+I.th,I.en+' opens')]);
+const EXR={};const rew=c=>{const out=[];for(const I of ISLES)if(ICH[I.id]===c+1)out.push([icon('anchor',2),L('เปิด'+I.th,I.en+' opens')]);
   if(c===0)out.push([icon('anchor',2),L('เปิดบทที่ 1 · บึงบัว','Chapter 1 · Lotus Marsh begins')]);
+  for(const f of EXR[c]||[])out.push(f());
   for(const id in BCH)if(BCH[id]===c+1&&MAT[id])out.push([matIcon(id,1),nm(MAT[id])]);return out};
 const st8=(c,i)=>{const q=S.q||{c:0,i:0};return c<q.c||c===q.c&&(i<(q.i||0)||q.e)?'d':c===q.c&&i===(q.i||0)?'c':'f'};
 function qBoard(c,sel){if(!S.q)return;c=c==null?S.q.c:c;const C=QCH[c];if(!C)return;const q=S.q,hid=HID[c]||{};
@@ -5591,7 +5592,7 @@ function qBoard(c,sel){if(!S.q)return;c=c==null?S.q.c:c;const C=QCH[c];if(!C)ret
 // ไอคอนหนังสือบนหัวป้ายเควส (แตะที่อื่นยังย่อ/ขยายป้ายเหมือนเดิม)
 {const w3=wishUI;wishUI=function(f){const r=w3.apply(this,arguments),el=$('wish');if(el.classList.contains('pxq')&&el.classList.contains('on')&&!el.querySelector('.qbk')){const b=el.querySelector('b');
   if(b){const k=document.createElement('span');k.className='qbk';k.innerHTML=`<img src="${icon('book',2)}" alt="">`;k.onclick=e=>{e.stopPropagation();sfx('tap');qBoard()};b.appendChild(k)}}return r}}
-window.__g78={qBoard,rew,HID}}
+window.__g78={qBoard,rew,HID,EXR}}
 /* ===== a79 บท 4 ทะเลทราย · จดหมายแมรี่ 2 · คอกสัตว์ · ปุ๋ยกระดูก (โม่หินบดกระดูก) · แพนเค้ก ===== */
 {ART3.bonem=["...kkk...","..kwswk..",".kkkkkkk.","kmnmmmnmk","kmwmmmwmk","kmmwwwmmk","kmwmmmwmk","knmmmmmnk",".kkkkkkk."];SP3.bonem=spr(ART3.bonem);
 MATS.push({id:'bonem',th:'ปุ๋ยกระดูก',en:'Bone meal',cat:'mat',art:ART3.bonem});MAT.bonem=MATS[MATS.length-1];
@@ -5628,6 +5629,32 @@ QCH.push({n:['บทที่ 4 · ทะเลทราย','Chapter 4 · Dune 
   say:['มีแป้ง ไข่ นม… ทำแพนเค้กได้แล้ว! ฉันขอชิ้นแรกนะ','Flour, eggs, milk… pancake time! I call the first bite']}],
  end:['แมรี่เขียนว่าจะไปเมืองเก่าทางตะวันตก… หมอกตรงนั้นจางแล้ว ไปตามรอยเธอกัน','Mary wrote she was heading to the old town in the west… the fog there has lifted. Let\'s follow her trail']});
 window.__g79={sit,get MW(){return MW},TPOP};}
+/* ===== a80 บท 5 เมืองร้าง · จดหมายแมรี่ 3 · อิฐ · เตาอบ · ห้องรมควัน · บ้านอิฐ · เรือใบ ===== */
+{const sit=id=>((S.done||{})[id]||0)>0||Object.values(S.sites||{}).some(s=>s.id===id&&s.end&&!s.raze),built=id=>((S.done||{})[id]||0)>0,
+  sail=()=>!!(S.tools&&S.tools.sail),needTx=id=>{const n=MAT[id].need;return [Object.keys(n).map(k=>`${nm(MAT[k]||matObj(k))} ${n[k]}`).join(' · '),Object.keys(n).map(k=>`${n[k]} ${(MAT[k]||matObj(k)).en.toLowerCase()}`).join(' · ')]};
+QCH.push({n:['บทที่ 5 · เมืองร้าง','Chapter 5 · Old Town'],q:[
+ {id:'go',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปเมืองร้าง','Sail to the Old Town'],s:['แตะเรือที่ท่า แล้วไปทางตะวันตก','Tap the boat at the dock and head west'],ok:()=>!!(S.visited&&S.visited.ruins),
+  say:['เมืองเก่าทางตะวันตก… แมรี่อาจทิ้งอะไรไว้ที่นั่น','The old town in the west… Mary may have left something there']},
+ {id:'letter',ic:()=>iconOf('note3',3),t:['หาข้อความสลักบนหิน','Find the words carved in stone'],s:['ข้างบ่อน้ำเก่ากลางเมือง','Beside the old well in the town'],ok:()=>found('note3'),
+  say:['บ่อน้ำเก่าตรงนั้น… เหมือนมีรอยขีดเขียนอยู่','That old well… looks like something is scratched on it']},
+ {id:'brick',ic:()=>matIcon('brick',3),t:['เก็บอิฐเก่า 6 ก้อน','Collect 6 old bricks'],s:()=>[`ทุบกองอิฐในเมืองร้างด้วยอีเตอร์ (${inv('brick')}/6)`,`Break brick piles in the Old Town with the pick (${inv('brick')}/6)`],ok:()=>inv('brick')>=6||sit('oven'),
+  say:['แมรี่เห็นดาวหางสีรุ้งบนกำแพงนี้ด้วย! …อิฐพวกนี้ยังดีอยู่นะ เอาไปสร้างของกัน','Mary saw the rainbow comet on these walls too! …These bricks are still good. Let\'s build with them']},
+ {id:'scrap',ic:()=>matIcon('scrap',3),t:['เก็บเศษเหล็ก 3 ชิ้น','Collect 3 scrap metal'],s:()=>[`เศษเหล็กตามพื้นเมืองร้าง · ทุบกองอิฐก็ได้บางที (${inv('scrap')}/3)`,`Scrap lies around the Old Town · brick piles sometimes drop it (${inv('scrap')}/3)`],ok:()=>inv('scrap')>=3||!!S.sailEnd||sail(),
+  say:['แมรี่บอกว่าจะต่อเรือใบ… เราก็ต้องใช้เศษเหล็กเหมือนกัน','Mary said she would build a sailboat… we\'ll need scrap metal too']},
+ {id:'oven',ic:()=>matIcon('oven',2),t:['เริ่มสร้างเตาอบดิน','Start building a clay oven'],s:()=>needTx('oven'),ok:()=>sit('oven'),
+  say:['มีเตาอบ เราจะอบขนมปังนมแพะได้แล้ว!','With an oven we can bake milk bread!']},
+ {id:'smoker',ic:()=>matIcon('smoker',2),t:['เริ่มสร้างห้องรมควัน','Start building a smokehouse'],s:()=>needTx('smoker'),ok:()=>sit('smoker'),
+  say:['ทางไปประภาคารไกลนะ ปลารมควันเก็บไว้ได้นาน เหมาะเป็นเสบียงเลย','The lighthouse is far. Smoked fish keeps well, perfect for the trip']},
+ {id:'smoked',ic:()=>matIcon('f_smoked',3),t:['รมปลาครั้งแรก','Smoke your first fish'],s:()=>built('smoker')?['แตะห้องรมควัน · ปลา 2 → ปลารมควัน 2','Tap the smokehouse · 2 fish → 2 smoked fish']:['รอห้องรมควันสร้างเสร็จ','Wait for the smokehouse to finish'],ok:()=>found('f_smoked'),
+  say:['พอห้องรมควันเสร็จ เอาปลาไปรมกัน','Once the smokehouse is done, let\'s smoke some fish']},
+ {id:'brickh',ic:()=>matIcon('brickh',1),t:['อัปเกรดเป็นบ้านอิฐ','Upgrade to a brick house'],s:()=>{const t=needTx('brickh');return [t[0]+' · เผาอิฐเพิ่มที่เตาเผาดิน',t[1]+' · fire more bricks in the clay kiln']},ok:()=>sit('brickh')||sit('house2'),
+  say:['บ้านอิฐอุ่นกว่ากระท่อมเยอะ… ถ้าลมหนาวมาเราจะได้ไม่หนาว','A brick house is much warmer than a hut… we\'ll be cosy when the cold wind comes']},
+ {id:'sail',ic:()=>icon('anchor',3),t:['เริ่มต่อเรือใบ','Start building the sailboat'],s:()=>{const t=needTx('sail');return ['แตะเรือที่ท่า → อัพเกรดเป็นเรือใบ · '+t[0],'Tap the boat at the dock → Upgrade to a sailboat · '+t[1]]},ok:()=>!!S.sailEnd||sail(),
+  say:['แสงไฟทางเหนือคือประภาคาร! เรือลำเล็กฝ่าหมอกไม่ได้ ต้องต่อเรือใบเหมือนแมรี่','The light in the north is a lighthouse! Our little boat can\'t get through the fog. We need a sailboat, like Mary']},
+ {id:'saild',ic:()=>icon('anchor',3),t:['เรือใบเสร็จ','Finish the sailboat'],s:['รอที่ท่าเรือบนเกาะบ้าน · ใช้ชาสมุนไพรเร่งได้','Wait at the home dock · herbal tea speeds it up'],ok:()=>sail(),
+  say:['ใบเรือใกล้เสร็จแล้ว… อีกนิดเดียว!','The sail is almost ready… just a little longer!']}],
+ end:['เรือใบของเราพร้อมแล้ว! แมรี่บอกให้มองหาแสงไฟ… ไปประภาคารทางเหนือกัน','Our sailboat is ready! Mary said to look for the light… let\'s head north to the lighthouse']});
+__g78.HID[5]={letter:1};__g78.EXR[5]=[()=>[icon('anchor',2),L('เรือใบ · ไปเกาะประภาคารได้','Sailboat · reach Lighthouse Isle')]];window.__g80={sit};}
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
