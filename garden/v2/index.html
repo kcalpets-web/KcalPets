@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m48';
+const VER='2.0.0-m49';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -915,7 +915,7 @@ function playerUpdate(dt){if(SCN==='sea'){sailUpdate(dt);return}
     else if(a.k==='pz'&&PZACT[a.f])PZACT[a.f](a);
     else if(a.k==='boat'&&sailReady())sailUpDialog();
     else if(a.k==='boat'&&sailBlocked())rainSailMsg();
-    else if(a.k==='boat')dialog(`<p><b>${L('ออกเรือไปสำรวจทะเล?','Set sail and explore the sea?')}</b></p><p>${L(S.pet.name+'จะไปด้วย','%s will come along').replace('%s',S.pet.name)}</p>${sailNeedHTML()}`,[[t('cancel'),'w',null],[L('ออกเรือ','Set sail'),'y',setSail]]);
+    else if(a.k==='boat')dialog(`<p><b>${L('ออกเรือไปสำรวจทะเล?','Set sail and explore the sea?')}</b></p><p>${pxMet()?L('Pixie จะไปด้วย · '+S.pet.name+' เฝ้าเกาะรออยู่บ้าน','Pixie will come along · %s will stay home').replace('%s',S.pet.name):L(S.pet.name+'จะไปด้วย','%s will come along').replace('%s',S.pet.name)}</p>${sailNeedHTML()}`,[[t('cancel'),'w',null],[L('ออกเรือ','Set sail'),'y',setSail]]);
     else if(a.k==='fish')startFish(a.x*TS+8,a.y*TS+9,at(a.x,a.y)===WATER?(SCN==='marsh'?'marsh':'pond'):'sea')}}
   if(P.joy>0)P.joy-=dt}
 /* สัตว์เลี้ยง: เดินตามรอยเท้าผู้เล่น (ทางที่เดินได้แน่นอน) · ผู้เล่นหยุด → นั่งข้างๆ · บางทีเดินดมรอบๆ */
@@ -1331,7 +1331,7 @@ function buildBoat(){BSAIL=spr(["k.......","kk......","kwk.....","kwwk....","krw
 function drawBoat(x,wy,left,riders){const bob=Math.round(Math.sin(T*2.2+x*.01));g.save();g.translate(Math.round(x),Math.round(wy));if(left)g.scale(-1,1);
   g.fillStyle='rgba(20,60,90,.3)';g.fillRect(-12,1,25,2);
   g.drawImage(BSAIL,1,-16-bob*0+bob);
-  if(riders){const k=KID.s0;g.drawImage(k,0,0,12,10,-12,-14+bob,12,10);const ps=sitSpr(BREED[S.pet.breed]||BREEDS[0]);g.drawImage(ps,0,0,16,9,2,-13+bob,16,9)}
+  if(riders){const k=KID.s0;g.drawImage(k,0,0,12,10,-12,-14+bob,12,10);pxRide(6,-14+bob)}
   g.drawImage(BHULL,-13,-6+bob);g.restore();
   const k=(T*1.2)%1;g.fillStyle=`rgba(255,255,255,${.45*(1-k)})`;const rw=13+Math.round(k*5);g.fillRect(Math.round(x)-rw,Math.round(wy)+2,rw*2+1,1)}
 function sailUpdate(dt){if(SAIL.hold){const dx=SAIL.tx-P.x,dy=SAIL.ty-P.y,d=Math.hypot(dx,dy);if(d>6){SAIL.vx+=dx/d*130*dt;SAIL.vy+=dy/d*130*dt}}
@@ -2113,7 +2113,7 @@ function bagHTML(){if(bagTab==='craft')bagTab='mat';const tabs=[['mat',L('วั
 function feedPet(fid){if(inv(fid)<1)return;addInv(fid,-1);closeSheet();S.fedPet=(S.fedPet||0)+1;const fav=(PETFAV[S.pet.kind]||[]).includes(fid);
   pet.happy=2;pet.hop=.9;pet.mode='sit';pet.t=5;pet.dir='d';sfx(S.pet.kind==='cat'?'meow':'woof');setTimeout(()=>sfx('pet'),250);
   for(let k=0;k<(fav?6:3);k++)part('heart',pet.x+(k%3-1)*6,pet.y-12,{vy:-16-k*4,vx:(k%3-1)*6,life:1.3});
-  if(fav){S.petBoost=dayKey();toast(L(`${S.pet.name} ชอบมาก! วันนี้ดมหาของได้ไกลขึ้น`,`${S.pet.name} loves it! Their nose reaches further today`),3000)}else toast(L(`${S.pet.name} กินอร่อยเลย`,`${S.pet.name} enjoyed that`));save()}
+  if(fav){S.petBoost=dayKey();toast(L(`${S.pet.name} ชอบมาก! กระดิกหางไม่หยุดเลย`,`${S.pet.name} loves it! Their tail won't stop wagging`),3000)}else toast(L(`${S.pet.name} กินอร่อยเลย`,`${S.pet.name} enjoyed that`));save()}
 // ---- สัตว์บาดเจ็บ (วันละตัว บนเกาะที่เคยไป) ----
 let hurtKey='';
 function markHurt(){const h=hurtToday();hurtKey=h.day+SCN+(h.done?1:0);let set=false;for(const a of AN){if(a.friend)continue;a.hurt=0;if(!set&&h.id&&!h.done&&SCN===h.isl&&a.id===h.id){a.hurt=1;set=true;a.st='idle';a.z=a.pz||0;a.hide=false}}}
@@ -2394,7 +2394,7 @@ function mkBigBoat(){const H=mk(40,8),h=H.getContext('2d'),f=(c,x,y,w,ht)=>{h.fi
 {const d0=drawBoat;drawBoat=function(x,wy,left,riders){if(!(S.tools&&S.tools.sail))return d0(x,wy,left,riders);if(!BIGB)mkBigBoat();
   const bob=Math.round(Math.sin(T*2+x*.01));g.save();g.translate(Math.round(x),Math.round(wy));if(left)g.scale(-1,1);
   g.fillStyle='rgba(20,60,90,.3)';g.fillRect(-20,2,41,2);g.drawImage(BIGB.Sl,-13,-36+bob);
-  if(riders){const k=KID.s0;g.drawImage(k,0,0,12,10,-16,-15+bob,12,10);const ps=sitSpr(BREED[S.pet.breed]||BREEDS[0]);g.drawImage(ps,0,0,16,9,4,-14+bob,16,9)}
+  if(riders){const k=KID.s0;g.drawImage(k,0,0,12,10,-16,-15+bob,12,10);pxRide(8,-15+bob)}
   g.drawImage(BIGB.H,-20,-6+bob);g.restore();
   const k=(T*1.1)%1;g.fillStyle=`rgba(255,255,255,${.45*(1-k)})`;const rw=20+Math.round(k*6);g.fillRect(Math.round(x)-rw,Math.round(wy)+2,rw*2+1,1)}}
 // เรือลำเล็กเข้าใกล้หมอกเกาะประภาคาร → คลื่นดันกลับ
@@ -4360,7 +4360,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
+const NEWS=[['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
  ['book',['ป้ายเควสไม่บังการแตะแล้ว · ตอนเดินป้ายจะแคบลงและแตะทะลุได้ · ตอนหยุด แตะหัวข้อเพื่อย่อ/ขยาย','The quest card no longer blocks your taps · it shrinks and lets taps through while you walk · tap its title to fold or unfold']],
  ['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
  ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
@@ -4919,7 +4919,7 @@ function boatDraw(d,x,wy,left,riders){const s=dsSpr(d);if(!s)return false;const 
   g.save();g.translate(X,Y);if(left)g.scale(-1,1);
   g.fillStyle='rgba(20,60,90,.3)';g.fillRect(-Math.round(s.w/2),2,s.w+1,2);
   const ox=-Math.round(s.w/2),oy=2-bot+bob;g.drawImage(s.sp,ox,oy);
-  if(riders){const k=KID.s0;g.drawImage(k,0,0,12,10,-12,oy+deck-9,12,10);const ps=sitSpr(BREED[S.pet.breed]||BREEDS[0]);g.drawImage(ps,0,0,16,9,2,oy+deck-8,16,9);
+  if(riders){const k=KID.s0;g.drawImage(k,0,0,12,10,-12,oy+deck-9,12,10);pxRide(6,oy+deck-9);
     g.drawImage(s.sp,0,deck,s.w,s.h-deck,ox,oy+deck,s.w,s.h-deck)}
   if(s.nt){const Lt=light();if(Lt.dark>.15){g.globalAlpha=Math.min(1,Lt.dark*1.4);g.drawImage(s.nt,ox,oy);g.globalAlpha=1}}
   g.restore();const k2=(T*1.1)%1;g.fillStyle=`rgba(255,255,255,${.45*(1-k2)})`;const rw=Math.round(s.w/2)+Math.round(k2*6);g.fillRect(X-rw,Y+2,rw*2+1,1);return true}
@@ -5398,7 +5398,7 @@ PZACT.pxmeet=function(){if(pxMet()||!S.px||!S.px.b)return;const [bx,by]=S.px.b,x
 // Pixie บินตาม
 {const df0=drawFlyers;drawFlyers=function(){df0();if(!pxMet()||SCN==='sea'||!P)return;const now=performance.now(),dt=Math.min(.1,(now-(PXF.lt||now))/1000);PXF.lt=now;
   if(!PXF.on||PXF.scn!==SCN){PXF.on=true;PXF.scn=SCN;PXF.x=P.x-12;PXF.y=P.y-26;PXF.trail=[]}
-  const side=P.dir==='l'?12:-12,tx=P.x+side+Math.sin(T*.9)*6,ty=P.y-26+Math.sin(T*1.7)*3;const k=PXF.pop>0?1.2:4;if(PXF.pop>0)PXF.pop-=dt;
+  const side=P.dir==='l'?12:-12,fz=PXF.fx!=null,tx=fz?PXF.fx+Math.sin(T*2.6)*6:P.x+side+Math.sin(T*.9)*6,ty=fz?PXF.fy+Math.sin(T*3.1)*3:P.y-26+Math.sin(T*1.7)*3;const k=PXF.pop>0?1.2:fz?2.2:4;if(PXF.pop>0)PXF.pop-=dt;
   PXF.x+=(tx-PXF.x)*Math.min(1,dt*k);PXF.y+=(ty-PXF.y)*Math.min(1,dt*k);
   const sp=Math.hypot(tx-PXF.x,ty-PXF.y);if(Math.random()<dt*(sp>4?14:4))PXF.trail.push([PXF.x+(Math.random()*4-2),PXF.y+4,1]);
   const Lt=light(),gk=.35+.45*(Lt.dark||0);pxGlow(g,Math.round(PXF.x),Math.round(PXF.y)+2,9,gk);
@@ -5711,6 +5711,54 @@ QCH.push({n:['บทที่ 7 · เกาะหิ่งห้อย','Chapte
  end:['เข็มทิศชี้ไปทางเหนือ ใต้ดาวที่ไม่ขยับ… อากาศที่นั่นหนาวมากเลยนะ','The compass points north, under the star that never moves… it\'s going to be very cold there']});
 __g78.HID[7]={letter:1,prints:1};__g78.EXR[7]=[()=>[icon('anchor',2),L('เกาะไกลทางเหนือ','A far isle to the north')]];
 window.__g82={mapN,MAPI};}
+/* ===== a83 น้องอยู่เกาะบ้าน (เดินเล่นอิสระ) · Pixie ไปผจญภัยด้วย + ช่วยหาของ ===== */
+const PR={path:[],t:2,act:'',scn:null,home:null,sp:24,rp:0,bf:0,fromCome:0};
+function prOn(){return SCN==='home'&&pxMet()}
+function prTile(){return [Math.floor(pet.x/TS),Math.floor(pet.y/TS)]}
+function prPathTo(test,maxD,pick){const [sx,sy]=prTile();if(!inb(sx,sy))return null;const {D,PR:pr,list}=bfs(sx,sy);const c=[];
+  for(const i of list){const x=i%MW,y=(i/MW)|0;if(D[i]>maxD)break;if(test(x,y,D[i]))c.push(i)}if(!c.length)return null;
+  const best=pick==='near'?c[0]:c[Math.floor(Math.random()*c.length)];const out=[];let k=best;while(k>=0){out.push([(k%MW)*TS+8,((k/MW)|0)*TS+12]);k=pr[k]}out.reverse();out.shift();return out}
+function prCome(greet){const px=Math.floor(P.x/TS),py=Math.floor(P.y/TS);const p=prPathTo((x,y)=>Math.abs(x-px)<=1&&Math.abs(y-py)<=1&&!(x===px&&y===py),60,'near');
+  if(!p){pet.x=P.x+10;pet.y=P.y+3;PR.path=[];prArrive();return}
+  PR.path=p;PR.act=greet?'greet':'come';PR.sp=72;PR.rp=1.5;pet.alert=greet?1.6:.8;pet.dir='d';sfx(S.pet.kind==='cat'?'meow':'woof')}
+function prArrive(){const g=PR.act==='greet';PR.act='';PR.t=5+Math.random()*3;pet.mode='sit';pet.dir=P.x<pet.x?'l':'r';PR.fromCome=1;try{patPet()}finally{PR.fromCome=0}
+  if(g){pet.happy=2;pet.hop=.9;for(let k=0;k<5;k++)part('heart',pet.x+(k%3-1)*6,pet.y-12,{vy:-16-k*4,vx:(k%3-1)*6,life:1.3})}}
+function bfPos(k){return [MW*TS*(.3+.2*k)+Math.sin(T*.35+k)*60+Math.sin(T*1.3+k*2)*8, MH*TS*(.35+.12*k)+Math.cos(T*.27+k*3)*40+Math.sin(T*2.1+k)*5]}
+function prPick(){const Lt=light(),night=(Lt.dark||0)>.45,r=Math.random();PR.path=[];PR.sp=24;
+  if(night||r<.2){PR.act='nap';PR.t=night?20+Math.random()*20:8+Math.random()*8;pet.mode='sit';pet.dir='d';return}
+  if(r<.42&&!rainNow()){PR.bf=Math.floor(Math.random()*3);const [bx,by]=bfPos(PR.bf);if(Math.hypot(bx-pet.x,by-pet.y)<110){PR.act='chase';PR.t=4+Math.random()*2;return}}
+  if(r<.62){const p=prPathTo((x,y,d)=>d>=2&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>inb(x+a,y+b)&&obj(x+a,y+b)===O_FLOWER),12);if(p){PR.path=p;PR.act='smell';return}}
+  const p=prPathTo((x,y,d)=>d>=3&&d<=10,10);if(p){PR.path=p;PR.act='walk';return}PR.act='';PR.t=3}
+function prStep(tx,ty,sp,dt){const dx=tx-pet.x,dy=ty-pet.y,d=Math.hypot(dx,dy);if(d<1)return true;const m=Math.min(d,sp*dt),nx=pet.x+dx/d*m,ny=pet.y+dy/d*m;
+  const [ax,ay]=prTile(),bx=Math.floor(nx/TS),by=Math.floor(ny/TS);
+  if(!((ax===bx&&ay===by)||(canStep(ax,ay,bx,by)&&(ax===bx||ay===by||(canStep(ax,ay,bx,ay)&&canStep(ax,ay,ax,by))))))return null;
+  pet.x=nx;pet.y=ny;pet.anim+=dt;pet.mode='walk';if(Math.abs(dx)>Math.abs(dy)*.8)pet.dir=dx>0?'r':'l';else pet.dir=dy>0?'d':'u';return d<=m+.01}
+function prTick(dt){if(pet.alert>0)pet.alert-=dt;if(pet.hop>0)pet.hop-=dt;if(pet.happy>0)pet.happy-=dt;pet.t-=dt;
+  {const [x,y]=prTile();if(!walkable(x,y)){const f=nearestFree(pet.x,pet.y);if(f){pet.x=f[0];pet.y=f[1];PR.path=[]}}}
+  if(PR.act==='come'||PR.act==='greet'){PR.rp-=dt;if(PR.rp<=0){PR.rp=1.5;if(Math.hypot(P.x-pet.x,P.y-pet.y)>40){const a=PR.act;prCome(a==='greet');PR.act=a;pet.alert=0}}}
+  if(PR.path.length){const [tx,ty]=PR.path[0];const r=prStep(tx,ty,PR.sp,dt);if(r===null){PR.path=[];if(PR.act==='come'||PR.act==='greet')prArrive();else{PR.act='';PR.t=1.5;pet.mode='sit'}}else if(r){PR.path.shift();
+      if(!PR.path.length){if(PR.act==='come'||PR.act==='greet')prArrive();else if(PR.act==='smell'){pet.mode='sit';PR.t=3+Math.random()*2;PR.act='sniffing';pet.hop=.3;
+        const [x,y]=prTile();for(const [a,b,dr] of [[1,0,'r'],[-1,0,'l'],[0,1,'d'],[0,-1,'u']])if(inb(x+a,y+b)&&obj(x+a,y+b)===O_FLOWER){pet.dir=dr;break}}else{pet.mode='sit';PR.act='';PR.t=2+Math.random()*4}}}return}
+  if(PR.act==='chase'){PR.t-=dt;const [bx,by]=bfPos(PR.bf);const r=prStep(bx,by+10,46,dt);if(Math.random()<dt*1.5)pet.hop=.4;if(r===null||PR.t<=0||(light().dark||0)>.4){PR.act='';PR.t=2+Math.random()*3;pet.mode='sit';if(r===null)pet.alert=.6}return}
+  pet.mode='sit';PR.t-=dt;if(PR.act==='sniffing'&&Math.random()<dt*2)part('puff',pet.x+(pet.dir==='l'?-6:6),pet.y-4,{c:'#fff4c2',vy:-8,life:.5});
+  if(PR.t<=0)prPick()}
+function pxFindTick(dt){if(!pxMet()||SCN==='sea'||CUT.on){PXF.f=null;PXF.fx=null;return}const F=PXF.f,now=performance.now();
+  if(F){F.t-=dt;if(PXF.scn!==SCN||F.t<=0){PXF.f=null;PXF.fx=null;PXF.fcd=now+4000;return}
+    if(!F.done&&Math.hypot(PXF.x-PXF.fx,PXF.y-PXF.fy)<7){F.done=1;F.d.sn=1;F.t=3.5;sfx('flap');toast(L('Pixie: ตรงนี้มีอะไรแน่ะ!','Pixie: Something\'s over here!'),2400)}
+    if(F.done&&Math.random()<dt*8)part('spark',PXF.fx+(Math.random()*10-5),PXF.fy+10+Math.random()*4,{vy:-10,life:.7});return}
+  if(P.path.length||now<(PXF.fcd||0))return;PXF.ck=(PXF.ck||0)-dt;if(PXF.ck>0)return;PXF.ck=.8;
+  let d=null;try{d=sniffTarget()}catch(e){}if(!d||d.sn||d.id==='pxbush')return;PXF.f={d,t:7};PXF.fx=d.x*TS+8;PXF.fy=d.y*TS-6}
+{const pu0=petUpdate;petUpdate=function(dt){pxFindTick(dt);
+  if(SCN!=='home'){PR.scn=SCN;PR.path=[];if(S.isleLocked||pxMet()){pet.x=-9999;pet.y=-9999;return}return pu0(dt)}
+  if(PR.scn&&PR.scn!=='home'){PR.scn='home';if(pxMet()){let h=PR.home;if(!h)h=[P.x+40,P.y+10];pet.x=h[0];pet.y=h[1];const f=nearestFree(pet.x,pet.y);if(f){pet.x=f[0];pet.y=f[1]}if(Math.hypot(pet.x-P.x,pet.y-P.y)<24){pet.x=P.x+48;pet.y=P.y+8;const f2=nearestFree(pet.x,pet.y);if(f2){pet.x=f2[0];pet.y=f2[1]}}prCome(true);return}}
+  PR.scn='home';if(!pxMet())return pu0(dt);prTick(dt);if(pet.x>0)PR.home=[pet.x,pet.y]}}
+{const pp0=patPet;patPet=function(){if(prOn()&&!PR.fromCome&&Math.hypot(P.x-pet.x,P.y-pet.y)>34){prCome(false);return}pp0()}}
+// น้องหลับ: z ลอยขึ้น
+{const df=drawFlyers;drawFlyers=function(){df();if(SCN!=='home'||PR.act!=='nap'||!pxMet()||pet.x<0)return;const ph=(T*.6)%1,x=Math.round(pet.x+5+ph*4),y=Math.round(pet.y-14-ph*10);
+  g.globalAlpha=1-ph;g.fillStyle='#fff8ef';g.fillRect(x,y,3,1);g.fillRect(x+1,y+1,1,1);g.fillRect(x,y+2,3,1);g.globalAlpha=1}}
+// บนเรือ: Pixie แทนน้อง
+function pxRide(x,y){if(!pxMet())return;const b=Math.round(Math.sin(T*3)*1.5);if((light().dark||0)>.3)pxGlow(g,x+3,y+2+b,8,.5);pxBody(g,x,y+b,Math.sin(T*18)>0)}
+window.__g83={PR,prCome,prPick,pxFindTick,pxRide,get pet(){return pet},get P(){return P},get SCN(){return SCN},PXF,pat:()=>patPet(),sail:()=>setSail(),land:id=>landAt(id),drops:()=>dropsHere()};
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
