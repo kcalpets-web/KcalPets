@@ -246,7 +246,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m40';
+const VER='2.0.0-m41';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4358,7 +4358,11 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['moon',['เกาะมีกลางวันกลางคืนของตัวเองแล้ว! 1 วันบนเกาะ = 24 นาที · เล่นทีเดียวก็เห็นทั้งเช้า เย็น และค่ำ · นาฬิกาเดินทีละ 5 นาที · เล่นบนคอม: คลิกเพื่อเดิน หมุนเมาส์เพื่อซูม','The islands now have their own day and night! One island day = 24 minutes · see morning, dusk and night in one sitting · the clock moves in 5-minute steps · on a computer: click to walk, scroll to zoom']],
+const NEWS=[['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
+ ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
+ ['moon',['เวลาบนเกาะเดินเฉพาะตอนเล่น · ผักโตเป็นวัน ต้องรดน้ำทุกวัน · นอนในเต็นท์หรือบ้านเพื่อข้ามไปเช้า · ก่อสร้างนับเป็นวันบนเกาะ','Island time only runs while you play · crops grow over days and need daily water · sleep in a tent or house to skip to morning · builds take island days']],
+ ['f_fsoup',['ทำอาหารที่กองไฟแบบใส่ของลงหม้อ · ใส่ผิดสูตรจะไหม้! · คนแคระอยากกินข้าวไข่เจียวกับซุปปลาทะเลหัวผักกาด · ไก่กับเป็ดออกไข่ทุก 2 วัน (ไข่เป็ดสีฟ้า)','Cook at the campfire by putting ingredients in the pot · the wrong mix burns! · the dwarf wants omelette rice and sea fish & turnip soup · hens and ducks lay every 2 days (duck eggs are blue)']],
+ ['moon',['เกาะมีกลางวันกลางคืนของตัวเองแล้ว! 1 วันบนเกาะ = 24 นาที · เล่นทีเดียวก็เห็นทั้งเช้า เย็น และค่ำ · นาฬิกาเดินทีละ 5 นาที · เล่นบนคอม: คลิกเพื่อเดิน หมุนเมาส์เพื่อซูม','The islands now have their own day and night! One island day = 24 minutes · see morning, dusk and night in one sitting · the clock moves in 5-minute steps · on a computer: click to walk, scroll to zoom']],
  ['dtent',['มีเพื่อนใหม่ที่บึงบัว! คนแคระช่างตีเหล็กไม่เคยกินของอร่อยเลย · ทำข้าวไข่เจียวกับนมแพะอุ่นจากฟาร์มไปให้ชิม แล้วสร้างเต็นท์ให้เขาย้ายมาอยู่ · พืชใหม่: ข้าว · สร้างได้ทีละ 1 อย่าง คนแคระแต่ละคนช่วยเพิ่มอีก 1 คิว','A new friend at the marsh! The blacksmith dwarf has never had a tasty meal · cook egg-fried rice and warm goat milk from your farm, then build him a tent so he can move in · new crop: rice · you build one thing at a time, each dwarf adds one more slot']],
  ['hut',['ออกแบบเองได้แล้ว! สมุดสร้าง → แท็บ "ออกแบบเอง" · ประกอบอาคารหรือเรือจากชิ้นส่วน บอกจำนวนชิ้นและวัตถุดิบที่ต้องใช้ · บันทึกแบบ ปักหมุดเมื่อของไม่พอ · มีแบบตัวอย่าง · เรือ: ใบเรือ เข็มทิศ หางเสือ ทำให้ไปได้ไกลขึ้น','Design your own! Build book → "Design" tab · assemble a building or a boat from parts, see how many pieces and materials it needs · save designs, pin when short · examples included · boats: sails, compass and rudder take you further']],
   ['coop',['เล้าไก่ใหม่ 3×2 ช่อง มีลานล้อมตาข่าย ไก่ 4 ตัวเดินเล่นข้างใน · เล้าเก่าขยายให้เองถ้ามีที่ว่าง · แผนที่มีจุดบอกตำแหน่งสัตว์','New 3×2 chicken coop with a mesh-fenced yard and 4 hens · old coops grow on their own if there is room · maps now show animal dots']],
@@ -5517,7 +5521,33 @@ PZACT.hsleep=()=>{const h=myHouse();if(h&&!h.s)houseAsk(h.id)};
 {const gt=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&!PM.on){for(const [x,y] of [[tx,ty],[tx,ty+1]]){if(!inb(x,y))continue;const o=obj(x,y),an=BLD_O[o]?[x,y]:o===O_FOOT?anchorOf(x,y):null;
       if(!an)continue;const id=BLD_O[obj(an[0],an[1])];if(!HOUSES.includes(id)||bSite(an[0],an[1]))continue;const p=planAdj(x,y);if(p){P.path=p;P.act={k:'pz',f:'hsleep'};mark={x:x*TS+8,y:y*TS+12,a:1};sfx('tap');return true}}}
   return gt(tx,ty)}}
-window.__g75={houseAsk};}
+window.__g75={houseAsk,knowR};}
+/* ===== a76 บท 3 ป่าเห็ด · ยางสน · พายเบอร์รี · รังผึ้ง · โม่หิน · กี่ทอผ้า ===== */
+{const sit=id=>((S.done||{})[id]||0)>0||Object.values(S.sites||{}).some(s=>s.id===id&&s.end&&!s.raze),
+  built=id=>((S.done||{})[id]||0)>0,
+  needTx=id=>{const n=MAT[id].need;return [Object.keys(n).map(k=>`${nm(MAT[k]||matObj(k))} ${n[k]}`).join(' · '),Object.keys(n).map(k=>`${n[k]} ${(MAT[k]||matObj(k)).en.toLowerCase()}`).join(' · ')]},
+  ck=id=>!!(S.cooked&&S.cooked[id])||inv(id)>0,
+  needS=id=>!chainOK(id)&&CHAIN[id]?[`สร้าง${MAT[CHAIN[id]].th}ก่อน แล้ว${MAT[id].th}จะเปิด`,`Build a ${MAT[CHAIN[id]].en.toLowerCase()} first to unlock the ${MAT[id].en.toLowerCase()}`]:needTx(id);
+QCH.push({n:['บทที่ 3 · ป่าเห็ด','Chapter 3 · Mushroom Wood'],q:[
+ {id:'go',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปเกาะป่าเห็ด','Sail to Mushroom Wood'],s:['แตะเรือที่ท่า แล้วไปทางเหนือ','Tap the boat at the dock and head north'],ok:()=>!!(S.visited&&S.visited.shroom),
+  say:['ไปตามกลิ่นสนกันเถอะ!','Let\'s follow the smell of pine!']},
+ {id:'resin',ic:()=>matIcon('resin',3),t:['เก็บยางสน 4','Collect 4 pine resin'],s:()=>[`ตัดต้นสนบนป่าเห็ดด้วยขวาน (${inv('resin')}/4)`,`Chop pines on Mushroom Wood with the axe (${inv('resin')}/4)`],ok:()=>inv('resin')>=4,
+  say:['ยางสนเหนียวหนึบ… เก็บไว้ใช้ทีหลังนะ','Sticky pine resin… let\'s keep some for later']},
+ {id:'card',ic:()=>iconOf('r_f_pie',3),t:['หาการ์ดสูตรบนป่าเห็ด','Find the recipe card in the wood'],s:[`ให้น้องช่วยดม · การ์ดสูตรซ่อนอยู่บนเกาะ`,`Let your pet sniff around · a recipe card is hidden here`],ok:()=>knowR('f_pie')||found('r_f_pie')||ck('f_pie'),
+  say:['ฉันได้กลิ่นหวาน ๆ… มีสูตรอาหารซ่อนอยู่แถวนี้แน่ ๆ','I smell something sweet… there\'s a recipe hidden around here']},
+ {id:'pie',ic:()=>bigURL(MSP.f_pie,3),t:['ทำพายเบอร์รี','Bake a berry pie'],s:['กองไฟ · เบอร์รี 3 ลูกโอ๊ก 2 · เบอร์รีอยู่ข้างพุ่มไม้ ลูกโอ๊กใต้ต้นไม้','Campfire · 3 berries, 2 acorns · berries by bushes, acorns under trees'],ok:()=>ck('f_pie'),
+  say:['พายเบอร์รี! ฉันชอบของหวานที่สุดเลย','Berry pie! I love sweet things most of all']},
+ {id:'hive',ic:()=>matIcon('hive',2),t:['เริ่มสร้างรังผึ้ง','Start building a beehive'],s:()=>needS('hive'),ok:()=>sit('hive'),
+  say:['ถ้ามีน้ำผึ้ง เราทำขนมได้อีกเยอะเลย','With honey we can make so many treats']},
+ {id:'honey',ic:()=>matIcon('honey',3),t:['เก็บน้ำผึ้งครั้งแรก','Collect your first honey'],s:()=>built('hive')?['ปลูกดอกไม้ 4 กอใกล้รังผึ้ง (สร้าง → ตกแต่ง → ดอกไม้) แล้วรอผึ้ง','Plant 4 flowers near the hive (Build → Decor → Flowers) and wait for the bees']:['รอรังผึ้งสร้างเสร็จ · เตรียมดอกไม้ 4 กอไว้รอบ ๆ','Wait for the hive · plan 4 flowers around it'],ok:()=>found('honey'),
+  say:['ผึ้งต้องมีดอกไม้ใกล้ ๆ นะ ปลูกไว้รอบรังสัก 4 กอ','Bees need flowers nearby. Plant about 4 around the hive']},
+ {id:'mill',ic:()=>matIcon('mill',2),t:['เริ่มสร้างโม่หิน','Start building a millstone'],s:()=>{const t=needS('mill');if(!chainOK('mill'))return t;return [t[0]+' · เชือกทำจากเส้นใย 3',t[1]+' · rope = 3 fibre']},ok:()=>sit('mill'),
+  say:['ลูกโอ๊กบดเป็นแป้งได้นะ! มาสร้างโม่หินกัน','Acorns can be ground into flour! Let\'s build a millstone']},
+ {id:'flour',ic:()=>matIcon('flour',3),t:['บดแป้งครั้งแรก','Grind your first flour'],s:()=>built('mill')?['แตะโม่หิน · ลูกโอ๊ก 3 → แป้ง 1','Tap the millstone · 3 acorns → 1 flour']:['รอโม่หินสร้างเสร็จ · เก็บลูกโอ๊กไว้ 3','Wait for the millstone · save 3 acorns'],ok:()=>found('flour'),
+  say:['แป้งใช้ทำขนมปังกับแพนเค้กได้ด้วยนะ','Flour makes bread and pancakes too']},
+ {id:'cloth',ic:()=>matIcon('cloth',3),t:['ทอผ้าผืนแรก','Weave your first cloth'],s:()=>built('loom')?['แตะกี่ทอผ้า · เส้นใย 4 → ผ้า 1','Tap the loom · 4 fibre → 1 cloth']:needS('loom'),ok:()=>found('cloth'),
+  say:['มีกี่ทอผ้า เราจะได้ทำเสื้อผ้าใหม่ ๆ กัน','With a loom we can make new clothes']}],
+ end:['ป่าเห็ดใจดีกับเราจัง… ลมร้อนพัดทรายมาจากทางตะวันออก หมอกรอบทะเลทรายจางแล้ว แมรี่อาจเคยไปที่นั่นนะ','Mushroom Wood was kind to us… A hot wind is blowing sand in from the east. The fog around Dune Isle has lifted. Maybe Mary went there']});}
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
