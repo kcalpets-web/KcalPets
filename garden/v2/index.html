@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m53';
+const VER='2.0.0-m54';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -3707,7 +3707,7 @@ function kitPlaceBtn(r){const k=KIT[r.id];return kitN(k.t)>0?`<button class="btn
   return ok}}
 {const u1=undoPaint;undoPaint=function(){const st=PM.undo[PM.undo.length-1];u1();if(!st||PM.undo[PM.undo.length-1]===st)return;
   if(st.kd)for(const t2 in st.kd){S.kit=S.kit||{};S.kit[t2]=Math.max(0,kitN(t2)-st.kd[t2])}if(st.pl&&S.cut&&S.cut.home)for(const i of st.pl)delete S.cut.home[i];save();paintUI()}}
-{const se1=strokeEnd;strokeEnd=function(c){const st=PM.stroke;se1(c);if(PM.place&&st&&st.kd&&KITT[PM.tool]){save();const n=kitN(PM.tool);toast(n?L(`เหลืออีก ${n} ชิ้น`,`${n} left`):L('หมดแล้ว · ทำเพิ่มได้ในสมุดสร้าง','All used · make more in the build book'),1800);paintUI()}}}
+{const se1=strokeEnd;strokeEnd=function(c){const st=PM.stroke;se1(c);if(PM.place&&st&&st.kd&&KITT[PM.tool]){save();const n=kitN(PM.tool);toast(n?L(`เหลืออีก ${n} ชิ้น`,`${n} left`):(PM.tool==='rbf'||PM.tool==='memf')?L('ปลูกครบแล้ว','All planted'):L('หมดแล้ว · ทำเพิ่มได้ในสมุดสร้าง','All used · make more in the build book'),1800);paintUI()}}}
 {const u2=paintUI;paintUI=function(){u2();if(!PM.place)return;$('ptools').querySelectorAll('.tb').forEach(b=>{const id=b.dataset.tool;if(KITT[id])b.style.display=kitN(id)>0||PM.tool===id?'':'none'})}}
 // ---- ตัดออก (ตกลงกับผู้ออกแบบ) ----
 // น้องเป็นหวัด · ของโปรดเพิ่มระยะดม: ปิด (patch ใน petSick / sniffTarget)
@@ -4360,7 +4360,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['npc',['เพื่อนใหม่ 21 ตัวบนทุกเกาะ! เต่าแม่ค้า กบนักดนตรี ปูเสฉวน นางนวลไปรษณีย์ หมอเห็ด นกฮูก จิ้งจอกพ่อค้า หุ่นกระป๋อง วาฬน้อย แฟรี่ลูมา ต้นไม้พันปี และอีกเยอะ · แตะเพื่อทำความรู้จัก แล้วคุย ให้ของขวัญ ทำเควส','21 new friends across the isles! A seed-swapping tortoise, a musician frog, a hermit crab, a postal gull, a mushroom healer, an owl, a fennec trader, a tin robot, a little whale, Luma the fairy, the ancient tree and more · Tap to meet them, then chat, give gifts and do quests']],['f_romelet',['หัวใจเพื่อน: แตะบรอม (คนแคระช่างตีเหล็ก) เพื่อคุยและให้ของขวัญได้วันละครั้ง · ความสนิทสรุปทุกเช้า หัวใจขึ้นแล้วได้เควสใหม่','Friendship hearts: tap Brom (the blacksmith dwarf) to chat and give a gift once a day · Friendship is tallied each morning, and each new heart brings a new quest']],['spirit',['ต้นไม้วิญญาณทุกเกาะ 9 ต้น: แตะแล้ว Pixie จะปลุกให้ · ปลุกต้นที่เกาะบ้านแล้ว Pixie จะมาเล่าข่าวทุกเช้า (เควส ผักสุก กล่องเกยหาด สัตว์ที่ต้องการความช่วยเหลือ) · ยิ่งปลุกมาก ยิ่งรู้ข่าวจากเกาะอื่นมาก','Spirit trees on all 9 islands: tap one and Pixie wakes it · Wake the one at home and Pixie brings you the news every morning (quests, ripe crops, washed-up crates, animals in need) · The more you wake, the more news from other islands']],['wool',['บทที่ 8 ดาวเหนือ: ทอผ้าขนสัตว์ ทำเสื้อกันหนาว เตรียมเสบียง ขึ้นเกาะดาวเหนือ แล้วส่องกล้องดูดาว','Chapter 8, The North Star: weave wool cloth, make a warm coat, pack provisions, land on North Star Isle and look through the telescope']],['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
+const NEWS=[['forge',['บึงบัว: เรื่องของบรอม เมอร์เทิล และฮอปเปอร์ครบ 10 หัวใจแล้ว! · สร้างโรงตีเหล็ก ศาลาริมบ่อ เวทีใบบัว ให้เพื่อนย้ายมาอยู่เกาะบ้าน · เครื่องมือเหล็กได้ของ 2 เท่า · ชาดอกบัว ดอกไม้สีรุ้ง กล่องดนตรีเลือกเพลงได้','Lotus Marsh: Brom, Myrtle and Hopper now go all the way to 10 hearts! · Build a forge, a pond pavilion and a lily-pad stage so they can move in · iron tools double your haul · lotus tea, rainbow flowers, and a music box with tunes to pick']],['npc',['เพื่อนใหม่ 21 ตัวบนทุกเกาะ! เต่าแม่ค้า กบนักดนตรี ปูเสฉวน นางนวลไปรษณีย์ หมอเห็ด นกฮูก จิ้งจอกพ่อค้า หุ่นกระป๋อง วาฬน้อย แฟรี่ลูมา ต้นไม้พันปี และอีกเยอะ · แตะเพื่อทำความรู้จัก แล้วคุย ให้ของขวัญ ทำเควส','21 new friends across the isles! A seed-swapping tortoise, a musician frog, a hermit crab, a postal gull, a mushroom healer, an owl, a fennec trader, a tin robot, a little whale, Luma the fairy, the ancient tree and more · Tap to meet them, then chat, give gifts and do quests']],['f_romelet',['หัวใจเพื่อน: แตะบรอม (คนแคระช่างตีเหล็ก) เพื่อคุยและให้ของขวัญได้วันละครั้ง · ความสนิทสรุปทุกเช้า หัวใจขึ้นแล้วได้เควสใหม่','Friendship hearts: tap Brom (the blacksmith dwarf) to chat and give a gift once a day · Friendship is tallied each morning, and each new heart brings a new quest']],['spirit',['ต้นไม้วิญญาณทุกเกาะ 9 ต้น: แตะแล้ว Pixie จะปลุกให้ · ปลุกต้นที่เกาะบ้านแล้ว Pixie จะมาเล่าข่าวทุกเช้า (เควส ผักสุก กล่องเกยหาด สัตว์ที่ต้องการความช่วยเหลือ) · ยิ่งปลุกมาก ยิ่งรู้ข่าวจากเกาะอื่นมาก','Spirit trees on all 9 islands: tap one and Pixie wakes it · Wake the one at home and Pixie brings you the news every morning (quests, ripe crops, washed-up crates, animals in need) · The more you wake, the more news from other islands']],['wool',['บทที่ 8 ดาวเหนือ: ทอผ้าขนสัตว์ ทำเสื้อกันหนาว เตรียมเสบียง ขึ้นเกาะดาวเหนือ แล้วส่องกล้องดูดาว','Chapter 8, The North Star: weave wool cloth, make a warm coat, pack provisions, land on North Star Isle and look through the telescope']],['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
  ['book',['ป้ายเควสไม่บังการแตะแล้ว · ตอนเดินป้ายจะแคบลงและแตะทะลุได้ · ตอนหยุด แตะหัวข้อเพื่อย่อ/ขยาย','The quest card no longer blocks your taps · it shrinks and lets taps through while you walk · tap its title to fold or unfold']],
  ['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
  ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
@@ -5134,7 +5134,7 @@ function dwHas(d){return d.foods.every(f=>inv(f)>0)}
     list.push([Y,()=>{castShadow(X+16,Y-1,26,8,Lt);ds(DWS.anvil,X+23,Y+1);ds(hit?DWS.h1:DWS.h0,X+(hit?10:8),Y+1);
       if(!s.met||(!s.fed&&dwHas(d)))readyMark(X+8,Y-18);else if(s.fed){const bob=Math.round(Math.sin(T*3)*1.5);ds(MSP.dtent,X+8,Y-16+bob)}}]);return}
   if(o===O_DTENT&&!bSite(x,y)){const X=x*TS+16,Y=y*TS+14,busy=dwBusy();
-    list.push([Y,()=>{castShadow(X,Y-1,30,10,Lt);ds(DWS.tent,X,Y+2);if(dwHome()>0&&!busy){ds(DWS.sit,X+20,Y+2)}
+    list.push([Y,()=>{castShadow(X,Y-1,30,10,Lt);ds(DWS.tent,X,Y+2);if(dwHome()>0&&!busy&&!brForge()){ds(DWS.sit,X+20,Y+2)}
       if(dwHome()>0&&Lt.dark>.2){g.fillStyle=`rgba(255,215,94,${Math.min(.8,Lt.dark)})`;g.fillRect(X-2,Y-8,4,8)}}]);return}
   const r=d8(x,y,o,list,Lt);
   // คนแคระตอกค้อนข้างไซต์ที่กำลังสร้าง
@@ -5967,7 +5967,7 @@ function hrOpen(id){const N=NPCH[id],s=hrS(id),di=dayIdx();
   if(s.c4===1)return hrCut4(id,()=>hrOpen(id));
   const talked=s.t===di,gifted=s.g===di,Q=hrQ(id),pct=Math.round(100*(s.p||0)/HR_NEED),full=s.p>=HR_NEED;
   const nextQ=N.q[s.h+1];
-  let sub;if(Q)sub=full?L(`ความสนิทเต็มแล้ว · หัวใจดวงที่ ${s.h+1} ขึ้นหลังทำเควสเสร็จ`,`Friendship full · heart ${s.h+1} comes after the quest`):L('ทำเควสให้เสร็จก่อน หัวใจถึงจะขึ้น','Finish the quest before the next heart');
+  let sub;if(Q)sub=s.h>=10?L('เควสสุดท้ายของเพื่อนคนนี้','The last quest with this friend'):full?L(`ความสนิทเต็มแล้ว · หัวใจดวงที่ ${s.h+1} ขึ้นหลังทำเควสเสร็จ`,`Friendship full · heart ${s.h+1} comes after the quest`):L('ทำเควสให้เสร็จก่อน หัวใจถึงจะขึ้น','Finish the quest before the next heart');
   else if(s.h>=10)sub=L('สนิทกันที่สุดแล้ว','Best friends');
   else if(!nextQ&&s.h>=3)sub=L(`เรื่องต่อไปของ${hrNm(id)} เร็ว ๆ นี้`,`More of ${hrNm(id)}'s story soon`);
   else sub=full?L(`หัวใจดวงที่ ${s.h+1} · สรุปพรุ่งนี้เช้า`,`Heart ${s.h+1} · tallied tomorrow morning`):L(`หัวใจดวงที่ ${s.h+1} · คุยและให้ของขวัญทุกวัน`,`Heart ${s.h+1} · chat and give gifts every day`);
@@ -5985,10 +5985,10 @@ function hrOpen(id){const N=NPCH[id],s=hrS(id),di=dayIdx();
     else if(k==='q'){const q=Q&&Q.q;if(!q)return;if(!hrHas(q)){dlgX();setTimeout(()=>dialog(`<div class="found"><img src="${bigURL(N.img(),6)}" alt=""><b>${hrNm(id)}</b><p>${L(...q.ask)}</p></div>`,[[t('ok'),'y',()=>hrOpen(id)]]),120);return}
       for(const m in q.need)addInv(m,-q.need[m]);s.qd[Q.n]=1;hrAdd(id,HR_QUEST);sfx('found');dlgX();
       for(let k=0;k<10;k++)part('spark',P.x+(Math.random()-.5)*30,P.y-14-Math.random()*16,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.7});
-      setTimeout(()=>dialog(`<div class="found"><img src="${bigURL(N.img(),6)}" alt=""><b>${L('เควสเสร็จแล้ว!','Quest complete!')}</b><p>${L(...q.done)}</p><p><small>${N.q[s.h+1]?L('หัวใจดวงถัดไปจะสรุปตอนเช้า','The next heart is tallied in the morning'):L(`เรื่องต่อไปของ${hrNm(id)} เร็ว ๆ นี้`,`More of ${hrNm(id)}'s story soon`)}</small></p></div>`,[[t('ok'),'y',null]]),150)}})}
+      setTimeout(()=>dialog(`<div class="found"><img src="${bigURL(N.img(),6)}" alt=""><b>${L('เควสเสร็จแล้ว!','Quest complete!')}</b><p>${L(...q.done)}</p><p><small>${s.h>=10?L('สนิทกันที่สุดแล้ว!','Best friends!'):N.q[s.h+1]?L('หัวใจดวงถัดไปจะสรุปตอนเช้า','The next heart is tallied in the morning'):L(`เรื่องต่อไปของ${hrNm(id)} เร็ว ๆ นี้`,`More of ${hrNm(id)}'s story soon`)}</small></p></div>`,[[t('ok'),'y',null]]),150)}})}
 // เลือกของขวัญ
 function hrGift(id){const N=NPCH[id],s=hrS(id),inv0=S.inv||{};
-  const ks=Object.keys(inv0).filter(k=>inv0[k]>0&&(MAT[k]||ITEM[k])&&hrIcon(k)).sort((a,b)=>(N.like.includes(b)?1:0)-(N.like.includes(a)?1:0));
+  const ks=Object.keys(inv0).filter(k=>inv0[k]>0&&(MAT[k]||ITEM[k])&&hrIcon(k)&&!(ITEM[k]&&ITEM[k].cat==='keep')).sort((a,b)=>(N.like.includes(b)?1:0)-(N.like.includes(a)?1:0));
   if(!ks.length){dialog(`<div class="found"><b>${L('ไม่มีของในกระเป๋า','Your bag is empty')}</b></div>`,[[t('ok'),'y',()=>hrOpen(id)]]);return}
   dialog(`<div class="found"><small>${L('ของขวัญถึง','A gift for ')+hrNm(id)}</small><b>${L('เลือกของ 1 ชิ้น','Pick one thing')}</b></div><div class="hsm">${L(`หัวใจแดง = ของที่${hrNm(id)}ชอบ`,`Red heart = ${hrNm(id)} loves it`)}</div><div class="ggrid">`+
     ks.map(k=>`<div data-gk="${k}"><em>${inv0[k]}</em><img src="${hrIcon(k)}" alt="">${N.like.includes(k)?`<img class="lv" src="${bigURL(HRS.full,2)}" alt="">`:''}${hrName(k)}</div>`).join('')+`</div>`,[[L('ยกเลิก','Cancel'),'n',()=>hrOpen(id)]]);
@@ -6318,7 +6318,7 @@ function npSay(id,lines,done){lines=lines.slice();const N=NPCH[id],nx=()=>{const
 hrOpen=function(id){const N=NPCH[id],s=hrS(id),di=dayIdx();
   if(s.c4===1)return hrCut4(id,()=>hrOpen(id));
   const talked=s.t===di,gifted=s.g===di,Q=hrQ(id),pct=Math.round(100*(s.p||0)/HR_NEED),full=s.p>=HR_NEED,nextQ=N.q[s.h+1];
-  let sub;if(Q)sub=full?L(`ความสนิทเต็มแล้ว · หัวใจดวงที่ ${s.h+1} ขึ้นหลังทำเควสเสร็จ`,`Friendship full · heart ${s.h+1} comes after the quest`):L('ทำเควสให้เสร็จก่อน หัวใจถึงจะขึ้น','Finish the quest before the next heart');
+  let sub;if(Q)sub=s.h>=10?L('เควสสุดท้ายของเพื่อนคนนี้','The last quest with this friend'):full?L(`ความสนิทเต็มแล้ว · หัวใจดวงที่ ${s.h+1} ขึ้นหลังทำเควสเสร็จ`,`Friendship full · heart ${s.h+1} comes after the quest`):L('ทำเควสให้เสร็จก่อน หัวใจถึงจะขึ้น','Finish the quest before the next heart');
   else if(s.h>=10)sub=L('สนิทกันที่สุดแล้ว','Best friends');
   else if(!nextQ)sub=L(`เรื่องต่อไปของ${hrNm(id)} เร็ว ๆ นี้`,`More of ${hrNm(id)}'s story soon`);
   else sub=full?L(`หัวใจดวงที่ ${s.h+1} · สรุปพรุ่งนี้เช้า`,`Heart ${s.h+1} · tallied tomorrow morning`):L(`หัวใจดวงที่ ${s.h+1} · คุยและให้ของขวัญทุกวัน`,`Heart ${s.h+1} · chat and give gifts every day`);
@@ -6348,7 +6348,7 @@ function npDone(id,Q){const N=NPCH[id],s=hrS(id),q=Q.q;s.qd[Q.n]=1;hrAdd(id,HR_Q
   if(id==='fr'&&Q.n===4)delete S.npHide;
   s.f={};save();
   for(let k=0;k<10;k++)part('spark',P.x+(Math.random()-.5)*30,P.y-14-Math.random()*16,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.7});
-  dialog(`<div class="found"><img src="${bigURL(N.img(),6)}" alt=""><b>${L('เควสเสร็จแล้ว!','Quest complete!')}</b><p>${L(...q.done)}</p><p><small>${N.q[s.h+1]?L('หัวใจดวงถัดไปจะสรุปตอนเช้า','The next heart is tallied in the morning'):L(`เรื่องต่อไปของ${hrNm(id)} เร็ว ๆ นี้`,`More of ${hrNm(id)}'s story soon`)}</small></p></div>`,[[t('ok'),'y',null]])}
+  dialog(`<div class="found"><img src="${bigURL(N.img(),6)}" alt=""><b>${L('เควสเสร็จแล้ว!','Quest complete!')}</b><p>${L(...q.done)}</p><p><small>${s.h>=10?L('สนิทกันที่สุดแล้ว!','Best friends!'):N.q[s.h+1]?L('หัวใจดวงถัดไปจะสรุปตอนเช้า','The next heart is tallied in the morning'):L(`เรื่องต่อไปของ${hrNm(id)} เร็ว ๆ นี้`,`More of ${hrNm(id)}'s story soon`)}</small></p></div>`,[[t('ok'),'y',null]])}
 // สรุปหัวใจตอนเช้า: NPC ใหม่ต้องรู้จักกันก่อน · หัวใจ 1 = เควสข้อ 1
 hrSum=function(){if(!S||!S.isleLocked)return;const di=dawnIdx();S.hrNews=S.hrNews||[];
   for(const id of hrIds()){const s=hrS(id),N=NPCH[id];if(s.sd===di)continue;if(s.sd===undefined){s.sd=di;continue}s.sd=di;
@@ -6471,11 +6471,11 @@ setInterval(()=>{try{if(!S||!S.isleLocked||S.creating||dlgOpen||CUT.on||INTRO.on
 // ---- คัตซีนหัวใจ ♥4 แบบทั่วไป ----
 const NPGC={marsh:'#2f4a2a',shore:'#6e5a3a',shroom:'#2a3a26',desert:'#7a5a34',ruins:'#4a4448',light:'#3a3a44',fly:'#1e3030',north:'#c9d6e0'};
 {const id0=introDraw;introDraw=function(){const s=ISC[INTRO.i];if(s&&HB.on&&s.k&&s.k.slice(0,2)==='hn')return npDraw(s);return id0()}}
-function npDraw(s){const b=INTRO.c,W=INTRO.W,H0=INTRO.H,oy=(H0-240)>>1,t=INTRO.t,ox=(W-160)>>1,d=NPCD[s.id],R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},
+function npDraw(s){const b=INTRO.c,W=INTRO.W,H0=INTRO.H,oy=(H0-240)>>1,t=INTRO.t,ox=(W-160)>>1,d=NPCD[s.id]||{isl:'home'},R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},
     big=(sp,x,y,k)=>b.drawImage(sp,Math.round(x),Math.round(y),sp.width*k,sp.height*k),
     glow=(x,y,r,a,c)=>{const gr=b.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c||'255,150,60'},${a})`);gr.addColorStop(1,`rgba(${c||'255,150,60'},0)`);b.fillStyle=gr;b.fillRect(x-r,y-r,r*2,r*2)};
   b.imageSmoothingEnabled=false;b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.clearRect(0,0,W,H0);b.translate(0,oy);
-  const SK={night:['#120d1c','#1c1630'],moon:['#16203a','#26305a'],snow:['#2a3550','#46587a'],storm:['#141a2e','#1e2846'],dusk:['#4a2a4a','#e0875a'],dawn:['#f2b8a0','#ffe0a8'],day:['#8fd0f0','#cfeefa']}[s.bg]||['#120d1c','#1c1630'];
+  const SK={night:['#120d1c','#1c1630'],moon:['#16203a','#26305a'],snow:['#2a3550','#46587a'],storm:['#141a2e','#1e2846'],dusk:['#4a2a4a','#e0875a'],dawn:['#f2b8a0','#ffe0a8'],day:['#8fd0f0','#cfeefa'],rain:['#2e3a4c','#5a6a7c']}[s.bg]||['#120d1c','#1c1630'];
   const gr=b.createLinearGradient(0,-oy,0,170);gr.addColorStop(0,SK[0]);gr.addColorStop(1,SK[1]);b.fillStyle=gr;b.fillRect(0,-oy,W,170+oy);
   if(['night','moon','snow'].includes(s.bg))for(const [u,v,p] of INTRO.stars){if(v<.45)R(u*W,-oy+v*(160+oy),1,1,Math.sin(t*2.5+p)>.6?'#fff6c8':'#6a6a9a')}
   if(s.bg==='moon'){R(ox+118,30,16,16,'#fff4c2');R(ox+120,28,12,20,'#fff4c2');R(ox+116,32,20,12,'#fff4c2');glow(ox+126,38,40,.25,'255,244,194')}
@@ -6501,14 +6501,207 @@ function npDraw(s){const b=INTRO.c,W=INTRO.W,H0=INTRO.H,oy=(H0-240)>>1,t=INTRO.t
   if(s.p==='foxes'){const F=NPCI.frB||(NPCI.frB=spr(NPCD.fr.a,Object.assign({},PAL,{A:'#c9733a',D:'#8f4a22',E:'#2b2230'})));for(let i=0;i<3;i++)big(F,ox+10+i*30+Math.sin(t*2+i)*4,gy-F.height*2,2);big(NPCI.fr,ox+124,gy-NPCI.fr.height*2,2)}
   if(s.p==='ff'||s.p==='notes'||s.fx)for(let i=0;i<18;i++){if(s.p!=='ff')break;const x=(i*37+Math.sin(t*.8+i)*12)%W,y=40+((i*29+Math.cos(t*.6+i)*10)%120),a=.5+Math.sin(t*3+i)*.5;b.globalAlpha=a;R(x,y,2,2,'#fff27a');glow(x+1,y+1,6,.5,'255,242,122');b.globalAlpha=1}
   // ตัวละคร
-  const sp=NPCI[s.id],K=KID.d0||KID.s0;
+  try{npProp8(s,b,R,big,glow,ox,gy,t,W,oy)}catch(e){}
+  const sp=NPCI[s.id]||DWS.d0,K=KID.d0||KID.s0;
   if(s.w==='n'){const k=sp.width>16?4:5;big(sp,W/2-sp.width*k/2,gy-sp.height*k+(d.sea?10:0),k)}
   else if(s.w==='b'){const k=sp.width>16?3:4;big(sp,ox+24,gy-sp.height*k+(d.sea?8:0),k);if(K)big(K,ox+104,(d.sea?gy-6:gy)-K.height*3,3)}
   if(s.p==='notes')for(let i=0;i<3;i++){const a=(t*.5+i/3)%1,x=W/2+10+i*10+Math.sin(t*2+i)*4,y=100-a*40;b.globalAlpha=1-a;R(x,y,2,6,'#fff8ef');R(x-2,y+5,4,3,'#fff8ef');R(x+2,y,3,2,'#fff8ef');b.globalAlpha=1}
   if(s.p==='hearts'&&t>1.5)for(let i=0;i<3;i++){const a=(t*.6+i/3)%1;b.globalAlpha=1-a;b.drawImage(HRS.full,Math.round(ox+90+i*6),Math.round(gy-70-a*30));b.globalAlpha=1}
+  try{npProp8b(s,b,R,t,W,oy,H0,ox,gy)}catch(e){}
   b.setTransform(1,0,0,1,0,0);const fi=Math.min(1,t/.8),fo=Math.min(1,Math.max(0,(s.d-t)/.6));if(fi<1){b.globalAlpha=1-fi;R(0,0,W,H0,'#000');b.globalAlpha=1}if(fo<1){b.globalAlpha=1-fo;R(0,0,W,H0,'#000');b.globalAlpha=1}}
 {const ni=newsIcon;newsIcon=function(k){if(k==='npc')return bigURL(NPCI.my,3);return ni(k)}}
 Object.assign(window.__g86,{hrOpen,hrSum,hrS});window.__g87={NPCD,NPCI,NPA,npPos,npPlace,npTap,npSpot,npQok,npSimon,npHaggle,npWebs,npQuiz,npSay,npSwap,npHide,npPillar,npQI,npMet};
+
+/* ===== a88 บึงบัว รอบ 2: เควส 6–10 บรอม เมอร์เทิล ฮอปเปอร์ · โรงตีเหล็ก ศาลาริมบ่อ เวทีใบบัว · ของเหล็ก · กล่องดนตรี · คัตซีน ♥8 ===== */
+const MA88={"forge":["..kkkkkkkkkk....................","..kSSSSSSSSk....................","...krrOOrrk.....................","...krrRRrrk.....................","...kOOrrOOk.....................","...kRRrrRRk.....................","...krrOOrrk.....................","...krrRRrrk.....................","...kOOrrOOk.....................","...kRRrrRRk.....................","...krrOOrrk.....................","kBBBBBBBBBBBBBBBBBBBBBBk........","kkkkkkkkkkkkkkkkkkkkkkkk........",".kssssSsssssSsssssSsssk.........",".kssssSsssssSsssssSsssk.........",".kssssSsssssSsssssSsssk.........",".kSSSSSSSSSSSSSSSSSSSSk.........",".ksSsskkkkkkkkkkkksssSk.........",".ksSsskeeeeeeeeeeksssSk.........",".ksSsskeeeeeeeeeeksssSk.........",".kSSSSkeeeeeeeeeekSSSSkkkkkkkk..",".ksssskeeeeyeeeeekSssskwsssssSk.",".ksssskeeeoooeeeekSssskkSSSSSk..",".ksssskeeyoyoyeeekSsssk.kSSSk...",".kSSSSkOoOyhyOoOekSSSSkkbbbbbk..",".ksSsskBBBBBBBBBBksssSkkBbbbBk..",".kkkkkkkkkkkkkkkkkkkkkkkkkkkkk..",".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk."],"pavil":[".........kkkkkkkkkkkkkk.........","........kyyYyyyYyyyYyyyk........",".......kyyYyyyYyyyYyyyYyk.......","......kyyYyyyYyyyYyyyYyyyk......",".....knnYnnnYnnnYnnnYnnnYnk.....","...kknnYnnnYnnnYnnnYnnnYnnnkk...","..knnnYnnnYnnnYnnnYnnnYnnnYnnk..",".knnnYnnnYnnnYnnnYnnnYnnnYnnnYk.","knnnYnnnYnnnYnnnYnnnYnnnYnnnYnnk","nnnYnnnYnnnYnnnYnnnYnnnYnnnYnnnY","nnYnnnYnnnYnnnYnnnYnnnYnnnYnnnYn","kkkYkkYkkYkkYkkYkkYkkYkkYkkYkkkk",".kkkkkkkkkkkkkwkkkkkkkkkkkkkkkk.","...gk..........w...........gk...","...gk.........w............gk...","...gk......................gk...","...Gk..........k...........Gk...","...gk.........kck..........gk...","...gk........kcwck.........gk...","...gk........kcccck........gk...","...gk.....kkkkccckkkk......gk...","...Gk.....kwk.kkk.kwk......Gk...","...gk.....kbbbbbbbbbbk.....gk...","...gk.....kkkkkkkkkkkk.....gk...","...gk......k........k......gk...","...Gk......k........k......Gk...","...gk......k........k......gk...",".kbnnnbnnnbnnnbnnnbnnnbnnnbnnnk.",".kbnnnbnnnbnnnbnnnbnnnbnnnbnnnk.",".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk."],"lstage":[".....B..........................",".....B................kkkkk.....",".....G................kyhyk.....","...B.G................kyyyk.....","...B.G................kkkkk.B...","...G.G..................k.G.B...","...G.G..................k.G.G...","...G.G..................k.G.G...","...G.G....kkkk....kkkk..k.G.G...","...G.Gkkgpglgg....ggglggkkG.G...","....kkggpypggg....gglgggglkk....","..kklgggglggggl..gglgggglgggkk..",".kklgggglgggglg..glgggglgggglkk.",".klgggglgggglGGGGGgggglgggglggk.",".kgggglgGGGGGGGgGgGGGGgggglgggk.",".kkgGGGGgglggGglgGgglgGGGGGggkk.","..kklgggglgGGglgggGlgggglgggkk..","....kkgglgGGglgggglGggglggkk....","......kkgggglgggglgggglgkk......","..........kkkkkkkkkkkk.........."],"iaxe":["..kkkk....",".kSsssk...","kSsswsk...","kSssssbk..",".kSsskbk..","..kkk.kbk.","......kbk.",".......kbk",".......kbk","........kk"],"ipick":["..kkkkkk..",".kSsswssk.","kSsk..kssk","kk.kbk..kk","....kbk...","....kbk...","....kbk...","....kbk...","....kbk...","....kkk..."],"isick":["...kkkk...","..kSsssk..",".kSk..kwk.",".kSk...kk.",".kSk......","..kSkkbk..","...kkbk...","....kbk...","....kbk...","....kkk..."],"ishov":["...kkk....","..kSssk...","..kSwsk...","..kSssk...","...kSk....","...kbk....","...kbk....","...kbk....","..kbbbk...","..kkkkk..."],"f_ltea":["...p.p....","....p.....",".kkkkkkk..","kwpPpPpwkk","kwppppwk.k","kwppppwkk.",".kwwwwk...","kkkkkkkk.."],"bharp":["..kk......",".kgk......",".kgkkkkkk.",".kgwkwkwgk",".kgwkwkwgk",".kgwkwkwgk",".kgwkwkwgk",".kgwkwkwgk",".kggggggk.","..kkkkkk.."],"mbox":[".kkkkkkkk.","kbbbbbbbbk","kBkkkkkkBk","kbkyYyYkbk","kbkkkkkkbk","kbbbbbbbbk","kBBBBBBBBk",".kkkkkkkk."],"mhammer":["kkkkkkkk..","kuUuucuk..","kUuuuuck..","kkkkbkkk..","....kbk...","....kbk...","....kbk...","....kbk...","....kyk...","....kkk..."],"rbflow":["..krk.kuk.","krRrkkuUuk",".krkyk.kuk",".kpkck..g.","kpPpkcck.g","..g..g..g.",".kgk.gkgk.","..g...g...","kkkkkkkkkk"],"mseed":["..kkkkk...",".kmmmmmk..","kmpmmmmmk.","kmmPmmmmk.","kmmmmyymk.","kmmmmyymk.","kkkkkkkkk.","kbbbbbbbk.","kkkkkkkkk."],"ibell":["....kk....","...kSSk...","..kSsssk..",".kSsswsk..",".kSsssssk.","kSsssssssk","kkkkkkkkkk","....kk....","....kk...."]};
+const SP88={};for(const k in MA88)SP88[k]=spr(MA88[k]);
+const O_FORGE=83,O_PAVIL=84,O_LSTAGE=85,O_RBF=86,O_MEMF=87;
+BLOCK[O_FORGE]=1;BLOCK[O_PAVIL]=1;BLOCK[O_LSTAGE]=1;
+MCOL[O_FORGE]='#b33845';MCOL[O_PAVIL]='#e0a92e';MCOL[O_LSTAGE]='#6cc36b';MCOL[O_RBF]='#b48ae6';MCOL[O_MEMF]='#ffa6c4';
+NPGC.home='#2f4a2a';
+// ---- ของใหม่ (ของแทนใจ/เครื่องมือเหล็ก) ----
+const IT88={iaxe:['ขวานเหล็ก','Iron axe','ตัดไม้ได้ 2 เท่า','Chops twice the wood'],ipick:['อีเตอร์เหล็ก','Iron pickaxe','ได้หินและอิฐ 2 เท่า','Twice the stone and brick'],
+  isick:['เคียวเหล็ก','Iron sickle','เกี่ยวได้ 2 เท่า','Twice the harvest when reaping'],ishov:['พลั่วเหล็ก','Iron shovel','ขุดได้ 2 เท่า','Twice the haul when digging'],
+  mhammer:['ค้อนดาวตก','Meteor hammer','บรอมตีให้ด้วยค้อนของพ่อ','Forged by Brom with his father’s hammer'],ibell:['กระดิ่งเหล็ก','Iron bell','แขวนอยู่หน้าบ้าน · บรอมตีให้','Hangs by your door · made by Brom'],
+  mbox:['กล่องดนตรี','Music box','ฮอปเปอร์ทำให้ · เลือกเพลงประกอบได้','A gift from Hopper · pick your background tune'],mseed:['ห่อเมล็ดของเรา','Our seed packet','เมอร์เทิลเขียนไว้ว่า "เพื่อนคนใหม่ของยาย"','Myrtle wrote "my new friend" on it'],
+  rbflow:['ดอกไม้สีรุ้ง','Rainbow flower','ปลูกแล้วผีเสื้อมาเยอะ','Butterflies love it']};
+for(const k in IT88){const a=IT88[k];ITEM[k]={id:k,th:a[0],en:a[1],cat:'keep',art:MA88[k],hint:[a[2],a[3]]};ISP[k]=SP88[k]}
+const IRON={axe:'iaxe',pick:'ipick',sickle:'isick',shovel:'ishov'};
+{const dg=doGather;doGather=function(w){const it=IRON[GTOOL[w.g]];if(!it||!hasTool(it))return dg(w);const b=Object.assign({},S.inv||{});dg(w);
+  for(const k in S.inv||{}){const d=(S.inv[k]||0)-(b[k]||0);if(d>0)gainMat(k,d)}}}
+{const bh8=bagHTML;bagHTML=function(){let h=bh8();if(bagTab==='mat'){const ir=Object.values(IRON).filter(k=>hasTool(k));if(ir.length)h+=`<div class="note">${L('เครื่องมือเหล็ก (ได้ของ 2 เท่า)','Iron tools (double yield)')}: ${ir.map(k=>nm(ITEM[k])).join(' · ')}</div>`}return h}}
+// ---- ชาดอกบัว (สูตรเปิดหลังเควสเมอร์เทิลข้อ 3) ----
+{const f={id:'f_ltea',th:'ชาดอกบัว',en:'Lotus tea',need:{lotus:1},art:MA88.f_ltea,at:'fire'};
+  f.cat='food';f.cc='food';f.use=['',''];MAT[f.id]=f;RECIPES.push(f);FOODS.push(f);MSP[f.id]=SP88.f_ltea;
+  Object.defineProperty(f,'hide',{get:()=>{try{return !(S&&S.hr&&S.hr.my&&S.hr.my.qd&&S.hr.my.qd[3])}catch(e){return true}},configurable:true})}
+// ---- ที่พัก 3 หลัง (ไซต์ก่อสร้าง · เปิดเมื่อถึงเควส) ----
+const B88=[{id:'forge',o:O_FORGE,th:'โรงตีเหล็ก',en:'Forge',need:{brick:10,wood:6,charcoal:4},who:'d1',qh:6,use:['โรงตีเหล็กของบรอม · ตีเครื่องมือเหล็กได้','Brom’s forge · he can make iron tools here']},
+  {id:'pavil',o:O_PAVIL,th:'ศาลาริมบ่อ',en:'Pond pavilion',need:{wood:6,bamboo:4,straw:4},who:'my',qh:8,use:['บ้านของเมอร์เทิล · ย้ายมาพร้อมแผงแลกเมล็ด','Myrtle’s home · she brings her seed stall']},
+  {id:'lstage',o:O_LSTAGE,th:'เวทีใบบัว',en:'Lily-pad stage',need:{bamboo:4,lotus:2,rope:2},who:'hp',qh:8,use:['เวทีของฮอปเปอร์ · วางติดน้ำ','Hopper’s stage · place it beside water']}];
+for(const b of B88){const r={id:b.id,th:b.th,en:b.en,o:b.o,foot:[2,1],cc:'home',need:b.need,t:2*BD,use:b.use,at:'hand',cat:'place',place:1};
+  Object.defineProperty(r,'hide',{get:()=>{try{return !(S&&((S.done&&S.done[b.id]>0)||(S.made&&S.made[b.id]>0)||(npMet(b.who)&&hrS(b.who).h>=b.qh)))}catch(e){return true}},configurable:true});
+  RECIPES.push(r);MAT[b.id]=r;PLACEO[b.o]=r;BUILDT[b.id]=r.t;BLD_O[b.o]=b.id;SITEI[b.id]=1;OS[b.id]=MSP[b.id]=SP88[b.id];SP['t_'+b.id]=SP88[b.id];
+  try{TOOLS.splice(TOOLS.findIndex(t2=>t2.id==='erase'),0,{id:b.id,th:b.th,en:b.en,inv:1});TOOLC[b.id]='#e0b080'}catch(e){}
+  GUIDE[b.id]=['เริ่มสร้างแล้ววางผังบนเกาะบ้าน · แตะไซต์เพื่อใส่ของ','Start, then place the site at home · tap it to add materials']}
+GUIDE.lstage=['วางผังติดบ่อหรือลำธาร · แตะไซต์เพื่อใส่ของ · เสร็จแล้วฮอปเปอร์ย้ายมา','Place the site right by a pond or stream · tap it to add materials · Hopper moves in when it’s done'];
+GUIDE.pavil=['เริ่มสร้างแล้ววางผังบนเกาะบ้าน · เสร็จแล้วเมอร์เทิลย้ายมา','Start, then place the site at home · Myrtle moves in when it’s done'];
+{const pa8=placeAt;placeAt=function(id,x,y,st){if(id==='lstage'&&!waterNb(x,y)&&!waterNb(x+1,y)){toast(L('เวทีใบบัวต้องวางติดน้ำ (บ่อหรือลำธาร)','The lily-pad stage must sit right beside water'),2600);return false}return pa8(id,x,y,st)}}
+// ---- ดอกไม้สีรุ้ง / ดอกไม้ความทรงจำ (วางเองจากหน้าคุยกับเมอร์เทิล) ----
+KIT.k_rbf={t:'rbf',n:3,th:'ดอกไม้สีรุ้ง',en:'Rainbow flowers',need:{},use:['',''],art:MA88.rbflow};KITT.rbf='k_rbf';KITO[O_RBF]='rbf';
+KIT.k_memf={t:'memf',n:5,th:'ดอกไม้ความทรงจำ',en:'Memory flowers',need:{},use:['',''],art:MA88.mseed};KITT.memf='k_memf';KITO[O_MEMF]='memf';
+SP.t_rbf=SP88.rbflow;SP.t_memf=SP88.mseed;
+TOOLS.splice(TOOLS.findIndex(t2=>t2.id==='erase'),0,{id:'rbf',th:'ดอกไม้สีรุ้ง',en:'Rainbow flower',need:'k_rbf'},{id:'memf',th:'ดอกไม้ความทรงจำ',en:'Memory flower',need:'k_memf'});TOOLC.rbf='#b48ae6';TOOLC.memf='#ffa6c4';
+{const a9=applyTool;applyTool=function(tool,x,y,st){if(tool!=='rbf'&&tool!=='memf')return a9(tool,x,y,st);
+  if(!PM.place||!inb(x,y)||kitN(tool)<1)return false;const i=x+y*MW;if(st.has(i))return false;const m=MAP[i],o=OBJ[i];
+  if(m===SEA||m===WATER||(o&&!GRASSO(o))||isFace(x,y))return false;st.set(i,[MAP[i],HGT[i],OBJ[i]]);OBJ[i]=tool==='rbf'?O_RBF:O_MEMF;
+  S.kit[tool]--;const kd=st.kd||(st.kd={});kd[tool]=(kd[tool]||0)-1;return true}}
+{const fn=flowersNear;flowersNear=function(x,y){let n=fn(x,y);for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const o=obj(x+i,y+j);if(o===O_RBF||o===O_MEMF)n++}return n}}
+const MEMC=[['#ffa6c4','#e06c96'],['#fff8ef','#c9c2b6'],['#ffd75e','#e0a92e'],['#b48ae6','#7350b0'],['#79cff2','#3d86c6']];
+const RBC=['#ef5b63','#f59a3c','#ffd75e','#6cc36b','#79cff2','#b48ae6'];
+function drawRbf(x,y,o){const X=x*TS,Y=y*TS,R=hrng(x*977+y*131);
+  for(let k=0;k<3;k++){const fx=X+3+k*4+((R()*2)|0),fy=Y+5+((R()*5)|0);g.fillStyle='#3f8f4a';g.fillRect(fx+1,fy+3,1,5);
+    if(o===O_RBF){for(let q=0;q<4;q++){g.fillStyle=RBC[(k*2+q+((T*1.5)|0))%6];g.fillRect(fx+[0,2,0,2][q],fy+[0,0,2,2][q],1,1)}g.fillStyle='#fff4c2';g.fillRect(fx+1,fy+1,1,1)}
+    else{const c=MEMC[(x*7+y*3+k)%5];g.fillStyle=c[1];g.fillRect(fx,fy+1,3,1);g.fillRect(fx+1,fy,1,3);g.fillStyle=c[0];g.fillRect(fx+1,fy+1,1,1)}}
+  if(o===O_RBF)for(let k=0;k<2;k++){const a=T*1.3+k*3+x,bx=Math.round(X+8+Math.cos(a)*9),by=Math.round(Y-2+Math.sin(a*1.7)*5),up=Math.sin(T*14+k)>0;
+    g.fillStyle=RBC[(x+k*3)%6];g.fillRect(bx-1,by,1,up?1:2);g.fillRect(bx+1,by,1,up?1:2);g.fillStyle='#4a3428';g.fillRect(bx,by,1,2)}}
+// ---- ที่อยู่ของเพื่อนที่ย้ายมา ----
+function bld88(o){const H=SCN==='home'?{OBJ,MW}:SCX.home;if(!H)return null;for(let i=0;i<H.OBJ.length;i++)if(H.OBJ[i]===o){const x=i%H.MW,y=(i/H.MW)|0;if(!(S.sites&&S.sites[x+','+y]))return [x,y]}return null}
+const hpAway=()=>!!(S.hpGig&&!(hrS('hp').qd||{})[10]);
+function brForge(){try{if(!(S.done&&S.done.forge>0)||dwHome()<1||dwBusy())return false;const h=hourNow();return h>=8&&h<18}catch(e){return false}}
+NPCD.my.here=()=>!(S.hr&&S.hr.my&&S.hr.my.home);
+NPCD.hp.here=()=>!!(S.pz&&S.pz.marsh)&&(!(S.hr&&S.hr.hp&&S.hr.hp.home)||hpAway());
+NPCH.my.where=()=>hrS('my').home?L('ศาลาริมบ่อบนเกาะบ้าน','the pond pavilion at home'):sceneName('marsh');
+NPCH.hp.where=()=>hrS('hp').home?L('เวทีใบบัวบนเกาะบ้าน','the lily-pad stage at home'):sceneName('marsh');
+{const d=drawObj11;drawObj11=function(x,y,o,list,Lt){
+  if((o===O_FORGE||o===O_PAVIL||o===O_LSTAGE)&&!bSite(x,y)){const X=x*TS+16,Y=y*TS+14;
+    list.push([Y,()=>{castShadow(X,Y-1,30,o===O_LSTAGE?8:10,Lt);const sp=o===O_FORGE?SP88.forge:o===O_PAVIL?SP88.pavil:SP88.lstage;ds(sp,X,Y+2);const L0=X-16;
+      if(o===O_FORGE){const f=.55+Math.sin(T*9)*.2+Math.sin(T*23)*.1;g.fillStyle=`rgba(255,${150+Math.round(f*70)},60,${.5+f*.4})`;g.fillRect(L0+8,Y-6,8,3);
+        if(Lt.dark>.2){g.fillStyle=`rgba(255,180,90,${Math.min(.35,Lt.dark*.4)})`;g.fillRect(L0+5,Y-11,14,10)}
+        for(let k=0;k<3;k++){const a=(T*.35+k/3)%1;g.globalAlpha=.5*(1-a);g.fillStyle='#c9c2b6';g.fillRect(Math.round(L0+7+Math.sin(T+k)*2-a*2),Math.round(Y-28-a*14),2+Math.round(a*2),2);g.globalAlpha=1}
+        if(brForge()){const hit=Math.sin(T*6)>.3;ds(hit?DWS.h1:DWS.h0,X+(hit?18:16),Y+2);if(hit&&Math.sin(T*6)>.92)for(let k=0;k<2;k++)part('spark',L0+28,Y-8,{vy:-30-Math.random()*20,vx:(Math.random()-.5)*30,life:.35})}}
+      const who=o===O_PAVIL?'my':o===O_LSTAGE?'hp':null;
+      if(who&&S.hr&&S.hr[who]&&S.hr[who].home&&!(who==='hp'&&hpAway())){const s=hrS(who),Q=hrQ(who),mx=X+(who==='my'?-8:-2),my=Y-30-(who==='hp'?4:0);
+        if(Q&&!Q.q.act&&npQok(who,s,Q.q))readyMark(mx,my);else if(s.t!==dayIdx())ds(HRS.part,mx,my+Math.round(Math.sin(T*3)*1.5))}
+      if(o===O_PAVIL&&S.hr&&S.hr.my&&S.hr.my.home){ds(NPCI.my,X-8,Y+1)}
+      if(o===O_LSTAGE&&S.hr&&S.hr.hp&&S.hr.hp.home&&!hpAway()){const bob=Math.round(Math.sin(T*4)*1);ds(NPCI.hp,X-2,Y-1+bob);
+        if(Lt.dark>.3||S.bgm)for(let k=0;k<2;k++){const a=(T*.5+k/2)%1;g.globalAlpha=1-a;g.fillStyle='#fff8ef';const nx=Math.round(X+4+k*5+Math.sin(T*2+k)*2),ny=Math.round(Y-20-a*12);g.fillRect(nx,ny,1,4);g.fillRect(nx-1,ny+3,2,2);g.fillRect(nx+1,ny,2,1);g.globalAlpha=1}}}]);return}
+  if(o===O_RBF||o===O_MEMF){list.push([y*TS+12,()=>drawRbf(x,y,o)]);return}
+  const r=d(x,y,o,list,Lt);
+  if(SCN==='home'&&inv('ibell')>0&&(o===O_HUT||o===O_BRICKH||o===O_HOUSE2)&&!bSite(x,y)){const fw=PLACEO[o].foot[0]*TS,X=x*TS+fw-3,Y=y*TS-6;
+    list.push([y*TS+15,()=>{const sw=Math.round(Math.sin(T*2.2)*1.2);g.fillStyle='#4a3428';g.fillRect(X,Y-3,1,3);ds(SP88.ibell,X+sw,Y+7)}])}
+  return r}}
+{const g0=gatherTap;gatherTap=function(tx,ty){if(SCN==='home'&&S.isleLocked)for(const [x,y] of [[tx,ty],[tx,ty+1]]){if(!inb(x,y))continue;const o=obj(x,y),an=o===O_FOOT?anchorOf(x,y):[x,y];if(!an)continue;
+    const oa=obj(an[0],an[1]),who=oa===O_FORGE?'d1':oa===O_PAVIL?'my':oa===O_LSTAGE?'hp':null;if(!who||bSite(an[0],an[1]))continue;
+    if(who==='d1'?dwHome()<1:!hrS(who).home){sfx('tap');toast(L('ยังไม่มีใครอยู่ที่นี่','No one lives here yet'),2200);return true}
+    sfx('tap');if(pzGo(an[0],an[1],{k:'pz',f:'h88'+who},44))hrOpen(who);return true}
+  return g0(tx,ty)}}
+PZACT.h88d1=()=>hrOpen('d1');PZACT.h88my=()=>hrOpen('my');PZACT.h88hp=()=>hrOpen('hp');
+// ---- เงื่อนไขเควส ----
+function cropKinds(){const s=new Set();for(const k in S.crops||{}){const c=S.crops[k];if(c&&!c.dead&&c.c)s.add(c.c)}return s.size}
+function bigPond(){const H=SCN==='home'?{MAP,MW,MH}:SCX.home;if(!H)return 0;const seen=new Uint8Array(H.MW*H.MH);let best=0;
+  for(let i=0;i<H.MAP.length;i++){if(seen[i]||H.MAP[i]!==WATER)continue;let n=0;const q=[i];seen[i]=1;while(q.length){const j=q.pop();n++;const x=j%H.MW,y=(j/H.MW)|0;
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=x+a,v=y+b;if(u<0||v<0||u>=H.MW||v>=H.MH)continue;const k=u+v*H.MW;if(!seen[k]&&H.MAP[k]===WATER){seen[k]=1;q.push(k)}}}if(n>best)best=n}return best}
+function homeCount(o){const H=SCN==='home'?{OBJ}:SCX.home;if(!H)return 0;let n=0;for(const v of H.OBJ)if(v===o)n++;return n}
+const built=id=>!!(S.done&&S.done[id]>0);
+// ---- ทำทั้งฉาก (ใช้ช่องคัตซีนเดียวกับ ♥4) ----
+function npCut(id,sc,done){if(INTRO.on||HB.on)return false;HB.on=true;HB.id=id;try{INTRO.el.querySelector('.itx').dataset.k=''}catch(e){}HB.saved=ISC.splice(0,ISC.length,...sc);
+  introStart(()=>{ISC.splice(0,ISC.length,...HB.saved);try{INTRO.el.querySelector('.itx').dataset.k=''}catch(e){}HB.on=false;save();try{hud()}catch(e){}done&&setTimeout(done,300)});return true}
+const mkSc=(id,tag,arr)=>arr.map((c,i)=>({k:'hn'+id+tag+i,d:i===arr.length-1?7:6.5,bg:c[0],w:c[1],p:c[2],id,c:[c[3],c[4]]}));
+// ---- เพลง (กล่องดนตรี) ----
+const N8={C:523,D:587,E:659,F:698,G:784,A:880,B:988,c:1047,d:1175,e:1319,g0:392,a0:440};
+const SONG={hp:{th:'เพลงบึงบัว',en:'Marsh Song',n:'E1 G1 A2 G1 E1 D2 E1 G1 A1 c1 A2 G2 E1 D1 C3'},you:{th:'เพลงของเธอ',en:'Your Song',n:'G1 E1 G1 c2 B1 A1 G2 E1 F1 A1 G2 E1 D1 C3'}};
+function songLen(k){return SONG[k].n.split(' ').reduce((a,w)=>a+(+w.slice(-1)),0)*.28}
+function playSong(k,vol){if(!AC||!SONG[k])return;let t0=0;for(const w of SONG[k].n.split(' ')){const f=N8[w.slice(0,-1)],b=+w.slice(-1)*.28;tone(f,b*.9,'triangle',vol||.08,t0);tone(f*2,b*.5,'sine',(vol||.08)*.25,t0);t0+=b}}
+const BGM={next:0};
+function songsDlg(){const ks=(S.songs||[]).filter(k=>SONG[k]);
+  dialog(`<div class="found"><img src="${bigURL(SP88.mbox,5)}" alt=""><b>${nm(ITEM.mbox)}</b><p>${L('แตะเพลงเพื่อฟัง · เพลงที่เลือกจะเล่นเบา ๆ ตอนอยู่เกาะบ้าน','Tap a song to hear it · the one you pick plays softly at home')}</p></div><div class="hacts">${ks.map(k=>`<div class="hact${S.bgm===k?' go':''}" data-sg="${k}"><img src="${icon('heart',3)}" alt=""><div><b>${L(SONG[k].th,SONG[k].en)}</b><small>${S.bgm===k?L('กำลังเล่นอยู่','Playing'):L('แตะเพื่อเลือก','Tap to pick')}</small></div></div>`).join('')}<div class="hact${!S.bgm?' go':''}" data-sg="off"><img src="${icon('moon',3)}" alt=""><div><b>${L('ปิดเพลง','No music')}</b><small>${L('เงียบ ๆ','Quiet')}</small></div></div></div>`,[[t('ok'),'y',null]]);
+  document.querySelectorAll('#dlg [data-sg]').forEach(el=>el.onclick=()=>{const k=el.dataset.sg;audioInit();S.bgm=k==='off'?null:k;save();BGM.next=NOW()+(k==='off'?0:songLen(k)*1000+9000);if(k!=='off')playSong(k,.09);dlgX();setTimeout(songsDlg,120)})}
+// ---- เควส 6–10 ----
+Object.assign(NPCH.d1.q,{
+  6:NQ(['สร้างโรงตีเหล็กบนเกาะบ้าน','Build a forge on your home island'],{ok:()=>built('forge'),ic:'forge',prog:()=>L('สมุดสร้าง · หมวดที่พัก · อิฐ 10 ไม้ 6 ถ่าน 4','Build book · Shelter · 10 brick, 6 wood, 4 charcoal')},
+    ['"เต็นท์มันแคบ ตีเหล็กข้างในไม่ได้หรอก ช่วยข้าสร้างโรงตีเหล็กจริง ๆ สักหลังได้ไหม"','"The tent’s too cramped to forge in. Help me build a proper forge?"'],['"ฮ่า! เตาจริง ทั่งจริง! ทีนี้ข้าทำงานได้เต็มมือแล้ว"','"Ha! A real hearth, a real anvil! Now I can really work."']),
+  7:NQ(['บรอมอยากโชว์ฝีมือ · ขวานของเธอ + เศษเหล็ก 4','Brom wants to show off · your axe + 4 scrap iron'],{need:{scrap:4},ok:()=>hasTool('axe')&&built('forge'),fin:()=>{S.tools.iaxe=1},ic:'iaxe'},
+    ['"ส่งขวานมา กับเศษเหล็กอีก 4 ชิ้น ข้าจะทำให้มันคมจนตัดไม้ได้สองเท่า"','"Hand me your axe and 4 bits of scrap. I’ll make it bite twice as deep."'],['"ลองดูสิ! ขวานเหล็ก ตัดทีเดียวได้ไม้เป็นกอง"','"Try it! An iron axe. One swing, a whole pile of wood."']),
+  8:NQ(['ของดีต้องครบชุด · อีเตอร์ + เศษเหล็ก 4','A good set needs a match · pickaxe + 4 scrap iron'],{need:{scrap:4},ok:()=>hasTool('pick')&&built('forge'),fin:()=>{S.tools.ipick=1},ic:'ipick'},
+    ['"ขวานดีแล้ว อีเตอร์ก็ต้องดีด้วย เอามาพร้อมเศษเหล็ก 4 ชิ้น"','"A fine axe deserves a fine pickaxe. Bring it, with 4 more scrap."'],['"เสียงมันใสดีไหมล่ะ อีเตอร์เหล็กของจริง"','"Hear how it rings? A true iron pickaxe."']),
+  9:NQ(['ทำแกงร้อน ๆ ให้บรอมตอนกลางคืน','Bring Brom a hot stew at night'],{need:{f_stew:1},ok:()=>npNite(),fin:()=>{S.tools.isick=1;S.tools.ishov=1},ic:'f_stew',prog:()=>npNite()?'':L('เอาไปให้ตอนกลางคืน','Bring it at night')},
+    ['"คืนนี้หนาวจัง… ถ้ามีแกงร้อน ๆ สักชาม ข้าอาจจะเล่าอะไรให้ฟังก็ได้"','"Cold night… a hot bowl of stew might loosen my tongue."'],
+    ['"…ข้ามีพี่น้องอีกสามคน ทิมเบอร์ช่างไม้อยู่หาดทราย แกรนิตช่างหินอยู่ทะเลทราย กลินท์น้องคนเล็กเป่าแก้วอยู่เกาะดาวเหนือ พายุพัดเราแยกกันหมด… เอ้า เคียวกับพลั่วเหล็ก ตีเผื่อไว้ให้แล้ว"','"…I have three siblings. Timber the carpenter on the sandy shore, Granite the stonemason in the desert, little Glint blowing glass on North Star Isle. A storm scattered us all… Here, an iron sickle and shovel. Made them for you."']),
+  10:NQ(['ค้อนดาวตก · หินดาวตก 1','A meteor hammer · 1 meteorite'],{need:{meteor:1},gift:{mhammer:1},ic:'meteor'},
+    ['"ข้าอยากตีค้อนให้เจ้าสักเล่ม ด้วยค้อนของพ่อข้า… แต่ต้องใช้หินจากฟ้า โพลาที่ดาวเหนือคงรู้ว่ามันตกที่ไหน"','"I want to forge you a hammer, with my father’s hammer… but it needs stone from the sky. Pola up north might know where it falls."'],
+    ['"เสร็จแล้ว ค้อนดาวตก… ข้าสลักดาวไว้ที่ด้าม ไม่ต้องขอบใจหรอก เจ้าคือครอบครัวข้าแล้ว"','"There. A meteor hammer… I carved a star on the handle. Don’t thank me. You’re family now."'])});
+Object.assign(NPCD.my.q,{
+  6:NQ(['ปลูกผักให้ครบ 5 ชนิดบนเกาะบ้าน','Grow 5 kinds of crops at home'],{ok:()=>cropKinds()>=5,prog:()=>L(`ปลูกอยู่ ${Math.min(5,cropKinds())}/5 ชนิด`,`Growing ${Math.min(5,cropKinds())}/5 kinds`),ic:'turnip'},
+    ['"ยายอยากเห็นสวนที่มีเมล็ดของยายปลูกอยู่จัง สัก 5 ชนิดได้ไหมจ๊ะ"','"I’d love to see a garden with my seeds in it. Five kinds, perhaps?"'],['"โอ้โห… สวนของเธองามกว่าที่ยายฝันไว้อีก"','"My… your garden is lovelier than I dreamed."']),
+  7:NQ(['ขุดบ่อบนเกาะบ้าน อย่างน้อย 6 ช่อง','Dig a pond at home, at least 6 tiles'],{ok:()=>bigPond()>=6,prog:()=>L(`บ่อใหญ่สุด ${Math.min(6,bigPond())}/6 ช่อง · ใช้พลั่วขุดแปลงว่าง`,`Biggest pond ${Math.min(6,bigPond())}/6 tiles · dig with your shovel`),ic:'lotus'},
+    ['"ยายแก่แล้ว อยากอยู่ใกล้น้ำ… บ้านเธอมีบ่อน้ำสวย ๆ ไหมจ๊ะ"','"I’m getting old, dear, and I’d like to live near water… is there a nice pond at your place?"'],['"น้ำใส ๆ แบบนี้ เต่าแก่อย่างยายชอบที่สุดเลย"','"Clear water like this is an old tortoise’s favourite thing."']),
+  8:NQ(['สร้างศาลาริมบ่อ ให้เมอร์เทิลย้ายมา','Build a pond pavilion so Myrtle can move in'],{ok:()=>built('pavil'),ic:'pavil',prog:()=>L('สมุดสร้าง · หมวดที่พัก · ไม้ 6 ไม้ไผ่ 4 ฟาง 4','Build book · Shelter · 6 wood, 4 bamboo, 4 straw')},
+    ['"ถ้ามีศาลาเล็ก ๆ ริมบ่อ ยายจะย้ายไปอยู่ใกล้ ๆ เธอนะ เอาแผงเมล็ดไปด้วย"','"With a little pavilion by the pond, I’d move in near you, seed stall and all."'],['"บ้านใหม่ของยาย… ลมเย็นสบายจริง ๆ"','"My new home… what a lovely cool breeze."']),
+  9:NQ(['ชาดอกบัว 3 ถ้วย','3 cups of lotus tea'],{need:{f_ltea:3},fin:()=>{S.kit=S.kit||{};S.kit.rbf=(S.kit.rbf||0)+3;S.found=S.found||{};S.found.k_rbf=1;S.found.rbflow=1},ic:'f_ltea',prog:()=>L('ต้มที่กองไฟ · ดอกบัว 1 ต่อถ้วย','Brew at a campfire · 1 lotus per cup')},
+    ['"ชาดอกบัวของเธอ ยายอยากลองชิมสัก 3 ถ้วย"','"I’d love to taste your lotus tea. Three cups, dear?"'],['"หอมกว่าของยายอีก… นี่ เมล็ดดอกไม้สีรุ้งที่ยายเก็บมาทั้งชีวิต เอาไปปลูกนะ ผีเสื้อจะมาเต็มสวนเลย"','"Sweeter than mine… Here, rainbow flower seeds I’ve kept all my life. Plant them and butterflies will fill your garden."']),
+  10:NQ(['ปลูกดอกไม้ความทรงจำ 5 กอ','Plant 5 memory flowers'],{ok:()=>homeCount(O_MEMF)>=5,start:()=>{if(!S.memfG){S.memfG=1;S.kit=S.kit||{};S.kit.memf=(S.kit.memf||0)+5;S.found=S.found||{};S.found.k_memf=1}},prog:()=>L(`ปลูกแล้ว ${Math.min(5,homeCount(O_MEMF))}/5 กอ · วางจากหน้าคุยกับเมอร์เทิล`,`Planted ${Math.min(5,homeCount(O_MEMF))}/5 · place them from Myrtle’s page`),ic:'mseed'},
+    ['"นี่คือเมล็ดของเพื่อน ๆ ยาย 5 ห่อ… ช่วยปลูกให้ทุกห่อได้ไหมจ๊ะ ยายอยากให้เขาได้อยู่ในสวนของเธอ"','"These are my friends’ seeds, five packets… would you plant them all? I want them to live in your garden."'],
+    ['"ดูสิ… เพื่อน ๆ ของยายกลับมาบานอยู่ข้างกันหมดแล้ว สวนความทรงจำของเรา"','"Look… all my old friends blooming side by side again. Our garden of memories."'])});
+Object.assign(NPCD.hp.q,{
+  6:NQ(['พาฮอปเปอร์ไปเล่นให้เมอร์เทิลฟัง','Take Hopper to play for Myrtle'],{act:(id,s,ok)=>{if(!npMet('my')){npSay(id,[['"ผมอยากลองเล่นให้ใครสักคนฟัง… เธอรู้จักเต่าใจดีที่บึงไหม"','"I want to try playing for someone… do you know the kind tortoise at the marsh?"']]);return}
+      npSay(id,[['"ซ้อมกับเธอมาเยอะแล้ว… วันนี้ลองเล่นให้ยายเมอร์เทิลฟังกัน ช่วยเคาะจังหวะด้วยนะ"','"We’ve practised plenty… let’s play for Granny Myrtle today. Keep the beat with me?"']],()=>npSimon(id,5,()=>npSay('my',[['"เพราะจังเลยจ้ะ… ยายน้ำตาซึมเลย มาเล่นให้ฟังอีกนะ"','"How beautiful… it brought a tear to my eye. Come and play again."']],ok),'note'))},ic:'note'},
+    ['"ผมอยากลองเล่นให้คนอื่นฟังบ้าง… เริ่มจากคนใจดีสักคน"','"I want to try playing for someone else… someone kind, to start."'],['"ยายเมอร์เทิลชอบด้วย! ผม… ผมทำได้!"','"Granny Myrtle liked it! I… I did it!"']),
+  7:NQ(['ทำพิณไม้ไผ่ให้ฮอปเปอร์ · ไม้ไผ่ 3 เชือก 1','Make Hopper a bamboo harp · 3 bamboo, 1 rope'],{need:{bamboo:3,rope:1},ic:'bharp'},
+    ['"พิณผมเก่ามากแล้ว… ถ้ามีพิณไม้ไผ่สักตัว เสียงคงก้องไปทั้งบึง"','"My harp is so old… a bamboo harp would ring across the whole marsh."'],['"พิณไม้ไผ่! ฟังเสียงสิ… นี่เป็นของขวัญที่ดีที่สุดในชีวิตผม"','"A bamboo harp! Listen to it… this is the best present I’ve ever had."']),
+  8:NQ(['สร้างเวทีใบบัวติดน้ำบนเกาะบ้าน','Build a lily-pad stage by the water at home'],{ok:()=>built('lstage'),ic:'lstage',prog:()=>L('สมุดสร้าง · หมวดที่พัก · ไม้ไผ่ 4 ดอกบัว 2 เชือก 2','Build book · Shelter · 4 bamboo, 2 lotus, 2 rope')},
+    ['"ถ้ามีเวทีเล็ก ๆ ติดบ่อบ้านเธอ ผมจะย้ายไปเล่นที่นั่นทุกวันเลย"','"If there were a little stage by your pond, I’d move there and play every day."'],['"เวทีของผมเอง… ผมจะเล่นให้สวนนี้ฟังทุกคืน"','"A stage of my own… I’ll play for this garden every night."']),
+  9:NQ(['คอนเสิร์ตแรกบนเวทีใบบัว','The first concert on the lily-pad stage'],{act:(id,s,ok)=>{if(!hrS('hp').home){npSay(id,[['"รอเวทีเสร็จก่อนนะ แล้วผมจะเล่นคอนเสิร์ตแรก"','"Once the stage is built, I’ll play my first concert."']]);return}
+      npCut('hp',SC88.gig1,()=>{S.songs=S.songs||[];if(!S.songs.includes('hp'))S.songs.push('hp');addInv('mbox',1);S.found=S.found||{};S.found.mbox=1;ok()})},ic:'mbox'},
+    ['"วันนี้… ผมจะเล่นคอนเสิร์ตแรก ให้ทุกคนในสวนฟัง"','"Today… I’ll play my very first concert, for everyone in the garden."'],['"กล่องดนตรีนี้ใส่เพลงของผมไว้ เปิดฟังได้ทุกเมื่อ แตะผมแล้วเลือกเพลงได้เลย"','"This music box holds my song. Play it whenever you like. Tap me to pick a tune."']),
+  10:NQ(['คอนเสิร์ตกลางบึงบัว ตอนกลางคืน','A night concert at Lotus Marsh'],{act:(id,s,ok)=>{if(SCN!=='marsh'||!npNite()){S.hpGig=1;save();npSay(id,[['"ผมอยากเล่นที่บึงบัวอีกครั้ง… ที่เดิมที่เคยโดนหัวเราะ ไปเจอกันที่นั่นตอนกลางคืนนะ"','"I want to play at the marsh again… the very place they laughed at me. Meet me there at night."']]);return}
+      npSay(id,[['"ทุกคนมากันแล้ว… เคาะจังหวะไปด้วยกันนะ"','"Everyone’s here… keep the beat with me, okay?"']],()=>npSimon(id,8,()=>npCut('hp',SC88.gig2,()=>{S.hpGig=0;ok()}),'note'))},ic:'note',prog:()=>L('ไปบึงบัวตอนกลางคืน แล้วแตะฮอปเปอร์','Go to Lotus Marsh at night and tap Hopper')},
+    ['"ผมพร้อมแล้ว… จะเล่นกลางบึงบัว ต่อหน้าทุกคน"','"I’m ready… I’ll play in the middle of the marsh, in front of everyone."'],['"ไม่มีใครหัวเราะเลย… มีแต่เสียงปรบมือ ขอบคุณที่อยู่ข้างผมมาตลอดนะ"','"Nobody laughed… only applause. Thank you for being with me all along."'])});
+{const nd=npDone;npDone=function(id,Q){try{Q&&Q.q&&Q.q.fin&&Q.q.fin(hrS(id),id)}catch(e){}return nd(id,Q)}}
+// ฉากคอนเสิร์ต + ♥8
+const SC88={
+  gig1:mkSc('hp','g',[['dusk','n','stage','ฮอปเปอร์ยืนบนเวทีใบบัว มือสั่นนิด ๆ','Hopper stood on the lily-pad stage, hands trembling a little'],['dusk','n','crowdF','ไก่ เป็ด และน้องของเรา ค่อย ๆ เดินมานั่งฟังทีละตัว','The hens, the ducks and your pet wandered over to listen, one by one'],['night','n','notes','เพลงแรกจบลง… ไม่มีใครหัวเราะเลย','The first song ended… and nobody laughed'],['night','b','mbox','"ผมทำกล่องดนตรีให้ เปิดเพลงของผมฟังได้ทุกเมื่อเลยนะ"','"I made you a music box. Play my song whenever you like."']]),
+  gig2:mkSc('hp','G',[['night','n','crowd','กลางบึงบัว ทุกคนมานั่งรอ บรอม เมอร์เทิล และกบทั้งบึง','In the middle of the marsh everyone waited: Brom, Myrtle, and every frog'],['night','b','notes','เธอเคาะจังหวะ ฮอปเปอร์ดีดพิณ… เพลงดังไปทั่วบึง','You kept the beat, Hopper played… the song filled the marsh'],['night','n','clap','เพลงจบ… มีแต่เสียงปรบมือ','The song ended… and there was only applause'],['night','b','hearts','"ที่ที่ผมเคยถูกหัวเราะ… ตอนนี้กลายเป็นที่ที่ผมชอบที่สุด"','"The place they once laughed at me… is now my favourite place in the world."']])};
+const HSC8={
+  d1:mkSc('d1','8',[['night','b','forge','ดึกแล้ว บรอมเคาะประตูเบา ๆ "ยังไม่หลับใช่ไหม… มาตีเหล็กด้วยกันหน่อย"','Late at night Brom knocked softly. "Still awake? …Come and forge with me."'],['night','b','sparks','เสียงค้อนดังเป็นจังหวะ ประกายไฟลอยขึ้นไปปนกับดวงดาว','The hammer rang in rhythm, and sparks drifted up among the stars'],['night','b','bell','"ของเล็ก ๆ… แขวนไว้หน้าบ้านเจ้าซะ ได้ยินเสียงมันก็นึกถึงข้าแล้วกัน"','"A little something… hang it by your door. When it rings, think of me."'],['night','b','hearts','"…ไม่ใช่ว่าข้าคิดถึงเจ้าหรอกนะ แค่… เผื่อไว้"','"…Not that I’d miss you or anything. Just… in case."']]),
+  my:mkSc('my','8',[['rain','b','tea','ฝนตกพรำ ๆ ทั้งวัน เมอร์เทิลชวนมานั่งจิบชาดอกบัวใต้ศาลา','It drizzled all day, so Myrtle invited you to sip lotus tea under the pavilion'],['rain','b','seed1','เธอหยิบห่อเมล็ดใหม่ขึ้นมา แล้วค่อย ๆ เขียนอะไรบางอย่างลงไป','She took out a new seed packet and slowly wrote something on it'],['rain','b','seed1','"ห่อนี้ยายเขียนว่า เพื่อนคนใหม่ของยาย"','"On this one I wrote: my new friend."'],['dawn','b','sprout','ฝนหยุดแล้ว เราปลูกเมล็ดห่อนั้นด้วยกันริมบ่อ','When the rain stopped, you planted it together by the pond']]),
+  hp:mkSc('hp','8',[['moon','n','notes','คืนนั้นฮอปเปอร์มารอที่เวที "ผมแต่งเพลงใหม่… ให้เธอคนเดียว"','That night Hopper waited at the stage. "I wrote a new song… just for you."'],['moon','b','notes','เพลงเบา ๆ ลอยไปบนผิวน้ำ ดาวสะท้อนเต็มบ่อ','A soft tune drifted over the water, the pond full of reflected stars'],['moon','b','notes','ไม่นาน เธอก็เคาะจังหวะตามไปด้วย','Before long, you were tapping along'],['moon','b','hearts','"ผมตั้งชื่อเพลงนี้ว่า เพลงของเธอ… ใส่ไว้ในกล่องดนตรีแล้วนะ"','"I named it Your Song… it’s in the music box now."']])};
+const R8={d1:()=>{addInv('ibell',1);S.found=S.found||{};S.found.ibell=1;toast(L('ได้กระดิ่งเหล็ก · แขวนอยู่หน้าบ้านแล้ว','Got an iron bell · it now hangs by your door'),3400)},
+  my:()=>{addInv('mseed',1);S.found=S.found||{};S.found.mseed=1},
+  hp:()=>{S.songs=S.songs||[];if(!S.songs.includes('you'))S.songs.push('you');toast(L('เพลงใหม่ในกล่องดนตรี: เพลงของเธอ','New song in the music box: Your Song'),3400)}};
+// ♥8: สรุปตอนเช้า → เล่นเมื่อคุยครั้งถัดไป (ไม่บอกใบ้ล่วงหน้า)
+{const hs=hrSum;hrSum=function(){hs();try{if(!S||!S.isleLocked)return;let ch=0;for(const id in HSC8){const s=hrS(id);if(s.h>=8&&!s.c8){s.c8=1;ch=1}}if(ch)save()}catch(e){}}}
+{const ho=hrOpen;hrOpen=function(id){const s=hrS(id);
+  if(s.c4!==1&&s.c8===1&&HSC8[id]){if(npCut(id,HSC8[id],()=>{s.c8=2;try{R8[id]()}catch(e){}save();hrOpen(id)}))return}
+  ho(id);
+  try{const rows=[];if(id==='my'){if(kitN('rbf')>0)rows.push(['rbf',SP88.rbflow,L(`ปลูกดอกไม้สีรุ้ง (เหลือ ${kitN('rbf')})`,`Plant rainbow flowers (${kitN('rbf')} left)`)]);if(kitN('memf')>0)rows.push(['memf',SP88.mseed,L(`ปลูกดอกไม้ความทรงจำ (เหลือ ${kitN('memf')})`,`Plant memory flowers (${kitN('memf')} left)`)])}
+    if(id==='hp'&&inv('mbox')>0)rows.push(['mbox',SP88.mbox,L('กล่องดนตรี · เลือกเพลง','Music box · pick a tune')]);
+    if(!rows.length)return;const acts=document.querySelectorAll('#dlg .hact'),last=acts[acts.length-1];if(!last)return;
+    last.insertAdjacentHTML('afterend',rows.map(([k,sp,tx])=>`<div class="hact go" data-h8="${k}"><img src="${bigURL(sp,3)}" alt=""><div><b>${tx}</b><small>${k==='mbox'?L('ฟังเพลงที่ฮอปเปอร์เล่น','Hear Hopper’s songs'):L('ปลูกบนเกาะบ้าน','Plant at home')}</small></div></div>`).join(''));
+    document.querySelectorAll('#dlg [data-h8]').forEach(el=>el.onclick=()=>{const k=el.dataset.h8;dlgX();setTimeout(()=>{if(k==='mbox')songsDlg();else placeMode(k)},120)})}catch(e){}}}
+// ย้ายเข้าบ้าน + เพลงประกอบ
+setInterval(()=>{try{if(!S||!S.isleLocked||S.creating)return;
+  if(!dlgOpen&&!CUT.on&&!INTRO.on)for(const [id,b] of [['my','pavil'],['hp','lstage']]){const s=hrS(id);if(!s.home&&npMet(id)&&built(b)){s.home=1;save();sfx('found');
+    dialog(`<div class="found"><small>${L('เพื่อนบ้านใหม่!','A new neighbour!')}</small><img src="${bigURL(NPCI[id],6)}" alt=""><b>${hrNm(id)}</b><p>${id==='my'?L('เมอร์เทิลย้ายมาอยู่ศาลาริมบ่อแล้ว · แผงแลกเมล็ดมาด้วย','Myrtle moved into the pond pavilion · her seed stall came too'):L('ฮอปเปอร์ย้ายมาอยู่เวทีใบบัวแล้ว · ตอนกลางคืนจะได้ยินเสียงพิณ','Hopper moved onto the lily-pad stage · you’ll hear his harp at night')}</p></div>`,[[t('ok'),'y',null]]);break}}
+  if(S.bgm&&SONG[S.bgm]&&SCN==='home'&&AC&&S.sound&&!INTRO.on&&NOW()>BGM.next){playSong(S.bgm,.045);BGM.next=NOW()+songLen(S.bgm)*1000+9000}
+}catch(e){}},1000);
+// ---- ของประกอบฉาก ♥8/คอนเสิร์ต (เรียกจาก npDraw) ----
+function npProp8(s,b,R,big,glow,ox,gy,t,W,oy){const p=s.p;
+  if(p==='forge'||p==='sparks'){big(SP88.forge,ox+2,gy-SP88.forge.height*2,2);glow(ox+26,gy-14,40,.45)}
+  if(p==='sparks')for(let i=0;i<16;i++){const a=(t*.45+i/16)%1,x=ox+30+Math.sin(i*2.3+t)*18*a,y=gy-30-a*110;b.globalAlpha=1-a;R(x,y,1,1,i%3?'#ffd27a':'#fff4c2');b.globalAlpha=1}
+  if(p==='bell'){const sw=Math.sin(t*2.4)*4;R(W/2-1,34,2,16,'#4a3428');big(SP88.ibell,W/2-SP88.ibell.width*2+sw,48,4);glow(W/2,64,30,.2,'255,244,194')}
+  if(p==='tea'){big(SP88.pavil,W/2-SP88.pavil.width*2.5,gy-SP88.pavil.height*5+4,5)}
+  if(p==='seed1'){const y=64+Math.sin(t*1.4)*2;R(W/2-14,y,28,34,'#4a3428');R(W/2-13,y+1,26,32,'#fde9c9');R(W/2-8,y+8,16,2,'#c99a5a');R(W/2-8,y+13,12,2,'#c99a5a');b.drawImage(HRS.full,Math.round(W/2-4),Math.round(y+20))}
+  if(p==='sprout'){R(ox+56,gy-4,48,4,'#6e4a32');const h=Math.min(14,t*4);R(ox+79,gy-4-h,2,h,'#6cc36b');if(h>8){R(ox+75,gy-4-h,4,2,'#6cc36b');R(ox+81,gy-2-h,4,2,'#6cc36b')}}
+  if(p==='stage'){big(SP88.lstage,W/2-SP88.lstage.width*2.5,gy-SP88.lstage.height*5+30,5)}
+  if(p==='mbox'){const y=70+Math.sin(t*1.5)*2;big(SP88.mbox,W/2-SP88.mbox.width*2.5,y,5)}
+  if(p==='crowdF'){const HN=["..rr..",".kwwk.","kwwwwk","kwwwwky","kwwwwk.",".kkkk..",".y..y.."];const hen=SP88._hen||(SP88._hen=spr(HN));for(let i=0;i<3;i++)big(hen,ox+8+i*16+Math.sin(t*3+i)*2,gy-14,2);
+    try{const sp=sitSpr(BREED[S.pet.breed]||BREEDS[0]);big(sp,ox+118,gy-sp.height*2,2)}catch(e){}}
+  if(p==='crowd'||p==='clap'){big(DWS.d0,ox+4,gy-DWS.d0.height*2,2);big(NPCI.my,ox+124,gy-NPCI.my.height*2,2);
+    const fr=SP88._frog||(SP88._frog=spr(["..k..k..",".kwkkwk.","kAAAAAAk","kAkkkkAk",".kAAAAk."],Object.assign({},PAL,{A:'#5fae5a'})));for(let i=0;i<4;i++)big(fr,ox+30+i*26,gy-12+Math.round(Math.sin(t*5+i)*(p==='clap'?2:0)),2)}}
+function npProp8b(s,b,R,t,W,oy,H0,ox,gy){if(s.bg==='rain'){for(let i=0;i<60;i++){const x=(i*37+t*40)%W,y=-oy+((i*53+t*160)%H0);R(x,y,1,5,'rgba(180,200,230,.55)')}}
+  if(s.p==='clap'&&t>1)for(let i=0;i<6;i++){const a=(t*.7+i/6)%1;b.globalAlpha=1-a;b.drawImage(HRS.full,Math.round(ox+20+i*22),Math.round(gy-50-a*40));b.globalAlpha=1}}
+window.__g88={get M(){return {MAP,OBJ,MW,MH}},placeAt:(...a)=>placeAt(...a),applyTool:(...a)=>applyTool(...a),kitN:k=>kitN(k),SP88,IT88,SC88,HSC8,SONG,npCut,songsDlg,playSong,bld88,brForge,cropKinds,bigPond,homeCount,hpAway,O_FORGE,O_PAVIL,O_LSTAGE,O_RBF,O_MEMF};
+Object.assign(window.__g86,{hrOpen,hrSum});
 
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
