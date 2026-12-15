@@ -3284,7 +3284,7 @@ PZTAP.north=(tx,ty)=>{for(const [x,y] of [[tx,ty],[tx,ty+1],[tx,ty+2]]){if(!inb(
     if(ao===O_CRATE&&y===ty){if(pzGo(an[0],an[1],{k:'pz',f:'crate'},34))crateTap();return true}
     if(ao===O_SSLAB&&y===ty){const n=(EXTRA.slabs||[]).findIndex(([a,b])=>a===an[0]&&b===an[1]);if(n>=0){if(pzGo(an[0],an[1],{k:'pz',f:'slab',n},34))slabTap(n);return true}}}
   return false};
-Object.assign(PZACT,{obs:()=>obsTap(),cave:()=>caveTap(),crate:()=>crateTap(),slab:a=>slabTap(a.n)});
+Object.assign(PZACT,{obs:()=>obsTap(),cave:()=>caveTap(),crate:()=>crateTap(),slab:(f0=>a=>SCN==='north'?slabTap(a.n):f0&&f0(a))(PZACT.slab)});
 function caveTap(){S.caveSeen=1;save();toast(L('ปากถ้ำถูกกำแพงน้ำแข็งปิดไว้… รอยเท้าสามนิ้วหยุดอยู่ตรงนี้พอดี','A wall of ice seals the cave mouth… the three-toed footprints stop right here'),4200)}
 function crateTap(){toast(L('ลังไม้ใส่ขวดโหลเปล่า… หน้าตาคุ้น ๆ แฮะ','A wooden crate of empty jars… they look oddly familiar'),3400)}
 // รอยเท้าบนหิมะ
