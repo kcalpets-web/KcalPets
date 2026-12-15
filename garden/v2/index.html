@@ -5187,7 +5187,7 @@ MSP.f_burnt=spr(BURNT.art);
 const fireLit=(x,y)=>!(S.fireOff&&S.fireOff[x+','+y]);
 function fireAsk(x,y){const lit=fireLit(x,y);
   dialog(`<div class="found"><img src="${bigURL(OS.fireBase,4)}" alt=""><b>${L('กองไฟ','Campfire')}</b><p>${lit?L('ไฟกำลังลุก · ทำอาหารได้เลย','The fire is burning · ready to cook'):L('ไฟดับอยู่ · จุดไฟก่อนถึงจะทำอาหารได้','The fire is out · light it before cooking')}</p></div>`,
-    lit?[[L('ดับไฟ','Put out'),'w',()=>{S.fireOff=S.fireOff||{};S.fireOff[x+','+y]=1;sfx('water');save()}],[L('ทำอาหาร','Cook'),'y',()=>setTimeout(()=>cookOpen(),30)]]
+    lit?[[L('ปิด','Close'),'w',null],[L('ดับไฟ','Put out'),'w',()=>{S.fireOff=S.fireOff||{};S.fireOff[x+','+y]=1;sfx('water');save()}],[L('ทำอาหาร','Cook'),'y',()=>setTimeout(()=>cookOpen(),30)]]
        :[[L('ยังก่อน','Not now'),'w',null],[L('จุดไฟ','Light it'),'y',()=>{if(S.fireOff)delete S.fireOff[x+','+y];sfx('chop');save();setTimeout(()=>fireAsk(x,y),30)}]])}
 {const df=drawFire;drawFire=function(x,y,Lt){if(fireLit(x,y))return df(x,y,Lt);const X=x*TS+8,Y=y*TS+14;castShadow(X,Y-1,14,4,Lt);ds(OS.fireBase,X,Y)}}
 {const ng=drawGlows;drawGlows=function(Lt,x0,x1,y0,y1){if(!S.fireOff||!Object.keys(S.fireOff).length)return ng(Lt,x0,x1,y0,y1);
