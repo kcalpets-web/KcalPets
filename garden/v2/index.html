@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m44';
+const VER='2.0.0-m45';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4360,7 +4360,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
+const NEWS=[['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
  ['book',['ป้ายเควสไม่บังการแตะแล้ว · ตอนเดินป้ายจะแคบลงและแตะทะลุได้ · ตอนหยุด แตะหัวข้อเพื่อย่อ/ขยาย','The quest card no longer blocks your taps · it shrinks and lets taps through while you walk · tap its title to fold or unfold']],
  ['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
  ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
@@ -5553,7 +5553,7 @@ QCH.push({n:['บทที่ 3 · ป่าเห็ด','Chapter 3 · Mushroom
   say:['มีกี่ทอผ้า เราจะได้ทำเสื้อผ้าใหม่ ๆ กัน','With a loom we can make new clothes']}],
  end:['ป่าเห็ดใจดีกับเราจัง… ลมร้อนพัดทรายมาจากทางตะวันออก หมอกรอบทะเลทรายจางแล้ว แมรี่อาจเคยไปที่นั่นนะ','Mushroom Wood was kind to us… A hot wind is blowing sand in from the east. The fog around Dune Isle has lifted. Maybe Mary went there']});}
 /* ===== a78 กระดานบท: แตะไอคอนหนังสือบนป้ายเควส → ดูทุกข้อของบท · ข้อเรื่องราวซ่อนเป็น ??? จนถึง · แถบรางวัลท้ายบท ===== */
-{const HID={1:{dwarf:1,feed:1,dtent:1},2:{letter:1},3:{card:1}},TINT=['#dff0c8','#cfe9d6','#f6e7bf','#d9e6c4','#f3dcb0','#e2d9cc','#d8e4ee'];
+{const HID={1:{dwarf:1,feed:1,dtent:1},2:{letter:1},3:{card:1},4:{letter:1}},TINT=['#dff0c8','#cfe9d6','#f6e7bf','#d9e6c4','#f3dcb0','#e2d9cc','#d8e4ee'];
 const st=document.createElement('style');st.textContent=`.qb{display:flex;flex-direction:column;gap:8px;text-align:left}
 .qb .qh{display:flex;align-items:center;gap:6px;justify-content:center;font-weight:700;font-size:17px}
 .qb .qh .ar{border:2px solid var(--ink);border-radius:10px;background:var(--card);width:32px;height:32px;font:inherit;font-weight:700;box-shadow:0 2px 0 var(--ink);flex:none}
@@ -5592,6 +5592,42 @@ function qBoard(c,sel){if(!S.q)return;c=c==null?S.q.c:c;const C=QCH[c];if(!C)ret
 {const w3=wishUI;wishUI=function(f){const r=w3.apply(this,arguments),el=$('wish');if(el.classList.contains('pxq')&&el.classList.contains('on')&&!el.querySelector('.qbk')){const b=el.querySelector('b');
   if(b){const k=document.createElement('span');k.className='qbk';k.innerHTML=`<img src="${icon('book',2)}" alt="">`;k.onclick=e=>{e.stopPropagation();sfx('tap');qBoard()};b.appendChild(k)}}return r}}
 window.__g78={qBoard,rew,HID}}
+/* ===== a79 บท 4 ทะเลทราย · จดหมายแมรี่ 2 · คอกสัตว์ · ปุ๋ยกระดูก (โม่หินบดกระดูก) · แพนเค้ก ===== */
+{ART3.bonem=["...kkk...","..kwswk..",".kkkkkkk.","kmnmmmnmk","kmwmmmwmk","kmmwwwmmk","kmwmmmwmk","knmmmmmnk",".kkkkkkk."];SP3.bonem=spr(ART3.bonem);
+MATS.push({id:'bonem',th:'ปุ๋ยกระดูก',en:'Bone meal',cat:'mat',art:ART3.bonem});MAT.bonem=MATS[MATS.length-1];
+MSRC.bonem=['โม่หิน · บดกระดูก 2 ได้ปุ๋ยกระดูก 1 · ใส่ผักแล้วโตเร็วขึ้น 2 วัน','Millstone · grind 2 bones into 1 bone meal · crops grow 2 days ahead'];
+STN[O_MILL].rec.push({out:'bonem',n:1,in:{bone:2},t:['บดกระดูก','Grind bones']});
+// ใส่ปุ๋ยกระดูกที่ผัก (+2 วัน) · ยังเลือกปุ๋ยหมัก/รดน้ำได้
+{const st1=soilTap;soilTap=function(x,y){const i=x+y*MW,c=(S.crops||{})[i];
+  if(SCN==='home'&&c&&!c.dead&&c.st<3&&inv('bonem')>0&&!c.fz&&!(S.trel&&S.trel[i]&&c.st===3)){hidePetPop();
+    const use=(id,d,tx)=>()=>{const c2=S.crops[i];if(!c2||c2.dead)return;cFix(c2);addInv(id,-1);c2.d=Math.min(cDays(c2.c),c2.d+d);c2.st=cStage(c2);c2.w=1;c2.fz=c2.d;if(id==='bonem')S.bmUsed=(S.bmUsed||0)+1;sfx('water');for(let k=0;k<6;k++)part('dirt',x*TS+8,y*TS+10,{vy:-14,vx:(Math.random()-.5)*16,g:40,life:.5});save();toast(tx)};
+    const A=[{ic:matIcon('bonem',3),t:L(`ปุ๋ยกระดูก (${inv('bonem')})`,`Bone meal (${inv('bonem')})`),f:use('bonem',2,L('ใส่ปุ๋ยกระดูกแล้ว · โตเร็วขึ้น 2 วัน','Bone meal added · two days ahead'))}];
+    if(inv('fert')>0)A.push({ic:matIcon('fert',3),t:L(`ใส่ปุ๋ย (${inv('fert')})`,`Compost (${inv('fert')})`),f:use('fert',1,L('ใส่ปุ๋ยแล้ว · โตเร็วขึ้น 1 วัน','Composted · one day ahead'))});
+    A.push({ic:icon('t_water',3),t:c.w?L('ดูเวลา','Time'):L('รดน้ำ','Water'),f:()=>{const f=inv('fert'),b=inv('bonem');S.inv.fert=0;S.inv.bonem=0;try{st1(x,y)}finally{S.inv.fert=f;S.inv.bonem=b;save()}}});
+    tilePop(x,y,A);return}
+  st1(x,y)}}
+const sit=id=>((S.done||{})[id]||0)>0||Object.values(S.sites||{}).some(s=>s.id===id&&s.end&&!s.raze),built=id=>((S.done||{})[id]||0)>0;
+QCH.push({n:['บทที่ 4 · ทะเลทราย','Chapter 4 · Dune Isle'],q:[
+ {id:'go',ic:()=>icon('anchor',3),t:['ขึ้นเรือไปทะเลทราย','Sail to Dune Isle'],s:['แตะเรือที่ท่า แล้วไปทางตะวันออกเฉียงเหนือ','Tap the boat at the dock and head northeast'],ok:()=>!!(S.visited&&S.visited.desert),
+  say:['ร้อนจัง! แต่แมรี่อาจเคยมาที่นี่ ไปดูกัน','So hot! But Mary might have come here. Let\'s look']},
+ {id:'letter',ic:()=>iconOf('note2',3),t:['หาหน้าสมุดเปื้อนทราย','Find the sandy diary page'],s:['ข้างโครงกระดูกยักษ์ · ให้น้องช่วยดม','Beside the giant skeleton · let your pet sniff around'],ok:()=>found('note2'),
+  say:['โครงกระดูกใหญ่ขนาดนั้น… มีอะไรติดอยู่ข้าง ๆ ด้วยแน่ะ','A skeleton that big… and something is stuck beside it']},
+ {id:'bone',ic:()=>matIcon('bone',3),t:['ขุดกระดูก 4 ชิ้น','Dig up 4 bones'],s:()=>[`กองกระดูกบนทะเลทราย · ใช้พลั่ว (${inv('bone')}/4)`,`Bone piles on Dune Isle · use the shovel (${inv('bone')}/4)`],ok:()=>inv('bone')>=4||found('bonem'),
+  say:['แมรี่นับดาวรอดาวหางทุกคืน… เราก็จะรอด้วยกันนะ ระหว่างนี้ กระดูกพวกนั้นบดเป็นปุ๋ยได้ดีมากเลย','Mary counted stars waiting for the comet… we\'ll wait too. Meanwhile, those bones make great fertiliser']},
+ {id:'dates',ic:()=>matIcon('dates',3),t:['เก็บอินทผลัม 2 กระบองเพชร 2','Pick 2 dates and 2 cactus'],s:()=>[`อินทผลัมใต้ต้นปาล์มที่โอเอซิส · กระบองเพชรใช้เคียว (${Math.min(inv('dates'),2)+Math.min(inv('cactus'),2)}/4)`,`Dates under the oasis palms · cut cactus with the sickle (${Math.min(inv('dates'),2)+Math.min(inv('cactus'),2)}/4)`],ok:()=>inv('dates')>=2&&inv('cactus')>=2,
+  say:['แมรี่รอดเพราะโอเอซิส… ลองหาของกินแถวนั้นดู','Mary made it thanks to the oasis… let\'s find food around there']},
+ {id:'pen',ic:()=>matIcon('pen',1),t:['เริ่มสร้างคอกสัตว์','Start building an animal pen'],s:()=>{const n=MAT.pen.need;return [Object.keys(n).map(k=>`${nm(MAT[k])} ${n[k]}`).join(' · '),Object.keys(n).map(k=>`${n[k]} ${MAT[k].en.toLowerCase()}`).join(' · ')]},ok:()=>sit('pen'),
+  say:['ถ้ามีคอก แพะกับแกะจะมาอยู่ด้วย ได้นมกับขนทุกวันเลย','With a pen, goats and sheep will move in: milk and wool every day']},
+ {id:'milk',ic:()=>matIcon('milk',3),t:['เก็บนมแพะครั้งแรก','Collect your first goat milk'],s:()=>built('pen')?['แตะคอกสัตว์ · ทุก 12 ชม.','Tap the pen · every 12 h']:['รอคอกสัตว์สร้างเสร็จ','Wait for the pen to finish'],ok:()=>found('milk'),
+  say:['พอคอกเสร็จ แพะจะให้นมทุก 12 ชั่วโมง','Once the pen is done, the goats give milk every 12 hours']},
+ {id:'bonem',ic:()=>matIcon('bonem',3),t:['บดปุ๋ยกระดูก','Grind bone meal'],s:['แตะโม่หิน → บดกระดูก · กระดูก 2 → ปุ๋ยกระดูก 1','Tap the millstone → Grind bones · 2 bones → 1 bone meal'],ok:()=>found('bonem')||inv('bonem')>0||!!S.bmUsed,
+  say:['เอากระดูกไปบดที่โม่หินกัน ผักจะโตไวมาก!','Let\'s grind the bones at the millstone. Crops will shoot up!']},
+ {id:'bmuse',ic:()=>matIcon('bonem',3),t:['ใส่ปุ๋ยกระดูกที่ผัก','Use bone meal on a crop'],s:['แตะผักที่กำลังโต แล้วเลือกปุ๋ยกระดูก · โตเร็วขึ้น 2 วัน','Tap a growing crop and choose bone meal · 2 days ahead'],ok:()=>!!S.bmUsed,
+  say:['ลองใส่ที่ผักดูสิ โตทันตาเลย!','Try it on a crop. Watch it grow!']},
+ {id:'pancake',ic:()=>MSP.f_pancake?bigURL(MSP.f_pancake,3):matIcon('f_pancake',3),t:['ทำแพนเค้กน้ำผึ้ง','Cook a honey pancake'],s:['กองไฟ · แป้ง 1 ไข่ 1 นมแพะ 1','Campfire · 1 flour, 1 egg, 1 goat milk'],ok:()=>!!(S.cooked&&S.cooked.f_pancake)||found('f_pancake'),
+  say:['มีแป้ง ไข่ นม… ทำแพนเค้กได้แล้ว! ฉันขอชิ้นแรกนะ','Flour, eggs, milk… pancake time! I call the first bite']}],
+ end:['แมรี่เขียนว่าจะไปเมืองเก่าทางตะวันตก… หมอกตรงนั้นจางแล้ว ไปตามรอยเธอกัน','Mary wrote she was heading to the old town in the west… the fog there has lifted. Let\'s follow her trail']});
+window.__g79={sit,get MW(){return MW},TPOP};}
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
