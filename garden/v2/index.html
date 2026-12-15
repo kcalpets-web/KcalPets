@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m49';
+const VER='2.0.0-m50';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4360,7 +4360,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
+const NEWS=[['wool',['บทที่ 8 ดาวเหนือ (บทจบช่วงแรก): ทอผ้าขนสัตว์ ทำเสื้อกันหนาว เตรียมเสบียง ขึ้นเกาะดาวเหนือ ส่องกล้องดูดาว แล้วชมคัตซีนตอนจบ','Chapter 8, The North Star (end of Part One): weave wool cloth, make a warm coat, pack provisions, land on North Star Isle, look through the telescope, and watch the ending']],['paw',['น้องเฝ้าเกาะบ้าน: เดินเล่น ดมดอกไม้ ไล่ผีเสื้อ งีบหลับ แตะน้องแล้ววิ่งมาหา · กลับบ้านมีน้องวิ่งมารับที่ท่า · ออกผจญภัยมี Pixie ไปด้วยและช่วยชี้ของที่ยังไม่เคยเจอ','Your pet now stays on your home island: wandering, sniffing flowers, chasing butterflies, napping. Tap to call them over · They greet you at the dock · Pixie joins your adventures and points out things you haven\'t found yet']],['amber',['บทที่ 7 เกาะหิ่งห้อย: ต้นไม้พันปี จดหมายแมรี่ฉบับที่ 5 รอยเท้าปริศนา ต่อแผนที่ทั้งทะเล และเข็มทิศดาว','Chapter 7, Firefly Isle: the ancient tree, Mary\'s fifth letter, mysterious footprints, the full sea map and the star compass']],['supply',['บทที่ 6 ประภาคาร: เตรียมเสบียงเรือ ตามจดหมายแมรี่ฉบับที่ 4 จุดไฟประภาคาร และบ้านสองชั้น','Chapter 6, Lighthouse: pack ship provisions, follow Mary\'s fourth letter, light the lamp and build a two-storey house']],['brick',['บทที่ 5 เมืองร้าง: จดหมายแมรี่ฉบับที่ 3 เตาอบ ห้องรมควัน บ้านอิฐ และเรือใบ','Chapter 5, Old Town: Mary\'s third letter, the oven, smokehouse, brick house and sailboat']],['pen',['บทที่ 4 ทะเลทราย: ตามจดหมายฉบับที่ 2 ของแมรี่ สร้างคอกสัตว์ และทำแพนเค้ก','Chapter 4, Dune Isle: follow Mary\'s second letter, build an animal pen and cook pancakes']],['bonem',['ปุ๋ยกระดูกใหม่: บดกระดูก 2 ที่โม่หิน ใส่ผักแล้วโตเร็วขึ้น 2 วัน','New bone meal: grind 2 bones at the millstone; crops grow 2 days ahead']],['book',['ป้ายเควสมีปุ่มหนังสือ แตะดูกระดานบท: ทุกข้อของบท ของที่ต้องใช้ และรางวัลเมื่อจบบท','Tap the book on the quest card to see the chapter board: every step, what you need, and the chapter reward']],['campfire',['หน้ากองไฟมีปุ่ม "ปิด" แล้ว ไม่ติดค้างตอนไฟลุก','The campfire window now has a Close button']],
  ['book',['ป้ายเควสไม่บังการแตะแล้ว · ตอนเดินป้ายจะแคบลงและแตะทะลุได้ · ตอนหยุด แตะหัวข้อเพื่อย่อ/ขยาย','The quest card no longer blocks your taps · it shrinks and lets taps through while you walk · tap its title to fold or unfold']],
  ['note1',['เรื่องใหม่! เด็กที่อ่านหนังสือเกาะแฟรี่ แล้วอธิษฐานกับดาวหางสีรุ้ง · ตื่นมาบนเกาะ · ตามหาทางกลับบ้าน · จดหมายของ ม. คือแมรี่ เด็กที่มาก่อนเรา','A new story! A child reads a fairy-island book and wishes on a rainbow comet · wakes on an island · and searches for the way home · M.\'s letters are from Mary, a child who came before you']],
  ['egg',['พบ Pixie แฟรี่ตัวจิ๋วในพุ่มไม้ที่น้องเห่า · บินตามและบอกเควสหลักทีละข้อ · บท 0–3 (เกาะบ้าน บึงบัว หาดทราย ป่าเห็ด) · เกาะเปิดทีละเกาะตามเรื่อง','Meet Pixie, a tiny fairy in the bush your pet barks at · she follows you and gives story quests · chapters 0–3 (home, marsh, sandy cay, mushroom wood) · islands open one by one']],
@@ -5759,6 +5759,83 @@ function pxFindTick(dt){if(!pxMet()||SCN==='sea'||CUT.on){PXF.f=null;PXF.fx=null
 // บนเรือ: Pixie แทนน้อง
 function pxRide(x,y){if(!pxMet())return;const b=Math.round(Math.sin(T*3)*1.5);if((light().dark||0)>.3)pxGlow(g,x+3,y+2+b,8,.5);pxBody(g,x,y+b,Math.sin(T*18)>0)}
 window.__g83={PR,prCome,prPick,pxFindTick,pxRide,get pet(){return pet},get P(){return P},get SCN(){return SCN},PXF,pat:()=>patPet(),sail:()=>setSail(),land:id=>landAt(id),drops:()=>dropsHere()};
+/* ===== a84 บท 8 ดาวเหนือ · ผ้าขนสัตว์ · เสื้อกันหนาว · เสบียง · หอดูดาว · คัตซีนจบช่วงแรก ===== */
+{const WP={k:'#4a3428',a:'#c8553d',b:'#e07a5f',c:'#f4e3c8',d:'#8e3b2c'};
+const WART=["..kkkkkkkk..",".kaabaabaak.","kaccaccacck.","kdaabaabaabk","kaccaccaccak","kdaabaabaabk","kaccaccaccak",".kddddddddk.","..kkkkkkkk.."];
+MATS.push({id:'wcloth',th:'ผ้าขนสัตว์',en:'Wool cloth',cat:'mat',art:WART,pal:WP});MAT.wcloth=MATS[MATS.length-1];MSP.wcloth=spr(WART,WP);ISP.wcloth=MSP.wcloth;
+MSRC.wcloth=['กี่ทอผ้าที่บ้าน · ขนแกะ 3 ได้ผ้าขนสัตว์ 1','Your loom · 3 wool make 1 wool cloth'];
+STN[O_LOOM].rec.push({out:'wcloth',n:1,in:{wool:3},t:['ทอผ้าขนสัตว์','Weave wool cloth']});
+const C={id:'t_wcoat',slot:'top',th:'เสื้อกันหนาวขนแกะ',en:'Wool coat',pat:'plain',c:['#c8553d','#8e3b2c'],z:'#fff8ef',need:{wcloth:2,rope:1}};CLOTHES.push(C);
+C.cat='cloth';C.cc='cloth';C.at='bench';C.art=CL_ART.tee;C.pal={c:C.c[0],C:C.c[1],z:C.z};
+C.use=['อุ่นมาก · ใส่แล้วขึ้นเกาะดาวเหนือได้ · ทำเสร็จใส่ให้เลย','Very warm · wear it to land on North Star Isle · worn as soon as it\'s made'];MAT[C.id]=C;RECIPES.push(C);BCH.t_wcoat=8;
+const warm=()=>{const t=S.wear&&S.wear.top;return t==='t_wcoat'||t==='t_parka'},cl=id=>!!(S.closet&&S.closet[id]),
+  firstN=()=>!!(S.q&&S.q.c===8&&!(S.visited&&S.visited.north));
+// ขึ้นเกาะดาวเหนือครั้งแรก (บท 8): ต้องใส่เสื้อกันหนาว + ใช้เสบียง 1 ห่อ
+{const la=landAt;landAt=function(id){if(id==='north'&&firstN()){
+  if(!warm()){sfx('pop');toast(cl('t_wcoat')||cl('t_parka')?L('หนาวจนตัวสั่น! ใส่เสื้อกันหนาวก่อน (ตั้งค่า → แต่งตัว)','Brr, freezing! Put on your coat first (Settings → Outfit)'):L('หนาวจนตัวสั่น! ต้องมีเสื้อกันหนาวก่อน','Brr, freezing! You need a warm coat first'));return}
+  if(!S.sup8){if(inv('supply')<1){sfx('pop');toast(L('ทางเหนือไกลมาก… ต้องมีเสบียงเรือก่อน (สมุดสร้าง · แปรรูป)','The far north is a long way… pack ship provisions first (build book · Process)'));return}addInv('supply',-1);S.sup8=1}}
+  return la.apply(this,arguments)}}
+QCH.push({n:['บทที่ 8 · ดาวเหนือ','Chapter 8 · The North Star'],q:[
+ {id:'wool',ic:()=>matIcon('wool',3),t:['เก็บขนแกะ 3','Collect 3 wool'],s:()=>[`คอกสัตว์บนเกาะบ้าน (${Math.min(inv('wool'),3)}/3)`,`Animal pen on your home island (${Math.min(inv('wool'),3)}/3)`],ok:()=>inv('wool')>=3||found('wcloth')||cl('t_wcoat'),
+  say:['ทางเหนือหนาวมาก… ขนแกะอุ่น ๆ น่าจะช่วยได้','The north is freezing… warm wool should help']},
+ {id:'wcloth',ic:()=>matIcon('wcloth',3),t:['ทอผ้าขนสัตว์ 2 ผืน','Weave 2 wool cloth'],s:()=>[`กี่ทอผ้า → ทอผ้าขนสัตว์ · ขนแกะ 3 (${Math.min(inv('wcloth'),2)}/2)`,`Loom → Weave wool cloth · 3 wool (${Math.min(inv('wcloth'),2)}/2)`],ok:()=>inv('wcloth')>=2||cl('t_wcoat'),
+  say:['ผ้าขนสัตว์นุ่มและหนา… พอทำเสื้อได้แล้ว','Soft, thick wool cloth… enough for a coat']},
+ {id:'coat',ic:()=>matIcon('t_wcoat',3),t:['ทำเสื้อกันหนาว','Make a warm coat'],s:['สมุดสร้าง → เสื้อผ้า · ผ้าขนสัตว์ 2 เชือก 1','Build book → Clothes · 2 wool cloth, 1 rope'],ok:()=>cl('t_wcoat')||cl('t_parka'),
+  say:['อุ่นจัง! ใส่ไว้นะ ไม่งั้นขึ้นเกาะทางเหนือไม่ได้','So cosy! Keep it on, or we can\'t land up north']},
+ {id:'wear',ic:()=>matIcon('t_wcoat',3),t:['ใส่เสื้อกันหนาว','Wear the warm coat'],s:['ตั้งค่า → แต่งตัว · ช่องเสื้อ','Settings → Outfit · top'],ok:()=>warm()||!!(S.visited&&S.visited.north)},
+ {id:'supply',ic:()=>matIcon('supply',3),t:['เตรียมเสบียงเรือ','Pack ship provisions'],s:['สมุดสร้าง → แปรรูป · ปลารมควัน 2 ขนมน้ำผึ้ง 1','Build book → Process · 2 smoked fish, 1 honey cake'],ok:()=>inv('supply')>0||!!S.sup8||!!(S.visited&&S.visited.north),
+  say:['ทางไกลที่สุดที่เคยไป… ห่อเสบียงไปด้วยนะ','The longest trip yet… let\'s pack provisions']},
+ {id:'go',ic:()=>icon('anchor',3),t:['แล่นเรือไปทางเหนือ','Sail north'],s:['ตามดาวที่ไม่ขยับ · ระวังน้ำวน','Follow the star that never moves · mind the whirlpools'],ok:()=>!!(S.visited&&S.visited.north),
+  say:['เข็มทิศดาวชี้ทางแล้ว! ระวังน้ำวนนะ หมุนเร็วมากเลย','The star compass is pointing! Watch out for the whirlpools, they spin fast']},
+ {id:'slab',ic:()=>matIcon('icecry',3),t:['เปิดประตูหอดูดาว','Open the observatory door'],s:['หมุนแผ่นหินดาวให้ดาวดวงใหญ่อยู่บนสุดทุกแผ่น','Turn the star slabs so the big star is on top of each one'],ok:()=>!!(S.pz&&S.pz.north),
+  say:['หอดูดาว! ประตูล็อกอยู่… แผ่นหินพวกนี้ต้องเป็นกุญแจแน่','An observatory! The door is locked… these stone slabs must be the key']},
+ {id:'scope',ic:()=>iconOf('note6',3),t:['ส่องกล้องดูดาว','Look through the telescope'],s:['แตะหอดูดาว · กลางวันจะรอจนค่ำให้','Tap the observatory · in the day we\'ll wait for dusk'],ok:()=>found('note6'),
+  say:['ประตูเปิดแล้ว! รอให้มืดแล้วไปส่องกล้องกัน','The door\'s open! Let\'s wait for dark and look through the telescope']}],
+ end:['ดาวเหนือ… แสงสีส้ม… แล้วนั่นอะไรน่ะ?','The North Star… the orange light… and what\'s that?']});
+__g78.HID[8]={scope:1};__g78.EXR[8]=[()=>[icon('anchor',2),L('ตอนจบช่วงแรก','Part One ending')]];
+// คัตซีนจบช่วงแรก (ใช้ระบบเดียวกับคัตซีนเปิดเรื่อง)
+const ESC=[
+ {k:'eobs',d:7,c:['บนยอดเกาะทางเหนือ… ดาวเหนือส่องแสงนิ่งอยู่กลางฟ้า ไม่ขยับไปไหนเลย','On the far northern isle… the North Star shone, perfectly still']},
+ {k:'elight',d:7,c:['ไกลออกไป แสงสีส้มดวงนั้นยังส่องอยู่ อุ่นเหมือนไฟจากหน้าต่างบ้านใครสักคน','Far away, that orange light still glowed, warm like a window of someone\'s home']},
+ {k:'ecomet',d:7.5,c:['แล้วที่ขอบฟ้า… ประกายสีรุ้งจาง ๆ ลอยผ่านไป เหมือนคืนที่ได้อธิษฐาน','Then at the edge of the sky… a faint rainbow glimmer drifted by, just like the night of the wish']},
+ {k:'ekid',d:6.5,c:['"…ดาวหางสีรุ้ง? หรือว่ามันกำลังกลับมา"','"…the rainbow comet? Could it be coming back?"']},
+ {k:'epixie',d:6,c:['Pixie: "จะไปที่ไหน ฉันก็จะไปด้วยนะ!"','Pixie: "Wherever you go, I\'m coming too!"']},
+ {k:'eend',d:9,c:['','']}];
+const EB={on:false,saved:null};
+function endStart(){if(INTRO.on||EB.on)return;EB.on=true;try{INTRO.el.querySelector('.itx').dataset.k=''}catch(e){}EB.saved=ISC.splice(0,ISC.length,...ESC);
+  introStart(()=>{ISC.splice(0,ISC.length,...EB.saved);try{INTRO.el.querySelector('.itx').dataset.k=''}catch(e){}EB.on=false;S.end1=1;save();try{hud()}catch(e){}})}
+{const id0=introDraw;introDraw=function(){const s=ISC[INTRO.i];if(!s||s.k[0]!=='e'||!EB.on)return id0();endDraw(s)}}
+function endDraw(s){const b=INTRO.c,W=INTRO.W,H0=INTRO.H,oy=(H0-240)>>1,t=INTRO.t,ox=(W-160)>>1,R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  b.imageSmoothingEnabled=false;b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.clearRect(0,0,W,H0);b.translate(0,oy);
+  const F=c=>R(0,-oy,W,H0,c),big=(sp,x,y,k)=>b.drawImage(sp,Math.round(x),Math.round(y),sp.width*k,sp.height*k),
+    stars=(y1)=>{for(const [u,v,p] of INTRO.stars){const tw=Math.sin(t*2.5+p)>.6;R(u*W,-oy+v*(y1+oy),1,1,tw?'#fff6c8':'#9aa6d8')}},
+    sky=(y1)=>{const gr=b.createLinearGradient(0,-oy,0,y1);gr.addColorStop(0,'#070b22');gr.addColorStop(1,'#1d2a5a');b.fillStyle=gr;b.fillRect(0,-oy,W,y1+oy);stars(y1)},
+    polar=(x,y,k)=>{const p=1+Math.sin(t*1.6)*.15;pxGlow(b,x,y,14*k*p,.55);R(x-1,y-6*k,2,12*k,'#fff8d8');R(x-6*k,y-1,12*k,2,'#fff8d8');R(x-2,y-2,4,4,'#ffffff')},
+    orange=(x,y,r)=>{const gr=b.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,178,90,.9)');gr.addColorStop(1,'rgba(255,150,60,0)');b.fillStyle=gr;b.fillRect(x-r,y-r,r*2,r*2);R(x-1,y-1,2,2,'#ffe2b0')},
+    sea=(y0)=>{R(0,y0,W,H0,'#0d1a3a');for(let i=0;i<22;i++){const x=((i*47+t*5)%(W+20))-10,y=y0+4+((i*13)%60);R(x,y,6+(i%3)*3,1,'#22386a')}},
+    snow=(y0,c1,c2)=>{b.fillStyle=c1;b.beginPath();b.moveTo(0,y0+30);b.lineTo(ox+30,y0+6);b.lineTo(ox+70,y0+18);b.lineTo(ox+112,y0);b.lineTo(W,y0+22);b.lineTo(W,H0);b.lineTo(0,H0);b.fill();R(0,y0+40,W,H0,c2)},
+    comet=(hx,hy,len,ang,w,al)=>{for(let k=len;k>0;k-=1){const x=hx-Math.cos(ang)*k,y=hy-Math.sin(ang)*k,f=1-k/len;RB7.forEach((c,i)=>{const o=(i-2.5)*w*(.4+k/len);b.globalAlpha=f*al;R(x-Math.sin(ang)*o,y+Math.cos(ang)*o,1,1,c)})}b.globalAlpha=al;R(hx-1,hy-1,3,3,'#fffbe8');b.globalAlpha=1};
+  if(s.k==='eobs'){sky(200);polar(W/2,40,1.2);snow(150,'#cfe0ee','#a9c2d8');
+    const dx=ox+96,dy=150;R(dx,dy-22,30,24,'#6c7a8c');R(dx+2,dy-20,26,20,'#8494a8');b.fillStyle='#9fb0c4';b.beginPath();b.arc(dx+15,dy-22,15,Math.PI,0);b.fill();R(dx+13,dy-36,4,14,'#2a3350');R(dx+12,dy-8,6,10,'#ffd27a');
+    big(KID.u0,ox+52,150-KID.u0.height*2+6,2);const fx=ox+72,fy=126+Math.round(Math.sin(t*3)*2);pxGlow(b,fx+3,fy+3,10,.5);pxBody(b,fx,fy,Math.sin(t*16)>0)}
+  else if(s.k==='elight'){sky(120);polar(ox+30,30,.8);sea(120);R(0,119,W,1,'#3a4f88');const lx=ox+118+Math.sin(t*.2)*2,ly=116;orange(lx,ly,14);
+    for(let k=0;k<8;k++){b.globalAlpha=.5-k*.05;R(lx-2+((k*3)%5)-2,ly+6+k*5,4,1,'#ffb25a')}b.globalAlpha=1;
+    R(0,200,W,H0,'#a9c2d8');R(0,198,W,3,'#cfe0ee')}
+  else if(s.k==='ecomet'){sky(215);polar(ox+130,36,.8);snow(170,'#b9cde0','#93acc4');const p=Math.min(1,t/s.d),al=Math.sin(p*Math.PI)*.75;comet(-10+p*(W+30),54+p*20,70,Math.atan2(20,W+30),1.6,al);
+    for(let i=0;i<6;i++){const a=(t*.7+i/6)%1;if(al>.2){b.globalAlpha=al*(1-a);R(-10+p*(W+30)-20-i*9,58+p*20+a*14,1,1,RB7[i%6])}}b.globalAlpha=1}
+  else if(s.k==='ekid'){sky(240);const p=Math.min(1,t/s.d);if(p<.7){b.globalAlpha=.35*(1-p/.7);R(ox+120-p*40,30+p*8,2,1,'#ffd6f0');b.globalAlpha=1}polar(ox+40,34,.7);
+    R(0,180,W,H0,'#cfe0ee');const k=5,sp=KID.u0;big(sp,(W-sp.width*k)/2,232-sp.height*k,k)}
+  else if(s.k==='epixie'){F('#0d1230');stars(240);const fx=W/2-10,fy=100+Math.round(Math.sin(t*2.4)*4);pxGlow(b,fx+10,fy+9,34,.7);b.save();b.translate(fx,fy);b.scale(3,3);pxBody(b,0,0,Math.sin(t*14)>0);b.restore();
+    for(let i=0;i<10;i++){const a=t*1.4+i*1.7;if(Math.sin(a)>0)R(fx+10+Math.cos(i*2.1)*30,fy+9+Math.sin(i*1.3)*24,1,1,['#fff6b0','#ffd6f0','#c8f0ff'][i%3])}}
+  else if(s.k==='eend'){F('#1a1530');stars(240);b.textAlign='center';b.fillStyle='#fff6c8';b.font='bold 16px sans-serif';b.fillText(L('จบช่วงแรก','End of Part One'),W/2,82);
+    b.font='9px sans-serif';b.fillStyle='#c8d0f0';b.fillText(L('การเดินทางยังไม่จบ…','The journey isn\'t over yet…'),W/2,100);
+    const B0=BREED[S.pet.breed]||BREEDS[0],sp=sitSpr(B0);big(sp,W/2-sp.width,150,2);big(KID.d0,W/2-26-KID.d0.width,170-KID.d0.height*2+4,2);
+    const fx=W/2+24,fy=128+Math.round(Math.sin(t*3)*2);pxGlow(b,fx+3,fy+3,10,.6);pxBody(b,fx,fy,Math.sin(t*16)>0);
+    if(t>2){b.globalAlpha=Math.min(1,(t-2)/1);b.font='8px sans-serif';b.fillStyle='#a8b0d8';b.fillText(L('ยังเล่นต่อได้ · ภารกิจรายวัน สร้างบ้าน ออกแบบเรือ','Keep playing · daily tasks, building, designing boats'),W/2,206);b.fillText(L('ขอบคุณที่เล่นนะ','Thank you for playing'),W/2,220)}b.globalAlpha=1;b.textAlign='left'}
+  b.setTransform(1,0,0,1,0,0);const fi=Math.min(1,t/.8),fo=Math.min(1,Math.max(0,(s.d-t)/.6));if(fi<1){b.globalAlpha=1-fi;R(0,0,W,H0,'#000');b.globalAlpha=1}if(s.k!=='eend'&&fo<1){b.globalAlpha=1-fo;R(0,0,W,H0,'#000');b.globalAlpha=1}}
+// จบบท 8 → รอให้ว่าง แล้วเล่นคัตซีน
+let EW=0;setInterval(()=>{try{if(!S||S.end1||!S.q||S.q.c!==8||!S.q.e||EB.on||INTRO.on){EW=0;return}if(dlgOpen||CUT.on||(NIGHT&&NIGHT.on)||$('shade').classList.contains('on')){EW=0;return}if(++EW>=5){EW=0;endStart()}}catch(e){}},1000);
+window.__g84={endStart,ESC,warm,EB};}
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นเพื่อเดิน · หมุนลูกกลิ้งเมาส์เพื่อซูม','Click the ground to walk · scroll to zoom'];
 /* ================= sound ================= */
