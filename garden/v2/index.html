@@ -8262,7 +8262,7 @@ setInterval(()=>{try{if(!S||!S.isleLocked||!S.look||dlgOpen)return;const di=dayI
   if(ids.length){toast(L(`วันนี้วันเกิด${ids.map(nmN).join(' · ')}!`,`It’s ${ids.map(nmN).join(' & ')}’s birthday today!`),3600);save()}}catch(e){}},3000);
 // ---- หน้าปฏิทิน ----
 let CALM=null;
-function calHTML(){const c=calNow(),m=CALM==null?c.m:CALM,se=SEAS[c.m];CALM=m;
+function calHTML(){const c=calNow(),m=c.m,se=SEAS[c.m];
   let g='';for(let d=1;d<=28;d++){const who=Object.keys(CAL_BD).find(k=>CAL_BD[k][0]===m&&CAL_BD[k][1]===d);const td=m===c.m&&d===c.d,past=m===c.m&&d<c.d;
     g+=`<div class="d${past?' past':''}${td?' today':''}"${who?` data-calw="${who}"`:''}>${d}${who?`<img class="f${bdMet(who)?'':' un'}" src="${bigURL(NPCI[who]||NPCH[who].img(),2)}" alt=""><img class="c" src="${bigURL(CAKE,2)}" alt="">`:''}</div>`}
   const left=28-c.d+1,nx=SEAS[(c.m+1)%4];
@@ -8270,7 +8270,6 @@ function calHTML(){const c=calNow(),m=CALM==null?c.m:CALM,se=SEAS[c.m];CALM=m;
   let nxt=null;for(let k=1;k<=112&&!nxt;k++){const n=dayNo()-1+k,cc={m:Math.floor(n/28)%4,d:n%28+1};const id=Object.keys(CAL_BD).find(i=>bdIs(i,cc)&&bdMet(i));if(id)nxt=[id,k]}
   const wk=L(['จ','อ','พ','พฤ','ศ','ส','อา'],['Mo','Tu','We','Th','Fr','Sa','Su']);
   return `<div class="cal-h"><img src="${bigURL(SSP[se[0]],4)}" alt=""><div><b>${L(`${se[1]} · วันที่ ${c.d}`,`${se[2]} · Day ${c.d}`)}</b><small>${L(`ปีที่ ${c.y} · อีก ${left} วันถึง${nx[1]}`,`Year ${c.y} · ${left} day${left>1?'s':''} until ${nx[2]}`)}</small></div></div>
-  <div class="cal-tabs">${SEAS.map((s,i)=>`<button class="${i===m?'on':''}" data-calm="${i}"><img src="${bigURL(SSP[s[0]],2)}" alt="">${L(s[1],s[2])}</button>`).join('')}</div>
   <div class="cal-wk">${wk.map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-g">${g}</div>
   <div class="cal-sec"><img src="${bigURL(CAKE,2)}" alt="">${L('วันเกิด','Birthdays')}</div>`+
   (td.length?td.map(id=>`<div class="bd"><img src="${bigURL(NPCI[id]||NPCH[id].img(),3)}" alt=""><div><b>${L(`วันนี้วันเกิด${nmN(id)}!`,`It’s ${nmN(id)}’s birthday!`)}</b><br>${hrS(id).g===dayIdx()?L('ให้ของขวัญแล้ว','Gift given'):L('ให้ของขวัญวันนี้ได้หัวใจ 2 เท่า','Gifts today count double')}</div></div>`).join(''):'')+
