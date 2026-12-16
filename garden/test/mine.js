@@ -73,6 +73,25 @@ await E(()=>{__g111.add('berry',2);__g111.EN.v=50});await E(()=>__g114.snack('be
 await E(()=>{__g111.add('mackerel',1)});ok(await E(()=>!__g114.canSnack('mackerel')),'ปลาดิบกินไม่ได้');
 await E(()=>{const S=__g2.S;S.bagTab='mat'});await E(()=>{bagTab='eat'});await E(()=>openSheet('bag'));await W(400);await shot('bag-eat');await closeAll(2);
 await E(()=>document.querySelector('#shx')&&document.querySelector('#shx').click());
+
+console.log('7 ของจากเหมือง');
+await E(()=>{for(const [k,n] of [['cubar',10],['febar',20],['aubar',20],['crystal',20],['gem',10],['pebble',30],['plank',6],['cloth',2]])__g111.add(k,n)});
+const KS=['spcu','spfe','spx','ifence','xlamp','ibench','gstat','gfount'];
+for(const t of KS){await E(t=>__g33.doCraft('k_'+t),t);await closeAll(1)}
+ok(await E(ks=>ks.every(t=>__g33.kitN(t)>0),KS),'ทำของแต่งได้ครบ 8 แบบ (สมุดสร้าง)');
+const placed=[];
+for(const t of KS){await E(t=>__g31.placeMode(t),t);await W(200);
+  const at=await E(t=>{const G=__g31,px=Math.floor(G.P.x/16),py=Math.floor(G.P.y/16);for(let r=2;r<20;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const x=px+i,y=py+j,q=x+y*G.MW;if(G.MAP[q]!==2||G.OBJ[q])continue;let free=1;const R=t==='spx'?2:1;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const q2=x+a+(y+b)*G.MW;if(G.OBJ[q2])free=0}if(!free)continue;__g2.stroke(t,[[x,y]],1);return G.OBJ[q]?[x,y]:null}return null},t);
+  placed.push(at);await p.click('#pdone');await W(350);await closeAll(2)}
+ok(placed.every(Boolean),'วางของแต่งได้ครบ 8 แบบ'+(placed.every(Boolean)?'':' · ไม่ได้: '+KS.filter((t,i)=>!placed[i]).join(',')));
+const spAt=placed[2];
+ok(await E(s=>{const g=__g111,S=g.S,MW=g.MW;S.crops={};let n=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(!a&&!b)continue;const q=s[0]+a+(s[1]+b)*MW;if(g.OBJ&&false)continue;g.MAP[q]=g.SOIL;S.crops[q]={c:'turnip',st:0,p:0,w:0};n++}__g115.sprTick();return Object.values(S.crops).filter(c=>c.w).length===n},spAt),'สปริงเกลอร์คริสตัลรด 5×5');
+await E(()=>{__g2.hour=21});await W(1200);await shot('decor-night');await E(()=>{__g2.hour=7});await W(1200);await shot('decor-day');await E(()=>{__g2.hour=null});
+await E(()=>__g115.jewelDlg('d1'));await W(300);await dlgTxt('jewel');await shot('jewel');await p.click('#dlg [data-jw="jring"]');await W(500);await closeAll(2);
+ok(await E(()=>__g111.inv('jring')===1&&__g115.likeAll('jring')),'ทำแหวนทอง · ทุกคนชอบ');
+await E(()=>__g33.doCraft('h_xcrown'));await closeAll(2);await E(()=>__g33.doCraft('t_gscarf'));await closeAll(2);
+ok(await E(()=>__g2.S.closet&&__g2.S.closet.h_xcrown&&__g2.S.closet.t_gscarf),'ทำมงกุฎคริสตัล + ผ้าพันคอดิ้นทอง');await shot('outfit');
+
 console.log('error:',errs.length?errs.slice(0,5):'ไม่มี');if(errs.length)fail++;
 if(lang==='en'){console.log('ไทยหลุด:',thai.length?thai.slice(0,5):'ไม่มี');if(thai.length)fail++}
 console.log(fail?`FAIL ${fail}`:'PASS');await b.close();process.exit(fail?1:0)})();
