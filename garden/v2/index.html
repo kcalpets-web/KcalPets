@@ -5587,7 +5587,7 @@ function qBoard(c,sel){if(!S.q)return;c=c==null?S.q.c:c;const C=QCH[c];if(!C)ret
   const R=rew(c),done=c<q.c||c===q.c&&q.e,nd=C.q.filter((_,i)=>st8(c,i)==='d').length;
   dialog(`<div class="qb"><div class="qh"><button class="ar" data-c="-1" ${c<=0?'disabled':''}>‹</button><b>${L(...C.n)}<br><small style="font-weight:400;opacity:.7">${nd}/${C.q.length}</small></b><button class="ar" data-c="1" ${c>=q.c?'disabled':''}>›</button></div>
   <div class="qg" style="background-color:${TINT[c%TINT.length]}">${C.q.map(cell).join('')}</div>${det}
-  ${R.length?`<div class="qr"><b>${done?L('ได้รับแล้ว','Unlocked'):L('รางวัลเมื่อจบบท','Chapter reward')}</b><div class="ri">${R.map(r=>`<span><img src="${r[0]}" alt="">${r[1]}</span>`).join('')}</div></div>`:''}</div>`,[[L('ปิด','Close'),'w',null]]);
+  ${R.length?`<div class="qr"><b>${done?L('ได้รับแล้ว','Unlocked'):L('รางวัลเมื่อจบบท','Chapter reward')}</b><div class="ri">${R.map(r=>`<span><img src="${r[0]}" alt="">${r[1]}</span>`).join('')}</div></div>`:''}</div>`,[[L('ปิด','Close'),'y',null]]);
   const el=$('dlg');el.querySelectorAll('.qs').forEach(b=>b.onclick=e=>{e.stopPropagation();sfx('tap');qBoard(c,+b.dataset.q)});
   el.querySelectorAll('.ar').forEach(b=>b.onclick=e=>{e.stopPropagation();sfx('tap');qBoard(c+ +b.dataset.c)})}
 // ไอคอนหนังสือบนหัวป้ายเควส (แตะที่อื่นยังย่อ/ขยายป้ายเหมือนเดิม)
@@ -8019,7 +8019,7 @@ window.__g97={B97,SP97,IT97,SC97,O_GNSHOP,O_PLOBS,O_FRDEN,gnTake,plTake,frTake,g
 #app.qhide #wish{display:none!important}
 #bbar{left:auto;right:calc(env(safe-area-inset-right) + 10px);transform:none;bottom:calc(env(safe-area-inset-bottom) + 82px);flex-direction:column-reverse;gap:8px;display:none}
 #app.mopen #bbar{display:flex}#bbar button{width:74px;height:58px}
-#app.land #bbar{top:auto;transform:none;bottom:calc(env(safe-area-inset-bottom) + 82px);flex-direction:column-reverse}
+#app.land #bbar{top:auto;transform:none;bottom:calc(env(safe-area-inset-bottom) + 10px);right:calc(env(safe-area-inset-right) + 82px);flex-direction:row-reverse}#app.land #bbar button{width:70px;height:62px}#app.land.mopen #tip{visibility:hidden}
 #menub{position:absolute;right:calc(env(safe-area-inset-right) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:3;width:64px;height:62px;border:3px solid var(--ink);border-radius:18px;background:var(--card);box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;font-weight:700;font-size:12px;color:var(--ink);padding:0}
 #menub img{width:30px;height:30px;image-rendering:pixelated}#menub:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 #app.mopen #menub{background:#ffe9a8}
