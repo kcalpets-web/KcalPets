@@ -19,7 +19,7 @@ await E(()=>{const S=__g2.S;S.isleLocked=1;S.pz={marsh:1,desert:1};Object.assign
 
 console.log('1 ทางเข้า + พิกซี่');
 await E(()=>__g83.land('desert'));await W(2600);
-for(let i=0;i<10&&!(await on());i++)await W(300);
+for(let i=0;i<16&&!(await E(()=>!!__g2.S.mineHint));i++){if(await on())await closeAll(1);await W(400)}
 ok(await E(()=>!!__g2.S.mineHint),'พิกซี่บอกทางเหมืองครั้งแรก');await closeAll(4);
 ok(await E(()=>!!(__g112.EXTRA.ment)),'มีทางเข้าเหมืองบนเกาะทราย');
 
