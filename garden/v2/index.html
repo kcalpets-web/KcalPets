@@ -8010,8 +8010,9 @@ window.__g97={B97,SP97,IT97,SC97,O_GNSHOP,O_PLOBS,O_FRDEN,gnTake,plTake,frTake,g
 #mm{width:106px;height:106px}#mm .ring{width:106px;height:106px}#mm .lb{display:none}#mm .nn{top:-4px}#mm .mn{left:0;top:4px}
 #hudr{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 128px);z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
 #hudr>*{pointer-events:auto}
-#mmlb{display:flex;align-items:center;gap:3px;background:#fff8ef;border:2.5px solid var(--ink);border-radius:11px;box-shadow:0 2px 0 var(--ink);font:inherit;font-size:12px;font-weight:800;color:var(--ink);padding:1px 8px 1px 3px;white-space:nowrap;max-width:190px;line-height:20px;cursor:pointer}
-#mmlb img{width:20px;height:20px;image-rendering:pixelated;flex:none}#mmlb span{overflow:hidden;text-overflow:ellipsis}#mmlb .tm{font-variant-numeric:tabular-nums;flex:none}#mmlb .sep{opacity:.4;flex:none}
+#mmlb{position:absolute;z-index:4;display:flex;align-items:center;gap:4px;background:#fff8ef;border:3px solid var(--ink);border-radius:14px;box-shadow:0 2px 0 var(--ink);font:inherit;font-size:14px;font-weight:800;color:var(--ink);padding:1px 12px;white-space:nowrap;max-width:200px;line-height:22px;cursor:pointer}
+#mmlb img{display:none}#mmlb span{overflow:hidden;text-overflow:ellipsis}#mmlb .tm{font-variant-numeric:tabular-nums;flex:none}#mmlb .sep{opacity:.5;flex:none}
+#app.painting #mmlb{display:none}
 #qtog{display:none;align-items:center;gap:4px;background:#fff8ef;border:2.5px solid var(--ink);border-radius:11px;box-shadow:0 2px 0 var(--ink);font:inherit;font-size:13px;font-weight:800;color:var(--ink);padding:2px 8px 2px 4px;line-height:20px;cursor:pointer}
 #qtog.on{display:flex}#qtog img{width:20px;height:20px;image-rendering:pixelated}#qtog i{font-style:normal;font-size:11px;opacity:.7}
 #app #wish{left:auto;right:calc(env(safe-area-inset-right) + 10px);top:var(--wtop,calc(env(safe-area-inset-top) + 190px))}
@@ -8028,8 +8029,9 @@ window.__g97={B97,SP97,IT97,SC97,O_GNSHOP,O_PLOBS,O_FRDEN,gnTake,plTake,frTake,g
 #pxt{bottom:calc(env(safe-area-inset-bottom) + 76px)}#app.mopen #pxt{display:none}#app.pinon #pxt{bottom:calc(env(safe-area-inset-bottom) + 112px)}
 #app.pinon #tip,#app.pinon #fishui{bottom:calc(env(safe-area-inset-bottom) + 50px)}#app.pinon #dockb{bottom:calc(env(safe-area-inset-bottom) + 52px)}`;document.head.appendChild(st)}
 const MENUSP=spr(["kkkkkkkkkkk","kwwwwwwwwwk","kkkkkkkkkkk","...........","kkkkkkkkkkk","kwwwwwwwwwk","kkkkkkkkkkk","...........","kkkkkkkkkkk","kwwwwwwwwwk","kkkkkkkkkkk"]);
-const hudR=document.createElement('div');hudR.id='hudr';hudR.innerHTML='<button id="mmlb" aria-label="time"><img alt=""><span class="zn"></span><span class="sep">·</span><span class="tm"></span></button><button id="qtog" aria-label="quest"><img alt=""><b></b><i>▾</i></button>';
+const hudR=document.createElement('div');hudR.id='hudr';hudR.innerHTML='<button id="qtog" aria-label="quest"><img alt=""><b></b><i>▾</i></button>';
 $('app').appendChild(hudR);
+const mmLb=document.createElement('button');mmLb.id='mmlb';mmLb.setAttribute('aria-label','time');mmLb.innerHTML='<img alt=""><span class="zn"></span><span class="sep">·</span><span class="tm"></span>';$('app').appendChild(mmLb);
 const menuB=document.createElement('button');menuB.id='menub';menuB.setAttribute('aria-label','menu');menuB.innerHTML=`<img src="${bigURL(MENUSP,3)}" alt=""><span class="ml"></span><i class="dot"></i>`;$('app').appendChild(menuB);
 const mOpen=o=>{$('app').classList.toggle('mopen',o)};
 menuB.onclick=e=>{e.stopPropagation();try{audioInit();sfx('tap')}catch(_){}mOpen(!$('app').classList.contains('mopen'))};
@@ -8041,8 +8043,11 @@ function hudTick(){const app=$('app');if(!app)return;
   const lb=$('mmlb');lb.querySelector('.zn').textContent=$('zone').textContent;lb.querySelector('.tm').textContent=$('clock').textContent;
   const iz=$('i-zone').src;if(lb._i!==iz){lb._i=iz;lb.querySelector('img').src=iz}
   const mm=$('mm'),vis=mm&&mm.style.visibility!=='hidden'&&getComputedStyle(mm).display!=='none';
-  hudR.style.visibility=vis?'':'hidden';
-  if(vis){const r=mm.getBoundingClientRect(),ar=app.getBoundingClientRect(),t=Math.round(r.bottom-ar.top+5)+'px';if(hudR.style.top!==t)hudR.style.top=t}
+  hudR.style.visibility=vis?'':'hidden';lb.style.visibility=vis?'':'hidden';
+  if(vis){const r=mm.getBoundingClientRect(),ar=app.getBoundingClientRect(),mn=mm.classList.contains('min'),lw=lb.offsetWidth,lh=lb.offsetHeight;
+    let x=r.left+r.width/2-lw/2-ar.left;x=Math.max(6,Math.min(ar.width-lw-6,x));const y=r.bottom-ar.top-(mn?-4:Math.round(lh*.55));
+    const L2=Math.round(x)+'px',T2=Math.round(y)+'px';if(lb.style.left!==L2)lb.style.left=L2;if(lb.style.top!==T2)lb.style.top=T2;
+    const t=Math.round(y+lh+6)+'px';if(hudR.style.top!==t)hudR.style.top=t}
   const w=$('wish'),q=$('qtog'),has=w.classList.contains('on')&&getComputedStyle(w).visibility!=='hidden';q.classList.toggle('on',has&&vis);
   if(has){const sp=[...w.querySelectorAll(':scope>b>span')].find(s=>!s.classList.contains('qn')&&!s.classList.contains('qbk'));const n=sp?sp.textContent:'';const b=q.querySelector('b');if(b.textContent!==n)b.textContent=n;
     if(!q._i){q._i=1;q.querySelector('img').src=icon('book',2)}}
