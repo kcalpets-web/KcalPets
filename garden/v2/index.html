@@ -1235,7 +1235,7 @@ function planFish(tx,ty){const {D,PR,list}=bfs(Math.floor(P.x/TS),Math.floor(P.y
   if(best<0)return null;const bx=best%MW,by=(best/MW)|0;if(Math.hypot(bx-tx,by-ty)>4)return null;
   const out=[];let c=best;while(c>=0){out.push([(c%MW)*TS+8,((c/MW)|0)*TS+12]);c=PR[c]}out.reverse();out.shift();
   // จุดลงเบ็ด: ช่องน้ำติดริมที่ใกล้จุดแตะ
-  let wt=[tx,ty];if(!wet(tx,ty)||Math.hypot(bx-tx,by-ty)>2.5){let bd=1e9;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])if(wet(bx+a,by+b)){const d=Math.hypot(bx+a-tx,by+b-ty);if(d<bd){bd=d;wt=[bx+a,by+b]}}}
+  let wt=[tx,ty];{let bd=1e9;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])if(wet(bx+a,by+b)){const d=Math.hypot(bx+a-tx,by+b-ty)+(a&&b?.6:0);if(d<bd){bd=d;wt=[bx+a,by+b]}}}/* m80: ลงเบ็ดช่องน้ำติดริมเสมอ (ไม่โยนไกล) · ช่องตรงก่อนเฉียง */
   out.target=wt;return out}
 /* สมุดบันทึก */
 let bookTab='crop';
