@@ -6944,7 +6944,7 @@ function mgMask(id){if(!S||id==='sea')return;const cw=MW>>1,ch=MH>>1;let o='';
   S.smk=S.smk||{};if(S.smk[id]!==o){S.smk[id]=o;seaDirty=1;SMV++}}
 function fallbackMask(id){const z=ISZ[id],cw=z[0]>>1,ch=z[1]>>1,b=LB[id],cx=(b[0]+b[2])/4,cy=(b[1]+b[3])/4,rx=(b[2]-b[0])/4+.5,ry=(b[3]-b[1])/4+.5;let o='';
   for(let v=0;v<ch;v++)for(let u=0;u<cw;u++){const a=Math.atan2(v-cy,u-cx),d=Math.hypot((u+.5-cx)/rx,(v+.5-cy)/ry)-.08*Math.sin(a*3+cx);o+=d<.8?((u*13+v*7)%9===0?(id==='desert'?'c':id==='north'||id==='light'?'p':'t'):id==='desert'?'1':'2'):d<1?'1':'0'}return o}
-const maskOf=id=>{const m=S&&S.smk&&S.smk[id],z=ISZ[id];return m&&m.length===(z[0]>>1)*(z[1]>>1)?m:fallbackMask(id)};
+const maskOf=id=>{const m=S&&S.smk&&S.smk[id],z=ISZ[id];return m&&m.length===(z[0]>>1)*(z[1]>>1)?m:(window.__fbMask&&window.__fbMask(id))||fallbackMask(id)};
 /* ---- ทะเลใหม่: เกาะวางตามแผนที่โลก (ย่อ 1/2) · เกาะที่ยังไม่เชื่อมลอยห่างออกไป ---- */
 let SO=[0,0];{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const id of MIDS){const r=rectOf(id),d=id==='home'?[0,0]:drift(id,1);x0=Math.min(x0,r[0]+Math.min(0,d[0]));y0=Math.min(y0,r[1]+Math.min(0,d[1]));x1=Math.max(x1,r[2]+Math.max(0,d[0]));y1=Math.max(y1,r[3]+Math.max(0,d[1]))}
   SO=[x0-12,y0-12];ISZ.sea=[Math.ceil((x1-x0+24)/2),Math.ceil((y1-y0+24)/2)]}
@@ -6953,7 +6953,7 @@ function isleLayout(){for(const I of ISLES){if(!WO[I.id])continue;const m=maskOf
     for(let i=0;i<m.length;i++)if(m[i]!=='0'){const u=i%cw,v=(i/cw)|0;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
     if(x1<0){x0=0;y0=0;x1=cw-1;y1=(z[1]>>1)-1}I.cx=gx+Math.round((x0+x1)/2);I.cy=gy+Math.round((y0+y1)/2);I.rx=Math.max(4,Math.round((x1-x0)/2));I.ry=Math.max(4,Math.round((y1-y0)/2))}}
 isleLayout();
-const OBM={t:O_TREE,p:O_PINE,m:O_PALM,w:O_WILLOW,c:O_CACTUS,l:O_PILLAR};
+const OBM={t:O_TREE,p:O_PINE,m:O_PALM,w:O_WILLOW,c:O_CACTUS,l:O_PILLAR};window.__obm=OBM;window.__obc=OBC;window.__lb=LB;window.__wo=WO;/* a124 เพิ่มชนิดของ */
 genSea=function(){isleLayout();
   for(const I of ISLES){if(!WO[I.id])continue;const m=maskOf(I.id),z=ISZ[I.id],cw=z[0]>>1,[gx,gy]=seaPos(I.id);
     for(let i=0;i<m.length;i++){const ch=m[i];if(ch==='0')continue;const x=gx+i%cw,y=gy+((i/cw)|0);if(!inb(x,y))continue;const k=x+y*MW;
