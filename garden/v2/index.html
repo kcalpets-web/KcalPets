@@ -9995,7 +9995,7 @@ const GOLD={h:'#fff4c2',y:'#ffd75e',Y:'#d9a536',a:'#9a6e22',e:'#4a3428',O:'#c96f
 function trophySpr(k){const f=outlineSpr(A131[k],GOLD),b=outlineSpr(A131.base,{b:'#a8744c',B:'#6e4a32',p:TRC[k]}),W=Math.max(f.width,b.width),c=mk(W,f.height+b.height-1),x=c.getContext('2d');
   x.drawImage(b,(W-b.width)>>1,f.height-1);x.drawImage(f,(W-f.width)>>1,0);return c}
 const STC=[null,['#e0915a','#a85e2e'],['#e4e8f0','#9aa1b0'],['#ffd75e','#c9962e'],['#ffd75e','#c9962e']];
-function stampSpr(tier,icon){const N=20,c=mk(N,N),x=c.getContext('2d');
+function stampSpr(tier,icon){const N=26,c=mk(N,N),x=c.getContext('2d');
   if(!tier){x.fillStyle='rgba(74,52,40,.35)';for(let i=0;i<N;i+=2){x.fillRect(i,0,1,1);x.fillRect(i,N-1,1,1);x.fillRect(0,i,1,1);x.fillRect(N-1,i,1,1)}
     if(icon){x.globalAlpha=.25;x.drawImage(icon,(N-icon.width)>>1,(N-icon.height)>>1)}return c}
   const [Lc,D]=STC[tier];x.fillStyle=Lc;x.fillRect(1,1,N-2,N-2);
@@ -10101,14 +10101,14 @@ const LST={crop:()=>CROPS,fish:()=>FISHES,find:()=>FINDS,animal:()=>ANIMALS};
   if(bookTab==='ore')h=badge(h,ORES);
   return h.replace(/data-tab="([a-z]+)"/g,(a,k)=>tabNew(k)&&k!==bookTab?a+' data-nd="1"':a)}}
 {const ti=tabIc;tabIc=function(k){if(k==='ore')return bigURL(MSP.gem,2);if(k==='rew')return bigURL(TRS.tr_crop,2);if(k==='isle'){try{return iconOf('fullmap',2)}catch(e){return icon('qm',2)}}return ti.apply(this,arguments)}}
-{const st=document.createElement('style');st.textContent=`.cst{display:flex;gap:6px;align-items:center;margin:6px 0 8px;flex-wrap:wrap}.cst>div{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px}
-.cst img{width:52px;height:52px;image-rendering:pixelated}.cst .btn{padding:2px 8px;font-size:12px;min-height:0}.cst .can img{animation:cstb 1.2s ease-in-out infinite}
+{const st=document.createElement('style');st.textContent=`.cst{display:flex;gap:6px;align-items:flex-start;margin:6px 0 8px;flex-wrap:wrap}.cst>div{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px}
+.cst img{width:52px;height:52px;image-rendering:pixelated}.cst .btn{padding:2px 8px;font-size:12px;min-height:0}.cst>div>small,.cst>div>.btn{height:22px;line-height:18px;display:flex;align-items:center}
 @keyframes cstb{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}.cstn{flex-basis:100%;flex-direction:row!important;align-items:baseline!important;gap:8px!important;margin-left:2px}.cstn small{opacity:.8}
 .card{position:relative}.nwb{position:absolute;top:2px;right:2px;background:#ef5b63;color:#fff;font-size:10px;line-height:14px;border-radius:7px;padding:0 5px;font-style:normal;z-index:1}
 [data-nd]{position:relative}[data-nd]::after{content:'';position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#ef5b63;box-shadow:0 0 0 2px #fff8ef}
-.rwr{background:#fff8ef;border:2px solid rgba(74,52,40,.15);border-radius:12px;padding:6px 8px 2px;margin:6px 0}.rwh{display:flex;align-items:center;gap:6px}.rwh img{width:24px;height:24px;image-rendering:pixelated}.rwh small{margin-left:auto;font-weight:700}.rwr .cst{margin:4px 0}.rwr .cst img{width:44px;height:44px}.ish{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 4px;border-bottom:2px dashed rgba(74,52,40,.2);padding-bottom:2px}.isc .card small{font-size:10px}`;document.head.appendChild(st)}
+.rwr{background:#fff8ef;border:2px solid rgba(74,52,40,.15);border-radius:12px;padding:6px 8px 2px;margin:6px 0}.rwh{display:flex;align-items:center;gap:6px}.rwh img{width:24px;height:24px;image-rendering:pixelated}.rwh small{margin-left:auto;font-weight:700}.rwr .cst{margin:4px 0}.rwr .cst img{width:52px;height:52px}.ish{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 4px;border-bottom:2px dashed rgba(74,52,40,.2);padding-bottom:2px}.isc .card small{font-size:10px}`;document.head.appendChild(st)}
 
-window.__g131={pm:id=>placeMode(id),A131,trophySpr,stampSpr,ORES,CK,cnt,tierOf,col,colCheck,claim,TRO,TRS,stampRow,isNew,NEWNOW,oreHTML,isleHTML};
+window.__g131={icsz:()=>Object.fromEntries(CK.map(k=>[k,ICN[k]().width+'x'+ICN[k]().height])),pm:id=>placeMode(id),A131,trophySpr,stampSpr,ORES,CK,cnt,tierOf,col,colCheck,claim,TRO,TRS,stampRow,isNew,NEWNOW,oreHTML,isleHTML};
 }
 
 /* ===== a132 · ☰ เมนูรวม (m87): ปุ่ม ☰ เปิดหน้าที่ใช้ล่าสุด (S.msec) · แถบหัวข้อล่างสุดของแผ่น (.mxB) สลับได้ทันที
