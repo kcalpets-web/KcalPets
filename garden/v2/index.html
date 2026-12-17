@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;overscroll-beha
 'use strict';
 /* สวนจิ๋ว v2 (สร้างใหม่ตั้งแต่ต้น · ดู garden/docs/DESIGN-v07.md)
    M1: หน้าเริ่มเกม (ตัวละคร + หมา/แมว) · เกาะบ้านเปล่า (หญ้า หาด ทะเล) · แตะเดิน · ซูมสองนิ้ว · สัตว์เลี้ยงเดินตาม/ลูบหัว · แสงตามเวลาจริง */
-const VER='2.0.0-m91';
+const VER='2.0.0-m92';
 const KEY='tinygarden2_save';
 const TS=16;let MW=50,MH=56;      // เกาะบ้าน 50×56 ช่อง (ช่องละ 16px) รวมทะเลรอบเกาะ
 let VW=128, VH=200, SCALE=3;
@@ -4371,7 +4371,7 @@ WISH[2].s=['แตะหญ้า 2 ครั้ง → ขุดดิน · �
 if(WISHD[2]&&WISHD[2][1])WISHD[2][1].s=['แตะเรือที่หาด → ออกเรือ · แตะค้างที่ทะเลแล่นไปบึงบัว · กล่องอยู่ริมหาด','Tap your boat → Set sail · hold on the sea to steer to the marsh · crates sit by the shore'];
 if(WISHD[3]&&WISHD[3][0])WISHD[3][0].s=['ปุ๋ย/เล้าไก่: หมวดฟาร์ม · ลอบปลา: หมวดตกแต่ง','Compost/coop: Farm pages · fish trap: Decor pages'];
 // มีอะไรใหม่: แสดงครั้งเดียวต่อเวอร์ชัน สำหรับผู้เล่นเดิม (เกมใหม่จำเวอร์ชันไว้เงียบๆ)
-const NEWS=[['dawn',['หน้าใหม่ "วันนี้": รวมสิ่งที่ควรทำวันนี้ไว้ที่เดียว (ผักที่ต้องรดน้ำ ของพร้อมเก็บ เควส วันเกิด ตลาดนัด เทศกาล) · แตะแถวเพื่อปักหมุดบนแผนที่ · ทำแล้วขึ้นเครื่องหมายถูก · ข่าวเช้าและการแตะ Pixie เปิดหน้านี้ · อยู่ในหน้าเควส แถบ "วันนี้"','New "Today" page: everything worth doing today in one place (crops to water, things to collect, quests, birthdays, market, festivals) · tap a row to pin it on the map · finished rows get a tick · the morning news and tapping Pixie open it · find it in Quests, "Today" tab']],['moon',['ก่อนนอน Pixie สรุปว่าวันนี้ทำอะไรไปบ้าง และพรุ่งนี้มีอะไรรออยู่','Before bed, Pixie sums up what you did today and what\'s coming tomorrow']],['heart',['เพื่อน ๆ คุยได้หลากหลายขึ้น: ทักตามเวลา อากาศ และเรื่องที่เพิ่งเกิด · เลือกตอบได้ 3 แบบ (เรื่องที่เขาชอบได้หัวใจเพิ่ม) · ซุบซิบเรื่องเพื่อนคนอื่น · เพื่อนสองคนเดินมาเจอกันจะหยุดคุยกัน','Friends have more to say: greetings change with the time, the weather and recent events · pick from 3 replies (their favourite topic gives extra hearts) · hear gossip about others · two friends who meet on a walk stop for a chat']],
+const NEWS=[['heart',['คำขอจากเพื่อน: ทุกวันเพื่อนที่รู้จักขอของ 3 อย่าง ดูได้ในหน้า "วันนี้" · ไปส่งเองที่หน้าคุยได้หัวใจ +4 พร้อมของตอบแทน · หรือฝากกัลลีที่หอไปรษณีย์ (หัวใจ +2 ของตอบแทนมาเช้าวันถัดไป) · คำขอมีอายุ 2 วัน','Friend requests: each day three friends ask for something, shown on the Today page · bring it yourself for ♥+4 and a reward, or send it with Gully from the post tower (♥+2, reward arrives next morning) · requests last 2 days']],['sprout',['Pixie ขอของวันละ 1 อย่าง (ได้ชาสมุนไพร) · แตะแถวในหน้า "วันนี้" เพื่อให้ได้เลย','Pixie now asks for one thing a day (gives herbal tea) · tap the row on the Today page to give it']],['dawn',['หน้าใหม่ "วันนี้": รวมสิ่งที่ควรทำวันนี้ไว้ที่เดียว (ผักที่ต้องรดน้ำ ของพร้อมเก็บ เควส วันเกิด ตลาดนัด เทศกาล) · แตะแถวเพื่อปักหมุดบนแผนที่ · ทำแล้วขึ้นเครื่องหมายถูก · ข่าวเช้าและการแตะ Pixie เปิดหน้านี้ · อยู่ในหน้าเควส แถบ "วันนี้"','New "Today" page: everything worth doing today in one place (crops to water, things to collect, quests, birthdays, market, festivals) · tap a row to pin it on the map · finished rows get a tick · the morning news and tapping Pixie open it · find it in Quests, "Today" tab']],['moon',['ก่อนนอน Pixie สรุปว่าวันนี้ทำอะไรไปบ้าง และพรุ่งนี้มีอะไรรออยู่','Before bed, Pixie sums up what you did today and what\'s coming tomorrow']],['heart',['เพื่อน ๆ คุยได้หลากหลายขึ้น: ทักตามเวลา อากาศ และเรื่องที่เพิ่งเกิด · เลือกตอบได้ 3 แบบ (เรื่องที่เขาชอบได้หัวใจเพิ่ม) · ซุบซิบเรื่องเพื่อนคนอื่น · เพื่อนสองคนเดินมาเจอกันจะหยุดคุยกัน','Friends have more to say: greetings change with the time, the weather and recent events · pick from 3 replies (their favourite topic gives extra hearts) · hear gossip about others · two friends who meet on a walk stop for a chat']],
 ['gear',['ทุกคนมีอาชีพและบริการของตัวเอง: กัปตันเกลพยากรณ์อากาศ · มิสทิกดูดวง · เพอร์ซี่เล่าข่าว · บลูบอกเกาะปลาชุม · กัลลีส่งของขวัญ · ซาฟฟี่แลกของ · เซจเล่าตำนาน · ทิงกี้ช่วยเร่งงานก่อสร้าง · ลูมารดผัก · โพลาพาอธิษฐานกับดาวตก · ฟรอสต์ตามรอยสัตว์ · เอลเดอร์วูดเร่งผัก','Everyone has a trade: Captain Gale forecasts the weather · Mystic reads fortunes · Percy shares the news · Blue knows where fish gather · Gully delivers gifts · Saffi swaps goods · Sage tells legends · Tinky speeds up building · Luma waters crops · Pola makes wishes on meteors · Frost tracks animals · Elderwood hurries the crops']],
 ['bag',['ตลาดนัดเกาะบ้านทุกวันที่ 7 14 21 28 (09–15 น.): เพื่อน ๆ มาเดินเที่ยวและแลกของจากเกาะของตัวเอง · ตอนเย็นบางวันมีคนไปเยี่ยมเพื่อนสนิทที่อีกเกาะ · ทุกคนมีวันหยุดสัปดาห์ละวัน','Island market on days 7, 14, 21 and 28 (09:00–15:00): friends come over and swap goods from their islands · some evenings a friend visits a best friend on another island · everyone takes one day off a week']],
 ['book',['เล่นผ่านลิงก์ claude.ai: มีแถว "พิมพ์คุยเอง" ในหน้าคุย พิมพ์อะไรก็ได้แล้วเพื่อนจะตอบเป็นตัวเอง (ไม่มีผลกับหัวใจ) · ปุ่มสำรองเซฟเป็นไฟล์ใช้ได้แล้ว','Playing through the claude.ai link: talk pages have a "Free chat" row. Type anything and your friend answers in character (no effect on hearts) · the save-to-file backup button now works']],
@@ -10692,7 +10692,7 @@ const homeMW=()=>SCN==='home'?MW:((SCX.home&&SCX.home.MW)||MW);
 const metN=id=>{try{return id==='d1'?!!dwS('d1').met:!!hrS(id).met}catch(e){return false}};
 const tmr=()=>{const n=dayNo();return {m:Math.floor(n/28)%4,d:n%28+1}};
 const GI={home:()=>icon('sprout',3),ask:()=>iconG('tea',3),quest:()=>icon('book',3),ev:()=>icon('dawn',3)};
-const GT={home:['ที่บ้าน','At home'],ask:['ภารกิจวันนี้','Today’s tasks'],quest:['เควส','Quests'],ev:['เหตุการณ์','Happenings']};
+const GT={home:['ที่บ้าน','At home'],ask:['คำขอ','Requests'],quest:['เควส','Quests'],ev:['เหตุการณ์','Happenings']};
 const GO=['home','ask','quest','ev'];
 // ---------- รายการ ----------
 function rows(){const R=[],add=r=>R.push(r),now=NOW();
@@ -10717,6 +10717,7 @@ function rows(){const R=[],add=r=>R.push(r),now=NOW();
   for(const i in S.crates||{}){const c=S.crates[i];if(!c||c.x==null||(i!=='home'&&!(S.visited&&S.visited[i])))continue;
     add({k:'cx:'+i,g:i==='home'?'home':'ev',img:icon('crate',3),tx:()=>i==='home'?L('มีกล่องเกยหาดที่เกาะบ้าน','A crate has washed up at home'):L(`มีกล่องเกยหาดที่${sceneName(i)}`,`A crate has washed up on ${sceneName(i)}`),go:{pin:[i,c.x,c.y]},dn:()=>L(`เปิดกล่องที่${sceneName(i)}`,`Opened the crate on ${sceneName(i)}`)})}
   // ภารกิจวันนี้ (ของ Pixie · ได้ชา)
+  if(window.__rqRows){try{window.__rqRows(add)}catch(e){}}else
   try{if(dqOn()&&S.dq&&S.dq.day===dayIdx())S.dq.q.forEach((x,i)=>{const have=Math.min(inv(x.m),x.n);
     add({k:'dq:'+i+':'+x.m,g:'ask',img:iconG(x.m,3),ok:!!x.done,tx:()=>`${nmOf(x.m)} ${x.done?x.n:have}/${x.n}`+(x.done?'':have>=x.n?L(' · ส่งได้แล้ว!',' · ready to hand in!'):''),go:{tab:'quest'},dn:()=>L(`ส่ง${nmOf(x.m)}แล้ว (ได้ชา)`,`Handed in ${nmOf(x.m)} (got tea)`)})})}catch(e){}
   // เควส Pixie
@@ -10763,6 +10764,7 @@ function doneList(){const {D}=snap();return D}
 function pinAt(isl,x,y){S.mpins=S.mpins||{};const L0=S.mpins[isl]=S.mpins[isl]||[];if(!L0.some(p=>Math.hypot(p[0]-x,p[1]-y)<2.5)){L0.push([x,y]);while(L0.length>3)L0.shift()}save();
   closeSheet();sfx('pop');toast(isl===SCN?L('ปักหมุดบนแผนที่แล้ว','Pinned on the map'):L(`ปักหมุดที่${sceneName(isl)}แล้ว`,`Pinned on ${sceneName(isl)}`),2200)}
 function go(r){const g=r.go;if(!g)return;sfx('tap');
+  if(g.fn)return g.fn();
   if(g.pin)return pinAt(...g.pin);
   if(g.tab){TD.tab=g.tab;return refreshSheet()}
   if(g.sheet){sheetKind=g.sheet;refreshSheet()}}
@@ -10804,6 +10806,101 @@ function sumDlg(done){const D=doneList(),T=tmrList(),n=D.length,li=(im,t,ck)=>`<
 .ck{display:inline-flex;width:28px;justify-content:center;font-weight:900;color:#3f8a3a;flex:none;text-decoration:none!important}
 .tdsum .ck{width:28px}.tdtm{font-weight:800;font-size:13px;margin:10px 0 2px;opacity:.75}`;document.head.appendChild(st)}
 window.__g139={TD,rows,snap,todayHTML,openToday,sumDlg,tmrList,go,pinAt,doneList,get tab(){return TD.tab},set tab(v){TD.tab=v}};
+}
+
+/* ===== a140 D2: คำขอจากเพื่อน (m92) · วันละ 3 ข้อ · ส่งเองที่หน้าคุย ♥+4 · ฝากกัลลี (หอไปรษณีย์) ♥+2 พรุ่งนี้เช้า · Pixie ขอ 1 ข้อ (ชา) ===== */
+{
+const RQ_N=3,RQ_DAYS=2;
+const rqMet=id=>{try{return id==='d1'?!!dwS('d1').met:!!hrS(id).met}catch(e){return false}};
+const rqOn=()=>{try{return dqOn()}catch(e){return false}};
+const isFound=k=>!!(S.found&&S.found[k]);
+const okItem=k=>{const I=ITEM[k],M=MAT[k];if(!I&&!M)return false;if(I&&/^(keep|clue|recipe|animal)$/.test(I.cat))return false;if(M&&M.cc&&!['food','proc'].includes(M.cc)&&M.cat!=='mat'&&M.cat!=='proc')return false;try{return !!matIcon(k,2)}catch(e){return false}};
+const BASIC=['branch','pebble','leaf','fiber','wood','clay','straw','bamboo','dirt','resin','coral','cactus','bone','brick','scrap'];
+const MID=['plank','rope','charcoal','pottery','cloth','flour','egg','milk','honey','wool','f_smoked'];
+const HARD=['cubar','febar','aubar','crystal','gem','amber','seaglass','icecry','wcloth','supply'];
+function rqS(){S.rq=S.rq||{d:-1,L:[],mail:[],got:[],wk:{w:-1,n:0},last:[]};const r=S.rq;r.L=r.L||[];r.mail=r.mail||[];r.got=r.got||[];r.wk=r.wk||{w:-1,n:0};r.last=r.last||[];return r}
+const wkNo=()=>Math.floor((Math.max(1,dayNo())-1)/7);
+function poolFor(id,tier){const isl=(NPCD[id]&&NPCD[id].isl)||'home',lean=(CR_LEAN[isl]||[]);
+  let P=tier===0?[...new Set([...lean,...BASIC])]:tier===1?MID.slice():HARD.slice();
+  if(tier===0){for(const c of CROPS)if(isFound(c.id))P.push(c.id)}
+  if(tier===1){for(const f of (typeof FOODS!=='undefined'?FOODS:[]))if(S.cooked&&S.cooked[f.id])P.push(f.id)}
+  P=P.filter(k=>isFound(k)&&okItem(k));const like=((NPCH[id]&&NPCH[id].like)||[]).filter(k=>P.includes(k));
+  return {P,like}}
+function rqMake(id,tier,skip){for(let t=tier;t>=0;t--){const {P,like}=poolFor(id,t),pool=P.filter(k=>!skip.includes(k));if(!pool.length)continue;
+    const lk=like.filter(k=>!skip.includes(k)),m=lk.length&&Math.random()<.5?lk[(Math.random()*lk.length)|0]:pool[(Math.random()*pool.length)|0];
+    const food=MAT[m]&&MAT[m].cc==='food',n=t===0?(food||CROPS.some(c=>c.id===m)?2:2+((Math.random()*3)|0)):t===1?(food?1:1+((Math.random()*2)|0)):1+((Math.random()*2)|0);
+    return {id,m,n,t,d0:dawnIdx()}}
+  return null}
+function rqTick(){if(!rqOn())return false;const r=rqS(),d=dawnIdx();if(r.d===d)return true;
+  // ส่งทางไปรษณีย์เมื่อวาน → ได้รางวัลเช้านี้
+  r.got=[];for(const x of r.mail){try{hrAdd(x.id,2);const rw=rqReward(x);r.got.push({id:x.id,m:x.m,tx:rw})}catch(e){}}r.mail=[];
+  const yest=r.L.map(x=>x.id);r.last=yest;
+  r.L=r.L.filter(x=>!x.done&&!x.mail&&d<=x.d0+RQ_DAYS-1);
+  const ids=Object.keys(NPCH).filter(id=>rqMet(id)&&!r.L.some(x=>x.id===id)&&!yest.includes(id));
+  const ids2=Object.keys(NPCH).filter(id=>rqMet(id)&&!r.L.some(x=>x.id===id)&&!ids.includes(id));
+  const hardOK=(()=>{try{return chDone(3)||!S.q}catch(e){return false}})();
+  for(let k=0;r.L.length<RQ_N&&k<20;k++){const src=ids.length?ids:ids2;if(!src.length)break;const id=src.splice((Math.random()*src.length)|0,1)[0];
+    const slot=r.L.length,tier=slot===0?0:slot===1?(Math.random()<.5?1:0):(hardOK&&Math.random()<.5?2:1);
+    const q=rqMake(id,tier,r.L.map(x=>x.m));if(q)r.L.push(q)}
+  r.d=d;save();return true}
+// รางวัล (คืนข้อความ)
+function rqReward(x){const t=x.t||0;
+  if(t===0){const isl=(NPCD[x.id]&&NPCD[x.id].isl)||'home',lean=CR_LEAN[isl]||['wood'],m=lean[(Math.random()*lean.length)|0],n=2+((Math.random()*2)|0);gainMat(m,n);return `${nmOf(m)} ×${n}`}
+  if(t===1){const sd=CROPS.filter(c=>!c.from&&!hasSeed(c.id)),r=Math.random();
+    if(sd.length&&r<.25){const c=sd[(Math.random()*sd.length)|0];S.seeds=S.seeds||{};S.seeds[c.id]=1;S.found=S.found||{};return L(`เมล็ด${nm(c)}`,`${nm(c)} seeds`)}
+    if(r<.6){gainMat('fert',2);return `${nmOf('fert')} ×2`}gainMat('tea',1);return `${nmOf('tea')} ×1`}
+  gainMat('gem',1);gainMat('tea',1);return `${nmOf('gem')} ×1 · ${nmOf('tea')} ×1`}
+const rwHint=t=>t===0?L('วัตถุดิบจากเกาะของเพื่อน','Materials from their island'):t===1?L('ปุ๋ย ชา หรือเมล็ดใหม่','Fertilizer, tea or new seeds'):L('อัญมณี + ชา','A gem + tea');
+const stars=t=>'★'.repeat(t+1);
+const postOK=()=>{try{return !!(S.done&&S.done.ptower>0)||!!hrS('gl').home}catch(e){return false}};
+function wkAdd(){const r=rqS(),w=wkNo();if(r.wk.w!==w)r.wk={w,n:0};r.wk.n++}
+function spark(){try{for(let k=0;k<10;k++)part('spark',P.x+(Math.random()-.5)*30,P.y-14-Math.random()*16,{vy:-20-Math.random()*20,vx:(Math.random()-.5)*20,life:.7})}catch(e){}}
+// ส่งเอง
+function rqGive(i){const r=rqS(),x=r.L[i];if(!x||x.done||x.mail)return false;if(inv(x.m)<x.n){toast(L(`ยังมี${nmOf(x.m)}ไม่พอ (${inv(x.m)}/${x.n})`,`Not enough ${nmOf(x.m)} (${inv(x.m)}/${x.n})`),2200);return false}
+  addInv(x.m,-x.n);x.done=1;hrAdd(x.id,HR_QUEST);const rw=rqReward(x);x.rw=rw;wkAdd();sfx('found');spark();save();
+  setTimeout(()=>dialog(`<div class="found"><img src="${bigURL(NPCH[x.id].img(),6)}" alt=""><b>${hrNm(x.id)}</b><p>${L('"ได้แล้ว! ขอบใจมากนะ นี่ของตอบแทน"','"You brought it! Thank you so much. This is for you."')}</p><p><small>♥ +${HR_QUEST} · ${L('ได้','Got')} ${rw}</small></p></div>`,[[t('ok'),'y',null]]),120);return true}
+// ฝากกัลลี
+function rqMail(i){const r=rqS(),x=r.L[i];if(!x||x.done||x.mail||!postOK())return false;if(inv(x.m)<x.n)return false;
+  addInv(x.m,-x.n);x.mail=1;r.mail.push({id:x.id,m:x.m,n:x.n,t:x.t});wkAdd();sfx('pop');save();
+  toast(L(`ฝากกัลลีส่งให้${hrNm(x.id)}แล้ว · ของตอบแทนมาพรุ่งนี้เช้า`,`Gully will deliver it to ${hrNm(x.id)} · thanks arrive tomorrow morning`),3200);return true}
+// หน้ารายละเอียด (จากหน้าวันนี้)
+function rqDlg(i){const r=rqS(),x=r.L[i];if(!x)return;const N=NPCH[x.id],have=Math.min(inv(x.m),x.n),ok=have>=x.n,isl=(NPCD[x.id]&&NPCD[x.id].isl)||'home';
+  let where='';try{where=sceneName(isl)}catch(e){}
+  const st=x.done?L('ส่งแล้ว','Delivered'):x.mail?L('ฝากกัลลีแล้ว · ของตอบแทนมาพรุ่งนี้เช้า','Sent with Gully · thanks arrive tomorrow morning'):'';
+  const B=[];
+  if(!x.done&&!x.mail&&ok&&postOK())B.push([L('ฝากกัลลี (♥+2)','Send with Gully (♥+2)'),'n',()=>{rqMail(i);setTimeout(()=>{if(sheetKind)refreshSheet()},60)}]);
+  B.push([L('ปิด','Close'),'y',null]);
+  dialog(`<div class="found"><small>${L('คำขอ','Request')} · ${stars(x.t)}</small><img src="${bigURL(N.img(),6)}" alt=""><b>${hrNm(x.id)}</b><p>${L(`อยากได้${nmOf(x.m)} ${x.n} ชิ้น`,`Would love ${x.n} × ${nmOf(x.m)}`)}</p></div>`+
+    `<div class="rqd"><div><img src="${iconG(x.m,3)}" alt=""><span>${nmOf(x.m)} <b>${x.done||x.mail?x.n:have}/${x.n}</b></span></div>`+
+    `<div><img src="${icon('heart',3)}" alt=""><span>${L(`ส่งเองที่${where||'เกาะของเพื่อน'} ♥+4`,`Bring it to ${where||'their island'} ♥+4`)}<br><small>${L('หรือฝากกัลลีที่หอไปรษณีย์ ♥+2','or send it with Gully at the post tower ♥+2')}</small></span></div>`+
+    `<div><img src="${icon('star',3)}" alt=""><span>${L('รางวัล: ','Reward: ')+rwHint(x.t)}</span></div>`+
+    (st?`<div class="rqok">${st}</div>`:!postOK()?`<small class="rqh">${L('สร้างหอไปรษณีย์ให้กัลลีก่อน ถึงจะฝากส่งได้','Build Gully a post tower to send things by mail')}</small>`:!ok?`<small class="rqh">${L('ของยังไม่พอ','Not enough yet')}</small>`:'')+`</div>`,B)}
+// แถวในหน้าวันนี้ (a139 เรียก)
+window.__rqRows=function(add){if(!rqTick())return;const r=rqS();
+  r.L.forEach((x,i)=>{if(!NPCH[x.id])return;const have=Math.min(inv(x.m),x.n);
+    add({k:'rq:'+x.id+':'+x.m+':'+x.d0,g:'ask',img:bigURL(NPCH[x.id].img(),2),ok:!!(x.done||x.mail),
+      tx:()=>`<b>${hrNm(x.id)}</b> · ${nmOf(x.m)} ${x.done||x.mail?x.n:have}/${x.n} <i class="rqs">${stars(x.t)}</i>`+(x.done?'':x.mail?L(' · ฝากกัลลีแล้ว',' · sent with Gully'):have>=x.n?L(' · ส่งได้แล้ว!',' · ready!'):''),
+      go:{fn:()=>rqDlg(i)},dn:()=>L(`ส่ง${nmOf(x.m)}ให้${hrNm(x.id)}`,`Brought ${nmOf(x.m)} to ${hrNm(x.id)}`)})});
+  // Pixie (ภารกิจรายวันเดิม · 1 ข้อ · ได้ชา)
+  try{if(S.dq&&S.dq.day===dayIdx())S.dq.q.forEach((x,i)=>{const have=Math.min(inv(x.m),x.n);
+    add({k:'dq:'+i+':'+x.m,g:'ask',img:pxFaceURL(),ok:!!x.done,tx:()=>`<b>Pixie</b> · ${nmOf(x.m)} ${x.done?x.n:have}/${x.n}`+(x.done?'':have>=x.n?L(' · แตะเพื่อให้!',' · tap to give!'):''),
+      go:{fn:()=>{if(x.done)return;if(inv(x.m)<x.n){toast(L(`Pixie อยากได้${nmOf(x.m)} ${x.n} ชิ้น · ได้ชาสมุนไพร`,`Pixie would love ${x.n} × ${nmOf(x.m)} · gives herbal tea`),2400);return}window.__g61.dqGive(i);setTimeout(()=>{if(sheetKind)refreshSheet()},80)}},
+      dn:()=>L(`ให้${nmOf(x.m)} Pixie (ได้ชา)`,`Gave Pixie ${nmOf(x.m)} (tea)`)})})}catch(e){}
+  // ของตอบแทนทางไปรษณีย์
+  for(const g of r.got){if(!NPCH[g.id])continue;add({k:'rg:'+g.id+':'+g.m,g:'ev',img:icon('heart',3),tx:()=>L(`${hrNm(g.id)}ได้รับของแล้ว ฝากของตอบแทนมา: ${g.tx} (♥+2)`,`${hrNm(g.id)} got your parcel and sent back: ${g.tx} (♥+2)`)})}
+  // นับรายสัปดาห์
+  try{const w=wkNo(),n=r.wk.w===w?r.wk.n:0;if(r.L.length||n)add({k:'rw',g:'ask',img:icon('star',3),tx:()=>L(`สัปดาห์นี้ช่วยเพื่อนไปแล้ว ${n} ครั้ง`,`Requests done this week: ${n}`)})}catch(e){}};
+// Pixie ขอวันละ 1 ข้อ (ทับ dqTick)
+dqTick=function(){if(!dqOn())return false;const d=dayIdx();let q=S.dq;
+  if(!q||q.day!==d){q=S.dq=q||{day:d,q:[]};q.q=q.q.filter(x=>!x.done).slice(0,1);if(!q.q.length)q.q.push(dqNew([]));q.day=d;save()}return true};
+// หน้าคุย: แถวคำขอ
+{const ho=hrOpen;hrOpen=function(id){const rr=ho.apply(this,arguments);try{if(!dlgOpen||!rqOn())return rr;rqTick();const r=rqS(),i=r.L.findIndex(x=>x.id===id);if(i<0)return rr;const x=r.L[i];
+    const acts=document.querySelectorAll('#dlg .hact'),last=acts[acts.length-1];if(!last)return rr;const have=Math.min(inv(x.m),x.n),ok=have>=x.n,dn=x.done||x.mail;
+    last.insertAdjacentHTML('afterend',`<div class="hact ${dn?'dn':ok?'go':''}" data-rq="${i}"><img src="${iconG(x.m,3)}" alt=""><div><b>${dn?(x.done?L('ส่งของที่ขอแล้ว','Request delivered'):L('ฝากกัลลีส่งมาแล้ว','Sent with Gully')):L('คำขอ: ','Request: ')+nmOf(x.m)+' ×'+x.n} ${stars(x.t)}</b><small>${dn?'':`${nmOf(x.m)} ${have}/${x.n}`+(ok?L(' · แตะเพื่อให้ ♥+4',' · tap to give ♥+4'):L(' · ยังไม่พอ',' · not enough yet'))}</small></div></div>`);
+    const el=document.querySelector('#dlg [data-rq]');el.onclick=()=>{if(dn)return;if(!ok){toast(L(`ยังมี${nmOf(x.m)}ไม่พอ (${inv(x.m)}/${x.n})`,`Not enough ${nmOf(x.m)} (${inv(x.m)}/${x.n})`),2200);return}dlgX();setTimeout(()=>rqGive(i),100)}}catch(e){}return rr}}
+setInterval(()=>{try{if(S&&S.isleLocked&&!S.creating)rqTick()}catch(e){}},5000);
+{const st=document.createElement('style');st.textContent=`.rqd{display:flex;flex-direction:column;gap:6px;margin:8px 4px 2px;text-align:left}.rqd>div{display:flex;align-items:center;gap:8px;font-size:13px}.rqd img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}.rqd small{opacity:.75}.rqd .rqok{justify-content:center;font-weight:800;color:#3d8a3a}.rqh{display:block;text-align:center;opacity:.8;font-size:12px}.rqs{font-style:normal;color:#e0a020;font-size:11px;letter-spacing:-1px}`;document.head.appendChild(st)}
+window.__g140={rqS,rqTick,rqMake,rqGive,rqMail,rqDlg,rqReward,poolFor,postOK,wkNo,force:()=>{rqS().d=-1;return rqTick()}};
 }
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นหรือกด WASD เพื่อเดิน · E ทำงาน · Tab เมนู · หมุนลูกกลิ้งเพื่อซูม','Click or press WASD to walk · E to use · Tab for the menu · scroll to zoom'];
