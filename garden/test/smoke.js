@@ -50,7 +50,7 @@ const problems=[];const bad=(k,m)=>{problems.push(`[${k}] ${m}`);console.log('  
     if(sh==='book'){await p.click('#shbody [data-tab="clue"]').catch(()=>{});await W(150);await shot('02-clues')}
     await p.click('#backb');await W(200)}
   // สมุดสร้าง: ทุกหน้า + หน้าต่างคำอธิบาย
-  phase='gbook';await p.click('#menub',{force:true});await W(200);await p.click('#craftb',{force:true});await W(300);await thai('gbook-toc');
+  phase='gbook';await p.click('#menub',{force:true});await W(400);await p.click('#sheet .mxB [data-msec="craftb"]');await W(300);await thai('gbook-toc');
   {const n=await E(()=>__g35.gbList().length);for(let i=0;i<n;i++){await E(i=>{__g35.GB.i=i;__g2.openSheet('gbook')},i);await W(60);await thai('gbook-'+i);
     if(await E(()=>!!document.querySelector('#shbody [data-gbq]'))){await p.click('#shbody [data-gbq]');await W(120);await thai('gbhelp-'+i);await p.click('#dlg .acts button');await W(80)}}}
   await p.click('#backb');await W(200);
