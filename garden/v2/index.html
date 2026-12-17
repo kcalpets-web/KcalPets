@@ -567,6 +567,7 @@ const WC={deep2:hex('#3f8cc2'),deep:hex('#4596cc'),mid:hex('#4ea4d6'),shal:hex('
   p1:hex('#4f9fd0'),p2:hex('#5cb0de'),p3:hex('#72c2e8'),plip:hex('#c4ecf7'),bank:hex('#cfae74'),bank2:hex('#b99560'),
   s1:hex('#9a6744'),s2:hex('#865837'),s3:hex('#6c452c'),srim:hex('#7a5236'),
   pa:hex('#e2c896'),pa2:hex('#d3b582'),pae:hex('#c7a777')};
+const GDC=['#88c972','#a6df8c','#7dbd68','#6fb35d','#b8ea9e'];/* ลายหญ้าใน tileDecor (a124 ปรับได้) */
 const hh=n=>{n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb2d);n=n^(n>>>15);return n>>>0};
 function hrng(i){let s=hh(i*7919+17)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%10000)/10000}}
 /* a107 พื้นละเอียดขึ้น: noise นุ่ม + dither แบบ Bayer 4×4 (หญ้า 6 เฉด · น้ำไล่ความลึก) */
@@ -607,8 +608,8 @@ function paintRegion(tx0,ty0,tx1,ty1){
   WB.restore()}
 /* ลายบนพื้นแต่ละช่อง (สุ่มคงที่ตามตำแหน่ง) */
 function tileDecor(b,x,y){const i=x+y*MW,t=MAP[i],X=x*TS,Y=y*TS,R=hrng(i);if(tileDecor11(b,x,y,i,t,X,Y,R))return;
-  if(t===GRASS){for(let k=0;k<6;k++){b.fillStyle=['#88c972','#a6df8c','#7dbd68'][(R()*3)|0];b.fillRect(X+((R()*16)|0),Y+((R()*16)|0),1,R()<.4?2:1)}
-    if(R()<.4){const tx=X+2+((R()*11)|0),ty=Y+4+((R()*10)|0);b.fillStyle='#6fb35d';b.fillRect(tx,ty,1,2);b.fillRect(tx+2,ty,1,2);b.fillRect(tx+1,ty+1,1,2);b.fillStyle='#b8ea9e';b.fillRect(tx+1,ty,1,1)}
+  if(t===GRASS){for(let k=0;k<6;k++){b.fillStyle=GDC[(R()*3)|0];b.fillRect(X+((R()*16)|0),Y+((R()*16)|0),1,R()<.4?2:1)}
+    if(R()<.4){const tx=X+2+((R()*11)|0),ty=Y+4+((R()*10)|0);b.fillStyle=GDC[3];b.fillRect(tx,ty,1,2);b.fillRect(tx+2,ty,1,2);b.fillRect(tx+1,ty+1,1,2);b.fillStyle=GDC[4];b.fillRect(tx+1,ty,1,1)}
     if(R()<.03){const cl=['#fff8ef','#ffa6c4','#ffd75e','#b48ae6'][(R()*4)|0];const fx=X+3+((R()*10)|0),fy=Y+3+((R()*10)|0);b.fillStyle=cl;b.fillRect(fx,fy-1,1,1);b.fillRect(fx-1,fy,1,1);b.fillRect(fx+1,fy,1,1);b.fillRect(fx,fy+1,1,1);b.fillStyle='#ffd75e';b.fillRect(fx,fy,1,1)}}
   else if(t===SAND&&R()<.25){b.fillStyle='#c9a86c';b.fillRect(X+((R()*14)|0),Y+((R()*14)|0),1,1);if(R()<.3){b.fillStyle='#fff3d6';b.fillRect(X+((R()*14)|0),Y+((R()*14)|0),2,1)}}
   else if(t===PATH){for(let k=0;k<3;k++)if(R()<.6){const px=X+2+((R()*12)|0),py=Y+2+((R()*12)|0);b.fillStyle='#b8996c';b.fillRect(px,py+1,2,1);b.fillStyle='#f0dcb4';b.fillRect(px,py,2,1)}}
