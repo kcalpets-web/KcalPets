@@ -15,9 +15,9 @@ await E(()=>{const S=__g2.S;S.isleLocked=1;S.pz={};for(const k of ['marsh','shor
 await W(3500);const toast=await E(()=>{const t=document.getElementById('toast');return t?t.textContent:''});console.log('toast:',toast);
 console.log('cal',JSON.stringify(await E(()=>__g106.calNow())));
 await p.click('#menub',{force:true});await W(400);await p.screenshot({path:'/tmp/cal-'+`m-${LANG}.png`});
-await p.click('#friendb',{force:true});await W(600);await p.screenshot({path:'/tmp/cal-'+`f-${LANG}.png`});
+await p.click('#sheet .mxB [data-msec="friendb"]');await W(600);await p.screenshot({path:'/tmp/cal-'+`f-${LANG}.png`});
 await E(()=>{document.getElementById('shbody').scrollTop=9999});await W(300);await p.screenshot({path:'/tmp/cal-'+`f2-${LANG}.png`});
-await p.click('#backb');await W(300);await p.click('#menub',{force:true});await W(300);await p.click('#calb',{force:true});await W(600);await p.screenshot({path:'/tmp/cal-'+`c-${LANG}.png`});
+await p.click('#backb');await W(300);await p.click('#menub',{force:true});await W(300);await p.click('#sheet .mxB [data-msec="calb"]');await W(600);await p.screenshot({path:'/tmp/cal-'+`c-${LANG}.png`});
 await p.click('#backb');await W(300);
 const p0=await E(()=>__g86.hrS('hp').p);await E(()=>__g86.hrGift('hp'));await W(400);await p.click('#dlg [data-gk="bluebell"]');await W(700);
 await p.screenshot({path:'/tmp/cal-'+`g-${LANG}.png`});const p1=await E(()=>__g86.hrS('hp').p);console.log('hp p',p0,'->',p1);
