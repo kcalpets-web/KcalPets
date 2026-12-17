@@ -6953,7 +6953,7 @@ function isleLayout(){for(const I of ISLES){if(!WO[I.id])continue;const m=maskOf
     for(let i=0;i<m.length;i++)if(m[i]!=='0'){const u=i%cw,v=(i/cw)|0;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
     if(x1<0){x0=0;y0=0;x1=cw-1;y1=(z[1]>>1)-1}I.cx=gx+Math.round((x0+x1)/2);I.cy=gy+Math.round((y0+y1)/2);I.rx=Math.max(4,Math.round((x1-x0)/2));I.ry=Math.max(4,Math.round((y1-y0)/2))}}
 isleLayout();
-const OBM={t:O_TREE,p:O_PINE,m:O_PALM,w:O_WILLOW,c:O_CACTUS,l:O_PILLAR};window.__obm=OBM;window.__obc=OBC;window.__lb=LB;window.__wo=WO;/* a124 เพิ่มชนิดของ */
+const OBM={t:O_TREE,p:O_PINE,m:O_PALM,w:O_WILLOW,c:O_CACTUS,l:O_PILLAR};window.__obm=OBM;window.__obc=OBC;window.__lb=LB;window.__wo=WO;window.__mgMask=id=>mgMask(id);/* a124 เพิ่มชนิดของ */
 genSea=function(){isleLayout();
   for(const I of ISLES){if(!WO[I.id])continue;const m=maskOf(I.id),z=ISZ[I.id],cw=z[0]>>1,[gx,gy]=seaPos(I.id);
     for(let i=0;i<m.length;i++){const ch=m[i];if(ch==='0')continue;const x=gx+i%cw,y=gy+((i/cw)|0);if(!inb(x,y))continue;const k=x+y*MW;
