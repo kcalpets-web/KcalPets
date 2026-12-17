@@ -9402,7 +9402,7 @@ function ckTick(){try{const mm=$('mm'),ring=mm&&mm.querySelector('.ring');const 
   ck.style.display=gb.style.display=vis?'':'none';if(!vis)return;
   const r=ring.getBoundingClientRect(),a=$('app').getBoundingClientRect(),c=calNow(),wx=ckWx(),loc=CKD.I[SCN]?SCN:'home';
   const key=[c.m,c.d,$('clock').textContent,wx[0],loc,S.lang,Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join('|');if(key===ckK)return;ckK=key;
-  ck.style.background=SEAC[c.m]||SEAC[0];ck.style.width=r.width+'px';ck.style.left=Math.round(r.left-a.left)+'px';ck.style.top=Math.round(r.top-a.top-ck.offsetHeight+3)+'px';
+  ck.style.background=SEAC[c.m]||SEAC[0];ck.style.width=r.width+'px';ck.style.left=Math.round(r.left-a.left)+'px';ck.style.top=Math.round(r.top-a.top-ck.offsetHeight+2)+'px';
   gb.style.left=Math.round(r.right-a.left-24)+'px';gb.style.top=Math.round(r.bottom-a.top-24)+'px';
   ck.querySelector('.d').textContent=WK()[(c.d-1)%7]+' '+c.d;ck.querySelector('.t').textContent=$('clock').textContent;
   ck.querySelector('.w img').src=ckIc(wx[0]);ck.querySelector('.l img').src=ckIc(loc);const gi=$('i-gear');if(gi&&gb.firstChild.src!==gi.src)gb.firstChild.src=gi.src}catch(e){}}
@@ -9473,7 +9473,9 @@ window.__g121={WA,WB,capN,tierOf};
 const st=document.createElement('style');st.textContent=`
 #mm{height:93px!important}#mm .ring{height:93px!important}
 #ck .c{width:24px!important}#ck .c img{width:18px!important;height:18px!important}
-#ck .m .d{font-size:9px!important;padding:1px 0!important}#ck .m .t{font-size:12px!important;padding:1px 0!important}`;
+#ck .m .d{font-size:9px!important;padding:1px 0!important;border-bottom-width:1.5px!important}
+#ck{border-width:2px!important}#ck .m{border-left-width:2px!important;border-right-width:2px!important}
+#mm .ring{border-width:2px!important;box-shadow:0 2px 0 var(--ink)!important}#ckg{border-width:2px!important;box-shadow:0 2px 0 var(--ink)!important}#ck .m .t{font-size:12px!important;padding:1px 0!important}`;
 document.head.appendChild(st);
 const CW=200,CH=150,CX=100,CY=75;mmC.height=CH;
 mmDraw=function(){if(!S||!S.look||S.creating||!MAP){mmEl.style.visibility='hidden';return}mmEl.style.visibility='';
