@@ -10219,8 +10219,12 @@ const schOf=id=>SKIP[id]?(id==='bl'?[[0,'w']]:NITE):(SCH[id]||DEF);
 const homed=id=>{try{return id==='d1'?dwHome()>0:!!hrS(id).home}catch(e){return false}};
 function fest(){try{return $('app').classList.contains('fest')}catch(e){return false}}
 function actAt(id,h){const L0=schOf(id);let a=L0[0][1];for(const [f,k] of L0)if(h>=f)a=k;return a}
-function npAct(id){if(SKIP[id]||!S||fest())return 'w';if(id==='fr'&&S.npHide)return 'w';if(id==='d1'&&!homed('d1'))return 'w';
+const VIS=id=>{try{return window.__npVis?window.__npVis(id):null}catch(e){return null}};
+const OFFD=id=>(id.charCodeAt(0)*7+id.charCodeAt(1)*3)%7;
+const offToday=id=>{try{return !SKIP[id]&&id!=='d1'&&(dayNo()-1)%7===OFFD(id)}catch(e){return false}};
+function npAct(id){if(SKIP[id]||!S||fest())return 'w';if(VIS(id))return 'k';if(id==='fr'&&S.npHide)return 'w';if(id==='d1'&&!homed('d1'))return 'w';
   let a=actAt(id,hourNow());
+  if(a==='w'&&offToday(id)){const h=hourNow();if(h>=8&&h<17)a='k'}
   if(a==='s'&&S.npWk&&S.npWk[id]!=null&&gameSec()-S.npWk[id]<90)a='w';
   if(a==='k'&&id!=='hp'){try{if(rainNow())a='w'}catch(e){}}
   return a}
@@ -10256,9 +10260,9 @@ function bedroll(id){if(BED[id])return BED[id];const sp=NPCI[id];const c=documen
   return r}}
 // ---------- เดินเล่น ----------
 const WK={},CHT={};let WKS=null,lastT=0;
-function anchorOf(id){if(homed(id)){for(const b in NHW){if(NHW[b]!==id||!S.nh||!S.nh[b])continue;const r=S.nh[b];if(r.x==null||obj(r.x,r.y)!==MAT[b].o)continue;return [r.x,r.y+1]}return null}
+function anchorOf(id){{const v=VIS(id);if(v)return v.an||null}if(homed(id)){for(const b in NHW){if(NHW[b]!==id||!S.nh||!S.nh[b])continue;const r=S.nh[b];if(r.x==null||obj(r.x,r.y)!==MAT[b].o)continue;return [r.x,r.y+1]}return null}
   const p=S.npp&&S.npp[id];return p?[p[0],p[1]]:null}
-function present(id){const d=NPCD[id];if(!d||d.isl!==SCN||d.night||d.sea||d.elder||SKIP[id]||id==='d1')return false;if(homed(id))return true;
+function present(id){{const v=VIS(id);if(v)return v.isl===SCN&&!!v.an}const d=NPCD[id];if(!d||d.isl!==SCN||d.night||d.sea||d.elder||SKIP[id]||id==='d1')return false;if(homed(id))return true;
   const h=d.here0||d.here;if(h&&!h())return false;return !!(S.npp&&S.npp[id])}
 function near(x,y){if(walkable(x,y))return [x,y];for(let r=1;r<4;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(walkable(x+i,y+j))return [x+i,y+j];return null}
 function area(a){const out=[];try{const {D,list}=bfs(a[0],a[1]);for(const i of list){if(D[i]>7)break;const x=i%MW,y=(i/MW)|0;if(D[i]>=2&&!(obj(x,y)&&BLOCK[obj(x,y)]))out.push(i)}}catch(e){}return out}
@@ -10266,7 +10270,7 @@ function pathTo(sx,sy,tx,ty){try{const {D,PR}=bfs(sx,sy),t=tx+ty*MW;if(D[t]<0||D
 function wkMake(id){const a0=anchorOf(id);if(!a0)return;const a=near(a0[0],a0[1]);if(!a)return;const ar=area(a);if(!ar.length)return;
   let sx=a[0],sy=a[1];if(WKS===SCN+':late'){const i=ar[(Math.random()*ar.length)|0];sx=i%MW;sy=(i/MW)|0}
   WK[id]={x:sx*TS+8,y:sy*TS+13,tx:sx,ty:sy,path:[],t:1+Math.random()*2,a,ar,dir:1,hold:0,home:0,life:0}}
-function wkTick(dt){if(!S||!S.isleLocked||SCN==='sea'||SCN==='home'||SCN==='mine'||CUT.on||fest()){for(const k in WK)delete WK[k];return}
+function wkTick(dt){if(!S||!S.isleLocked||SCN==='sea'||SCN==='mine'||CUT.on||fest()){for(const k in WK)delete WK[k];return}
   if(WKS!==SCN&&WKS!==SCN+':late'){for(const k in WK)delete WK[k];WKS=SCN+':late';setTimeout(()=>{if(WKS===SCN+':late')WKS=SCN},4000)}
   let ch=0;
   for(const id in NPCD){if(!present(id)){if(WK[id]){delete WK[id];ch=1}continue}const a=npAct(id);
@@ -10303,7 +10307,7 @@ function bubble(a,b,x,y){const k=BIC[(a.charCodeAt(0)+b.charCodeAt(0)+Math.floor
   g.drawImage(sp,X+2,Y+2)}
 // แตะคนเดินเล่น
 function wkHit(tx,ty){const px=tx*TS+8,py=ty*TS+8;for(const id in WK){const w=WK[id],h=(NPCI[id]?NPCI[id].height:16);if(Math.abs(px-w.x)<=12&&py<=w.y+6&&py>=w.y-h-6)return id}return null}
-function wkOpen(id){const w=WK[id];if(w)w.hold=4;if(homed(id))hrOpen(id);else npTap(id)}
+function wkOpen(id){const w=WK[id];if(w)w.hold=4;if(homed(id)||VIS(id))hrOpen(id);else npTap(id)}
 {const g0=gatherTap;gatherTap=function(tx,ty){try{if(S&&S.isleLocked&&SCN!=='sea'&&SCN!=='home'){const id=wkHit(tx,ty);if(id){const w=WK[id];w.hold=12;w.path=[];sfx('tap');
     if(pzGo(w.tx,w.ty,{k:'pz',f:'npw_'+id},30))wkOpen(id);return true}}}catch(e){}return g0(tx,ty)}}
 for(const id in NPCD)PZACT['npw_'+id]=()=>wkOpen(id);
@@ -10324,16 +10328,16 @@ const hh=h=>String(h).padStart(2,'0')+':00';
 function schHTML(id){const L0=schOf(id),rows=[];for(let i=0;i<L0.length;i++){const [f,a]=L0[i],to=i+1<L0.length?L0[i+1][0]:24;if(f===to)continue;rows.push([f,to,a])}
   if(rows.length>1&&rows[0][2]===rows[rows.length-1][2]){const l=rows.pop();rows[0]=[l[0],rows[0][1],l[2]]}
   const h=hourNow(),cur=SKIP[id]?actAt(id,h):npAct(id);
-  return `<div class="sch"><p class="now"><b>${L('ตอนนี้','Now')}</b> · ${actName(id,cur)}</p>${rows.map(([f,t,a])=>{const on=f<t?(h>=f&&h<t):(h>=f||h<t);
+  return `<div class="sch"><p class="now"><b>${L('ตอนนี้','Now')}</b> · ${VIS(id)&&window.__npVisTx?window.__npVisTx(id):actName(id,cur)}</p>${rows.map(([f,t,a])=>{const on=f<t?(h>=f&&h<t):(h>=f||h<t);
     return `<div class="sr${on?' on':''}"><span>${hh(f)}–${hh(t%24)}</span><span>${actName(id,a)}</span></div>`}).join('')}
-    ${SKIP[id]||id==='hp'?'':`<p class="nt">${L('ฝนตก: อยู่บ้าน ไม่ออกไปเดินเล่น','Rainy days: stays home instead of walking')}</p>`}</div>`}
+    ${SKIP[id]||id==='hp'?'':`<p class="nt">${L('ฝนตก: อยู่บ้าน ไม่ออกไปเดินเล่น','Rainy days: stays home instead of walking')}</p>`}${SKIP[id]||id==='d1'?'':`<p class="nt">${offToday(id)?L('วันนี้วันหยุด · ','Day off today · '):''}${L('หยุดงานทุกวันที่ '+[1,2,3,4].map(w=>OFFD(id)+1+(w-1)*7).join(', ')+' ของเดือน (08–17 น. ออกไปเที่ยวเล่น)','Day off: days '+[1,2,3,4].map(w=>OFFD(id)+1+(w-1)*7).join(', ')+' of each month (out and about 08–17)')}</p>`}</div>`}
 function schDlg(id){const im=NPCI[id]||NPCH[id].img(),rl=NPCH[id].role;let wh='';try{wh=NPCH[id].where()}catch(e){}
   dialog(`<div class="found"><img src="${bigURL(im,4)}" alt=""><b>${hrNm(id)}</b>${rl?`<small>${L(...rl)}</small>`:''}${wh?`<p><small>${wh}</small></p>`:''}${schHTML(id)}</div>`,[[t('ok'),'y',null]])}
 $('shbody').addEventListener('click',e=>{if(sheetKind!=='friends')return;const w=e.target.closest('[data-frw]');if(!w)return;const id=w.dataset.frw;if(!NPCH[id])return;
   try{if(!hrS(id).met&&!(id==='d1'&&dwS('d1').met))return}catch(e){return}e.stopPropagation();schDlg(id)},true);
 {const st=document.createElement('style');st.textContent=`.sch{margin-top:6px;text-align:left;width:100%}.sch .now{margin:0 0 4px;text-align:center}.sch .sr{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;border-radius:6px;font-size:12px}
 .sch .sr.on{background:#f3e6cc;font-weight:700}.sch .nt{margin:4px 0 0;font-size:11px;opacity:.75;text-align:center}`;document.head.appendChild(st)}
-window.__g134={SCH,DEF,schOf,npAct,actAt,WK,wkTick,present,anchorOf,schDlg,homed,bedroll};
+window.__g134={VIS,OFFD,offToday,SCH,DEF,schOf,npAct,actAt,WK,wkTick,present,anchorOf,schDlg,homed,bedroll};
 }
 /* ===== a135 · ชีวิต NPC รอบ 2 (m90): อาชีพที่ทำอะไรให้ผู้เล่นได้จริง · แถวบริการเพิ่มในหน้าคุย (ห่อ hrOpen แทรก .hact หลังแถวสุดท้าย)
    gc พยากรณ์อากาศพรุ่งนี้ · ms ดูดวงรายวัน (ไม้/หินเพิ่ม · ปลาเพิ่ม · แรงเต็ม) · pc ข่าวเกาะ · bl เกาะนำโชคตกปลา · gl ส่งของขวัญทางไปรษณีย์
@@ -10547,6 +10551,77 @@ const BUB={grumpy:['"ฮึ่ม วันนี้ก็ยุ่งอีก"
 window.__npBub=(a,b)=>`${hrNm(a)}: ${L(...BUB[tone(a)])} · ${hrNm(b)}: ${L(...BUB[tone(b)])}`;
 {const st=document.createElement('style');st.textContent=`.hact.cvc{justify-content:center;text-align:center}.hact.cvc b{font-weight:700}`;document.head.appendChild(st)}
 window.__g136={TONE,FAV,PAIR,opener,choices,convo,gossip,friendOf,mem,T,R};
+}
+/* ===== a137 · ชีวิต NPC รอบ 4 (m90): ตลาดนัดที่เกาะบ้าน · ไปเยี่ยมเพื่อนตอนเย็น · วันหยุดประจำสัปดาห์ (ใน a134)
+   ตลาดนัด: วันที่ 7 14 21 28 (ไม่ตรงงานเทศกาล) 09–15 น. · เพื่อนที่รู้จักแล้วสูงสุด 5 คนมาเดินเที่ยวที่เกาะบ้าน · แตะคุยได้ + แลกของคนละ 1 อย่าง
+   ไปเยี่ยม: วันอื่น 17–21 น. เพื่อนสนิท 1 คู่ (`__g136.PAIR`) คนหนึ่งไปเดินเล่นที่เกาะของอีกคน · ระหว่างนั้นไม่อยู่ที่เกาะตัวเอง
+   ใช้ระบบเดินเล่นของ a134 ผ่าน `window.__npVis(id)` → {k:'mk'|'vs',isl,an,host} ===== */
+{
+const MKD=[7,14,21,28],MK0=9,MK1=15,VS0=17,VS1=21;
+const okId=id=>{const d=NPCD[id];if(!d||!NPCH[id]||d.night||d.sea||d.elder||id==='d1'||id==='ht'||id==='lm'||id==='ew'||id==='bl')return false;try{return !!hrS(id).met}catch(e){return false}};
+const hx=n=>{n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb2d);return (n^(n>>>15))>>>0};
+function isMarket(){try{if(!S||!S.isleLocked||!S.px||!S.px.met)return false;const c=calNow();if(!MKD.includes(c.d))return false;
+  const F=window.__g116&&window.__g116.FES.find(f=>f.m===c.m&&f.d===c.d);return !F}catch(e){return false}}
+const mkOpen=()=>{const h=hourNow();return isMarket()&&h>=MK0&&h<MK1};
+let MKC={k:null,L:[]};
+function mkList(){const k=dayNo();if(MKC.k===k)return MKC.L;const c=Object.keys(NPCD).filter(okId);
+  c.sort((a,b)=>hx(k*31+a.charCodeAt(0)*7+a.charCodeAt(1))-hx(k*31+b.charCodeAt(0)*7+b.charCodeAt(1)));return (MKC={k,L:c.slice(0,5)}).L}
+let VSC={k:null,v:null};
+function visit(){const k=dayNo();if(VSC.k===k)return VSC.v;let v=null;
+  try{if(!isMarket()&&S&&S.isleLocked&&hx(k*13+5)%100<60){const P2=window.__g136&&window.__g136.PAIR||{};const ids=Object.keys(P2).filter(a=>okId(a)&&okId(P2[a])&&NPCD[a].isl!==NPCD[P2[a]].isl&&S.visited&&S.visited[NPCD[P2[a]].isl]);
+    if(ids.length){const a=ids[hx(k*7+1)%ids.length];v={id:a,host:P2[a],isl:NPCD[P2[a]].isl}}}}catch(e){}
+  return (VSC={k,v}).v}
+const vsOpen=()=>{const h=hourNow();return h>=VS0&&h<VS1};
+// จุดตลาด: ห่างจุดขึ้นฝั่ง 4–7 ก้าว บนพื้นเรียบ
+let MSP={k:null,p:null};
+function mkSpot(){const k=SCN+dayIdx();if(MSP.k===k)return MSP.p;let p=null;
+  try{const sx=Math.floor(LAND[0]/TS),sy=Math.floor(LAND[1]/TS),{D,list}=bfs(sx,sy);
+    for(const i of list){if(D[i]<4)continue;if(D[i]>7)break;const x=i%MW,y=(i/MW)|0;if(!obj(x,y)&&walkable(x,y)){p=[x,y];break}}
+    if(!p)p=[sx,sy]}catch(e){}
+  return (MSP={k,p}).p}
+window.__npVis=function(id){if(!S||!S.isleLocked)return null;
+  if(mkOpen()&&mkList().includes(id))return {k:'mk',isl:'home',an:SCN==='home'?mkSpot():null};
+  const v=visit();if(v&&v.id===id&&vsOpen()){let an=null;if(SCN===v.isl)try{an=window.__g134.anchorOf(v.host)}catch(e){}return {k:'vs',isl:v.isl,host:v.host,an}}
+  return null};
+const iNm=k=>{try{return L(ISLE[k].th,ISLE[k].en)}catch(e){return k}};
+window.__npVisTx=function(id){const v=window.__npVis(id);if(!v)return '';
+  return v.k==='mk'?L('ไปตลาดนัดที่เกาะบ้าน','At the market on your island'):L(`ไปเยี่ยม${hrNm(v.host)}ที่${iNm(v.isl)}`,`Visiting ${hrNm(v.host)} on ${iNm(v.isl)}`)};
+// แตะที่เดิมตอนไม่อยู่ = บอกว่าไปไหน
+const awayHere=id=>{const v=window.__npVis(id);return v&&NPCD[id]&&NPCD[id].isl===SCN&&v.isl!==SCN?v:null};
+const awayMsg=id=>{toast(L(`${hrNm(id)}ไม่อยู่ · `,`${hrNm(id)} is out · `)+window.__npVisTx(id),2600);sfx('tap')};
+{const h0=hrOpen;hrOpen=function(id){try{if(awayHere(id))return awayMsg(id)}catch(e){}return h0.apply(this,arguments)}}
+{const t0=npTap;npTap=function(id){try{if(awayHere(id))return awayMsg(id)}catch(e){}return t0.apply(this,arguments)}}
+// ---------- แลกของที่ตลาด ----------
+const MKT={marsh:[[{fiber:4},{rice:2}],[{pebble:4},{clay:2}]],shore:[[{branch:4},{shell:2}],[{fiber:4},{coral:1}]],shroom:[[{leaf:6},{resin:2}],[{branch:4},{mushroom:2}]],
+  desert:[[{pebble:5},{bone:2}],[{leaf:5},{cactus:2}]],ruins:[[{wood:3},{scrap:2}],[{clay:3},{brick:2}]],light:[[{wood:3},{seaglass:1}],[{fiber:4},{rope:1}]],
+  fly:[[{leaf:6},{amber:1}],[{branch:5},{eleaf:1}]],north:[[{wood:3},{lichen:1}],[{pebble:6},{icecry:1}]]};
+const has=k=>!!(MAT[k]||ITEM[k]);
+function offer(id){const L0=(MKT[NPCD[id].isl]||[]).filter(t=>Object.keys(t[0]).concat(Object.keys(t[1])).every(has));if(!L0.length)return [{wood:2},{plank:1}];return L0[hx(dayIdx()+id.charCodeAt(0))%L0.length]}
+const tx=n=>Object.keys(n).map(k=>`${hrName(k)} ×${n[k]}`).join(' ');
+const mkDone=id=>{const m=S.mkt;return !!(m&&m.d===dayIdx()&&m.i.includes(id))};
+const MI=k=>{try{return hrIcon(k)}catch(e){return icon('bag',3)}};
+function mkDlg(id){const t=offer(id),dn=mkDone(id),ok=Object.keys(t[0]).every(k=>inv(k)>=t[0][k]);
+  dialog(`<div class="found"><small>${L('ตลาดนัดเกาะบ้าน','Island market')}</small><img src="${bigURL(NPCI[id]||NPCH[id].img(),4)}" alt=""><b>${L(`"ของจาก${iNm(NPCD[id].isl)} แลกกันไหม"`,`"Goods from ${iNm(NPCD[id].isl)}. Fancy a swap?"`)}</b></div>
+    <div class="plist"><div class="prow"><img src="${MI(Object.keys(t[1])[0])}" alt=""><div style="flex:1;min-width:0;line-height:1.25"><small>${tx(t[0])}</small><br><b>→ ${tx(t[1])}</b></div><button class="btn ${dn?'n':ok?'y':'w'}" data-mkx${dn?' disabled':''}>${dn?L('แลกแล้ว','Done'):L('แลก','Swap')}</button></div></div>`,
+    [[L('กลับ','Back'),'w',()=>hrOpen(id)]]);
+  const b=document.querySelector('#dlg [data-mkx]');if(b)b.onclick=()=>{if(mkDone(id))return;if(!Object.keys(t[0]).every(k=>inv(k)>=t[0][k])){toast(L('ของยังไม่พอ','Not enough to swap'),1500);return}
+    for(const k in t[0])addInv(k,-t[0][k]);for(const k in t[1])gainMat(k,t[1][k]);const m=(S.mkt&&S.mkt.d===dayIdx())?S.mkt:{d:dayIdx(),i:[]};m.i.push(id);S.mkt=m;
+    try{hrAdd(id,1)}catch(e){}save();sfx('found');dlgX();setTimeout(()=>mkDlg(id),120)}}
+{const ho=hrOpen;hrOpen=function(id){const r=ho.apply(this,arguments);try{const v=window.__npVis(id);if(!v||v.k!=='mk'||SCN!=='home'||!dlgOpen)return r;
+  const acts=document.querySelectorAll('#dlg .hact'),last=acts[acts.length-1];if(!last||document.querySelector('#dlg [data-mk]'))return r;const dn=mkDone(id),t=offer(id);
+  last.insertAdjacentHTML('afterend',`<div class="hact${dn?' dn':' go'}" data-mk="${id}"><img src="${MI(Object.keys(t[1])[0])}" alt=""><div><b>${dn?L('แลกของแล้ววันนี้','Swapped today'):L('แลกของตลาดนัด','Market swap')}</b><small>${tx(t[0])} → ${tx(t[1])}</small></div></div>`);
+  document.querySelector('#dlg [data-mk]').onclick=()=>{if(dn){sfx('tap');return}dlgX();setTimeout(()=>mkDlg(id),120)}}catch(e){}return r}}
+// ---------- ประกาศ + ปฏิทิน ----------
+setInterval(()=>{try{if(!S||!S.isleLocked||!S.px||!S.px.met||SCN==='sea'||CUT.on||$('app').classList.contains('fest'))return;const k=dayIdx(),h=hourNow();
+  if(isMarket()&&h>=6&&h<MK1&&S.mkN!==k){S.mkN=k;save();pxToast(L(`วันนี้มีตลาดนัดที่เกาะบ้าน ${MK0}–${MK1} น. เพื่อน ๆ จะแวะมา!`,`Market day on your island, ${MK0}:00–${MK1}:00. Friends are dropping by!`),6000)}
+  else if(!isMarket()&&h>=6&&h<12&&S.mkN!==k){const c=calNow();if(MKD.includes(c.d+1)){S.mkN=k;save();pxToast(L('พรุ่งนี้มีตลาดนัดที่เกาะบ้านนะ','Market day on your island tomorrow!'),5000)}}}catch(e){}},2000);
+{const rs=refreshSheet;refreshSheet=function(){rs.apply(this,arguments);try{if(sheetKind!=='cal')return;const b=$('shbody');if(!b||b.querySelector('.cal-mk'))return;let h=b.innerHTML;const im=bigURL(SP.bag,2);
+  for(const d of MKD)h=h.replace(new RegExp(`(<div class="d[^"]*"(?: data-calw="[^"]*")?>)${d}(?=<)`),`$1${d}<img class="mk" src="${im}" alt="">`);
+  const sec=`<div class="cal-mk"><img src="${bigURL(SP.bag,3)}" alt=""><div><b>${L('ตลาดนัดเกาะบ้าน','Island market')}</b> · ${L('วันที่ 7 14 21 28','days 7, 14, 21, 28')}<br><small>${MK0}:00–${MK1}:00 · ${L('เพื่อนที่รู้จักแวะมาเดินเล่นและแลกของ (เว้นวันเทศกาล)','friends you know drop by to swap goods (not on festival days)')}</small></div></div>`;
+  h=h.replace('<div class="cal-sec">',sec+'<div class="cal-sec">');b.innerHTML=h}catch(e){}}}
+{const st=document.createElement('style');st.textContent=`.cal-mk{display:flex;gap:8px;align-items:center;text-align:left;margin:6px 0;padding:6px 8px;border-radius:8px;background:#f3e6cc;font-size:12px;line-height:1.3}
+.cal-mk img{width:24px;height:24px;image-rendering:pixelated}img.mk{position:absolute;right:1px;bottom:1px;width:10px;height:10px;image-rendering:pixelated}`;document.head.appendChild(st)}
+window.__g137={MKD,isMarket,mkOpen,mkList,visit,mkSpot,offer,mkDlg,MKT,reset:()=>{MKC.k=null;VSC.k=null;MSP.k=null}};
 }
 /* a65 คอม: คำแนะนำใช้เมาส์ */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)TX.tip0=['คลิกพื้นหรือกด WASD เพื่อเดิน · E ทำงาน · Tab เมนู · หมุนลูกกลิ้งเพื่อซูม','Click or press WASD to walk · E to use · Tab for the menu · scroll to zoom'];
