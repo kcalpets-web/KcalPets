@@ -78,7 +78,7 @@ const care = (ctx, n) => { hatch(ctx); const s = ctx.state, c = raw(ctx, n);
 
 widget = {
   layout: 2,
-  initialState: { born: 0, lv: { food: 2, fun: 2, clean: 3 }, at: {}, days: {}, say: "", sayAt: 0, hop: 0, sp: null, el: null, nm: null, last: {} },
+  initialState: { born: 0, lv: { food: 2, fun: 2, clean: 3 }, at: {}, days: {}, say: "", sayAt: 0, hop: 0, sp: null, el: null, nm: null, last: {}, arm: 0 },
   refreshMinutes: 360,
   async load(ctx) { hatch(ctx); },
   timeline(ctx) { const s = ctx.state, out = [], d = new Date(ctx.now), day = (n, h) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, h).getTime() + 1000;
@@ -91,6 +91,10 @@ widget = {
     feed(ctx) { care(ctx, NEEDS[0]); },
     play(ctx) { care(ctx, NEEDS[1]); },
     wash(ctx) { care(ctx, NEEDS[2]); },
+    newEgg(ctx) { hatch(ctx); const s = ctx.state;   // ฟักไข่ใบใหม่: แตะ 2 ครั้งภายใน 1 นาที กันกดพลาด
+      if (!(s.arm > ctx.now)) { s.arm = ctx.now + 60000; return say(ctx, "ฟักใหม่?"); }
+      Object.assign(s, { born: 0, lv: { food: 2, fun: 2, clean: 3 }, at: {}, days: {}, hop: 0, sp: null, el: null, nm: null, last: {}, arm: 0 });
+      hatch(ctx); say(ctx, "ฟักแล้ว!"); },
   },
   extraWide: ctx => widget.render(ctx),
   render(ctx) { const W = ctx.width, H = ctx.height, f = ctx.family, s = ctx.state, hr = hourOf(ctx), night = hr >= 22 || hr < 7;
@@ -103,6 +107,7 @@ widget = {
     const root = { ...base, tint: AC, design: "rounded" }, w = W - 40, h = H - 40;
     const petIn = (pw, ph) => { const cell = Math.min(pw / PET.w, ph / (PET.r.length / PET.w)) * SCALE[st];
       return ZStack({ align: "bottom", width: pw, height: ph }, sprite(PET, cell, { opacity: mood === "sleep" ? 0.55 : 1, offset: { x: 0, y: s.hop ? -2 * cell : 0 } })); };
+    const armed = s.arm > ctx.now, egg = (o = {}) => Button({ action: "newEgg", style: "plain" }, Icon(armed ? "egg-crack" : "egg", { label: armed ? "แตะอีกครั้งเพื่อฟักไข่ใบใหม่" : "ฟักไข่ใบใหม่", font: 17, style: armed ? "fill" : "bold", color: armed ? AC : { color: INK, opacity: 0.7 }, width: 32, height: 32, frameAlign: "trailing", ...o }));
     const badge = () => BADGE[mood] ? Icon(BADGE[mood], { font: 17, style: "fill", color: AC, label: word }) : null;
     const bar = (v, bw, bh = 8) => ZStack({ align: "leading", width: bw, height: bh }, Capsule({ fill: { color: INK, opacity: 0.18 }, width: bw, height: bh }), Capsule({ fill: AC, width: Math.max(bh, bw * v / 4), height: bh, hidden: v <= 0 }));
     const cool = n => ctx.now < readyAt(s, n), wait = (n, font, o = {}) => Text({ timerInterval: [s.last[n.k], readyAt(s, n)], countsDown: true, font, color: { color: INK, opacity: 0.7 }, monospacedDigit: true, fixedSize: true, ...o });
@@ -111,23 +116,23 @@ widget = {
     const soon = NEEDS.map((n, i) => ({ n, at: (s.at[n.k] || ctx.now) + ((s.lv[n.k] ?? 3) - 1) * n.rate })).filter(x => x.at > ctx.now).sort((a, b) => a.at - b.at)[0];
     const next = soon ? "อยาก" + soon.n.verb + " " + clock(soon.at) : "รอให้ดูแลอยู่";
     const elTag = (font, text) => HStack({ spacing: 4, height: 20 }, Icon(EL.icon, { font: 17, style: "fill", color: AC, label: "ธาตุ" + EL.n }), second(text, font));
-    if (f === "small") { const ph = h + 4 - 24 - 6 - 8 - 36, need = [...NEEDS].sort((a, b) => lv[NEEDS.indexOf(a)] - lv[NEEDS.indexOf(b)]).find(n => !cool(n)) || NEEDS[low];
+    if (f === "small") { const ph = h + 4 - 32 - 6 - 8 - 36, need = [...NEEDS].sort((a, b) => lv[NEEDS.indexOf(a)] - lv[NEEDS.indexOf(b)]).find(n => !cool(n)) || NEEDS[low];
       const vbar = (i, bh) => VStack({ spacing: 4, width: 20 }, ZStack({ align: "bottom", width: 6, height: bh, clip: "capsule" }, Rectangle({ fill: { color: INK, opacity: 0.18 } }), Rectangle({ fill: AC, height: bh * lv[i] / 4 })), Icon(NEEDS[i].icon, { font: 17, color: i === low ? AC : INK, style: "fill", label: NEEDS[i].label }));
       return VStack({ ...root, spacing: 6 },
-        HStack({ maxWidth: "infinity", height: 24 }, t(word, 20, "bold", LEFT), Icon(EL.icon, { font: 17, style: "fill", color: AC, label: "ธาตุ" + EL.n })),
+        HStack({ maxWidth: "infinity", height: 32, spacing: 4 }, t(word, 20, "bold", { ...LEFT, minScale: 0.7 }), egg({ frameAlign: "trailing", layoutPriority: 1 })),
         HStack({ spacing: 4, height: ph, maxWidth: "infinity" }, petIn(w - 3 * 20 - 12, ph), NEEDS.map((n, i) => vbar(i, ph - 24))),
         cool(need) ? HStack({ spacing: 6, height: 36, maxWidth: "infinity", margin: { horizontal: -4, bottom: -4, top: 2 } }, Icon("timer", { font: 17, color: AC, label: "พัก" }), wait(need, 15))
           : main(need.verb, need.act, undefined, { icon: need.icon, height: 36, maxWidth: "infinity", margin: { horizontal: -4, bottom: -4, top: 2 } })); }
     if (f === "medium") { const rw = 150, d = 36;
       return HStack({ ...root, spacing: 12 },
-        VStack({ align: "leading", spacing: 6, ...FULL, frameAlign: "topLeading" }, HStack({ spacing: 6, height: 24 }, t(word, 20, "semibold"), badge()), elTag(15, NM), petIn(w - rw - 12, h - 24 - 20 - 12)),
+        VStack({ align: "leading", spacing: 6, ...FULL, frameAlign: "topLeading" }, HStack({ spacing: 6, height: 24 }, t(word, 20, "semibold"), badge()), HStack({ height: 32, maxWidth: "infinity" }, elTag(15, NM), Spacer({ minLength: 4 }), egg({ layoutPriority: 1 })), petIn(w - rw - 12, h - 24 - 32 - 12)),
         VStack({ spacing: (h - 3 * d) / 2, width: rw + 4, margin: { trailing: -4 } },
           NEEDS.map((n, i) => HStack({ spacing: 10, height: d }, key(n, d), VStack({ align: "leading", spacing: 4, ...LEFT }, name(i, 13), bar(lv[i], rw + 4 - d - 10))))));
     }
     const hero = (cw, top) => { const win = Math.min(top, Math.round(cw * 0.5));
       return HStack({ spacing: 16, height: top, maxWidth: "infinity" },
         ZStack({ width: win, height: win }, Circle({ fill: WELL, width: win, height: win }), petIn(win * 0.66, win * 0.7)),
-        VStack({ align: "leading", spacing: 6, ...LEFT }, elTag(15, NM), HStack({ spacing: 6 }, t(word, 28, "bold", { accentable: true, lineLimit: 1, minScale: 0.7 }), badge()), second(PET.n + " · " + STAGES[st]), second("ธาตุ" + EL.n + " · วันที่ " + age), f === "extraLarge" ? second(next, 15, { lineLimit: 2 }) : null)); };
+        VStack({ align: "leading", spacing: 6, ...LEFT }, HStack({ height: 32, maxWidth: "infinity" }, elTag(15, NM), Spacer({ minLength: 4 }), egg({ layoutPriority: 1 })), HStack({ spacing: 6 }, t(word, 28, "bold", { accentable: true, lineLimit: 1, minScale: 0.7 }), badge()), second(PET.n + " · " + STAGES[st]), second("ธาตุ" + EL.n + " · วันที่ " + age), f === "extraLarge" ? second(next, 15, { lineLimit: 2 }) : null)); };
     const rows = cw => VStack({ spacing: 8, margin: { horizontal: -4 } }, NEEDS.map((n, i) => HStack({ spacing: 12, height: 44, maxWidth: "infinity" },
       tile(n.icon, { style: "duotone", fill: AC, color: INK }), VStack({ align: "leading", spacing: 6, ...LEFT }, name(i, 15), bar(lv[i], cw + 8 - 36 - 12 - 96 - 12)),
       cool(n) ? HStack({ spacing: 4, width: 96, height: 32 }, Icon("timer", { font: 17, color: AC, label: "พัก" }), wait(n, 15)) : quiet(n.verb, n.act, undefined, { width: 96 }))));
