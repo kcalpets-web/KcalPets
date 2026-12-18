@@ -17,7 +17,7 @@ await E(()=>{const S=__g2.S;S.firstDay='old';S.kitGift=1;S.pz={};S.visited={};fo
   for(const id in __g86.NPCH){if(id==='d1')continue;const s=__g86.hrS(id);s.met=1;s.h=3;s.p=0}__g2.hour=9;__g2.rain=false});
 await E(()=>__g83.land('shroom'));await W(2800);await closeAll(4);
 // 1) คุย = บทสนทนา มีตัวเลือก
-const talk=async id=>{await closeAll(3);await E(id=>__g106.open(id),id);await W(400);await p.click('#dlg [data-hr="talk"]');await W(500)};
+const talk=async id=>{await closeAll(3);await E(id=>__g106.open(id),id);await W(500)};
 await talk('mr');
 ok('คุย: ขึ้นบทสนทนา 3 ตัวเลือก',await E(()=>document.querySelectorAll('#dlg [data-cv]').length===3));ok('คุย: ไม่มีไทยหลุด',await noThai());
 await p.screenshot({path:`${OUT}/${LANG}-1-convo.png`});
@@ -25,7 +25,7 @@ await p.screenshot({path:`${OUT}/${LANG}-1-convo.png`});
 const fi=await E(()=>{const ch=__g136.choices('mr');return ch.findIndex(c=>c[0]===__g136.FAV.mr)});
 const p0=await E(()=>__g86.hrS('mr').p||0);
 await p.click(`#dlg [data-cv="${Math.max(0,fi)}"]`);await W(600);
-ok('หัวข้อโปรด: หัวใจ +3',fi>=0&&await E(p0=>(__g86.hrS('mr').p||0)-p0===3,p0));ok('ตอบกลับขึ้น',await on());ok('ตอบกลับ: ไม่มีไทยหลุด',await noThai());
+ok('หัวข้อโปรด: หัวใจ +1 (ทัก +2 ไปแล้ว)',fi>=0&&await E(p0=>(__g86.hrS('mr').p||0)-p0===1,p0));ok('ตอบกลับขึ้น',await on());ok('ตอบกลับ: ไม่มีไทยหลุด',await noThai());
 await p.screenshot({path:`${OUT}/${LANG}-2-reply.png`});
 await closeAll(3);ok('คุยแล้ววันนี้',await E(()=>__g86.hrS('mr').t===__g2.dayIdx?true:__g86.hrS('mr').t!=null));
 // ซุบซิบ
