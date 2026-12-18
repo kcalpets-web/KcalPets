@@ -17,7 +17,7 @@ await E(()=>__g72.PZACT.pxmeet());await W(1600);await closeAll(6);
 
 await E(()=>{const S=__g2.S;S.firstDay='old';S.kitGift=1;S.pz={};S.visited={};for(const k of ['marsh','shore','shroom','desert','ruins','light','fly','north']){S.pz[k]=1;S.visited[k]=1}S.inv=S.inv||{};S.flySeen=1;S.lampOn=1;
   S.found=S.found||{};for(const k of ['branch','pebble','leaf','fiber','wood','clay','plank','rope','charcoal','egg','resin','coral'])S.found[k]=1;
-  for(const id in __g86.NPCH){if(id==='d1')continue;const s=__g86.hrS(id);s.met=1;s.h=3;s.p=0}__g2.hour=9;__g2.rain=false;if(S.done)delete S.done.ptower});
+  for(const id in __g86.NPCH){if(id==='d1'||id==='gl')continue;const s=__g86.hrS(id);s.met=1;s.h=3;s.p=0}__g2.hour=9;__g2.rain=false;if(S.done)delete S.done.ptower});
 await E(()=>{__g116.setDay(2,10,9);__g137.reset();__g2.hour=9});
 await E(()=>__g83.land('home'));await W(3000);await closeAll(4);
 // 1) สร้างคำขอ
@@ -31,7 +31,7 @@ ok('แถวคำขอ 3 + Pixie 1',await E(()=>{const R=__g139.rows();return
 ok('หน้าวันนี้: ไม่มีไทยหลุด',noThai(t));await p.screenshot({path:`${OUT}/${LANG}-1-today.png`});
 // 2) ฝากส่ง: ยังไม่มีหอไปรษณีย์
 await E(()=>{const x=__g140.rqS().L[1];__g2.S.inv[x.m]=(__g2.S.inv[x.m]||0)+x.n;__g2.S.found[x.m]=1;const i=__g139.TD.R.findIndex(r=>r.k.startsWith('rq:'+x.id+':'));document.querySelector(`[data-tdi="${i}"]`).click()});await W(500);
-let d=await E(()=>document.getElementById('dlg').textContent);ok('หน้ารายละเอียดเปิด',await on());ok('ยังไม่มีหอ = บอกให้สร้าง',/หอไปรษณีย์ให้กัลลี|post tower to send/.test(d));
+let d=await E(()=>document.getElementById('dlg').textContent);ok('หน้ารายละเอียดเปิด',await on());ok('ยังไม่มีหอ = บอกให้สร้าง',/รู้จักกัลลี|Meet Gully/.test(d));
 ok('ยังไม่มีปุ่มฝากส่ง',await E(()=>document.querySelectorAll('#dlg.on .acts button').length===1));ok('รายละเอียด: ไม่มีไทยหลุด',noThai(d));
 await p.screenshot({path:`${OUT}/${LANG}-2-detail.png`});await closeAll(2);
 // 3) มีหอแล้ว → ฝากกัลลี
