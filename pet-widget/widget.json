@@ -1,1 +1,26 @@
-{"skill": "ac03dee0.0e94620c", "harness": "1.1", "name": "โมจิ สัตว์จิ๋ว", "prompt": "เกมเลี้ยงสัตว์จิ๋วบน widget: สัตว์จิ๋วที่หิว เบื่อ และเลอะตามเวลา ให้ข้าว เล่น อาบน้ำ แล้วมันโตตามวันที่ดูแล", "look": {"level": 4, "style": "Pet in a window", "idea": "สัตว์จิ๋วที่ต้องการข้าว ของเล่น และอาบน้ำ", "hero": "the pixel pet in a round window, its face shows its mood", "archetype": "level", "palette": "near-black ground, white pixel pet, peach accent bars", "type": "rounded"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": 90}]}
+{
+ "skill": "8c08d1b6.1d6deecb",
+ "harness": "1.1",
+ "name": "สัตว์จิ๋ว Luthonia",
+ "prompt": "เกมเลี้ยงสัตว์จิ๋วบน widget: สัตว์จิ๋วที่หิว เบื่อ และเลอะตามเวลา ให้ข้าว เล่น อาบน้ำ แล้วมันโตตามวันที่ดูแล · ตัวละครแบบ Luthonia: ฟักออกมาสุ่ม 1 ใน 8 ตัว (ชิบะ ลูกไก่ กระต่าย แมว แพนด้า กบ หมู เพนกวิน) และสุ่มธาตุ (ไฟ น้ำแข็ง ไม้ ดิน สายฟ้า น้ำ)",
+ "look": {
+  "level": 4,
+  "style": "Pet in a window",
+  "idea": "สัตว์จิ๋วที่ต้องการข้าว ของเล่น และอาบน้ำ",
+  "hero": "a Luthonia pixel pet in full color in a round window; its mood shows by word and a badge",
+  "archetype": "level",
+  "palette": "near-black ground, white ink, the accent is the color of the pet's element",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 90
+  }
+ ]
+}
