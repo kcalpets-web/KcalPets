@@ -40,10 +40,10 @@ await E(()=>__g140.rqDlg(1));await W(400);ok('มีปุ่มฝากกั�
 await p.click('#dlg.on .acts button:first-child');await W(500);
 ok('ฝากแล้ว: ของถูกหัก + จดไว้',await E(()=>{const r=__g140.rqS(),x=r.L[1];return !!x.mail&&r.mail.length===1&&(__g2.S.inv[x.m]||0)===0}));
 // 4) ส่งเองที่หน้าคุย
-const x0=L0[0];const h0=await E(id=>__g86.hrS(id).p||0,x0.id);
+const x0=L0[0];let h0;
 await E(x=>{__g2.S.inv[x.m]=(__g2.S.inv[x.m]||0)+x.n+1;__g2.S.found[x.m]=1},x0);
 await E(()=>closeSheet());await W(300);
-await E(id=>__g106.open(id),x0.id);await W(500);
+await E(id=>__g106.open(id),x0.id);await W(500);h0=await E(id=>__g86.hrS(id).p||0,x0.id);
 ok('หน้าคุยมีแถวคำขอ',await E(()=>!!document.querySelector('#dlg [data-rq].go')));
 d=await E(()=>document.getElementById('dlg').textContent);ok('หน้าคุย: ไม่มีไทยหลุด',noThai(d));
 await p.screenshot({path:`${OUT}/${LANG}-3-talk.png`});
