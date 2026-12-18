@@ -98,26 +98,30 @@ const say = (ctx, w) => { ctx.state.say = w; ctx.state.sayAt = ctx.now; };
 const care = (ctx, n) => { const s = ctx.state, p = ensure(ctx), c = raw(p, ctx.now, n);
   if (ctx.now < readyAt(p, n)) return say(ctx, "รอแป๊บ!");
   if (c > 3.5) return say(ctx, p.st ? n.full : "อุ่นพอแล้ว");
-  if (n.k === "fun") { const f = raw(p, ctx.now, NEEDS[0]); if (f < 0.5) return say(ctx, "หิวข้าว!"); p.lv.food = Math.max(0, f - 0.25); p.at.food = ctx.now; s.hop = s.hop ? 0 : 1; }
+  if (n.k === "fun") { const f = raw(p, ctx.now, NEEDS[0]); if (f < 0.5) return say(ctx, "หิวข้าว!"); p.lv.food = Math.max(0, f - 0.25); p.at.food = ctx.now; }
   const d = dayOf(ctx.now, ctx.timeZone);
   p.exp = Math.min(999, p.exp + 1 + (c < 2 ? 1 : 0) + (p.days[d] ? 0 : 1));   // ดูแลตอนน้องต้องการ และครั้งแรกของวัน ได้ EXP เพิ่ม
   p.lv[n.k] = Math.min(4, c + 1.5); p.at[n.k] = ctx.now; p.last[n.k] = ctx.now; p.days[d] = (p.days[d] || 0) + 1;
   const keys = Object.keys(p.days).map(Number).sort((a, b) => a - b); if (keys.length > 60) delete p.days[keys[0]];
-  say(ctx, p.st ? n.yum : "ไข่ขยับ!"); };
+  wiggle(s); say(ctx, p.st ? n.yum : "ไข่ขยับ!"); };
 // ย้ายตัวหลัก: ตัวที่เข้ากระเป๋าไม่หิว (เวลาหยุดเดิน) จนกว่าจะออกมาอีก
+const wiggle = s => { s.hop = 1; s.wig = ((s.wig || 0) + 1) % 1000; };   // ดุ๊กดิ๊กหลังแตะ: กระโดดเอียงสลับซ้ายขวา
+// ท่าตอนว่าง: เปลี่ยนทุกครั้งที่ timeline พลิกภาพ (ราว 20 นาทีในชั่วโมงแรกๆ · widget ขยับต่อเนื่องไม่ได้)
+const POSES = [{ r: 0, y: 0 }, { r: -5, y: 0 }, { r: 0, y: -4 }, { r: 5, y: 0 }];
 const switchTo = (ctx, i) => { const s = ctx.state, p = s.pets[s.cur], q = s.pets[i]; p.away = ctx.now; s.cur = i;
   if (q.away) { const dt = ctx.now - q.away; for (const k in q.at) q.at[k] += dt; for (const k in q.last) q.last[k] += dt; q.away = 0; } };
 
 widget = {
   layout: 2,
-  initialState: { born: 0, lv: { food: 2, fun: 2, clean: 3 }, at: {}, days: {}, say: "", sayAt: 0, hop: 0, sp: null, el: null, nm: null, last: {}, arm: 0, pets: null, cur: 0, book: [], view: {} },
+  initialState: { born: 0, lv: { food: 2, fun: 2, clean: 3 }, at: {}, days: {}, say: "", sayAt: 0, hop: 0, wig: 0, pose: 0, sp: null, el: null, nm: null, last: {}, arm: 0, pets: null, cur: 0, book: [], view: {} },
   refreshMinutes: 360,
   leftOut: { small: ["bag", "pick", "rename"], medium: ["bag", "pick", "rename"] },
   async load(ctx) { ensure(ctx); },
   timeline(ctx) { const s = ctx.state, p = petOf(ctx), out = [], d = new Date(ctx.now), day = (n, h) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, h).getTime() + 1000;
     for (const n of NEEDS) { for (let k = 0; k < 4; k++) out.push((p.at[n.k] || ctx.now) + ((p.lv[n.k] ?? 3) - k) * n.rate + 1000); out.push(readyAt(p, n) + 1000); }
+    for (let k = 1; k <= 6; k++) out.push((Math.floor(ctx.now / (20 * MIN)) + k) * 20 * MIN + 500);
     out.push(s.sayAt + 61000, day(0, 7), day(0, 22), day(1, 0), day(1, 7), day(1, 22), day(2, 0), day(2, 7));
-    return [...new Set(out)].filter(at => at > ctx.now).sort((a, b) => a - b).slice(0, 26).map(at => ({ at, state: { hop: 0 } })); },
+    return [...new Set(out)].filter(at => at > ctx.now).sort((a, b) => a - b).slice(0, 26).map((at, i) => ({ at, state: { hop: 0, pose: i + 1 } })); },
   relevantNow(ctx) { const hr = hourOf(ctx), p = petOf(ctx); return hr >= 7 && hr < 22 && (canEvolve(p) || NEEDS.some(n => lvl(p, ctx.now, n) < 2)); },
   actions: {
     feed(ctx) { care(ctx, NEEDS[0]); },
@@ -126,11 +130,11 @@ widget = {
     evolve(ctx) { const s = ctx.state, p = ensure(ctx); if (!canEvolve(p)) return;   // แตะแล้วร่างใหม่จึงเผย
       p.st++; if (p.st === 2) p.sp = rnd(PETS.length);
       if (p.st === 3 && !s.book.includes(p.el * 8 + p.sp)) s.book.push(p.el * 8 + p.sp);
-      s.hop = 1; say(ctx, ["", "ฟักแล้ว!", "โตแล้ว!", "แปลงร่าง!"][p.st]); },
+      wiggle(s); say(ctx, ["", "ฟักแล้ว!", "โตแล้ว!", "แปลงร่าง!"][p.st]); },
     newEgg(ctx) { const s = ctx.state, p = ensure(ctx); if (p.st < 3 || s.pets.length >= MAXP) return;   // ร่างสมบูรณ์เข้ากระเป๋า แล้วฟักใบใหม่
-      s.pets.push(newPet(ctx.now)); switchTo(ctx, s.pets.length - 1); s.view[ctx.family] = 0; say(ctx, "ไข่ใบใหม่!"); },
+      s.pets.push(newPet(ctx.now)); switchTo(ctx, s.pets.length - 1); s.view[ctx.family] = 0; wiggle(s); say(ctx, "ไข่ใบใหม่!"); },
     pick(ctx, args) { const s = ctx.state; ensure(ctx); const i = args?.i; if (!(i >= 0 && i < s.pets.length) || i === s.cur) return;
-      switchTo(ctx, i); s.view[ctx.family] = 0; say(ctx, "มาแล้ว!"); },
+      switchTo(ctx, i); s.view[ctx.family] = 0; wiggle(s); say(ctx, "มาแล้ว!"); },
     rename(ctx) { const p = ensure(ctx); let n = rnd(NAMES.length); if (n === p.nm) n = (n + 1) % NAMES.length; p.nm = n; },
     bag(ctx) { const s = ctx.state; ensure(ctx); s.view[ctx.family] = s.view[ctx.family] ? 0 : 1; },
     // เวอร์ชันก่อนมีปุ่มฟักใหม่แบบล้างตัวเดิม: ตอนนี้ใช้ newEgg แทน
@@ -144,7 +148,8 @@ widget = {
     const today = dayOf(ctx.now, ctx.timeZone), age = today - dayOf(p.born || ctx.now, ctx.timeZone) + 1, cared = Object.keys(p.days).length;
     const clock = ms => formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", hour12: ctx.units.hours === 12, timeZone: ctx.timeZone }).format(new Date(ms));
     const root = { ...base, tint: AC, design: "rounded" }, w = W - 40, h = H - 40;
-    const petIn = (pw, ph) => ZStack({ align: "bottom", width: pw, height: ph }, sprite(p, pw, ph, { opacity: mood === "sleep" ? 0.55 : 1, offset: { x: 0, y: s.hop ? -6 : 0 } }));
+    const pose = mood === "sleep" ? { r: 0, y: 0 } : s.hop && fresh ? { r: s.wig % 2 ? -10 : 10, y: -8 } : POSES[(s.pose || 0) % 4];
+    const petIn = (pw, ph) => ZStack({ align: "bottom", width: pw, height: ph }, sprite(p, pw, ph, { opacity: mood === "sleep" ? 0.55 : 1, offset: { x: 0, y: pose.y }, rotation: pose.r, animation: { curve: "bouncy", duration: 0.6, value: pose.r * 100 + pose.y + (s.wig || 0) * 7 } }));
     const badge = () => (BADGE[mood] ? Icon(BADGE[mood], { font: 17, style: "fill", color: AC, label: word }) : null);
     const bar = (v, bw, bh = 8) => ZStack({ align: "leading", width: bw, height: bh }, Capsule({ fill: { color: INK, opacity: 0.18 }, width: bw, height: bh }), Capsule({ fill: AC, width: Math.max(bh, bw * v / 4), height: bh, hidden: v <= 0 }));
     const cool = n => ctx.now < readyAt(p, n), wait = (n, font, o = {}) => Text({ timerInterval: [p.last[n.k], readyAt(p, n)], countsDown: true, font, color: { color: INK, opacity: 0.7 }, monospacedDigit: true, fixedSize: true, ...o });
