@@ -35,7 +35,7 @@ ok('รางวัลถัดไปหมุนเป็นแบบต่อ�
 ok('ครั้งที่ 8 ไม่ได้ซ้ำในสัปดาห์เดียว',await E(()=>{const r=__g140.rqS();__g140.force();const i=r.L.findIndex(x=>!x.done&&!x.mail);if(i<0)return true;const x=r.L[i];__g2.S.inv[x.m]=(__g2.S.inv[x.m]||0)+x.n;const w0=r.wr;__g140.rqGive(i);return r.wr===w0}));
 await W(500);await closeAll(3);
 // 2) สมุด: แท็บคำขอ + แถวรางวัล
-await E(()=>{const r=__g140.rqS();r.by=r.by||{};const ids=Object.keys(__g86.NPCH);ids.slice(0,Math.ceil(ids.length/4)+1).forEach(id=>r.by[id]=3);__g2.save&&__g2.save()});
+await E(()=>{const r=__g140.rqS();r.by=r.by||{};const ids=Object.keys(__g86.NPCH);ids.slice(0,Math.ceil(ids.length/4)+1).forEach(id=>r.by[id]=3);__g131.colCheck()});
 await E(()=>__g2.openSheet('book'));await W(300);await p.click('#shbody [data-tab="req"]');await W(400);
 let t=await body();ok('สมุดมีแท็บคำขอ + การ์ดเพื่อน',/3 \/ 3/.test(t));ok('แท็บคำขอ: ไม่มีไทยหลุด',noThai(t));await p.screenshot({path:`${OUT}/${LANG}-2-book.png`});
 await p.click('#shbody [data-tab="rew"]');await W(400);t=await body();
