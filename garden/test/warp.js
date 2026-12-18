@@ -1,0 +1,43 @@
+// สวนจิ๋ว v2 · ทดสอบหินวาร์ป (a144)
+// ใช้: NODE_PATH=$(npm root -g) node garden/test/warp.js [th|en] [โฟลเดอร์ภาพ]
+const {chromium}=require('playwright');const path=require('path'),fs=require('fs');
+const LANG=process.argv[2]||'th',OUT=process.argv[3]||'/tmp/warp',URL='file://'+path.resolve(__dirname,'../v2/index.html');fs.mkdirSync(OUT,{recursive:true});
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));const E=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
+const R=[];const ok=(n,c)=>R.push((c?'✓ ':'✗ ')+n);
+const on=()=>E(()=>document.getElementById('dlg').classList.contains('on'));
+const closeAll=async n=>{for(let k=0;k<(n||8);k++){if(await on()){await p.click('#dlg.on .acts button:last-child');await W(250)}else await W(120)}};
+const txt=()=>E(()=>document.getElementById('dlg').textContent);
+const noThai=async()=>LANG!=='en'||!/[\u0E00-\u0E7F]/.test(await txt());
+await p.goto(URL);await W(1500);
+await p.click(`[data-nl="${LANG}"]`);await W(300);await p.click('[data-nv="next"]');await W(400);await p.fill('#pname','Mochi');await p.click('[data-nv="go"]');await W(800);
+await E(()=>__g72.introEnd());await W(1200);await p.click('#prnd');await W(600);await p.click('#pdone');await W(400);await p.click('#dlg.on .acts button:last-child');await W(2500);
+await E(()=>__g72.PZACT.pxmeet());await W(1600);await closeAll(6);
+await E(()=>{const S=__g2.S;S.firstDay='old';S.kitGift=1;S.pz={};S.visited={};for(const k of ['marsh','shore','shroom','desert','ruins','light','fly','north']){S.pz[k]=1;S.visited[k]=1}__g85.spS().nd=99999;S.inv=S.inv||{};S.flySeen=1;__g2.hour=10;__g2.rain=false});
+const noThaiS=async()=>LANG!=='en'||!/[\u0E00-\u0E7F]/.test(await txt());
+ok('สูตรหินแม่ยังซ่อน',await E(()=>__g144.rec().hide===true));
+await E(()=>__g83.land('marsh'));await W(2800);await closeAll(4);await E(()=>{try{closeSheet()}catch(e){}});await W(300);
+ok('เกาะมีหินวาร์ป',await E(()=>__g144.at()===__g144.O_WISL));
+await p.screenshot({path:`${OUT}/${LANG}-1-asleep.png`});
+await E(()=>{const p=__g144.wpS().pos.marsh;__g61.gt(p[0],p[1])});await W(4500);
+ok('แตะแล้วหินตื่น',await on()&&await E(()=>__g144.wpS().on.marsh===1));ok('ตื่น: ไม่มีไทยหลุด',await noThaiS());
+await p.screenshot({path:`${OUT}/${LANG}-2-woke.png`});
+await closeAll(2);await E(()=>{try{closeSheet()}catch(e){}});await W(400);await p.screenshot({path:`${OUT}/${LANG}-3-awake.png`});
+ok('สูตรหินแม่โผล่',await E(()=>__g144.rec().hide===false));
+await E(()=>{const p=__g144.wpS().pos.marsh;__g61.gt(p[0],p[1])});await W(1500);
+ok('ยังไม่มีหินแม่: บอกให้สร้าง',await on()&&/หินแม่|home stone/.test(await txt()));await closeAll(2);
+// กลับบ้าน วางหินแม่ แล้ววาร์ป
+await E(()=>__g83.land('home'));await W(2800);await closeAll(4);await E(()=>{try{closeSheet()}catch(e){}});await W(300);
+await E(()=>{__g144.put(1,-1)});await W(300);
+await E(()=>{const P=__g141.pos();__g61.gt(P[0]+1,P[1]-1)});await W(1500);
+ok('แตะหินแม่: รายการเกาะ',await on()&&await E(()=>!!document.querySelector('#dlg [data-wp="marsh"].go')&&!!document.querySelector('#dlg [data-wp="north"].dn')));ok('หินแม่: ไม่มีไทยหลุด',await noThaiS());
+await p.screenshot({path:`${OUT}/${LANG}-4-home.png`});
+await E(()=>document.querySelector('#dlg [data-wp="marsh"]').click());await W(3000);
+ok('วาร์ปไปเกาะ + เรือตามมา',await E(()=>__g144.scn()==='marsh'&&__g2.S.boatAt==='marsh'));
+await closeAll(2);await E(()=>{try{closeSheet()}catch(e){}});await W(300);await p.screenshot({path:`${OUT}/${LANG}-5-arrive.png`});
+await E(()=>{const p=__g144.wpS().pos.marsh;__g61.gt(p[0],p[1])});await W(1800);
+ok('หินเกาะ: ถามวาร์ปกลับ',await on()&&/กลับบ้าน|Warp home/.test(await txt()));ok('ถามกลับ: ไม่มีไทยหลุด',await noThaiS());
+await p.click('#dlg.on .acts button:last-child');await W(3000);
+ok('วาร์ปกลับบ้าน',await E(()=>__g144.scn()==='home'&&__g2.S.boatAt==='home'));
+ok('ไม่มี error',errs.length===0);if(errs.length)console.log(errs.slice(0,5).join('\n'));
+console.log(R.join('\n'));await b.close();process.exit(R.some(x=>x[0]==='✗')?1:0)})();
