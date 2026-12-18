@@ -1,0 +1,121 @@
+import json
+PAL={'k':'#4a3428','w':'#fff8ef','g':'#6cc36b','G':'#3f8f4a','l':'#a6e07a','b':'#a8744c','B':'#6e4a32','n':'#d9a86c','r':'#ef5b63','R':'#b33845','o':'#f59a3c','O':'#c96f22','y':'#ffd75e','Y':'#e0a92e','p':'#ffa6c4','P':'#e06c96','u':'#b48ae6','U':'#7350b0','c':'#79cff2','C':'#3d86c6','s':'#c9c2b6','S':'#8a8378','m':'#fde9c9','e':'#2b2230','h':'#fff4c2','q':'#f7cfa6','Q':'#e3a982'}
+A={}
+A['sign']=[
+".......k.k.......",
+"......krkrk......",
+"......krrrk......",
+".......krk.......",
+"........k........",
+".......kbBk......",
+".....kkkkkkkkkk..",
+".....krwrrrrrrrk.",
+".....kRRRRRRRRRRk",
+".....kRRRRRRRRRk.",
+".....kkkkkkkkkk..",
+".......kbBk......",
+"..kkkkkkkkkk.....",
+".kccwccccccck....",
+"kCCCCCCCCCCCk....",
+".kCCCCCCCCCCk....",
+"..kkkkkkkkkk.....",
+".......kbBk......",
+".....kkkkkkkkk...",
+".....kyhyyyyyyyk.",
+".....kYYYYYYYYYYk",
+".....kYYYYYYYYYk.",
+".....kkkkkkkkkk..",
+".......kbBk......",
+".......kbBk......",
+"....g.kbbBBk.g...",
+"...kgGknbbBkGgk..",
+"....kkkkkkkkkk...",
+]
+A['arch']=[
+"......kkkkkkkkkk......",
+"....kkgplgGgplgGkk....",
+"...kgGlgPgygGlpgGlk...",
+"..kglpGgkkkkkkkkgPlgk.",
+".kGgyYkk........kkgygk",
+".kglgk............kGlk",
+"kgPpgk............kpPgk",
+"kgGlbk............kblGk",
+"kbnbBk............kbnBk",
+"kgyYbk............kbyYk",
+"kbnbBk............kbnBk",
+"kglGbk............kbglk",
+"kbnbBk............kbnBk",
+"kpPgbk............kbgpk",
+"kbnbBk............kbnBk",
+"kbnbBk............kbnBk",
+"kgylbk............kblyk",
+"kbnbBk............kbnBk",
+"kbnbBk............kbnBk",
+"kbnbBk............kbnBk",
+"kBBBBk............kBBBk",
+"kkkkkk............kkkkk",
+]
+A['gifts']=[
+"......kk.kk......",
+".....kPpkpPk.....",
+"......kkPkk......",
+"....kkkkPkkkk....",
+"....kuwuPuuuk....",
+"....kuuuPuuuk....",
+"....kPPPPPPPk....",
+"....kUUUPUUUk....",
+"..kkkkkkkkkkkkk..",
+"..kcwcccrccccck..",
+"..kcccccrccccck..",
+"..krrrrrrrrrrrk..",
+"..kCCCCCrCCCCCk..",
+"kkkkkkkkkkkkkkkkk",
+"kyhyyyyykyyyyhyyk",
+"kyyyyyyykyyyyyyyk",
+"kGGGGGGGkGGGGGGGk",
+"kyyyyyyykYYYYYYYk",
+"kYYYYYYYkYYYYYYYk",
+"kkkkkkkkkkkkkkkkk",
+]
+A['lant']=[
+"..kk...............",
+".kbBkkkkkkkkkkkkk..",
+".kbBk...k.....k..k.",
+".kbBk..kRk...kYk.k.",
+".kbBk.krrrk.kyyYkk.",
+".kbBk.krwrk.kyhYk..",
+".kbBk.krrRk.kyyYk..",
+".kbBk..kRk...kYk...",
+".kbBk...k.....k....",
+".kbBk..........k...",
+".kbBk.........kPk..",
+".kbBk........kppPk.",
+".kbBk........kpwPk.",
+".kbBk........kppPk.",
+".kbBk.........kPk..",
+".kbBk..........k...",
+".kbBk..............",
+".kbBk..............",
+".kbBk..............",
+".kbBk..............",
+".kbBk..............",
+"gkbBkg.............",
+"kbbBBk.............",
+"kkkkkk.............",
+]
+for k,v in A.items():
+  w=max(len(r) for r in v);A[k]=[r.ljust(w,'.') for r in v]
+json.dump(A,open('art.json','w'))
+from PIL import Image
+S=6;names=['sign','arch','gifts','lant']
+W=sum(len(A[n][0])+8 for n in names)+8;H=max(len(A[n]) for n in names)+10
+im=Image.new('RGB',(W*S,H*S),'#5aa35a')
+x0=8
+for n in names:
+  v=A[n];h=len(v);y0=H-4-h
+  for y,r in enumerate(v):
+    for x,ch in enumerate(r):
+      if ch!='.':
+        c=PAL[ch];im.paste(c,((x0+x)*S,(y0+y)*S,(x0+x+1)*S,(y0+y+1)*S))
+  x0+=len(v[0])+8
+im.save('raw.png')
