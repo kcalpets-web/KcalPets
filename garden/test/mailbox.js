@@ -30,7 +30,7 @@ let d=await E(()=>document.getElementById('dlg').textContent);
 ok('รู้จักกัลลีแล้วขึ้นหน้าต่างตู้',await on()&&/กัลลี|Gully/.test(d));ok('ตู้: ไม่มีไทยหลุด',noThai(d));
 ok('ได้ตู้ 1 ใบ + ฝากส่งได้',await E(()=>(__g2.S.kit||{}).mbox===1&&__g140.postOK()));
 await p.screenshot({path:`${OUT}/${LANG}-1-gift.png`});
-await p.click('#dlg.on .acts button:first-child');await W(400);
+await p.click('#dlg.on .acts button:last-child');await W(400);
 // 3) วางตู้ แตะตู้ แล้วฝากของ
 await E(()=>__g142.put(1,-1));await W(300);
 const x0=await E(()=>{const r=__g140.rqS();r.L.forEach(x=>{x.done=0;x.mail=0});const x=r.L[0];__g2.S.inv[x.m]=(__g2.S.inv[x.m]||0)+x.n;__g2.S.found[x.m]=1;return {...x,p:__g86.hrS(x.id).p||0}});
