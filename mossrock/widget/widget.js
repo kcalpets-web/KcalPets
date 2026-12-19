@@ -1,6 +1,7 @@
-// พืชบนหิน: รดน้ำวันละครั้ง ต้นไม้โตทีละขั้น ปล่อยแห้ง 4 วันแล้วตาย
+// มอสบนหิน (วิดเจ็ต): มอสบนหินในโหลปิดฝา · ความชื้นลดตามเวลา (ปิดฝาช้า เปิดฝาเร็ว) · พ่นน้ำเพิ่มความชื้น
+// ชื้น 35–95% มอสโต · แห้งจัด 24 ชม. มอสหลับ (ไม่ตาย) · ชื้นพอ 12 ชม. ตื่น · ตัวเลขเดียวกับเกม mossrock/src/sim.js
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" }, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
-const DAY = 86400000;
+const DAY = 86400000, H = 3600000;
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
 const dayOf = (when, zone) => {
@@ -11,137 +12,127 @@ const dayOf = (when, zone) => {
   for (const { type, value } of formatOf("en-US", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date)) p[type] = +value;
   return dayAt(p.year, p.month, p.day);
 };
-const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));
-const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
 
+// กติกา (จาก sim.js)
+const STAGES = ["สปอร์", "มอสจิ๋ว", "มอสแตกกอ", "มอสแผ่", "ก้านสปอร์", "พรมมอส"], STEPS = [0, 1, 3, 7, 14, 21];
+const DRY_CLOSED = 0.009, DRY_OPEN = 0.045, RATE = 0.9, SOGGY = 0.95, OK = 0.35, THIRSTY = 0.2, DRY = 0.08, DORMANT_AFTER = 24, WAKE = 12, PUFF = 0.2;
+const fresh = now => ({ t: now, moist: 0.7, lid: true, g: 0, dryH: 0, dormant: false, wake: 0 });
+const stepM = (r, dt) => {
+  r.moist = Math.max(0, r.moist - (r.lid ? DRY_CLOSED : DRY_OPEN) * dt);
+  const m = r.moist;
+  if (m < DRY) { r.dryH += dt; if (r.dryH >= DORMANT_AFTER && !r.dormant) { r.dormant = true; r.wake = WAKE; } } else if (m >= THIRSTY) r.dryH = 0;
+  if (r.dormant) { if (m >= OK) { r.wake -= dt; if (r.wake <= 0) { r.dormant = false; r.wake = 0; } } return; }
+  if (m >= OK && m <= SOGGY) r.g += dt / 24 * RATE;
+};
+const adv = (m, now) => { const r = { ...m }; let left = Math.min(Math.max(0, (now - r.t) / H), 60 * 24); while (left > 0) { const d = Math.min(1, left); stepM(r, d); left -= d; } r.t = now; return r; };
+const condOf = r => r.dormant ? (r.moist >= OK ? "waking" : "dormant") : r.moist > SOGGY ? "soggy" : r.moist < THIRSTY ? "wilt" : r.moist < OK ? "thirsty" : "fresh";
+const WORD = { fresh: "สดชื่น", thirsty: "เริ่มหิวน้ำ", wilt: "เริ่มเหี่ยว", dormant: "หลับอยู่", waking: "กำลังตื่น", soggy: "แฉะเกินไป" };
+const HINT = { fresh: "ชื้นพอดี มอสกำลังโต", thirsty: "ใกล้แห้งแล้ว พ่นน้ำได้", wilt: "แห้งแล้ว พ่นน้ำเลย", dormant: "แห้งนานจนหลับ พ่นน้ำปลุก", waking: "ชื้นพอแล้ว รอตื่น", soggy: "น้ำมากไป เปิดฝาระบาย" };
+const info = ctx => {
+  const m = adv(ctx.state.moss || fresh(ctx.now), ctx.now), c = condOf(m);
+  let st = 0; STEPS.forEach((d, k) => { if (m.g >= d) st = k; });
+  return { m, c, st, pct: Math.round(m.moist * 100), today: dayOf(ctx.now, ctx.timeZone), days: ctx.state.mist || [] };
+};
+
+// สี
 const P = (light, dark) => ({ light, dark });
-const GROUND = P("#DDEFF5", "#13252B"), INK = P("#0E2A33", "#E4F3F7"), GRAY = P("#0E2A33B3", "#E4F3F7B3"), MUTED = P("#0E2A339E", "#E4F3F78C");
-const LEAF = P("#2E7D46", "#7FD69A"), WATER = P("#1F6FB2", "#7CC4F0"), STONE = P("#97A6AB", "#5E6F75"), MOSS = P("#6E9E62", "#4E7A4F");
-const OLIVE = P("#8C8A2E", "#B8B45A"), BROWN = P("#8B6B4A", "#A88763"), PINK = P("#D2456F", "#FF8FB0"), SUN = "#F2B705";
-const TRACK = { color: INK, opacity: 0.18 };
-const STAGES = ["เมล็ด", "ต้นอ่อน", "ต้นกล้า", "พุ่มเล็ก", "ออกตูม", "ออกดอก"], STEPS = [0, 1, 3, 7, 14, 21];
-const MOODS = ["สดชื่น", "หิวน้ำ", "เริ่มเหี่ยว", "แห้งตาย"];
+const GROUND = P("#E4ECE6", "#16201A"), INK = P("#18261F", "#E6EFE8"), GRAY = P("#18261FB3", "#E6EFE8B3"), MUTED = P("#18261F9E", "#E6EFE88C");
+const ACCENT = P("#3F6E2C", "#8FCB6A"), WATER = P("#2D6FA3", "#7CC4F0"), TRACK = { color: INK, opacity: 0.16 };
+const GLASS = P("#D2E0D6", "#22322A"), RIM = P("#7F988A", "#6E8A7A"), CORK = P("#9A7048", "#A57D55"), SOIL = P("#5A4330", "#3B2C20");
+const STONE = P("#8E979A", "#6A7477"), FOG = P("#FFFFFF", "#9FB4A8"), SPORE = P("#8A3B22", "#C0603D");
+const MOSS = { fresh: P("#4A8A2C", "#6FB045"), waking: P("#6A8C3A", "#7FA352"), thirsty: P("#7F9238", "#94A64A"), wilt: P("#A39A45", "#B3A858"), dormant: P("#8A7F60", "#8F8468"), soggy: P("#2D5A2A", "#4C7F45") };
 const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
 const second = (s, font = 15, o = {}) => t(s, font, "regular", { color: GRAY, ...o });
 
-const info = ctx => {
-  const s = ctx.state, today = dayOf(ctx.now, ctx.timeZone), born = s.born || today;
-  const last = s.days.length ? s.days[s.days.length - 1] : null, watered = last === today, dry = today - (last ?? born);
-  const mood = watered ? 0 : dry <= 1 ? 1 : dry <= 3 ? 2 : 3;
-  let st = 0; for (let k = 0; k < STEPS.length; k++) if (s.n >= STEPS[k]) st = k;
-  return { s, today, born, watered, dry, mood, dead: mood === 3, st, age: today - born + 1 };
-};
-
-// ภาพ: หินหนึ่งก้อน ต้นไม้บนหิน ขนาดตามขั้น ใบตกเมื่อขาดน้ำ
-const STONE_D = [["M", 0.1, 0.95], ["C", 0.03, 0.8, 0.22, 0.63, 0.46, 0.63], ["C", 0.72, 0.62, 0.97, 0.75, 0.92, 0.92], ["Q", 0.9, 0.98, 0.8, 0.98], ["L", 0.2, 0.98], ["Q", 0.11, 0.98, 0.1, 0.95], ["Z"]];
-const MOSS_D = [["M", 0.34, 0.655], ["Q", 0.5, 0.6, 0.66, 0.655], ["Q", 0.5, 0.675, 0.34, 0.655], ["Z"]];
+// ภาพ: โหลแก้ว ฝาจุก ดิน หิน โดมมอส ไอน้ำบนกระจก
+const rr = (x0, y0, x1, y1, r) => [["M", x0 + r, y0], ["L", x1 - r, y0], ["Q", x1, y0, x1, y0 + r], ["L", x1, y1 - r], ["Q", x1, y1, x1 - r, y1], ["L", x0 + r, y1], ["Q", x0, y1, x0, y1 - r], ["L", x0, y0 + r], ["Q", x0, y0, x0 + r, y0], ["Z"]];
 const dot = (x, y, r) => [["M", x + r, y], ["A", x, y, r, 0, 360], ["Z"]];
-const art = (i, d) => {
-  const wilt = i.mood >= 2, leafC = i.dead ? BROWN : wilt ? OLIVE : LEAF, st = i.st, paint = (dd, fill) => Path({ d: dd, width: d, height: d, fill });
-  const parts = [paint(STONE_D, STONE), paint(MOSS_D, MOSS)];
-  if (st === 0) parts.push(paint(dot(0.5, 0.625, 0.035), BROWN));
-  else {
-    const L = [0, 0.13, 0.23, 0.34, 0.43, 0.48][st], bx = 0.5, by = 0.645, bend = i.dead ? 0.18 : wilt ? 0.1 : 0;
-    const tx = bx + bend, ty = by - L + bend * 0.7;
-    parts.push(Path({ d: [["M", bx, by], ["Q", bx, (by + ty) / 2, tx, ty]], width: d, height: d, stroke: leafC, lineWidth: Math.max(2, d * 0.028), lineCap: "round" }));
-    const pairs = Math.min(st, 3), leaves = [];
-    for (let k = 0; k < pairs; k++) {
-      const u = pairs === 1 ? 1 : 0.35 + 0.6 * k / (pairs - 1), px = bx + bend * u * u, py = by - (by - ty) * u, sz = (0.08 + 0.025 * st) * (1 - 0.2 * k / pairs);
-      for (const dir of [-1, 1]) leaves.push(...(wilt
-        ? [["M", px, py], ["Q", px + dir * sz * 0.55, py - sz * 0.1, px + dir * sz * 0.85, py + sz * 0.45], ["Q", px + dir * sz * 0.3, py + sz * 0.35, px, py], ["Z"]]
-        : [["M", px, py], ["Q", px + dir * sz * 0.3, py - sz * 0.55, px + dir * sz, py - sz * 0.4], ["Q", px + dir * sz * 0.7, py + sz * 0.05, px, py], ["Z"]]));
-    }
-    parts.push(paint(leaves, leafC));
-    if (!i.dead && st === 4) parts.push(paint(dot(tx, ty - 0.035, 0.04), PINK));
-    if (!i.dead && st === 5) {
-      const cx = tx, cy = ty - 0.06, petals = [];
-      for (let k = 0; k < 5; k++) { const a = (k * 72 - 90) * Math.PI / 180; petals.push(...dot(cx + Math.cos(a) * 0.05, cy + Math.sin(a) * 0.05, 0.04)); }
-      parts.push(paint(petals, PINK), paint(dot(cx, cy, 0.03), SUN));
-    }
-  }
-  return ZStack({ width: d, height: d, label: STAGES[st] + " บนหิน, " + MOODS[i.mood] }, parts);
+const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const JAR = rr(0.17, 0.24, 0.83, 0.96, 0.12), NECK = rr(0.3, 0.17, 0.7, 0.26, 0.03);
+const jar = (i, d) => {
+  const p = (dd, fill, o = {}) => Path({ d: dd, width: d, height: d, fill, ...o }), k = Math.min(1, i.m.g / 21), parts = [];
+  parts.push(p(JAR, GLASS), p(NECK, GLASS), p(rr(0.2, 0.84, 0.8, 0.93, 0.08), SOIL));
+  const rw = 0.2, ry = 0.84, mw = 0.08 + 0.15 * Math.sqrt(k), mh = 0.03 + 0.11 * k;
+  parts.push(p([["M", 0.5 - rw, ry], ["C", 0.5 - rw, ry - 0.17, 0.5 + rw, ry - 0.17, 0.5 + rw, ry], ["Z"]], STONE));
+  const top = ry - 0.125;
+  if (i.st >= 4) { const sp = [], ln = []; const rnd = dice(7); for (let n = 0; n < (i.st === 5 ? 7 : 4); n++) { const x = 0.5 + (rnd() - 0.5) * mw * 1.5, y0 = top - mh * 0.7, y1 = y0 - 0.07 - rnd() * 0.04; ln.push(["M", x, y0], ["L", x + 0.01, y1]); sp.push(...dot(x + 0.01, y1, 0.016)); }
+    parts.push(Path({ d: ln, width: d, height: d, stroke: SPORE, lineWidth: Math.max(1, d * 0.008), lineCap: "round" }), p(sp, SPORE)); }
+  parts.push(p([["M", 0.5 - mw, top + 0.03], ["C", 0.5 - mw, top - mh * 1.3, 0.5 + mw, top - mh * 1.3, 0.5 + mw, top + 0.03], ["Z"]], MOSS[i.c]));
+  if (i.m.lid && i.m.moist > 0.45) { const rnd = dice(11), fd = [], n = Math.round((i.m.moist - 0.45) / 0.55 * 46); for (let q = 0; q < n; q++) { const x = 0.21 + rnd() * 0.58, y = 0.3 + rnd() * 0.36; fd.push(...dot(x, y, 0.008 + rnd() * 0.01)); } parts.push(p(fd, FOG, { opacity: 0.85 })); }
+  parts.push(Path({ d: JAR, width: d, height: d, stroke: RIM, lineWidth: Math.max(1.5, d * 0.014) }));
+  parts.push(i.m.lid ? p(rr(0.32, 0.08, 0.68, 0.2, 0.03), CORK) : p(rr(0.52, 0.02, 0.88, 0.12, 0.03), CORK, { rotation: 0 }));
+  return ZStack({ width: d, height: d, label: "โหลมอส " + STAGES[i.st] + ", " + WORD[i.c] + ", ฝา" + (i.m.lid ? "ปิด" : "เปิด") }, parts);
 };
 
+// ส่วนประกอบ
 const pill = (label, color, { icon, font = 15, ...o }) => HStack({ spacing: 6, clip: "capsule", ...o }, icon ? Icon(icon, { font: 17, weight: "semibold", color }) : null, t(label, font, "semibold", { color, padding: { trailing: icon ? 4 : 0 } }));
-const main = (label, action, args, o = {}) => Button({ action, args }, pill(label, GROUND, { height: 40, padding: { horizontal: 16 }, background: INK, ...o }));
-const act = (i, h, o = {}) => i.dead ? main("ปลูกใหม่", "replant", undefined, { icon: "arrow-counter-clockwise", height: h, ...o })
-  : main(i.watered ? "รดแล้ววันนี้" : "รดน้ำ", "water", undefined, { icon: i.watered ? "check" : "drop", height: h, ...o });
-const round = (i, o = {}) => Button({ action: i.dead ? "replant" : "water", ...o },
-  Icon(i.dead ? "arrow-counter-clockwise" : i.watered ? "check" : "drop", { label: i.dead ? "ปลูกใหม่" : i.watered ? "รดแล้ววันนี้" : "รดน้ำ", font: 17, weight: "bold", style: i.dead || i.watered ? "bold" : "fill", color: GROUND, background: INK, width: 36, height: 36, clip: "circle" }));
-
-const week = (i, ctx, labels) => HStack({ spacing: 0, maxWidth: "infinity" }, Array.from({ length: 7 }, (_, k) => {
-  const day = i.today - 6 + k, has = i.s.days.includes(day), now = day === i.today;
-  return VStack({ spacing: 4, maxWidth: "infinity" },
-    labels ? t(sayDay(day, "th-TH", { weekday: "narrow" }), 13, now ? "semibold" : "regular", { color: now ? INK : MUTED }) : null,
-    Icon("drop", { font: 17, style: "fill", color: has ? WATER : TRACK, label: sayDay(day, "th-TH", { weekday: "long" }) + (has ? " รดแล้ว" : " ยังไม่รด") }));
-}));
-const stages = i => {
-  const left = STEPS[i.st + 1] - i.s.n, next = i.dead ? "แห้งตายตอนเป็น" + STAGES[i.st] : i.st >= 5 ? "ออกดอกแล้ว ดูแลต่อไป" : "ถัดไป " + STAGES[i.st + 1] + " · อีก " + left + " ครั้ง";
-  return VStack({ align: "leading", spacing: 6, maxWidth: "infinity" },
-    ZStack({ maxWidth: "infinity", height: 16, label: "ขั้นที่ " + (i.st + 1) + " จาก 6" },
-      Capsule({ fill: TRACK, height: 3, padding: { horizontal: 6 } }),
-      HStack({ spacing: 0, maxWidth: "infinity" }, STAGES.flatMap((_, k) => [k ? Spacer({ minLength: 0 }) : null, Circle({ fill: k <= i.st ? LEAF : { color: INK, opacity: 0.25 }, width: k === i.st ? 16 : 10, height: k === i.st ? 16 : 10 })]))),
-    second(next, 13));
-};
+const sprayBtn = (o = {}) => Button({ action: "spray" }, pill("พ่นน้ำ", GROUND, { icon: "drop", height: 40, padding: { horizontal: 16 }, background: INK, ...o }));
+const lidBtn = (i, o = {}) => Button({ action: "lid" }, pill(i.m.lid ? "เปิดฝา" : "ปิดฝา", INK, { height: 32, width: 76, border: { color: { color: INK, opacity: 0.25 }, width: 1 }, ...o }));
+const roundSpray = o => Button({ action: "spray", ...o }, Icon("drop", { label: "พ่นน้ำ", font: 17, style: "fill", color: GROUND, background: INK, width: 36, height: 36, clip: "circle" }));
+const meter = (i, w) => ZStack({ align: "leading", width: w, height: 8, clip: "capsule", label: "ความชื้น " + i.pct + "%" },
+  Capsule({ fill: TRACK, width: w, height: 8 }), Rectangle({ fill: i.c === "soggy" ? WATER : i.m.moist < OK ? MOSS.wilt : ACCENT, width: Math.max(4, w * i.m.moist), height: 8 }));
+const humid = (i, w, note = true) => VStack({ align: "leading", spacing: 6, width: w },
+  HStack({ spacing: 8, width: w }, second("ความชื้นในโหล", 15, LEFT), t(i.pct + "%", 15, "semibold", { monospacedDigit: true, contentTransition: "numericText" })), meter(i, w),
+  note ? second("มอสโตเมื่อชื้น 35–95% · ฝา" + (i.m.lid ? "ปิด แห้งช้า" : "เปิด แห้งเร็ว"), 13) : null);
+const nextLine = i => i.st >= 5 ? "เป็นพรมมอสเต็มหินแล้ว" : "ถัดไป " + STAGES[i.st + 1] + " · อีกราว " + Math.max(1, Math.ceil((STEPS[i.st + 1] - i.m.g) / RATE)) + " วันที่ชื้นพอ";
+const stages = i => VStack({ align: "leading", spacing: 6, maxWidth: "infinity" },
+  ZStack({ maxWidth: "infinity", height: 16, label: "ขั้นที่ " + (i.st + 1) + " จาก 6" },
+    Capsule({ fill: TRACK, height: 3, padding: { horizontal: 6 } }),
+    HStack({ spacing: 0, maxWidth: "infinity" }, STAGES.flatMap((_, k) => [k ? Spacer({ minLength: 0 }) : null, Circle({ fill: k <= i.st ? ACCENT : { color: INK, opacity: 0.25 }, width: k === i.st ? 16 : 10, height: k === i.st ? 16 : 10 })]))),
+  second(nextLine(i), 13));
 const month = (i, w) => {
-  const data = Array.from({ length: 30 }, (_, k) => { const day = i.today - 29 + k; return day < i.born ? null : i.s.days.includes(day) ? 1 : 0; });
-  return VStack({ align: "leading", spacing: 6, maxWidth: "infinity" }, second("30 วันล่าสุด · รด " + data.filter(v => v === 1).length + " วัน", 13),
-    Dots({ data, columns: 10, gap: 0.3, color: WATER, today: 29, width: w, height: w * 0.31, label: "ปฏิทินรดน้ำ 30 วัน" }));
+  const data = Array.from({ length: 30 }, (_, k) => i.days.includes(i.today - 29 + k) ? 1 : 0);
+  return VStack({ align: "leading", spacing: 6, maxWidth: "infinity" }, second("30 วันล่าสุด · พ่นน้ำ " + data.filter(v => v).length + " วัน", 13),
+    Dots({ data, columns: 10, gap: 0.3, color: WATER, today: 29, width: w, height: w * 0.31, label: "วันที่พ่นน้ำ 30 วัน" }));
 };
 
 widget = {
   layout: 2,
-  initialState: { born: 0, days: [], n: 0, best: 0, gen: 1, say: "", sayAt: 0 },
+  initialState: { moss: null, mist: [] },
   refreshMinutes: 720,
-  async load(ctx) { if (!ctx.state.born) ctx.state.born = dayOf(ctx.now, ctx.timeZone); },
+  leftOut: { small: ["lid"] },
+  async load(ctx) { ctx.state.moss = adv(ctx.state.moss || fresh(ctx.now), ctx.now); },
   timeline(ctx) {
-    const out = midnights(ctx.now), s = ctx.state;
-    if (s.say && s.sayAt + 61000 > ctx.now) out.push({ at: s.sayAt + 61000, state: {} });
-    return out.sort((a, b) => a.at - b.at);
+    const d = new Date(ctx.now), mid = [1, 2, 3].map(n => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime() + 1000);
+    return [...Array.from({ length: 26 }, (_, k) => Math.floor(ctx.now / H + k + 1) * H + 1000), ...mid].sort((a, b) => a - b).map(at => ({ at, state: {} }));
   },
   actions: {
-    water(ctx) {
-      const i = info(ctx), s = ctx.state;
-      if (!s.born) s.born = i.today;
-      if (i.dead) return;
-      if (i.watered) { s.say = "น้ำพอแล้ว"; s.sayAt = ctx.now; return; }
-      s.days = [...s.days, i.today].slice(-60); s.n += 1; s.best = Math.max(s.best, s.n); s.say = ""; s.sayAt = 0;
+    spray(ctx) {
+      const i = info(ctx), m = i.m;
+      m.moist = Math.min(1, m.moist + PUFF); ctx.state.moss = m;
+      const days = ctx.state.mist || []; if (!days.includes(i.today)) ctx.state.mist = [...days, i.today].slice(-60);
     },
-    replant(ctx) {
-      const i = info(ctx), s = ctx.state;
-      if (!i.dead) return;
-      s.born = i.today; s.days = []; s.n = 0; s.gen += 1; s.say = ""; s.sayAt = 0;
-    },
+    lid(ctx) { const m = info(ctx).m; m.lid = !m.lid; ctx.state.moss = m; },
   },
   extraWide: ctx => widget.render(ctx),
   render(ctx) {
-    const i = info(ctx), f = ctx.family, s = ctx.state, W = ctx.width;
-    const word = s.say && ctx.now - s.sayAt < 60000 && !i.dead ? s.say : MOODS[i.mood];
-    const root = { containerBackground: { linear: [GROUND, GROUND] }, tint: LEAF, color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
+    const i = info(ctx), f = ctx.family, W = ctx.width, w = W - 40;
+    const root = { containerBackground: { linear: [GROUND, GROUND] }, tint: ACCENT, color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
     if (f === "small")
       return VStack({ ...root, spacing: 4 },
         HStack({ spacing: 8, height: 40, maxWidth: "infinity" },
-          VStack({ align: "leading", spacing: 4, ...LEFT }, t(word, 15, "semibold"), second(STAGES[i.st], 13)),
-          round(i, { margin: { top: -4, trailing: -4 } })),
-        art(i, 78));
+          VStack({ align: "leading", spacing: 4, ...LEFT, padding: { top: 4 } }, t(WORD[i.c], 15, "semibold", { accentable: true }), second("ชื้น " + i.pct + "%", 13, { monospacedDigit: true })),
+          roundSpray({ margin: { top: -4, trailing: -4 } })),
+        jar(i, 78));
     if (f === "medium")
-      return HStack({ ...root, spacing: 16 }, art(i, 118),
-        VStack({ align: "leading", spacing: 8, ...FULL, frameAlign: "leading" },
-          VStack({ align: "leading", spacing: 8, padding: { top: 4 } }, second(STAGES[i.st] + " · วันที่ " + i.age, 15, { minScale: 0.8 }), t(word, 28, "bold", { accentable: true, minScale: 0.7 })),
+      return HStack({ ...root, spacing: 16 }, jar(i, 122),
+        VStack({ align: "leading", spacing: 6, ...FULL, frameAlign: "leading" },
+          second(STAGES[i.st], 15),
+          t(WORD[i.c], 28, "bold", { accentable: true, minScale: 0.7 }),
+          HStack({ spacing: 8 }, meter(i, W - 40 - 122 - 16 - 48), t(i.pct + "%", 13, "semibold", { width: 40, monospacedDigit: true, textAlign: "trailing", frameAlign: "trailing" })),
           Spacer({ minLength: 0 }),
-          act(i, 36, { width: 160, margin: { bottom: -4 } })));
-    const head = d => HStack({ spacing: 16, height: d, maxWidth: "infinity" }, art(i, d),
-      VStack({ align: "leading", spacing: 6, ...LEFT }, second(STAGES[i.st], 15), t(word, 28, "bold", { accentable: true, minScale: 0.7 }),
-        second("อายุ " + i.age + " วัน", 15), second("รดแล้ว " + s.n + " ครั้ง", 15)));
-    const button = act(i, 40, { maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 } });
+          HStack({ spacing: 8, margin: { bottom: -4 } }, sprayBtn({ height: 36, maxWidth: "infinity", padding: { horizontal: 10 }, icon: null }), lidBtn(i, { height: 36 }))));
+    const head = d => HStack({ spacing: 16, height: d, maxWidth: "infinity" }, jar(i, d),
+      VStack({ align: "leading", spacing: 6, ...LEFT }, second(STAGES[i.st], 15), t(WORD[i.c], 28, "bold", { accentable: true, minScale: 0.7 }), second(HINT[i.c], 15, { lineLimit: 2 })));
+    const buttons = HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 } }, sprayBtn({ maxWidth: "infinity" }), lidBtn(i, { height: 40, width: 88 }));
     if (f === "extraWide") {
       const col = (W - 40 - 32) / 2;
       return HStack({ ...root, spacing: 32 },
-        VStack({ spacing: 16, width: col, maxHeight: "infinity" }, head(150), Spacer({ minLength: 0 }), button),
-        VStack({ spacing: 16, width: col, maxHeight: "infinity" }, week(i, ctx, true), stages(i), Spacer({ minLength: 0 }), month(i, col)));
+        VStack({ spacing: 16, width: col, maxHeight: "infinity" }, head(150), Spacer({ minLength: 0 }), buttons),
+        VStack({ spacing: 16, width: col, maxHeight: "infinity", padding: { top: 4 } }, humid(i, col), stages(i), Spacer({ minLength: 0 }), month(i, col)));
     }
     const xl = f === "extraLarge";
-    return VStack({ ...root, spacing: 16 }, head(140), week(i, ctx, true), stages(i),
-      xl ? month(i, W - 40) : null, Spacer({ minLength: 0 }), button);
+    return VStack({ ...root, spacing: 16 }, head(xl ? 180 : 132), humid(i, w, xl), stages(i),
+      xl ? month(i, w) : null, Spacer({ minLength: 0 }), buttons);
   },
 };
