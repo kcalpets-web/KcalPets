@@ -44,25 +44,13 @@ const MOSS = { fresh: P("#4A8A2C", "#6FB045"), waking: P("#6A8C3A", "#7FA352"), 
 const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
 const second = (s, font = 15, o = {}) => t(s, font, "regular", { color: GRAY, ...o });
 
-// ภาพ: โหลแก้ว ฝาจุก ดิน หิน โดมมอส ไอน้ำบนกระจก
-const rr = (x0, y0, x1, y1, r) => [["M", x0 + r, y0], ["L", x1 - r, y0], ["Q", x1, y0, x1, y0 + r], ["L", x1, y1 - r], ["Q", x1, y1, x1 - r, y1], ["L", x0 + r, y1], ["Q", x0, y1, x0, y1 - r], ["L", x0, y0 + r], ["Q", x0, y0, x0 + r, y0], ["Z"]];
-const dot = (x, y, r) => [["M", x + r, y], ["A", x, y, r, 0, 360], ["Z"]];
-const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const JAR = rr(0.17, 0.24, 0.83, 0.96, 0.12), NECK = rr(0.3, 0.17, 0.7, 0.26, 0.03);
-const jar = (i, d) => {
-  const p = (dd, fill, o = {}) => Path({ d: dd, width: d, height: d, fill, ...o }), k = Math.min(1, i.m.g / 21), parts = [];
-  parts.push(p(JAR, GLASS), p(NECK, GLASS), p(rr(0.2, 0.84, 0.8, 0.93, 0.08), SOIL));
-  const rw = 0.2, ry = 0.84, mw = 0.08 + 0.15 * Math.sqrt(k), mh = 0.03 + 0.11 * k;
-  parts.push(p([["M", 0.5 - rw, ry], ["C", 0.5 - rw, ry - 0.17, 0.5 + rw, ry - 0.17, 0.5 + rw, ry], ["Z"]], STONE));
-  const top = ry - 0.125;
-  if (i.st >= 4) { const sp = [], ln = []; const rnd = dice(7); for (let n = 0; n < (i.st === 5 ? 7 : 4); n++) { const x = 0.5 + (rnd() - 0.5) * mw * 1.5, y0 = top - mh * 0.7, y1 = y0 - 0.07 - rnd() * 0.04; ln.push(["M", x, y0], ["L", x + 0.01, y1]); sp.push(...dot(x + 0.01, y1, 0.016)); }
-    parts.push(Path({ d: ln, width: d, height: d, stroke: SPORE, lineWidth: Math.max(1, d * 0.008), lineCap: "round" }), p(sp, SPORE)); }
-  parts.push(p([["M", 0.5 - mw, top + 0.03], ["C", 0.5 - mw, top - mh * 1.3, 0.5 + mw, top - mh * 1.3, 0.5 + mw, top + 0.03], ["Z"]], MOSS[i.c]));
-  if (i.m.lid && i.m.moist > 0.45) { const rnd = dice(11), fd = [], n = Math.round((i.m.moist - 0.45) / 0.55 * 46); for (let q = 0; q < n; q++) { const x = 0.21 + rnd() * 0.58, y = 0.3 + rnd() * 0.36; fd.push(...dot(x, y, 0.008 + rnd() * 0.01)); } parts.push(p(fd, FOG, { opacity: 0.85 })); }
-  parts.push(Path({ d: JAR, width: d, height: d, stroke: RIM, lineWidth: Math.max(1.5, d * 0.014) }));
-  parts.push(i.m.lid ? p(rr(0.32, 0.08, 0.68, 0.2, 0.03), CORK) : p(rr(0.52, 0.02, 0.88, 0.12, 0.03), CORK, { rotation: 0 }));
-  return ZStack({ width: d, height: d, label: "โหลมอส " + STAGES[i.st] + ", " + WORD[i.c] + ", ฝา" + (i.m.lid ? "ปิด" : "เปิด") }, parts);
+// ภาพ: ภาพถ่ายจากตัววาดสมจริงของเกม (mossrock/tools/art/widget-art.js) · ขั้น × อาการ × ฝา/ไอน้ำ
+const ART = "https://kcalpets-web.github.io/KcalPets/mossrock/art/w/";
+const artOf = i => {
+  const look = i.c === "waking" ? "wilt" : i.c, fog = i.c === "soggy" ? 2 : i.c === "fresh" ? (i.m.moist > 0.75 ? 2 : i.m.moist > 0.45 ? 1 : 0) : 0;
+  return ART + "m-" + i.st + "-" + look + "-" + (i.m.lid ? "c" + fog : "o0") + ".jpg";
 };
+const photo = (i, w, h, o = {}) => Image(artOf(i), { mode: "fill", width: w, height: h, media: true, label: "โหลมอส " + STAGES[i.st] + ", " + WORD[i.c] + ", ฝา" + (i.m.lid ? "ปิด" : "เปิด"), ...o });
 
 // ส่วนประกอบ
 const pill = (label, color, { icon, font = 15, ...o }) => HStack({ spacing: 6, clip: "capsule", ...o }, icon ? Icon(icon, { font: 17, weight: "semibold", color }) : null, t(label, font, "semibold", { color, padding: { trailing: icon ? 4 : 0 } }));
@@ -109,20 +97,20 @@ widget = {
     const i = info(ctx), f = ctx.family, W = ctx.width, w = W - 40;
     const root = { containerBackground: { linear: [GROUND, GROUND] }, tint: ACCENT, color: INK, design: "rounded", lineGap: 3, padding: 4, ...FULL };
     if (f === "small")
-      return VStack({ ...root, spacing: 4 },
-        HStack({ spacing: 8, height: 40, maxWidth: "infinity" },
+      return ZStack({ ...root, fullBleed: true, padding: 0, align: "topLeading" }, photo(i, W, ctx.height),
+        VStack({ spacing: 0, ...FULL }, Rectangle({ fill: { linear: [GROUND, GROUND, { color: GROUND, opacity: 0 }], from: "top", to: "bottom" }, width: W, height: 78 }), Spacer({ minLength: 0 })),
+        HStack({ align: "top", spacing: 8, ...FULL, frameAlign: "topLeading", padding: { top: 20, leading: 20, trailing: 16 } },
           VStack({ align: "leading", spacing: 4, ...LEFT, padding: { top: 4 } }, t(WORD[i.c], 15, "semibold", { accentable: true }), second("ชื้น " + i.pct + "%", 13, { monospacedDigit: true })),
-          roundSpray({ margin: { top: -4, trailing: -4 } })),
-        jar(i, 78));
+          roundSpray({ margin: { top: -4 } })));
     if (f === "medium")
-      return HStack({ ...root, spacing: 16 }, jar(i, 122),
-        VStack({ align: "leading", spacing: 6, ...FULL, frameAlign: "leading" },
+      return HStack({ ...root, fullBleed: true, padding: 0, spacing: 0 }, photo(i, ctx.height, ctx.height),
+        VStack({ align: "leading", spacing: 6, ...FULL, frameAlign: "leading", padding: { top: 20, leading: 16, trailing: 20, bottom: 16 } },
           second(STAGES[i.st], 15),
           t(WORD[i.c], 28, "bold", { accentable: true, minScale: 0.7 }),
-          HStack({ spacing: 8 }, meter(i, W - 40 - 122 - 16 - 48), t(i.pct + "%", 13, "semibold", { width: 40, monospacedDigit: true, textAlign: "trailing", frameAlign: "trailing" })),
+          HStack({ spacing: 8 }, meter(i, W - ctx.height - 36 - 48), t(i.pct + "%", 13, "semibold", { width: 40, monospacedDigit: true, textAlign: "trailing", frameAlign: "trailing" })),
           Spacer({ minLength: 0 }),
-          HStack({ spacing: 8, margin: { bottom: -4 } }, sprayBtn({ height: 36, maxWidth: "infinity", padding: { horizontal: 10 }, icon: null }), lidBtn(i, { height: 36 }))));
-    const head = d => HStack({ spacing: 16, height: d, maxWidth: "infinity" }, jar(i, d),
+          HStack({ spacing: 8 }, sprayBtn({ height: 36, maxWidth: "infinity", padding: { horizontal: 10 }, icon: null }), lidBtn(i, { height: 36 }))));
+    const head = d => HStack({ spacing: 16, height: d, maxWidth: "infinity" }, photo(i, d, d, { cornerRadius: 16, margin: { leading: -4 } }),
       VStack({ align: "leading", spacing: 6, ...LEFT }, second(STAGES[i.st], 15), t(WORD[i.c], 28, "bold", { accentable: true, minScale: 0.7 }), second(HINT[i.c], 15, { lineLimit: 2 })));
     const buttons = HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 } }, sprayBtn({ maxWidth: "infinity" }), lidBtn(i, { height: 40, width: 88 }));
     if (f === "extraWide") {

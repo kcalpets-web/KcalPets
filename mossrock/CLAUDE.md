@@ -18,7 +18,8 @@ src/game.js       ฉาก three.js (โหล โต๊ะ ไอน้ำ ฝ
 src/real.js       หิน + มอสสไตล์ ข. สมจริง: makeRealRock({seed,kind}).set({cover,state,spores,mold})
 src/rock.js       หิน + มอสแบบดินปั้น (ใช้แค่ภาพเทียบเก่า)
 lib/              three.module.min.js r170 (คัดลอกจาก newgame)
-widget/           วิดเจ็ต iPhone (artifact "พืชบนหิน") · ⚠️ ยังเป็นกติกาเก่า (รดวันละครั้ง · แห้งตาย)
+widget/           วิดเจ็ต iPhone (artifact "มอสบนหิน" slug 16b4c19d…) · กติกาเดียวกับ sim.js (ก๊อปตัวเลขมา) · ภาพจาก art/w/
+art/w/            ภาพโหลสมจริง 72 ภาพ สำหรับวิดเจ็ต (ทำด้วย tools/art/widget-art.js) · ต้องอยู่บน main จึงใช้ได้
 tools/art/        styles.html · stages.html · containers.html (หน้าทำภาพ)
 tools/test/       sim.mjs (กติกา) · smoke.js (เล่นอัตโนมัติ + ภาพหน้าจอ)
 docs/             SPEC.md · art/*.png
