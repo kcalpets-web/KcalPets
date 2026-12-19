@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>มอสบนหิน</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#dcebf0;font-family:-apple-system,"Noto Sans Thai",sans-serif;color:#0e2a33;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{display:block;width:100%;height:100%}
+  #hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 16px) 20px 0;pointer-events:none}
+  #stage{font-size:15px;opacity:.7}
+  #mood{font-size:28px;font-weight:700;margin-top:2px}
+  #meta{font-size:13px;opacity:.6;margin-top:4px}
+  #bar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:10px}
+  #water{height:48px;border:0;border-radius:24px;background:#0e2a33;color:#dcebf0;font:600 17px inherit;font-family:inherit}
+  #water:disabled{opacity:.45}
+  #dev{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  #dev button{height:32px;padding:0 10px;border-radius:16px;border:1px solid #0e2a3333;background:#ffffff88;font:13px inherit;font-family:inherit;color:#0e2a33}
+  #dev button.on{background:#2e7d46;color:#fff;border-color:#2e7d46}
+  #hint{font-size:13px;opacity:.55;text-align:center}
+</style>
+</head>
+<body>
+<div id="hud"><div id="stage"></div><div id="mood"></div><div id="meta"></div></div>
+<div id="bar">
+  <div id="hint">ลากเพื่อหมุนหิน · สองนิ้วเพื่อซูม</div>
+  <div id="dev"></div>
+  <button id="water">💧 รดน้ำ</button>
+</div>
+<script type="module">
+import * as THREE from './lib/three.module.min.js';
+
+/* ---------- กติกา (ตรงกับวิดเจ็ต) ---------- */
+const STAGES = ['สปอร์', 'มอสจิ๋ว', 'มอสแตกกอ', 'มอสแผ่', 'ก้านสปอร์', 'พรมมอส'], STEPS = [0, 1, 3, 7, 14, 21];
+const MOODS = ['สดชื่น', 'หิวน้ำ', 'เริ่มเหี่ยว', 'แห้งตาย'];
+const KEY = 'mossrock_save_v1', DAY = 86400000;
+const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / DAY); };
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) } catch (e) {}
+if (!S) S = { born: today(), days: [], n: 0 };
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const info = () => {
+  const t = today(), last = S.days.length ? S.days[S.days.length - 1] : null, watered = last === t, dry = t - (last ?? S.born);
+  const mood = watered ? 0 : dry <= 1 ? 1 : dry <= 3 ? 2 : 3; let st = 0; STEPS.forEach((v, k) => { if (S.n >= v) st = k });
+  return { t, watered, mood, st, dead: mood === 3, age: t - S.born + 1 };
+};
+/* ทดลองดู: ?st=0..5&mood=0..3 หรือปุ่มด้านล่าง */
+const Q = new URLSearchParams(location.search), PREVIEW = { st: Q.has('st') ? +Q.get('st') : null, mood: Q.has('mood') ? +Q.get('mood') : null };
+
+/* ---------- ฉาก ---------- */
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
+document.body.prepend(R.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#dcebf0');
+const cam = new THREE.PerspectiveCamera(35, 1, .1, 100);
+scene.add(new THREE.HemisphereLight('#f4fbff', '#8a7a66', 1.6));
+const sun = new THREE.DirectionalLight('#fff4e4', 2.4); sun.position.set(3, 6, 4); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); sun.shadow.radius = 6; scene.add(sun);
+const fill = new THREE.DirectionalLight('#cfe6ff', .7); fill.position.set(-4, 2, -3); scene.add(fill);
+
+/* ดินปั้น: ก้อนกลมเป็นคลื่นเล็ก ๆ + สีไล่จากล่างขึ้นบน (แบบ newgame/clay.js) */
+const C = h => new THREE.Color(h), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+const MAT = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .82, sheen: .5, sheenRoughness: .5, sheenColor: C('#fff3e6') });
+const noise = (v, f, s) => (Math.sin(3 * f * v.x + s) + Math.sin(3.7 * f * v.y + s * 2.1) + Math.sin(2.9 * f * v.z + 2 * v.x + s * 3.3)) / 3;
+function blobGeo(lo, hi, A = .05, f = 1.2, seed = 1, seg = 32) {
+  const g = new THREE.SphereGeometry(1, seg, Math.round(seg * .7)), p = g.attributes.position, col = [], L = C(lo), H = C(hi), v = new THREE.Vector3(), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const n = noise(v, f, seed); p.setXYZ(i, v.x * (1 + A * n), v.y * (1 + A * n), v.z * (1 + A * n)); c.copy(L).lerp(H, sm(-.6, .9, v.y + .25 * n)); col.push(c.r, c.g, c.b) }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+}
+
+/* หิน: ก้อนเดียว ก้นแบน */
+const RS = new THREE.Vector3(1.25, .82, 1.05), BOT = -.42;
+const rockR = v => 1 + .09 * noise(v, 1.1, 2.3) + .04 * noise(v, 2.6, .7);
+const rockAt = dir => { const r = rockR(dir); return new THREE.Vector3(dir.x * r * RS.x, Math.max(dir.y * r * RS.y, BOT), dir.z * r * RS.z) };
+const rockGeo = (() => {
+  const g = new THREE.SphereGeometry(1, 72, 52), p = g.attributes.position, col = [], v = new THREE.Vector3(), c = new THREE.Color(), lo = C('#6f7c80'), hi = C('#b9c4c6'), spot = C('#8e9a96');
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const q = rockAt(v); p.setXYZ(i, q.x, q.y, q.z);
+    c.copy(lo).lerp(hi, sm(-.7, .9, v.y + .2 * noise(v, 2, 1))); c.lerp(spot, .35 * sm(.3, .9, noise(v, 3.3, 5))); col.push(c.r, c.g, c.b) }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+})();
+const rock = new THREE.Mesh(rockGeo, MAT); rock.castShadow = rock.receiveShadow = true; scene.add(rock);
+
+/* พื้นดินกลม ๆ ใต้หิน */
+const dish = new THREE.Mesh(blobGeo('#7a5d44', '#a8835f', .03, 1, 4, 48), MAT); dish.scale.set(2.3, .22, 2.0); dish.position.y = BOT - .2; dish.receiveShadow = true; scene.add(dish);
+const pebble = (x, z, s, col) => { const m = new THREE.Mesh(blobGeo(col[0], col[1], .08, 1.4, x * 9 + z), MAT); m.scale.set(s, s * .6, s * .9); m.position.set(x, BOT + .01, z); m.castShadow = m.receiveShadow = true; scene.add(m) };
+pebble(1.65, .6, .14, ['#7d8a8e', '#c3cccd']); pebble(-1.5, .9, .1, ['#7d8a8e', '#c3cccd']); pebble(-1.2, -1.2, .12, ['#8b7a66', '#c9b59a']); pebble(1.3, -1.1, .08, ['#7d8a8e', '#c3cccd']);
+
+/* จุดที่มอสขึ้นได้: กระจายบนผิวหิน เรียงจากยอดลงล่าง (ยอดขึ้นก่อน) */
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+const SPOTS = [];
+for (let i = 0; i < 2600; i++) {
+  const dir = new THREE.Vector3(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1); if (dir.lengthSq() > 1 || dir.lengthSq() < .01) { i--; continue } dir.normalize();
+  const pos = rockAt(dir); if (pos.y < BOT + .06) continue;
+  const nrm = new THREE.Vector3(dir.x / RS.x, dir.y / RS.y, dir.z / RS.z).normalize();
+  SPOTS.push({ pos, nrm, order: -dir.y + .35 * noise(dir, 1.7, 9) + .08 * rnd(), s: .05 + .045 * rnd(), shade: rnd() });
+}
+SPOTS.sort((a, b) => a.order - b.order);
+const COVER = [0, .06, .16, .34, .55, .78];
+
+/* มอส: ก้อนดินจิ๋วหลายร้อยก้อน (instanced) สองเฉด */
+const mossGeo = blobGeo('#ffffff', '#ffffff', .12, 2.2, 3, 12);
+const mossMat = new THREE.MeshPhysicalMaterial({ roughness: .95, sheen: 1, sheenRoughness: .35, sheenColor: C('#e9ffd0') });
+const MAX = SPOTS.length * 2, moss = new THREE.InstancedMesh(mossGeo, mossMat, MAX); moss.castShadow = moss.receiveShadow = true; scene.add(moss);
+const sporeGrp = new THREE.Group(); scene.add(sporeGrp);
+const PAL = {
+  0: { deep: '#2f6e35', mid: '#4f9a45', lite: '#8cc95a', stalk: '#8a6234', cap: '#b8492c' },
+  1: { deep: '#3d7037', mid: '#5f9443', lite: '#9cbf5c', stalk: '#8a6234', cap: '#b8492c' },
+  2: { deep: '#6d6f2e', mid: '#8f8d3d', lite: '#b8b35a', stalk: '#7a5a34', cap: '#9a5a3c' },
+  3: { deep: '#6b5236', mid: '#8a6b48', lite: '#a88763', stalk: '#5e4630', cap: '#5e4630' },
+};
+const up = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4(), QT = new THREE.Quaternion(), SC = new THREE.Vector3(), PS = new THREE.Vector3(), CL = new THREE.Color();
+function grow(st, mood) {
+  const pal = PAL[mood], wilt = mood >= 2;
+  let n = st === 0 ? 0 : Math.round(SPOTS.length * COVER[st]), k = 0;
+  const put = (pos, nrm, s, flat, col) => { QT.setFromUnitVectors(up, nrm); SC.set(s, s * flat, s); M4.compose(pos, QT, SC); moss.setMatrixAt(k, M4); moss.setColorAt(k, CL.set(col)); k++ };
+  if (st === 0) for (let i = 0; i < 5; i++) { const p = SPOTS[i]; put(p.pos.clone().addScaledVector(p.nrm, .005), p.nrm, .028, .7, pal.mid) }
+  for (let i = 0; i < n; i++) {
+    const p = SPOTS[i], edge = i / Math.max(1, n), s = p.s * (1.05 - .45 * edge) * (wilt ? .85 : 1);   /* ขอบกอเล็กกว่ากลางกอ */
+    put(PS.copy(p.pos).addScaledVector(p.nrm, s * .15), p.nrm, s, .62, p.shade < .45 ? pal.deep : pal.mid);
+    if (p.shade > .6 && st >= 2) put(PS.copy(p.pos).addScaledVector(p.nrm, s * .5), p.nrm, s * .55, .7, pal.lite);   /* ปลายยอดสีอ่อน */
+  }
+  moss.count = k; moss.instanceMatrix.needsUpdate = true; if (moss.instanceColor) moss.instanceColor.needsUpdate = true;
+  /* ก้านสปอร์ */
+  sporeGrp.clear();
+  if (st >= 4 && mood < 3) {
+    const cnt = st === 4 ? 7 : 16, stalkMat = new THREE.MeshPhysicalMaterial({ color: pal.stalk, roughness: .7 }), capMat = new THREE.MeshPhysicalMaterial({ color: pal.cap, roughness: .45, clearcoat: .4 });
+    for (let j = 0; j < cnt; j++) {
+      const p = SPOTS[Math.floor((j + .5) / cnt * n * .7)], h = .16 + .1 * ((j * 7) % 5) / 5;
+      const g = new THREE.Group(); g.position.copy(p.pos).addScaledVector(p.nrm, .04);
+      g.quaternion.setFromUnitVectors(up, p.nrm.clone().lerp(up, .6).normalize());
+      if (wilt) g.rotateZ(.5 * (j % 2 ? 1 : -1));
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(.009, .013, h, 6), stalkMat); stalk.position.y = h / 2; stalk.castShadow = true; g.add(stalk);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(.03, 12, 8), capMat); cap.scale.set(.8, 1.3, .8); cap.position.y = h + .02; cap.rotation.z = wilt ? .9 : .25; cap.castShadow = true; g.add(cap);
+      sporeGrp.add(g);
+    }
+  }
+}
+
+/* ---------- หมุน / ซูม ---------- */
+let yaw = .6, pitch = .42, dist = 8, vy = 0, last = null; const ptrs = new Map(); let pinch = 0;
+const place = () => { cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist + .1, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, -.15, 0) };
+R.domElement.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; vy = 0; R.domElement.setPointerCapture(e.pointerId) });
+R.domElement.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) dist = Math.min(10, Math.max(3.2, dist * pinch / d)); pinch = d; return }
+  const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
+  yaw -= dx * .008; vy = -dx * .008; pitch = Math.min(1.25, Math.max(-.05, pitch + dy * .006));
+});
+const lift = e => { ptrs.delete(e.pointerId); pinch = 0; if (ptrs.size === 1) last = [...ptrs.values()][0] };
+R.domElement.addEventListener('pointerup', lift); R.domElement.addEventListener('pointercancel', lift);
+addEventListener('wheel', e => { dist = Math.min(10, Math.max(3.2, dist * (1 + e.deltaY * .001))) }, { passive: true });
+
+/* ---------- หยดน้ำ ---------- */
+const drops = [], dropGeo = new THREE.SphereGeometry(.05, 12, 8), dropMat = new THREE.MeshPhysicalMaterial({ color: '#7cc4f0', roughness: .1, transmission: .3, clearcoat: 1 });
+function rain() { for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(dropGeo, dropMat); m.scale.set(.8, 1.3, .8); m.position.set((Math.random() - .5) * 1.8, 2.4 + Math.random() * 1.4, (Math.random() - .5) * 1.4); m.userData.v = 0; scene.add(m); drops.push(m) } }
+
+/* ---------- HUD ---------- */
+const $ = id => document.getElementById(id);
+let view = null;
+function refresh() {
+  const i = info(), st = PREVIEW.st ?? i.st, mood = PREVIEW.mood ?? i.mood, key = st + ':' + mood;
+  if (key !== view) { grow(st, mood); view = key }
+  $('stage').textContent = STAGES[st] + ' · วันที่ ' + i.age;
+  $('mood').textContent = MOODS[mood];
+  $('meta').textContent = st >= 5 ? 'รดแล้ว ' + S.n + ' ครั้ง · มอสคลุมหินแล้ว' : 'รดแล้ว ' + S.n + ' ครั้ง · ถัดไป ' + STAGES[st + 1] + ' อีก ' + (STEPS[st + 1] - S.n) + ' ครั้ง';
+  const w = $('water'); w.textContent = i.dead ? '🌱 ปลูกใหม่' : i.watered ? '✓ รดแล้ววันนี้' : '💧 รดน้ำ'; w.disabled = i.watered && !i.dead;
+}
+$('water').onclick = () => {
+  const i = info();
+  if (i.dead) { S = { born: i.t, days: [], n: 0 }; save(); refresh(); return }
+  if (i.watered) return;
+  S.days = [...S.days, i.t].slice(-60); S.n++; save(); rain(); refresh();
+};
+/* ปุ่มดูตัวอย่าง (ชั่วคราว ระหว่างออกแบบ) */
+const dev = $('dev');
+STAGES.forEach((n, k) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { PREVIEW.st = k; mark(); refresh() }; dev.append(b) });
+['สด', 'เหี่ยว', 'ตาย'].forEach((n, k) => { const b = document.createElement('button'); b.textContent = n; b.dataset.m = [0, 2, 3][k]; b.onclick = () => { PREVIEW.mood = +b.dataset.m; mark(); refresh() }; dev.append(b) });
+const mark = () => [...dev.children].forEach((b, k) => b.classList.toggle('on', k < 6 ? k === (PREVIEW.st ?? -1) : +b.dataset.m === PREVIEW.mood));
+mark(); refresh();
+
+/* ---------- ลูป ---------- */
+const resize = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .7 ? 42 : 32; cam.updateProjectionMatrix() };
+addEventListener('resize', resize); resize();
+let prev = performance.now();
+R.setAnimationLoop(now => {
+  const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+  if (!ptrs.size) { yaw += vy; vy *= .94; if (Math.abs(vy) < .0004) yaw += dt * .08 }
+  for (let k = drops.length - 1; k >= 0; k--) { const d = drops[k]; d.userData.v += dt * 9; d.position.y -= d.userData.v * dt; if (d.position.y < .2) { scene.remove(d); drops.splice(k, 1) } }
+  place(); R.render(scene, cam);
+});
+setInterval(refresh, 60000);
+window.__moss = { S, info, grow, setView: (y, p, d) => { yaw = y; pitch = p; if (d) dist = d; vy = 0 }, preview: (st, mood) => { PREVIEW.st = st; PREVIEW.mood = mood; refresh() } };
+</script>
+</body>
