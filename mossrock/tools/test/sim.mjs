@@ -56,3 +56,10 @@ const growSp = (sp, spot = 'mid', low = .45) => { const S = G.newSave(t0), x = m
 { const r = { sp: 'thuidium', dormant: false }; ok(G.condOf(r, .4) === 'thirsty' && G.condOf({ sp: 'hypnum' }, .4) === 'fresh', 'มอสเฟิร์นหิวน้ำเร็วกว่า (ชื้น 40%)'); }
 { const moldAt = sp => { const S = G.newSave(t0), x = mk(S); x.sp = sp; let h = 0; for (; h < 24 * 6 && !(x.mold > .5); h++) { if (S.moist < .8) S.moist = 1; G.step(S, 1, t0 + h * G.H) } return h };
   ok(moldAt('dicranum') < moldAt('hypnum'), `มอสหวีลมราขึ้นเร็วกว่า (${moldAt('dicranum')} vs ${moldAt('hypnum')} ชม. ถึงครึ่ง)`); }
+// v0.4 จัดวางเอง
+{ const S = G.newSave(t0); let n = 0; for (let w = 0; w < 10; w++) { if (!G.roomFor(S)) break; const r = G.takeRock(S, t0 + w * G.WEEK + G.H); if (!r) break; S.rocks.push(r); n++ }
+  ok(n >= 3 && n <= 5, `โหลใส่หินได้ ${n} ก้อนจนเต็ม`);
+  const a = S.rocks[0], b = S.rocks[1]; ok(!G.moveRock(S, a.id, b.x, b.z), 'วางทับหินอื่นไม่ได้'); ok(!G.moveRock(S, a.id, 1.1, 0), 'วางทะลุกระจกไม่ได้');
+  ok(S.rocks.every((r, i) => S.rocks.every((o, j) => i === j || Math.hypot(r.x - o.x, r.z - o.z) >= G.footOf(r) + G.footOf(o) - 1e-9)), 'หินที่ได้ไม่ซ้อนกัน'); }
+{ const S = G.newSave(t0), r = G.takeRock(S, t0); S.rocks.push(r); ok(G.moveRock(S, r.id, .3, -.2, 2) && r.x === .3 && r.rot === 2, 'ย้ายและหมุนหินได้'); }
+{ const old = G.fixSave({ ...G.newSave(t0), rocks: [{ id: 1, kind: 'river', g: 3, slot: 1, seed: 8 }] }); ok(old.rocks[0].x === .45 && old.rocks[0].z === -.15 && old.rocks[0].rot === 2, 'เซฟเก่า: หินอยู่ตำแหน่งเดิม'); }

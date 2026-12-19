@@ -1,4 +1,4 @@
-/* มอสบนหิน v0.3 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
+/* มอสบนหิน v0.4 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
 import { THREE, makeRealRock, STAGE_VIEW, C, dice } from './real.js';
 import * as G from './sim.js';
 
@@ -53,9 +53,10 @@ for (const [h, col, grain] of [[.2, '#9aa2a2', 3], [.06, '#262423', 4], [.32, '#
   geo.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3));
   const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .95 })); m.position.y = TOP + h / 2; m.receiveShadow = true; scene.add(m); TOP += h;
 }
+const PEBBLES = [];   /* กรวดประดับ: ซ่อนเม็ดที่อยู่ใต้หิน */
 { const r = dice(77), g = new THREE.IcosahedronGeometry(1, 1);
-  for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = 1.08 * Math.sqrt(r()), s = .02 + r() * .035; if (Math.hypot(Math.cos(a) * d + .38, Math.sin(a) * d - .12) < .55 || Math.hypot(Math.cos(a) * d - .45, Math.sin(a) * d + .15) < .5) continue;
-    const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: ['#8b8f8c', '#b5b2a8', '#6e6a64', '#cfc8bb'][i % 4], roughness: .8 })); m.scale.set(s * 1.2, s * .7, s); m.position.set(Math.cos(a) * d, TOP + s * .3, Math.sin(a) * d); m.rotation.set(r() * 3, r() * 3, 0); m.castShadow = true; scene.add(m) } }
+  for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = 1.08 * Math.sqrt(r()), s = .02 + r() * .035;
+    const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: ['#8b8f8c', '#b5b2a8', '#6e6a64', '#cfc8bb'][i % 4], roughness: .8 })); m.scale.set(s * 1.2, s * .7, s); m.position.set(Math.cos(a) * d, TOP + s * .3, Math.sin(a) * d); m.rotation.set(r() * 3, r() * 3, 0); m.castShadow = true; scene.add(m); PEBBLES.push(m) } }
 /* ฝาไม้ก๊อก: ปิด = บนปากโหล · เปิด = วางข้างโหล */
 const cork = new THREE.Mesh(new THREE.CylinderGeometry(.84, .78, .36, 48), new THREE.MeshPhysicalMaterial({ color: '#b98d5e', roughness: .95 })); cork.castShadow = true; scene.add(cork);
 const placeCork = () => { if (S.lid) { cork.position.set(0, 2.62, 0); cork.rotation.set(0, 0, 0) } else { cork.position.set(-1.9, .18, -.9); cork.rotation.set(Math.PI / 2, 0, .4) } };
@@ -72,10 +73,13 @@ function syncRocks() {
   for (const [id, v] of VIEW) if (!S.rocks.some(r => r.id === id)) { scene.remove(v.rock.group); VIEW.delete(id) }
   for (const r of S.rocks) {
     let v = VIEW.get(r.id);
-    if (!v) { const rock = makeRealRock({ seed: r.seed, kind: r.kind, species: r.sp }); const [x, z] = G.CONT[S.cont].slots[r.slot]; rock.group.position.set(x, TOP - .03, z); rock.group.rotation.y = r.seed % 6; rock.group.userData.id = r.id; scene.add(rock.group); v = { rock, key: '' }; VIEW.set(r.id, v) }
+    if (!v) { const rock = makeRealRock({ seed: r.seed, kind: r.kind, species: r.sp }); rock.group.userData.id = r.id; scene.add(rock.group); v = { rock, key: '' }; VIEW.set(r.id, v) }
+    v.rock.group.position.set(r.x, TOP - .03, r.z); v.rock.group.rotation.y = r.rot;
     const cv = coverOf(r.g), st = visState(G.condOf(r, S.moist)), mo = Math.round(r.mold * 10) / 10, pa = Math.round(r.patch * 10) / 10, key = [st, cv.cover.toFixed(3), cv.spores, mo, pa].join(':');
     if (key !== v.key) { v.rock.set({ ...cv, state: st, mold: mo, patch: pa }); v.key = key }
   }
+  for (const m of PEBBLES) m.visible = !S.rocks.some(r => Math.hypot(m.position.x - r.x, m.position.z - r.z) < G.footOf(r) * .85);
+  placeRing();
 }
 
 /* ---------- กล้อง หมุน ซูม พ่น ---------- */
@@ -85,16 +89,17 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), sprayAt = new THRE
 const toNdc = (x, y) => ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
 function aimSpray(x, y) { ray.setFromCamera(toNdc(x, y), cam); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.4), p) && Math.hypot(p.x, p.z) < 1.1) { sprayAt.copy(p); return true } sprayAt.set(1e9, 0, 0); return false }
 const cvs = R.domElement;
-cvs.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; moved = 0; vy = 0; cvs.setPointerCapture(e.pointerId); if (sprayOn && ptr.size === 1) spraying = aimSpray(e.clientX, e.clientY) });
+cvs.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; moved = 0; vy = 0; cvs.setPointerCapture(e.pointerId); if (sprayOn && ptr.size === 1) spraying = aimSpray(e.clientX, e.clientY); if (arranging && ptr.size === 1) grab(e.clientX, e.clientY); else drag = null });
 cvs.addEventListener('pointermove', e => {
   if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
-  if (ptr.size === 2) { spraying = false; const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) dist = Math.min(14, Math.max(4.5, dist * pinch / d)); pinch = d; return }
+  if (ptr.size === 2) { spraying = false; drag = null; const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) dist = Math.min(14, Math.max(4.5, dist * pinch / d)); pinch = d; return }
   const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
   if (sprayOn) { spraying = aimSpray(e.clientX, e.clientY); return }
+  if (drag) { dragTo(e.clientX, e.clientY); return }
   yaw -= dx * .008; vy = -dx * .008; pitch = Math.min(1.1, Math.max(.05, pitch + dy * .005));
 });
-const lift = e => { const wasTap = moved < 8 && ptr.size === 1; ptr.delete(e.pointerId); pinch = 0; spraying = false; if (ptr.size === 1) last = [...ptr.values()][0]; if (wasTap && !sprayOn) tapAt(e.clientX, e.clientY) };
-cvs.addEventListener('pointerup', lift); cvs.addEventListener('pointercancel', e => { ptr.delete(e.pointerId); pinch = 0; spraying = false });
+const lift = e => { const wasTap = moved < 8 && ptr.size === 1; ptr.delete(e.pointerId); pinch = 0; spraying = false; if (drag) { drag = null; bad = false; save(); placeRing() } if (ptr.size === 1) last = [...ptr.values()][0]; if (wasTap && !sprayOn) tapAt(e.clientX, e.clientY) };
+cvs.addEventListener('pointerup', lift); cvs.addEventListener('pointercancel', e => { ptr.delete(e.pointerId); pinch = 0; spraying = false; drag = null });
 addEventListener('wheel', e => { dist = Math.min(14, Math.max(4.5, dist * (1 + e.deltaY * .001))) }, { passive: true });
 
 /* ละอองน้ำ */
@@ -107,15 +112,27 @@ function mistTick(dt) {
   drops.forEach((d, i) => { M4.compose(d.p, Q, SC); mist.setMatrixAt(i, M4) }); mist.count = drops.length; mist.instanceMatrix.needsUpdate = true;
 }
 
-/* แตะหิน → ข้อมูล · ตอนวางหิน แตะวงที่ว่าง */
-const rings = new THREE.Group(); scene.add(rings);
-let placing = null;
-function tapAt(x, y) {
-  ray.setFromCamera(toNdc(x, y), cam);
-  if (placing) { const hit = ray.intersectObjects(rings.children, false)[0]; if (hit) placeRock(hit.object.userData.slot); return }
-  const hit = ray.intersectObjects([...VIEW.values()].map(v => v.rock.group), true)[0];
-  if (hit) { let o = hit.object; while (o && o.userData.id === undefined) o = o.parent; if (o) openRock(o.userData.id) }
+/* แตะหิน → ข้อมูล */
+function rockAt(x, y) { ray.setFromCamera(toNdc(x, y), cam); const hit = ray.intersectObjects([...VIEW.values()].map(v => v.rock.group), true)[0]; let o = hit && hit.object; while (o && o.userData.id === undefined) o = o.parent; return o ? o.userData.id : null }
+function tapAt(x, y) { if (arranging) return; const id = rockAt(x, y); if (id !== null) openRock(id) }
+
+/* v0.4 จัดหิน: แตะหินเพื่อเลือก · ลากไปวาง (วงเขียว = วางได้ · แดง = ชนหินอื่นหรือกระจก) · ปุ่มหมุน */
+let arranging = false, sel = null, drag = null, bad = false;
+const ringMat = new THREE.MeshBasicMaterial({ color: '#f4f0d8', transparent: true, opacity: .9, depthTest: false }), ring = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 8, 64), ringMat);
+ring.rotation.x = Math.PI / 2; ring.renderOrder = 5; ring.visible = false; scene.add(ring);
+function placeRing() { const r = arranging && S.rocks.find(o => o.id === sel); ring.visible = !!r; if (!r) return; const f = G.footOf(r); ring.scale.set(f, f, 1 / f * .5); ring.position.set(r.x, TOP + .02, r.z); ringMat.color.set(bad ? '#e0644a' : '#9fd86a') }
+const floorAt = (x, y) => { ray.setFromCamera(toNdc(x, y), cam); const p = new THREE.Vector3(); return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -TOP), p) ? p : null };
+function grab(x, y) { const id = rockAt(x, y); drag = null; if (id === null) return; sel = id; const r = S.rocks.find(o => o.id === id), p = floorAt(x, y); if (p) drag = { id, dx: r.x - p.x, dz: r.z - p.z }; placeRing(); arrangeText() }
+function dragTo(x, y) {
+  const p = floorAt(x, y), r = S.rocks.find(o => o.id === drag.id); if (!p || !r) return;
+  let nx = p.x + drag.dx, nz = p.z + drag.dz; const lim = G.JAR_R - G.footOf(r) * G.EDGE, d = Math.hypot(nx, nz); if (d > lim) { nx *= lim / d; nz *= lim / d }
+  bad = !G.moveRock(S, r.id, Math.round(nx * 100) / 100, Math.round(nz * 100) / 100); syncRocks();
 }
+function rotate(dir) { const r = S.rocks.find(o => o.id === sel); if (!r) return; r.rot = ((r.rot || 0) + dir * Math.PI / 6 + Math.PI * 2) % (Math.PI * 2); save(); syncRocks() }
+function arrangeText() { const r = S.rocks.find(o => o.id === sel); $('placeTxt').textContent = r ? 'ลากหินไปวางตรงที่ชอบ · ปุ่มหมุนหาด้านสวย' : 'แตะหินที่จะย้าย' }
+function startArrange(id = null) { closeSheet(); sprayOn = false; pitch = Math.max(pitch, .7);   /* มองจากด้านบนขึ้น ลากง่าย */
+  arranging = true; sel = id ?? (S.rocks[0] && S.rocks[0].id); arrangeText(); placeRing(); $('placeBar').classList.add('open'); dirty = true }
+function stopArrange() { arranging = false; drag = null; sel = null; bad = false; placeRing(); $('placeBar').classList.remove('open'); save(); dirty = true }
 
 /* ---------- หน้าจอ ---------- */
 const $ = id => document.getElementById(id);
@@ -129,10 +146,10 @@ function hud() {
   const moldy = S.rocks.some(r => r.mold > .1), patchy = S.rocks.some(r => r.patch > .1);
   $('status').textContent = !n ? 'ยังไม่มีหิน รับหินก้อนแรกได้เลย' : moldy ? 'มีราขาวขึ้น แตะหินเพื่อดู' : patchy ? 'มีปื้นเหลือง แตะหินเพื่อเล็ม' : S.lid && m > .55 && worst === 'fresh' ? 'ไอน้ำเกาะกระจก ยังชื้นดี' : G.COND_NAME[worst];
   $('bSpot').textContent = { window: 'ริมหน้าต่าง', mid: 'ที่วาง', corner: 'มุมห้อง' }[S.spot];
-  $('bLid').textContent = S.lid ? 'เปิดฝา' : 'ปิดฝา';
+  $('bLid').textContent = S.lid ? 'เปิดฝา' : 'ปิดฝา'; $('bArr').hidden = !S.rocks.length; $('bArr').textContent = arranging ? 'เสร็จ' : 'จัดหิน';
   $('bSpray').classList.toggle('on', sprayOn); $('bSpray').textContent = sprayOn ? 'เลิกพ่น' : 'พ่นน้ำ';
   const ib = G.inbox(S, now()); $('bRock').textContent = ib ? `หินใหม่ (${ib})` : 'หินใหม่'; $('bRock').classList.toggle('has', ib > 0);
-  $('hint').textContent = sprayOn ? (S.lid ? 'เปิดฝาก่อนถึงจะพ่นได้' : 'ลากนิ้วเหนือโหลเพื่อพ่นละออง') : 'ลากเพื่อหมุน · แตะหินเพื่อดูอาการ';
+  $('hint').textContent = arranging ? '' : sprayOn ? (S.lid ? 'เปิดฝาก่อนถึงจะพ่นได้' : 'ลากนิ้วเหนือโหลเพื่อพ่นละออง') : 'ลากเพื่อหมุน · แตะหินเพื่อดูอาการ';
   fog.count = S.lid ? Math.round(900 * Math.max(0, Math.min(1, (m - .45) / .45))) : 0;
   placeCork();
 }
@@ -185,7 +202,7 @@ function openRock(id) {
     <div class="row"><span>${st < 5 ? 'ขั้นถัดไป ' + G.STAGES[st + 1] : 'มอสคลุมหินแล้ว'}</span><b>${st < 5 ? 'อีกราว ' + Math.ceil(left) + ' วันที่ชื้นดี' : '—'}</b></div>
     <div class="row"><span>อยู่ในโหลมา</span><b>${Math.max(1, Math.ceil((now() - r.at) / G.DAY))} วัน</b></div>
     ${r.mold > .05 ? '<p class="warn">มีราขาว: เขี่ยออก แล้วเปิดฝาระบาย</p>' : ''}${r.patch > .05 ? '<p class="warn">มีปื้นเหลือง: เล็มออก มอสจะแผ่มาแทน</p>' : ''}<p>${tip}</p>`,
-    [r.mold > .05 && ['เขี่ยราออก', () => { G.clean(r); save(); dirty = true; tick(); openRock(id) }, true], r.patch > .05 && ['เล็มปื้นเหลือง', () => { G.trim(r); save(); dirty = true; tick(); openRock(id) }, !(r.mold > .05)], st >= 5 && ['ย้ายไปชั้นโชว์', () => { G.shelve(S, id); save(); syncRocks(); dirty = true; tick(); closeSheet(); card('shelf') }, !(r.mold > .05) && !(r.patch > .05)], ['เกี่ยวกับ' + sp.name, () => sheet(CARDS['sp_' + (r.sp || 'hypnum')][0], `<p>${CARDS['sp_' + (r.sp || 'hypnum')][1]}</p>`, [['กลับ', () => openRock(id)]])]].filter(Boolean));
+    [r.mold > .05 && ['เขี่ยราออก', () => { G.clean(r); save(); dirty = true; tick(); openRock(id) }, true], r.patch > .05 && ['เล็มปื้นเหลือง', () => { G.trim(r); save(); dirty = true; tick(); openRock(id) }, !(r.mold > .05)], st >= 5 && ['ย้ายไปชั้นโชว์', () => { G.shelve(S, id); save(); syncRocks(); dirty = true; tick(); closeSheet(); card('shelf') }, !(r.mold > .05) && !(r.patch > .05)], ['ย้าย / หมุน', () => startArrange(id)], ['เกี่ยวกับ' + sp.name, () => sheet(CARDS['sp_' + (r.sp || 'hypnum')][0], `<p>${CARDS['sp_' + (r.sp || 'hypnum')][1]}</p>`, [['กลับ', () => openRock(id)]])]].filter(Boolean));
   if (r.mold > .05) card('mold'); if (r.patch > .05) card('patch');
 }
 function openSpot() {
@@ -194,20 +211,14 @@ function openSpot() {
   sheet('ที่วางโหล', Object.keys(G.SPOTS).map(row).join(''), Object.keys(G.SPOTS).map(k => [{ window: 'หน้าต่าง', mid: 'ห่าง 1 ม.', corner: 'มุมห้อง' }[k], go(k), S.spot === k]));
 }
 function openInbox() {
-  const ib = G.inbox(S, now()), free = G.freeSlots(S);
+  const ib = G.inbox(S, now()), room = G.roomFor(S);
   if (!ib) { const d = Math.ceil((G.nextGiftAt(S) - now()) / G.DAY); return sheet('หินใหม่', `<p>หินก้อนถัดไปมาในอีก ${Math.max(1, d)} วัน</p><p class="sub">ได้หินใหม่สัปดาห์ละ 1 ก้อน ค้างรับได้สูงสุด 2 ก้อน</p>`) }
-  if (!free.length) return sheet('หินใหม่', `<p>มีหินรออยู่ ${ib} ก้อน แต่โหลเต็มแล้ว</p><p class="sub">ก้อนที่มอสเป็นพรมมอสแล้ว แตะแล้วเลือก "ย้ายไปชั้นโชว์" เพื่อว่างที่ให้หินใหม่</p>`);
-  sheet('หินใหม่', `<p>มีหินรออยู่ ${ib} ก้อน</p><p class="sub">แต่ละก้อนมากับมอสหย่อมเล็ก ๆ คนละชนิด วางแล้วมอสจะค่อย ๆ แผ่เอง</p>`, [['รับแล้ววางลงโหล', startPlacing, true]]);
+  if (!room) return sheet('หินใหม่', `<p>มีหินรออยู่ ${ib} ก้อน แต่โหลไม่มีที่ว่างแล้ว</p><p class="sub">ก้อนที่มอสเป็นพรมมอสแล้ว แตะแล้วเลือก "ย้ายไปชั้นโชว์" เพื่อว่างที่ให้หินใหม่ หรือลอง "จัดหิน" ขยับหินให้ชิดกันขึ้น</p>`);
+  sheet('หินใหม่', `<p>มีหินรออยู่ ${ib} ก้อน</p><p class="sub">แต่ละก้อนมากับมอสหย่อมเล็ก ๆ คนละชนิด วางแล้วมอสจะค่อย ๆ แผ่เอง</p>`, [['รับแล้ววางลงโหล', () => { closeSheet(); placeRock() }, true]]);
 }
-function startPlacing() {
-  closeSheet(); placing = true; rings.clear();
-  for (const i of G.freeSlots(S)) { const [x, z] = G.CONT[S.cont].slots[i], m = new THREE.Mesh(new THREE.TorusGeometry(.36, .025, 8, 48), new THREE.MeshBasicMaterial({ color: '#f4f0d8' })); m.rotation.x = Math.PI / 2; m.position.set(x, TOP + .02, z); m.userData.slot = i; rings.add(m) }
-  const hit = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .3, 24), new THREE.MeshBasicMaterial({ visible: false })); rings.children.forEach(r => { const h = hit.clone(); h.position.copy(r.position); h.userData.slot = r.userData.slot; rings.add(h) });
-  $('placeBar').classList.add('open');
-}
-const stopPlacing = () => { placing = null; rings.clear(); $('placeBar').classList.remove('open') };
-$('placeCancel').onclick = stopPlacing;
-function placeRock(slot) { const r = G.takeRock(S, now()); if (!r) return stopPlacing(); r.slot = slot; S.rocks.push(r); save(); stopPlacing(); syncRocks(); dirty = true; card('rock'); card('sp_' + r.sp); setTimeout(() => card('slow'), 300) }
+function placeRock() { const r = G.takeRock(S, now()); if (!r) return; S.rocks.push(r); save(); syncRocks(); startArrange(r.id); card('rock'); card('sp_' + r.sp); setTimeout(() => card('slow'), 300) }
+$('placeDone').onclick = stopArrange; $('rotL').onclick = () => rotate(-1); $('rotR').onclick = () => rotate(1);
+$('bArr').onclick = () => arranging ? stopArrange() : startArrange();
 
 $('bLid').onclick = () => { S.lid = !S.lid; save(); dirty = true; if (!S.lid) card('lid') };
 $('bSpray').onclick = () => { sprayOn = !sprayOn; dirty = true; if (sprayOn) { card('spray'); if (S.lid) card('lid') } };
@@ -240,4 +251,4 @@ setInterval(save, 30000);
 tick(); card('start'); setTimeout(() => card('light'), 200);
 
 /* hook ทดสอบ */
-window.__moss = { S: () => S, G, spot: k => { G.setSpot(S, k); dirty = true; tick() }, rock: (id, o) => { Object.assign(S.rocks.find(x => x.id === id), o); dirty = true; tick() }, skip: h => { skip += h; tick() }, spray: sec => { G.spray(S, sec); tick() }, place: slot => { if (!placing) startPlacing(); placeRock(slot) }, view: (y, p, d) => { yaw = y; pitch = p; if (d) dist = d }, tapRock: id => openRock(id), reset: () => { localStorage.removeItem(KEY); location.reload() } };
+window.__moss = { S: () => S, G, spot: k => { G.setSpot(S, k); dirty = true; tick() }, rock: (id, o) => { Object.assign(S.rocks.find(x => x.id === id), o); dirty = true; tick() }, skip: h => { skip += h; tick() }, spray: sec => { G.spray(S, sec); tick() }, place: () => { placeRock(); stopArrange() }, arrange: id => startArrange(id), done: () => stopArrange(), move: (id, x, z) => { const ok = G.moveRock(S, id, x, z); syncRocks(); save(); return ok }, rot: d => rotate(d), scr: id => { const r = S.rocks.find(o => o.id === id), v = new THREE.Vector3(r.x, TOP + .15, r.z).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }, view: (y, p, d) => { yaw = y; pitch = p; if (d) dist = d }, tapRock: id => openRock(id), reset: () => { localStorage.removeItem(KEY); location.reload() } };

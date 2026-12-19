@@ -1,7 +1,7 @@
 /* มอสบนหิน — กติกา (ไม่มีภาพ · ทดสอบด้วย node ได้) · ตัวเลขทั้งหมดอยู่ที่นี่ที่เดียว
    หน่วยเวลา: ชั่วโมง · ความชื้น 0..1 ของทั้งภาชนะ · การเติบโต g = "วันที่ได้โต" สะสม */
 export const H = 3600000, DAY = 24 * H, WEEK = 7 * DAY;
-export const VER = '0.3';
+export const VER = '0.4';
 export const STAGES = ['สปอร์', 'มอสจิ๋ว', 'มอสแตกกอ', 'มอสแผ่', 'ก้านสปอร์', 'พรมมอส'];
 export const STEPS = [0, 1, 3, 7, 14, 21];                     // วันที่ได้โต ที่ต้องสะสมถึงแต่ละขั้น
 export const CONT = {
@@ -36,7 +36,7 @@ export const SPECIES = {
 export const SP_KEYS = Object.keys(SPECIES);
 export const spOf = r => SPECIES[r.sp] || SPECIES.hypnum;
 export const newSave = now => ({ v: 1, start: now, t: now, cont: 'jar', lid: true, moist: .7, rocks: [], got: 0, nextId: 1, seen: {}, spot: 'mid', stale: 0, had: {}, shelf: [] });
-export const fixSave = S => { S.spot ??= 'mid'; S.stale ??= 0; S.had ??= {}; S.shelf ??= []; for (const r of S.rocks) S.had[r.sp || 'hypnum'] ||= 1; for (const r of S.rocks) { r.mold ??= 0; r.patch ??= 0; r.sp ??= 'hypnum' } return S };
+export const fixSave = S => { S.spot ??= 'mid'; S.stale ??= 0; S.had ??= {}; S.shelf ??= []; for (const r of S.rocks) S.had[r.sp || 'hypnum'] ||= 1; for (const r of S.rocks) { r.mold ??= 0; r.patch ??= 0; r.sp ??= 'hypnum'; if (r.x === undefined) { const sl = CONT[S.cont].slots[Math.max(0, r.slot)] || [0, 0]; r.x = sl[0]; r.z = sl[1] } r.rot ??= r.seed % 6 } return S };
 export const stageOf = g => { let s = 0; STEPS.forEach((d, i) => { if (g >= d) s = i }); return s };
 export const fracOf = g => { const s = stageOf(g); return s >= 5 ? 1 : (g - STEPS[s]) / (STEPS[s + 1] - STEPS[s]) };
 
@@ -95,9 +95,30 @@ export function takeRock(S, now) {
   const had = S.had || (S.had = {}), fresh = SP_KEYS.filter(k => !had[k]), pool = fresh.length ? fresh : SP_KEYS;
   const sp = n === 0 ? 'hypnum' : pool[Math.floor(rnd(Math.floor(S.start / 1000) + n * 7919) * pool.length)];
   had[sp] = (had[sp] || 0) + 1; S.got++;
-  return { id: S.nextId++, kind, sp, seed: 1 + Math.floor(rnd(S.start % 100000 + n * 97) * 9000), g: 0, dryH: 0, dormant: false, wake: 0, slot: -1, at: now, mold: 0, patch: 0 };
+  const seed = 1 + Math.floor(rnd(S.start % 100000 + n * 97) * 9000), at = findSpot(S, kind) || [0, 0];
+  return { id: S.nextId++, kind, sp, seed, g: 0, dryH: 0, dormant: false, wake: 0, slot: -1, at: now, mold: 0, patch: 0, x: at[0], z: at[1], rot: seed % 6 };
 }
 /* ย้ายก้อนที่เป็นพรมมอสแล้วไปชั้นโชว์ (ว่างที่ในโหลให้หินใหม่) */
 export function shelve(S, id) { const i = S.rocks.findIndex(r => r.id === id); if (i < 0 || stageOf(S.rocks[i].g) < 5) return false; const r = S.rocks.splice(i, 1)[0]; S.shelf.push({ id: r.id, sp: r.sp, kind: r.kind, seed: r.seed, at: r.at }); return true }
-export const freeSlots = S => CONT[S.cont].slots.map((_, i) => i).filter(i => !S.rocks.some(r => r.slot === i));
+/* v0.4 จัดวางเอง: หินอยู่ที่ x,z (บนผิวดิน) หมุน rot · FOOT = รัศมีฐานหิน+มอส (ตาม real.js KINDS (w+d)/2) · หินห้ามซ้อนกัน ห้ามทะลุกระจก */
+export const FOOT = { river: .46, lava: .38, lime: .43, sand: .46 }, JAR_R = 1.15, EDGE = .85;
+export const footOf = r => FOOT[r.kind] || .46;
+export function fits(S, x, z, kind, id = -1) {
+  const f = FOOT[kind] || .46; if (Math.hypot(x, z) + f * EDGE > JAR_R) return false;
+  return S.rocks.every(o => o.id === id || Math.hypot(o.x - x, o.z - z) >= f + footOf(o));
+}
+/* หาที่ว่าง: ลองจุดแนะนำก่อน (วางได้ 4 ก้อนใหญ่) · ไม่ว่างก็หาจุดที่ห่างหินอื่นที่สุด · ไม่มีที่ = null */
+const PREF = [[-.6, .25], [.6, -.25], [-.25, -.6], [.25, .6]];
+export function findSpot(S, kind = 'river') {
+  for (const [x, z] of PREF) if (fits(S, x, z, kind)) return [x, z];
+  let best = null, bs = -1;
+  for (let x = -1.1; x <= 1.1; x += .05) for (let z = -1.1; z <= 1.1; z += .05) {
+    if (!fits(S, x, z, kind)) continue;
+    const sc = Math.min(9, ...S.rocks.map(o => Math.hypot(o.x - x, o.z - z) - footOf(o))) - .1 * Math.hypot(x, z);
+    if (sc > bs) { bs = sc; best = [Math.round(x * 100) / 100, Math.round(z * 100) / 100] }
+  }
+  return best;
+}
+export const roomFor = S => !!findSpot(S, 'river');   // วางหินก้อนใหม่ได้ไหม (คิดจากหินใหญ่สุด)
+export function moveRock(S, id, x, z, rot) { const r = S.rocks.find(o => o.id === id); if (!r || !fits(S, x, z, r.kind, id)) return false; r.x = x; r.z = z; if (rot !== undefined) r.rot = rot; return true }
 export function spray(S, sec) { if (S.lid) return false; S.moist = Math.min(1, S.moist + SPRAY * sec); return true }
