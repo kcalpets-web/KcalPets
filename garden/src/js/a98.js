@@ -557,7 +557,7 @@ const st0=soilTap;soilTap=function(x,y){const c=(S.crops||{})[x+y*MW];if(EN.tire
 let last=performance.now();
 function tick(){const n=performance.now(),dt=Math.min(.25,(n-last)/1000);last=n;if(!S)return;const mx=enMax();if(EN.v>mx)EN.v=mx;if(off())return;
   if(P.work){if(use(RATE*WT(P.work.g)*EN.mul(P.work.g)*EN.tool(P.work.g)*dt)){P.work=null;P.act=null}}
-  else if(FISH.st!=='idle'){const reel=FISH.st==='reel';if(use(RATE*(reel?.7:.15)*EN.tool('rod')*dt)&&reel)endFish(L('เหนื่อยจนปลาหลุดไป…','Too tired, it slipped away…'))}
+  else if(FISH.st!=='idle'){const reel=FISH.st==='reel';use(RATE*(reel?.7:.15)*EN.tool('rod')*dt)}/* m102: หมดแรงระหว่างดึงปลา ปลาไม่หลุด · ตกครั้งต่อไปต้องพักก่อน (startFish) */
   else if(n-EN.t>DELAY*1000&&EN.v<mx){EN.v=Math.min(mx,EN.v+RATE*EN.rest()*dt);if(EN.tired&&EN.v>=mx){EN.tired=false;toast(L('หายเหนื่อยแล้ว!','Rested!'),1400)}}}
 setInterval(tick,50);
 // กินอาหาร (กระเป๋า → อาหาร·ยา → แตะการ์ดอาหาร)
