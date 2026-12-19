@@ -4444,7 +4444,7 @@ let AUTO=null;
 function sailPath(I){return sailPath1(I,1)||sailPath1(I,0)}
 function sailPath1(I,strict){const tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS);
   const sea=(x,y)=>inb(x,y)&&MAP[x+y*MW]===SEA,ok=(x,y)=>sea(x,y)&&(!strict||Math.abs(x-tx)+Math.abs(y-ty)<4||sea(x-1,y)&&sea(x+1,y));
-  const goal=(x,y)=>{if(Math.hypot((x+.5-I.cx)/I.rx,(y+.5-I.cy)/I.ry)>=1.7)return false;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(inb(x+i,y+j)&&MAP[x+i+(y+j)*MW]!==SEA)return true;return false};
+  const goal=(x,y)=>{const dI=Math.hypot((x+.5-I.cx)/I.rx,(y+.5-I.cy)/I.ry);if(dI>=1.7)return false;for(const J of ISLES)if(J!==I&&J.open&&Math.hypot((x+.5-J.cx)/J.rx,(y+.5-J.cy)/J.ry)<dI)return false;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(inb(x+i,y+j)&&MAP[x+i+(y+j)*MW]!==SEA)return true;return false};
   const PR=new Int32Array(MW*MH).fill(-2),s0=tx+ty*MW;if(!inb(tx,ty))return null;PR[s0]=-1;const q=[s0];let end=-1;
   for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i/MW)|0;if(goal(x,y)){end=i;break}
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy,n=nx+ny*MW;if(!ok(nx,ny)||PR[n]!==-2)continue;if(dx&&dy&&!(ok(x+dx,y)&&ok(x,y+dy)))continue;PR[n]=i;q.push(n)}}
@@ -4455,13 +4455,13 @@ function autoSail(I){if(SCN!=='sea')return false;if(!I.open){toast(L(`หมอ�
   if(!pt.length)pt.push([P.x,P.y]);AUTO={I,pt,t:0,best:1e9,stuck:0};sfx('tap');toast(L(`กำลังแล่นไป${nm(I)}… แตะทะเลเพื่อบังคับเอง`,`Sailing to ${nm(I)}… tap the sea to steer`),2600);return true}
 {const su=sailUpdate;sailUpdate=function(dt){if(!AUTO||SCN!=='sea'){AUTO=null;return su(dt)}
   if(SAIL.hold){AUTO=null;return su(dt)} // ผู้เล่นแตะทะเลเอง
-  const A=AUTO;while(A.pt.length>1&&Math.hypot(A.pt[0][0]-P.x,A.pt[0][1]-P.y)<TS*1.2)A.pt.shift();
+  const A=AUTO;if(!A.pt.length)A.pt.push([P.x,P.y]);while(A.pt.length>1&&Math.hypot(A.pt[0][0]-P.x,A.pt[0][1]-P.y)<TS*1.2)A.pt.shift();
   const look=A.pt[Math.min(A.pt.length-1,2)];SAIL.hold=true;SAIL.tx=look[0];SAIL.ty=look[1];
   try{su(dt)}finally{SAIL.hold=false}
   const e=A.pt[A.pt.length-1],d=Math.hypot(e[0]-P.x,e[1]-P.y);A.t+=dt;
   if(d<A.best-4){A.best=d;A.stuck=0}else A.stuck+=dt;
   if(SAIL.near===A.I){AUTO=null;SAIL.vx*=.4;SAIL.vy*=.4;sfx('found');toast(L(`ถึง${nm(A.I)}แล้ว · กด "ขึ้นฝั่ง"`,`Reached ${nm(A.I)} · tap "Go ashore"`),2600);const b=$('dockb');b.classList.add('bounce');setTimeout(()=>b.classList.remove('bounce'),2400);return}
-  if(A.stuck>2.5){const p=sailPath(A.I);if(p&&A.t<90){A.pt=p;A.best=1e9;A.stuck=0}else{AUTO=null;toast(L('เรือติดอยู่ ลองบังคับเองนะ','The boat is stuck: try steering yourself'),2400)}}}}
+  if(A.stuck>2.5){const p=sailPath(A.I);if(p&&!p.length)p.push([P.x,P.y]);if(p&&A.t<90){A.pt=p;A.best=1e9;A.stuck=0}else{AUTO=null;toast(L('เรือติดอยู่ ลองบังคับเองนะ','The boat is stuck: try steering yourself'),2400)}}}}
 document.addEventListener('click',e=>{const c=e.target;if(!c||c.id!=='mapc'||SCN!=='sea')return;const r=c.getBoundingClientRect(),k=Math.max(2,Math.floor(Math.min(320/MW,400/MH)));
   const tx=(e.clientX-r.left)*c.width/r.width/k,ty=(e.clientY-r.top)*c.height/r.height/k;let best=null,bd=1e9;
   for(const I of ISLES){const d=Math.hypot((tx-I.cx)/(I.rx+3),(ty-I.cy)/(I.ry+3));if(d<bd){bd=d;best=I}}
@@ -5441,7 +5441,7 @@ const QCH=[{n:['บทที่ 0 · เกาะของฉัน','Chapter 0 
  {id:'water',ic:()=>icon('t_water',3),t:['รดน้ำผัก','Water your crops'],s:['แตะผักที่ดินแห้ง · ต้องรดทุกวัน','Tap a crop on dry soil · water every day'],ok:()=>Object.values(S.crops||{}).some(c=>c&&c.w)||!!S.d2water,
   say:['อย่าลืมรดน้ำนะ ไม่รด 3 วันผักจะเหี่ยว','Don\'t forget to water! Three dry days and crops wilt']},
  {id:'sleep',ic:()=>bigURL(MSP.tent,2),t:['นอนในเต็นท์','Sleep in the tent'],s:()=>((S.done||{}).tent||0)>0?['แตะเต็นท์แล้วเลือกนอน','Tap the tent and choose Sleep']:[`รอเต็นท์สร้างเสร็จ`,'Wait for the tent to finish'],ok:()=>!!S.slept,
-  say:['เต็นท์ใกล้เสร็จแล้ว! คืนนี้นอนพักกันนะ','The tent is nearly done! Let\'s rest there tonight']},
+  say:['เต็นท์พร้อมแล้ว! คืนนี้นอนพักกันนะ','The tent is ready! Let\'s rest there tonight']},
  {id:'fish',ic:()=>iconOf('mackerel',3),t:['ตกปลา 2 ตัว','Catch 2 fish'],s:()=>found('rod')?['แตะน้ำ · ปลากินเบ็ดแล้วกดค้าง','Tap water · hold when a fish bites']:['หาคันเบ็ดที่ชายหาดก่อน','Find the fishing rod on the beach first'],ok:()=>invG('*fish')>=2||!!(S.cooked&&S.cooked.f_fish),
   say:['อรุณสวัสดิ์! ท้องร้องแล้ว… ไปตกปลากัน','Good morning! I\'m hungry… let\'s go fishing']},
  {id:'cook',ic:()=>bigURL(MSP.f_fish,3),t:['ทำปลาย่าง','Cook grilled fish'],s:['แตะกองไฟ → ทำอาหาร · ปลา 1 กิ่ง 1','Tap the campfire → Cook · 1 fish, 1 branch'],ok:()=>!!(S.cooked&&S.cooked.f_fish),

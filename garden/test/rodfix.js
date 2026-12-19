@@ -16,6 +16,7 @@ ok(await E(()=>__g146.sniff()===null),'ระหว่างสร้างเ�
 await p.click('#prnd');await W(600);await p.click('#pdone');await W(400);await p.click('#dlg.on .acts button:last-child');await W(2500);
 const r1=await E(()=>{const S=__g2.S,d=(S.drops||[]).find(d=>d.id==='rod');return {cr:!!S.creating,d,bot:(S.drops||[]).some(d=>d.id==='bottle'),sp:[__g2.SPAWN?__g2.SPAWN[0]/16|0:null]}});
 ok(!r1.cr,'ล็อกเกาะแล้ว');ok(!!r1.d,'หลังสร้างเกาะ มีคันเบ็ดบนพื้น '+JSON.stringify(r1.d));ok(r1.bot,'มีขวดบนพื้นด้วย');
+if(r1.d)ok(await E(d=>{const D=__g146.dock();return !D||Math.hypot(d.x*16+8-D[0],d.y*16+8-D[1])>=56},r1.d),'คันเบ็ดไม่ติดท่าเรือ');
 // เก็บคันเบ็ดได้จริง
 if(r1.d){await E(d=>__g2.tapWorld(d.x*16+8,d.y*16+6),r1.d);for(let k=0;k<60;k++){await W(300);if(await E(()=>__g146.found('rod')))break}
   ok(await E(()=>__g146.found('rod')),'เดินไปเก็บคันเบ็ดได้');await E(()=>{for(let k=0;k<6;k++){const d=document.getElementById('dlg');if(d.classList.contains('on'))d.querySelector('.acts button:last-child').click()}})}
