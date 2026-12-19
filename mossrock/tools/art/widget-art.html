@@ -6,7 +6,7 @@
 /* ภาพนิ่งสำหรับวิดเจ็ต: โหลเดียว หิน 1 ก้อนตรงกลาง · ?st=0..5&state=fresh|thirsty|wilt|dormant|soggy&lid=1|0&fog=0..1 · ทำชุดภาพ: tools/art/widget-art.js */
 import { THREE, makeRealRock, STAGE_VIEW, C, dice } from '../../src/real.js';
 const Q = new URLSearchParams(location.search), st = +(Q.get('st') ?? 3), state = Q.get('state') || 'fresh', lid = Q.get('lid') !== '0', fogK = +(Q.get('fog') ?? .6), DONE = () => { window.__done = true };
-const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
 R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
 document.body.append(R.domElement);
@@ -18,7 +18,9 @@ const sun = new THREE.DirectionalLight('#fff1dc', 3.2); sun.position.set(-5, 6, 
 Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); sun.shadow.radius = 8; sun.shadow.bias = -.0006; scene.add(sun);
 const back = new THREE.DirectionalLight('#cfe3ff', .8); back.position.set(4, 3, -5); scene.add(back);
 const lamp = new THREE.PointLight('#ffb36b', 0, 30, 1.6); lamp.position.set(3.2, 4.6, 2.2); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.radius = 6; scene.add(lamp);
-scene.background = SKY.day;
+const CUT = Q.get('cut') === '1';   /* cut=1: ไม่มีผนัง/โต๊ะ พื้นใส เหลือโหล + เงา */
+scene.background = CUT ? null : SKY.day;
+if (CUT) document.documentElement.style.background = document.body.style.background = 'transparent';
 /* โต๊ะไม้ */
 const wood = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), r = dice(5);
   g.fillStyle = '#a8805c'; g.fillRect(0, 0, 1024, 512);
@@ -49,6 +51,7 @@ const fog = (() => { const r = dice(9), im = new THREE.InstancedMesh(new THREE.S
   for (let i = 0; i < 900; i++) { const y = .75 + r() * 1.25, a = r() * 6.28, rad = (y < 1.5 ? 1.235 : 1.235 - (y - 1.5) * .22), s = .012 + .024 * r() ** 2; Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a); M4.compose(V.set(Math.cos(a) * rad, y, Math.sin(a) * rad), Q, new THREE.Vector3(s * .4, s, s)); im.setMatrixAt(i, M4) }
   scene.add(im); return im })();
 placeCork();
+if (CUT) { lamp.castShadow = false; sun.position.set(-3, 9, 4); fog.material.opacity = .55; Object.assign(glass, { transmission: 0, opacity: .22, roughness: .05 }); glass.needsUpdate = true; table.visible = false; const sh = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: .16 })); sh.rotation.x = -Math.PI / 2; sh.receiveShadow = true; scene.add(sh); R.setClearColor(0x000000, 0) }
 fog.count = lid ? Math.round(900 * Math.max(0, Math.min(1, fogK))) : 0;
 const rock = makeRealRock({ seed: 4242, kind: 'river' }); rock.group.position.set(0, TOP - .03, 0); rock.group.scale.setScalar(1.25);
 rock.set({ ...STAGE_VIEW[st], state: state === 'soggy' ? 'fresh' : state }); scene.add(rock.group);
@@ -57,7 +60,7 @@ if (state === 'soggy') { const r = dice(3), g = new THREE.SphereGeometry(1, 10, 
 const cam = new THREE.PerspectiveCamera(26, 1, .1, 100);
 const resize = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() };
 addEventListener('resize', resize); resize();
-cam.position.set(Math.sin(.32) * 8.8, 3.9, Math.cos(.32) * 8.8); cam.lookAt(0, 1.55, 0);
+const DI = CUT ? 7.4 : 8.8; cam.position.set(Math.sin(.32) * DI, CUT ? 3.2 : 3.9, Math.cos(.32) * DI); cam.lookAt(0, CUT ? 1.3 : 1.55, 0);
 let n = 0; R.setAnimationLoop(() => { R.render(scene, cam); if (++n === 3) DONE() });
 </script>
 </body></html>
