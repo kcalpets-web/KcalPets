@@ -1,0 +1,33 @@
+// เล่นอัตโนมัติ + ภาพหน้าจอ: NODE_PATH=$(npm root -g) node mossrock/tools/test/smoke.js <out> (ต้องเปิด http.server 8765 ที่ราก repo)
+const { chromium } = require('playwright');
+const out = process.argv[2] || '/tmp';
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 }); const errs = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const shot = async n => { await p.waitForTimeout(1800); await p.screenshot({ path: `${out}/game-${n}.png` }) };
+  const ok = (c, m) => console.log(c ? 'ok  ' : 'FAIL', m);
+  await p.goto('http://localhost:8765/mossrock/'); await p.waitForTimeout(3000);
+  await shot('1-start');
+  while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  await p.click('#bRock'); await shot('2-inbox');
+  await p.click('#sheetAct button'); await shot('3-placing');
+  await p.evaluate(() => __moss.place(0)); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  ok(await p.evaluate(() => __moss.S().rocks.length) === 1, 'วางหินแล้ว 1 ก้อน');
+  await shot('4-placed');
+  await p.evaluate(() => __moss.skip(24 * 9)); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  ok(await p.evaluate(() => __moss.S().rocks[0].dormant), 'ข้าม 9 วันไม่พ่น → หลับ');
+  await shot('5-dormant');
+  await p.click('#bLid'); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  await p.click('#bSpray'); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  await p.mouse.move(195, 360); await p.mouse.down(); for (let i = 0; i < 30; i++) { await p.mouse.move(180 + (i % 10) * 4, 360); await p.waitForTimeout(100) }
+  await shot('6-spraying'); await p.mouse.up();
+  const m = await p.evaluate(() => __moss.S().moist); ok(m > .2, 'พ่นแล้วความชื้นขึ้น ' + m.toFixed(2));
+  await p.evaluate(() => { __moss.spray(3); }); await p.click('#bSpray'); await p.click('#bLid');
+  await p.evaluate(() => { for (let d = 0; d < 20; d++) { const S = __moss.S(); if (S.moist < .45) __moss.spray(0) ; __moss.S().lid = false; __moss.G.spray(S, 3); __moss.S().lid = true; __moss.skip(24) } });
+  while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  const g = await p.evaluate(() => __moss.S().rocks[0].g); ok(g > 10, 'ดูแล 20 วัน โตแล้ว g=' + g.toFixed(1));
+  await p.evaluate(() => __moss.place(1)); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  await shot('7-grown');
+  await p.evaluate(() => __moss.tapRock(__moss.S().rocks[0].id)); await shot('8-rockinfo');
+  console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'no errors'); await b.close();
+})();

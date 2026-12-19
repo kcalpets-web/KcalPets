@@ -1,12 +1,13 @@
 # KcalPets repo
 
-repo นี้มี 4 เกม:
+repo นี้มี 5 เกม:
 - **ราก (`index.html`, `sw.js`, ไอคอน):** Luthonia: Endless Night — อ่านส่วน "Luthonia" ด้านล่างก่อนแก้
 - **`pensuk/`:** เป็นสุข (Pen Suk) → อ่าน `pensuk/CLAUDE.md` ก่อนเริ่มงานทุกครั้ง
 - **`newgame/`:** เกมใหม่ (ชื่อชั่วคราว · RPG ดินปั้น แยกจาก Luthonia · ลิงก์ใหม่) → สเปกที่ `newgame/docs/SPEC.md`
 - **`garden/`:** สวนจิ๋ว (Tiny Garden · ทำสวน cozy 2D พิกเซล · ไฟล์เดียว) → อ่าน `garden/CLAUDE.md`
+- **`mossrock/`:** มอสบนหิน (เลี้ยงมอสบนหินในโหล · 3D สมจริง + วิดเจ็ต iPhone) → อ่าน `mossrock/CLAUDE.md`
 
-งานของเกมหนึ่งห้ามแตะไฟล์ของอีกเกม (Luthonia = ไฟล์ที่ราก · เป็นสุข = `pensuk/` · เกมใหม่ = `newgame/` · สวนจิ๋ว = `garden/`)
+งานของเกมหนึ่งห้ามแตะไฟล์ของอีกเกม (Luthonia = ไฟล์ที่ราก · เป็นสุข = `pensuk/` · เกมใหม่ = `newgame/` · สวนจิ๋ว = `garden/` · มอสบนหิน = `mossrock/`)
 
 ---
 
