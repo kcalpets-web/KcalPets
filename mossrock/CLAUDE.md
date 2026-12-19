@@ -20,7 +20,6 @@ src/rock.js       หิน + มอสแบบดินปั้น (ใช้
 lib/              three.module.min.js r170 (คัดลอกจาก newgame)
 widget/           วิดเจ็ต iPhone (artifact "มอสบนหิน" slug 16b4c19d…) · กติกาเดียวกับ sim.js (ก๊อปตัวเลขมา · v0.2 รา/ปื้นเหลือง) · ภาพจาก art/w2/
 art/w2/           ภาพโหลพื้นใส 96 ภาพ PNG ที่วิดเจ็ตใช้ (tools/art/widget-art.js) · ต้องอยู่บน main จึงใช้ได้
-art/w/            ภาพชุดเก่า 72 JPG (มีโต๊ะ) · ไม่ได้ใช้แล้ว
 tools/art/        styles.html · stages.html · containers.html (หน้าทำภาพ)
 tools/test/       sim.mjs (กติกา) · smoke.js (เล่นอัตโนมัติ + ภาพหน้าจอ)
 docs/             SPEC.md · art/*.png
