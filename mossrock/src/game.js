@@ -57,9 +57,9 @@ const PEBBLES = [];   /* กรวดประดับ: ซ่อนเม็�
 { const r = dice(77), g = new THREE.IcosahedronGeometry(1, 1);
   for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = 1.08 * Math.sqrt(r()), s = .02 + r() * .035;
     const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: ['#8b8f8c', '#b5b2a8', '#6e6a64', '#cfc8bb'][i % 4], roughness: .8 })); m.scale.set(s * 1.2, s * .7, s); m.position.set(Math.cos(a) * d, TOP + s * .3, Math.sin(a) * d); m.rotation.set(r() * 3, r() * 3, 0); m.castShadow = true; scene.add(m); PEBBLES.push(m) } }
-/* ฝาไม้ก๊อก: ปิด = บนปากโหล · เปิด = วางข้างโหล */
+/* ฝาไม้ก๊อก: ปิด = บนปากโหล · เปิด = วางนอนราบบนโต๊ะข้างโหล */
 const cork = new THREE.Mesh(new THREE.CylinderGeometry(.84, .78, .36, 48), new THREE.MeshPhysicalMaterial({ color: '#b98d5e', roughness: .95 })); cork.castShadow = true; scene.add(cork);
-const placeCork = () => { if (S.lid) { cork.position.set(0, 2.62, 0); cork.rotation.set(0, 0, 0) } else { cork.position.set(-1.9, .18, -.9); cork.rotation.set(Math.PI / 2, 0, .4) } };
+const placeCork = () => { if (S.lid) { cork.position.set(0, 2.62, 0); cork.rotation.set(0, 0, 0) } else { cork.position.set(-1.05, .18, 1.95); cork.rotation.set(0, 0, 0) } };
 /* ไอน้ำเกาะกระจก: เห็นเมื่อปิดฝาและชื้นพอ */
 const fog = (() => { const r = dice(9), im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshPhysicalMaterial({ color: '#ffffff', transmission: .35, roughness: .25, transparent: true, opacity: .8 }), 900), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3();
   for (let i = 0; i < 900; i++) { const y = .75 + r() * 1.25, a = r() * 6.28, rad = (y < 1.5 ? 1.235 : 1.235 - (y - 1.5) * .22), s = .012 + .024 * r() ** 2; Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a); M4.compose(V.set(Math.cos(a) * rad, y, Math.sin(a) * rad), Q, new THREE.Vector3(s * .4, s, s)); im.setMatrixAt(i, M4) }
