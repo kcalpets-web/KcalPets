@@ -1,1 +1,28 @@
-{"skill": "070e2f67.fa82978f", "harness": "1.1", "name": "พืชบนหิน", "prompt": "เกมใหม่บนวิดเจ็ต iPhone: ให้ผู้เล่นเลี้ยงพืชบนหิน แตะรดน้ำ/ดูแลทุกวัน", "look": {"level": 4, "style": "Stone and sprout", "idea": "ต้นไม้บนหินวันนี้หิวน้ำไหม โตถึงขั้นไหน", "hero": "หินก้อนกลมกับต้นไม้ที่โตตามจำนวนครั้งที่รดน้ำ", "archetype": "level", "palette": "ฟ้าอ่อน หินเทา ใบเขียว หยดน้ำฟ้า ดอกชมพู · โหมดมืดเป็นฟ้าเข้ม", "type": "rounded"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]}
+{
+ "skill": "070e2f67.8ab375c7",
+ "harness": "1.1",
+ "name": "มอสบนหิน",
+ "prompt": "เกมใหม่บนวิดเจ็ต iPhone: ให้ผู้เล่นเลี้ยงพืชบนหิน แตะรดน้ำ/ดูแลทุกวัน · เปลี่ยนเป็นมอสบนหินในโหลตามเกมมอสบนหิน: ความชื้น พ่นน้ำ เปิด/ปิดฝา มอสหลับเมื่อแห้ง · ภาพแบบสมจริงเหมือนในเกม",
+ "look": {
+  "level": 3,
+  "style": "Jar photo",
+  "idea": "มอสในโหลชื้นพอไหม โตถึงขั้นไหน",
+  "hero": "ภาพโหลมอสสมจริงจากเกม เปลี่ยนตามขั้น อาการ ฝา และไอน้ำ",
+  "archetype": "level",
+  "palette": "ภาพถ่ายโหลบนโต๊ะไม้ พื้นเขียวเทาอ่อน · โหมดมืดเขียวเข้ม",
+  "type": "rounded"
+ },
+ "hosts": [
+  "kcalpets-web.github.io"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 60
+  }
+ ]
+}

@@ -24,3 +24,24 @@ ok(q.dormant && G.condOf(q, D.moist) === 'dormant', 'ทิ้ง 7 วัน �
 ok(G.stageOf(q.g) === 3, 'หลับแล้วยังอยู่ขั้นเดิม');
 D.lid = false; G.spray(D, 4); D.lid = true; let w = 0; while (q.dormant && w < 48) { G.step(D, 1); w++ }
 ok(w >= 11 && w <= 13, `พ่นแล้วตื่นใน ${w} ชม.`);
+// v0.2 รา · ที่วาง · ปื้นเหลือง
+const mk = (S, g = 8) => { const x = { id: 1, kind: 'river', g, dryH: 0, dormant: false, wake: 0, slot: 0, mold: 0, patch: 0 }; S.rocks.push(x); return x };
+{ const S = G.newSave(t0), x = mk(S); S.moist = 1; let h = 0; for (; h < 24 * 4 && !(x.mold > 0); h++) G.step(S, 1, t0 + h * G.H);
+  ok(!(x.mold > 0), 'พ่นเต็มแล้วปิดฝา 1 ครั้ง ไม่ขึ้นรา'); }
+{ const S = G.newSave(t0), x = mk(S); let h = 0; for (; h < 24 * 6 && !(x.mold > 0); h++) { if (S.moist < .8) S.moist = 1; G.step(S, 1, t0 + h * G.H) }
+  ok(h > 24 && h < 48, `พ่นทุกครั้งที่ลงต่ำกว่า 80% ปิดฝาตลอด → ราขึ้นใน ${h} ชม.`);
+  for (let k = 0; k < 24; k++) G.step(S, 1, t0 + (h + k) * G.H); const full = x.mold;
+  S.lid = false; let f = 0; while (x.mold > 0 && f < 48) { G.step(S, 1, t0 + (h + 24 + f) * G.H); f++ }
+  ok(full > .9 && f > 6 && f < 24, `เปิดฝาระบาย ราหายใน ${f} ชม.`);
+  x.mold = .5; ok(G.clean(x) && x.mold === 0, 'เขี่ยราออกได้'); }
+const grow = (spot, low = .45) => { const S = G.newSave(t0), x = mk(S, 0); S.spot = spot; S.moist = .7; for (let h = 0; h < 24 * 10; h++) { if (S.moist < low) S.moist = .7; G.step(S, 1, t0 + h * G.H) } return x };
+{ const a = grow('mid'), b = grow('corner'), c = grow('window', .55), d = grow('window');
+  ok(b.g < a.g * .6, `มุมห้องโตช้ากว่า (${b.g.toFixed(1)} vs ${a.g.toFixed(1)} วัน)`);
+  ok(c.g > a.g && c.patch < .1, `ริมหน้าต่าง ชื้นพอ: โตเร็วกว่าและไม่ไหม้ (${c.g.toFixed(1)} · ปื้น ${c.patch.toFixed(2)})`);
+  ok(d.patch > .5, `ริมหน้าต่าง ปล่อยให้ลงถึง 45% ก่อนพ่น → มีปื้น ${d.patch.toFixed(2)}`); }
+{ const S = G.newSave(t0), x = mk(S, 10); S.spot = 'window'; S.moist = .4; const noon = new Date(2026, 11, 19, 10).getTime();
+  for (let h = 0; h < 5; h++) G.step(S, 1, noon + h * G.H);
+  ok(x.patch > .5, `ริมหน้าต่างแดดเที่ยง ชื้นน้อย → ปื้นเหลือง ${x.patch.toFixed(2)}`);
+  const g0 = x.g; ok(G.trim(x) && x.patch === 0 && x.g < g0, `เล็มแล้วปื้นหาย เสียการโต ${(g0 - x.g).toFixed(1)} วัน`); }
+{ const S = G.newSave(t0), x = mk(S, 10); S.spot = 'mid'; S.moist = .4; const noon = new Date(2026, 11, 19, 10).getTime();
+  for (let h = 0; h < 5; h++) G.step(S, 1, noon + h * G.H); ok(x.patch === 0, 'วางห่างหน้าต่าง ไม่ไหม้'); }

@@ -1,6 +1,6 @@
 /* มอสบนหิน — สไตล์ ข. สมจริง (เลือก 19 ธ.ค. 2026)
    makeRealRock({ seed, kind, size }) → { group, set({ cover, state, spores }) }
-   cover 0..1 = มอสคลุมหินแค่ไหน · state: fresh | thirsty | wilt | dormant | dim | burnt · mold 0..1 */
+   cover 0..1 = มอสคลุมหินแค่ไหน · state: fresh | thirsty | wilt | dormant | dim | burnt · mold 0..1 · patch 0..1 = ปื้นเหลืองเป็นหย่อม */
 import * as THREE from '../lib/three.module.min.js';
 export { THREE };
 export const C = h => new THREE.Color(h);
@@ -19,6 +19,8 @@ export const KINDS = {
   sand: { name: 'หินทราย', lo: '#8a5f40', hi: '#d2a27a', speck: '#e8c49c', rough: .14, w: .48, h: .3, d: .44 },
 };
 /* สีมอสตามอาการ: [เข้ม → อ่อน] · ยาว = ความยาวกิ่ง · เอียง = ใบหุบ/ล้ม */
+const PATCH = ['#b9a64a', '#a98f3c', '#c8b75c', '#9c7f38', '#d2c16a'];   /* ปื้นเหลือง (แดดไหม้ / เคยเหี่ยว) */
+const MOLD_C = C('#ecebe3');
 const LOOK = {
   fresh: { g: ['#2f5a22', '#477a2c', '#62973a', '#8bbf4f', '#a9d462'], len: 1, lean: .35 },
   thirsty: { g: ['#355a26', '#4b732f', '#5f873a', '#7ea24a', '#93b257'], len: .95, lean: .4 },
@@ -30,7 +32,7 @@ const LOOK = {
 const up = new THREE.Vector3(0, 1, 0);
 const sprigGeo = new THREE.ConeGeometry(1, 1, 5).translate(0, .5, 0);
 const sprigMat = new THREE.MeshPhysicalMaterial({ roughness: .85, sheen: 1, sheenRoughness: .4, sheenColor: C('#d9ffb0') });
-const moldGeo = new THREE.SphereGeometry(1, 7, 5), moldMat = new THREE.MeshPhysicalMaterial({ color: '#f4f2ea', roughness: 1, sheen: 1, sheenColor: C('#ffffff'), transparent: true, opacity: .85 });
+const moldGeo = new THREE.SphereGeometry(1, 7, 5), moldMat = new THREE.MeshPhysicalMaterial({ color: '#f4f2ea', roughness: 1, sheen: 1, sheenColor: C('#ffffff'), transparent: true, opacity: .75 });
 
 export function makeRealRock({ seed = 3, kind = 'river', size = 1 } = {}) {
   const K = KINDS[kind], r = dice(seed * 7919 + 17), ox = r() * 50, w = K.w * (.9 + .2 * r()), h = K.h * (.9 + .2 * r()), d = K.d * (.9 + .2 * r());
@@ -51,11 +53,11 @@ export function makeRealRock({ seed = 3, kind = 'river', size = 1 } = {}) {
   }
   SP.sort((a, b) => a.order - b.order);
   const moss = new THREE.InstancedMesh(sprigGeo, sprigMat, SP.length); moss.castShadow = moss.receiveShadow = true; group.add(moss);
-  const mold = new THREE.InstancedMesh(moldGeo, moldMat, 400); group.add(mold);
+  const mold = new THREE.InstancedMesh(moldGeo, moldMat, 900); group.add(mold);
   const extras = new THREE.Group(); group.add(extras);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), SC = new THREE.Vector3(), N = new THREE.Vector3(), cc = new THREE.Color();
 
-  function set({ cover = .5, state = 'fresh', spores = 0, mold: mo = 0 } = {}) {
+  function set({ cover = .5, state = 'fresh', spores = 0, mold: mo = 0, patch = 0 } = {}) {
     const lk = LOOK[state], n = Math.round(SP.length * Math.min(1, cover)); let k = 0;
     for (let i = 0; i < n; i++) {
       const s = SP[i], edge = 1 - i / Math.max(1, n), thick = Math.min(1, edge * 2.5 + .25);   /* ขอบกอเตี้ย กลางกอหนา */
@@ -64,13 +66,16 @@ export function makeRealRock({ seed = 3, kind = 'river', size = 1 } = {}) {
       M.compose(s.pos, Q, SC.set(wd, len, wd)); moss.setMatrixAt(k, M);
       let gi = Math.min(lk.g.length - 1, Math.floor(s.c * lk.g.length * (.6 + .4 * thick)));
       if (state === 'burnt' && s.pos.x < 0 && s.pos.y > h * .6) gi = Math.max(gi, 3);   /* ด้านที่โดนแดดไหม้ */
-      cc.set(lk.g[gi]); moss.setColorAt(k, cc); k++;
+      const pv = .5 + .5 * Math.sin(s.pos.x * 11 + s.pos.z * 7) * Math.cos(s.pos.z * 9 - s.pos.x * 3);
+      cc.set(patch > 0 && pv < patch * .6 ? PATCH[gi % PATCH.length] : lk.g[gi]);
+      if (mo > 0 && i < n * .7 && .5 + .5 * Math.sin(s.pos.x * 6 + 1) * Math.cos(s.pos.z * 5 - 2) < .2 + .35 * mo) cc.lerp(MOLD_C, .45 + .3 * s.e);   /* ใต้ปุยรา ปลายมอสขาวหม่น */
+      moss.setColorAt(k, cc); k++;
     }
     moss.count = k; moss.instanceMatrix.needsUpdate = true; if (moss.instanceColor) moss.instanceColor.needsUpdate = true;
     /* รา: ปุยขาวเป็นหย่อม ๆ บนมอสโคนกอ */
     let m = 0; const mr = dice(seed + 5);
-    for (let j = 0; j < 400 * mo && n; j++) { const s = SP[Math.floor(mr() * n * .6)], sz = .012 + .02 * mr(); if (mr() > .5 + .5 * Math.sin(s.pos.x * 9)) continue;
-      M.compose(s.pos.clone().addScaledVector(s.nrm, .03 + .02 * mr()), Q.identity(), SC.set(sz, sz * .8, sz)); mold.setMatrixAt(m++, M) }
+    for (let j = 0; j < 2400 && m < Math.min(900, n * .4) * mo && n; j++) { const s = SP[Math.floor(mr() * n * .7)], sz = .009 + .016 * mr(), hv = .5 + .5 * Math.sin(s.pos.x * 6 + 1) * Math.cos(s.pos.z * 5 - 2); if (hv > .2 + .35 * mo) continue;   /* เป็นหย่อม โตออกตาม mo */
+      M.compose(s.pos.clone().addScaledVector(s.nrm, .06 + .06 * mr()), Q.identity(), SC.set(sz, sz * .6, sz)); mold.setMatrixAt(m++, M) }
     mold.count = m; mold.instanceMatrix.needsUpdate = true;
     /* ก้านสปอร์ */
     extras.clear();
