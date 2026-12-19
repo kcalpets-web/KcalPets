@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#dfe7e3">
+<title>มอสบนหิน</title>
+<style>
+  :root{--ink:#18261f;--sub:#18261fb3;--card:#fbfaf6f2;--line:#18261f22;--accent:#3f6e2c}
+  html,body{margin:0;height:100%;overflow:hidden;background:#dfe7e3;font-family:-apple-system,"Noto Sans Thai","Sukhumvit Set",sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+  body.night{--ink:#f3ead9;--sub:#f3ead9b3;--card:#2b2620f2;--line:#f3ead92b;--accent:#a9d462}
+  #view,#view canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #top{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+  #top .txt{flex:1;padding:4px 4px 0}
+  #name{font-size:15px;color:var(--sub)}
+  #status{font-size:22px;font-weight:700;margin:2px 0 8px}
+  #moist{height:8px;border-radius:4px;background:var(--line);overflow:hidden;max-width:220px}
+  #moistFill{height:100%;background:#4f8fc0;border-radius:4px;transition:width .4s}
+  #moistFill.low{background:#c49a3a} #moistFill.dry{background:#b4572e} #moistFill.wet{background:#2c5f9e}
+  #moistTxt{font-size:13px;color:var(--sub);margin-top:4px}
+  #bInfo{pointer-events:auto;width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px inherit;font-family:inherit}
+  #hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 84px);text-align:center;font-size:13px;color:var(--sub);pointer-events:none}
+  #bar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;gap:8px}
+  #bar button,#sheetAct button,#placeBar button,#cardOk{flex:1;height:52px;border-radius:26px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px inherit;font-family:inherit;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #bar button.on,button.main,#cardOk{background:var(--ink)!important;color:var(--card)!important;border-color:var(--ink)!important}
+  #bRock.has{box-shadow:inset 0 0 0 2px var(--accent)}
+  #sheet{position:fixed;left:0;right:0;bottom:0;height:52vh;background:var(--card);border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .3s ease;padding:16px 20px calc(env(safe-area-inset-bottom) + 16px);box-sizing:border-box;display:flex;flex-direction:column;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  #sheet.open{transform:none}
+  #sheetHead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  #sheetBack{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 20px inherit}
+  #sheetTitle{font-size:17px;font-weight:600}
+  #sheetBody{flex:1;overflow:auto;font-size:15px;line-height:1.55;touch-action:pan-y}
+  #sheetBody .big{font-size:28px;font-weight:700;margin:4px 0 10px}
+  #sheetBody .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+  #sheetBody .row span{color:var(--sub)}
+  #sheetBody .bar{height:8px;border-radius:4px;background:var(--line);margin:8px 0}
+  #sheetBody .bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+  #sheetBody .sub{color:var(--sub);font-size:13px}
+  #sheetAct{display:flex;gap:8px;margin-top:10px} #sheetAct:empty{display:none}
+  #placeBar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;flex-direction:column;gap:8px;text-align:center}
+  #placeBar.open{display:flex} #placeBar button{flex:none} #placeBar div{font-size:15px;font-weight:600;background:var(--card);border-radius:14px;padding:10px}
+  #placeBar.open~#bar,#placeBar.open~#hint{display:none}
+  #card{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:24px}
+  #card.open{display:flex}
+  #card .box{background:var(--card);border-radius:20px;padding:20px;max-width:360px;width:100%;box-sizing:border-box}
+  #card .tag{font-size:13px;color:var(--accent);font-weight:600}
+  #cardTitle{font-size:20px;font-weight:700;margin:4px 0 8px}
+  #cardBody{font-size:15px;line-height:1.6;margin-bottom:16px}
+  #cardOk{width:100%}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="top">
+  <div class="txt"><div id="name">โหลปิดฝา</div><div id="status"></div><div id="moist"><div id="moistFill"></div></div><div id="moistTxt"></div></div>
+  <button id="bInfo" aria-label="วิธีเลี้ยง">?</button>
+</div>
+<div id="placeBar"><div>แตะวงในโหลเพื่อวางหิน</div><button id="placeCancel">ยกเลิก</button></div>
+<div id="hint"></div>
+<div id="bar"><button id="bSpray">พ่นน้ำ</button><button id="bLid">เปิดฝา</button><button id="bRock">หินใหม่</button></div>
+<div id="sheet"><div id="sheetHead"><button id="sheetBack" aria-label="กลับ">‹</button><div id="sheetTitle"></div></div><div id="sheetBody"></div><div id="sheetAct"></div></div>
+<div id="card"><div class="box"><div class="tag">ของจริงทำยังไง</div><div id="cardTitle"></div><div id="cardBody"></div><button id="cardOk">เข้าใจแล้ว</button></div></div>
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>

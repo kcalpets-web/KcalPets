@@ -1,0 +1,215 @@
+/* มอสบนหิน v0.1 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
+import { THREE, makeRealRock, STAGE_VIEW, C, dice } from './real.js';
+import * as G from './sim.js';
+
+/* ---------- เซฟ ---------- */
+const KEY = 'mossrock_save_v1';
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) } catch (e) {}
+if (!S || S.v !== 1) S = G.newSave(Date.now());
+let skip = 0;                                       // ชั่วโมงที่ข้ามไป (ปุ่มทดสอบเท่านั้น)
+const now = () => Date.now() + skip * G.H;
+G.catchUp(S, now());
+const save = () => { S.t = now(); localStorage.setItem(KEY, JSON.stringify(S)) };
+save();
+
+/* ---------- ฉาก ---------- */
+const R = new THREE.WebGLRenderer({ antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
+document.getElementById('view').append(R.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
+const skyTex = (top, bot) => { const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(0, 0, 2, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t };
+const SKY = { day: skyTex('#dfe7e3', '#c9d3cc'), night: skyTex('#2b2a33', '#5a4636') };
+const hemi = new THREE.HemisphereLight('#eef6ff', '#7d6a55', 1.1); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff1dc', 3.2); sun.position.set(-5, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536);
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); sun.shadow.radius = 8; sun.shadow.bias = -.0006; scene.add(sun);
+const back = new THREE.DirectionalLight('#cfe3ff', .8); back.position.set(4, 3, -5); scene.add(back);
+const lamp = new THREE.PointLight('#ffb36b', 0, 30, 1.6); lamp.position.set(3.2, 4.6, 2.2); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.radius = 6; scene.add(lamp);
+function lightForHour() {   /* กลางวัน 6–18 น. · นอกนั้นโคมไฟยามเย็น */
+  const h = new Date(now()).getHours(), night = h < 6 || h >= 18;
+  scene.background = night ? SKY.night : SKY.day; hemi.intensity = night ? .45 : 1.1; hemi.color.set(night ? '#6b7a99' : '#eef6ff');
+  sun.intensity = night ? 0 : 3.2; back.intensity = night ? .35 : .8; lamp.intensity = night ? 60 : 0; R.toneMappingExposure = night ? .9 : 1;
+  document.body.classList.toggle('night', night);
+}
+
+/* โต๊ะไม้ */
+const wood = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), r = dice(5);
+  g.fillStyle = '#a8805c'; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 260; i++) { const y = r() * 512; g.strokeStyle = `rgba(${r() < .5 ? '60,35,20' : '230,200,160'},${.04 + r() * .08})`; g.lineWidth = 1 + r() * 4; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 1024; x += 32) g.lineTo(x, y + Math.sin(x * .006 + i) * 6); g.stroke() }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t })();
+const table = new THREE.Mesh(new THREE.BoxGeometry(14, .3, 9), new THREE.MeshPhysicalMaterial({ map: wood, roughness: .55, clearcoat: .25, clearcoatRoughness: .4 }));
+table.position.y = -.15; table.receiveShadow = true; scene.add(table);
+
+/* โหล + ชั้นวัสดุ */
+const glass = new THREE.MeshPhysicalMaterial({ color: '#f2fbf8', transmission: 1, roughness: .02, thickness: .15, ior: 1.5, clearcoat: 1, clearcoatRoughness: .03, side: THREE.DoubleSide, transparent: true });
+const JAR = [[0, 0], [1.05, 0], [1.2, .12], [1.25, .4], [1.25, 1.5], [1.15, 1.95], [.85, 2.25], [.8, 2.4], [.88, 2.46], [.88, 2.55]];
+scene.add(new THREE.Mesh(new THREE.LatheGeometry(JAR.map(([x, y]) => new THREE.Vector2(x, y)), 96), glass));
+let TOP = .02;
+for (const [h, col, grain] of [[.2, '#9aa2a2', 3], [.06, '#262423', 4], [.32, '#4f3a2a', 5]]) {   /* กรวด ถ่าน ดิน */
+  const geo = new THREE.CylinderGeometry(1.17, 1.13, h, 64, 4), p = geo.attributes.position, cl = [], c0 = C(col), cc = new THREE.Color(), r = dice(grain);
+  for (let i = 0; i < p.count; i++) { cc.copy(c0).multiplyScalar(.75 + r() * .5); cl.push(cc.r, cc.g, cc.b) }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3));
+  const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .95 })); m.position.y = TOP + h / 2; m.receiveShadow = true; scene.add(m); TOP += h;
+}
+{ const r = dice(77), g = new THREE.IcosahedronGeometry(1, 1);
+  for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = 1.08 * Math.sqrt(r()), s = .02 + r() * .035; if (Math.hypot(Math.cos(a) * d + .38, Math.sin(a) * d - .12) < .55 || Math.hypot(Math.cos(a) * d - .45, Math.sin(a) * d + .15) < .5) continue;
+    const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: ['#8b8f8c', '#b5b2a8', '#6e6a64', '#cfc8bb'][i % 4], roughness: .8 })); m.scale.set(s * 1.2, s * .7, s); m.position.set(Math.cos(a) * d, TOP + s * .3, Math.sin(a) * d); m.rotation.set(r() * 3, r() * 3, 0); m.castShadow = true; scene.add(m) } }
+/* ฝาไม้ก๊อก: ปิด = บนปากโหล · เปิด = วางข้างโหล */
+const cork = new THREE.Mesh(new THREE.CylinderGeometry(.84, .78, .36, 48), new THREE.MeshPhysicalMaterial({ color: '#b98d5e', roughness: .95 })); cork.castShadow = true; scene.add(cork);
+const placeCork = () => { if (S.lid) { cork.position.set(0, 2.62, 0); cork.rotation.set(0, 0, 0) } else { cork.position.set(-1.9, .18, -.9); cork.rotation.set(Math.PI / 2, 0, .4) } };
+/* ไอน้ำเกาะกระจก: เห็นเมื่อปิดฝาและชื้นพอ */
+const fog = (() => { const r = dice(9), im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshPhysicalMaterial({ color: '#ffffff', transmission: .35, roughness: .25, transparent: true, opacity: .8 }), 900), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3();
+  for (let i = 0; i < 900; i++) { const y = .75 + r() * 1.25, a = r() * 6.28, rad = (y < 1.5 ? 1.235 : 1.235 - (y - 1.5) * .22), s = .012 + .024 * r() ** 2; Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a); M4.compose(V.set(Math.cos(a) * rad, y, Math.sin(a) * rad), Q, new THREE.Vector3(s * .4, s, s)); im.setMatrixAt(i, M4) }
+  scene.add(im); return im })();
+
+/* ---------- หิน ---------- */
+const VIEW = new Map();      // id → { rock, key }
+const visState = c => ({ fresh: 'fresh', soggy: 'fresh', thirsty: 'thirsty', wilt: 'wilt', dormant: 'dormant', waking: 'wilt' })[c];
+function coverOf(g) { const s = G.stageOf(g), f = G.fracOf(g), a = STAGE_VIEW[s], b = STAGE_VIEW[Math.min(5, s + 1)]; return { cover: a.cover + (b.cover - a.cover) * (s >= 5 ? 0 : f), spores: s >= 4 ? Math.round(a.spores + (b.spores - a.spores) * f) : 0 } }
+function syncRocks() {
+  for (const [id, v] of VIEW) if (!S.rocks.some(r => r.id === id)) { scene.remove(v.rock.group); VIEW.delete(id) }
+  for (const r of S.rocks) {
+    let v = VIEW.get(r.id);
+    if (!v) { const rock = makeRealRock({ seed: r.seed, kind: r.kind }); const [x, z] = G.CONT[S.cont].slots[r.slot]; rock.group.position.set(x, TOP - .03, z); rock.group.rotation.y = r.seed % 6; rock.group.userData.id = r.id; scene.add(rock.group); v = { rock, key: '' }; VIEW.set(r.id, v) }
+    const cv = coverOf(r.g), st = visState(G.condOf(r, S.moist)), key = st + ':' + cv.cover.toFixed(3) + ':' + cv.spores;
+    if (key !== v.key) { v.rock.set({ ...cv, state: st }); v.key = key }
+  }
+}
+
+/* ---------- กล้อง หมุน ซูม พ่น ---------- */
+let yaw = .35, pitch = .36, dist = 10.6, vy = 0; const ptr = new Map(); let pinch = 0, last = null, moved = 0, sprayOn = false, spraying = false;
+const placeCam = () => { cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist + 1.1, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, 1.0, 0) };
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), sprayAt = new THREE.Vector3(1e9, 0, 0);
+const toNdc = (x, y) => ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+function aimSpray(x, y) { ray.setFromCamera(toNdc(x, y), cam); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.4), p) && Math.hypot(p.x, p.z) < 1.1) { sprayAt.copy(p); return true } sprayAt.set(1e9, 0, 0); return false }
+const cvs = R.domElement;
+cvs.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; moved = 0; vy = 0; cvs.setPointerCapture(e.pointerId); if (sprayOn && ptr.size === 1) spraying = aimSpray(e.clientX, e.clientY) });
+cvs.addEventListener('pointermove', e => {
+  if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptr.size === 2) { spraying = false; const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) dist = Math.min(14, Math.max(4.5, dist * pinch / d)); pinch = d; return }
+  const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
+  if (sprayOn) { spraying = aimSpray(e.clientX, e.clientY); return }
+  yaw -= dx * .008; vy = -dx * .008; pitch = Math.min(1.1, Math.max(.05, pitch + dy * .005));
+});
+const lift = e => { const wasTap = moved < 8 && ptr.size === 1; ptr.delete(e.pointerId); pinch = 0; spraying = false; if (ptr.size === 1) last = [...ptr.values()][0]; if (wasTap && !sprayOn) tapAt(e.clientX, e.clientY) };
+cvs.addEventListener('pointerup', lift); cvs.addEventListener('pointercancel', e => { ptr.delete(e.pointerId); pinch = 0; spraying = false });
+addEventListener('wheel', e => { dist = Math.min(14, Math.max(4.5, dist * (1 + e.deltaY * .001))) }, { passive: true });
+
+/* ละอองน้ำ */
+const mist = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), new THREE.MeshPhysicalMaterial({ color: '#dff3ff', transmission: .5, roughness: .1, transparent: true, opacity: .8 }), 300);
+mist.count = 0; scene.add(mist); const drops = [];
+function mistTick(dt) {
+  if (spraying && !S.lid) { for (let i = 0; i < 8 && drops.length < 300; i++) drops.push({ p: new THREE.Vector3(sprayAt.x + (Math.random() - .5) * .25, 2.7, sprayAt.z + (Math.random() - .5) * .25), v: new THREE.Vector3((Math.random() - .5) * .4, -1.5 - Math.random(), (Math.random() - .5) * .4) }); G.spray(S, dt); dirty = true }
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), SC = new THREE.Vector3(.03, .045, .03);
+  for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.v.y -= 3 * dt; d.p.addScaledVector(d.v, dt); if (d.p.y < TOP + .05) drops.splice(i, 1) }
+  drops.forEach((d, i) => { M4.compose(d.p, Q, SC); mist.setMatrixAt(i, M4) }); mist.count = drops.length; mist.instanceMatrix.needsUpdate = true;
+}
+
+/* แตะหิน → ข้อมูล · ตอนวางหิน แตะวงที่ว่าง */
+const rings = new THREE.Group(); scene.add(rings);
+let placing = null;
+function tapAt(x, y) {
+  ray.setFromCamera(toNdc(x, y), cam);
+  if (placing) { const hit = ray.intersectObjects(rings.children, false)[0]; if (hit) placeRock(hit.object.userData.slot); return }
+  const hit = ray.intersectObjects([...VIEW.values()].map(v => v.rock.group), true)[0];
+  if (hit) { let o = hit.object; while (o && o.userData.id === undefined) o = o.parent; if (o) openRock(o.userData.id) }
+}
+
+/* ---------- หน้าจอ ---------- */
+const $ = id => document.getElementById(id);
+let dirty = true;
+const pct = m => Math.round(m * 100) + '%';
+function hud() {
+  const m = S.moist, w = $('moistFill');
+  w.style.width = pct(m); w.className = m > G.M.soggy ? 'wet' : m < G.M.thirsty ? 'dry' : m < G.M.ok ? 'low' : '';
+  $('moistTxt').textContent = 'ความชื้น ' + pct(m);
+  const n = S.rocks.length, worst = S.rocks.map(r => G.condOf(r, m)).sort((a, b) => order(a) - order(b))[0];
+  $('status').textContent = !n ? 'ยังไม่มีหิน รับหินก้อนแรกได้เลย' : S.lid && m > .55 ? 'ไอน้ำเกาะกระจก ยังชื้นดี' : G.COND_NAME[worst];
+  $('bLid').textContent = S.lid ? 'เปิดฝา' : 'ปิดฝา';
+  $('bSpray').classList.toggle('on', sprayOn); $('bSpray').textContent = sprayOn ? 'เลิกพ่น' : 'พ่นน้ำ';
+  const ib = G.inbox(S, now()); $('bRock').textContent = ib ? `หินใหม่ (${ib})` : 'หินใหม่'; $('bRock').classList.toggle('has', ib > 0);
+  $('hint').textContent = sprayOn ? (S.lid ? 'เปิดฝาก่อนถึงจะพ่นได้' : 'ลากนิ้วเหนือโหลเพื่อพ่นละออง') : 'ลากเพื่อหมุน · แตะหินเพื่อดูอาการ';
+  fog.count = S.lid ? Math.round(900 * Math.max(0, Math.min(1, (m - .45) / .45))) : 0;
+  placeCork();
+}
+const order = c => ['dormant', 'wilt', 'soggy', 'waking', 'thirsty', 'fresh'].indexOf(c);
+
+/* แผ่นข้อมูล: ปุ่มกลับอยู่บนซ้ายเสมอ */
+function sheet(title, body, actions = []) {
+  $('sheetTitle').textContent = title; $('sheetBody').innerHTML = body;
+  const a = $('sheetAct'); a.innerHTML = ''; for (const [label, fn, main] of actions) { const b = document.createElement('button'); b.textContent = label; if (main) b.className = 'main'; b.onclick = fn; a.append(b) }
+  $('sheet').classList.add('open');
+}
+const closeSheet = () => $('sheet').classList.remove('open');
+$('sheetBack').onclick = closeSheet;
+
+/* การ์ด "ของจริงทำยังไง" (ขึ้นครั้งแรกเท่านั้น) */
+const CARDS = {
+  start: ['โหลปิดฝา', 'ของจริง: โหลปิดฝาเก็บความชื้นได้หลายวัน ดูไอน้ำบนกระจกเป็นหลัก ถ้าไอน้ำหายไปทั้งวันและมอสดูแห้ง ค่อยพ่นน้ำ'],
+  rock: ['หินที่มีมอส', 'ของจริง: มักเอาหินที่มีมอสติดอยู่นิดหน่อยมาวาง แล้วให้มอสค่อย ๆ แผ่เอง หินผิวขรุขระอุ้มน้ำ มอสเกาะง่ายกว่าหินเรียบ'],
+  lid: ['เปิดฝาระบาย', 'ของจริง: เปิดฝาช่วยระบายความชื้นที่มากเกิน ลดโอกาสขึ้นรา แต่ถ้าเปิดนาน มอสจะแห้งเร็วขึ้นมาก'],
+  spray: ['พ่นละออง', 'ของจริง: พ่นเป็นละอองจนผิวมอสเข้มขึ้นทั่ว ๆ อย่ารดจนน้ำขังก้นโหล แห้งนิดดีกว่าแฉะ'],
+  soggy: ['แฉะเกินไป', 'ของจริง: ดินแฉะและอากาศอับเป็นสาเหตุหลักของราขาว เปิดฝาระบายหลายชั่วโมงให้ผิวดินแห้งลง'],
+  dormant: ['มอสหลับ', 'ของจริง: มอสที่แห้งจะหยุดทำงานแล้ว "หลับ" มอสหลายชนิดกลับมาทำงานได้ภายในครึ่งชั่วโมงหลังได้น้ำ และฟื้นเต็มที่ในราว 1 วัน'],
+  slow: ['ของจริงช้ากว่านี้', 'ในเกมมอสคลุมหินในราว 3–4 สัปดาห์ ของจริงที่ปลูกเองใช้หลายเดือนถึงเป็นปี ส่วนในธรรมชาติหินเปล่าอาจใช้ถึง 20 ปี'],
+  light: ['ที่วางโหล', 'ของจริง: วางที่สว่างแต่ไม่โดนแดดตรง ราว 1 เมตรจากหน้าต่าง ถ้าแสงไม่พอใช้ไฟปลูกต้นไม้ ไฟบ้านธรรมดาไม่พอ'],
+};
+const cardQ = [];
+function card(k) { if (S.seen[k]) return; S.seen[k] = 1; save(); cardQ.push(k); if (!$('card').classList.contains('open')) nextCard() }
+function nextCard() { const k = cardQ.shift(); if (!k) { $('card').classList.remove('open'); return } $('cardTitle').textContent = CARDS[k][0]; $('cardBody').textContent = CARDS[k][1]; $('card').classList.add('open') }
+$('cardOk').onclick = nextCard;
+
+function openRock(id) {
+  const r = S.rocks.find(x => x.id === id); if (!r) return;
+  const st = G.stageOf(r.g), c = G.condOf(r, S.moist), left = st < 5 ? Math.max(0, G.STEPS[st + 1] - r.g) / G.RATE[r.kind] : 0;
+  const tip = { fresh: 'ชื้นกำลังดี มอสกำลังโต', thirsty: 'เริ่มแห้ง เปิดฝาแล้วพ่นละอองได้', wilt: 'แห้งมาก พ่นน้ำเร็ว ๆ ก่อนมอสหลับ', dormant: 'มอสหลับเพราะแห้งนาน พ่นน้ำให้ชื้น แล้วจะตื่นในราวครึ่งวัน', waking: `ได้น้ำแล้ว กำลังตื่น อีกราว ${Math.ceil(r.wake)} ชม.`, soggy: 'แฉะเกินไป มอสหยุดโต เปิดฝาระบาย' }[c];
+  sheet(G.KIND_NAME[r.kind], `
+    <div class="big">${G.STAGES[st]}</div>
+    <div class="row"><span>อาการ</span><b>${G.COND_NAME[c]}</b></div>
+    <div class="bar"><i style="width:${Math.round((st >= 5 ? 1 : G.fracOf(r.g)) * 100)}%"></i></div>
+    <div class="row"><span>${st < 5 ? 'ขั้นถัดไป ' + G.STAGES[st + 1] : 'มอสคลุมหินแล้ว'}</span><b>${st < 5 ? 'อีกราว ' + Math.ceil(left) + ' วันที่ชื้นดี' : '—'}</b></div>
+    <div class="row"><span>อยู่ในโหลมา</span><b>${Math.max(1, Math.ceil((now() - r.at) / G.DAY))} วัน</b></div>
+    <p>${tip}</p>`);
+}
+function openInbox() {
+  const ib = G.inbox(S, now()), free = G.freeSlots(S);
+  if (!ib) { const d = Math.ceil((G.nextGiftAt(S) - now()) / G.DAY); return sheet('หินใหม่', `<p>หินก้อนถัดไปมาในอีก ${Math.max(1, d)} วัน</p><p class="sub">ได้หินใหม่สัปดาห์ละ 1 ก้อน ค้างรับได้สูงสุด 2 ก้อน</p>`) }
+  if (!free.length) return sheet('หินใหม่', `<p>มีหินรออยู่ ${ib} ก้อน แต่โหลเต็มแล้ว</p><p class="sub">เมื่อมอสทุกก้อนในโหลเป็นพรมมอส จะได้ภาชนะใบใหม่ (มาในรุ่นถัดไป)</p>`);
+  sheet('หินใหม่', `<p>มีหินรออยู่ ${ib} ก้อน</p><p class="sub">ก้อนนี้มากับมอสหย่อมเล็ก ๆ วางแล้วมอสจะค่อย ๆ แผ่เอง</p>`, [['รับแล้ววางลงโหล', startPlacing, true]]);
+}
+function startPlacing() {
+  closeSheet(); placing = true; rings.clear();
+  for (const i of G.freeSlots(S)) { const [x, z] = G.CONT[S.cont].slots[i], m = new THREE.Mesh(new THREE.TorusGeometry(.36, .025, 8, 48), new THREE.MeshBasicMaterial({ color: '#f4f0d8' })); m.rotation.x = Math.PI / 2; m.position.set(x, TOP + .02, z); m.userData.slot = i; rings.add(m) }
+  const hit = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .3, 24), new THREE.MeshBasicMaterial({ visible: false })); rings.children.forEach(r => { const h = hit.clone(); h.position.copy(r.position); h.userData.slot = r.userData.slot; rings.add(h) });
+  $('placeBar').classList.add('open');
+}
+const stopPlacing = () => { placing = null; rings.clear(); $('placeBar').classList.remove('open') };
+$('placeCancel').onclick = stopPlacing;
+function placeRock(slot) { const r = G.takeRock(S, now()); if (!r) return stopPlacing(); r.slot = slot; S.rocks.push(r); save(); stopPlacing(); syncRocks(); dirty = true; card('rock'); setTimeout(() => card('slow'), 300) }
+
+$('bLid').onclick = () => { S.lid = !S.lid; save(); dirty = true; if (!S.lid) card('lid') };
+$('bSpray').onclick = () => { sprayOn = !sprayOn; dirty = true; if (sprayOn) { card('spray'); if (S.lid) card('lid') } };
+$('bRock').onclick = openInbox;
+$('bInfo').onclick = () => sheet('วิธีเลี้ยง', Object.keys(CARDS).map(k => `<p><b>${CARDS[k][0]}</b><br>${CARDS[k][1]}</p>`).join(''));
+
+/* ---------- ลูป ---------- */
+const resize = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .7 ? 40 : 30; cam.updateProjectionMatrix() };
+addEventListener('resize', resize); resize();
+let prev = performance.now(), simAcc = 0, prevCond = {};
+function tick() {
+  G.catchUp(S, now()); syncRocks(); hud(); lightForHour();
+  for (const r of S.rocks) { const c = G.condOf(r, S.moist); if (c !== prevCond[r.id]) { if (c === 'dormant') card('dormant'); if (c === 'soggy') card('soggy'); prevCond[r.id] = c } }
+}
+R.setAnimationLoop(t => {
+  const dt = Math.min(.05, (t - prev) / 1000); prev = t;
+  if (!ptr.size) { yaw += vy; vy *= .94 }
+  mistTick(dt);
+  simAcc += dt; if (simAcc > 1 || dirty) { simAcc = 0; dirty = false; tick(); if (spraying) save() }
+  placeCam(); R.render(scene, cam);
+});
+addEventListener('visibilitychange', () => { if (document.hidden) save(); else tick() });
+setInterval(save, 30000);
+tick(); card('start'); setTimeout(() => card('light'), 200);
+
+/* hook ทดสอบ */
+window.__moss = { S: () => S, G, skip: h => { skip += h; tick() }, spray: sec => { G.spray(S, sec); tick() }, place: slot => { if (!placing) startPlacing(); placeRock(slot) }, view: (y, p, d) => { yaw = y; pitch = p; if (d) dist = d }, tapRock: id => openRock(id), reset: () => { localStorage.removeItem(KEY); location.reload() } };
