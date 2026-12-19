@@ -6,6 +6,7 @@ import * as G from './sim.js';
 const KEY = 'mossrock_save_v1';
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) } catch (e) {}
 if (!S || S.v !== 1) S = G.newSave(Date.now());
+G.fixSave(S);
 let skip = 0;                                       // ชั่วโมงที่ข้ามไป (ปุ่มทดสอบเท่านั้น)
 const now = () => Date.now() + skip * G.H;
 G.catchUp(S, now());
@@ -19,7 +20,7 @@ R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColo
 document.getElementById('view').append(R.domElement);
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
 const skyTex = (top, bot) => { const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(0, 0, 2, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t };
-const SKY = { day: skyTex('#dfe7e3', '#c9d3cc'), night: skyTex('#2b2a33', '#5a4636') };
+const SKY = { day: skyTex('#dfe7e3', '#c9d3cc'), window: skyTex('#f1f3ea', '#dcdccb'), corner: skyTex('#b7bdb8', '#9da39d'), night: skyTex('#2b2a33', '#5a4636') };
 const hemi = new THREE.HemisphereLight('#eef6ff', '#7d6a55', 1.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff1dc', 3.2); sun.position.set(-5, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536);
 Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); sun.shadow.radius = 8; sun.shadow.bias = -.0006; scene.add(sun);
@@ -27,8 +28,9 @@ const back = new THREE.DirectionalLight('#cfe3ff', .8); back.position.set(4, 3, 
 const lamp = new THREE.PointLight('#ffb36b', 0, 30, 1.6); lamp.position.set(3.2, 4.6, 2.2); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.radius = 6; scene.add(lamp);
 function lightForHour() {   /* กลางวัน 6–18 น. · นอกนั้นโคมไฟยามเย็น */
   const h = new Date(now()).getHours(), night = h < 6 || h >= 18;
-  scene.background = night ? SKY.night : SKY.day; hemi.intensity = night ? .45 : 1.1; hemi.color.set(night ? '#6b7a99' : '#eef6ff');
-  sun.intensity = night ? 0 : 3.2; back.intensity = night ? .35 : .8; lamp.intensity = night ? 60 : 0; R.toneMappingExposure = night ? .9 : 1;
+  const sp = S.spot, sunny = G.sunNow(S, now());   /* ที่วาง: ริมหน้าต่าง = สว่าง (แดดตรงช่วง 10–15 น.) · มุมห้อง = สลัว */
+  scene.background = night ? SKY.night : SKY[sp === 'mid' ? 'day' : sp]; hemi.intensity = night ? .45 : sp === 'corner' ? .55 : sp === 'window' ? 1.3 : 1.1; hemi.color.set(night ? '#6b7a99' : '#eef6ff');
+  sun.intensity = night ? 0 : sp === 'corner' ? .9 : sunny ? 5.2 : sp === 'window' ? 3.8 : 3.2; sun.color.set(sunny ? '#ffe6bf' : '#fff1dc'); back.intensity = night ? .35 : .8; lamp.intensity = night ? 60 : 0; R.toneMappingExposure = night ? .9 : 1;
   document.body.classList.toggle('night', night);
 }
 
@@ -64,15 +66,15 @@ const fog = (() => { const r = dice(9), im = new THREE.InstancedMesh(new THREE.S
 
 /* ---------- หิน ---------- */
 const VIEW = new Map();      // id → { rock, key }
-const visState = c => ({ fresh: 'fresh', soggy: 'fresh', thirsty: 'thirsty', wilt: 'wilt', dormant: 'dormant', waking: 'wilt' })[c];
+const visState = c => ({ fresh: S.spot === 'corner' ? 'dim' : 'fresh', soggy: 'fresh', thirsty: 'thirsty', wilt: 'wilt', dormant: 'dormant', waking: 'wilt' })[c];
 function coverOf(g) { const s = G.stageOf(g), f = G.fracOf(g), a = STAGE_VIEW[s], b = STAGE_VIEW[Math.min(5, s + 1)]; return { cover: a.cover + (b.cover - a.cover) * (s >= 5 ? 0 : f), spores: s >= 4 ? Math.round(a.spores + (b.spores - a.spores) * f) : 0 } }
 function syncRocks() {
   for (const [id, v] of VIEW) if (!S.rocks.some(r => r.id === id)) { scene.remove(v.rock.group); VIEW.delete(id) }
   for (const r of S.rocks) {
     let v = VIEW.get(r.id);
     if (!v) { const rock = makeRealRock({ seed: r.seed, kind: r.kind }); const [x, z] = G.CONT[S.cont].slots[r.slot]; rock.group.position.set(x, TOP - .03, z); rock.group.rotation.y = r.seed % 6; rock.group.userData.id = r.id; scene.add(rock.group); v = { rock, key: '' }; VIEW.set(r.id, v) }
-    const cv = coverOf(r.g), st = visState(G.condOf(r, S.moist)), key = st + ':' + cv.cover.toFixed(3) + ':' + cv.spores;
-    if (key !== v.key) { v.rock.set({ ...cv, state: st }); v.key = key }
+    const cv = coverOf(r.g), st = visState(G.condOf(r, S.moist)), mo = Math.round(r.mold * 10) / 10, pa = Math.round(r.patch * 10) / 10, key = [st, cv.cover.toFixed(3), cv.spores, mo, pa].join(':');
+    if (key !== v.key) { v.rock.set({ ...cv, state: st, mold: mo, patch: pa }); v.key = key }
   }
 }
 
@@ -124,7 +126,9 @@ function hud() {
   w.style.width = pct(m); w.className = m > G.M.soggy ? 'wet' : m < G.M.thirsty ? 'dry' : m < G.M.ok ? 'low' : '';
   $('moistTxt').textContent = 'ความชื้น ' + pct(m);
   const n = S.rocks.length, worst = S.rocks.map(r => G.condOf(r, m)).sort((a, b) => order(a) - order(b))[0];
-  $('status').textContent = !n ? 'ยังไม่มีหิน รับหินก้อนแรกได้เลย' : S.lid && m > .55 ? 'ไอน้ำเกาะกระจก ยังชื้นดี' : G.COND_NAME[worst];
+  const moldy = S.rocks.some(r => r.mold > .1), patchy = S.rocks.some(r => r.patch > .1);
+  $('status').textContent = !n ? 'ยังไม่มีหิน รับหินก้อนแรกได้เลย' : moldy ? 'มีราขาวขึ้น แตะหินเพื่อดู' : patchy ? 'มีปื้นเหลือง แตะหินเพื่อเล็ม' : S.lid && m > .55 && worst === 'fresh' ? 'ไอน้ำเกาะกระจก ยังชื้นดี' : G.COND_NAME[worst];
+  $('bSpot').textContent = { window: 'ริมหน้าต่าง', mid: 'ที่วาง', corner: 'มุมห้อง' }[S.spot];
   $('bLid').textContent = S.lid ? 'เปิดฝา' : 'ปิดฝา';
   $('bSpray').classList.toggle('on', sprayOn); $('bSpray').textContent = sprayOn ? 'เลิกพ่น' : 'พ่นน้ำ';
   const ib = G.inbox(S, now()); $('bRock').textContent = ib ? `หินใหม่ (${ib})` : 'หินใหม่'; $('bRock').classList.toggle('has', ib > 0);
@@ -153,6 +157,10 @@ const CARDS = {
   dormant: ['มอสหลับ', 'ของจริง: มอสที่แห้งจะหยุดทำงานแล้ว "หลับ" มอสหลายชนิดกลับมาทำงานได้ภายในครึ่งชั่วโมงหลังได้น้ำ และฟื้นเต็มที่ในราว 1 วัน'],
   slow: ['ของจริงช้ากว่านี้', 'ในเกมมอสคลุมหินในราว 3–4 สัปดาห์ ของจริงที่ปลูกเองใช้หลายเดือนถึงเป็นปี ส่วนในธรรมชาติหินเปล่าอาจใช้ถึง 20 ปี'],
   light: ['ที่วางโหล', 'ของจริง: วางที่สว่างแต่ไม่โดนแดดตรง ราว 1 เมตรจากหน้าต่าง ถ้าแสงไม่พอใช้ไฟปลูกต้นไม้ ไฟบ้านธรรมดาไม่พอ'],
+  mold: ['ราขาว', 'ของจริง: ปุยขาวบนมอสมักมาจากชื้นเกินและอากาศไม่ถ่ายเท เขี่ยออกด้วยไม้จิ้มฟันหรือสำลี แล้วเปิดฝาระบายหลายชั่วโมงให้ผิวดินแห้ง ถ้ายังปิดฝาแฉะต่อ ราจะกลับมา'],
+  patch: ['ปื้นเหลือง', 'ของจริง: มอสที่โดนแดดตรงตอนแห้ง หรือเคยแห้งจนเหี่ยว จะเป็นปื้นเหลืองน้ำตาลที่ไม่กลับมาเขียว เล็มส่วนนั้นออกด้วยกรรไกรเล็ก มอสรอบ ๆ จะค่อย ๆ แผ่มาแทน'],
+  window: ['ริมหน้าต่าง', 'ของจริง: แสงมากช่วยให้โตเร็ว แต่แดดตรงผ่านกระจกทำให้โหลร้อนและแห้งเร็ว ถ้าวางริมหน้าต่าง ต้องรักษาความชื้นให้สูงช่วงกลางวัน หรือใช้ม่านบางกรองแสง'],
+  corner: ['มุมห้อง', 'ของจริง: แสงน้อยไป มอสจะซีด ยืดยาว และโตช้ามาก ไฟบ้านธรรมดาช่วยได้น้อย ถ้าต้องวางในที่มืดควรใช้ไฟปลูกต้นไม้'],
 };
 const cardQ = [];
 function card(k) { if (S.seen[k]) return; S.seen[k] = 1; save(); cardQ.push(k); if (!$('card').classList.contains('open')) nextCard() }
@@ -169,7 +177,14 @@ function openRock(id) {
     <div class="bar"><i style="width:${Math.round((st >= 5 ? 1 : G.fracOf(r.g)) * 100)}%"></i></div>
     <div class="row"><span>${st < 5 ? 'ขั้นถัดไป ' + G.STAGES[st + 1] : 'มอสคลุมหินแล้ว'}</span><b>${st < 5 ? 'อีกราว ' + Math.ceil(left) + ' วันที่ชื้นดี' : '—'}</b></div>
     <div class="row"><span>อยู่ในโหลมา</span><b>${Math.max(1, Math.ceil((now() - r.at) / G.DAY))} วัน</b></div>
-    <p>${tip}</p>`);
+    ${r.mold > .05 ? '<p class="warn">มีราขาว: เขี่ยออก แล้วเปิดฝาระบาย</p>' : ''}${r.patch > .05 ? '<p class="warn">มีปื้นเหลือง: เล็มออก มอสจะแผ่มาแทน</p>' : ''}<p>${tip}</p>`,
+    [r.mold > .05 && ['เขี่ยราออก', () => { G.clean(r); save(); dirty = true; tick(); openRock(id) }, true], r.patch > .05 && ['เล็มปื้นเหลือง', () => { G.trim(r); save(); dirty = true; tick(); openRock(id) }, !(r.mold > .05)]].filter(Boolean));
+  if (r.mold > .05) card('mold'); if (r.patch > .05) card('patch');
+}
+function openSpot() {
+  const row = k => { const o = G.SPOTS[k]; return `<p><b>${o.name}${S.spot === k ? ' ✓' : ''}</b><br><span class="sub">${{ window: 'สว่าง โตเร็ว · แห้งเร็ว · แดดเที่ยงตอนแห้งจะไหม้เป็นปื้น', mid: 'สว่างพอดี ไม่โดนแดดตรง · แนะนำ', corner: 'แสงน้อย มอสซีด โตช้าครึ่งหนึ่ง · แห้งช้า' }[k]}</span></p>` };
+  const go = k => () => { G.setSpot(S, k); save(); dirty = true; tick(); closeSheet(); if (k !== 'mid') card(k) };
+  sheet('ที่วางโหล', Object.keys(G.SPOTS).map(row).join(''), Object.keys(G.SPOTS).map(k => [{ window: 'หน้าต่าง', mid: 'ห่าง 1 ม.', corner: 'มุมห้อง' }[k], go(k), S.spot === k]));
 }
 function openInbox() {
   const ib = G.inbox(S, now()), free = G.freeSlots(S);
@@ -190,6 +205,7 @@ function placeRock(slot) { const r = G.takeRock(S, now()); if (!r) return stopPl
 $('bLid').onclick = () => { S.lid = !S.lid; save(); dirty = true; if (!S.lid) card('lid') };
 $('bSpray').onclick = () => { sprayOn = !sprayOn; dirty = true; if (sprayOn) { card('spray'); if (S.lid) card('lid') } };
 $('bRock').onclick = openInbox;
+$('bSpot').onclick = openSpot;
 $('bInfo').onclick = () => sheet('วิธีเลี้ยง', Object.keys(CARDS).map(k => `<p><b>${CARDS[k][0]}</b><br>${CARDS[k][1]}</p>`).join(''));
 
 /* ---------- ลูป ---------- */
@@ -212,4 +228,4 @@ setInterval(save, 30000);
 tick(); card('start'); setTimeout(() => card('light'), 200);
 
 /* hook ทดสอบ */
-window.__moss = { S: () => S, G, skip: h => { skip += h; tick() }, spray: sec => { G.spray(S, sec); tick() }, place: slot => { if (!placing) startPlacing(); placeRock(slot) }, view: (y, p, d) => { yaw = y; pitch = p; if (d) dist = d }, tapRock: id => openRock(id), reset: () => { localStorage.removeItem(KEY); location.reload() } };
+window.__moss = { S: () => S, G, spot: k => { G.setSpot(S, k); dirty = true; tick() }, rock: (id, o) => { Object.assign(S.rocks.find(x => x.id === id), o); dirty = true; tick() }, skip: h => { skip += h; tick() }, spray: sec => { G.spray(S, sec); tick() }, place: slot => { if (!placing) startPlacing(); placeRock(slot) }, view: (y, p, d) => { yaw = y; pitch = p; if (d) dist = d }, tapRock: id => openRock(id), reset: () => { localStorage.removeItem(KEY); location.reload() } };
