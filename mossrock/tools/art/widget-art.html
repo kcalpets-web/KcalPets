@@ -3,9 +3,9 @@
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#dfe7e3}canvas{display:block;width:100%;height:100%}</style></head>
 <body>
 <script type="module">
-/* ภาพนิ่งสำหรับวิดเจ็ต: โหลเดียว หิน 1 ก้อนตรงกลาง · ?st=0..5&state=fresh|thirsty|wilt|dormant|soggy&lid=1|0&fog=0..1&night=0|1 */
+/* ภาพนิ่งสำหรับวิดเจ็ต: โหลเดียว หิน 1 ก้อนตรงกลาง · ?st=0..5&state=fresh|thirsty|wilt|dormant|soggy&lid=1|0&fog=0..1 · ทำชุดภาพ: tools/art/widget-art.js */
 import { THREE, makeRealRock, STAGE_VIEW, C, dice } from '../../src/real.js';
-const Q = new URLSearchParams(location.search), st = +(Q.get('st') ?? 3), state = Q.get('state') || 'fresh', lid = Q.get('lid') !== '0', fogK = +(Q.get('fog') ?? .6);
+const Q = new URLSearchParams(location.search), st = +(Q.get('st') ?? 3), state = Q.get('state') || 'fresh', lid = Q.get('lid') !== '0', fogK = +(Q.get('fog') ?? .6), DONE = () => { window.__done = true };
 const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
@@ -57,7 +57,7 @@ if (state === 'soggy') { const r = dice(3), g = new THREE.SphereGeometry(1, 10, 
 const cam = new THREE.PerspectiveCamera(26, 1, .1, 100);
 const resize = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() };
 addEventListener('resize', resize); resize();
-cam.position.set(Math.sin(.32) * 8.4, 3.6, Math.cos(.32) * 8.4); cam.lookAt(0, 1.25, 0);
-R.setAnimationLoop(() => R.render(scene, cam));
+cam.position.set(Math.sin(.32) * 8.8, 3.9, Math.cos(.32) * 8.8); cam.lookAt(0, 1.55, 0);
+let n = 0; R.setAnimationLoop(() => { R.render(scene, cam); if (++n === 3) DONE() });
 </script>
 </body></html>
