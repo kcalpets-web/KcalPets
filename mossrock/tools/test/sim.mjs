@@ -45,3 +45,14 @@ const grow = (spot, low = .45) => { const S = G.newSave(t0), x = mk(S, 0); S.spo
   const g0 = x.g; ok(G.trim(x) && x.patch === 0 && x.g < g0, `เล็มแล้วปื้นหาย เสียการโต ${(g0 - x.g).toFixed(1)} วัน`); }
 { const S = G.newSave(t0), x = mk(S, 10); S.spot = 'mid'; S.moist = .4; const noon = new Date(2026, 11, 19, 10).getTime();
   for (let h = 0; h < 5; h++) G.step(S, 1, noon + h * G.H); ok(x.patch === 0, 'วางห่างหน้าต่าง ไม่ไหม้'); }
+// v0.3 ชนิดมอส
+{ const S = G.newSave(t0); const got = []; for (let w = 0; w < 12; w++) { const r = G.takeRock(S, t0 + w * G.WEEK + G.H); got.push(r.sp) }
+  ok(got[0] === 'hypnum' && new Set(got).size >= 4, `หินประจำสัปดาห์ได้มอสหลายชนิด: ${new Set(got).size} ชนิดใน 12 ก้อน · ก้อนแรก ${got[0]}`); }
+{ const old = G.fixSave({ ...G.newSave(t0), rocks: [{ id: 1, kind: 'river', g: 3, slot: 0 }] }); ok(old.rocks[0].sp === 'hypnum' && old.had.hypnum, 'เซฟเก่า: หินเดิมเป็นมอสแผ่น'); }
+const growSp = (sp, spot = 'mid', low = .45) => { const S = G.newSave(t0), x = mk(S, 0); x.sp = sp; S.spot = spot; S.moist = .7; for (let h = 0; h < 24 * 10; h++) { if (S.moist < low) S.moist = .7; G.step(S, 1, t0 + h * G.H) } return x };
+{ const a = growSp('thuidium', 'corner'), b = growSp('hypnum', 'corner'); ok(a.g > b.g * 1.4, `มุมห้อง: มอสเฟิร์นโตดีกว่ามอสแผ่น (${a.g.toFixed(1)} vs ${b.g.toFixed(1)})`); }
+{ const a = growSp('polytrichum', 'window'), b = growSp('thuidium', 'window'); ok(a.patch < b.patch, `ริมหน้าต่าง: มอสขนสนไหม้น้อยกว่ามอสเฟิร์น (${a.patch.toFixed(2)} vs ${b.patch.toFixed(2)})`); }
+{ const r = { sp: 'leucobryum', dormant: false }; ok(G.condOf(r, .9) === 'soggy' && G.condOf({ sp: 'hypnum' }, .9) === 'fresh', 'มอสหมอนแฉะง่ายกว่า (ชื้น 90%)'); }
+{ const r = { sp: 'thuidium', dormant: false }; ok(G.condOf(r, .4) === 'thirsty' && G.condOf({ sp: 'hypnum' }, .4) === 'fresh', 'มอสเฟิร์นหิวน้ำเร็วกว่า (ชื้น 40%)'); }
+{ const moldAt = sp => { const S = G.newSave(t0), x = mk(S); x.sp = sp; let h = 0; for (; h < 24 * 6 && !(x.mold > .5); h++) { if (S.moist < .8) S.moist = 1; G.step(S, 1, t0 + h * G.H) } return h };
+  ok(moldAt('dicranum') < moldAt('hypnum'), `มอสหวีลมราขึ้นเร็วกว่า (${moldAt('dicranum')} vs ${moldAt('hypnum')} ชม. ถึงครึ่ง)`); }

@@ -41,7 +41,7 @@
   #sheetBody .bar{height:8px;border-radius:4px;background:var(--line);margin:8px 0}
   #sheetBody .bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
   #sheetBody .sub{color:var(--sub);font-size:13px}
-  #sheetAct{display:flex;gap:8px;margin-top:10px} #sheetAct:empty{display:none}
+  #sheetAct{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} #sheetAct button{min-width:calc(50% - 4px)} #sheetAct:empty{display:none}
   #placeBar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;flex-direction:column;gap:8px;text-align:center}
   #placeBar.open{display:flex} #placeBar button{flex:none} #placeBar div{font-size:15px;font-weight:600;background:var(--card);border-radius:14px;padding:10px}
   #placeBar.open~#bar,#placeBar.open~#hint{display:none}
@@ -58,7 +58,7 @@
 <div id="view"></div>
 <div id="top">
   <div class="txt"><div id="name">โหลปิดฝา</div><div id="status"></div><div id="moist"><div id="moistFill"></div></div><div id="moistTxt"></div></div>
-  <button id="bInfo" aria-label="วิธีเลี้ยง">?</button>
+  <button id="bInfo" aria-label="สมุดมอสและวิธีเลี้ยง">?</button>
 </div>
 <div id="placeBar"><div>แตะวงในโหลเพื่อวางหิน</div><button id="placeCancel">ยกเลิก</button></div>
 <div id="hint"></div>

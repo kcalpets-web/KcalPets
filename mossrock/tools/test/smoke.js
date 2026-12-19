@@ -42,5 +42,16 @@ const out = process.argv[2] || '/tmp';
   await p.click('#sheetAct button:nth-child(1)'); await p.waitForTimeout(300); await p.click('#sheetAct button:nth-child(1)');
   const r0 = await p.evaluate(() => __moss.S().rocks[0]); ok(r0.mold === 0 && r0.patch === 0, 'เขี่ยราและเล็มปื้นแล้ว');
   await p.click('#sheetBack'); await p.evaluate(() => __moss.spot('corner')); await shot('12-corner');
+  // v0.3 ชนิดมอส · ชั้นโชว์ · สมุดมอส
+  await p.evaluate(() => { __moss.spot('mid'); const S = __moss.S(); S.rocks[0].g = 22; S.rocks[0].mold = 0; S.rocks[0].patch = 0; __moss.skip(0) });
+  const sp2 = await p.evaluate(() => __moss.S().rocks[1].sp); ok(sp2 && sp2 !== 'hypnum', 'ก้อนที่ 2 เป็นมอสชนิดใหม่: ' + sp2);
+  await shot('13-two-species');
+  await p.evaluate(() => __moss.tapRock(__moss.S().rocks[0].id)); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  await shot('14-rock-full');
+  await p.click('#sheetAct button:has-text("ชั้นโชว์")'); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  ok(await p.evaluate(() => __moss.S().rocks.length === 1 && __moss.S().shelf.length === 1), 'ย้ายไปชั้นโชว์แล้ว โหลว่าง 1 ที่');
+  await p.click('#bInfo'); await shot('15-album');
+  ok((await p.textContent('#sheetBody')).includes('สมุดมอส 2/5'), 'สมุดมอส 2/5');
+  await p.click('#sheetBack');
   console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'no errors'); await b.close();
 })();

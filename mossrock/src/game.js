@@ -1,4 +1,4 @@
-/* มอสบนหิน v0.1 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
+/* มอสบนหิน v0.3 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
 import { THREE, makeRealRock, STAGE_VIEW, C, dice } from './real.js';
 import * as G from './sim.js';
 
@@ -72,7 +72,7 @@ function syncRocks() {
   for (const [id, v] of VIEW) if (!S.rocks.some(r => r.id === id)) { scene.remove(v.rock.group); VIEW.delete(id) }
   for (const r of S.rocks) {
     let v = VIEW.get(r.id);
-    if (!v) { const rock = makeRealRock({ seed: r.seed, kind: r.kind }); const [x, z] = G.CONT[S.cont].slots[r.slot]; rock.group.position.set(x, TOP - .03, z); rock.group.rotation.y = r.seed % 6; rock.group.userData.id = r.id; scene.add(rock.group); v = { rock, key: '' }; VIEW.set(r.id, v) }
+    if (!v) { const rock = makeRealRock({ seed: r.seed, kind: r.kind, species: r.sp }); const [x, z] = G.CONT[S.cont].slots[r.slot]; rock.group.position.set(x, TOP - .03, z); rock.group.rotation.y = r.seed % 6; rock.group.userData.id = r.id; scene.add(rock.group); v = { rock, key: '' }; VIEW.set(r.id, v) }
     const cv = coverOf(r.g), st = visState(G.condOf(r, S.moist)), mo = Math.round(r.mold * 10) / 10, pa = Math.round(r.patch * 10) / 10, key = [st, cv.cover.toFixed(3), cv.spores, mo, pa].join(':');
     if (key !== v.key) { v.rock.set({ ...cv, state: st, mold: mo, patch: pa }); v.key = key }
   }
@@ -160,6 +160,12 @@ const CARDS = {
   mold: ['ราขาว', 'ของจริง: ปุยขาวบนมอสมักมาจากชื้นเกินและอากาศไม่ถ่ายเท เขี่ยออกด้วยไม้จิ้มฟันหรือสำลี แล้วเปิดฝาระบายหลายชั่วโมงให้ผิวดินแห้ง ถ้ายังปิดฝาแฉะต่อ ราจะกลับมา'],
   patch: ['ปื้นเหลือง', 'ของจริง: มอสที่โดนแดดตรงตอนแห้ง หรือเคยแห้งจนเหี่ยว จะเป็นปื้นเหลืองน้ำตาลที่ไม่กลับมาเขียว เล็มส่วนนั้นออกด้วยกรรไกรเล็ก มอสรอบ ๆ จะค่อย ๆ แผ่มาแทน'],
   window: ['ริมหน้าต่าง', 'ของจริง: แสงมากช่วยให้โตเร็ว แต่แดดตรงผ่านกระจกทำให้โหลร้อนและแห้งเร็ว ถ้าวางริมหน้าต่าง ต้องรักษาความชื้นให้สูงช่วงกลางวัน หรือใช้ม่านบางกรองแสง'],
+  sp_hypnum: ['มอสแผ่น (Hypnum)', 'ของจริง: มอสพรมเตี้ยที่ร้านมักขายเป็นแผ่น ปูง่าย ทนแห้งได้ดีกว่ามอสโหลทั่วไป เหมาะกับมือใหม่'],
+  sp_leucobryum: ['มอสหมอน (Leucobryum)', 'ของจริง: ขึ้นเป็นก้อนกลมสีเขียวอมเทา อุ้มน้ำได้มากจึงทนแห้งนาน แต่ถ้าแฉะนานจะเน่า ควรพ่นเป็นละออง อย่าราดน้ำ'],
+  sp_thuidium: ['มอสเฟิร์น (Thuidium)', 'ของจริง: ใบฝอยแตกแขนงเหมือนเฟิร์นจิ๋ว ชอบความชื้นสูงตลอด ทนที่ร่มได้ดีกว่ามอสอื่น แต่ชื้นลดนิดเดียวก็หยุดโต'],
+  sp_dicranum: ['มอสหวีลม (Dicranum)', 'ของจริง: ที่ร้านเรียก mood moss ใบยาวล้มไปทางเดียวเหมือนโดนหวี ชอบชื้นปานกลาง ถ้าชื้นจัดและอับจะเน่าหรือขึ้นราง่าย'],
+  sp_polytrichum: ['มอสขนสน (Polytrichum)', 'ของจริง: ต้นตั้งตรงเหมือนสนจิ๋ว ทนสภาพได้กว้าง ทนแสงจ้ากว่ามอสอื่น แต่ชอบอากาศถ่ายเท ปิดฝาชื้นนานจะขึ้นราง่าย'],
+  shelf: ['ชั้นโชว์', 'ของจริง: หินที่มอสคลุมเต็มแล้วย้ายไปจัดในภาชนะอื่นหรือวางโชว์ได้ ขอแค่ยังได้ความชื้นและแสงพอ ในเกมชั้นโชว์ดูแลให้เอง'],
   corner: ['มุมห้อง', 'ของจริง: แสงน้อยไป มอสจะซีด ยืดยาว และโตช้ามาก ไฟบ้านธรรมดาช่วยได้น้อย ถ้าต้องวางในที่มืดควรใช้ไฟปลูกต้นไม้'],
 };
 const cardQ = [];
@@ -169,16 +175,17 @@ $('cardOk').onclick = nextCard;
 
 function openRock(id) {
   const r = S.rocks.find(x => x.id === id); if (!r) return;
-  const st = G.stageOf(r.g), c = G.condOf(r, S.moist), left = st < 5 ? Math.max(0, G.STEPS[st + 1] - r.g) / G.RATE[r.kind] : 0;
+  const st = G.stageOf(r.g), c = G.condOf(r, S.moist), sp = G.spOf(r), left = st < 5 ? Math.max(0, G.STEPS[st + 1] - r.g) / (G.RATE[r.kind] * sp.rate) : 0;
   const tip = { fresh: 'ชื้นกำลังดี มอสกำลังโต', thirsty: 'เริ่มแห้ง เปิดฝาแล้วพ่นละอองได้', wilt: 'แห้งมาก พ่นน้ำเร็ว ๆ ก่อนมอสหลับ', dormant: 'มอสหลับเพราะแห้งนาน พ่นน้ำให้ชื้น แล้วจะตื่นในราวครึ่งวัน', waking: `ได้น้ำแล้ว กำลังตื่น อีกราว ${Math.ceil(r.wake)} ชม.`, soggy: 'แฉะเกินไป มอสหยุดโต เปิดฝาระบาย' }[c];
-  sheet(G.KIND_NAME[r.kind], `
+  sheet(sp.name + 'บน' + G.KIND_NAME[r.kind], `
     <div class="big">${G.STAGES[st]}</div>
+    <div class="row"><span>ชอบชื้น</span><b>${Math.round(sp.ok * 100)}–${Math.round(sp.soggy * 100)}%</b></div>
     <div class="row"><span>อาการ</span><b>${G.COND_NAME[c]}</b></div>
     <div class="bar"><i style="width:${Math.round((st >= 5 ? 1 : G.fracOf(r.g)) * 100)}%"></i></div>
     <div class="row"><span>${st < 5 ? 'ขั้นถัดไป ' + G.STAGES[st + 1] : 'มอสคลุมหินแล้ว'}</span><b>${st < 5 ? 'อีกราว ' + Math.ceil(left) + ' วันที่ชื้นดี' : '—'}</b></div>
     <div class="row"><span>อยู่ในโหลมา</span><b>${Math.max(1, Math.ceil((now() - r.at) / G.DAY))} วัน</b></div>
     ${r.mold > .05 ? '<p class="warn">มีราขาว: เขี่ยออก แล้วเปิดฝาระบาย</p>' : ''}${r.patch > .05 ? '<p class="warn">มีปื้นเหลือง: เล็มออก มอสจะแผ่มาแทน</p>' : ''}<p>${tip}</p>`,
-    [r.mold > .05 && ['เขี่ยราออก', () => { G.clean(r); save(); dirty = true; tick(); openRock(id) }, true], r.patch > .05 && ['เล็มปื้นเหลือง', () => { G.trim(r); save(); dirty = true; tick(); openRock(id) }, !(r.mold > .05)]].filter(Boolean));
+    [r.mold > .05 && ['เขี่ยราออก', () => { G.clean(r); save(); dirty = true; tick(); openRock(id) }, true], r.patch > .05 && ['เล็มปื้นเหลือง', () => { G.trim(r); save(); dirty = true; tick(); openRock(id) }, !(r.mold > .05)], st >= 5 && ['ย้ายไปชั้นโชว์', () => { G.shelve(S, id); save(); syncRocks(); dirty = true; tick(); closeSheet(); card('shelf') }, !(r.mold > .05) && !(r.patch > .05)], ['เกี่ยวกับ' + sp.name, () => sheet(CARDS['sp_' + (r.sp || 'hypnum')][0], `<p>${CARDS['sp_' + (r.sp || 'hypnum')][1]}</p>`, [['กลับ', () => openRock(id)]])]].filter(Boolean));
   if (r.mold > .05) card('mold'); if (r.patch > .05) card('patch');
 }
 function openSpot() {
@@ -189,8 +196,8 @@ function openSpot() {
 function openInbox() {
   const ib = G.inbox(S, now()), free = G.freeSlots(S);
   if (!ib) { const d = Math.ceil((G.nextGiftAt(S) - now()) / G.DAY); return sheet('หินใหม่', `<p>หินก้อนถัดไปมาในอีก ${Math.max(1, d)} วัน</p><p class="sub">ได้หินใหม่สัปดาห์ละ 1 ก้อน ค้างรับได้สูงสุด 2 ก้อน</p>`) }
-  if (!free.length) return sheet('หินใหม่', `<p>มีหินรออยู่ ${ib} ก้อน แต่โหลเต็มแล้ว</p><p class="sub">เมื่อมอสทุกก้อนในโหลเป็นพรมมอส จะได้ภาชนะใบใหม่ (มาในรุ่นถัดไป)</p>`);
-  sheet('หินใหม่', `<p>มีหินรออยู่ ${ib} ก้อน</p><p class="sub">ก้อนนี้มากับมอสหย่อมเล็ก ๆ วางแล้วมอสจะค่อย ๆ แผ่เอง</p>`, [['รับแล้ววางลงโหล', startPlacing, true]]);
+  if (!free.length) return sheet('หินใหม่', `<p>มีหินรออยู่ ${ib} ก้อน แต่โหลเต็มแล้ว</p><p class="sub">ก้อนที่มอสเป็นพรมมอสแล้ว แตะแล้วเลือก "ย้ายไปชั้นโชว์" เพื่อว่างที่ให้หินใหม่</p>`);
+  sheet('หินใหม่', `<p>มีหินรออยู่ ${ib} ก้อน</p><p class="sub">แต่ละก้อนมากับมอสหย่อมเล็ก ๆ คนละชนิด วางแล้วมอสจะค่อย ๆ แผ่เอง</p>`, [['รับแล้ววางลงโหล', startPlacing, true]]);
 }
 function startPlacing() {
   closeSheet(); placing = true; rings.clear();
@@ -200,13 +207,18 @@ function startPlacing() {
 }
 const stopPlacing = () => { placing = null; rings.clear(); $('placeBar').classList.remove('open') };
 $('placeCancel').onclick = stopPlacing;
-function placeRock(slot) { const r = G.takeRock(S, now()); if (!r) return stopPlacing(); r.slot = slot; S.rocks.push(r); save(); stopPlacing(); syncRocks(); dirty = true; card('rock'); setTimeout(() => card('slow'), 300) }
+function placeRock(slot) { const r = G.takeRock(S, now()); if (!r) return stopPlacing(); r.slot = slot; S.rocks.push(r); save(); stopPlacing(); syncRocks(); dirty = true; card('rock'); card('sp_' + r.sp); setTimeout(() => card('slow'), 300) }
 
 $('bLid').onclick = () => { S.lid = !S.lid; save(); dirty = true; if (!S.lid) card('lid') };
 $('bSpray').onclick = () => { sprayOn = !sprayOn; dirty = true; if (sprayOn) { card('spray'); if (S.lid) card('lid') } };
 $('bRock').onclick = openInbox;
 $('bSpot').onclick = openSpot;
-$('bInfo').onclick = () => sheet('วิธีเลี้ยง', Object.keys(CARDS).map(k => `<p><b>${CARDS[k][0]}</b><br>${CARDS[k][1]}</p>`).join(''));
+function album() {   /* สมุดมอส: ชนิดที่เคยได้ · จำนวนในโหลและบนชั้นโชว์ */
+  const n = G.SP_KEYS.filter(k => S.had[k]).length;
+  return `<p><b>สมุดมอส ${n}/${G.SP_KEYS.length}</b></p>` + G.SP_KEYS.map(k => { const sp = G.SPECIES[k], inJar = S.rocks.filter(r => (r.sp || 'hypnum') === k).length, onShelf = S.shelf.filter(r => r.sp === k).length;
+    return S.had[k] ? `<div class="row"><span>${sp.name} <span class="sub">${sp.sci}</span></span><b>${inJar ? 'ในโหล ' + inJar : ''}${inJar && onShelf ? ' · ' : ''}${onShelf ? 'ชั้นโชว์ ' + onShelf : ''}${!inJar && !onShelf ? '—' : ''}</b></div>` : `<div class="row"><span class="sub">??? ยังไม่เคยได้</span><b></b></div>` }).join('');
+}
+$('bInfo').onclick = () => sheet('สมุดมอสและวิธีเลี้ยง', album() + '<hr>' + Object.keys(CARDS).filter(k => !k.startsWith('sp_') || S.had[k.slice(3)]).map(k => `<p><b>${CARDS[k][0]}</b><br>${CARDS[k][1]}</p>`).join(''));
 
 /* ---------- ลูป ---------- */
 const resize = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .7 ? 40 : 30; cam.updateProjectionMatrix() };

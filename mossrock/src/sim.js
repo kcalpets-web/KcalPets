@@ -1,7 +1,7 @@
 /* มอสบนหิน — กติกา (ไม่มีภาพ · ทดสอบด้วย node ได้) · ตัวเลขทั้งหมดอยู่ที่นี่ที่เดียว
    หน่วยเวลา: ชั่วโมง · ความชื้น 0..1 ของทั้งภาชนะ · การเติบโต g = "วันที่ได้โต" สะสม */
 export const H = 3600000, DAY = 24 * H, WEEK = 7 * DAY;
-export const VER = '0.2';
+export const VER = '0.3';
 export const STAGES = ['สปอร์', 'มอสจิ๋ว', 'มอสแตกกอ', 'มอสแผ่', 'ก้านสปอร์', 'พรมมอส'];
 export const STEPS = [0, 1, 3, 7, 14, 21];                     // วันที่ได้โต ที่ต้องสะสมถึงแต่ละขั้น
 export const CONT = {
@@ -24,17 +24,29 @@ export const STALE_M = .75, STALE_H = 30, MOLD_UP = 24, MOLD_DRY = .6, MOLD_FADE
 /* ปื้นเหลือง: แดดตรง + ชื้นต่ำกว่า SUN_BURN_M → เต็มใน 8 ชม. · มอสเหี่ยวนาน → เต็มใน 48 ชม. · ไม่หายเอง ต้องเล็ม · เล็มแล้วเสียการโต TRIM_COST วัน × ปื้น */
 export const SUN_BURN_M = .5, BURN_SUN = 8, BURN_WILT = 48, PATCH_SLOW = .4, TRIM_COST = 1.5;
 
-export const newSave = now => ({ v: 1, start: now, t: now, cont: 'jar', lid: true, moist: .7, rocks: [], got: 0, nextId: 1, seen: {}, spot: 'mid', stale: 0 });
-export const fixSave = S => { S.spot ??= 'mid'; S.stale ??= 0; for (const r of S.rocks) { r.mold ??= 0; r.patch ??= 0 } return S };
+/* v0.3 ชนิดมอส (ข้อมูลร้าน/คู่มือ สเปกข้อ 8) · ok/soggy = ช่วงชื้นที่โตได้ · rate = คูณการโต · shade = คูณการโตเมื่อวางมุมห้อง
+   burn = คูณความเร็วไหม้แดด · mold = คูณเวลาที่ราขึ้นเต็ม (น้อย = ขึ้นเร็ว) · sleep = คูณชั่วโมงแห้งก่อนหลับ */
+export const SPECIES = {
+  hypnum: { name: 'มอสแผ่น', sci: 'Hypnum', ok: .35, soggy: .95, rate: 1, shade: 1, burn: 1, mold: 1, sleep: 1 },   // = กติกาเดิม (วิดเจ็ตใช้ชุดนี้),
+  leucobryum: { name: 'มอสหมอน', sci: 'Leucobryum', ok: .3, soggy: .88, rate: .9, shade: 1, burn: 1, mold: 1, sleep: 1.5 },
+  thuidium: { name: 'มอสเฟิร์น', sci: 'Thuidium', ok: .45, soggy: .97, rate: 1.1, shade: 1.6, burn: 1.5, mold: 1, sleep: .75 },
+  dicranum: { name: 'มอสหวีลม', sci: 'Dicranum', ok: .35, soggy: .9, rate: 1, shade: 1, burn: 1, mold: .6, sleep: 1 },
+  polytrichum: { name: 'มอสขนสน', sci: 'Polytrichum', ok: .3, soggy: .95, rate: .85, shade: .8, burn: .5, mold: .7, sleep: 1 },
+};
+export const SP_KEYS = Object.keys(SPECIES);
+export const spOf = r => SPECIES[r.sp] || SPECIES.hypnum;
+export const newSave = now => ({ v: 1, start: now, t: now, cont: 'jar', lid: true, moist: .7, rocks: [], got: 0, nextId: 1, seen: {}, spot: 'mid', stale: 0, had: {}, shelf: [] });
+export const fixSave = S => { S.spot ??= 'mid'; S.stale ??= 0; S.had ??= {}; S.shelf ??= []; for (const r of S.rocks) S.had[r.sp || 'hypnum'] ||= 1; for (const r of S.rocks) { r.mold ??= 0; r.patch ??= 0; r.sp ??= 'hypnum' } return S };
 export const stageOf = g => { let s = 0; STEPS.forEach((d, i) => { if (g >= d) s = i }); return s };
 export const fracOf = g => { const s = stageOf(g); return s >= 5 ? 1 : (g - STEPS[s]) / (STEPS[s + 1] - STEPS[s]) };
 
 /* อาการของหิน 1 ก้อน: fresh thirsty wilt dormant waking soggy */
 export function condOf(r, m) {
-  if (r.dormant) return m >= M.ok ? 'waking' : 'dormant';
-  if (m > M.soggy) return 'soggy';
+  const sp = spOf(r);
+  if (r.dormant) return m >= sp.ok ? 'waking' : 'dormant';
+  if (m > sp.soggy) return 'soggy';
   if (m < M.thirsty) return 'wilt';
-  if (m < M.ok) return 'thirsty';
+  if (m < sp.ok) return 'thirsty';
   return 'fresh';
 }
 export const COND_NAME = { fresh: 'สดชื่น', thirsty: 'เริ่มหิวน้ำ', wilt: 'เริ่มเหี่ยว', dormant: 'หลับ (แห้ง)', waking: 'กำลังตื่น', soggy: 'แฉะเกินไป' };
@@ -47,14 +59,15 @@ export function step(S, dt, t = Date.now()) {
   const m = S.moist, sun = sunNow(S, t);
   S.stale = S.lid && m > STALE_M ? (S.stale || 0) + dt : S.lid ? Math.max(0, (S.stale || 0) - dt) : 0;
   for (const r of S.rocks) {
-    if (S.stale >= STALE_H) r.mold = Math.min(1, (r.mold || 0) + dt / MOLD_UP);
+    const ms = spOf(r);
+    if (S.stale >= STALE_H) r.mold = Math.min(1, (r.mold || 0) + dt / (MOLD_UP * ms.mold));
     else if (!S.lid && m < MOLD_DRY) r.mold = Math.max(0, (r.mold || 0) - dt / MOLD_FADE);
-    if (sun && m < SUN_BURN_M && !r.dormant) r.patch = Math.min(1, (r.patch || 0) + dt / BURN_SUN);
+    if (sun && m < SUN_BURN_M && !r.dormant) r.patch = Math.min(1, (r.patch || 0) + dt * ms.burn / BURN_SUN);
     if (m >= M.dry) { if (m < M.thirsty && !r.dormant) r.patch = Math.min(1, (r.patch || 0) + dt / BURN_WILT) }
-    if (m < M.dry) { r.dryH = (r.dryH || 0) + dt; if (r.dryH >= DORMANT_AFTER && !r.dormant) { r.dormant = true; r.wake = WAKE } }
+    if (m < M.dry) { r.dryH = (r.dryH || 0) + dt; if (r.dryH >= DORMANT_AFTER * ms.sleep && !r.dormant) { r.dormant = true; r.wake = WAKE } }
     else if (m >= M.thirsty) r.dryH = 0;
-    if (r.dormant) { if (m >= M.ok) { r.wake -= dt; if (r.wake <= 0) { r.dormant = false; r.wake = 0 } } continue }
-    if (m >= M.ok && m <= M.soggy) r.g += dt / 24 * RATE[r.kind] * sp.grow * (1 - MOLD_SLOW * Math.min(1, (r.mold || 0) * 2)) * (1 - PATCH_SLOW * (r.patch || 0));
+    if (r.dormant) { if (m >= ms.ok) { r.wake -= dt; if (r.wake <= 0) { r.dormant = false; r.wake = 0 } } continue }
+    if (m >= ms.ok && m <= ms.soggy) r.g += dt / 24 * RATE[r.kind] * ms.rate * (S.spot === 'corner' ? Math.min(1, sp.grow * ms.shade) : sp.grow) * (1 - MOLD_SLOW * Math.min(1, (r.mold || 0) * 2)) * (1 - PATCH_SLOW * (r.patch || 0));
   }
 }
 /* การดูแลด้วยมือ */
@@ -78,8 +91,13 @@ const rnd = s => { s = Math.imul(s ^ 0x9e3779b9, 2654435761) >>> 0; return s / 4
 export function takeRock(S, now) {
   if (inbox(S, now) <= 0) return null;
   const n = S.got, kind = n === 0 ? 'river' : KINDS[Math.floor(rnd(S.start % 100000 + n * 31) * KINDS.length)];
-  S.got++;
-  return { id: S.nextId++, kind, seed: 1 + Math.floor(rnd(S.start % 100000 + n * 97) * 9000), g: 0, dryH: 0, dormant: false, wake: 0, slot: -1, at: now, mold: 0, patch: 0 };
+  /* มอส: ก้อนแรก = มอสแผ่น · ต่อไปสุ่มจากชนิดที่ยังไม่เคยได้ (ครบ 5 ชนิดใน 5 สัปดาห์) · ครบแล้วสุ่มทุกชนิด */
+  const had = S.had || (S.had = {}), fresh = SP_KEYS.filter(k => !had[k]), pool = fresh.length ? fresh : SP_KEYS;
+  const sp = n === 0 ? 'hypnum' : pool[Math.floor(rnd(Math.floor(S.start / 1000) + n * 7919) * pool.length)];
+  had[sp] = (had[sp] || 0) + 1; S.got++;
+  return { id: S.nextId++, kind, sp, seed: 1 + Math.floor(rnd(S.start % 100000 + n * 97) * 9000), g: 0, dryH: 0, dormant: false, wake: 0, slot: -1, at: now, mold: 0, patch: 0 };
 }
+/* ย้ายก้อนที่เป็นพรมมอสแล้วไปชั้นโชว์ (ว่างที่ในโหลให้หินใหม่) */
+export function shelve(S, id) { const i = S.rocks.findIndex(r => r.id === id); if (i < 0 || stageOf(S.rocks[i].g) < 5) return false; const r = S.rocks.splice(i, 1)[0]; S.shelf.push({ id: r.id, sp: r.sp, kind: r.kind, seed: r.seed, at: r.at }); return true }
 export const freeSlots = S => CONT[S.cont].slots.map((_, i) => i).filter(i => !S.rocks.some(r => r.slot === i));
 export function spray(S, sec) { if (S.lid) return false; S.moist = Math.min(1, S.moist + SPRAY * sec); return true }
