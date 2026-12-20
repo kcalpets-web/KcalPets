@@ -29,13 +29,21 @@ const LOOK = {
   dim: { g: ['#4f7a3a', '#6b9447', '#8aae56', '#a9c66c', '#c3d98a'], len: 1.45, lean: .55 },   /* แสงน้อย: ซีด ยืด */
   burnt: { g: ['#3a5a24', '#557a2e', '#7a6a30', '#8e5e2c', '#a06a38'], len: .85, lean: .45 },   /* แดดแรง: ปลายไหม้ */
 };
+/* ชนิดมอส (ร่าง · ตัวอย่างภาพ) · g = สีตอนสด · len/wd = ยาว/กว้างกิ่ง · lean = ล้ม · sweep = ล้มไปทางเดียว · mound = ทรงหมอน · flat = แบน (เฟิร์น) · tip = ปลายสว่าง */
+export const SPECIES = {
+  hypnum: { name: 'มอสแผ่น', g: null, len: 1, wd: 1, lean: 1, sweep: 0, mound: 0, flat: 1, tip: 0 },
+  leucobryum: { name: 'มอสหมอน', g: ['#5b7f4c', '#759a62', '#90b27a', '#adc795', '#c6d9ad'], len: .6, wd: 1.1, lean: .25, sweep: 0, mound: .16, flat: 1, tip: .2 },
+  thuidium: { name: 'มอสเฟิร์น', g: ['#3f6a1c', '#5b8a26', '#7aa831', '#9cc23f', '#bcd657'], len: 1.25, wd: .9, lean: 1.9, sweep: 0, mound: 0, flat: 3.2, tip: 0 },
+  dicranum: { name: 'มอสหวีลม', g: ['#24501f', '#376a29', '#4c8233', '#699d42', '#86b452'], len: 1.6, wd: .65, lean: .8, sweep: .9, mound: .02, flat: 1, tip: 0 },
+  polytrichum: { name: 'มอสขนสน', g: ['#1f4419', '#2d5a20', '#3f7329', '#578d33', '#74a83e'], len: 1.9, wd: .55, lean: .12, sweep: 0, mound: 0, flat: 1, tip: .5 },
+};
 const up = new THREE.Vector3(0, 1, 0);
 const sprigGeo = new THREE.ConeGeometry(1, 1, 5).translate(0, .5, 0);
 const sprigMat = new THREE.MeshPhysicalMaterial({ roughness: .85, sheen: 1, sheenRoughness: .4, sheenColor: C('#d9ffb0') });
 const moldGeo = new THREE.SphereGeometry(1, 7, 5), moldMat = new THREE.MeshPhysicalMaterial({ color: '#f4f2ea', roughness: 1, sheen: 1, sheenColor: C('#ffffff'), transparent: true, opacity: .75 });
 
-export function makeRealRock({ seed = 3, kind = 'river', size = 1 } = {}) {
-  const K = KINDS[kind], r = dice(seed * 7919 + 17), ox = r() * 50, w = K.w * (.9 + .2 * r()), h = K.h * (.9 + .2 * r()), d = K.d * (.9 + .2 * r());
+export function makeRealRock({ seed = 3, kind = 'river', size = 1, species = 'hypnum' } = {}) {
+  const SPC = SPECIES[species] || SPECIES.hypnum, K = KINDS[kind], r = dice(seed * 7919 + 17), ox = r() * 50, w = K.w * (.9 + .2 * r()), h = K.h * (.9 + .2 * r()), d = K.d * (.9 + .2 * r());
   const shape = v => 1 + K.rough * fbm(v.x * 1.3 + ox, v.y * 1.3, v.z * 1.3, 3) + .035 * fbm(v.x * 6 + ox, v.y * 6, v.z * 6, 3);
   const at = v => { const s = shape(v); return new THREE.Vector3(v.x * s * w, Math.max(v.y * s * h, -h * .35) + h * .35, v.z * s * d) };
   const g = new THREE.SphereGeometry(1, 128, 96), p = g.attributes.position, col = [], v = new THREE.Vector3(), c = new THREE.Color(), L = C(K.lo), H = C(K.hi), S = C(K.speck);
@@ -61,13 +69,17 @@ export function makeRealRock({ seed = 3, kind = 'river', size = 1 } = {}) {
     const lk = LOOK[state], n = Math.round(SP.length * Math.min(1, cover)); let k = 0;
     for (let i = 0; i < n; i++) {
       const s = SP[i], edge = 1 - i / Math.max(1, n), thick = Math.min(1, edge * 2.5 + .25);   /* ขอบกอเตี้ย กลางกอหนา */
-      N.copy(s.nrm).add(new THREE.Vector3(s.a - .5, 0, s.b - .5).multiplyScalar(lk.lean * 2)).normalize(); Q.setFromUnitVectors(up, N);
-      const len = (.05 + .07 * s.c) * thick * lk.len * Math.min(1, .3 + cover * 6), wd = (.012 + .008 * s.e) * (state === 'dim' ? .75 : 1);
-      M.compose(s.pos, Q, SC.set(wd, len, wd)); moss.setMatrixAt(k, M);
+      const ln = Math.min(1.6, lk.lean * SPC.lean);
+      N.copy(s.nrm).add(new THREE.Vector3(s.a - .5 + SPC.sweep, 0, s.b - .5 + SPC.sweep * .4).multiplyScalar(ln * 2)).normalize(); Q.setFromUnitVectors(up, N);
+      Q.multiply(new THREE.Quaternion().setFromAxisAngle(up, s.a * 6.28));
+      const mound = SPC.mound ? 1 + SPC.mound / .05 * Math.max(0, fbm(s.pos.x * 5 + ox, s.pos.y * 5, s.pos.z * 5, 2) + .15) : 1;
+      const len = (.05 + .07 * s.c) * thick * lk.len * SPC.len * mound * Math.min(1, .3 + cover * 6), wd = (.012 + .008 * s.e) * (state === 'dim' ? .75 : 1) * SPC.wd;
+      M.compose(s.pos, Q, SC.set(wd * SPC.flat, len, wd / Math.sqrt(SPC.flat))); moss.setMatrixAt(k, M);
       let gi = Math.min(lk.g.length - 1, Math.floor(s.c * lk.g.length * (.6 + .4 * thick)));
+      if (SPC.tip && s.e < SPC.tip * .6) gi = Math.min(lk.g.length - 1, gi + 2);
       if (state === 'burnt' && s.pos.x < 0 && s.pos.y > h * .6) gi = Math.max(gi, 3);   /* ด้านที่โดนแดดไหม้ */
       const pv = .5 + .5 * Math.sin(s.pos.x * 11 + s.pos.z * 7) * Math.cos(s.pos.z * 9 - s.pos.x * 3);
-      cc.set(patch > 0 && pv < patch * .6 ? PATCH[gi % PATCH.length] : lk.g[gi]);
+      cc.set(patch > 0 && pv < patch * .6 ? PATCH[gi % PATCH.length] : lk.g[gi]); if (SPC.g) cc.lerp(C(SPC.g[gi]), { fresh: 1, dim: .7, thirsty: .7, burnt: .5, wilt: .35, dormant: .15 }[state] ?? .5);
       if (mo > 0 && i < n * .7 && .5 + .5 * Math.sin(s.pos.x * 6 + 1) * Math.cos(s.pos.z * 5 - 2) < .2 + .35 * mo) cc.lerp(MOLD_C, .45 + .3 * s.e);   /* ใต้ปุยรา ปลายมอสขาวหม่น */
       moss.setColorAt(k, cc); k++;
     }

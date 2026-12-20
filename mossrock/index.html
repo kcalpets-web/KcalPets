@@ -22,6 +22,8 @@
   #moistFill.low{background:#c49a3a} #moistFill.dry{background:#b4572e} #moistFill.wet{background:#2c5f9e}
   #moistTxt{font-size:13px;color:var(--sub);margin-top:4px}
   #bInfo{pointer-events:auto;width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px inherit;font-family:inherit}
+  #bArr{pointer-events:auto;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px inherit;font-family:inherit} #bArr[hidden]{display:none}
+  #top .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
   #hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 84px);text-align:center;font-size:13px;color:var(--sub);pointer-events:none}
   #bar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;gap:8px}
   #bar button,#sheetAct button,#placeBar button,#cardOk{flex:1;height:52px;border-radius:26px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px inherit;font-family:inherit;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -41,9 +43,9 @@
   #sheetBody .bar{height:8px;border-radius:4px;background:var(--line);margin:8px 0}
   #sheetBody .bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
   #sheetBody .sub{color:var(--sub);font-size:13px}
-  #sheetAct{display:flex;gap:8px;margin-top:10px} #sheetAct:empty{display:none}
+  #sheetAct{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} #sheetAct button{min-width:calc(50% - 4px)} #sheetAct:empty{display:none}
   #placeBar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;flex-direction:column;gap:8px;text-align:center}
-  #placeBar.open{display:flex} #placeBar button{flex:none} #placeBar div{font-size:15px;font-weight:600;background:var(--card);border-radius:14px;padding:10px}
+  #placeBar.open{display:flex} #placeBar .row{display:flex;gap:8px} #placeBar div{font-size:15px;font-weight:600;background:var(--card);border-radius:14px;padding:10px}
   #placeBar.open~#bar,#placeBar.open~#hint{display:none}
   #card{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:24px}
   #card.open{display:flex}
@@ -58,9 +60,9 @@
 <div id="view"></div>
 <div id="top">
   <div class="txt"><div id="name">โหลปิดฝา</div><div id="status"></div><div id="moist"><div id="moistFill"></div></div><div id="moistTxt"></div></div>
-  <button id="bInfo" aria-label="วิธีเลี้ยง">?</button>
+  <div class="side"><button id="bInfo" aria-label="สมุดมอสและวิธีเลี้ยง">?</button><button id="bArr" hidden>จัดหิน</button></div>
 </div>
-<div id="placeBar"><div>แตะวงในโหลเพื่อวางหิน</div><button id="placeCancel">ยกเลิก</button></div>
+<div id="placeBar"><div id="placeTxt"></div><div class="row"><button id="rotL" aria-label="หมุนซ้าย">↺ หมุน</button><button id="rotR" aria-label="หมุนขวา">หมุน ↻</button><button id="placeDone" class="main">เสร็จ</button></div></div>
 <div id="hint"></div>
 <div id="bar"><button id="bSpray">พ่นน้ำ</button><button id="bLid">เปิดฝา</button><button id="bSpot">ที่วาง</button><button id="bRock">หินใหม่</button></div>
 <div id="sheet"><div id="sheetHead"><button id="sheetBack" aria-label="กลับ">‹</button><div id="sheetTitle"></div></div><div id="sheetBody"></div><div id="sheetAct"></div></div>

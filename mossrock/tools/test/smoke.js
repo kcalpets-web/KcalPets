@@ -42,5 +42,29 @@ const out = process.argv[2] || '/tmp';
   await p.click('#sheetAct button:nth-child(1)'); await p.waitForTimeout(300); await p.click('#sheetAct button:nth-child(1)');
   const r0 = await p.evaluate(() => __moss.S().rocks[0]); ok(r0.mold === 0 && r0.patch === 0, 'เขี่ยราและเล็มปื้นแล้ว');
   await p.click('#sheetBack'); await p.evaluate(() => __moss.spot('corner')); await shot('12-corner');
+  // v0.3 ชนิดมอส · ชั้นโชว์ · สมุดมอส
+  await p.evaluate(() => { __moss.spot('mid'); const S = __moss.S(); S.rocks[0].g = 22; S.rocks[0].mold = 0; S.rocks[0].patch = 0; __moss.skip(0) });
+  const sp2 = await p.evaluate(() => __moss.S().rocks[1].sp); ok(sp2 && sp2 !== 'hypnum', 'ก้อนที่ 2 เป็นมอสชนิดใหม่: ' + sp2);
+  await shot('13-two-species');
+  await p.evaluate(() => __moss.tapRock(__moss.S().rocks[0].id)); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  await shot('14-rock-full');
+  await p.click('#sheetAct button:has-text("ชั้นโชว์")'); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  ok(await p.evaluate(() => __moss.S().rocks.length === 1 && __moss.S().shelf.length === 1), 'ย้ายไปชั้นโชว์แล้ว โหลว่าง 1 ที่');
+  await p.click('#bInfo'); await shot('15-album');
+  ok((await p.textContent('#sheetBody')).includes('สมุดมอส 2/5'), 'สมุดมอส 2/5');
+  await p.click('#sheetBack');
+  // v0.4 จัดหิน
+  await p.evaluate(() => { __moss.skip(24 * 7); __moss.place(); __moss.skip(24 * 7); __moss.place() }); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  ok(await p.evaluate(() => __moss.S().rocks.length) === 3, 'วางหินได้ 3 ก้อน');
+  await p.evaluate(() => __moss.view(.35, .75, 9)); await p.click('#bArr'); await p.waitForTimeout(500);
+  const id0 = await p.evaluate(() => __moss.S().rocks[0].id), before = await p.evaluate(() => { const r = __moss.S().rocks[0]; return [r.x, r.z] });
+  const [sx, sy] = await p.evaluate(i => __moss.scr(i), id0);
+  await p.mouse.move(sx, sy); await p.mouse.down(); for (let i = 1; i <= 12; i++) { await p.mouse.move(sx + i * 3, sy + i * 4); await p.waitForTimeout(40) }
+  await shot('16-arrange-drag'); await p.mouse.up();
+  const after = await p.evaluate(() => { const r = __moss.S().rocks[0]; return [r.x, r.z] }); ok(after[0] !== before[0] || after[1] !== before[1], 'ลากหินย้ายได้ ' + before + ' → ' + after);
+  await p.click('#rotR'); await p.click('#rotR');
+  const rb = await p.evaluate(() => __moss.S().rocks[1]); ok(!(await p.evaluate(([i, x, z]) => __moss.move(i, x, z), [id0, rb.x, rb.z])), 'วางทับหินอื่นไม่ได้');
+  await p.click('#placeDone'); await shot('17-arranged');
+  ok(!(await p.isVisible('#placeBar')), 'กดเสร็จแล้วออกจากโหมดจัดหิน');
   console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'no errors'); await b.close();
 })();
