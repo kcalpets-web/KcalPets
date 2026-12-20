@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>วัสดุ + ตู้กระจก — ภาพร่าง</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#dfe7e3}canvas{display:block;width:100%;height:100%}</style></head>
+<body>
+<script type="module">
+/* ภาพร่าง (สไตล์ ข.): ?v=branch|log|drift|slate|pillar|tank|tank0 · __art.ready เมื่อวาดเสร็จ */
+import { THREE, makeRealRock, C, dice, fbm, SPECIES } from '../../src/real.js';
+const Q = new URLSearchParams(location.search), which = Q.get('v') || 'log', sp = Q.get('sp') || 'hypnum';
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; document.body.append(R.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
+{ const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#dfe7e3'); gr.addColorStop(1, '#c9d3cc'); g.fillStyle = gr; g.fillRect(0, 0, 2, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t }
+scene.add(new THREE.HemisphereLight('#eef6ff', '#7d6a55', 1.1));
+const sun = new THREE.DirectionalLight('#fff1dc', 3.2); sun.position.set(-5, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); sun.shadow.radius = 8; sun.shadow.bias = -.0006; scene.add(sun);
+const back = new THREE.DirectionalLight('#cfe3ff', .8); back.position.set(4, 3, -5); scene.add(back);
+const wood = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), r = dice(5);
+  g.fillStyle = '#a8805c'; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 260; i++) { const y = r() * 512; g.strokeStyle = `rgba(${r() < .5 ? '60,35,20' : '230,200,160'},${.04 + r() * .08})`; g.lineWidth = 1 + r() * 4; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 1024; x += 32) g.lineTo(x, y + Math.sin(x * .006 + i) * 6); g.stroke() }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t })();
+const table = new THREE.Mesh(new THREE.BoxGeometry(14, .3, 9), new THREE.MeshPhysicalMaterial({ map: wood, roughness: .55, clearcoat: .25, clearcoatRoughness: .4 }));
+table.position.y = -.15; table.receiveShadow = true; scene.add(table);
+
+/* ---------- มอสบนพื้นผิวใดก็ได้ (โรยตามพื้นที่สามเหลี่ยม · ด้านบนก่อน) ---------- */
+const UP = new THREE.Vector3(0, 1, 0), sprigGeo = new THREE.ConeGeometry(1, 1, 5).translate(0, .5, 0);
+const sprigMat = new THREE.MeshPhysicalMaterial({ roughness: .85, sheen: 1, sheenRoughness: .4, sheenColor: C('#d9ffb0') });
+const FRESH = ['#2f5a22', '#477a2c', '#62973a', '#8bbf4f', '#a9d462'];
+function mossOn(meshes, { seed = 1, n = 9000, cover = .7, species = 'hypnum', minUp = -.15, scale = .38 } = {}) {
+  const SPC = SPECIES[species], r = dice(seed * 31 + 7), tris = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nn = new THREE.Vector3();
+  let tot = 0;
+  for (const m of meshes) { m.updateWorldMatrix(true, false); const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, p = g.attributes.position;
+    for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); b.fromBufferAttribute(p, i + 1).applyMatrix4(m.matrixWorld); c.fromBufferAttribute(p, i + 2).applyMatrix4(m.matrixWorld);
+      nn.subVectors(b, a).cross(c.clone().sub(a)); const ar = nn.length() / 2; nn.normalize(); if (nn.y < minUp || ar <= 0 || Math.min(a.y, b.y, c.y) < .015) continue;
+      tot += ar; tris.push({ a: a.clone(), b: b.clone(), c: c.clone(), n: nn.clone(), acc: tot }) } }
+  n = Math.min(n, Math.round(tot * 20000)); const pts = [];
+  for (let k = 0; k < n && tris.length; k++) { const x = r() * tot; let lo = 0, hi = tris.length - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (tris[md].acc < x) lo = md + 1; else hi = md }
+    const t = tris[lo]; let u = r(), v = r(); if (u + v > 1) { u = 1 - u; v = 1 - v }
+    const pos = t.a.clone().addScaledVector(t.b.clone().sub(t.a), u).addScaledVector(t.c.clone().sub(t.a), v);
+    pts.push({ pos, nrm: t.n, order: -t.n.y * .6 - 1.4 * fbm(pos.x * 3 + seed, pos.y * 3, pos.z * 3, 3) + .05 * r(), a: r(), b: r(), c: r(), e: r() }) }
+  pts.sort((p, q) => p.order - q.order);
+  const cnt = Math.round(pts.length * cover), im = new THREE.InstancedMesh(sprigGeo, sprigMat, Math.max(1, cnt)); im.castShadow = im.receiveShadow = true;
+  const M = new THREE.Matrix4(), QQ = new THREE.Quaternion(), S = new THREE.Vector3(), N = new THREE.Vector3(), cc = new THREE.Color();
+  for (let i = 0; i < cnt; i++) { const s = pts[i], edge = 1 - i / cnt, thick = Math.min(1, edge * 2.5 + .25), ln = Math.min(1.6, .35 * SPC.lean);
+    N.copy(s.nrm).add(new THREE.Vector3(s.a - .5 + SPC.sweep, 0, s.b - .5 + SPC.sweep * .4).multiplyScalar(ln * 2)).normalize(); QQ.setFromUnitVectors(UP, N); QQ.multiply(new THREE.Quaternion().setFromAxisAngle(UP, s.a * 6.28));
+    const mound = SPC.mound ? 1 + SPC.mound / .05 * Math.max(0, fbm(s.pos.x * 5, s.pos.y * 5, s.pos.z * 5, 2) + .15) : 1;
+    const len = (.05 + .07 * s.c) * thick * SPC.len * mound * scale, wd = (.012 + .008 * s.e) * SPC.wd * scale;
+    M.compose(s.pos, QQ, S.set(wd * SPC.flat, len, wd / Math.sqrt(SPC.flat))); im.setMatrixAt(i, M);
+    let gi = Math.min(4, Math.floor(s.c * 5 * (.6 + .4 * thick))); if (SPC.tip && s.e < SPC.tip * .6) gi = Math.min(4, gi + 2);
+    cc.set(FRESH[gi]); if (SPC.g) cc.set(SPC.g[gi]); im.setColorAt(i, cc) }
+  return im;
+}
+/* ---------- เปลือกไม้ ---------- */
+function barkMat(lo, hi, seed, vert = 1) {   /* ร่องเปลือกตามยาว */
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'), r = dice(seed);
+  g.fillStyle = lo; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 420; i++) { const x = r() * 512; g.strokeStyle = r() < .55 ? hi : 'rgba(20,12,6,.5)'; g.globalAlpha = .15 + r() * .35; g.lineWidth = 1 + r() * 5; g.beginPath(); g.moveTo(x, r() * 512); g.lineTo(x + (r() - .5) * 14, r() * 512); g.stroke() }
+  g.globalAlpha = 1; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, vert);
+  const bump = new THREE.CanvasTexture(c); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.copy(t.repeat);
+  return new THREE.MeshPhysicalMaterial({ map: t, bumpMap: bump, bumpScale: 3, roughness: .95 });
+}
+/* ท่อตามเส้นโค้ง · รัศมีเรียวลง · ผิวขรุขระ */
+function limb(points, r0, r1, seed, rough = .18) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), seg = 140, rad = 18;
+  const g = new THREE.TubeGeometry(curve, seg, 1, rad, false), p = g.attributes.position, fr = curve.computeFrenetFrames(seg, false), v = new THREE.Vector3();
+  for (let i = 0; i <= seg; i++) { const t = i / seg, c = curve.getPointAt(t), rr = r0 + (r1 - r0) * t;
+    for (let j = 0; j <= rad; j++) { const k = i * (rad + 1) + j; v.fromBufferAttribute(p, k).sub(c); const ang = j / rad * 6.28;
+      const n = 1 + rough * (fbm(Math.cos(ang) * 1.5 + seed, Math.sin(ang) * 1.5, t * 6, 3) - .5) + .08 * Math.sin(ang * 9 + t * 4);
+      v.normalize().multiplyScalar(rr * n).add(c); p.setXYZ(k, v.x, v.y, v.z) } }
+  g.computeVertexNormals(); return g;
+}
+const cap = (mesh, pt, dir, r, mat) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), mat); m.position.set(...pt); m.lookAt(new THREE.Vector3(...pt).add(new THREE.Vector3(...dir))); m.castShadow = true; return m };
+const ringsMat = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#c9a46e'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 18; i++) { g.strokeStyle = `rgba(110,70,35,${.25 + (i % 3) * .1})`; g.lineWidth = 2; g.beginPath(); g.ellipse(128 + i * .6, 126, 8 + i * 6.6, 8 + i * 6.4, 0, 0, 6.28); g.stroke() }
+  g.strokeStyle = '#5b3a20'; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 124, 0, 6.28); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshPhysicalMaterial({ map: t, roughness: .9 }) })();
+
+/* ---------- วัสดุ 5 แบบ ---------- */
+function makeProp(kind, seed = 1, species = 'hypnum', cover = .7) {
+  const grp = new THREE.Group(), add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; grp.add(m); return m }, body = [];
+  if (kind === 'branch') {   /* กิ่งไม้: กิ่งหลักพาดเฉียง + กิ่งแขนง */
+    const bm = barkMat('#5d4532', '#8b6b4d', seed, 3);
+    body.push(add(limb([[-.75, .07, .1], [-.3, .1, .02], [.15, .2, -.05], [.6, .42, -.1], [.82, .58, -.12]], .075, .04, seed), bm));
+    body.push(add(limb([[.05, .16, -.03], [.2, .3, .18], [.32, .46, .3]], .04, .02, seed + 3), bm));
+    body.push(add(limb([[-.45, .08, .07], [-.55, .2, -.15], [-.58, .3, -.28]], .035, .018, seed + 5), bm));
+    grp.add(cap(null, [.82, .58, -.12], [.6, .6, -.05], .04, ringsMat));
+  } else if (kind === 'log') {   /* ขอนไม้: ท่อนหนานอนราบ ปลายตัดเห็นวงปี · มีโพรงด้านหน้า */
+    const bm = barkMat('#4e3a2a', '#7d5e43', seed, 2);
+    body.push(add(limb([[-.62, .26, 0], [-.2, .28, .02], [.2, .27, -.01], [.62, .25, 0]], .27, .25, seed, .12), bm));
+    grp.add(cap(null, [-.64, .26, 0], [-1, 0, 0], .265, ringsMat), cap(null, [.64, .25, 0], [1, 0, 0], .245, ringsMat));
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(.09, 20), new THREE.MeshBasicMaterial({ color: '#1c130c' })); hole.position.set(.2, .3, .262); hole.scale.set(1.3, .8, 1); hole.rotation.x = -.15; grp.add(hole);
+  } else if (kind === 'drift') {   /* ไม้ลอยน้ำ/รากไม้: ทรงบิด สีเทาเงิน ผิวเรียบ */
+    const bm = barkMat('#8b8378', '#c9c1b2', seed, 2); bm.bumpScale = 1.2;
+    body.push(add(limb([[-.7, .06, .15], [-.35, .1, .05], [-.05, .22, -.1], [.1, .5, -.05], [.05, .8, .08], [-.12, 1.0, .1]], .09, .035, seed, .35), bm));
+    body.push(add(limb([[-.08, .26, -.08], [.3, .38, -.12], [.55, .62, -.02], [.72, .7, .12]], .05, .02, seed + 2, .3), bm));
+    body.push(add(limb([[-.4, .08, .07], [-.5, .16, -.25], [-.38, .3, -.42]], .045, .02, seed + 4, .3), bm));
+    body.push(add(limb([[.02, .56, -.04], [-.25, .66, -.12], [-.42, .78, -.06]], .035, .016, seed + 6, .3), bm));
+  } else if (kind === 'slate') {   /* หินแผ่น: แผ่นบางซ้อน 3 ชั้น เห็นชั้นหิน */
+    const r = dice(seed);
+    for (let i = 0; i < 3; i++) { const w = .62 - i * .14, d = .46 - i * .1, h = .07 + r() * .03, g = new THREE.BoxGeometry(w * 2, h, d * 2, 40, 4, 30), p = g.attributes.position, v = new THREE.Vector3(), cl = [], cc = new THREE.Color();
+      for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k); const e = 1 + .14 * (fbm(v.x * 2 + i * 9, v.z * 2, i, 3) - .5);
+        const ex = Math.abs(v.x) > w * .99 || Math.abs(v.z) > d * .99; v.x *= e; v.z *= e; v.y += .025 * fbm(v.x * 4, v.z * 4 + i, 1, 2) + (ex ? -.01 : 0); p.setXYZ(k, v.x, v.y, v.z);
+        cc.set(Math.abs(v.y) < h * .3 ? '#3c4247' : '#5a6268').lerp(C('#8c949a'), fbm(v.x * 5, v.y * 30, v.z * 5, 3) * .7); cl.push(cc.r, cc.g, cc.b) }
+      g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g.computeVertexNormals();
+      const m = add(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .8 })); m.position.set((r() - .5) * .18 + i * .06, .045 + i * .085, (r() - .5) * .12 - i * .03); m.rotation.y = (r() - .5) * .7; body.push(m) }
+  } else if (kind === 'pillar') {   /* หินทรงสูง: ยอดเขาจิ๋ว ร่องแนวตั้ง เส้นแร่ขาว */
+    const g = new THREE.CylinderGeometry(1, 1, 1, 64, 60), p = g.attributes.position, v = new THREE.Vector3(), cl = [], cc = new THREE.Color();
+    for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k); const t = v.y + .5, ang = Math.atan2(v.z, v.x), taper = .26 * (1 - t * .62) * (1 + .3 * (fbm(Math.cos(ang) * 2 + seed, t * 3, Math.sin(ang) * 2, 4) - .5)) * (1 + .12 * Math.sin(ang * 7 + t * 3));
+      const rr = Math.hypot(v.x, v.z) > .01 ? taper : 0, y = t * 1.05 * (1 + .1 * Math.sin(ang * 2 + seed)) + (t > .99 ? .04 * fbm(v.x * 9, 1, v.z * 9, 2) : 0);
+      p.setXYZ(k, Math.cos(ang) * rr * (1 + .12 * Math.cos(ang)), y, Math.sin(ang) * rr * .85);
+      cc.set('#7d807c').lerp(C('#c9c8bf'), fbm(ang * 2, t * 8, seed, 3) * 1.1); if (Math.abs(Math.sin(t * 9 + ang * 1.5 + fbm(ang, t * 3, 2, 2) * 3)) < .05) cc.set('#ddd8cc'); cl.push(cc.r, cc.g, cc.b) }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g.computeVertexNormals();
+    body.push(add(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .85 })));
+  }
+  const moss = mossOn(body, { seed, species, cover, n: 22000, minUp: kind === 'pillar' ? -.05 : .05 });
+  grp.add(moss); return grp;
+}
+
+/* ---------- ตู้กระจก (ฝากระจกเลื่อน 2 บาน) ---------- */
+const glass = new THREE.MeshPhysicalMaterial({ color: '#e8f6f2', roughness: .03, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, transparent: true, opacity: .14, side: THREE.DoubleSide, depthWrite: false });   /* ตู้: กระจกบาง ใส ไม่เบลอ */
+function makeTank(full) {
+  const W = 3.6, D = 2.0, H = 2.2, g = new THREE.Group(), frame = new THREE.MeshPhysicalMaterial({ color: '#2b2826', roughness: .45, metalness: .3 });
+  /* ชั้นวัสดุลาดจากหลังลงหน้า (ดูลึก) */
+  let y = .02;
+  for (const [h, col, gr] of [[.18, '#9aa2a2', 3], [.05, '#262423', 4], [.26, '#4f3a2a', 5]]) {
+    const geo = new THREE.BoxGeometry(W - .06, h, D - .06, 40, 1, 20), p = geo.attributes.position, cl = [], c0 = C(col), cc = new THREE.Color(), r = dice(gr);
+    for (let i = 0; i < p.count; i++) { if (gr === 5 && p.getY(i) > 0) p.setY(i, p.getY(i) + .22 * (.5 - p.getZ(i) / D) + .04 * fbm(p.getX(i) * 2, 0, p.getZ(i) * 2, 3)); cc.copy(c0).multiplyScalar(.75 + r() * .5); cl.push(cc.r, cc.g, cc.b) }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .95 })); m.position.y = y + h / 2; m.receiveShadow = true; g.add(m); y += h }
+  const TOPY = y, surf = z => TOPY + .22 * (.5 - z / D) - .02;
+  { const r = dice(77), pg = new THREE.IcosahedronGeometry(1, 1);
+    for (let i = 0; i < 90; i++) { const x = (r() - .5) * (W - .3), z = (r() - .5) * (D - .3), s = .02 + r() * .035, m = new THREE.Mesh(pg, new THREE.MeshPhysicalMaterial({ color: ['#8b8f8c', '#b5b2a8', '#6e6a64', '#cfc8bb'][i % 4], roughness: .8 })); m.scale.set(s * 1.2, s * .7, s); m.position.set(x, surf(z) + s * .3, z); m.castShadow = true; g.add(m) } }
+  if (full) {
+    const put = (o, x, z, ry = 0, s = 1, dy = 0) => { o.position.set(x, surf(z) + dy, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o) };
+    put(makeProp('pillar', 4, 'polytrichum', .55), -1.05, -.5, .3, 1.15, -.04);
+    put(makeProp('pillar', 9, 'hypnum', .6), -.55, -.65, 1.8, .8, -.04);
+    put(makeProp('log', 3, 'hypnum', .75), .55, -.35, -.25, .95, -.06);
+    put(makeProp('drift', 6, 'thuidium', .45), 1.25, .1, 2.6, .9, -.03);
+    put(makeProp('slate', 2, 'dicranum', .6), -.75, .35, .5, .8, -.03);
+    const rk = (seed, kind, species, stage, x, z, ry) => { const r = makeRealRock({ seed, kind, species }); r.set({ cover: stage, state: 'fresh', spores: stage > .8 ? 8 : 0 }); r.group.position.set(x, surf(z) - .03, z); r.group.rotation.y = ry; r.group.scale.setScalar(.85); g.add(r.group) };
+    rk(3, 'river', 'leucobryum', .92, .25, .45, .4); rk(11, 'lava', 'hypnum', .66, -.2, .05, 2.1);
+    put(makeProp('branch', 5, 'hypnum', .4), .8, .6, -.4, .7, -.02);
+  }
+  for (const [w, h, d, x, yy, z] of [[W, H, .03, 0, H / 2, D / 2], [W, H, .03, 0, H / 2, -D / 2], [.03, H, D, W / 2, H / 2, 0], [.03, H, D, -W / 2, H / 2, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glass); m.position.set(x, yy, z); g.add(m) }
+  /* ฝากระจกเลื่อน: บานหน้าเลื่อนเปิดครึ่ง */
+  for (const [x, z, yy] of [[-W / 4, -.01, H + .03], [W / 4 - .5, .01, H + .055]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(W / 2 + .02, .02, D - .04), glass); m.position.set(x, yy, z); g.add(m);
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(.04, .03, .3), frame); hd.position.set(x + (x < 0 ? W / 4 - .08 : -W / 4 + .08), yy + .025, z); g.add(hd) }
+  const bar = (w, h, d, x, yy, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), frame); m.position.set(x, yy, z); m.castShadow = true; g.add(m) };
+  for (const yy of [0, H]) { bar(W + .06, .07, .06, 0, yy, D / 2); bar(W + .06, .07, .06, 0, yy, -D / 2); bar(.06, .07, D, W / 2, yy, 0); bar(.06, .07, D, -W / 2, yy, 0) }
+  for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) bar(.06, H, .06, x * W / 2, H / 2, z * D / 2);
+  return g;
+}
+
+let look = [0, .25, 0], camPos = [0, 1.2, 2.7];
+if (which === 'tank' || which === 'tank0') { scene.add(makeTank(which === 'tank')); look = [0, .85, 0]; camPos = [1.0, 2.9, 7.6] }
+else { const p = makeProp(which, +(Q.get('seed') || 2), sp, +(Q.get('cover') || .7)); scene.add(p);
+  if (which === 'drift' || which === 'pillar') { look = [0, .45, 0]; camPos = [0, 1.3, 3.1] } }
+const resize = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() };
+addEventListener('resize', resize); resize();
+let yaw = +(Q.get('yaw') || .35);
+const draw = () => { const r = Math.hypot(camPos[0], camPos[2]); cam.position.set(Math.sin(yaw + Math.atan2(camPos[0], camPos[2])) * r, camPos[1], Math.cos(yaw + Math.atan2(camPos[0], camPos[2])) * r); cam.lookAt(...look); R.render(scene, cam) };
+draw(); draw();
+window.__art = { ready: true, yaw: y => { yaw = y; draw() } };
+</script>
+</body></html>
