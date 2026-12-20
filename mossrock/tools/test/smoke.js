@@ -66,5 +66,16 @@ const out = process.argv[2] || '/tmp';
   const rb = await p.evaluate(() => __moss.S().rocks[1]); ok(!(await p.evaluate(([i, x, z]) => __moss.move(i, x, z), [id0, rb.x, rb.z])), 'วางทับหินอื่นไม่ได้');
   await p.click('#placeDone'); await shot('17-arranged');
   ok(!(await p.isVisible('#placeBar')), 'กดเสร็จแล้วออกจากโหมดจัดหิน');
+  // v0.5 ตู้กระจก
+  ok(await p.evaluate(() => !!__moss.S().tank) && await p.isVisible('#bGo'), 'มีหินโตเต็มแล้ว → ปลดล็อกตู้ มีปุ่มไปตู้');
+  await p.click('#bGo'); await p.waitForTimeout(1500); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  ok((await p.textContent('#name')) === 'ตู้กระจก', 'ไปที่ตู้: หัวข้อเป็นตู้กระจก');
+  await p.evaluate(() => { __moss.skip(24 * 7); }); await p.click('#bRock'); await p.click('#sheetAct button:has-text("วางลงตู้")'); while (await p.isVisible('#card.open')) await p.click('#cardOk');
+  await p.click('#placeDone');
+  const id1 = await p.evaluate(() => __moss.S().rocks.find(r => r.c === 'jar').id); ok(await p.evaluate(i => __moss.moveTo(i, 'tank'), id1), 'ย้ายหินจากโหลไปตู้ได้');
+  ok(await p.evaluate(() => __moss.S().rocks.filter(r => r.c === 'tank').length) === 2, 'ในตู้มีหิน 2 ก้อน');
+  await p.click('#bLid'); while (await p.isVisible('#card.open')) await p.click('#cardOk'); ok(await p.evaluate(() => !__moss.S().tank.lid && __moss.S().lid), 'เลื่อนฝาตู้เปิด โหลยังปิด');
+  await p.waitForTimeout(800); await shot('18-tank');
+  await p.click('#bGo'); await p.waitForTimeout(1500); ok((await p.textContent('#name')) === 'โหลปิดฝา', 'กลับไปที่โหล');
   console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'no errors'); await b.close();
 })();

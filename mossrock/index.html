@@ -22,7 +22,7 @@
   #moistFill.low{background:#c49a3a} #moistFill.dry{background:#b4572e} #moistFill.wet{background:#2c5f9e}
   #moistTxt{font-size:13px;color:var(--sub);margin-top:4px}
   #bInfo{pointer-events:auto;width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px inherit;font-family:inherit}
-  #bArr{pointer-events:auto;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px inherit;font-family:inherit} #bArr[hidden]{display:none}
+  #bArr,#bGo{pointer-events:auto;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px inherit;font-family:inherit} #bArr[hidden],#bGo[hidden]{display:none}
   #top .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
   #hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 84px);text-align:center;font-size:13px;color:var(--sub);pointer-events:none}
   #bar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;gap:8px}
@@ -60,11 +60,11 @@
 <div id="view"></div>
 <div id="top">
   <div class="txt"><div id="name">โหลปิดฝา</div><div id="status"></div><div id="moist"><div id="moistFill"></div></div><div id="moistTxt"></div></div>
-  <div class="side"><button id="bInfo" aria-label="สมุดมอสและวิธีเลี้ยง">?</button><button id="bArr" hidden>จัดหิน</button></div>
+  <div class="side"><button id="bInfo" aria-label="สมุดมอสและวิธีเลี้ยง">?</button><button id="bArr" hidden>จัดหิน</button><button id="bGo" class="go" hidden>ตู้ →</button></div>
 </div>
 <div id="placeBar"><div id="placeTxt"></div><div class="row"><button id="rotL" aria-label="หมุนซ้าย">↺ หมุน</button><button id="rotR" aria-label="หมุนขวา">หมุน ↻</button><button id="placeDone" class="main">เสร็จ</button></div></div>
 <div id="hint"></div>
-<div id="bar"><button id="bSpray">พ่นน้ำ</button><button id="bLid">เปิดฝา</button><button id="bSpot">ที่วาง</button><button id="bRock">หินใหม่</button></div>
+<div id="bar"><button id="bSpray">พ่นน้ำ</button><button id="bLid">เปิดฝา</button><button id="bSpot">ที่วาง</button><button id="bRock">ของใหม่</button></div>
 <div id="sheet"><div id="sheetHead"><button id="sheetBack" aria-label="กลับ">‹</button><div id="sheetTitle"></div></div><div id="sheetBody"></div><div id="sheetAct"></div></div>
 <div id="card"><div class="box"><div class="tag">ของจริงทำยังไง</div><div id="cardTitle"></div><div id="cardBody"></div><button id="cardOk">เข้าใจแล้ว</button></div></div>
 <script type="module" src="./src/game.js"></script>

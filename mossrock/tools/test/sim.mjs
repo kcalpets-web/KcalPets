@@ -63,3 +63,29 @@ const growSp = (sp, spot = 'mid', low = .45) => { const S = G.newSave(t0), x = m
   ok(S.rocks.every((r, i) => S.rocks.every((o, j) => i === j || Math.hypot(r.x - o.x, r.z - o.z) >= G.footOf(r) + G.footOf(o) - 1e-9)), 'หินที่ได้ไม่ซ้อนกัน'); }
 { const S = G.newSave(t0), r = G.takeRock(S, t0); S.rocks.push(r); ok(G.moveRock(S, r.id, .3, -.2, 2) && r.x === .3 && r.rot === 2, 'ย้ายและหมุนหินได้'); }
 { const old = G.fixSave({ ...G.newSave(t0), rocks: [{ id: 1, kind: 'river', g: 3, slot: 1, seed: 8 }] }); ok(old.rocks[0].x === .45 && old.rocks[0].z === -.15 && old.rocks[0].rot === 2, 'เซฟเก่า: หินอยู่ตำแหน่งเดิม'); }
+// v0.5 ตู้กระจก
+{ const S = G.newSave(t0), r = G.takeRock(S, t0); S.rocks.push(r); ok(!G.unlockTank(S) && !S.tank && !G.roomFor(S, 'tank'), 'ยังไม่มีตู้จนกว่าจะมีหินโตเต็ม');
+  r.g = 21; ok(G.unlockTank(S) && S.tank && !G.unlockTank(S), 'หินโตเต็มก้อนแรก → ปลดล็อกตู้ (ครั้งเดียว)');
+  let n = 0; for (let w = 1; w < 12; w++) { if (!G.roomFor(S, 'tank')) break; const x = G.takeRock(S, t0 + w * G.WEEK + G.H, 'tank'); if (!x) break; S.rocks.push(x); n++ }
+  ok(n >= 5, `ตู้ใส่หินได้ ${n} ก้อน`); const T = G.rocksIn(S, 'tank');
+  ok(T.every(a => G.inside('tank', a.x, a.z, G.footOf(a)) && T.every(b => a === b || Math.hypot(a.x - b.x, a.z - b.z) >= G.footOf(a) + G.footOf(b) - 1e-9)), 'หินในตู้ไม่ซ้อน ไม่ทะลุกระจก');
+  ok(!G.moveRock(S, T[0].id, 1.7, 0), 'ตู้: วางทะลุกระจกข้างไม่ได้');
+  ok(G.rocksIn(S, 'jar').length === 1 && r.x !== undefined, 'หินในโหลไม่ชนกับหินในตู้'); }
+{ const S = G.newSave(t0); S.tank = { moist: .9, lid: true, stale: 0 }; S.moist = .9; for (let h = 0; h < 24; h++) G.step(S, 1, t0 + h * G.H);
+  ok(S.tank.moist < S.moist, `ตู้ฝาเลื่อนแห้งเร็วกว่าโหลปิดจุก (${Math.round(S.tank.moist * 100)}% vs ${Math.round(S.moist * 100)}% ใน 1 วัน)`);
+  S.tank.lid = false; ok(G.spray(S, 1, 'tank') && !G.spray(S, 1, 'jar'), 'พ่นตู้ได้เมื่อเลื่อนฝาเปิด · โหลปิดอยู่พ่นไม่ได้'); }
+{ const S = G.newSave(t0), a = G.takeRock(S, t0); S.rocks.push(a); ok(!G.moveTo(S, a.id, 'tank'), 'ยังไม่มีตู้ ย้ายไปไม่ได้'); S.tank = { moist: .3, lid: true, stale: 0 };
+  ok(G.moveTo(S, a.id, 'tank') && a.c === 'tank' && G.moistOf(S, a) === .3, 'ย้ายหินจากโหลไปตู้ได้ ใช้ความชื้นของตู้'); }
+{ const old = G.fixSave({ ...G.newSave(t0), tank: undefined, rocks: [{ id: 1, kind: 'river', g: 3, x: .1, z: 0, rot: 1, seed: 2 }] }); ok(old.tank === null && old.rocks[0].c === 'jar', 'เซฟเก่า: หินอยู่ในโหล ยังไม่มีตู้'); }
+// v0.6 วัสดุอื่น
+{ const S = G.newSave(t0), ks = []; for (let w = 0; w < 8; w++) { S.got = w; ks.push(G.nextKind(S)) }
+  ok(ks[0] === 'river' && ks.filter((k, i) => i % 2 === 1).every(k => G.MATS.includes(k) && !G.TANK_ONLY[k]) && ks.filter((k, i) => i && i % 2 === 0).every(G.isRock), `ของประจำสัปดาห์สลับหิน/วัสดุ: ${ks.join(' ')}`);
+  S.tank = { moist: .7, lid: true, stale: 0 }; const all = new Set(); for (let w = 1; w < 80; w += 2) { S.got = w; all.add(G.nextKind(S)) } ok(all.has('log') || all.has('drift'), 'มีตู้แล้ว ได้ขอนไม้/ไม้ลอยน้ำได้'); }
+{ const S = G.newSave(t0); S.tank = { moist: .7, lid: true, stale: 0 }; ok(!G.fits(S, 0, 0, 'log', -1, 'jar') && G.fits(S, 0, 0, 'log', -1, 'tank'), 'ขอนไม้ใส่โหลไม่ได้ ใส่ตู้ได้'); }
+const growOn = (kind, sp) => { const S = G.newSave(t0), x = mk(S, 0); x.kind = kind; x.sp = sp; x.at = t0 - 30 * G.DAY; S.moist = .7; for (let h = 0; h < 24 * 10; h++) { if (S.moist < .45) S.moist = .7; G.step(S, 1, t0 + h * G.H) } return x.g };
+ok(growOn('log', 'hypnum') > growOn('lava', 'hypnum'), 'มอสแผ่นบนขอนไม้โตเร็วกว่าบนหิน (log moss)');
+ok(growOn('log', 'polytrichum') < growOn('lava', 'polytrichum') * .7, 'มอสขนสนบนไม้โตช้า (มอสดิน)');
+{ const mold = (kind, age) => { const S = G.newSave(t0), x = mk(S, 0); x.kind = kind; x.at = t0 - age * G.DAY; S.moist = .7; for (let h = 0; h < 24 * 3; h++) { if (S.moist < .65) S.moist = .7; G.step(S, 1, t0 + h * G.H) } return x.mold };
+  ok(mold('branch', 0) > .5 && mold('river', 0) === 0, `ไม้ใหม่ขึ้นราขาวแม้ไม่อับ (${mold('branch', 0).toFixed(2)}) · หินไม่ขึ้น`);
+  ok(mold('branch', 20) === 0, 'ไม้เกิน 2 สัปดาห์ ไม่ขึ้นราง่ายแล้ว'); }
+{ const S = G.newSave(t0), x = mk(S, 0); x.kind = 'log'; x.at = t0; S.moist = .7; for (let h = 0; h < 24 * 17; h++) { if (S.moist < .65) S.moist = .7; G.step(S, 1, t0 + h * G.H) } ok(x.mold === 0, 'ราจากไม้ใหม่หายเองหลัง 2 สัปดาห์ (ไม่อับ)'); }
