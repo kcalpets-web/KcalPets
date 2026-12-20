@@ -25,5 +25,12 @@ const r=await E(k=>__g2.S.crops[k],g[2]);ok(r&&r.d===1,'ข้ามวัน �
 await E(()=>{__g2.S.cday=1248400});await W(6000);
 const c2=await E(()=>({cday:__g2.S.cday,di:__g66.dawnIdx()}));ok(c2.cday===c2.di,'cday ล้ำหน้าถูกซ่อม '+JSON.stringify(c2));
 await E(k=>{__g2.S.crops[k].w=1;__g2.S.gt+=1440;__g66.cropTick(0)},g[2]);ok(await E(k=>__g2.S.crops[k].d,g[2])===2,'ซ่อมแล้วโตต่อ');
+// เควสปลูก: ต้องข้าว 2
+ok(await E(()=>{const S=__g2.S,c=__g73.QCH[0],q=c.q.find(q=>q.id==='plant');const o=S.crops;S.crops={1:{c:'turnip',d:0,w:0,st:0},2:{c:'rice',d:0,w:0,st:0}};const a=q.ok();S.crops[3]={c:'rice',d:0,w:0,st:0};const b=q.ok();S.crops=o;return !a&&b}),'เควสปลูก: ข้าว 1 ยังไม่ผ่าน · ข้าว 2 ผ่าน');
+const qs=await E(()=>{const q=__g73.QCH[0].q.find(q=>q.id==='plant');return [q.t,typeof q.s==='function'?q.s():q.s]});ok(lang==='th'?/ข้าว 2/.test(qs[0][0]):/2 rice/.test(qs[0][1]),'ชื่อเควส: '+(lang==='th'?qs[0][0]:qs[0][1]));
+// ข้าวไม่พอตอนเควสข้าวไข่เจียว → Pixie บอก
+await closeAll(3);await E(()=>{const S=__g2.S,c=__g73.QCH[1];S.q={c:1,i:c.q.findIndex(q=>q.id==='romelet')};S.inv.rice=0;S.crops={};delete S.riceTip});
+let tip='';for(let k=0;k<12&&!/ข้าว 2|2 rice/.test(tip);k++){await W(500);await closeAll(1);tip=await E(()=>[...document.querySelectorAll('.toast,#toast')].map(e=>e.innerText).join('|'))}
+ok(/ข้าว 2|2 rice/.test(tip),'ข้าวไม่พอ Pixie บอก: '+tip.slice(0,80));if(lang==='en')ok(!thai(tip),'โหมดอังกฤษไม่มีไทย');
 ok(!errs.length,'ไม่มี error '+errs.slice(0,2).join(' / '));
 await b.close();console.log(fail?`FAIL ${fail}`:'ผ่านทั้งหมด');process.exit(fail?1:0)})();
