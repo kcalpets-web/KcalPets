@@ -1,4 +1,4 @@
-/* มอสบนหิน v0.6 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
+/* มอสบนหิน v0.7 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
 import { THREE, makeRealRock, STAGE_VIEW, C, dice } from './real.js';
 import * as G from './sim.js';
 import { makeRealProp } from './props.js';
@@ -99,8 +99,9 @@ function coverOf(g) { const s = G.stageOf(g), f = G.fracOf(g), a = STAGE_VIEW[s]
 function syncRocks() {
   for (const [id, v] of VIEW) if (!S.rocks.some(r => r.id === id)) { scene.remove(v.rock.group); VIEW.delete(id) }
   for (const r of S.rocks) {
-    let v = VIEW.get(r.id);
-    if (!v) { const rock = (G.isRock(r.kind) ? makeRealRock : makeRealProp)({ seed: r.seed, kind: r.kind, species: r.sp }); rock.group.userData.id = r.id; scene.add(rock.group); v = { rock, key: '' }; VIEW.set(r.id, v) }
+    let v = VIEW.get(r.id); const fresh = r.lime > 0;
+    if (v && v.fresh !== fresh) { scene.remove(v.rock.group); VIEW.delete(r.id); v = null }   /* ปูนล้างด่างแล้ว: วาดใหม่เป็นปูนหมอง */
+    if (!v) { const rock = (G.isRock(r.kind) ? makeRealRock : makeRealProp)({ seed: r.seed, kind: r.kind, species: r.sp, fresh }); rock.group.userData.id = r.id; scene.add(rock.group); v = { rock, key: '', fresh }; VIEW.set(r.id, v) }
     v.rock.group.position.set(offX(r) + r.x, TOP - .03, r.z); v.rock.group.rotation.y = r.rot;
     const cv = coverOf(r.g), st = visState(G.condOf(r, G.moistOf(S, r))), mo = Math.round(r.mold * 10) / 10, pa = Math.round(r.patch * 10) / 10, key = [st, cv.cover.toFixed(3), cv.spores, mo, pa].join(':');
     if (key !== v.key) { v.rock.set({ ...cv, state: st, mold: mo, patch: pa }); v.key = key }
@@ -172,7 +173,8 @@ function hud() {
   $('moistTxt').textContent = 'ความชื้น ' + pct(m); $('name').textContent = cur === 'tank' ? 'ตู้กระจก' : 'โหลปิดฝา';
   const n = RS.length, worst = RS.map(r => G.condOf(r, m)).sort((a, b) => order(a) - order(b))[0];
   const moldy = RS.some(r => r.mold > .1), patchy = RS.some(r => r.patch > .1);
-  $('status').textContent = !n ? (cur === 'tank' ? 'ตู้ยังว่าง วางหินใหม่ หรือย้ายหินจากโหลมาได้' : 'ยังไม่มีหิน รับหินก้อนแรกได้เลย') : moldy ? 'มีราขาวขึ้น แตะหินเพื่อดู' : patchy ? 'มีปื้นเหลือง แตะหินเพื่อเล็ม' : B.lid && m > .55 && worst === 'fresh' ? 'ไอน้ำเกาะกระจก ยังชื้นดี' : G.COND_NAME[worst];
+  const limey = RS.some(r => r.lime > 0 && G.soakWait(r, now()) <= 0);
+  $('status').textContent = limey && n ? 'ปูนใหม่รอแช่น้ำ แตะที่ปูนปั้น' : !n ? (cur === 'tank' ? 'ตู้ยังว่าง วางหินใหม่ หรือย้ายหินจากโหลมาได้' : 'ยังไม่มีหิน รับหินก้อนแรกได้เลย') : moldy ? 'มีราขาวขึ้น แตะหินเพื่อดู' : patchy ? 'มีปื้นเหลือง แตะหินเพื่อเล็ม' : B.lid && m > .55 && worst === 'fresh' ? 'ไอน้ำเกาะกระจก ยังชื้นดี' : G.COND_NAME[worst];
   $('bSpot').textContent = { window: 'ริมหน้าต่าง', mid: 'ที่วาง', corner: 'มุมห้อง' }[S.spot];
   $('bLid').textContent = B.lid ? 'เปิดฝา' : 'ปิดฝา'; $('bArr').hidden = !n; $('bGo').hidden = !S.tank || arranging; $('bGo').textContent = cur === 'tank' ? '← โหล' : 'ตู้ →'; $('bArr').textContent = arranging ? 'เสร็จ' : 'จัดหิน';
   $('bSpray').classList.toggle('on', sprayOn); $('bSpray').textContent = sprayOn ? 'เลิกพ่น' : 'พ่นน้ำ';
@@ -212,6 +214,7 @@ const CARDS = {
   sp_dicranum: ['มอสหวีลม (Dicranum)', 'ของจริง: ที่ร้านเรียก mood moss ใบยาวล้มไปทางเดียวเหมือนโดนหวี ชอบชื้นปานกลาง ถ้าชื้นจัดและอับจะเน่าหรือขึ้นราง่าย'],
   sp_polytrichum: ['มอสขนสน (Polytrichum)', 'ของจริง: ต้นตั้งตรงเหมือนสนจิ๋ว ทนสภาพได้กว้าง ทนแสงจ้ากว่ามอสอื่น แต่ชอบอากาศถ่ายเท ปิดฝาชื้นนานจะขึ้นราง่าย'],
   shelf: ['ชั้นโชว์', 'ของจริง: หินที่มอสคลุมเต็มแล้วย้ายไปจัดในภาชนะอื่นหรือวางโชว์ได้ ขอแค่ยังได้ความชื้นและแสงพอ ในเกมชั้นโชว์ดูแลให้เอง'],
+  cement: ['ปูนปั้นใหม่', 'ของจริง: ปูนใหม่เป็นด่างจากปูนขาวที่เกิดตอนปูนแข็งตัว มอสชอบที่เป็นกลางหรือเปรี้ยวนิด ๆ เลยยังเกาะไม่ได้ ก่อนใช้ต้องแช่น้ำแล้วเปลี่ยนน้ำทุกวันราว 3–6 วันให้ด่างจางลง ผิวปูนพรุนอุ้มน้ำดี พอด่างจางแล้วมอสจะค่อย ๆ เกาะ'],
   wood: ['ไม้ในโหล', 'ของจริง: ไม้ใหม่ในภาชนะปิดมักขึ้นราขาวฟูช่วงแรก เพราะราย่อยน้ำตาลในเนื้อไม้ตอนไม้ปรับตัวกับความชื้น ส่วนใหญ่ไม่อันตรายและหายเองในไม่กี่สัปดาห์ เขี่ยออกได้ ถ้ามีกลิ่นเหม็นอับแปลว่าเริ่มเน่า มอสแผ่นชอบขึ้นบนขอนผุ ส่วนมอสขนสนเป็นมอสดิน ขึ้นบนไม้ได้ช้า'],
   tank: ['ตู้กระจก', 'ของจริง: ตู้กระจกฝาเลื่อนมีร่องระหว่างบาน อากาศถ่ายเทกว่าโหลปิดจุก จึงแห้งเร็วกว่า ต้องพ่นบ่อยกว่าโหล ปรับความชื้นด้วยการเลื่อนฝาเปิดมากหรือน้อย ตู้กว้างพอจัดหินหลายก้อนเป็นภูเขาจิ๋ว'],
   corner: ['มุมห้อง', 'ของจริง: แสงน้อยไป มอสจะซีด ยืดยาว และโตช้ามาก ไฟบ้านธรรมดาช่วยได้น้อย ถ้าต้องวางในที่มืดควรใช้ไฟปลูกต้นไม้'],
@@ -224,16 +227,17 @@ $('cardOk').onclick = nextCard;
 function openRock(id) {
   const r = S.rocks.find(x => x.id === id); if (!r) return;
   const st = G.stageOf(r.g), c = G.condOf(r, G.moistOf(S, r)), sp = G.spOf(r), other = G.cOf(r) === 'tank' ? 'jar' : 'tank', canMove = G.roomFor(S, other, r.kind), left = st < 5 ? Math.max(0, G.STEPS[st + 1] - r.g) / (G.RATE[r.kind] * sp.rate) : 0;
+  const lime = r.lime > 0, wait = G.soakWait(r, now()), tip0 = lime ? `ปูนใหม่ยังเป็นด่าง มอสยังไม่โต แช่น้ำแล้วเปลี่ยนน้ำวันละครั้ง อีก ${Math.round(r.lime * G.LIME_SOAKS)} ครั้ง` : '';
   const tip = { fresh: 'ชื้นกำลังดี มอสกำลังโต', thirsty: 'เริ่มแห้ง เปิดฝาแล้วพ่นละอองได้', wilt: 'แห้งมาก พ่นน้ำเร็ว ๆ ก่อนมอสหลับ', dormant: 'มอสหลับเพราะแห้งนาน พ่นน้ำให้ชื้น แล้วจะตื่นในราวครึ่งวัน', waking: `ได้น้ำแล้ว กำลังตื่น อีกราว ${Math.ceil(r.wake)} ชม.`, soggy: 'แฉะเกินไป มอสหยุดโต เปิดฝาระบาย' }[c];
   sheet(sp.name + 'บน' + G.KIND_NAME[r.kind], `
     <div class="big">${G.STAGES[st]}</div>
-    ${G.WOOD[r.kind] ? `<div class="row"><span>${sp.name}บนไม้</span><b>${sp.wood > 1 ? 'โตดี' : sp.wood < 1 ? 'โตช้า' : 'ปกติ'} ×${sp.wood}</b></div>` : ''}<div class="row"><span>ชอบชื้น</span><b>${Math.round(sp.ok * 100)}–${Math.round(sp.soggy * 100)}%</b></div>
+    ${G.WOOD[r.kind] ? `<div class="row"><span>${sp.name}บนไม้</span><b>${sp.wood > 1 ? 'โตดี' : sp.wood < 1 ? 'โตช้า' : 'ปกติ'} ×${sp.wood}</b></div>` : ''}${lime ? `<div class="row"><span>ด่างปูน</span><b>เหลือ ${Math.round(r.lime * 100)}%</b></div>` : ''}<div class="row"><span>ชอบชื้น</span><b>${Math.round(sp.ok * 100)}–${Math.round(sp.soggy * 100)}%</b></div>
     <div class="row"><span>อาการ</span><b>${G.COND_NAME[c]}</b></div>
     <div class="bar"><i style="width:${Math.round((st >= 5 ? 1 : G.fracOf(r.g)) * 100)}%"></i></div>
-    <div class="row"><span>${st < 5 ? 'ขั้นถัดไป ' + G.STAGES[st + 1] : 'มอสคลุมหินแล้ว'}</span><b>${st < 5 ? 'อีกราว ' + Math.ceil(left) + ' วันที่ชื้นดี' : '—'}</b></div>
+    <div class="row"><span>${st < 5 ? 'ขั้นถัดไป ' + G.STAGES[st + 1] : 'มอสคลุมหินแล้ว'}</span><b>${lime ? 'หลังล้างด่าง' : st < 5 ? 'อีกราว ' + Math.ceil(left) + ' วันที่ชื้นดี' : '—'}</b></div>
     <div class="row"><span>อยู่ใน${G.cOf(r) === 'tank' ? 'ตู้' : 'โหล'}มา</span><b>${Math.max(1, Math.ceil((now() - r.at) / G.DAY))} วัน</b></div>
-    ${r.mold > .05 ? '<p class="warn">มีราขาว: เขี่ยออก แล้วเปิดฝาระบาย</p>' : ''}${r.patch > .05 ? '<p class="warn">มีปื้นเหลือง: เล็มออก มอสจะแผ่มาแทน</p>' : ''}<p>${tip}</p>`,
-    [r.mold > .05 && ['เขี่ยราออก', () => { G.clean(r); save(); dirty = true; tick(); openRock(id) }, true], r.patch > .05 && ['เล็มปื้นเหลือง', () => { G.trim(r); save(); dirty = true; tick(); openRock(id) }, !(r.mold > .05)], st >= 5 && ['ย้ายไปชั้นโชว์', () => { G.shelve(S, id); save(); syncRocks(); dirty = true; tick(); closeSheet(); card('shelf') }, !(r.mold > .05) && !(r.patch > .05)], ['ย้าย / หมุน', () => startArrange(id)], canMove && [other === 'tank' ? 'ย้ายไปตู้' : 'ย้ายไปโหล', () => { G.moveTo(S, id, other); r.at = now(); save(); syncRocks(); go(other); startArrange(id) }], ['เกี่ยวกับ' + sp.name, () => sheet(CARDS['sp_' + (r.sp || 'hypnum')][0], `<p>${CARDS['sp_' + (r.sp || 'hypnum')][1]}</p>`, [['กลับ', () => openRock(id)]])]].filter(Boolean));
+    ${lime ? `<p class="warn">${tip0}${wait > 0 ? ` · แช่ครั้งถัดไปได้ในอีก ${Math.ceil(wait)} ชม.` : ''}</p>` : ''}${r.mold > .05 ? '<p class="warn">มีราขาว: เขี่ยออก แล้วเปิดฝาระบาย</p>' : ''}${r.patch > .05 ? '<p class="warn">มีปื้นเหลือง: เล็มออก มอสจะแผ่มาแทน</p>' : ''}<p>${tip}</p>`,
+    [lime && wait <= 0 && ['แช่น้ำล้างด่าง', () => { G.soak(r, now()); save(); dirty = true; tick(); openRock(id) }, true], r.mold > .05 && ['เขี่ยราออก', () => { G.clean(r); save(); dirty = true; tick(); openRock(id) }, true], r.patch > .05 && ['เล็มปื้นเหลือง', () => { G.trim(r); save(); dirty = true; tick(); openRock(id) }, !(r.mold > .05)], st >= 5 && ['ย้ายไปชั้นโชว์', () => { G.shelve(S, id); save(); syncRocks(); dirty = true; tick(); closeSheet(); card('shelf') }, !(r.mold > .05) && !(r.patch > .05)], ['ย้าย / หมุน', () => startArrange(id)], canMove && [other === 'tank' ? 'ย้ายไปตู้' : 'ย้ายไปโหล', () => { G.moveTo(S, id, other); r.at = now(); save(); syncRocks(); go(other); startArrange(id) }], ['เกี่ยวกับ' + sp.name, () => sheet(CARDS['sp_' + (r.sp || 'hypnum')][0], `<p>${CARDS['sp_' + (r.sp || 'hypnum')][1]}</p>`, [['กลับ', () => openRock(id)]])]].filter(Boolean));
   if (r.mold > .05) card('mold'); if (r.patch > .05) card('patch');
 }
 function openSpot() {
@@ -247,7 +251,7 @@ function openInbox() {
   if (!room) return sheet('ของใหม่ประจำสัปดาห์', `<p>ของใหม่รออยู่ ${ib} ชิ้น (ชิ้นถัดไป: ${nm}) แต่${G.TANK_ONLY[nk] ? 'ตู้' : S.tank ? 'โหลและตู้' : 'โหล'}ไม่มีที่ว่างแล้ว</p><p class="sub">ก้อนที่มอสเป็นพรมมอสแล้ว แตะแล้วเลือก "ย้ายไปชั้นโชว์" เพื่อว่างที่ให้หินใหม่ หรือลอง "จัดหิน" ขยับหินให้ชิดกันขึ้น</p>`);
   sheet('ของใหม่ประจำสัปดาห์', `<p>ของใหม่รออยู่ ${ib} ชิ้น · ชิ้นถัดไป: <b>${nm}</b></p><p class="sub">แต่ละชิ้นมากับมอสหย่อมเล็ก ๆ คนละชนิด วางแล้วมอสจะค่อย ๆ แผ่เอง${G.TANK_ONLY[nk] ? ' · ชิ้นใหญ่ ใส่ได้แค่ในตู้' : ''}</p>`, [rJ && ['วางลงโหล', () => { closeSheet(); placeRock('jar') }, cur === 'jar' || !rT], rT && ['วางลงตู้', () => { closeSheet(); placeRock('tank') }, cur === 'tank' || !rJ]].filter(Boolean));
 }
-function placeRock(c = 'jar') { if (!G.roomFor(S, c, G.nextKind(S))) return; go(c); const r = G.takeRock(S, now(), c); if (!r) return; S.rocks.push(r); save(); syncRocks(); startArrange(r.id); card(G.WOOD[r.kind] ? 'wood' : 'rock'); card('sp_' + r.sp); setTimeout(() => card('slow'), 300) }
+function placeRock(c = 'jar') { if (!G.roomFor(S, c, G.nextKind(S))) return; go(c); const r = G.takeRock(S, now(), c); if (!r) return; S.rocks.push(r); save(); syncRocks(); startArrange(r.id); card(G.WOOD[r.kind] ? 'wood' : G.CEMENT[r.kind] ? 'cement' : 'rock'); card('sp_' + r.sp); setTimeout(() => card('slow'), 300) }
 $('placeDone').onclick = stopArrange; $('rotL').onclick = () => rotate(-1); $('rotR').onclick = () => rotate(1);
 $('bArr').onclick = () => arranging ? stopArrange() : startArrange();
 
