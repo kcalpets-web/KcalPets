@@ -13,7 +13,7 @@
 ## โครงสร้าง (ES modules ไม่ต้อง build)
 ```
 index.html        HUD + CSS · โหลด src/game.js
-src/sim.js        กติกาล้วน (ความชื้น · เติบโต · หลับ/ตื่น · หินประจำสัปดาห์ · ชนิดมอส · จัดวาง) · เซฟ localStorage `mossrock_save_v1`
+src/sim.js        กติกาล้วน (โหล + ตู้ S.tank · ความชื้น · เติบโต · หลับ/ตื่น · หินประจำสัปดาห์ · ชนิดมอส · จัดวาง) · เซฟ localStorage `mossrock_save_v1`
 src/game.js       ฉาก three.js (โหล โต๊ะ ไอน้ำ ฝา ละออง) + หน้าจอ + การ์ด "ของจริงทำยังไง" · hook `window.__moss`
 src/real.js       หิน + มอสสไตล์ ข. สมจริง: makeRealRock({seed,kind,species}).set({cover,state,spores,mold,patch})
 src/rock.js       หิน + มอสแบบดินปั้น (ใช้แค่ภาพเทียบเก่า)
