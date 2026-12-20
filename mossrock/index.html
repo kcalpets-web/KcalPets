@@ -47,8 +47,6 @@
   #placeBar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;flex-direction:column;gap:8px;text-align:center}
   #placeBar.open{display:flex} #placeBar .row{display:flex;gap:8px} #placeBar div{font-size:15px;font-weight:600;background:var(--card);border-radius:14px;padding:10px}
   #placeBar.open~#bar,#placeBar.open~#hint{display:none}
-  #shelfBar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;flex-direction:column;gap:8px;text-align:center;z-index:2} #shelfBar.open{display:flex} #shelfBar div{font-size:15px;font-weight:600;background:var(--card);border-radius:14px;padding:10px} #shelfBar button{height:52px;border-radius:26px;border:1px solid var(--ink);background:var(--ink);color:var(--card);font:600 15px inherit;font-family:inherit}
-  #shelfBar.open~#bar,#shelfBar.open~#hint{display:none}
   #card{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:24px}
   #card.open{display:flex}
   #card .box{background:var(--card);border-radius:20px;padding:20px;max-width:360px;width:100%;box-sizing:border-box}
@@ -65,7 +63,6 @@
   <div class="side"><button id="bInfo" aria-label="สมุดมอสและวิธีเลี้ยง">?</button><button id="bArr" hidden>จัดหิน</button></div>
 </div>
 <div id="placeBar"><div id="placeTxt"></div><div class="row"><button id="rotL" aria-label="หมุนซ้าย">↺ หมุน</button><button id="rotR" aria-label="หมุนขวา">หมุน ↻</button><button id="placeDone" class="main">เสร็จ</button></div></div>
-<div id="shelfBar"><div id="shelfTxt"></div><button id="shelfBack">กลับไปที่โหล</button></div>
 <div id="hint"></div>
 <div id="bar"><button id="bSpray">พ่นน้ำ</button><button id="bLid">เปิดฝา</button><button id="bSpot">ที่วาง</button><button id="bRock">หินใหม่</button></div>
 <div id="sheet"><div id="sheetHead"><button id="sheetBack" aria-label="กลับ">‹</button><div id="sheetTitle"></div></div><div id="sheetBody"></div><div id="sheetAct"></div></div>
