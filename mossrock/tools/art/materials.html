@@ -48,7 +48,7 @@ function mossOn(meshes, { seed = 1, n = 9000, cover = .7, species = 'hypnum', mi
     M.compose(s.pos, QQ, S.set(wd * SPC.flat, len, wd / Math.sqrt(SPC.flat))); im.setMatrixAt(i, M);
     let gi = Math.min(4, Math.floor(s.c * 5 * (.6 + .4 * thick))); if (SPC.tip && s.e < SPC.tip * .6) gi = Math.min(4, gi + 2);
     cc.set(FRESH[gi]); if (SPC.g) cc.set(SPC.g[gi]); im.setColorAt(i, cc) }
-  return im;
+  im.count = cnt; return im;
 }
 /* ---------- เปลือกไม้ ---------- */
 function barkMat(lo, hi, seed, vert = 1) {   /* ร่องเปลือกตามยาว */
@@ -75,6 +75,17 @@ const ringsMat = (() => { const c = document.createElement('canvas'); c.width = 
   g.strokeStyle = '#5b3a20'; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 124, 0, 6.28); g.stroke();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshPhysicalMaterial({ map: t, roughness: .9 }) })();
 
+
+/* ---------- ปูนปั้น ---------- */
+function cementMat(seed, aged) { return new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .97 }) }
+function cement(geo, seed, aged) {   /* ผิวปูนมือปั้น: ขยับจุดตามนอยส์ · สีเทา จุดทราย คราบดำไหลลงจากขอบบน และคราบดินด้านล่าง */
+  const g = geo.index ? geo.toNonIndexed() : geo; g.computeVertexNormals(); const p = g.attributes.position, nm = g.attributes.normal, v = new THREE.Vector3(), cl = [], cc = new THREE.Color(), r = dice(seed + 3);
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = fbm(v.x * 9 + seed, v.y * 9, v.z * 9, 3) - .5; p.setXYZ(i, v.x + nm.getX(i) * n * .012, v.y + nm.getY(i) * n * .012, v.z + nm.getZ(i) * n * .012);
+    if (aged) { cc.set('#8d8a82').lerp(C('#bdb9ae'), fbm(v.x * 4 + seed, v.y * 4, v.z * 4, 4) * 1.1); const streak = fbm(v.x * 14 + seed, v.y * 1.2, v.z * 14, 3); if (streak > .55) cc.lerp(C('#4d4a42'), (streak - .55) * 1.6); cc.lerp(C('#5b5246'), Math.max(0, .5 - v.y * 4) * .6) }
+    else { cc.set('#cfccc3').lerp(C('#e6e3da'), fbm(v.x * 4 + seed, v.y * 4, v.z * 4, 4)) }
+    if (r() > .9) cc.multiplyScalar(.85); cl.push(cc.r, cc.g, cc.b) }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g.computeVertexNormals(); return g;
+}
 /* ---------- วัสดุ 5 แบบ ---------- */
 function makeProp(kind, seed = 1, species = 'hypnum', cover = .7) {
   const grp = new THREE.Group(), add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; grp.add(m); return m }, body = [];
@@ -111,8 +122,30 @@ function makeProp(kind, seed = 1, species = 'hypnum', cover = .7) {
       cc.set('#7d807c').lerp(C('#c9c8bf'), fbm(ang * 2, t * 8, seed, 3) * 1.1); if (Math.abs(Math.sin(t * 9 + ang * 1.5 + fbm(ang, t * 3, 2, 2) * 3)) < .05) cc.set('#ddd8cc'); cl.push(cc.r, cc.g, cc.b) }
     g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g.computeVertexNormals();
     body.push(add(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .85 })));
+  } else if (kind === 'house' || kind === 'bridge' || kind === 'stupa') {   /* ปูนปั้น: ผิวหยาบมือปั้น สีเทา คราบน้ำ/ดินด้านล่าง · ?aged=0 = ปูนใหม่ สีสว่าง ไม่มีคราบ */
+    const aged = Q.get('aged') !== '0', CM = cementMat(seed, aged), add2 = (geo, x, y, z, ry = 0) => { const m = add(cement(geo, seed + body.length, aged), CM); m.position.set(x, y, z); m.rotation.y = ry; body.push(m); return m };
+    const dark = new THREE.MeshPhysicalMaterial({ color: '#1f1b17', roughness: 1 }), hole = (w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .02), dark); m.position.set(x, y, z); grp.add(m) };
+    if (kind === 'house') {   /* บ้านจิ๋ว: ฐานยก · ผนัง · หลังคาจั่วยื่น · ประตู หน้าต่าง */
+      add2(new THREE.BoxGeometry(.86, .08, .62, 16, 2, 12), 0, .04, 0);
+      add2(new THREE.BoxGeometry(.66, .42, .44, 16, 10, 12), 0, .29, 0);
+      const sh = new THREE.Shape([new THREE.Vector2(-.46, 0), new THREE.Vector2(.46, 0), new THREE.Vector2(0, .3)]), rg = new THREE.ExtrudeGeometry(sh, { depth: .6, bevelEnabled: false, steps: 8 }); rg.translate(0, 0, -.3);
+      add2(rg, 0, .49, 0);
+      add2(new THREE.BoxGeometry(.12, .1, .5, 4, 3, 10), 0, .82, 0);   /* สันหลังคา */
+      hole(.13, .22, -.12, .19, .225); hole(.12, .11, .16, .32, .225);
+      add2(new THREE.BoxGeometry(.3, .04, .14, 8, 1, 4), -.12, .02, .36);   /* บันไดหน้าบ้าน */
+    } else if (kind === 'bridge') {   /* สะพานโค้ง: ช่องโค้งครึ่งวงกลม · ราวสะพาน */
+      const sh = new THREE.Shape(); sh.moveTo(-.7, 0); sh.lineTo(-.7, .18); sh.quadraticCurveTo(0, .52, .7, .18); sh.lineTo(.7, 0); sh.lineTo(.36, 0); sh.absarc(0, 0, .36, 0, Math.PI, false); sh.lineTo(-.7, 0);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: .34, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 2, curveSegments: 24, steps: 6 }); g.translate(0, 0, -.17);
+      add2(g, 0, 0, 0);
+      for (const z of [-.15, .15]) for (let i = 0; i <= 6; i++) { const x = -.6 + i * .2, t = (x + .7) / 1.4, y = .18 + .68 * t * (1 - t) + .015; add2(new THREE.BoxGeometry(.04, .1, .04, 2, 3, 2), x, y + .05, z) }
+    } else {   /* เจดีย์: ฐานเขียง 3 ชั้น · องค์ระฆัง · บัลลังก์ · ปล้องไฉน · ปลี */
+      add2(new THREE.BoxGeometry(.62, .1, .62, 12, 2, 12), 0, .05, 0); add2(new THREE.BoxGeometry(.48, .09, .48, 10, 2, 10), 0, .145, 0); add2(new THREE.BoxGeometry(.36, .08, .36, 8, 2, 8), 0, .23, 0);
+      const bell = [[0, 0], [.17, 0], [.18, .04], [.17, .12], [.15, .2], [.11, .27], [.06, .3], [0, .31]].map(([x, y]) => new THREE.Vector2(x, y)); add2(new THREE.LatheGeometry(bell, 32), 0, .27, 0);
+      add2(new THREE.BoxGeometry(.13, .06, .13, 3, 2, 3), 0, .6, 0);
+      const spire = [[0, 0], [.05, 0], [.045, .04], [.05, .05], [.04, .09], [.045, .1], [.035, .14], [.038, .15], [.025, .2], [.012, .27], [0, .3]].map(([x, y]) => new THREE.Vector2(x, y)); add2(new THREE.LatheGeometry(spire, 20), 0, .63, 0);
+    }
   }
-  const moss = mossOn(body, { seed, species, cover, n: 22000, minUp: kind === 'pillar' ? -.05 : .05 });
+  const moss = mossOn(body, { seed, species, cover, n: 22000, minUp: kind === 'pillar' ? -.05 : .05, scale: ['house', 'bridge', 'stupa'].includes(kind) ? .3 : .38 });
   grp.add(moss); return grp;
 }
 
