@@ -60,7 +60,11 @@ export function makeRealRock({ seed = 3, kind = 'river', size = 1, species = 'hy
     SP.push({ pos, nrm: new THREE.Vector3(dv.x / w, dv.y / h, dv.z / d).normalize(), order: -dv.y - .55 * fbm(dv.x * 2 + ox, dv.y * 2, dv.z * 2, 3) + .05 * r(), a: r(), b: r(), c: r(), e: r() });
   }
   SP.sort((a, b) => a.order - b.order);
-  const moss = new THREE.InstancedMesh(sprigGeo, sprigMat, SP.length); moss.castShadow = moss.receiveShadow = true; group.add(moss);
+  return { group, set: mossLayer(group, SP, { seed, SPC, h, ox }), kind: K };
+}
+/* ชั้นมอสบนจุดที่เรียงลำดับแล้ว (ใช้ทั้งหินและวัสดุอื่นใน props.js) · SP = [{pos,nrm,order,a,b,c,e}] · sz = ขนาดกิ่งเทียบหิน · h = ความสูงชิ้น (ด้านโดนแดด) */
+export function mossLayer(group, SP, { seed = 1, SPC = SPECIES.hypnum, h = .34, sz = 1, ox = 0 } = {}) {
+  const moss = new THREE.InstancedMesh(sprigGeo, sprigMat, Math.max(1, SP.length)); moss.castShadow = moss.receiveShadow = true; group.add(moss);
   const mold = new THREE.InstancedMesh(moldGeo, moldMat, 900); group.add(mold);
   const extras = new THREE.Group(); group.add(extras);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), SC = new THREE.Vector3(), N = new THREE.Vector3(), cc = new THREE.Color();
@@ -73,7 +77,7 @@ export function makeRealRock({ seed = 3, kind = 'river', size = 1, species = 'hy
       N.copy(s.nrm).add(new THREE.Vector3(s.a - .5 + SPC.sweep, 0, s.b - .5 + SPC.sweep * .4).multiplyScalar(ln * 2)).normalize(); Q.setFromUnitVectors(up, N);
       Q.multiply(new THREE.Quaternion().setFromAxisAngle(up, s.a * 6.28));
       const mound = SPC.mound ? 1 + SPC.mound / .05 * Math.max(0, fbm(s.pos.x * 5 + ox, s.pos.y * 5, s.pos.z * 5, 2) + .15) : 1;
-      const len = (.05 + .07 * s.c) * thick * lk.len * SPC.len * mound * Math.min(1, .3 + cover * 6), wd = (.012 + .008 * s.e) * (state === 'dim' ? .75 : 1) * SPC.wd;
+      const len = (.05 + .07 * s.c) * thick * lk.len * SPC.len * mound * Math.min(1, .3 + cover * 6) * sz, wd = (.012 + .008 * s.e) * (state === 'dim' ? .75 : 1) * SPC.wd * sz;
       M.compose(s.pos, Q, SC.set(wd * SPC.flat, len, wd / Math.sqrt(SPC.flat))); moss.setMatrixAt(k, M);
       let gi = Math.min(lk.g.length - 1, Math.floor(s.c * lk.g.length * (.6 + .4 * thick)));
       if (SPC.tip && s.e < SPC.tip * .6) gi = Math.min(lk.g.length - 1, gi + 2);
@@ -86,18 +90,18 @@ export function makeRealRock({ seed = 3, kind = 'river', size = 1, species = 'hy
     moss.count = k; moss.instanceMatrix.needsUpdate = true; if (moss.instanceColor) moss.instanceColor.needsUpdate = true;
     /* รา: ปุยขาวเป็นหย่อม ๆ บนมอสโคนกอ */
     let m = 0; const mr = dice(seed + 5);
-    for (let j = 0; j < 2400 && m < Math.min(900, n * .4) * mo && n; j++) { const s = SP[Math.floor(mr() * n * .7)], sz = .009 + .016 * mr(), hv = .5 + .5 * Math.sin(s.pos.x * 6 + 1) * Math.cos(s.pos.z * 5 - 2); if (hv > .2 + .35 * mo) continue;   /* เป็นหย่อม โตออกตาม mo */
-      M.compose(s.pos.clone().addScaledVector(s.nrm, .06 + .06 * mr()), Q.identity(), SC.set(sz, sz * .6, sz)); mold.setMatrixAt(m++, M) }
+    for (let j = 0; j < 2400 && m < Math.min(900, n * .4) * mo && n; j++) { const s = SP[Math.floor(mr() * n * .7)], ms = (.009 + .016 * mr()) * Math.sqrt(sz), hv = .5 + .5 * Math.sin(s.pos.x * 6 + 1) * Math.cos(s.pos.z * 5 - 2); if (hv > .2 + .35 * mo) continue;   /* เป็นหย่อม โตออกตาม mo */
+      M.compose(s.pos.clone().addScaledVector(s.nrm, (.06 + .06 * mr()) * sz), Q.identity(), SC.set(ms, ms * .6, ms)); mold.setMatrixAt(m++, M) }
     mold.count = m; mold.instanceMatrix.needsUpdate = true;
     /* ก้านสปอร์ */
     extras.clear();
     const sr = dice(seed + 9), stalk = new THREE.MeshPhysicalMaterial({ color: state === 'dormant' ? '#6b5640' : '#a06b37', roughness: .6 }), capM = new THREE.MeshPhysicalMaterial({ color: state === 'wilt' || state === 'dormant' ? '#6e4a34' : '#a3452a', roughness: .4, clearcoat: .3 });
-    for (let j = 0; j < spores && n; j++) { const s = SP[Math.floor(sr() * n * .5)], hh = (.12 + .1 * sr()) * (state === 'dim' ? 1.3 : 1), t = new THREE.Group();
+    for (let j = 0; j < spores && n; j++) { const s = SP[Math.floor(sr() * n * .5)], hh = (.12 + .1 * sr()) * (state === 'dim' ? 1.3 : 1) * Math.sqrt(sz), t = new THREE.Group();
       t.position.copy(s.pos); t.quaternion.setFromUnitVectors(up, s.nrm.clone().lerp(up, .7).normalize()); t.rotateX((sr() - .5) * .4); t.rotateZ((sr() - .5) * (state === 'wilt' ? 1.4 : .4));
       const a = new THREE.Mesh(new THREE.CylinderGeometry(.005, .007, hh, 5), stalk); a.position.y = hh / 2; a.castShadow = true; t.add(a);
       const b = new THREE.Mesh(new THREE.SphereGeometry(.018, 10, 8), capM); b.scale.set(.7, 1.4, .7); b.position.y = hh + .015; b.rotation.z = state === 'wilt' ? 1.2 : .4; b.castShadow = true; t.add(b); extras.add(t) }
   }
-  return { group, set, kind: K };
+  return set;
 }
 /* ขั้น → ค่าที่ใช้วาด (ตามสเปกข้อ 1) */
 export const STAGES = ['สปอร์', 'มอสจิ๋ว', 'มอสแตกกอ', 'มอสแผ่', 'ก้านสปอร์', 'พรมมอส'];

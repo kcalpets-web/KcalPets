@@ -159,10 +159,15 @@ function makeProp(kind, seed = 1, species = 'hypnum', cover = .7) {
       add2(new THREE.BoxGeometry(.26, .22, .2, 8, 6, 6), 0, .23, 0); hole(.12, .14, 0, .2, .101);
       const sh = new THREE.Shape([new THREE.Vector2(-.24, 0), new THREE.Vector2(.24, 0), new THREE.Vector2(0, .14)]), rg = new THREE.ExtrudeGeometry(sh, { depth: .34, bevelEnabled: false, steps: 6 }); rg.translate(0, 0, -.17); add2(rg, 0, .34, 0);
       add2(new THREE.BoxGeometry(.05, .03, .38, 2, 1, 8), 0, .485, 0);
-    } else if (kind === 'taiko') {   /* สะพานโค้งญี่ปุ่น (ไทโกะบาชิ): โค้งสูงเหมือนกลอง · ราวเตี้ย */
-      const sh = new THREE.Shape(); sh.moveTo(-.72, 0); sh.quadraticCurveTo(0, .78, .72, 0); sh.lineTo(.62, 0); sh.quadraticCurveTo(0, .58, -.62, 0); sh.lineTo(-.72, 0);
-      const g = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 2, curveSegments: 32, steps: 6 }); g.translate(0, 0, -.15); add2(g, 0, 0, 0);
-      for (const z of [-.13, .13]) for (let i = 0; i <= 8; i++) { const t = .06 + i * .11, x = -.72 + 1.44 * t, y = .78 * 2 * t * (1 - t); add2(new THREE.BoxGeometry(.03, .09, .03, 1, 2, 1), x, y + .04, z) }
+    } else if (kind === 'taiko') {   /* สะพานโค้งญี่ปุ่น (ไทโกะบาชิ): พื้นสะพานหนาโค้งสูง · ฐานหินสองฝั่ง · ราวเตี้ยต่อเนื่อง · เสาหัวสะพานมียอดเม็ด */
+      const arc = t => { const x = -.72 + 1.44 * t; return [x, Math.sqrt(.81 - x * x) - .54] }, top = t => { const [x, y] = arc(t); return [x, y + .1] };
+      const sh = new THREE.Shape(); sh.moveTo(...arc(0)); for (let i = 1; i <= 40; i++) sh.lineTo(...arc(i / 40)); for (let i = 40; i >= 0; i--) sh.lineTo(...top(i / 40)); sh.lineTo(...arc(0));
+      const g = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: false, steps: 4 }); g.translate(0, 0, -.15); add2(g, 0, 0, 0);
+      for (const x of [-.74, .74]) add2(new THREE.BoxGeometry(.18, .12, .42, 4, 2, 6), x, .06, 0);   /* ฐานหินรับปลายสะพาน */
+      for (const z of [-.13, .13]) {
+        const pts = []; for (let i = 0; i <= 30; i++) { const [x, y] = top(.04 + .92 * i / 30); pts.push(new THREE.Vector3(x, y + .085, z)) }
+        add2(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .014, 6, false), 0, 0, 0);
+        for (let i = 0; i <= 6; i++) { const t = .04 + .92 * i / 6, [x, y] = top(t), end = i === 0 || i === 6; add2(new THREE.BoxGeometry(end ? .045 : .03, end ? .14 : .1, end ? .045 : .03, 1, 2, 1), x, y + (end ? .07 : .045), z); if (end) add2(new THREE.SphereGeometry(.025, 10, 8), x, y + .16, z) } }
     } else {   /* เจดีย์: ฐานเขียง 3 ชั้น · องค์ระฆัง · บัลลังก์ · ปล้องไฉน · ปลี */
       add2(new THREE.BoxGeometry(.62, .1, .62, 12, 2, 12), 0, .05, 0); add2(new THREE.BoxGeometry(.48, .09, .48, 10, 2, 10), 0, .145, 0); add2(new THREE.BoxGeometry(.36, .08, .36, 8, 2, 8), 0, .23, 0);
       const bell = [[0, 0], [.17, 0], [.18, .04], [.17, .12], [.15, .2], [.11, .27], [.06, .3], [0, .31]].map(([x, y]) => new THREE.Vector2(x, y)); add2(new THREE.LatheGeometry(bell, 32), 0, .27, 0);
