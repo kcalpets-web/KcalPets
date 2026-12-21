@@ -1,4 +1,4 @@
-/* มอสบนหิน v0.8 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
+/* มอสบนหิน v0.9 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
 import { THREE, makeRealRock, STAGE_VIEW, C, dice } from './real.js';
 import * as G from './sim.js';
 import { makeRealProp } from './props.js';
@@ -31,8 +31,8 @@ const lamp = new THREE.PointLight('#ffb36b', 0, 30, 1.6); lamp.position.set(3.2,
 function lightForHour() {   /* กลางวัน 6–18 น. · นอกนั้นโคมไฟยามเย็น */
   const h = new Date(now()).getHours(), night = h < 6 || h >= 18;
   const sp = S.spot, sunny = G.sunNow(S, now());   /* ที่วาง: ริมหน้าต่าง = สว่าง (แดดตรงช่วง 10–15 น.) · มุมห้อง = สลัว */
-  scene.background = night ? SKY.night : SKY[sp === 'mid' ? 'day' : sp]; hemi.intensity = night ? .45 : sp === 'corner' ? .55 : sp === 'window' ? 1.3 : 1.1; hemi.color.set(night ? '#6b7a99' : '#eef6ff');
-  sun.intensity = night ? 0 : sp === 'corner' ? .9 : sunny ? 5.2 : sp === 'window' ? 3.8 : 3.2; sun.color.set(sunny ? '#ffe6bf' : '#fff1dc'); back.intensity = night ? .35 : .8; lamp.intensity = night ? 60 : 0; R.toneMappingExposure = night ? .9 : 1;
+  scene.background = night ? SKY.night : SKY[sp === 'mid' ? 'day' : sp]; hemi.intensity = night ? .9 : sp === 'corner' ? .55 : sp === 'window' ? 1.3 : 1.1; hemi.color.set(night ? '#a89a8c' : '#eef6ff');
+  sun.intensity = night ? 0 : sp === 'corner' ? .9 : sunny ? 5.2 : sp === 'window' ? 3.8 : 3.2; sun.color.set(sunny ? '#ffe6bf' : '#fff1dc'); back.intensity = night ? .35 : .8; lamp.intensity = night ? 60 : 0; R.toneMappingExposure = night ? 1.05 : 1;
   document.body.classList.toggle('night', night);
 }
 
@@ -93,7 +93,7 @@ const tfog = (() => { const r = dice(19), im = new THREE.InstancedMesh(new THREE
   im.count = 0; scene.add(im); return im })();
 const offX = r => G.cOf(r) === 'tank' ? TX : 0;
 
-/* v0.8 โหลมาริโมะ (ซ้ายของโหล · ซ่อนจนได้) */
+/* v0.9 โหลมาริโมะ (ซ้ายของโหล · ซ่อนจนได้) */
 const MX = -3.3, wjar = makeWaterJar(); wjar.group.position.x = MX; wjar.group.visible = false; scene.add(wjar.group);
 const BALLS = new Map(), BPOS = [[-.15, .08], [.22, -.12], [.05, .3]];
 const floating = () => G.mariFloat(S, now()) && !(now() - (S.mari.sq || 0) < 4 * G.H);
@@ -319,7 +319,7 @@ R.setAnimationLoop(t => {
   if (!ptr.size) { yaw += vy; vy *= .94 }
   mistTick(dt);
   simAcc += dt; if (simAcc > 1 || dirty) { simAcc = 0; dirty = false; tick(); if (spraying) save() }
-  FOC.lerp(FOC_TO, Math.min(1, dt * 5)); placeCam(); R.render(scene, cam);
+  FOC.lerp(FOC_TO, Math.min(1, dt * 5)); lamp.position.set(FOC.x + 3.4, 3.1, 3.2); placeCam();   /* โคมไฟตามไปที่ภาชนะที่ดูอยู่ */ R.render(scene, cam);
 });
 addEventListener('visibilitychange', () => { if (document.hidden) save(); else tick() });
 setInterval(save, 30000);
