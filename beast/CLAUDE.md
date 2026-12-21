@@ -32,7 +32,7 @@
 ## ทดสอบ
 ```bash
 python3 -m http.server 8765 &   # ที่ราก repo
-NODE_PATH=$(npm root -g) node beast/tools/test/smoke.js /tmp/bw th   # ฟัก→ป้อน→แปลงร่าง 3 ขั้น→อาวุธ→ค่าพลัง→เซฟ + ภาพรูปร่างสุ่ม 18 แบบ (*-11-sheet.png) · วาดครบ ตา 1–8 × เขา 0–6
+NODE_PATH=$(npm root -g) node beast/tools/test/smoke.js /tmp/bw th   # ฟัก→ป้อน→แปลงร่าง 3 ขั้น→ค่าพลัง→เซฟ + ภาพรูปร่างสุ่ม 18 แบบ (*-11-sheet.png) · วาดครบ ตา 1–8 × เขา 0–6
 NODE_PATH=$(npm root -g) node beast/tools/test/smoke.js /tmp/bw en   # + ตรวจไทยหลุด
 ```
 
