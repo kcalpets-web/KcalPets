@@ -16,59 +16,59 @@ header{display:flex;align-items:center;gap:8px;height:44px}
 header .t{flex:1;min-width:0}
 header .nm{font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .st{font-size:12px;opacity:.75}
-.btn{background:#3a3248;color:#f4ecdc;border:2px solid #57496c;border-radius:10px;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer;box-shadow:0 3px 0 #120f18}
-.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #120f18}
+.btn{background:linear-gradient(#4a405c,#342c42);color:#f4ecdc;border:1px solid #63567a;border-radius:12px;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 8px rgba(0,0,0,.45)}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.4)}
 .btn.sm{padding:6px 10px;font-size:13px}
-.btn.go{background:#d9822b;border-color:#f2a650;color:#2a1608}
+.btn.go{background:linear-gradient(#f6b85a,#d97f22);border-color:#ffd08a;color:#2a1608;text-shadow:0 1px 0 rgba(255,230,180,.5)}
 .btn:disabled{opacity:.45}
-#stage{position:relative;border:3px solid #3a3248;border-radius:14px;overflow:hidden;background:#000}
+#stage{position:relative;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #4a3f5c,0 6px 18px rgba(0,0,0,.5)}
 #cv{display:block;width:100%;touch-action:manipulation}
-#say{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#fff8e8;color:#2a2230;font-weight:700;font-size:14px;padding:6px 12px;border-radius:12px;border:2px solid #2a2230;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#say{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(255,250,238,.94);color:#2a2230;font-weight:700;font-size:14px;padding:6px 14px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.25);white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
 #say.on{opacity:1}
-#belly{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;align-items:center;background:rgba(20,16,26,.7);padding:4px 8px;border-radius:10px;font-size:12px;font-weight:700}
-#belly i{width:12px;height:12px;border:2px solid #f4ecdc;border-radius:3px;display:inline-block}
-#belly i.f{background:#f2a650}
+#belly{position:absolute;left:8px;bottom:8px;display:flex;gap:5px;align-items:center;background:rgba(20,16,26,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:4px 10px;border-radius:14px;font-size:12px;font-weight:700}
+#belly i{width:13px;height:13px;border-radius:50%;display:inline-block;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.25),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1.5px rgba(244,236,220,.7)}
+#belly i.f{background:radial-gradient(circle at 35% 30%,#fff2c8,#f6b14e 45%,#b8661a);box-shadow:0 0 6px rgba(246,177,78,.6)}
 #traits{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;min-height:26px}
-.chip{background:#2c2638;border:2px solid #4a3f5c;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+.chip{background:linear-gradient(#352d44,#2a2436);border:1px solid #5a4d70;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
 .chip.eye{border-color:#7c6aa0}
 #prog{display:flex;align-items:center;gap:8px;margin:6px 0}
-#prog .bar{flex:1;height:14px;background:#2c2638;border:2px solid #4a3f5c;border-radius:8px;overflow:hidden}
-#prog .bar b{display:block;height:100%;background:linear-gradient(#f7c46a,#d9822b);width:0}
+#prog .bar{flex:1;height:14px;background:#211c2a;border:1px solid #4a3f5c;border-radius:8px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+#prog .bar b{display:block;height:100%;background:linear-gradient(#ffe0a0,#f2a650 45%,#c8701c);border-radius:8px;box-shadow:0 0 8px rgba(242,166,80,.5);width:0}
 #prog span{font-size:13px;font-weight:700;min-width:48px;text-align:right}
 #hint{font-size:13px;opacity:.85;min-height:18px;margin-bottom:6px}
 #tabs{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto}
 #tabs button{flex:1;min-width:0;white-space:nowrap;font-size:12px;padding:6px 4px}
-#tabs button.on{background:#d9822b;border-color:#f2a650;color:#2a1608}
+#tabs button.on{background:linear-gradient(#f6b85a,#d97f22);border-color:#ffd08a;color:#2a1608}
 #foods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start;flex:1}
-.fd{background:#2c2638;border:2px solid #4a3f5c;border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;cursor:pointer;min-height:72px}
-.fd:active{background:#3a3248}
-.fd img{width:44px;height:44px}
+.fd{background:radial-gradient(circle at 50% 35%,#3c3350,#29233a 75%);border:1px solid #4f4466;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.35);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;cursor:pointer;min-height:72px}
+.fd:active{background:#3a3248;transform:scale(.96)}
+.fd img{width:44px;height:44px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .fd span{font-size:11px;line-height:1.15;text-align:center}
 .fd small{font-size:10px;opacity:.6}
 #act{display:flex;gap:8px;margin-top:8px}
 #act .btn{flex:1}
 #modal{position:fixed;inset:0;background:rgba(10,8,14,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 #modal.on{display:flex}
-#mbox{background:#262033;border:3px solid #57496c;border-radius:16px;max-width:440px;width:100%;max-height:88vh;overflow:auto;padding:16px}
+#mbox{background:linear-gradient(#2e2740,#221d2e);border:1px solid #5f5278;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.6);max-width:440px;width:100%;max-height:88vh;overflow:auto;padding:16px}
 #mbox h2{margin:0 0 8px;font-size:20px}
 #mbox p{margin:6px 0;line-height:1.45}
 #mbox .row{display:flex;gap:8px;margin-top:12px}
 #mbox .row .btn{flex:1}
 #mbox input{width:100%;font:inherit;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid #57496c;background:#1d1a24;color:#f4ecdc;margin-top:6px}
 .stat{display:grid;grid-template-columns:70px 1fr 44px;gap:6px;align-items:center;font-size:13px;margin:4px 0}
-.stat .bar{height:10px;background:#1d1a24;border-radius:6px;overflow:hidden}
-.stat .bar b{display:block;height:100%;background:#7fc06a}
-.ci{width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;margin-right:2px}
-#coin{display:flex;align-items:center;gap:3px;font-weight:800;font-size:14px}#coin img{width:18px;height:18px;image-rendering:pixelated}
+.stat .bar{height:10px;background:#1d1a24;border-radius:6px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.stat .bar b{display:block;height:100%;background:linear-gradient(#bfe8a0,#6fb85a 50%,#3f8a3a);border-radius:6px}
+.ci{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
+#coin{display:flex;align-items:center;gap:3px;font-weight:800;font-size:14px}#coin img{width:18px;height:18px}
 .roster{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-.rb{background:#2c2638;border:2px solid #4a3f5c;border-radius:10px;padding:4px 2px;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.rb{background:radial-gradient(circle at 50% 35%,#3c3350,#29233a 75%);border:2px solid #4a3f5c;border-radius:12px;padding:4px 2px;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .rb.on{border-color:#f2a650}.rb img{width:56px;height:56px}.rb b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rb span{font-size:10px;opacity:.7}
 #battle{position:fixed;inset:0;background:#1d1a24;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 10px 10px;z-index:8}
 #battle.on{display:flex}#battle .bh{display:flex;align-items:center;gap:8px;width:100%;max-width:480px;height:44px}#battle .bh b{flex:1;text-align:center;font-size:17px}
 #bleg{display:flex;flex-wrap:wrap;gap:6px;width:100%;max-width:480px;margin:6px 0;min-height:28px}
 #bleg span{border:2px solid;border-radius:14px;padding:2px 8px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px}#bleg i{width:8px;height:8px;border-radius:2px;display:inline-block}
-#bcv{width:100%;max-width:480px;aspect-ratio:1;border:3px solid #3a3248;border-radius:12px}
-.big{display:block;margin:6px auto;width:144px;height:144px;background:#1d1a24;border-radius:12px}
+#bcv{width:100%;max-width:480px;aspect-ratio:1;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.big{display:block;margin:6px auto;width:144px;height:144px;background:radial-gradient(circle at 50% 40%,#bfe3f2,#7fbf6a 70%,#5a9a40);border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 </style>
 </head>
 <body>
@@ -92,7 +92,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.6.0';
+const VER='0.7.0';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -336,11 +336,11 @@ function whiteOut(c){const g=c.getContext('2d');g.save();g.globalCompositeOperat
 /* ===== อสูรด้านข้าง: canvas 80×80 หน่วย (×Q) · เท้าที่ 40,72 ===== */
 const HPOS=[[],[0],[-34,34],[-44,0,44],[-52,-20,20,52]];   // องศาจากกลางหัว สมมาตร
 const SBASE=new Map();
-function sideBase(look){
-  const key=JSON.stringify(look);if(SBASE.has(key))return SBASE.get(key);
-  const c=mkC(80*Q,80*Q),g=c.getContext('2d'),seed=hashS(key),R=rng(seed);
-  const k=look.k*Q*.207,B=look.body,BL=look.belly,F=look.form;
-  const cx=40*Q,oy=72*Q,cy=oy-62*k,rx=58*k,ry=56*k;
+function sideBase(look,q=Q){
+  const key=JSON.stringify(look)+q;if(SBASE.has(key))return SBASE.get(key);
+  const c=mkC(80*q,80*q),g=c.getContext('2d'),seed=hashS(JSON.stringify(look)),R=rng(seed);
+  const k=look.k*q*.207,B=look.body,BL=look.belly,F=look.form;
+  const cx=40*q,oy=72*q,cy=oy-62*k,rx=58*k,ry=56*k;
   fur(g,R,cx+46*k,cy+38*k,14*k,13*k,dk(B,.08),{len:5*k});                     // หาง
   const hp=HPOS[Math.min(4,F.horns.length)],tufts=[];
   F.horns.slice(0,4).forEach((z,i)=>{const d=hp[i],a=(-90+d)*Math.PI/180,L=[18,28,40][z]*k,w=[14,18,23][z]*k,ha=(-90+d*1.1)*Math.PI/180;
@@ -353,7 +353,7 @@ function sideBase(look){
 }
 const EYES_S=[null,[[0,-.22,22]],[[-.4,-.18,17],[.4,-.18,17]],[[-.42,-.08,14],[.42,-.08,14],[0,-.5,12.5]]];
 function drawBeast(look,o={}){
-  const b=sideBase(look),c=mkC(b.c.width,b.c.height),g=c.getContext('2d');g.drawImage(b.c,0,0);
+  const b=sideBase(look,o.q||Q),c=mkC(b.c.width,b.c.height),g=c.getContext('2d');g.drawImage(b.c,0,0);
   const{cx,cy,rx,ry,k}=b,B=look.body,F=look.form,R=rng(b.seed+7);
   // แขน (ชูแขนตอนดีใจ)
   const ay=o.cheer?cy-ry*.3:cy+ry*.2,ax=o.cheer?rx*.98:rx*.92;
@@ -520,7 +520,17 @@ function foodIcon(f){
 }
 const ICON={};function iconOf(f){return ICON[f.id]||(ICON[f.id]=foodIcon(f))}
 
-const COIN=(()=>{const G=new Grid(9,9),P=pen(G,0,0,1);P.ell(4.5,4.5,4.4,4.4,'#c8901a');P.ell(4.2,4.2,3.6,3.6,'#f2c94a');P.line(4,2,4,6,'#c8901a');P.px(3,2,'#fff6c0');return G.canvas(4).toDataURL()})();
+// เหรียญทองเสมือนจริง: ขอบหยัก แสงโลหะ ลายรอยเท้าอสูรนูน
+const COIN=(()=>{const c=mkC(64,64),g=c.getContext('2d');g.translate(32,32);
+  const rim=g.createLinearGradient(-30,-30,30,30);rim.addColorStop(0,'#fff0a8');rim.addColorStop(.35,'#e8b030');rim.addColorStop(.7,'#a86a10');rim.addColorStop(1,'#6a3e08');
+  g.fillStyle=rim;g.beginPath();for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,r=i%2?29.2:30.4;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.fill();
+  const face=g.createRadialGradient(-8,-10,2,0,0,26);face.addColorStop(0,'#fff6c8');face.addColorStop(.35,'#f6cc4a');face.addColorStop(.8,'#d09420');face.addColorStop(1,'#9a6410');
+  g.fillStyle=face;g.beginPath();g.arc(0,0,25,0,7);g.fill();
+  g.strokeStyle='rgba(120,70,10,.55)';g.lineWidth=1.5;g.beginPath();g.arc(0,0,21.5,0,7);g.stroke();g.strokeStyle='rgba(255,245,200,.5)';g.lineWidth=1;g.beginPath();g.arc(.8,.8,21.5,2.4,5.5);g.stroke();
+  const paw=(dx,dy,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(dx,dy+4,7.5,6.2,0,0,7);g.fill();[[-7.5,-3.5,2.8],[-2.6,-7.6,3],[2.6,-7.6,3],[7.5,-3.5,2.8]].forEach(([x,y,r])=>{g.beginPath();g.ellipse(dx+x,dy+y,r,r*1.2,x*.06,0,7);g.fill()})};
+  paw(.9,1.2,'rgba(110,60,8,.55)');paw(-.6,-.6,'rgba(255,248,210,.55)');paw(0,0,'#e2a82c');
+  g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(-10,-12,8,3.4,-.7,0,7);g.fill();
+  return c.toDataURL()})();
 /* ===== ฉาก ===== */
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
 const W=108,H=96,FEET=[54,86];
@@ -680,7 +690,7 @@ function showEvo(st){
   if(st===2){h+=`<p>${L(`ขนสี${COLORS[S.body].th}`,`${COLORS[S.body].en} fur`)}${S.belly2?L(` · ท้องสี${COLORS[S.belly2].th}`,` · ${COLORS[S.belly2].en.toLowerCase()} belly`):''}</p>`}
   if(st===3){const z=SIZES[S.size];h+=`<p>${L(`ตัว${z.th}!`,`${z.en} build!`)} ${S.size==='s'?L('ว่องไว','agile'):S.size==='l'?L('แข็งแรง ทนทาน','strong and tough'):L('สมดุล','balanced')}</p>`+(catsEaten()>=5?`<p>★ ${L('กินครบ 5 หมู่! ค่าพลังทุกอย่าง +3','All 5 food groups! All stats +3')}</p>`:'')}
   h+=`<div class="row"><button class="btn go" id="mOk">${L('เยี่ยม!','Great!')}</button></div>`;
-  modal(h);$('mbig').getContext('2d').drawImage(beastCanvas({happy:1}),0,0);
+  modal(h);bigDraw(beastCanvas({happy:1}));
   $('mOk').onclick=close;
 }
 function eyeBon(x=S){const b={};[x.eye,x.eye2].forEach(c=>{if(!c)return;for(const k in COLORS[c].bon)b[k]=(b[k]||0)+COLORS[c].bon[k]*(x.eye2?.5:1)});return b}
@@ -700,7 +710,7 @@ function showStats(){
   if(S.form)h+=`<p>✦ ${formTxt(S.form).join(' · ')}<br>${L('โบนัสรูปร่าง','Form bonus')}: ${bonTxt(formBon(S.form))}</p>`;
   if(S.eye)h+=`<p>${L('พรจากดวงตา','Eye blessing')}: ${bonTxt(eyeBon())}</p>`;
   h+=`<div class="row"><button class="btn" id="mX">${L('ปิด','Close')}</button></div>`;
-  modal(h);$('mbig').getContext('2d').drawImage(beastCanvas({}),0,0);$('mX').onclick=close;
+  modal(h);bigDraw(beastCanvas({}));$('mX').onclick=close;
 }
 function hatch(){
   S.form=rollForm();S.stage=1;S.born=Date.now();
@@ -712,12 +722,15 @@ function hatch(){
       <p>${L('ลักษณะพิเศษ','Special traits')}:</p><p>✦ ${formTxt(S.form).join('<br>✦ ')}<br>${bonTxt(formBon(S.form))}</p>
       <p>${L('ตั้งชื่อให้น้อง','Name your beast')}</p><input id="mName" maxlength="14" value="${def}">
       <div class="row"><button class="btn go" id="mOk">${L('ตกลง','OK')}</button></div>`);
-    $('mbig').getContext('2d').drawImage(beastCanvas({happy:1}),0,0);
+    bigDraw(beastCanvas({happy:1}));
     $('mOk').onclick=()=>{S.name=($('mName').value.trim()||def).slice(0,14);save();close();render();say(L('หิวแล้ว! อยากกินหนอน','Hungry! Worms please'),2500)};
   }};
   save();
 }
-function thumb(b){if(b.stage===0)return drawEgg(b,b.taps).toDataURL();return drawBeast(beastLook(b),{}).toDataURL()}
+// ภาพใหญ่ในกล่อง: ซูมเข้าตัวน้อง (ตัด 60×60 หน่วยรอบตัว)
+function zoomC(img){const c=mkC(240,240);c.getContext('2d').drawImage(img,10*Q,16*Q,60*Q,60*Q,0,0,240,240);return c}
+function bigDraw(img){const g=$('mbig').getContext('2d');g.clearRect(0,0,320,320);g.drawImage(zoomC(img),0,0,320,320)}
+function thumb(b){return zoomC(b.stage===0?drawEgg(b,b.taps):drawBeast(beastLook(b),{})).toDataURL()}
 function menu(){
   const full=R.beasts.length>=MAX_BEASTS,poor=R.coins<EGG_PRICE;
   let h=`<h2>${L('น้องของฉัน','My beasts')} (${R.beasts.length}/${MAX_BEASTS})</h2><div class="roster">`;
@@ -891,7 +904,7 @@ function arenaMenu(){
     <p style="font-size:13px;opacity:.85">${L('น้องสู้เอง: หันหน้าไปหาศัตรูที่อยู่ไกลจะปล่อยพลังจากตา · อยู่ใกล้จะพุ่งชน · พลังหมดจะเดินหนีเข้ามุมของตัวเอง · อสูรป่าตีกันเองด้วย','Your beast fights on its own: it fires energy from its eyes at far foes it faces, rams close ones, and retreats to its corner when out of HP. Wild beasts fight each other too.')}</p>
     <div class="row"><button class="btn" id="mX">${L('ย้อนกลับ','Back')}</button></div>`;
   [1,2,3].forEach(n=>{h+=`<div class="row"><button class="btn go" data-n="${n}">${L(`สู้กับอสูรป่า ${n} ตัว`,`Fight ${n} wild beast${n>1?'s':''}`)} · ${L('ชนะได้','win')} <img class="ci" src="${COIN}" alt="">${REWARD[n]}</button></div>`});
-  modal(h);$('mbig').getContext('2d').drawImage(beastCanvas({}),0,0);$('mX').onclick=close;
+  modal(h);bigDraw(beastCanvas({}));$('mX').onclick=close;
   $('mbox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{close();startBattle(+b.dataset.n)});
 }
 function startBattle(n){
@@ -905,7 +918,7 @@ function endBattle(quit){
     <p style="text-align:center">${res==='win'?L(`${S.name} เก่งมาก!`,`Well done, ${S.name}!`):L('พักก่อนนะ แล้วค่อยลองใหม่','Rest up and try again')}</p>
     <p style="text-align:center;font-size:18px"><img class="ci" src="${COIN}" alt="">+${gain} · ${L('มี','total')} ${R.coins}</p>
     <div class="row"><button class="btn go" id="mOk">${L('ตกลง','OK')}</button></div>`);
-  $('mbig').getContext('2d').drawImage(beastCanvas(res==='win'?{happy:1}:{blink:1}),0,0);$('mOk').onclick=close;
+  bigDraw(beastCanvas(res==='win'?{happy:1}:{blink:1}));$('mOk').onclick=close;
   if(res==='win'){anim.cheer=performance.now()+1500;burst(FEET[0],FEET[1]-40,'heart',4)}
 }
 $('bQuit').onclick=()=>endBattle(true);
@@ -936,8 +949,9 @@ setInterval(()=>{const b=S.belly;digest();if(b!==S.belly)render()},1000);
 /* ===== hook ทดสอบ ===== */
 window.__bw={get S(){return S},set S(v){R.beasts[R.cur]=S=v;save();render()},get R(){return R},get B(){return B},startBattle,simBattle,endBattle,wildBeast,arenaMenu,menu,fresh,render,feed,evolve,hatch,stats,iconOf,drawBeast,beastLook,rollForm,COLORS,FOODS,WORMS,FRUITS,
   emptyBelly(){S.belly=0;save();render()},
-  iconPNG(sz){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.fillStyle='#3a3248';g.fillRect(0,0,sz,sz);
-    const b=drawBeast(beastLook(),{});g.drawImage(b,12*Q,22*Q,56*Q,56*Q,sz*.02,sz*.02,sz*.96,sz*.96);return c.toDataURL()}};
+  iconPNG(sz){const c=mkC(sz,sz),g=c.getContext('2d'),q=Math.ceil(sz/38);const sk=g.createLinearGradient(0,0,0,sz);
+    sk.addColorStop(0,'#6cb8ea');sk.addColorStop(.44,'#cfeaf4');sk.addColorStop(.46,'#8cc86a');sk.addColorStop(1,'#4f8f3a');g.fillStyle=sk;g.fillRect(0,0,sz,sz);
+    softShadow(g,sz*.5,sz*.9,sz*.42,sz*.07,.45);const b=drawBeast(beastLook(),{q});g.drawImage(b,21*q,38*q,38*q,38*q,0,0,sz,sz);return c.toDataURL()}};
 
 render();requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
