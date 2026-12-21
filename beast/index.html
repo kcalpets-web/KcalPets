@@ -94,7 +94,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.8.1';
+const VER='0.8.2';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -956,7 +956,7 @@ function arenaMenu(){
     <p style="text-align:center">${S.name} · ${statName('hp')} ${st.hp} · ${statName('atk')} ${st.atk} · ${statName('mag')} ${st.mag} · ${statName('spd')} ${st.spd}</p>
     <p style="font-size:13px;opacity:.85">${L('น้องคิดเองว่าจะบุกพุ่งชน · ยิงพลังจากตาระยะไกล · ตั้งรับ (โล่ลดดาเมจ) หรือหนีตอนเลือดน้อย · นิสัยขึ้นกับค่าพลัง (โจมตีสูงชอบบุก · เวทสูงชอบยิง) · พลังหมดจะเดินกลับมุมของตัวเอง · อสูรป่าตีกันเองด้วย','Your beast decides for itself: rush and ram, fire eye beams from range, guard (shield cuts damage) or flee when low. Its style follows its stats (high ATK likes to rush, high MAG likes to shoot). Out of HP, it walks back to its corner. Wild beasts fight each other too.')}</p>
     <div class="row"><button class="btn" id="mX">${L('ย้อนกลับ','Back')}</button></div>`;
-  [1,2,3].forEach(n=>{h+=`<div class="row"><button class="btn go" data-n="${n}">${L(`สู้กับอสูรป่า ${n} ตัว`,`Fight ${n} wild beast${n>1?'s':''}`)} · ${L('ชนะได้','win')} <img class="ci" src="${COIN}" alt="">${REWARD[n]}</button></div>`});
+  [1,2,3].forEach(n=>{h+=`<div class="row"><button class="btn go" data-n="${n}">${L(`สู้กับอสูรป่า ${n} ตัว`,`Fight ${n} wild beast${n>1?'s':''}`)}</button></div>`});
   modal(h);bigDraw(beastCanvas({}));$('mX').onclick=close;
   $('mbox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{close();startBattle(+b.dataset.n)});
 }
