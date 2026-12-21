@@ -1,7 +1,7 @@
 /* มอสบนหิน — กติกา (ไม่มีภาพ · ทดสอบด้วย node ได้) · ตัวเลขทั้งหมดอยู่ที่นี่ที่เดียว
    หน่วยเวลา: ชั่วโมง · ความชื้น 0..1 ของทั้งภาชนะ · การเติบโต g = "วันที่ได้โต" สะสม */
 export const H = 3600000, DAY = 24 * H, WEEK = 7 * DAY;
-export const VER = '0.7';
+export const VER = '0.8';
 export const STAGES = ['สปอร์', 'มอสจิ๋ว', 'มอสแตกกอ', 'มอสแผ่', 'ก้านสปอร์', 'พรมมอส'];
 export const STEPS = [0, 1, 3, 7, 14, 21];                     // วันที่ได้โต ที่ต้องสะสมถึงแต่ละขั้น
 export const CONT = {
@@ -53,8 +53,8 @@ export const SPECIES = {
 };
 export const SP_KEYS = Object.keys(SPECIES);
 export const spOf = r => SPECIES[r.sp] || SPECIES.hypnum;
-export const newSave = now => ({ v: 1, start: now, t: now, cont: 'jar', lid: true, moist: .7, rocks: [], got: 0, nextId: 1, seen: {}, spot: 'mid', stale: 0, had: {}, shelf: [], tank: null });
-export const fixSave = S => { S.spot ??= 'mid'; S.stale ??= 0; S.had ??= {}; S.shelf ??= []; S.tank ??= null; for (const r of S.rocks) S.had[r.sp || 'hypnum'] ||= 1; for (const r of S.rocks) { r.mold ??= 0; r.patch ??= 0; r.sp ??= 'hypnum'; if (r.x === undefined) { const sl = CONT[S.cont].slots[Math.max(0, r.slot)] || [0, 0]; r.x = sl[0]; r.z = sl[1] } r.rot ??= r.seed % 6; r.c ??= 'jar' } return S };
+export const newSave = now => ({ v: 1, start: now, t: now, cont: 'jar', lid: true, moist: .7, rocks: [], got: 0, nextId: 1, seen: {}, spot: 'mid', stale: 0, had: {}, shelf: [], tank: null, mari: null });
+export const fixSave = S => { S.spot ??= 'mid'; S.stale ??= 0; S.had ??= {}; S.shelf ??= []; S.tank ??= null; S.mari ??= null; for (const r of S.rocks) S.had[r.sp || 'hypnum'] ||= 1; for (const r of S.rocks) { r.mold ??= 0; r.patch ??= 0; r.sp ??= 'hypnum'; if (r.x === undefined) { const sl = CONT[S.cont].slots[Math.max(0, r.slot)] || [0, 0]; r.x = sl[0]; r.z = sl[1] } r.rot ??= r.seed % 6; r.c ??= 'jar' } return S };
 export const stageOf = g => { let s = 0; STEPS.forEach((d, i) => { if (g >= d) s = i }); return s };
 export const fracOf = g => { const s = stageOf(g); return s >= 5 ? 1 : (g - STEPS[s]) / (STEPS[s + 1] - STEPS[s]) };
 
@@ -73,6 +73,7 @@ export const sunNow = (S, t) => { const h = new Date(t).getHours(); return SPOTS
 /* เดินเวลา dt ชั่วโมง (เรียกทีละไม่เกิน 1 ชม.) · t = เวลาเครื่อง ms (ใช้ดูแดด) */
 export function step(S, dt, t = Date.now()) {
   for (const c of CONTS) if (box(S, c)) stepBox(S, c, dt, t);
+  stepMari(S, dt, t);
 }
 function stepBox(S, cn, dt, t) {
   const c = CONT[cn], B = box(S, cn), sp = SPOTS[S.spot || 'mid'];
@@ -160,3 +161,25 @@ export function moveRock(S, id, x, z, rot) { const r = S.rocks.find(o => o.id ==
 /* ย้ายหินข้ามภาชนะ (โหล ↔ ตู้) ไปที่ว่างอัตโนมัติ · ราติดไปด้วย */
 export function moveTo(S, id, c) { const r = S.rocks.find(o => o.id === id); if (!r || cOf(r) === c || !box(S, c)) return false; const at = findSpot(S, r.kind, c); if (!at) return false; r.c = c; r.x = at[0]; r.z = at[1]; return true }
 export function spray(S, sec, c = 'jar') { const B = box(S, c); if (!B || B.lid) return false; B.moist = Math.min(1, B.moist + SPRAY * sec); return true }
+
+/* ---------- v0.8 มาริโมะ (สาหร่ายก้อนกลมในโหลน้ำ · สเปกข้อ 6.5 / 8) ----------
+   น้ำสะอาด clean 1 → 0 ใน MARI_DIRTY วัน (หน้าร้อน มี.ค.–พ.ค. เร็วขึ้น ×MARI_SUMMER) · ต่ำกว่า MARI_DIRTY_AT = น้ำสกปรก → จุดน้ำตาลขึ้นเต็มใน MARI_BROWN_DIRTY ชม.
+   แดดตรง (ริมหน้าต่างช่วงแดดแรง) → ซีด เต็มใน MARI_PALE ชม. + น้ำตาล เต็มใน MARI_BROWN_SUN ชม. · ไม่กลิ้ง → ก้นแบน เต็มใน MARI_FLAT วัน
+   สภาพดี (น้ำสะอาด ไม่โดนแดด) → น้ำตาล/ซีดค่อย ๆ หายใน MARI_HEAL ชม. · ตัวเลขเวลาเป็นค่าประมาณของเกม */
+export const MARI_DIRTY = 14, MARI_SUMMER = 1.5, MARI_DIRTY_AT = .3, MARI_BROWN_DIRTY = 96, MARI_BROWN_SUN = 40, MARI_PALE = 24, MARI_FLAT = 7, MARI_HEAL = 120, MARI_UNLOCK = 3;
+export function unlockMari(S) { if (S.mari || (S.got || 0) < MARI_UNLOCK) return false; S.mari = { clean: 1, at: S.t, rolled: S.t, balls: [{ id: 1, r: .2, seed: 11, brown: 0, pale: 0, flat: 0 }, { id: 2, r: .14, seed: 23, brown: 0, pale: 0, flat: 0 }] }; return true }
+export const summer = t => [2, 3, 4].includes(new Date(t).getMonth());
+export function stepMari(S, dt, t) {
+  const W = S.mari; if (!W) return;
+  W.clean = Math.max(0, W.clean - dt / (MARI_DIRTY * 24) * (summer(t) ? MARI_SUMMER : 1));
+  const sun = sunNow(S, t), dirty = W.clean < MARI_DIRTY_AT;
+  for (const b of W.balls) {
+    b.flat = Math.min(1, b.flat + dt / (MARI_FLAT * 24));
+    if (sun) { b.pale = Math.min(1, b.pale + dt / MARI_PALE); b.brown = Math.min(1, b.brown + dt / MARI_BROWN_SUN) }
+    if (dirty) b.brown = Math.min(1, b.brown + dt / MARI_BROWN_DIRTY);
+    if (!sun && !dirty) { b.brown = Math.max(0, b.brown - dt / MARI_HEAL); b.pale = Math.max(0, b.pale - dt / MARI_HEAL) }
+  }
+}
+export function changeWater(S, t) { if (!S.mari) return false; S.mari.clean = 1; S.mari.changed = t; return true }   // เปลี่ยนน้ำ + ล้างลูกเบา ๆ
+export function roll(S, t) { if (!S.mari) return false; for (const b of S.mari.balls) b.flat = 0; S.mari.rolled = t; return true }
+export const mariFloat = (S, t) => { const h = new Date(t).getHours(); return !!S.mari && S.spot !== 'corner' && h >= 11 && h < 16 && S.mari.clean > .6 };   // ลอยเพราะฟองจากสังเคราะห์แสง (ภาพเท่านั้น)
