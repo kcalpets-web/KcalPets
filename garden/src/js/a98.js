@@ -264,7 +264,7 @@ const CHK=spr(["kkkkkkkkkk","kwwwwwwwgk","kwwwwwwggk","kwwwwwggwk","kgwwwggwwk",
 const BOX=spr(["kkkkkkkkkk","kwwwwwwwwk","kwwwwwwwwk","kwwwwwwwwk","kwwwwwwwwk","kwwwwwwwwk","kwwwwwwwwk","kwwwwwwwwk","kwwwwwwwwk","kkkkkkkkkk"],Object.assign({},CP,{k:'#c9b48e',w:'#fffaf0'}));
 const BDL={d1:['ฮ่า! ยังจำวันเกิดคนแคระแก่ ๆ อย่างข้าได้อีก ขอบใจนะ','Ha! You remembered an old dwarf’s birthday. Thank you!'],
  my:['วันเกิดฉันเหรอจ๊ะ… อายุเยอะจนลืมนับไปแล้ว ขอบใจนะหนู','My birthday, dear? I stopped counting long ago. Thank you.'],
- hp:['วันเกิดผม! เดี๋ยวคืนนี้แต่งเพลงให้เลยครับ','My birthday! I’ll write you a song tonight!'],
+ hp:['วันเกิดผม! เดี๋ยวคืนนี้แต่งเพลงให้เลย','My birthday! I’ll write you a song tonight!'],
  tb:['วันเกิดข้า? บรอมยังลืมทุกปีเลย ขอบใจ','My birthday? Even Brom forgets every year. Thanks.'],
  hm:['ของขวัญวันเกิด! จะเก็บไว้ในกระดองอย่างดีเลย','A birthday gift! I’ll keep it safe in my shell.'],
  gl:['วันเกิดฉัน! ปกติฉันเป็นคนส่งของ วันนี้ได้รับบ้าง','My birthday! I usually deliver gifts, today I got one.'],
@@ -276,12 +276,12 @@ const BDL={d1:['ฮ่า! ยังจำวันเกิดคนแคร�
  sg:['ในนิทานทุกเรื่อง วันเกิดมีเพื่อนจำได้คือวันที่ดีที่สุด','In every tale, a birthday a friend remembers is the best day.'],
  tk:['วันผลิตของผม! ระบบความสุขทำงานเต็มที่เลย','My build day! Happiness systems at full power!'],
  ms:['หืม… จำวันเกิดฉันได้ด้วยเหรอ ก็… ขอบใจ','Hmm… you remembered my birthday? Well… thanks.'],
- pc:['วันเกิดผม! จะบินไปบอกทุกเกาะเลยครับ','My birthday! I’ll fly and tell every island!'],
+ pc:['วันเกิดผม! จะบินไปบอกทุกเกาะเลย','My birthday! I’ll fly and tell every island!'],
  gc:['วันเกิดตาแก่ทะเลอย่างข้า… ขอบใจนะ เจ้าตัวเล็ก','A birthday for an old sea dog… thank you, little one.'],
  bl:['วันเกิดบลู! บลูจะพ่นน้ำให้ดูสามรอบเลย!','Blue’s birthday! Blue will spout three times for you!'],
  lm:['วันเกิดฉัน! ปีกฉันเรืองแสงกว่าเดิมอีกนะ','My birthday! Look, my wings are glowing brighter!'],
  ew:['พันปีแล้ว… แต่ปีนี้มีเพื่อนจำได้ ใบไม้ข้าไหวเลย','A thousand years… yet this year a friend remembered. My leaves are trembling.'],
- gn:['วันเกิดผม! เดี๋ยวเป่าแก้วรูปดาวให้นะครับ','My birthday! I’ll blow you a little glass star!'],
+ gn:['วันเกิดผม! เดี๋ยวเป่าแก้วรูปดาวให้นะ','My birthday! I’ll blow you a little glass star!'],
  pl:['วันเกิดฉัน! คืนนี้จะดูดาวให้นานกว่าเดิม','My birthday! I’ll watch the stars a little longer tonight.'],
  fr:['…จำวันเกิดฉันได้เหรอ… ขอบคุณนะ','…You remembered my birthday… thank you.']};
 const ISLO=['marsh','shore','shroom','desert','ruins','light','fly','north'];

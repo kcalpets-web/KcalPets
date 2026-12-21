@@ -143,5 +143,10 @@ function unMerge(){if(SCN!=='home'||!S.isleLocked)return false;const F=homeRuns(
     if(S.wp&&S.wp.pos&&S.wp.pos[id]){const q=S.wp.pos[id];if(sea(q[0]!=null?q[0]:q.x,q[1]!=null?q[1]:q.y))delete S.wp.pos[id]}
     if(S.crates&&S.crates[id]&&sea(S.crates[id].x,S.crates[id].y))delete S.crates[id];
     if(S.dropsBy&&S.dropsBy[id])S.dropsBy[id]=S.dropsBy[id].filter(d=>!sea(d.x,d.y))}}catch(e){}return r}}
+// ของตกที่ NPC มายืนทับ (NPC วางทีหลังของรายวัน) → ขยับไปช่องว่างข้าง ๆ
+setInterval(()=>{try{if(!S||SCN==='sea'||SCN==='mine')return;const L0=dropsHere();if(!L0.length)return;const used=new Set(L0.map(d=>d.x+','+d.y));
+  for(const d of L0){if(!inb(d.x,d.y)||OBJ[d.x+d.y*MW]!==O_NPC)continue;let best=null;
+    for(let r=1;r<=4&&!best;r++)for(let j=-r;j<=r&&!best;j++)for(let i=-r;i<=r;i++){const x=d.x+i,y=d.y+j;if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;if(inb(x,y)&&walkable(x,y)&&!OBJ[x+y*MW]&&!used.has(x+','+y)){best=[x,y];break}}
+    if(best){used.delete(d.x+','+d.y);d.x=best[0];d.y=best[1];used.add(best.join(','))}}}catch(e){}},1000);
 window.__g152={get ISC(){return ISC},get INTRO(){return INTRO},book:()=>{const t=bookTab;bookTab='fh';try{return logHTML()}finally{bookTab=t}},IDS,FHC,mkHeart,hURL,has,nH,allH,unMerge,homeRuns,fhHTML,FX,chD};
 }

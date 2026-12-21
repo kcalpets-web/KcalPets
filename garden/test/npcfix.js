@@ -27,13 +27,16 @@ await p.screenshot({path:`${out}/${lang}-glint.png`});await closeAll(6);
 for(const isl of ['marsh','shore','shroom','desert','ruins','fly','north']){
   const r=await E(i=>{const S=__g2.S;S.dayBy=S.dayBy||{};delete S.dayBy[i];S.visited=S.visited||{};S.visited[i]=1;S.q=null;__g81.land(i);return 1},isl);await W(2300);await closeAll(4);
   const c=await E(i=>{const M=__g2,L=M.S.dropsBy[i]||[],need=__g151.MORE[i],res={};for(const [id,n] of need)res[id]=[L.filter(d=>d.id===id).length,n];
-    return {scn:__g81.SCN,res,free:L.every(d=>!M.OBJ[d.x+d.y*M.MW]||(d.id==="moss"&&M.OBJ[d.x+d.y*M.MW]===20))}},isl);
+    return {bad:L.filter(d=>M.OBJ[d.x+d.y*M.MW]&&!(d.id==="moss"&&M.OBJ[d.x+d.y*M.MW]===20)).map(d=>d.id+":"+M.OBJ[d.x+d.y*M.MW]),scn:__g81.SCN,res,free:L.every(d=>!M.OBJ[d.x+d.y*M.MW]||(d.id==="moss"&&M.OBJ[d.x+d.y*M.MW]===20))}},isl);
   const good=c.scn===isl&&Object.values(c.res).every(([a,n])=>a>=n)&&c.free;
-  ok(good,`${isl}: `+Object.entries(c.res).map(([k,[a,n]])=>`${k} ${a}/${n}`).join(' '));
+  ok(good,`${isl}: ${c.bad.join(",")} `+Object.entries(c.res).map(([k,[a,n]])=>`${k} ${a}/${n}`).join(' '));
 }
 // 3) รายการชา
 const t=await E(()=>{const S=__g2.S;S.sites=S.sites||{};S.sites['1,1']={id:'tent',end:__g2.NOW?__g2.NOW()+1e12:Date.now()+1e12,wait:1,dur:1};
   const L=__g61.teaList();delete S.sites['1,1'];return L});
 if(t)ok(!t.some(r=>/1,1/.test(r.k)),'ไซต์รอคิวไม่อยู่ในรายการชา');else console.log('  skip รายการชา (ไม่มี hook)');
+ok(await E(()=>{const t=[...document.scripts].map(x=>x.textContent).join('').split('คำลงท้ายครับ/จ้ะ').join('').split('ห้ามใช้ ครับ/ค่ะ/คะ/จ้ะ').join('');return !/ครับ|จ้ะ/.test(t)}),'ไม่มีคำลงท้าย ครับ/จ้ะ ในบทพูด');
+await E(()=>{const S=__g2.S;S.inv=S.inv||{};})
+const pk=await E(()=>{const m=__g2.MAT?__g2.MAT.f_pancake:null;return m?m.need:null});if(pk)ok(pk.honey>=1,'แพนเค้กน้ำผึ้งใช้น้ำผึ้ง '+JSON.stringify(pk));
 ok(!errs.length,'ไม่มี error '+errs.slice(0,2).join(' / '));
 await b.close();console.log(fail?`FAIL ${fail}`:'ผ่านทั้งหมด');process.exit(fail?1:0)})();
