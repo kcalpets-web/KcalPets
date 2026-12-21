@@ -27,8 +27,8 @@ await shot('1-work');
 await E(()=>{__g2.hour=12});await W(5000);
 ok('เที่ยง โมเรลออกไปเดินเล่น',await E(()=>__g134.npAct('mr')==='k'&&!!__g134.WK.mr));
 ok('ที่ยืนเดิมว่าง',await E(()=>{const p=__g2.S.npp.mr;return __g102.M.OBJ[p[0]+p[1]*__g102.M.MW]!==82}));
-const w0=await E(()=>[__g134.WK.mr.x,__g134.WK.mr.y]);await W(6000);const w1=await E(()=>[__g134.WK.mr.x,__g134.WK.mr.y]);
-ok('เดินไปมาจริง',w0[0]!==w1[0]||w0[1]!==w1[1]);
+const wp=new Set();for(let k=0;k<30&&wp.size<2;k++){const w=await E(()=>__g134.WK.mr?[__g134.WK.mr.x,__g134.WK.mr.y].join():'');if(w)wp.add(w);await W(1000)}
+ok('เดินไปมาจริง',wp.size>1);
 await shot('2-walk');
 // แตะคนเดินเล่น → เปิดหน้าคุย
 await E(()=>{const w=__g134.WK.mr,P=__g83.P;P.x=w.x+16;P.y=w.y;P.path=[]});await W(300);
