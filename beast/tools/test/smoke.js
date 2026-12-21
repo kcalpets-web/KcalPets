@@ -41,9 +41,28 @@ const out = process.argv[2] || '/tmp', lang = process.argv[3] || 'th';
   require('fs').writeFileSync(`${out}/${lang}-11-sheet.png`, Buffer.from(sheet.split(',')[1], 'base64'));
   // ทุกจำนวนตา 1–8 × เขา 0–6 วาดได้ไม่ error
   ok(await p.evaluate(() => { for (let e = 1; e <= 3; e++) for (let h = 0; h <= 6; h++) __bw.drawBeast(__bw.beastLook(Object.assign(__bw.fresh(), { stage: 4, size: 'l', form: { horns: Array(h).fill(2), hc: 0, eyes: e } })), {}); return true }), 'วาดได้ครบ ตา 1–3 × เขา 0–6');
+  // ลานประลอง
+  await p.click('#bFight'); await shot('12-arena-menu'); await thai();
+  await p.click('[data-n="3"]'); await p.waitForTimeout(3500); await shot('13-battle'); await thai();
+  await p.evaluate(() => { document.getElementById('bSpd').click(); document.getElementById('bSpd').click() });
+  await p.waitForFunction(() => !__bw.B, null, { timeout: 120000 }); await shot('14-result'); await thai();
+  const c1 = await p.evaluate(() => __bw.R.coins); ok(c1 >= 0, 'จบการต่อสู้ เหรียญ ' + c1);
+  await closeModal();
+  const sims = await p.evaluate(() => [1, 2, 3].map(n => __bw.simBattle(n).res)); ok(sims.every(r => r === 'win' || r === 'lose'), 'จำลองสู้ 1–3 ตัวจบได้ ' + sims);
+  // ร้านไข่ + น้องหลายตัว
+  await p.evaluate(() => { __bw.R.coins = 120 }); await p.click('#bMenu'); await shot('15-roster'); await thai();
+  await p.click('#mBuy'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => __bw.R.beasts.length === 2 && __bw.S.stage === 0 && __bw.R.coins === 20), 'ซื้อไข่ใบใหม่ได้ (เหลือ 20 เหรียญ)');
+  await shot('16-new-egg'); await thai();
+  await p.click('#bMenu'); await p.click('.rb[data-i="0"]'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => __bw.S.stage === 4), 'สลับกลับไปตัวแรกได้');
   // เซฟ/โหลด
   await p.reload(); await p.waitForTimeout(500);
   ok(await p.evaluate(() => __bw.S.stage === 4 && __bw.S.size === 'l' && !!__bw.S.form), 'โหลดเซฟแล้วยังเป็นร่างสุดท้าย');
+  // เซฟเก่า v1 ย้ายเป็นแบบหลายตัว
+  await p.evaluate(() => { const b = __bw.fresh(); Object.assign(b, { v: 1, lang: 'th', stage: 2, form: { horns: [1], hc: 0, eyes: 2 }, name: 'เก่า' }); localStorage.setItem('beastwarrior_save_v1', JSON.stringify(b)) });
+  await p.reload(); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => __bw.R.v === 2 && __bw.R.beasts.length === 1 && __bw.S.name === 'เก่า' && __bw.S.stage === 2), 'ย้ายเซฟเก่า v1 ได้');
   ok(errs.length === 0, 'ไม่มี error ' + errs.join(' | '));
   await b.close(); process.exit(fail ? 1 : 0);
 })();

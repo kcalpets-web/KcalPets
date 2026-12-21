@@ -58,6 +58,16 @@ header .st{font-size:12px;opacity:.75}
 .stat{display:grid;grid-template-columns:70px 1fr 44px;gap:6px;align-items:center;font-size:13px;margin:4px 0}
 .stat .bar{height:10px;background:#1d1a24;border-radius:6px;overflow:hidden}
 .stat .bar b{display:block;height:100%;background:#7fc06a}
+.ci{width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;margin-right:2px}
+#coin{display:flex;align-items:center;gap:3px;font-weight:800;font-size:14px}#coin img{width:18px;height:18px;image-rendering:pixelated}
+.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.rb{background:#2c2638;border:2px solid #4a3f5c;border-radius:10px;padding:4px 2px;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.rb.on{border-color:#f2a650}.rb img{width:56px;height:56px;image-rendering:pixelated}.rb b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rb span{font-size:10px;opacity:.7}
+#battle{position:fixed;inset:0;background:#1d1a24;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 10px 10px;z-index:8}
+#battle.on{display:flex}#battle .bh{display:flex;align-items:center;gap:8px;width:100%;max-width:480px;height:44px}#battle .bh b{flex:1;text-align:center;font-size:17px}
+#bleg{display:flex;flex-wrap:wrap;gap:6px;width:100%;max-width:480px;margin:6px 0;min-height:28px}
+#bleg span{border:2px solid;border-radius:14px;padding:2px 8px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px}#bleg i{width:8px;height:8px;border-radius:2px;display:inline-block}
+#bcv{width:100%;max-width:480px;aspect-ratio:1;image-rendering:pixelated;border:3px solid #3a3248;border-radius:12px}
 .big{display:block;margin:6px auto;width:144px;height:144px;image-rendering:pixelated;background:#1d1a24;border-radius:12px}
 </style>
 </head>
@@ -65,6 +75,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="app">
   <header>
     <div class="t"><div class="nm" id="nm"></div><div class="st" id="st"></div></div>
+    <span id="coin"></span>
     <button class="btn sm" id="bStat"></button>
     <button class="btn sm" id="bLang"></button>
     <button class="btn sm" id="bMenu">≡</button>
@@ -77,10 +88,11 @@ header .st{font-size:12px;opacity:.75}
   <div id="foods"></div>
   <div id="act"></div>
 </div>
+<div id="battle"><div class="bh"><button class="btn sm" id="bQuit"></button><b id="bTitle"></b><button class="btn sm" id="bSpd">×1</button></div><div id="bleg"></div><canvas id="bcv" width="200" height="200"></canvas></div>
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.2.1';
+const VER='0.3.0';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -90,8 +102,9 @@ const EGG_TAPS=6;
 
 /* ===== ภาษา ===== */
 let S;
-const L=(th,en)=>S&&S.lang==='en'?en:th;
-const N=o=>S&&S.lang==='en'?o.en:o.th;
+let R;
+const L=(th,en)=>R&&R.lang==='en'?en:th;
+const N=o=>R&&R.lang==='en'?o.en:o.th;
 
 /* ===== สี ===== */
 const hex2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -177,10 +190,15 @@ const NAMES=['ทองดี','ฟ้าใส','ดำรง','เพลิง
 const NAMES_EN=['Ember','Rex','Nova','Fang','Storm','Biscuit','Pepper','Atlas','Kiko','Rune'];
 
 /* ===== เซฟ ===== */
-function fresh(lang){return {v:1,lang:lang||'th',stage:0,taps:0,form:null,name:'',fed:[{},{},{},{}],cnt:[0,0,0,0],gain:{},belly:0,bellyT:Date.now(),eye:null,eye2:null,body:null,belly2:null,size:null,born:0,seed:Math.random()*1e9|0}}
-function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1){if(s.stage>0&&!s.form)s.form=rollForm();if(s.form&&s.form.eyes>3)s.form.eyes=1+Math.floor(Math.random()*3);return s}}catch(e){}return fresh(/^th/.test(navigator.language||'th')?'th':'en')}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
-S=load();
+function fresh(){return {id:Math.random().toString(36).slice(2,9),stage:0,taps:0,form:null,name:'',fed:[{},{},{},{}],cnt:[0,0,0,0],gain:{},belly:0,bellyT:Date.now(),eye:null,eye2:null,body:null,belly2:null,size:null,born:0,seed:Math.random()*1e9|0}}
+const MAX_BEASTS=8,EGG_PRICE=100;
+function fixBeast(b){if(!b.id)b.id=Math.random().toString(36).slice(2,9);if(b.stage>0&&!b.form)b.form=rollForm();if(b.form&&b.form.eyes>3)b.form.eyes=1+Math.floor(Math.random()*3);delete b.v;delete b.lang;return b}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(s&&s.v===2&&s.beasts&&s.beasts.length){s.beasts.forEach(fixBeast);s.cur=Math.min(s.cur||0,s.beasts.length-1);return s}
+    if(s&&s.v===1){const lang=s.lang||'th';return {v:2,lang,coins:0,wins:0,cur:0,beasts:[fixBeast(s)]}}}catch(e){}
+  return {v:2,lang:/^th/.test(navigator.language||'th')?'th':'en',coins:0,wins:0,cur:0,beasts:[fresh()]}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(R))}catch(e){}}
+R=load();S=R.beasts[R.cur];
 function digest(){
   const now=Date.now();
   if(S.belly<=0){S.bellyT=now;return}
@@ -323,6 +341,7 @@ function icon(f){
 }
 const ICON={};function iconOf(f){return ICON[f.id]||(ICON[f.id]=icon(f))}
 
+const COIN=(()=>{const G=new Grid(9,9),P=pen(G,0,0,1);P.ell(4.5,4.5,4.4,4.4,'#c8901a');P.ell(4.2,4.2,3.6,3.6,'#f2c94a');P.line(4,2,4,6,'#c8901a');P.px(3,2,'#fff6c0');return G.canvas(4).toDataURL()})();
 /* ===== ฉาก ===== */
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
 const W=108,H=96,FEET=[54,86];
@@ -397,11 +416,11 @@ function majority(obj,list){
   const arr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);return arr;
 }
 function sizeOf(){const fed=S.fed[3];let w=0,n=0;for(const id in fed){w+=ALLFOOD[id].w*fed[id];n+=fed[id]}const avg=n?w/n:2;return avg<1.7?'s':avg<2.3?'m':'l'}
-function catsEaten(){return new Set(Object.keys(S.fed[3]).map(id=>ALLFOOD[id].cat)).size}
+function catsEaten(b=S){return new Set(Object.keys(b.fed[3]).map(id=>ALLFOOD[id].cat)).size}
 function hintTxt(){
   const s=S.stage;
   if(s===0)return L('แตะไข่เบา ๆ เพื่อช่วยให้ฟัก','Tap the egg gently to help it hatch');
-  if(s===4)return L('โตเต็มวัยแล้ว! แตะเพื่อลูบหัว','Fully grown! Tap to give it a pat');
+  if(s===4)return L(`โตเต็มวัยแล้ว! พาไปลานประลองหาเหรียญซื้อไข่ใบใหม่ (${EGG_PRICE})`,`Fully grown! Win coins in the arena to buy a new egg (${EGG_PRICE})`);
   const n=S.cnt[s];
   if(n===0)return s===1?L('ป้อนหนอนสีต่าง ๆ — สีที่กินมากที่สุดจะกลายเป็นสีตา','Feed colorful worms — the most eaten color becomes the eye color')
     :s===2?L('ป้อนผลไม้ — สีที่กินมากสุดเป็นสีตัว อันดับสองเป็นสีท้อง','Feed fruit — top color becomes the body, second becomes the belly')
@@ -411,11 +430,11 @@ function hintTxt(){
 }
 function render(){
   digest();
-  document.documentElement.lang=S.lang;
+  document.documentElement.lang=R.lang;
   $('nm').textContent=S.name||L('ไข่ลึกลับ','Mystery Egg');
   $('st').textContent=L('ขั้น ','Stage ')+S.stage+' · '+L(...STAGEN[S.stage])+(S.size&&S.stage>=4?' · '+L('ตัว','')+N(SIZES[S.size]):'');
-  $('bLang').textContent=S.lang==='th'?'EN':'ไทย';
-  $('bStat').textContent=L('ค่าพลัง','Stats');$('bStat').style.display=S.stage?'':'none';
+  $('bLang').textContent=R.lang==='th'?'EN':'ไทย';
+  $('bStat').textContent=L('ค่าพลัง','Stats');$('bQuit').textContent=L('ออก','Leave');$('bTitle').textContent=L('ลานประลอง','Arena');$('bStat').style.display=S.stage?'':'none';
   // ท้อง
   const b=$('belly');
   if(S.stage>0&&S.stage<4){b.style.display='';b.innerHTML=L('ท้อง','Belly')+' '+Array.from({length:STOMACH},(_,i)=>`<i class="${i<S.belly?'f':''}"></i>`).join('')}else b.style.display='none';
@@ -437,6 +456,8 @@ function render(){
   // ปุ่ม
   let act='';
   if(ready)act=`<button class="btn go" id="bEvo">✦ ${L('แปลงร่างขั้นที่ ','Evolve to stage ')}${S.stage}!</button>`;
+  else if(S.stage===4)act=`<button class="btn go" id="bFight">${L('ไปลานประลอง','Go to the arena')}</button>`;
+  $('coin').innerHTML=`<img src="${COIN}" alt="">${R.coins}`;
   $('act').innerHTML=act;
 }
 function feed(id){
@@ -474,13 +495,13 @@ function showEvo(st){
   modal(h);$('mbig').getContext('2d').drawImage(beastCanvas({happy:1}),0,0);
   $('mOk').onclick=close;
 }
-function eyeBon(){const b={};[S.eye,S.eye2].forEach(c=>{if(!c)return;for(const k in COLORS[c].bon)b[k]=(b[k]||0)+COLORS[c].bon[k]*(S.eye2?.5:1)});return b}
-function stats(){
+function eyeBon(x=S){const b={};[x.eye,x.eye2].forEach(c=>{if(!c)return;for(const k in COLORS[c].bon)b[k]=(b[k]||0)+COLORS[c].bon[k]*(x.eye2?.5:1)});return b}
+function stats(b=S){
   const base={hp:60,atk:10,def:10,spd:10,mag:10,crit:5};
   const add=(o,m=1)=>{for(const k in o)base[k]=(base[k]||0)+o[k]*m};
-  add(S.gain);if(S.form)add(formBon(S.form));if(S.eye)add(eyeBon());
-  if(S.stage>=4&&catsEaten()>=5)add({hp:3,atk:3,def:3,spd:3,mag:3});
-  if(S.size){const m=SIZES[S.size].m;for(const k in m)base[k]*=m[k]}
+  add(b.gain);if(b.form)add(formBon(b.form));if(b.eye)add(eyeBon(b));
+  if(b.stage>=4&&catsEaten(b)>=5)add({hp:3,atk:3,def:3,spd:3,mag:3});
+  if(b.size){const m=SIZES[b.size].m;for(const k in m)base[k]*=m[k]}
   for(const k in base)base[k]=Math.round(base[k]);return base;
 }
 function statHTML(s){const mx={hp:200,atk:60,def:60,spd:60,mag:60,crit:40};
@@ -498,7 +519,7 @@ function hatch(){
   anim.trans={t0:performance.now()-1500,done:()=>{
     for(let i=0;i<14;i++)parts.push({x:FEET[0]+(Math.random()-.5)*18,y:FEET[1]-14-Math.random()*16,vx:(Math.random()-.5)*1.4,vy:-.6-Math.random()*.6,t0:performance.now(),life:900,kind:'shell'});
     render();anim.cheer=performance.now()+1500;beep(660,.1);setTimeout(()=>beep(990,.15),130);
-    const def=S.lang==='en'?NAMES_EN[Math.random()*NAMES_EN.length|0]:NAMES[Math.random()*NAMES.length|0];
+    const def=R.lang==='en'?NAMES_EN[Math.random()*NAMES_EN.length|0]:NAMES[Math.random()*NAMES.length|0];
     modal(`<h2>${L('ฟักแล้ว!','Hatched!')}</h2><canvas class="big" id="mbig" width="80" height="80"></canvas>
       <p>${L('ลักษณะพิเศษ','Special traits')}:</p><p>✦ ${formTxt(S.form).join('<br>✦ ')}<br>${bonTxt(formBon(S.form))}</p>
       <p>${L('ตั้งชื่อให้น้อง','Name your beast')}</p><input id="mName" maxlength="14" value="${def}">
@@ -508,15 +529,166 @@ function hatch(){
   }};
   save();
 }
+function thumb(b){if(b.stage===0)return drawEgg(b,b.taps).toDataURL();return drawBeast(beastLook(b),{}).toDataURL()}
 function menu(){
-  modal(`<h2>${L('เมนู','Menu')}</h2><p style="opacity:.7">${L('นักรบอสูร','Beast Warrior')} v${VER}</p>
-    <div class="row"><button class="btn" id="mX">${L('ย้อนกลับ','Back')}</button></div>
-    <div class="row"><button class="btn" id="mNew">${L('ฟักไข่ใบใหม่ (เริ่มใหม่)','Hatch a new egg (restart)')}</button></div>`);
-  $('mX').onclick=close;
-  $('mNew').onclick=()=>{modal(`<h2>${L('เริ่มใหม่?','Start over?')}</h2><p>${L(`${S.name||'ไข่'} จะหายไป ทำต่อไหม?`,`${S.name||'The egg'} will be gone. Continue?`)}</p>
-    <div class="row"><button class="btn" id="mX">${L('ย้อนกลับ','Back')}</button><button class="btn go" id="mY">${L('เริ่มใหม่','Restart')}</button></div>`);
-    $('mX').onclick=close;$('mY').onclick=()=>{S=fresh(S.lang);save();close();render()}};
+  const full=R.beasts.length>=MAX_BEASTS,poor=R.coins<EGG_PRICE;
+  let h=`<h2>${L('น้องของฉัน','My beasts')} (${R.beasts.length}/${MAX_BEASTS})</h2><div class="roster">`;
+  R.beasts.forEach((b,i)=>{h+=`<button class="rb ${i===R.cur?'on':''}" data-i="${i}"><img src="${thumb(b)}" alt=""><b>${b.name||L('ไข่','Egg')}</b><span>${L(...STAGEN[b.stage])}</span></button>`});
+  h+=`</div><div class="row"><button class="btn go" id="mBuy" ${full||poor?'disabled':''}>${L('ซื้อไข่ใบใหม่','Buy a new egg')} · <img class="ci" src="${COIN}" alt="">${EGG_PRICE}</button></div>`;
+  h+=`<p style="opacity:.7;font-size:13px">${full?L('เลี้ยงเต็มแล้ว','Roster is full'):poor?L(`มี ${R.coins} เหรียญ · ชนะในลานประลองเพื่อหาเหรียญ`,`You have ${R.coins} coins · win arena battles to earn more`):''}</p>`;
+  h+=`<p style="opacity:.6;font-size:12px">${L('นักรบอสูร','Beast Warrior')} v${VER}</p><div class="row"><button class="btn" id="mX">${L('ย้อนกลับ','Back')}</button></div>`;
+  modal(h);$('mX').onclick=close;
+  $('mbox').querySelectorAll('.rb').forEach(b=>b.onclick=()=>{R.cur=+b.dataset.i;S=R.beasts[R.cur];save();close();render()});
+  $('mBuy').onclick=()=>{if(R.coins<EGG_PRICE||R.beasts.length>=MAX_BEASTS)return;R.coins-=EGG_PRICE;R.beasts.push(fresh());R.cur=R.beasts.length-1;S=R.beasts[R.cur];save();close();render();beep(700,.1);say(L('ไข่ใบใหม่!','A new egg!'))};
 }
+
+/* ===== ต่อสู้ (อัตโนมัติ · สนามสี่เหลี่ยม · ปล่อยจากมุม สูงสุด 4 ตัว) ===== */
+const AW=200,AH=200,TEAM=['#f2a650','#e0524a','#4f8fe0','#9a62d6'];
+const HOMES=[[22,AH-10],[AW-22,48],[AW-22,AH-10],[22,48]];   // มุมของแต่ละตัว (ตำแหน่งเท้า) · 0 = น้องเรา
+const REWARD=[0,40,90,150];
+const WILDN=[['ปุยป่า','Wild Puff'],['ขนฟูดุ','Grumpfur'],['ตาวาว','Glimmeye'],['เขาแหลม','Sharphorn'],['ก้อนขน','Furball'],['ปุยไฟ','Emberfluff']];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function wildBeast(){
+  const b=fresh();Object.assign(b,{stage:4,form:rollForm(),eye:pick(CKEYS),eye2:Math.random()<.1?pick(CKEYS):null,body:pick(CKEYS),belly2:pick(CKEYS),size:pick(['s','m','l'])});
+  const feeds=[...Array(10)].map(()=>pick(WORMS)).concat([...Array(10)].map(()=>pick(FRUITS)),[...Array(12)].map(()=>pick(FOODS)));
+  feeds.forEach((f,i)=>{for(const k in f.gain)b.gain[k]=(b.gain[k]||0)+f.gain[k];if(i>=20)b.fed[3][f.id]=(b.fed[3][f.id]||0)+1});
+  b.name=L(...pick(WILDN));return b;
+}
+function wildPower(){return .85+.03*Math.min(R.wins,15)}
+function fighter(b,slot,pw=1){
+  const st=stats(b);for(const k of['hp','atk','def','mag'])st[k]=Math.round(st[k]*pw);
+  const[x,y]=HOMES[slot],k=beastLook(b).k;
+  return {b,st,slot,mine:slot===0,col:TEAM[slot],x,y,hd:Math.atan2(AH/2+20-y,AW/2-x),hp:st.hp,max:st.hp,ko:false,home:false,
+    spd:22+st.spd*.8,turn:3+st.spd*.04,tgt:null,sCD:1+Math.random(),sRate:Math.max(.9,2.6-st.spd*.02),pv:100+st.spd*1.4,cCD:1.5,ch:0,hit:null,hurt:0,ph:Math.random()*9,r:11*k,k,ko_t:0,eyes:(b.form||{eyes:1}).eyes};
+}
+let B=null;
+function newBattle(n){
+  const F=[fighter(S,0)];const slots=n===1?[1]:n===2?[1,2]:[1,2,3];
+  slots.forEach(sl=>F.push(fighter(wildBeast(),sl,wildPower())));
+  return {F,shots:[],fx:[],t:0,n,over:false,endT:0,res:null};
+}
+const angD=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+function hurt(B,f,raw,from,crit){
+  if(f.ko)return;const late=B.t>30?1+(B.t-30)/10:1;const dmg=Math.max(1,Math.round(raw*2*late*70/(70+f.st.def)*(crit?1.8:1)));
+  f.hp=Math.max(0,f.hp-dmg);f.hurt=.12;B.fx.push({x:f.x,y:f.y-32*f.k,t:0,txt:(crit?'!':'')+dmg,col:crit?'#fff35a':'#ffffff'});
+  if(f.hp<=0){f.ko=true;f.ch=0;B.fx.push({x:f.x,y:f.y-44*f.k,t:0,txt:'KO',col:'#ff8a8a'})}
+}
+function step(B,dt){
+  B.t+=dt;const F=B.F;
+  for(const f of F){
+    f.hurt=Math.max(0,f.hurt-dt);
+    if(f.ko){ // เดินหนีเข้ามุมของตัวเอง
+      const[hx,hy]=HOMES[f.slot],dx=hx-f.x,dy=hy-f.y,d=Math.hypot(dx,dy);
+      if(d>1.5){f.hd=Math.atan2(dy,dx);const v=Math.min(d,f.spd*.7*dt);f.x+=dx/d*v;f.y+=dy/d*v}else f.home=true;continue}
+    f.sCD-=dt;f.cCD-=dt;f.ph+=dt;
+    const foes=F.filter(o=>o!==f&&!o.ko);if(!foes.length)continue;
+    let t=foes[0],td=1e9;for(const o of foes){const d=Math.hypot(o.x-f.x,o.y-f.y);if(d<td){td=d;t=o}}
+    const ang=Math.atan2(t.y-f.y,t.x-f.x);
+    if(f.ch>0){ // พุ่งชน
+      f.ch-=dt;const v=f.spd*3.2*dt;f.x+=Math.cos(f.hd)*v;f.y+=Math.sin(f.hd)*v;
+      for(const o of foes){if(f.hit.has(o))continue;if(Math.hypot(o.x-f.x,o.y-f.y)<f.r+o.r){f.hit.add(o);hurt(B,o,f.st.atk*1.1,f,Math.random()*100<f.st.crit);
+        const kx=Math.cos(f.hd)*14,ky=Math.sin(f.hd)*14;o.x+=kx;o.y+=ky;f.ch=Math.min(f.ch,.05);beepB(180,.06)}}
+    }else{ // เดินแบบเครื่องดูดฝุ่นอัตโนมัติ: ตรงไปเรื่อย ๆ ชนแล้วหมุนตัวไปทิศสุ่ม
+      if(f.tgt!=null){const d=angD(f.hd,f.tgt),tr=f.turn*dt;if(Math.abs(d)<=tr){f.hd=f.tgt;f.tgt=null}else f.hd+=Math.sign(d)*tr}
+      else{const v=f.spd*dt;f.x+=Math.cos(f.hd)*v;f.y+=Math.sin(f.hd)*v}
+      const aim=Math.abs(angD(f.hd,ang));
+      if(td<40&&f.cCD<=0&&aim<1.2){f.hd=ang;f.tgt=null;f.ch=.4;f.cCD=1.8;f.hit=new Set()}
+      else if(f.sCD<=0){ // ศัตรูไกลอยู่ตรงหน้า → ปล่อยพลังจากตาไปตามทิศที่หันหน้า
+        const inFront=foes.some(o=>{const d=Math.hypot(o.x-f.x,o.y-f.y);return d>50&&Math.abs(angD(f.hd,Math.atan2(o.y-f.y,o.x-f.x)))<Math.max(.12,6/d)});
+        if(inFront){const spr=[[0],[0],[-.12,.12],[-.22,0,.22]][f.eyes],each=f.st.mag*[0,1,.6,.45][f.eyes];
+          const ec=COLORS[f.b.eye||'white'].c;
+          spr.forEach(a=>B.shots.push({x:f.x+Math.cos(f.hd)*8,y:f.y-16*f.k,hd:f.hd+a,v:f.pv,o:f,dmg:each,big:f.eyes===1,col:ec,life:1.9,crit:Math.random()*100<f.st.crit}));
+          f.sCD=f.sRate;beepB(820,.04)}}
+    }
+    // ชนขอบสนาม → หมุนไปทิศสุ่มที่หันเข้าสนาม
+    const bump=n=>{if(f.ch>0){f.ch=0}if(f.tgt==null)f.tgt=n+(Math.random()-.5)*2.4};
+    if(f.x<14){f.x=14;bump(0)}if(f.x>AW-14){f.x=AW-14;bump(Math.PI)}
+    if(f.y<44){f.y=44;bump(Math.PI/2)}if(f.y>AH-6){f.y=AH-6;bump(-Math.PI/2)}
+  }
+  // ไม่ให้ซ้อนกัน
+  for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const a=F[i],b=F[j];if(a.ko||b.ko)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=a.r+b.r-4;
+    if(d<m){const p=(m-d)/2;a.x-=dx/d*p;a.y-=dy/d*p;b.x+=dx/d*p;b.y+=dy/d*p;
+      const ab=Math.atan2(dy,dx);if(a.ch<=0&&a.tgt==null)a.tgt=ab+Math.PI+(Math.random()-.5)*2;if(b.ch<=0&&b.tgt==null)b.tgt=ab+(Math.random()-.5)*2}}
+  // ลูกพลัง
+  for(const s of B.shots){s.life-=dt;s.x+=Math.cos(s.hd)*s.v*dt;s.y+=Math.sin(s.hd)*s.v*dt;
+    for(const o of F){if(o===s.o||o.ko)continue;if(Math.hypot(o.x-s.x,(o.y-16*o.k)-s.y)<o.r+(s.big?3:2)){hurt(B,o,s.dmg,s.o,s.crit);s.life=0;beepB(300,.04);break}}
+    if(s.x<0||s.x>AW||s.y<0||s.y>AH)s.life=0}
+  B.shots=B.shots.filter(s=>s.life>0);
+  B.fx.forEach(e=>e.t+=dt);B.fx=B.fx.filter(e=>e.t<.9);
+  const alive=F.filter(f=>!f.ko);
+  if(!B.over&&(F[0].ko||alive.length<=1)){B.over=true;B.endT=B.t;B.res=F[0].ko?'lose':'win'}
+  if(!B.over&&B.t>120){B.over=true;B.endT=B.t;const best=alive.reduce((m,f)=>f.hp/f.max>m.hp/m.max?f:m,alive[0]);B.res=best.mine?'win':'lose'}
+}
+let bgArena=null;
+function arenaBG(){if(bgArena)return bgArena;const c=document.createElement('canvas');c.width=AW;c.height=AH;const g=c.getContext('2d');
+  g.fillStyle='#6aa850';g.fillRect(0,0,AW,AH);
+  for(let y=0;y<AH;y+=10)for(let x=0;x<AW;x+=10)if(((x+y)/10)%2){g.fillStyle='#72b058';g.fillRect(x,y,10,10)}
+  g.fillStyle='#5a9a48';for(let i=0;i<160;i++){g.fillRect((i*71)%AW,(i*37)%AH,1,2)}
+  g.fillStyle='#8a5a32';g.fillRect(0,24,AW,4);g.fillRect(0,AH-3,AW,3);g.fillRect(0,24,3,AH);g.fillRect(AW-3,24,3,AH);
+  g.fillStyle='#b07a44';for(let x=0;x<AW;x+=12){g.fillRect(x,20,3,10)}
+  g.fillStyle='#9ad0e8';g.fillRect(0,0,AW,20);g.fillStyle='#8fb88a';for(let x=0;x<AW;x++){const h=12-Math.round(Math.sin(x*.08)*4);g.fillRect(x,h,1,20-h)}
+  HOMES.forEach(([x,y],i)=>{g.fillStyle=TEAM[i];g.globalAlpha=.35;g.beginPath();g.ellipse(x,y-2,14,6,0,0,7);g.fill();g.globalAlpha=1;g.fillRect(x-1,y-2,2,2)});
+  return bgArena=c}
+const SPR=new Map();
+function sprOf(b,o){const key=b.id+JSON.stringify(o);if(!SPR.has(key))SPR.set(key,drawBeast(beastLook(b),o));return SPR.get(key)}
+let bRaf=0,bLast=0,bSpeed=1;
+function drawBattle(){
+  const g=$('bcv').getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(arenaBG(),0,0);
+  const F=[...B.F].sort((a,b)=>a.y-b.y);
+  for(const f of F){ // ลูกศรทิศที่หันหน้า + เงา
+    g.fillStyle='rgba(20,40,10,.35)';g.fillRect(Math.round(f.x-f.r),Math.round(f.y-1),Math.round(f.r*2),3);
+    if(!f.ko){g.fillStyle=f.col;const ax=f.x+Math.cos(f.hd)*(f.r+5),ay=f.y+Math.sin(f.hd)*(f.r*.5+3);g.fillRect(Math.round(ax)-1,Math.round(ay)-1,3,3)}}
+  for(const f of F){
+    const o=f.hurt>0?{sil:1}:f.ko?{blink:1}:f.ch>0?{mouth:1}:(Math.floor(B.t*2+f.slot)%7===0?{blink:1}:{});
+    const img=sprOf(f.b,o);g.save();g.translate(Math.round(f.x),Math.round(f.y)-(f.ko?0:Math.floor(B.t*3+f.slot)%2));
+    if(Math.cos(f.hd)<0)g.scale(-1,1);if(f.ko&&f.home)g.globalAlpha=.6;g.drawImage(img,-40,-72);g.restore();
+    // หลอดพลัง
+    const w=24,bx=Math.round(f.x-w/2),by=Math.round(f.y-38*f.k-8);
+    g.fillStyle='#22172b';g.fillRect(bx-1,by-1,w+2,5);g.fillStyle='#4a3a52';g.fillRect(bx,by,w,3);
+    g.fillStyle=f.hp/f.max>.3?f.col:'#ff5a5a';g.fillRect(bx,by,Math.round(w*f.hp/f.max),3);}
+  for(const s of B.shots){g.fillStyle=s.col;const r=s.big?2:1;g.fillRect(Math.round(s.x)-r,Math.round(s.y)-r,r*2+1,r*2+1);g.fillStyle='#ffffff';g.fillRect(Math.round(s.x),Math.round(s.y),1,1);
+    g.globalAlpha=.4;g.fillStyle=s.col;g.fillRect(Math.round(s.x-Math.cos(s.hd)*4),Math.round(s.y-Math.sin(s.hd)*4),2,2);g.globalAlpha=1}
+  g.font='bold 8px monospace';g.textAlign='center';
+  for(const e of B.fx){g.fillStyle='#22172b';g.fillText(e.txt,e.x+1,e.y-e.t*14+1);g.fillStyle=e.col;g.fillText(e.txt,e.x,e.y-e.t*14)}
+  if(B.t<1.5){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,AH/2-14,AW,24);g.fillStyle='#fff';g.font='bold 14px sans-serif';g.fillText(B.t<1?L('พร้อม…','Ready…'):L('สู้!','Fight!'),AW/2,AH/2+3)}
+  $('bleg').innerHTML=B.F.map(f=>`<span style="border-color:${f.col};opacity:${f.ko?.45:1}"><i style="background:${f.col}"></i>${f.mine?'★ ':''}${f.b.name} ${f.ko?'KO':f.hp}</span>`).join('');
+}
+function bLoop(t){
+  if(!B)return;const dt=Math.min(.05,(t-(bLast||t))/1000)*bSpeed;bLast=t;
+  if(B.t<1.5)B.t+=dt;else step(B,dt);
+  drawBattle();
+  if(B.over&&B.t-B.endT>1.4){endBattle();return}
+  bRaf=requestAnimationFrame(bLoop);
+}
+function beepB(f,d){if(B&&!B.sim)beep(f,d)}
+function arenaMenu(){
+  if(S.stage<4){say(L('ต้องโตเต็มวัยก่อนนะ','Must be fully grown first'));return}
+  const st=stats();
+  let h=`<h2>${L('ลานประลอง','Arena')}</h2><canvas class="big" id="mbig" width="80" height="80"></canvas>
+    <p style="text-align:center">${S.name} · ${statName('hp')} ${st.hp} · ${statName('atk')} ${st.atk} · ${statName('mag')} ${st.mag} · ${statName('spd')} ${st.spd}</p>
+    <p style="font-size:13px;opacity:.85">${L('น้องสู้เอง: หันหน้าไปหาศัตรูที่อยู่ไกลจะปล่อยพลังจากตา · อยู่ใกล้จะพุ่งชน · พลังหมดจะเดินหนีเข้ามุมของตัวเอง · อสูรป่าตีกันเองด้วย','Your beast fights on its own: it fires energy from its eyes at far foes it faces, rams close ones, and retreats to its corner when out of HP. Wild beasts fight each other too.')}</p>
+    <div class="row"><button class="btn" id="mX">${L('ย้อนกลับ','Back')}</button></div>`;
+  [1,2,3].forEach(n=>{h+=`<div class="row"><button class="btn go" data-n="${n}">${L(`สู้กับอสูรป่า ${n} ตัว`,`Fight ${n} wild beast${n>1?'s':''}`)} · ${L('ชนะได้','win')} <img class="ci" src="${COIN}" alt="">${REWARD[n]}</button></div>`});
+  modal(h);$('mbig').getContext('2d').drawImage(beastCanvas({}),0,0);$('mX').onclick=close;
+  $('mbox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{close();startBattle(+b.dataset.n)});
+}
+function startBattle(n){
+  B=newBattle(n);bLast=0;$('battle').classList.add('on');$('bSpd').textContent='×'+bSpeed;cancelAnimationFrame(bRaf);bRaf=requestAnimationFrame(bLoop);
+}
+function endBattle(quit){
+  const res=quit?'quit':B.res,n=B.n;cancelAnimationFrame(bRaf);$('battle').classList.remove('on');
+  let gain=0;if(res==='win'){gain=REWARD[n];R.wins++}else if(res==='lose')gain=5*B.F.filter(f=>!f.mine&&f.ko).length;
+  R.coins+=gain;B=null;save();render();if(res==='quit')return;
+  modal(`<h2>${res==='win'?L('ชนะ!','Victory!'):L('แพ้…','Defeated…')}</h2><canvas class="big" id="mbig" width="80" height="80"></canvas>
+    <p style="text-align:center">${res==='win'?L(`${S.name} เก่งมาก!`,`Well done, ${S.name}!`):L('พักก่อนนะ แล้วค่อยลองใหม่','Rest up and try again')}</p>
+    <p style="text-align:center;font-size:18px"><img class="ci" src="${COIN}" alt="">+${gain} · ${L('มี','total')} ${R.coins}</p>
+    <div class="row"><button class="btn go" id="mOk">${L('ตกลง','OK')}</button></div>`);
+  $('mbig').getContext('2d').drawImage(beastCanvas(res==='win'?{happy:1}:{blink:1}),0,0);$('mOk').onclick=close;
+  if(res==='win'){anim.cheer=performance.now()+1500;burst(FEET[0],FEET[1]-40,'heart',4)}
+}
+$('bQuit').onclick=()=>endBattle(true);
+$('bSpd').onclick=()=>{bSpeed=bSpeed===1?2:bSpeed===2?4:1;$('bSpd').textContent='×'+bSpeed};
+function simBattle(n,maxT=180){const b=newBattle(n);b.sim=true;const keep=B;B=b;while(!b.over&&b.t<maxT)step(b,1/30);B=keep;return {res:b.res||'timeout',t:Math.round(b.t)}}
 
 /* ===== เสียง ===== */
 let AC=null;
@@ -532,15 +704,15 @@ cv.addEventListener('pointerdown',()=>{
 });
 $('foods').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)feed(b.dataset.f)});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
-$('act').addEventListener('click',e=>{if(e.target.id==='bEvo')evolve();});
-$('bLang').onclick=()=>{S.lang=S.lang==='th'?'en':'th';save();render()};
+$('act').addEventListener('click',e=>{if(e.target.id==='bEvo')evolve();if(e.target.id==='bFight')arenaMenu()});
+$('bLang').onclick=()=>{R.lang=R.lang==='th'?'en':'th';save();render()};
 $('bStat').onclick=showStats;
 $('bMenu').onclick=menu;
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&S.stage>0&&!$('mName'))close()});
 setInterval(()=>{const b=S.belly;digest();if(b!==S.belly)render()},1000);
 
 /* ===== hook ทดสอบ ===== */
-window.__bw={get S(){return S},set S(v){S=v;save();render()},fresh,render,feed,evolve,hatch,stats,drawBeast,beastLook,rollForm,COLORS,FOODS,WORMS,FRUITS,
+window.__bw={get S(){return S},set S(v){R.beasts[R.cur]=S=v;save();render()},get R(){return R},get B(){return B},startBattle,simBattle,endBattle,wildBeast,arenaMenu,menu,fresh,render,feed,evolve,hatch,stats,drawBeast,beastLook,rollForm,COLORS,FOODS,WORMS,FRUITS,
   emptyBelly(){S.belly=0;save();render()},
   iconPNG(sz){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#3a3248';g.fillRect(0,0,sz,sz);
     const b=drawBeast(beastLook(),{});g.drawImage(b,12,22,56,56,sz*.02,sz*.02,sz*.96,sz*.96);return c.toDataURL()}};
