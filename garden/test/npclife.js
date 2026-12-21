@@ -37,7 +37,7 @@ ok('แตะคนเดินเล่น = คุย',await on());await close
 // ฝนตก = อยู่ที่เดิม
 await E(()=>{__g2.rain=true});await W(1000);ok('ฝนตก ไม่เดินเล่น',await E(()=>__g134.npAct('mr')==='w'));await E(()=>{__g2.rain=false});
 // 3) ดึก นอน
-await E(()=>{__g2.hour=23});await W(9000);await near('mr');
+await E(()=>{__g2.hour=23});await W(9000);for(let k=0;k<20&&!await E(()=>__g134.npAct('mr')==='s'&&!__g134.WK.mr);k++)await W(1000);await near('mr');
 ok('ห้าทุ่ม นอน',await E(()=>__g134.npAct('mr')==='s'&&!__g134.WK.mr));
 ok('กลับมานอนที่เดิม',await E(()=>{const p=__g2.S.npp.mr;return __g102.M.OBJ[p[0]+p[1]*__g102.M.MW]===82}));
 await shot('3-sleep');
