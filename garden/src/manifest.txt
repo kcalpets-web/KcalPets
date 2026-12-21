@@ -40,4 +40,5 @@ js/a148.js
 js/a149.js
 js/a150.js
 js/a151.js
+js/a152.js
 tail.html
