@@ -1,4 +1,4 @@
-/* มอสบนหิน — วัสดุอื่นนอกจากหิน (v0.6): กิ่งไม้ ขอนไม้ ไม้ลอยน้ำ หินแผ่น หินทรงสูง (+ ปูนปั้น เตรียมไว้)
+/* มอสบนหิน — วัสดุอื่นนอกจากหิน: กิ่งไม้ ขอนไม้ ไม้ลอยน้ำ หินแผ่น หินทรงสูง (v0.6) · ปูนปั้นญี่ปุ่น (v0.7)
    ต้นแบบภาพ: tools/art/materials.html · ใช้ชั้นมอสเดียวกับหิน (real.js mossLayer) · makeRealProp({seed,kind,species}).set(...) แบบเดียวกับ makeRealRock */
 import { THREE, C, dice, fbm, SPECIES, mossLayer } from './real.js';
 const UP = new THREE.Vector3(0, 1, 0);
@@ -39,7 +39,7 @@ function cement(geo, seed, aged) {   /* ผิวปูนมือปั้น:
   g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g.computeVertexNormals(); return g;
 }
 /* ---------- วัสดุ 5 แบบ ---------- */
-function build(kind, seed = 1) {
+function build(kind, seed = 1, fresh = false) {
   const grp = new THREE.Group(), add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; grp.add(m); return m }, body = [];
   if (kind === 'branch') {   /* กิ่งไม้: กิ่งหลักพาดเฉียง + กิ่งแขนง */
     const bm = barkMat('#5d4532', '#8b6b4d', seed, 3);
@@ -75,7 +75,7 @@ function build(kind, seed = 1) {
     g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g.computeVertexNormals();
     body.push(add(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .85 })));
   } else if (['house', 'bridge', 'stupa', 'toro', 'torii', 'sekito', 'hokora', 'taiko'].includes(kind)) {   /* ปูนปั้น: ผิวหยาบมือปั้น สีเทา คราบน้ำ/ดินด้านล่าง · ?aged=0 = ปูนใหม่ สีสว่าง ไม่มีคราบ */
-    const aged = true, CM = cementMat(seed, aged), add2 = (geo, x, y, z, ry = 0) => { const m = add(cement(geo, seed + body.length, aged), CM); m.position.set(x, y, z); m.rotation.y = ry; body.push(m); return m };
+    const aged = !fresh, CM = cementMat(seed, aged), add2 = (geo, x, y, z, ry = 0) => { const m = add(cement(geo, seed + body.length, aged), CM); m.position.set(x, y, z); m.rotation.y = ry; body.push(m); return m };
     const dark = new THREE.MeshPhysicalMaterial({ color: '#1f1b17', roughness: 1 }), hole = (w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .02), dark); m.position.set(x, y, z); grp.add(m) };
     if (kind === 'house') {   /* บ้านจิ๋ว: ฐานยก · ผนัง · หลังคาจั่วยื่น · ประตู หน้าต่าง */
       add2(new THREE.BoxGeometry(.86, .08, .62, 16, 2, 12), 0, .04, 0);
@@ -111,10 +111,15 @@ function build(kind, seed = 1) {
       add2(new THREE.BoxGeometry(.26, .22, .2, 8, 6, 6), 0, .23, 0); hole(.12, .14, 0, .2, .101);
       const sh = new THREE.Shape([new THREE.Vector2(-.24, 0), new THREE.Vector2(.24, 0), new THREE.Vector2(0, .14)]), rg = new THREE.ExtrudeGeometry(sh, { depth: .34, bevelEnabled: false, steps: 6 }); rg.translate(0, 0, -.17); add2(rg, 0, .34, 0);
       add2(new THREE.BoxGeometry(.05, .03, .38, 2, 1, 8), 0, .485, 0);
-    } else if (kind === 'taiko') {   /* สะพานโค้งญี่ปุ่น (ไทโกะบาชิ): โค้งสูงเหมือนกลอง · ราวเตี้ย */
-      const sh = new THREE.Shape(); sh.moveTo(-.72, 0); sh.quadraticCurveTo(0, .78, .72, 0); sh.lineTo(.62, 0); sh.quadraticCurveTo(0, .58, -.62, 0); sh.lineTo(-.72, 0);
-      const g = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 2, curveSegments: 32, steps: 6 }); g.translate(0, 0, -.15); add2(g, 0, 0, 0);
-      for (const z of [-.13, .13]) for (let i = 0; i <= 8; i++) { const t = .06 + i * .11, x = -.72 + 1.44 * t, y = .78 * 2 * t * (1 - t); add2(new THREE.BoxGeometry(.03, .09, .03, 1, 2, 1), x, y + .04, z) }
+    } else if (kind === 'taiko') {   /* สะพานโค้งญี่ปุ่น (ไทโกะบาชิ): พื้นสะพานหนาโค้งสูง · ฐานหินสองฝั่ง · ราวเตี้ยต่อเนื่อง · เสาหัวสะพานมียอดเม็ด */
+      const arc = t => { const x = -.72 + 1.44 * t; return [x, Math.sqrt(.81 - x * x) - .54] }, top = t => { const [x, y] = arc(t); return [x, y + .1] };
+      const sh = new THREE.Shape(); sh.moveTo(...arc(0)); for (let i = 1; i <= 40; i++) sh.lineTo(...arc(i / 40)); for (let i = 40; i >= 0; i--) sh.lineTo(...top(i / 40)); sh.lineTo(...arc(0));
+      const g = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: false, steps: 4 }); g.translate(0, 0, -.15); add2(g, 0, 0, 0);
+      for (const x of [-.74, .74]) add2(new THREE.BoxGeometry(.18, .12, .42, 4, 2, 6), x, .06, 0);   /* ฐานหินรับปลายสะพาน */
+      for (const z of [-.13, .13]) {
+        const pts = []; for (let i = 0; i <= 30; i++) { const [x, y] = top(.04 + .92 * i / 30); pts.push(new THREE.Vector3(x, y + .085, z)) }
+        add2(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .014, 6, false), 0, 0, 0);
+        for (let i = 0; i <= 6; i++) { const t = .04 + .92 * i / 6, [x, y] = top(t), end = i === 0 || i === 6; add2(new THREE.BoxGeometry(end ? .045 : .03, end ? .14 : .1, end ? .045 : .03, 1, 2, 1), x, y + (end ? .07 : .045), z); if (end) add2(new THREE.SphereGeometry(.025, 10, 8), x, y + .16, z) } }
     } else {   /* เจดีย์: ฐานเขียง 3 ชั้น · องค์ระฆัง · บัลลังก์ · ปล้องไฉน · ปลี */
       add2(new THREE.BoxGeometry(.62, .1, .62, 12, 2, 12), 0, .05, 0); add2(new THREE.BoxGeometry(.48, .09, .48, 10, 2, 10), 0, .145, 0); add2(new THREE.BoxGeometry(.36, .08, .36, 8, 2, 8), 0, .23, 0);
       const bell = [[0, 0], [.17, 0], [.18, .04], [.17, .12], [.15, .2], [.11, .27], [.06, .3], [0, .31]].map(([x, y]) => new THREE.Vector2(x, y)); add2(new THREE.LatheGeometry(bell, 32), 0, .27, 0);
@@ -126,13 +131,13 @@ function build(kind, seed = 1) {
 }
 
 /* ขนาดในเกม (ต้นแบบวาดใหญ่กว่า) · สูงประมาณ (ใช้กับด้านโดนแดด) */
-export const PROP_SIZE = { branch: .62, log: .85, drift: .72, slate: .7, pillar: .78 };
-const PROP_H = { branch: .5, log: .52, drift: 1, slate: .3, pillar: 1.05 };   // ความสูงก่อนย่อ
-export function makeRealProp({ seed = 3, kind = 'branch', species = 'hypnum' } = {}) {
-  const SPC = SPECIES[species] || SPECIES.hypnum, sc = PROP_SIZE[kind] || .7, { grp, body } = build(kind, seed);
+export const PROP_SIZE = { branch: .62, log: .85, drift: .72, slate: .7, pillar: .78, toro: .95, torii: .9, sekito: .95, hokora: 1, taiko: .85 };
+const PROP_H = { branch: .5, log: .52, drift: 1, slate: .3, pillar: 1.05, toro: .8, torii: .7, sekito: 1.1, hokora: .5, taiko: .5 };   // ความสูงก่อนย่อ
+export function makeRealProp({ seed = 3, kind = 'branch', species = 'hypnum', fresh = false } = {}) {   /* fresh = ปูนใหม่ (สีสว่าง ยังไม่มีคราบ) */
+  const SPC = SPECIES[species] || SPECIES.hypnum, sc = PROP_SIZE[kind] || .7, { grp, body } = build(kind, seed, fresh);
   grp.scale.setScalar(sc); grp.updateMatrixWorld(true);
   /* โรยจุดตามพื้นที่ผิว (พิกัดของ grp ก่อนย่อ) · ด้านบนก่อน แล้วลามตามร่องชื้น */
-  const r = dice(seed * 31 + 7), tris = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nn = new THREE.Vector3(), minUp = kind === 'pillar' ? -.05 : .05; let tot = 0;
+  const r = dice(seed * 31 + 7), tris = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nn = new THREE.Vector3(), minUp = kind === 'pillar' ? -.05 : .05, scaleSz = ['house', 'bridge', 'stupa', 'toro', 'torii', 'sekito', 'hokora', 'taiko'].includes(kind) ? .45 : .6; let tot = 0;
   for (const m of body) { m.updateMatrix(); const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, p = g.attributes.position;
     for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i).applyMatrix4(m.matrix); b.fromBufferAttribute(p, i + 1).applyMatrix4(m.matrix); c.fromBufferAttribute(p, i + 2).applyMatrix4(m.matrix);
       nn.subVectors(b, a).cross(c.clone().sub(a)); const ar = nn.length() / 2; nn.normalize(); if (nn.y < minUp || ar <= 0 || Math.min(a.y, b.y, c.y) < .015) continue;
@@ -144,6 +149,6 @@ export function makeRealProp({ seed = 3, kind = 'branch', species = 'hypnum' } =
     SP.push({ pos, nrm: t.n, order: -t.n.y * .6 - 1.4 * fbm(pos.x * 3 + seed, pos.y * 3, pos.z * 3, 3) + .05 * r(), a: r(), b: r(), c: r(), e: r() }) }
   SP.sort((p, q) => p.order - q.order);
   /* ชั้นมอสอยู่ใน grp (ถูกย่อด้วย sc) → กิ่งมอสขยายกลับให้ขนาดเท่ามอสบนหิน */
-  const set = mossLayer(grp, SP, { seed, SPC, h: PROP_H[kind], sz: .6 / sc });
+  const set = mossLayer(grp, SP, { seed, SPC, h: PROP_H[kind], sz: scaleSz / sc });
   const group = new THREE.Group(); group.add(grp); return { group, set, kind };
 }

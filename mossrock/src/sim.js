@@ -1,7 +1,7 @@
 /* มอสบนหิน — กติกา (ไม่มีภาพ · ทดสอบด้วย node ได้) · ตัวเลขทั้งหมดอยู่ที่นี่ที่เดียว
    หน่วยเวลา: ชั่วโมง · ความชื้น 0..1 ของทั้งภาชนะ · การเติบโต g = "วันที่ได้โต" สะสม */
 export const H = 3600000, DAY = 24 * H, WEEK = 7 * DAY;
-export const VER = '0.6';
+export const VER = '0.7';
 export const STAGES = ['สปอร์', 'มอสจิ๋ว', 'มอสแตกกอ', 'มอสแผ่', 'ก้านสปอร์', 'พรมมอส'];
 export const STEPS = [0, 1, 3, 7, 14, 21];                     // วันที่ได้โต ที่ต้องสะสมถึงแต่ละขั้น
 export const CONT = {
@@ -18,13 +18,16 @@ export const rocksIn = (S, c) => S.rocks.filter(r => cOf(r) === c);
 export function unlockTank(S) { if (S.tank || !(S.shelf.length || S.rocks.some(r => stageOf(r.g) >= 5))) return false; S.tank = { moist: .7, lid: true, stale: 0, at: S.t }; return true }
 export const KINDS = ['river', 'lava', 'lime', 'sand'];
 /* v0.6 วัสดุอื่น (สเปกข้อ 6.4) · ตัวคูณการโตเป็นค่าประมาณของเกม: ขอนอุ้มน้ำ = เท่าหินภูเขาไฟ · กิ่งผอมแห้งเร็ว · ไม้ลอยน้ำ/หินแผ่นผิวเรียบ */
-export const MATS = ['branch', 'slate', 'pillar', 'log', 'drift'];
-export const TANK_ONLY = { log: 1, drift: 1 };   // ชิ้นใหญ่ ใส่ได้แค่ในตู้
+export const MATS = ['branch', 'slate', 'pillar', 'log', 'drift', 'toro', 'torii', 'sekito', 'hokora', 'taiko'];
+export const TANK_ONLY = { log: 1, drift: 1, taiko: 1 };
+/* v0.7 ปูนปั้นญี่ปุ่น: มาเป็นปูนใหม่ (ด่าง) มอสยังไม่โต · ต้องแช่น้ำเปลี่ยนน้ำวันละครั้ง LIME_SOAKS ครั้ง (ของจริง 3–6 วัน สเปกข้อ 8) · เว้นอย่างน้อย SOAK_GAP ชม. */
+export const CEMENT = { toro: 1, torii: 1, sekito: 1, hokora: 1, taiko: 1 };
+export const LIME_SOAKS = 4, SOAK_GAP = 20;   // ชิ้นใหญ่ ใส่ได้แค่ในตู้
 export const WOOD = { branch: 1, log: 1, drift: 1 };
 export const WOOD_NEW = 14;   // วัน: ไม้ใหม่ขึ้นราขาวง่าย แล้วหายเองในไม่กี่สัปดาห์ (สเปกข้อ 8 ไม้ในตู้)
 export const isRock = k => KINDS.includes(k);
-export const RATE = { river: .9, lava: 1.15, lime: 1, sand: 1, branch: .9, log: 1.15, drift: .85, slate: .85, pillar: .95 };   // หินภูเขาไฟอุ้มน้ำ มอสเกาะง่าย · หินแม่น้ำเรียบ โตช้ากว่า
-export const KIND_NAME = { river: 'หินแม่น้ำ', lava: 'หินภูเขาไฟ', lime: 'หินปูน', sand: 'หินทราย', branch: 'กิ่งไม้', log: 'ขอนไม้', drift: 'ไม้ลอยน้ำ', slate: 'หินแผ่น', pillar: 'หินทรงสูง' };
+export const RATE = { river: .9, lava: 1.15, lime: 1, sand: 1, branch: .9, log: 1.15, drift: .85, slate: .85, pillar: .95, toro: 1, torii: 1, sekito: 1, hokora: 1, taiko: 1 };   // ปูนล้างด่างแล้ว: ผิวพรุน ≈ หินปูน   // หินภูเขาไฟอุ้มน้ำ มอสเกาะง่าย · หินแม่น้ำเรียบ โตช้ากว่า
+export const KIND_NAME = { river: 'หินแม่น้ำ', lava: 'หินภูเขาไฟ', lime: 'หินปูน', sand: 'หินทราย', branch: 'กิ่งไม้', log: 'ขอนไม้', drift: 'ไม้ลอยน้ำ', slate: 'หินแผ่น', pillar: 'หินทรงสูง', toro: 'ตะเกียงหิน', torii: 'โทริอิ', sekito: 'เจดีย์หิน', hokora: 'ศาลเจ้าจิ๋ว', taiko: 'สะพานโค้ง' };
 export const M = { soggy: .95, ok: .35, thirsty: .2, dry: .08 };   // เกณฑ์ความชื้น
 export const DORMANT_AFTER = 24, WAKE = 12, MAX_INBOX = 2, SPRAY = .16;   // ชม. ที่แห้งจัดก่อนหลับ · ชม. ที่ต้องชื้นพอจึงตื่น · หินค้างรับ · ความชื้นที่เพิ่มต่อวินาทีที่พ่น
 /* v0.2 ที่วาง (แสง) · grow = คูณการโต · dry = คูณความเร็วแห้ง · sun = โดนแดดตรงช่วงกลางวัน */
@@ -87,10 +90,13 @@ function stepBox(S, cn, dt, t) {
     if (m < M.dry) { r.dryH = (r.dryH || 0) + dt; if (r.dryH >= DORMANT_AFTER * ms.sleep && !r.dormant) { r.dormant = true; r.wake = WAKE } }
     else if (m >= M.thirsty) r.dryH = 0;
     if (r.dormant) { if (m >= ms.ok) { r.wake -= dt; if (r.wake <= 0) { r.dormant = false; r.wake = 0 } } continue }
+    if (r.lime > 0) continue;   /* ปูนใหม่ยังเป็นด่าง มอสไม่โต */
     if (m >= ms.ok && m <= ms.soggy) r.g += dt / 24 * RATE[r.kind] * ms.rate * (WOOD[r.kind] ? ms.wood : 1) * (S.spot === 'corner' ? Math.min(1, sp.grow * ms.shade) : sp.grow) * (1 - MOLD_SLOW * Math.min(1, (r.mold || 0) * 2)) * (1 - PATCH_SLOW * (r.patch || 0));
   }
 }
 /* การดูแลด้วยมือ */
+export const soakWait = (r, now) => Math.max(0, (r.soakAt || 0) + SOAK_GAP * H - now) / H;   // ชม. ที่ต้องรอก่อนแช่ครั้งต่อไป
+export function soak(r, now) { if (!(r.lime > 0) || soakWait(r, now) > 0) return false; r.lime = Math.max(0, Math.round((r.lime - 1 / LIME_SOAKS) * 1000) / 1000); r.soakAt = now; if (r.lime < .01) r.lime = 0; return true }   // แช่น้ำล้างด่าง (เปลี่ยนน้ำ 1 วัน)
 export const clean = r => { if (!(r.mold > 0)) return false; r.mold = 0; return true };          // เขี่ยราออก (ถ้ายังปิดฝาชื้นจัด ราจะกลับมา)
 export const trim = r => { if (!(r.patch > .05)) return false; r.g = Math.max(0, r.g - TRIM_COST * r.patch); r.patch = 0; return true };
 export const setSpot = (S, k) => { if (!SPOTS[k]) return false; S.spot = k; return true };
@@ -122,12 +128,12 @@ export function takeRock(S, now, c = 'jar') {
   const sp = n === 0 ? 'hypnum' : pool[Math.floor(rnd(Math.floor(S.start / 1000) + n * 7919) * pool.length)];
   had[sp] = (had[sp] || 0) + 1; S.got++;
   const seed = 1 + Math.floor(rnd(S.start % 100000 + n * 97) * 9000), at = findSpot(S, kind, c) || [0, 0];
-  return { id: S.nextId++, kind, sp, seed, g: 0, dryH: 0, dormant: false, wake: 0, slot: -1, at: now, mold: 0, patch: 0, x: at[0], z: at[1], rot: seed % 6, c };
+  return { id: S.nextId++, kind, sp, seed, g: 0, dryH: 0, dormant: false, wake: 0, slot: -1, at: now, mold: 0, patch: 0, x: at[0], z: at[1], rot: seed % 6, c, ...(CEMENT[kind] ? { lime: 1, soakAt: 0 } : {}) };
 }
 /* ย้ายก้อนที่เป็นพรมมอสแล้วไปชั้นโชว์ (ว่างที่ในโหลให้หินใหม่) */
 export function shelve(S, id) { const i = S.rocks.findIndex(r => r.id === id); if (i < 0 || stageOf(S.rocks[i].g) < 5) return false; const r = S.rocks.splice(i, 1)[0]; S.shelf.push({ id: r.id, sp: r.sp, kind: r.kind, seed: r.seed, at: r.at }); return true }
 /* v0.4 จัดวางเอง: หินอยู่ที่ x,z (บนผิวดิน) หมุน rot · FOOT = รัศมีฐานหิน+มอส (ตาม real.js KINDS (w+d)/2) · หินห้ามซ้อนกัน ห้ามทะลุกระจก */
-export const FOOT = { river: .46, lava: .38, lime: .43, sand: .46, branch: .5, log: .55, drift: .55, slate: .43, pillar: .27 }, JAR_R = 1.15, EDGE = .85;
+export const FOOT = { river: .46, lava: .38, lime: .43, sand: .46, branch: .5, log: .55, drift: .55, slate: .43, pillar: .27, toro: .2, torii: .3, sekito: .18, hokora: .26, taiko: .62 }, JAR_R = 1.15, EDGE = .85;
 export const footOf = r => FOOT[r.kind] || .46;
 export const inside = (c, x, z, f) => c === 'tank' ? Math.abs(x) + f * EDGE <= CONT.tank.hw && Math.abs(z) + f * EDGE <= CONT.tank.hd : Math.hypot(x, z) + f * EDGE <= JAR_R;
 /* ดึงจุดให้อยู่ในภาชนะ (ใช้ตอนลากชนกระจก) */

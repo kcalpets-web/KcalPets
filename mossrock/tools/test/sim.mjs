@@ -89,3 +89,11 @@ ok(growOn('log', 'polytrichum') < growOn('lava', 'polytrichum') * .7, 'มอส
   ok(mold('branch', 0) > .5 && mold('river', 0) === 0, `ไม้ใหม่ขึ้นราขาวแม้ไม่อับ (${mold('branch', 0).toFixed(2)}) · หินไม่ขึ้น`);
   ok(mold('branch', 20) === 0, 'ไม้เกิน 2 สัปดาห์ ไม่ขึ้นราง่ายแล้ว'); }
 { const S = G.newSave(t0), x = mk(S, 0); x.kind = 'log'; x.at = t0; S.moist = .7; for (let h = 0; h < 24 * 17; h++) { if (S.moist < .65) S.moist = .7; G.step(S, 1, t0 + h * G.H) } ok(x.mold === 0, 'ราจากไม้ใหม่หายเองหลัง 2 สัปดาห์ (ไม่อับ)'); }
+// v0.7 ปูนปั้น
+{ const S = G.newSave(t0); S.got = 1; let k = null; for (let i = 0; i < 400 && !G.CEMENT[k]; i++) { S.start = t0 + i * 977; k = G.nextKind(S) } ok(G.CEMENT[k], 'ของประจำสัปดาห์มีปูนปั้นได้: ' + k);
+  S.got = 1; const r = G.takeRock(S, S.start + G.WEEK + G.H, 'jar'); S.rocks.push(r); ok(r.lime === 1, 'ปูนปั้นมาเป็นปูนใหม่ (ด่าง)');
+  S.moist = .7; for (let h = 0; h < 48; h++) { if (S.moist < .5) S.moist = .7; G.step(S, 1, t0 + h * G.H) } ok(r.g === 0, 'ปูนใหม่ มอสไม่โต');
+  let T = t0 + 48 * G.H; ok(G.soak(r, T) && !G.soak(r, T + 5 * G.H), 'แช่น้ำได้วันละครั้ง');
+  for (let d = 1; d <= 3; d++) ok(G.soak(r, T + d * 21 * G.H), 'แช่ครั้งที่ ' + (d + 1)); ok(r.lime === 0 && !G.soak(r, T + 200 * G.H), 'แช่ครบ 4 ครั้ง ด่างหมด');
+  for (let h = 0; h < 48; h++) { if (S.moist < .5) S.moist = .7; G.step(S, 1, T + 100 * G.H + h * G.H) } ok(r.g > 0, 'ล้างด่างแล้ว มอสเริ่มโต'); }
+{ const S = G.newSave(t0); S.tank = { moist: .7, lid: true, stale: 0 }; ok(!G.fits(S, 0, 0, 'taiko', -1, 'jar') && G.fits(S, 0, 0, 'taiko', -1, 'tank'), 'สะพานโค้งใส่ได้แค่ในตู้'); }
