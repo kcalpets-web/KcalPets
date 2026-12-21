@@ -1,7 +1,8 @@
-/* มอสบนหิน v0.7 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
+/* มอสบนหิน v0.8 — ฉาก + หน้าจอ (กติกาอยู่ใน sim.js · ภาพหิน/มอสอยู่ใน real.js) */
 import { THREE, makeRealRock, STAGE_VIEW, C, dice } from './real.js';
 import * as G from './sim.js';
 import { makeRealProp } from './props.js';
+import { makeMarimo, makeWaterJar, WJ } from './marimo.js';
 
 /* ---------- เซฟ ---------- */
 const KEY = 'mossrock_save_v1';
@@ -92,6 +93,20 @@ const tfog = (() => { const r = dice(19), im = new THREE.InstancedMesh(new THREE
   im.count = 0; scene.add(im); return im })();
 const offX = r => G.cOf(r) === 'tank' ? TX : 0;
 
+/* v0.8 โหลมาริโมะ (ซ้ายของโหล · ซ่อนจนได้) */
+const MX = -3.3, wjar = makeWaterJar(); wjar.group.position.x = MX; wjar.group.visible = false; scene.add(wjar.group);
+const BALLS = new Map(), BPOS = [[-.15, .08], [.22, -.12], [.05, .3]];
+const floating = () => G.mariFloat(S, now()) && !(now() - (S.mari.sq || 0) < 4 * G.H);
+function syncMari() {
+  wjar.group.visible = !!S.mari; if (!S.mari) return;
+  wjar.setClean(S.mari.clean); const fl = floating();
+  S.mari.balls.forEach((b, i) => {
+    let v = BALLS.get(b.id); if (!v) { v = makeMarimo({ r: b.r, seed: b.seed }); v.group.userData.mari = b.id; wjar.group.add(v.group); BALLS.set(b.id, v) }
+    const up = fl && i === 1, fy = 1 - .22 * b.flat; v.group.position.set(BPOS[i][0], up ? WJ.water - b.r * .95 : WJ.sand + b.r * fy * .97, BPOS[i][1]); v.set(b);
+  });
+  wjar.setBubbles(fl ? BALLS.get(S.mari.balls[1].id) : null);
+}
+
 /* ---------- หิน ---------- */
 const VIEW = new Map();      // id → { rock, key }
 const visState = c => ({ fresh: S.spot === 'corner' ? 'dim' : 'fresh', soggy: 'fresh', thirsty: 'thirsty', wilt: 'wilt', dormant: 'dormant', waking: 'wilt' })[c];
@@ -112,7 +127,7 @@ function syncRocks() {
 
 /* ---------- กล้อง หมุน ซูม พ่น ---------- */
 let yaw = .35, pitch = .36, dist = 10.6, vy = 0, cur = 'jar'; const FOC = new THREE.Vector3(0, 1, 0), FOC_TO = FOC.clone();
-function go(c) { if (c === 'tank' && !S.tank) c = 'jar'; if (arranging && c !== cur) stopArrange(); cur = c; FOC_TO.set(c === 'tank' ? TX : 0, c === 'tank' ? .9 : 1, 0); dist = c === 'tank' ? (cam.aspect < .7 ? 16 : 12.5) : 10.6; sprayOn = false; dirty = true } const ptr = new Map(); let pinch = 0, last = null, moved = 0, sprayOn = false, spraying = false;
+function go(c) { if (c === 'tank' && !S.tank || c === 'mari' && !S.mari) c = 'jar'; if (arranging && c !== cur) stopArrange(); cur = c; FOC_TO.set(c === 'tank' ? TX : c === 'mari' ? MX : 0, c === 'tank' ? .9 : c === 'mari' ? .5 : 1, 0); dist = c === 'tank' ? (cam.aspect < .7 ? 16 : 12.5) : c === 'mari' ? (cam.aspect < .7 ? 6.2 : 5.5) : 10.6; sprayOn = false; dirty = true } const ptr = new Map(); let pinch = 0, last = null, moved = 0, sprayOn = false, spraying = false;
 const placeCam = () => { cam.position.set(FOC.x + Math.sin(yaw) * Math.cos(pitch) * dist, FOC.y + .1 + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(FOC) };
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), sprayAt = new THREE.Vector3(1e9, 0, 0);
 const toNdc = (x, y) => ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
@@ -143,7 +158,7 @@ function mistTick(dt) {
 
 /* แตะหิน → ข้อมูล */
 function rockAt(x, y) { ray.setFromCamera(toNdc(x, y), cam); const hit = ray.intersectObjects([...VIEW.values()].map(v => v.rock.group), true)[0]; let o = hit && hit.object; while (o && o.userData.id === undefined) o = o.parent; return o ? o.userData.id : null }
-function tapAt(x, y) { if (arranging) return; const id = rockAt(x, y); if (id !== null) openRock(id) }
+function tapAt(x, y) { if (arranging) return; if (cur === 'mari') return openMari(); const id = rockAt(x, y); if (id !== null) openRock(id) }
 
 /* v0.4 จัดหิน: แตะหินเพื่อเลือก · ลากไปวาง (วงเขียว = วางได้ · แดง = ชนหินอื่นหรือกระจก) · ปุ่มหมุน */
 let arranging = false, sel = null, drag = null, bad = false;
@@ -167,7 +182,21 @@ function stopArrange() { arranging = false; drag = null; sel = null; bad = false
 const $ = id => document.getElementById(id);
 let dirty = true;
 const pct = m => Math.round(m * 100) + '%';
+const VIEWS = () => ['jar', ...(S.tank ? ['tank'] : []), ...(S.mari ? ['mari'] : [])], VNAME = { jar: 'โหล', tank: 'ตู้', mari: 'มาริโมะ' };
+const nextView = () => { const v = VIEWS(); return v[(v.indexOf(cur) + 1) % v.length] };
+function hudMari() {
+  const W = S.mari, c = W.clean, w = $('moistFill'), bs = W.balls, fl = floating();
+  w.style.width = pct(c); w.className = c < G.MARI_DIRTY_AT ? 'dry' : c < .5 ? 'low' : '';
+  $('moistTxt').textContent = 'น้ำสะอาด ' + pct(c); $('name').textContent = 'โหลมาริโมะ';
+  $('status').textContent = bs.some(b => b.brown > .25) ? 'มีจุดน้ำตาล แตะดูอาการ' : c < G.MARI_DIRTY_AT ? 'น้ำขุ่นแล้ว ควรเปลี่ยนน้ำ' : bs.some(b => b.pale > .25) ? 'ซีดเพราะแสงจ้า แตะดูอาการ' : bs.some(b => b.flat > .6) ? 'ก้นเริ่มแบน ควรกลิ้ง' : fl ? 'ลอยขึ้นผิวน้ำ (ฟองจากการสังเคราะห์แสง)' : 'สุขภาพดี เขียวกลม';
+  $('bSpray').classList.remove('on'); $('bSpray').textContent = 'เปลี่ยนน้ำ'; $('bLid').textContent = 'กลิ้ง'; $('bArr').hidden = true;
+  $('hint').textContent = 'ลากเพื่อหมุน · แตะเพื่อดูอาการ';
+}
 function hud() {
+  const ib0 = G.inbox(S, now()); $('bRock').textContent = ib0 > 0 ? `ของใหม่ (${ib0})` : 'ของใหม่'; $('bRock').classList.toggle('has', ib0 > 0);
+  $('bSpot').textContent = { window: 'ริมหน้าต่าง', mid: 'ที่วาง', corner: 'มุมห้อง' }[S.spot];
+  $('bGo').hidden = VIEWS().length < 2 || arranging; $('bGo').textContent = VNAME[nextView()] + ' →';
+  if (cur === 'mari') { hudMari(); fog.count = 0; tfog.count = 0; tankG.visible = !!S.tank; placeCork(); placePanes(); return }
   const B = G.box(S, cur), m = B.moist, w = $('moistFill'), RS = G.rocksIn(S, cur), nm = cur === 'tank' ? 'ตู้' : 'โหล';
   w.style.width = pct(m); w.className = m > G.M.soggy ? 'wet' : m < G.M.thirsty ? 'dry' : m < G.M.ok ? 'low' : '';
   $('moistTxt').textContent = 'ความชื้น ' + pct(m); $('name').textContent = cur === 'tank' ? 'ตู้กระจก' : 'โหลปิดฝา';
@@ -175,10 +204,8 @@ function hud() {
   const moldy = RS.some(r => r.mold > .1), patchy = RS.some(r => r.patch > .1);
   const limey = RS.some(r => r.lime > 0 && G.soakWait(r, now()) <= 0);
   $('status').textContent = limey && n ? 'ปูนใหม่รอแช่น้ำ แตะที่ปูนปั้น' : !n ? (cur === 'tank' ? 'ตู้ยังว่าง วางหินใหม่ หรือย้ายหินจากโหลมาได้' : 'ยังไม่มีหิน รับหินก้อนแรกได้เลย') : moldy ? 'มีราขาวขึ้น แตะหินเพื่อดู' : patchy ? 'มีปื้นเหลือง แตะหินเพื่อเล็ม' : B.lid && m > .55 && worst === 'fresh' ? 'ไอน้ำเกาะกระจก ยังชื้นดี' : G.COND_NAME[worst];
-  $('bSpot').textContent = { window: 'ริมหน้าต่าง', mid: 'ที่วาง', corner: 'มุมห้อง' }[S.spot];
-  $('bLid').textContent = B.lid ? 'เปิดฝา' : 'ปิดฝา'; $('bArr').hidden = !n; $('bGo').hidden = !S.tank || arranging; $('bGo').textContent = cur === 'tank' ? '← โหล' : 'ตู้ →'; $('bArr').textContent = arranging ? 'เสร็จ' : 'จัดหิน';
+  $('bLid').textContent = B.lid ? 'เปิดฝา' : 'ปิดฝา'; $('bArr').hidden = !n; $('bArr').textContent = arranging ? 'เสร็จ' : 'จัดหิน';
   $('bSpray').classList.toggle('on', sprayOn); $('bSpray').textContent = sprayOn ? 'เลิกพ่น' : 'พ่นน้ำ';
-  const ib = G.inbox(S, now()); $('bRock').textContent = ib ? `ของใหม่ (${ib})` : 'ของใหม่'; $('bRock').classList.toggle('has', ib > 0);
   $('hint').textContent = arranging ? '' : sprayOn ? (B.lid ? 'เปิดฝาก่อนถึงจะพ่นได้' : 'ลากนิ้วเหนือ' + nm + 'เพื่อพ่นละออง') : 'ลากเพื่อหมุน · แตะหินเพื่อดูอาการ';
   const fogN = (b, n) => b && b.lid ? Math.round(n * Math.max(0, Math.min(1, (b.moist - .45) / .45))) : 0;
   fog.count = fogN(S, 900); tfog.count = fogN(S.tank, 700); tankG.visible = !!S.tank;
@@ -216,6 +243,10 @@ const CARDS = {
   shelf: ['ชั้นโชว์', 'ของจริง: หินที่มอสคลุมเต็มแล้วย้ายไปจัดในภาชนะอื่นหรือวางโชว์ได้ ขอแค่ยังได้ความชื้นและแสงพอ ในเกมชั้นโชว์ดูแลให้เอง'],
   cement: ['ปูนปั้นใหม่', 'ของจริง: ปูนใหม่เป็นด่างจากปูนขาวที่เกิดตอนปูนแข็งตัว มอสชอบที่เป็นกลางหรือเปรี้ยวนิด ๆ เลยยังเกาะไม่ได้ ก่อนใช้ต้องแช่น้ำแล้วเปลี่ยนน้ำทุกวันราว 3–6 วันให้ด่างจางลง ผิวปูนพรุนอุ้มน้ำดี พอด่างจางแล้วมอสจะค่อย ๆ เกาะ'],
   wood: ['ไม้ในโหล', 'ของจริง: ไม้ใหม่ในภาชนะปิดมักขึ้นราขาวฟูช่วงแรก เพราะราย่อยน้ำตาลในเนื้อไม้ตอนไม้ปรับตัวกับความชื้น ส่วนใหญ่ไม่อันตรายและหายเองในไม่กี่สัปดาห์ เขี่ยออกได้ ถ้ามีกลิ่นเหม็นอับแปลว่าเริ่มเน่า มอสแผ่นชอบขึ้นบนขอนผุ ส่วนมอสขนสนเป็นมอสดิน ขึ้นบนไม้ได้ช้า'],
+  mari: ['มาริโมะ', 'ของจริง: มาริโมะไม่ใช่มอส แต่เป็นสาหร่ายที่ขึ้นเป็นก้อนกลม เลี้ยงในโหลน้ำ ชอบแสงอ้อมและน้ำเย็น เปลี่ยนน้ำทุก 1–2 สัปดาห์ หน้าร้อนบ่อยขึ้น และกลิ้งเป็นระยะให้กลมและได้แสงทุกด้าน'],
+  mari_water: ['เปลี่ยนน้ำ', 'ของจริง: เปลี่ยนน้ำประปาที่พักไว้หรือน้ำกรอง แล้วล้างลูกเบา ๆ ใต้น้ำ น้ำที่ทิ้งไว้นานจะขุ่นและทำให้เป็นจุดน้ำตาล'],
+  mari_roll: ['กลิ้งมาริโมะ', 'ของจริง: กลิ้งเบา ๆ ในน้ำเหมือนนวดแป้ง ไม่ต้องบีบแรง ช่วยให้กลมและด้านล่างได้แสง ถ้าไม่กลิ้งนาน ก้นจะแบนและคล้ำ'],
+  mari_brown: ['จุดน้ำตาล', 'ของจริง: จุดน้ำตาลมักมาจากแดดตรง น้ำอุ่นเกินไป หรือน้ำสกปรก ย้ายไปที่แสงอ้อม เปลี่ยนน้ำ แล้วรอให้ค่อย ๆ กลับมาเขียว ถ้าเป็นสีดำและเละแปลว่าเน่า'],
   tank: ['ตู้กระจก', 'ของจริง: ตู้กระจกฝาเลื่อนมีร่องระหว่างบาน อากาศถ่ายเทกว่าโหลปิดจุก จึงแห้งเร็วกว่า ต้องพ่นบ่อยกว่าโหล ปรับความชื้นด้วยการเลื่อนฝาเปิดมากหรือน้อย ตู้กว้างพอจัดหินหลายก้อนเป็นภูเขาจิ๋ว'],
   corner: ['มุมห้อง', 'ของจริง: แสงน้อยไป มอสจะซีด ยืดยาว และโตช้ามาก ไฟบ้านธรรมดาช่วยได้น้อย ถ้าต้องวางในที่มืดควรใช้ไฟปลูกต้นไม้'],
 };
@@ -255,24 +286,32 @@ function placeRock(c = 'jar') { if (!G.roomFor(S, c, G.nextKind(S))) return; go(
 $('placeDone').onclick = stopArrange; $('rotL').onclick = () => rotate(-1); $('rotR').onclick = () => rotate(1);
 $('bArr').onclick = () => arranging ? stopArrange() : startArrange();
 
-$('bLid').onclick = () => { const B = G.box(S, cur); B.lid = !B.lid; save(); dirty = true; if (!B.lid) card('lid') };
-$('bGo').onclick = () => go(cur === 'tank' ? 'jar' : 'tank');
-$('bSpray').onclick = () => { sprayOn = !sprayOn; dirty = true; if (sprayOn) { card('spray'); if (G.box(S, cur).lid) card('lid') } };
+$('bLid').onclick = () => { if (cur === 'mari') { G.roll(S, now()); save(); dirty = true; card('mari_roll'); return } const B = G.box(S, cur); B.lid = !B.lid; save(); dirty = true; if (!B.lid) card('lid') };
+$('bGo').onclick = () => go(nextView());
+$('bSpray').onclick = () => { if (cur === 'mari') { G.changeWater(S, now()); save(); dirty = true; card('mari_water'); return } sprayOn = !sprayOn; dirty = true; if (sprayOn) { card('spray'); if (G.box(S, cur).lid) card('lid') } };
 $('bRock').onclick = openInbox;
 $('bSpot').onclick = openSpot;
+function openMari() {
+  const W = S.mari, d = t => Math.max(0, Math.floor((now() - (t || W.at)) / G.DAY)), ago = t => d(t) ? d(t) + ' วันก่อน' : 'วันนี้', lv = v => v < .1 ? '—' : v < .4 ? 'นิดหน่อย' : v < .75 ? 'ปานกลาง' : 'มาก';
+  sheet('โหลมาริโมะ', `<div class="row"><span>น้ำสะอาด</span><b>${pct(W.clean)}</b></div><div class="row"><span>เปลี่ยนน้ำล่าสุด</span><b>${ago(W.changed)}</b></div><div class="row"><span>กลิ้งล่าสุด</span><b>${ago(W.rolled)}</b></div>` +
+    W.balls.map((b, i) => `<p><b>${i ? 'ลูกเล็ก' : 'ลูกใหญ่'}</b></p><div class="row"><span>จุดน้ำตาล</span><b>${lv(b.brown)}</b></div><div class="row"><span>ซีด</span><b>${lv(b.pale)}</b></div><div class="row"><span>ก้นแบน</span><b>${lv(b.flat)}</b></div>`).join('') +
+    `<p class="sub">${S.spot === 'window' ? 'ริมหน้าต่างช่วงแดดแรงทำให้ซีดและเป็นจุดน้ำตาล ย้ายไปที่แสงอ้อมดีกว่า · ' : ''}${G.summer(now()) ? 'หน้าร้อน น้ำเสียเร็วขึ้น · ' : ''}ของจริงโตช้ามาก</p>`,
+    [['เปลี่ยนน้ำ', () => { G.changeWater(S, now()); save(); dirty = true; tick(); openMari() }, W.clean < .5], ['กลิ้ง', () => { G.roll(S, now()); save(); dirty = true; tick(); openMari() }, W.balls.some(b => b.flat > .4)], floating() && ['บีบไล่ฟองอากาศ', () => { W.sq = now(); save(); dirty = true; tick(); openMari() }]].filter(Boolean));
+  if (W.balls.some(b => b.brown > .25)) card('mari_brown');
+}
 function album() {   /* สมุดมอส: ชนิดที่เคยได้ · จำนวนในโหลและบนชั้นโชว์ */
   const n = G.SP_KEYS.filter(k => S.had[k]).length;
   return `<p><b>สมุดมอส ${n}/${G.SP_KEYS.length}</b></p>` + G.SP_KEYS.map(k => { const sp = G.SPECIES[k], inJar = S.rocks.filter(r => (r.sp || 'hypnum') === k && G.cOf(r) === 'jar').length, inTank = S.rocks.filter(r => (r.sp || 'hypnum') === k && G.cOf(r) === 'tank').length, onShelf = S.shelf.filter(r => r.sp === k).length;
     return S.had[k] ? `<div class="row"><span>${sp.name} <span class="sub">${sp.sci}</span></span><b>${[inJar && 'โหล ' + inJar, inTank && 'ตู้ ' + inTank, onShelf && 'ชั้นโชว์ ' + onShelf].filter(Boolean).join(' · ') || '—'}</b></div>` : `<div class="row"><span class="sub">??? ยังไม่เคยได้</span><b></b></div>` }).join('');
 }
-$('bInfo').onclick = () => sheet('สมุดมอสและวิธีเลี้ยง', album() + '<hr>' + Object.keys(CARDS).filter(k => !k.startsWith('sp_') || S.had[k.slice(3)]).map(k => `<p><b>${CARDS[k][0]}</b><br>${CARDS[k][1]}</p>`).join(''));
+$('bInfo').onclick = () => sheet('สมุดมอสและวิธีเลี้ยง', album() + (S.mari ? `<div class="row"><span>มาริโมะ <span class="sub">Aegagropila</span></span><b>${S.mari.balls.length} ลูก</b></div>` : '') + '<hr>' + Object.keys(CARDS).filter(k => !k.startsWith('sp_') || S.had[k.slice(3)]).map(k => `<p><b>${CARDS[k][0]}</b><br>${CARDS[k][1]}</p>`).join(''));
 
 /* ---------- ลูป ---------- */
 const resize = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .7 ? 40 : 30; cam.updateProjectionMatrix() };
 addEventListener('resize', resize); resize();
 let prev = performance.now(), simAcc = 0, prevCond = {};
 function tick() {
-  G.catchUp(S, now()); if (G.unlockTank(S)) { save(); go('tank'); card('tank') } if (cur === 'tank' && !S.tank) cur = 'jar'; syncRocks(); hud(); lightForHour();
+  G.catchUp(S, now()); if (G.unlockTank(S)) { save(); go('tank'); card('tank') } if (G.unlockMari(S)) { save(); go('mari'); card('mari') } syncMari(); if (cur === 'tank' && !S.tank) cur = 'jar'; syncRocks(); hud(); lightForHour();
   for (const r of S.rocks) { const c = G.condOf(r, G.moistOf(S, r)); if (c !== prevCond[r.id]) { if (c === 'dormant') card('dormant'); if (c === 'soggy') card('soggy'); prevCond[r.id] = c } }
 }
 R.setAnimationLoop(t => {
@@ -287,4 +326,4 @@ setInterval(save, 30000);
 tick(); card('start'); setTimeout(() => card('light'), 200);
 
 /* hook ทดสอบ */
-window.__moss = { S: () => S, G, spot: k => { G.setSpot(S, k); dirty = true; tick() }, rock: (id, o) => { Object.assign(S.rocks.find(x => x.id === id), o); dirty = true; tick() }, skip: h => { skip += h; tick() }, spray: sec => { G.spray(S, sec); tick() }, place: c => { placeRock(c === 'tank' ? 'tank' : 'jar'); stopArrange() }, go: c => go(c), moveTo: (id, c) => { const ok = G.moveTo(S, id, c); syncRocks(); save(); return ok }, arrange: id => startArrange(id), done: () => stopArrange(), move: (id, x, z) => { const ok = G.moveRock(S, id, x, z); syncRocks(); save(); return ok }, rot: d => rotate(d), scr: id => { const r = S.rocks.find(o => o.id === id), v = new THREE.Vector3(offX(r) + r.x, TOP + .15, r.z).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }, view: (y, p, d) => { yaw = y; pitch = p; if (d) dist = d }, tapRock: id => openRock(id), reset: () => { localStorage.removeItem(KEY); location.reload() } };
+window.__moss = { S: () => S, G, spot: k => { G.setSpot(S, k); dirty = true; tick() }, rock: (id, o) => { Object.assign(S.rocks.find(x => x.id === id), o); dirty = true; tick() }, skip: h => { skip += h; tick() }, spray: sec => { G.spray(S, sec); tick() }, place: c => { placeRock(c === 'tank' || G.TANK_ONLY[G.nextKind(S)] ? 'tank' : 'jar'); stopArrange() }, go: c => go(c), mari: () => S.mari, tapMari: () => openMari(), moveTo: (id, c) => { const ok = G.moveTo(S, id, c); syncRocks(); save(); return ok }, arrange: id => startArrange(id), done: () => stopArrange(), move: (id, x, z) => { const ok = G.moveRock(S, id, x, z); syncRocks(); save(); return ok }, rot: d => rotate(d), scr: id => { const r = S.rocks.find(o => o.id === id), v = new THREE.Vector3(offX(r) + r.x, TOP + .15, r.z).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }, view: (y, p, d) => { yaw = y; pitch = p; if (d) dist = d }, tapRock: id => openRock(id), reset: () => { localStorage.removeItem(KEY); location.reload() } };

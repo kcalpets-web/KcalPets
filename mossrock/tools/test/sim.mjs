@@ -97,3 +97,15 @@ ok(growOn('log', 'polytrichum') < growOn('lava', 'polytrichum') * .7, 'มอส
   for (let d = 1; d <= 3; d++) ok(G.soak(r, T + d * 21 * G.H), 'แช่ครั้งที่ ' + (d + 1)); ok(r.lime === 0 && !G.soak(r, T + 200 * G.H), 'แช่ครบ 4 ครั้ง ด่างหมด');
   for (let h = 0; h < 48; h++) { if (S.moist < .5) S.moist = .7; G.step(S, 1, T + 100 * G.H + h * G.H) } ok(r.g > 0, 'ล้างด่างแล้ว มอสเริ่มโต'); }
 { const S = G.newSave(t0); S.tank = { moist: .7, lid: true, stale: 0 }; ok(!G.fits(S, 0, 0, 'taiko', -1, 'jar') && G.fits(S, 0, 0, 'taiko', -1, 'tank'), 'สะพานโค้งใส่ได้แค่ในตู้'); }
+// v0.8 มาริโมะ
+{ const S = G.newSave(t0); S.got = 2; ok(!G.unlockMari(S) && !S.mari, 'ยังไม่ได้มาริโมะก่อนได้ของ 3 ชิ้น'); S.got = 3; ok(G.unlockMari(S) && S.mari.balls.length === 2, 'ได้ของครบ 3 ชิ้น → ได้โหลมาริโมะ 2 ลูก');
+  const T = new Date(2026, 9, 1, 20).getTime(); for (let h = 0; h < 24 * 9; h++) G.step(S, 1, T + h * G.H);
+  ok(S.mari.clean < .4 && S.mari.clean > 0 && S.mari.balls[0].brown === 0, `9 วันไม่เปลี่ยนน้ำ: น้ำสะอาด ${Math.round(S.mari.clean * 100)}% ยังไม่น้ำตาล`);
+  ok(S.mari.balls[0].flat === 1, 'ไม่กลิ้ง 9 วัน → ก้นแบน'); G.roll(S, T); ok(S.mari.balls.every(b => b.flat === 0), 'กลิ้งแล้วกลมคืน');
+  for (let h = 0; h < 24 * 6; h++) G.step(S, 1, T + (240 + h) * G.H); ok(S.mari.balls[0].brown > .5, `น้ำสกปรกนาน → จุดน้ำตาล ${S.mari.balls[0].brown.toFixed(2)}`);
+  G.changeWater(S, T); const b0 = S.mari.balls[0].brown; for (let h = 0; h < 48; h++) G.step(S, 1, T + (400 + h) * G.H); ok(S.mari.clean > .8 && S.mari.balls[0].brown < b0, 'เปลี่ยนน้ำแล้ว จุดน้ำตาลค่อย ๆ จาง'); }
+{ const S = G.newSave(t0); S.got = 3; G.unlockMari(S); S.spot = 'window'; const noon = new Date(2026, 9, 1, 10).getTime(); for (let h = 0; h < 5; h++) G.step(S, 1, noon + h * G.H);
+  ok(S.mari.balls[0].pale > .15 && S.mari.balls[0].brown > .1, `แดดตรงริมหน้าต่าง → ซีด ${S.mari.balls[0].pale.toFixed(2)} น้ำตาล ${S.mari.balls[0].brown.toFixed(2)}`); }
+{ const a = G.newSave(t0), b = G.newSave(t0); a.got = b.got = 3; G.unlockMari(a); G.unlockMari(b); const apr = new Date(2026, 3, 1).getTime(), oct = new Date(2026, 9, 1).getTime();
+  for (let h = 0; h < 24 * 5; h++) { G.step(a, 1, apr + h * G.H); G.step(b, 1, oct + h * G.H) } ok(a.mari.clean < b.mari.clean, 'หน้าร้อนน้ำสกปรกเร็วกว่า'); }
+{ const old = G.fixSave({ ...G.newSave(t0), mari: undefined }); ok(old.mari === null, 'เซฟเก่า: ยังไม่มีมาริโมะ'); }
