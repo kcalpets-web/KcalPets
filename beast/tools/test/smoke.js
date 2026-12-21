@@ -15,7 +15,7 @@ const out = process.argv[2] || '/tmp', lang = process.argv[3] || 'th';
   await shot('1-egg'); await thai();
   for (let i = 0; i < 6; i++) { await p.click('#cv'); await p.waitForTimeout(120) }
   await p.waitForTimeout(1200); await shot('2-hatched'); await thai();
-  ok(await p.evaluate(() => __bw.S.stage) === 1, 'ฟักแล้ว ขั้น 1');
+  ok(await p.evaluate(() => __bw.S.stage) === 1, 'ฟักแล้ว ขั้น 1'); ok(await p.evaluate(() => { const f = __bw.S.form; return f.horns.length <= 6 && f.eyes >= 1 && f.eyes <= 8 }), 'สุ่มเขา 0–6 ตา 1–8');
   await closeModal();
   const feedN = async (ids) => { for (const id of ids) { await p.evaluate(() => __bw.emptyBelly()); await p.click(`[data-f="${id}"]`); await p.waitForTimeout(1400) } };
   await feedN(['w_red', 'w_red', 'w_blue']); await shot('3-feeding-worms'); await thai();
@@ -31,18 +31,19 @@ const out = process.argv[2] || '/tmp', lang = process.argv[3] || 'th';
   await thai();
   await p.click('#bEvo'); await p.waitForTimeout(2600); await shot('7-evo3'); await thai();
   ok(await p.evaluate(() => __bw.S.size) === 'l', 'อาหารหนัก → ตัวใหญ่');
-  await p.click('#mOk'); await p.waitForTimeout(300); await shot('8-weapons'); await thai();
-  await p.click('[data-w="sword"]'); await p.waitForTimeout(800); await shot('9-final'); await thai();
+  await closeModal(); await p.waitForTimeout(800); await shot('9-final'); await thai();
   await p.click('#bStat'); await shot('10-stats'); await thai(); await p.click('#mX');
-  // ทุกอาวุธ × ทุกขนาด (ภาพรวม)
-  const sheet = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 80 * 5 * 2; c.height = 80 * 3 * 2; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#78bb5c'; g.fillRect(0, 0, c.width, c.height);
-    const ws = ['dagger', 'bow', 'spear', 'sword', 'staff'], zs = ['s', 'm', 'l'], tr = [['horn', 'fangs'], ['wings'], ['flame', 'stripes'], ['mane'], ['longears', 'star']], cols = ['red', 'blue', 'green', 'orange', 'white'];
-    zs.forEach((z, j) => ws.forEach((w, i) => { const st = Object.assign(__bw.fresh(), { stage: 4, size: z, weapon: w, traits: tr[i], eye: cols[(i + j) % 5], body: cols[(i + 2 * j + 1) % 5], belly2: cols[(i + 3) % 5] }); g.drawImage(__bw.drawBeast(__bw.beastLook(st), {}), i * 160, j * 160, 160, 160) }));
+  // รูปร่างสุ่ม 18 แบบ (ภาพรวม)
+  const sheet = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 160 * 6; c.height = 160 * 3; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#78bb5c'; g.fillRect(0, 0, c.width, c.height);
+    const cols = Object.keys(__bw.COLORS);
+    for (let i = 0; i < 18; i++) { const st = Object.assign(__bw.fresh(), { stage: 4, size: ['s', 'm', 'l'][i % 3], form: __bw.rollForm(), eye: cols[i * 3 % 8], body: cols[(i * 5 + 1) % 8], belly2: cols[(i + 4) % 8] }); g.drawImage(__bw.drawBeast(__bw.beastLook(st), {}), (i % 6) * 160, Math.floor(i / 6) * 160, 160, 160) }
     return c.toDataURL() });
   require('fs').writeFileSync(`${out}/${lang}-11-sheet.png`, Buffer.from(sheet.split(',')[1], 'base64'));
+  // ทุกจำนวนตา 1–8 × เขา 0–6 วาดได้ไม่ error
+  ok(await p.evaluate(() => { for (let e = 1; e <= 8; e++) for (let h = 0; h <= 6; h++) __bw.drawBeast(__bw.beastLook(Object.assign(__bw.fresh(), { stage: 4, size: 'l', form: { horns: Array(h).fill(2), hc: 0, eyes: e } })), {}); return true }), 'วาดได้ครบ ตา 1–8 × เขา 0–6');
   // เซฟ/โหลด
   await p.reload(); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => __bw.S.weapon) === 'sword', 'โหลดเซฟแล้วยังเป็นดาบ+โล่');
+  ok(await p.evaluate(() => __bw.S.stage === 4 && __bw.S.size === 'l' && !!__bw.S.form), 'โหลดเซฟแล้วยังเป็นร่างสุดท้าย');
   ok(errs.length === 0, 'ไม่มี error ' + errs.join(' | '));
   await b.close(); process.exit(fail ? 1 : 0);
 })();

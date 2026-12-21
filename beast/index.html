@@ -55,11 +55,6 @@ header .st{font-size:12px;opacity:.75}
 #mbox .row{display:flex;gap:8px;margin-top:12px}
 #mbox .row .btn{flex:1}
 #mbox input{width:100%;font:inherit;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid #57496c;background:#1d1a24;color:#f4ecdc;margin-top:6px}
-.wp{display:flex;gap:10px;align-items:center;background:#2c2638;border:2px solid #4a3f5c;border-radius:12px;padding:8px;margin-top:8px;cursor:pointer;width:100%;color:inherit;font:inherit;text-align:left}
-.wp.rec{border-color:#f2a650}
-.wp img{width:64px;height:64px;image-rendering:pixelated;flex:none;background:#1d1a24;border-radius:8px}
-.wp b{display:block;font-size:15px}
-.wp span{font-size:12px;opacity:.85}
 .stat{display:grid;grid-template-columns:70px 1fr 44px;gap:6px;align-items:center;font-size:13px;margin:4px 0}
 .stat .bar{height:10px;background:#1d1a24;border-radius:6px;overflow:hidden}
 .stat .bar b{display:block;height:100%;background:#7fc06a}
@@ -85,7 +80,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.1.0';
+const VER='0.2.0';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -118,26 +113,15 @@ const STATN={hp:['พลังชีวิต','HP'],atk:['โจมตี','ATK
 const statName=k=>L(STATN[k][0],STATN[k][1]);
 const bonTxt=b=>Object.keys(b).map(k=>statName(k)+' +'+b[k]+(k==='crit'?'%':'')).join(' · ');
 
-/* ===== ลักษณะพิเศษ (สุ่มตอนฟัก) ===== */
-const TRAITS={
-  horn:{th:'เขาเดียว',en:'Unicorn Horn',bon:{atk:5},w:10},
-  wings:{th:'ปีกจิ๋ว',en:'Tiny Wings',bon:{spd:5},w:8},
-  flame:{th:'หางเปลวไฟ',en:'Flame Tail',bon:{mag:5},w:8},
-  stripes:{th:'ลายพาดกลอน',en:'Tiger Stripes',bon:{crit:5},w:12},
-  mane:{th:'แผงคอฟู',en:'Fluffy Mane',bon:{def:5},w:12},
-  fangs:{th:'เขี้ยวยาว',en:'Long Fangs',bon:{atk:3,crit:3},w:12},
-  longears:{th:'หูยาว',en:'Long Ears',bon:{spd:3,mag:3},w:12},
-  star:{th:'อัญมณีหน้าผาก',en:'Brow Gem',bon:{hp:4,atk:2,def:2,spd:2,mag:2},w:4},
-};
-function rollTraits(){
-  const n=Math.random()<.25?2:1, out=[];
-  while(out.length<n){
-    const keys=Object.keys(TRAITS).filter(k=>!out.includes(k)&&!(k==='horn'&&out.includes('star'))&&!(k==='star'&&out.includes('horn')));
-    let r=Math.random()*keys.reduce((s,k)=>s+TRAITS[k].w,0);
-    for(const k of keys){r-=TRAITS[k].w;if(r<=0){out.push(k);break}}
-  }
-  return out;
-}
+/* ===== รูปร่าง (สุ่มตอนฟัก): เขา 0–6 อัน ขนาดคละ · ตา 1–8 ดวง ===== */
+const HORNC=[{c:'#f3e6c0',th:'งาช้าง',en:'Ivory'},{c:'#e8c25a',th:'ทอง',en:'Gold'},{c:'#5a4a66',th:'นิล',en:'Onyx'},{c:'#f08a7a',th:'ปะการัง',en:'Coral'},{c:'#9ad8f0',th:'คริสตัล',en:'Crystal'}];
+const HSIZE=[{th:'เล็ก',en:'small',atk:2},{th:'กลาง',en:'medium',atk:3},{th:'ใหญ่',en:'large',atk:5}];
+function rollForm(){const n=Math.floor(Math.random()*7),horns=[];for(let i=0;i<n;i++)horns.push(Math.floor(Math.random()*3));
+  return {horns,hc:Math.floor(Math.random()*HORNC.length),eyes:1+Math.floor(Math.random()*8)}}
+function formBon(f){const b={};const add=(k,v)=>{if(v)b[k]=(b[k]||0)+v};
+  f.horns.forEach(z=>add('atk',HSIZE[z].atk));if(!f.horns.length)add('def',6);add('mag',f.eyes);add('crit',f.eyes);return b}
+function formTxt(f){const h=f.horns.length?L(`เขา${HORNC[f.hc].th} ${f.horns.length} อัน (${f.horns.map(z=>HSIZE[z].th).join(' ')})`,`${f.horns.length} ${HORNC[f.hc].en.toLowerCase()} horn${f.horns.length>1?'s':''} (${f.horns.map(z=>HSIZE[z].en).join(', ')})`):L('ไม่มีเขา','No horns');
+  return [h,L(`ตา ${f.eyes} ดวง`,`${f.eyes} eye${f.eyes>1?'s':''}`)]}
 
 /* ===== อาหาร ===== */
 const WORMS=CKEYS.map(k=>({id:'w_'+k,col:k,th:'หนอน'+COLORS[k].th,en:COLORS[k].en+' Worm',icon:'worm',gain:{hp:2,spd:1}}));
@@ -186,24 +170,15 @@ const FOODS=[
 ].map(([cat,id,th,en,icon,w,c])=>({cat,id,th,en,icon,w,c,gain:CATS[cat].gain}));
 const ALLFOOD={};[...WORMS,...FRUITS,...FOODS].forEach(f=>ALLFOOD[f.id]=f);
 
-/* ===== อาวุธ ===== */
-const WEAPONS={
-  dagger:{th:'มีดสั้น',en:'Daggers',m:{hp:.85,atk:1.1,def:.8,spd:1.45,mag:.7},crit:15,dth:'คล่องแคล่ว ตีเร็ว ติดคริติคอลบ่อย',den:'Nimble, fast strikes, frequent crits'},
-  bow:{th:'ธนู',en:'Bow',m:{hp:.9,atk:1.2,def:.8,spd:1.25,mag:.8},crit:8,dth:'ยิงไกล โจมตีก่อน แม่นยำ',den:'Long range, strikes first, precise'},
-  spear:{th:'หอก',en:'Spear',m:{hp:1.1,atk:1.35,def:1,spd:1,mag:.6},crit:3,dth:'แทงทะลุ พลังโจมตีสูง',den:'Piercing thrusts, high attack'},
-  sword:{th:'ดาบ+โล่',en:'Sword & Shield',m:{hp:1.2,atk:1.1,def:1.4,spd:.85,mag:.6},crit:0,dth:'ทนทาน ป้องกันแน่น ยืนแนวหน้า',den:'Sturdy, strong defense, frontline'},
-  staff:{th:'คทา',en:'Staff',m:{hp:.9,atk:.6,def:.9,spd:1,mag:1.6},crit:3,dth:'ร่ายเวทแรง โจมตีจากระยะไกล',den:'Powerful magic from afar'},
-};
-const WKEYS=Object.keys(WEAPONS);
+/* ===== ขนาดตัว ===== */
 const SIZES={s:{th:'เล็ก',en:'Small',k:.85,m:{hp:.85,spd:1.3}},m:{th:'กลาง',en:'Medium',k:1,m:{}},l:{th:'ใหญ่',en:'Large',k:1.15,m:{hp:1.3,atk:1.15,spd:.8}}};
-const REC={s:['dagger','bow'],m:['spear','staff'],l:['sword']};
-const STAGEN=[['ไข่ลึกลับ','Mystery Egg'],['ลูกอสูร','Beast Cub'],['อสูรน้อย','Young Beast'],['อสูรหนุ่ม','Beast Adept'],['นักรบอสูร','Beast Warrior']];
+const STAGEN=[['ไข่ลึกลับ','Mystery Egg'],['ลูกอสูร','Beast Cub'],['อสูรน้อย','Young Beast'],['อสูรหนุ่ม','Beast Adept'],['อสูรเต็มวัย','Grown Beast']];
 const NAMES=['ทองดี','ฟ้าใส','ดำรง','เพลิง','ลมกรด','สายฟ้า','ขุนศึก','มะลิ','ภูผา','วายุ'];
 const NAMES_EN=['Ember','Rex','Nova','Fang','Storm','Biscuit','Pepper','Atlas','Kiko','Rune'];
 
 /* ===== เซฟ ===== */
-function fresh(lang){return {v:1,lang:lang||'th',stage:0,taps:0,traits:[],name:'',fed:[{},{},{},{}],cnt:[0,0,0,0],gain:{},belly:0,bellyT:Date.now(),eye:null,eye2:null,body:null,belly2:null,size:null,weapon:null,born:0,seed:Math.random()*1e9|0}}
-function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1)return s}catch(e){}return fresh(/^th/.test(navigator.language||'th')?'th':'en')}
+function fresh(lang){return {v:1,lang:lang||'th',stage:0,taps:0,form:null,name:'',fed:[{},{},{},{}],cnt:[0,0,0,0],gain:{},belly:0,bellyT:Date.now(),eye:null,eye2:null,body:null,belly2:null,size:null,born:0,seed:Math.random()*1e9|0}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1){if(s.stage>0&&!s.form)s.form=rollForm();return s}}catch(e){}return fresh(/^th/.test(navigator.language||'th')?'th':'en')}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 S=load();
 function digest(){
@@ -247,70 +222,60 @@ function beastLook(st){
   st=st||S;
   const stage=st.stage;
   const k=stage>=4?SIZES[st.size||'m'].k:[.7,.7,.8,.92][stage];
-  return {k,traits:st.traits||[],
-    eye:st.eye?COLORS[st.eye].c:'#3b3445',eye2:st.eye2?COLORS[st.eye2].c:null,
-    body:st.body?COLORS[st.body].c:'#d8d0c0',belly:st.belly2?lt(COLORS[st.belly2].c,.35):(st.body?lt(COLORS[st.body].c,.45):'#f3eee2'),
-    weapon:stage>=4?st.weapon:null,size:st.size};
+  return {k,form:st.form||{horns:[],hc:0,eyes:2},
+    eye:st.eye?COLORS[st.eye].c:'#7a7288',eye2:st.eye2?COLORS[st.eye2].c:null,
+    body:st.body?COLORS[st.body].c:'#ddd6c8',belly:st.belly2?lt(COLORS[st.belly2].c,.35):(st.body?lt(COLORS[st.body].c,.45):'#f5f1e8'),size:st.size};
 }
+// ตำแหน่งตา [x,y,รัศมี] ตามจำนวนดวง (พิกัดสัมพัทธ์ · กลางตัว 0,-15)
+const EYEPOS=[null,
+  [[0,-19,6]],
+  [[-5.5,-18,4.4],[5.5,-18,4.4]],
+  [[-6,-16.5,3.8],[6,-16.5,3.8],[0,-24,3.2]],
+  [[-6.5,-16.5,3.5],[6.5,-16.5,3.5],[-3.2,-24,2.8],[3.2,-24,2.8]],
+  [[-5.5,-16.5,3.4],[5.5,-16.5,3.4],[0,-22.5,2.8],[-9.6,-22.5,2.3],[9.6,-22.5,2.3]],
+  [[-5.5,-16,3.2],[5.5,-16,3.2],[-3.6,-23,2.7],[3.6,-23,2.7],[-10.2,-19.5,2.1],[10.2,-19.5,2.1]],
+  [[-5.5,-16,3.1],[5.5,-16,3.1],[-3.8,-22.6,2.6],[3.8,-22.6,2.6],[-10.2,-18.8,2.1],[10.2,-18.8,2.1],[0,-27.4,2.1]],
+  [[-5,-16,3],[5,-16,3],[-10.6,-18,2.2],[10.6,-18,2.2],[-4,-22.8,2.5],[4,-22.8,2.5],[-8.4,-25,1.9],[8.4,-25,1.9]],
+];
 function drawBeast(look,o={}){
   const G=new Grid(80,80),ox=40,oy=72,k=look.k,P=pen(G,ox,oy,k);
-  const B=look.body,BL=look.belly,T=look.traits,has=t=>T.includes(t);
-  const furDark=dk(B,.3);
-  const wpn=o.noWeapon?null:look.weapon;
-  // อาวุธด้านหลัง
-  if(wpn==='spear'){P.line(12,4,12,-46,'#7a4a2a',2);P.poly([[10,-45],[12,-53],[14,-45]],'#d8e2ea');P.px(12,-50,'#ffffff');P.ell(12,-43,2,1.2,'#d8443a')}
-  if(wpn==='staff'){P.line(12,4,12,-36,'#8a5a32',2);P.ell(12,-39,3.4,3.4,'#5a3a9a');P.ell(12,-39,2.4,2.4,'#a070f0');P.px(11,-40,'#ffffff')}
-  // ปีก
-  if(has('wings')){const wc=lt(B,.55);P.poly([[-5,-17],[-17,-25],[-19,-17],[-13,-11]],dk(wc,.12));P.poly([[-6,-17],[-16,-23],[-17,-17]],wc);
-    P.poly([[5,-17],[17,-25],[19,-17],[13,-11]],dk(wc,.12));P.poly([[6,-17],[16,-23],[17,-17]],wc)}
-  // หาง
-  P.shell(9,-5,4.5,2.6,B);P.shell(13,-8,3.2,2.6,B);P.shell(15,-12,2.4,3,B);
-  if(has('flame')){P.ell(15,-16,2.8,3.2,'#f08c33');P.ell(15,-17,1.8,2.2,'#f8d24a');P.ell(16,-20,1,1.6,'#f08c33')}
-  else P.ell(15,-14,1.8,1.6,BL);
-  // ขา
-  P.shell(-4.5,-3,3.4,3.4,B);P.shell(4.5,-3,3.4,3.4,B);
-  P.ell(-4.5,-.6,3,1.2,BL);P.ell(4.5,-.6,3,1.2,BL);
-  // ตัว
-  P.shell(0,-11,8.5,8,B);P.ell(0,-9.5,5,5.5,BL);
-  if(has('stripes')){[[-7,-13],[-7.5,-9],[7,-13],[7.5,-9]].forEach(([x,y])=>P.line(x,y,x+(x<0?2:-2),y,furDark,1))}
-  // แผงคอ
-  if(has('mane')){const mc=dk(B,.15);for(let a=0;a<10;a++){const t=Math.PI*(.95+a*.11);P.ell(Math.cos(t)*10,-18+Math.sin(t)*-3.5+3,3.2,3.2,mc)}P.ell(0,-17,9,3,mc)}
+  const B=look.body,BL=look.belly,F=look.form,SH=dk(B,.26);
+  const fluff=(cx,cy,rx,ry,c,b)=>{P.ell(cx,cy,rx,ry,c);const n=Math.max(10,Math.round((rx+ry)*1.1));for(let i=0;i<n;i++){const a=i/n*Math.PI*2;P.ell(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,b,b,c)}};
+  // หาง (ปอมขนด้านหลัง)
+  fluff(12,-5,3.2,3,SH,1.6);fluff(11.6,-5.5,2.7,2.5,B,1.4);
+  // เขา (วาดก่อนตัว ฐานจมในขน)
+  const n=F.horns.length,HC=HORNC[F.hc].c,sp=n<=1?0:Math.min(72,13*(n-1)+8);
+  F.horns.forEach((z,i)=>{const a=(-90+(n<=1?0:-sp+2*sp*i/(n-1)))*Math.PI/180;const dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;
+    const L=[4.5,7.5,11][z],w=[2.8,3.6,4.6][z],bend=(dx>=0?1:-1)*L*.28,R=11.5;
+    const bx=dx*R,by=-15+dy*R*1.0;
+    const pt=(t,side)=>[bx+dx*L*t+px*(w/2)*side*(1-t)+bend*t*t,by+dy*L*t+py*(w/2)*side*(1-t)];
+    const pts=[pt(-.25,-1),pt(.35,-1),pt(.7,-1),pt(1,0),pt(.7,1),pt(.35,1),pt(-.25,1)];
+    P.poly(pts,HC);P.poly([pt(-.25,1),pt(.35,1),pt(.7,1),pt(1,0),pt(.7,.4),pt(.35,.4),pt(-.25,.4)],dk(HC,.22));
+    if(z===2){const[r1x,r1y]=pt(.3,0),[r2x,r2y]=pt(.55,0);P.line(r1x-px*1.6,r1y-py*1.6,r1x+px*1.6,r1y+py*1.6,dk(HC,.3));P.line(r2x-px*1.2,r2y-py*1.2,r2x+px*1.2,r2y+py*1.2,dk(HC,.3))}
+    const[hx,hy2]=pt(.45,-.6);P.px(hx,hy2,lt(HC,.5))});
+  // เท้า
+  P.shell(-5.5,-2,3.6,2.4,dk(B,.08));P.shell(5.5,-2,3.6,2.4,dk(B,.08));
+  // ตัว (ขนปุย)
+  fluff(.6,-14.4,12.6,12.6,SH,2.3);fluff(0,-15.2,12,12,B,2.1);
+  P.ell(-5,-24,4.2,2.6,lt(B,.22));P.ell(-6.5,-25,1.6,1,lt(B,.45));
+  fluff(0,-8.2,6.6,5.4,BL,1.5);
   // แขน
-  const armY=o.cheer?-16:-11;
-  P.shell(-9,armY,2.6,4,B);P.shell(9,armY,2.6,4,B);
-  // ดาบ โล่ มีด ธนู (ด้านหน้า)
-  if(wpn==='sword'){P.line(11,-9,11,-29,'#cfd8e2',2);P.line(12,-10,12,-28,'#f4f8fb',1);P.poly([[10,-31],[11.5,-34],[13,-31]],'#cfd8e2');
-    P.line(8,-9,15,-9,'#d8a63a',1);P.line(11,-8,11,-5,'#6a3a22',2);
-    P.ell(-11,-10,5.4,6.4,'#8a5a32');P.ell(-11,-10,4.2,5.2,'#b07a44');P.ell(-11,-10,1.8,2.2,'#d8a63a')}
-  if(wpn==='dagger'){P.line(11,-9,11,-17,'#dfe6ee',2);P.px(11,-18,'#dfe6ee');P.line(9,-8,13,-8,'#d8a63a',1);
-    P.line(-11,-9,-11,-17,'#dfe6ee',2);P.px(-11,-18,'#dfe6ee');P.line(-13,-8,-9,-8,'#d8a63a',1)}
-  if(wpn==='bow'){for(let a=-1.25;a<=1.25;a+=.04){P.px(-12-Math.cos(a)*5,-12+Math.sin(a)*13,'#8a5a32');P.px(-12.8-Math.cos(a)*5,-12+Math.sin(a)*13,'#6a3a22')}
-    P.line(-12,-24,-12,0,'#f4ecdc',1);P.line(-12,-12,8,-12,'#c09a6a',1);P.poly([[8,-13.5],[11,-12],[8,-10.5]],'#dfe6ee')}
-  // หัว
-  const hy=-27;
-  // หู
-  const ear=has('longears')?-49:-42;
-  P.poly([[-10,hy-4],[-11,ear],[-3,hy-7]],dk(B,.12));P.poly([[10,hy-4],[11,ear],[3,hy-7]],dk(B,.12));
-  P.poly([[-8.6,hy-5],[-9.6,ear+5],[-5,hy-7]],lt(BL,.1));P.poly([[8.6,hy-5],[9.6,ear+5],[5,hy-7]],lt(BL,.1));
-  P.shell(0,hy,11,9,B);
-  P.ell(0,hy+4.5,4.4,3,BL);
-  if(has('stripes')){P.line(0,hy-8,0,hy-6,furDark);P.line(-3.5,hy-7.5,-3,hy-5.5,furDark);P.line(3.5,hy-7.5,3,hy-5.5,furDark);P.line(-10,hy,-8,hy,furDark);P.line(10,hy,8,hy,furDark)}
-  if(has('horn')){P.poly([[-1.8,hy-7.4],[0,hy-15],[1.8,hy-7.4]],'#f3e6c0');P.line(0,hy-13,0,hy-9,'#fff8e4')}
-  if(has('star')){const[sx,sy]=P.at(0,hy-5);P.rawpx(sx,sy-1,'#7fe0ff');P.rawpx(sx-1,sy,'#7fe0ff');P.rawpx(sx+1,sy,'#7fe0ff');P.rawpx(sx,sy+1,'#3a9ad8');P.rawpx(sx,sy,'#ffffff')}
-  // ตา (ขนาดพิกเซลคงที่)
-  const eyes=[[-4.6,hy+.5,look.eye],[4.6,hy+.5,look.eye2||look.eye]];
-  for(const[ex,ey,ec]of eyes){const[x,y]=P.at(ex,ey);const X=Math.round(x)-1,Y=Math.round(y)-2;
-    if(o.blink||o.happy){for(let i=0;i<3;i++)G.set(X+i,Y+2,OUT);if(o.happy){G.set(X,Y+1,OUT);G.set(X+2,Y+1,OUT);G.set(X+1,Y+2,null);G.set(X+1,Y+1,OUT)}continue}
-    for(let yy=0;yy<4;yy++)for(let xx=0;xx<3;xx++)G.set(X+xx,Y+yy,ec);
-    G.set(X+1,Y+1,OUT);G.set(X+1,Y+2,OUT);G.set(X,Y,'#ffffff');G.set(X+2,Y+3,lt(ec,.4))}
-  // จมูก ปาก
-  const[nx,ny]=P.at(0,hy+3.2);const NX=Math.round(nx),NY=Math.round(ny);
-  G.set(NX-1,NY,'#3a2030');G.set(NX,NY,'#3a2030');G.set(NX+1,NY,'#3a2030');G.set(NX,NY+1,'#3a2030');
-  if(o.mouth){G.set(NX-1,NY+2,'#5a1a2a');G.set(NX,NY+2,'#5a1a2a');G.set(NX+1,NY+2,'#5a1a2a');G.set(NX-1,NY+3,'#e86a7a');G.set(NX,NY+3,'#e86a7a');G.set(NX+1,NY+3,'#5a1a2a')}
-  else{G.set(NX-1,NY+2,'#3a2030');G.set(NX+1,NY+2,'#3a2030')}
-  if(has('fangs')){G.set(NX-2,NY+3,'#ffffff');G.set(NX+2,NY+3,'#ffffff')}
-  // แก้ม
-  const[cx1,cy1]=P.at(-7,hy+4),[cx2,cy2]=P.at(7,hy+4);G.set(cx1,cy1,mix(B,'#ff7a8a',.45));G.set(cx1+1,cy1,mix(B,'#ff7a8a',.45));G.set(cx2,cy2,mix(B,'#ff7a8a',.45));G.set(cx2-1,cy2,mix(B,'#ff7a8a',.45));
+  const ay=o.cheer?-16:-11;
+  fluff(-12.4,ay,2.2,2.8,SH,1.2);fluff(-12,ay-.4,1.9,2.4,B,1.1);fluff(12.4,ay,2.2,2.8,SH,1.2);fluff(12,ay-.4,1.9,2.4,B,1.1);
+  // ตา
+  const kk=Math.max(k,.88);
+  EYEPOS[Math.min(8,Math.max(1,F.eyes))].forEach(([ex,ey,r],i)=>{
+    const[X,Y]=P.at(ex,ey),R=r*kk*1.15,ec=(look.eye2&&i%2)?look.eye2:look.eye;
+    const E=(rx,ry,c,dx=0,dy=0)=>{for(let y=Math.floor(Y+dy-ry-1);y<=Y+dy+ry+1;y++)for(let x=Math.floor(X+dx-rx-1);x<=X+dx+rx+1;x++){const a=(x+.5-X-dx)/rx,b=(y+.5-Y-dy)/ry;if(a*a+b*b<=1)G.set(x,y,c)}};
+    if(o.blink||o.happy){E(R*.9,R*.95,dk(B,.06));
+      for(let x=-Math.round(R*.9);x<=Math.round(R*.9);x++){const t=x/(R*.9),yy=o.happy?Math.round(-Math.sqrt(Math.max(0,1-t*t))*R*.45):0;G.set(X+x,Y+yy+.3,OUT)}return}
+    E(R*.95,R*1.08,OUT);E(R*.95-.9,R*1.08-.9,ec);E(R*.48,R*.55,'#1c1224',0,R*.12);
+    E(Math.max(.75,R*.3),Math.max(.75,R*.3),'#ffffff',-R*.32,-R*.36);if(R>2.4)G.set(X+R*.3,Y+R*.42,'#ffffff')});
+  // ปาก
+  const[mx,my]=P.at(0,-9.6);const MX=Math.round(mx),MY=Math.round(my);
+  if(o.mouth){for(let x=-1;x<=1;x++){G.set(MX+x,MY,'#4a1428');G.set(MX+x,MY+1,x?'#4a1428':'#e86a7a')}G.set(MX,MY+2,'#4a1428')}
+  else{G.set(MX-2,MY,OUT);G.set(MX-1,MY+1,OUT);G.set(MX,MY,OUT);G.set(MX+1,MY+1,OUT);G.set(MX+2,MY,OUT)}
+  const ck=mix(B,'#ff6a86',.5);[[-8.5,-11],[8.5,-11]].forEach(([x,y])=>{const[cx,cy]=P.at(x,y);G.set(cx-1,cy,ck);G.set(cx,cy,ck);G.set(cx+1,cy,ck)});
   G.outline(OUT);
   if(o.sil){for(let i=0;i<G.a.length;i++)if(G.a[i])G.a[i]='#ffffff'}
   return G.canvas();
@@ -441,7 +406,7 @@ function catsEaten(){return new Set(Object.keys(S.fed[3]).map(id=>ALLFOOD[id].ca
 function hintTxt(){
   const s=S.stage;
   if(s===0)return L('แตะไข่เบา ๆ เพื่อช่วยให้ฟัก','Tap the egg gently to help it hatch');
-  if(s===4)return S.weapon?L('นักรบพร้อมแล้ว! (ระบบต่อสู้มาในเวอร์ชันหน้า)','Your warrior is ready! (Battles coming next version)'):L('เลือกอาวุธประจำตัว','Choose a weapon');
+  if(s===4)return L('โตเต็มวัยแล้ว! แตะเพื่อลูบหัว','Fully grown! Tap to give it a pat');
   const n=S.cnt[s];
   if(n===0)return s===1?L('ป้อนหนอนสีต่าง ๆ — สีที่กินมากที่สุดจะกลายเป็นสีตา','Feed colorful worms — the most eaten color becomes the eye color')
     :s===2?L('ป้อนผลไม้ — สีที่กินมากสุดเป็นสีตัว อันดับสองเป็นสีท้อง','Feed fruit — top color becomes the body, second becomes the belly')
@@ -460,10 +425,9 @@ function render(){
   const b=$('belly');
   if(S.stage>0&&S.stage<4){b.style.display='';b.innerHTML=L('ท้อง','Belly')+' '+Array.from({length:STOMACH},(_,i)=>`<i class="${i<S.belly?'f':''}"></i>`).join('')}else b.style.display='none';
   // ลักษณะพิเศษ
-  let ch=S.traits.map(k=>`<span class="chip">✦ ${N(TRAITS[k])}</span>`);
+  let ch=S.form?formTxt(S.form).map(t=>`<span class="chip">✦ ${t}</span>`):[];
   if(S.eye)ch.push(`<span class="chip eye">${L('ตา','Eyes')} ${N(COLORS[S.eye])}${S.eye2?'/'+N(COLORS[S.eye2]):''}</span>`);
   if(S.body)ch.push(`<span class="chip eye">${L('ตัว','Body')} ${N(COLORS[S.body])}${S.belly2?' · '+L('ท้อง','belly')+N(COLORS[S.belly2]):''}</span>`);
-  if(S.weapon)ch.push(`<span class="chip eye">${N(WEAPONS[S.weapon])}</span>`);
   $('traits').innerHTML=ch.join('');
   // ความคืบหน้า
   const need=NEED[S.stage]||0,n=S.cnt[S.stage]||0;
@@ -478,8 +442,6 @@ function render(){
   // ปุ่ม
   let act='';
   if(ready)act=`<button class="btn go" id="bEvo">✦ ${L('แปลงร่างขั้นที่ ','Evolve to stage ')}${S.stage}!</button>`;
-  else if(S.stage===4&&!S.weapon)act=`<button class="btn go" id="bWpn">${L('เลือกอาวุธ','Choose weapon')}</button>`;
-  else if(S.stage===4)act=`<button class="btn" id="bWpn">${L('เปลี่ยนอาวุธ','Change weapon')}</button>`;
   $('act').innerHTML=act;
 }
 function feed(id){
@@ -512,50 +474,38 @@ function showEvo(st){
   let h=`<h2>✦ ${L(...STAGEN[st+1])}!</h2><canvas class="big" id="mbig" width="80" height="80"></canvas>`;
   if(st===1){const two=S.eye2;h+=`<p>${two?L(`ตาสองสี! ${COLORS[S.eye].th} กับ ${COLORS[S.eye2].th} (กินสองสีเท่ากัน)`,`Two-toned eyes! ${COLORS[S.eye].en} and ${COLORS[S.eye2].en} (tied colors)`):L(`ดวงตาสี${COLORS[S.eye].th}`,`${COLORS[S.eye].en} eyes`)}</p><p>${L('พรจากดวงตา','Eye blessing')}: ${bonTxt(eyeBon())}</p>`}
   if(st===2){h+=`<p>${L(`ขนสี${COLORS[S.body].th}`,`${COLORS[S.body].en} fur`)}${S.belly2?L(` · ท้องสี${COLORS[S.belly2].th}`,` · ${COLORS[S.belly2].en.toLowerCase()} belly`):''}</p>`}
-  if(st===3){const z=SIZES[S.size];h+=`<p>${L(`ตัว${z.th}!`,`${z.en} build!`)} ${S.size==='s'?L('ว่องไว','agile'):S.size==='l'?L('แข็งแรง ทนทาน','strong and tough'):L('สมดุล','balanced')}</p>`+(catsEaten()>=5?`<p>★ ${L('กินครบ 5 หมู่! ค่าพลังทุกอย่าง +3','All 5 food groups! All stats +3')}</p>`:'')+`<p>${L('ต่อไป: เลือกอาวุธประจำตัว','Next: choose a weapon')}</p>`}
-  h+=`<div class="row"><button class="btn go" id="mOk">${st===3?L('เลือกอาวุธ','Choose weapon'):L('เยี่ยม!','Great!')}</button></div>`;
+  if(st===3){const z=SIZES[S.size];h+=`<p>${L(`ตัว${z.th}!`,`${z.en} build!`)} ${S.size==='s'?L('ว่องไว','agile'):S.size==='l'?L('แข็งแรง ทนทาน','strong and tough'):L('สมดุล','balanced')}</p>`+(catsEaten()>=5?`<p>★ ${L('กินครบ 5 หมู่! ค่าพลังทุกอย่าง +3','All 5 food groups! All stats +3')}</p>`:'')}
+  h+=`<div class="row"><button class="btn go" id="mOk">${L('เยี่ยม!','Great!')}</button></div>`;
   modal(h);$('mbig').getContext('2d').drawImage(beastCanvas({happy:1}),0,0);
-  $('mOk').onclick=()=>{close();if(st===3)pickWeapon()};
+  $('mOk').onclick=close;
 }
 function eyeBon(){const b={};[S.eye,S.eye2].forEach(c=>{if(!c)return;for(const k in COLORS[c].bon)b[k]=(b[k]||0)+COLORS[c].bon[k]*(S.eye2?.5:1)});return b}
-function stats(wpn){
+function stats(){
   const base={hp:60,atk:10,def:10,spd:10,mag:10,crit:5};
   const add=(o,m=1)=>{for(const k in o)base[k]=(base[k]||0)+o[k]*m};
-  add(S.gain);S.traits.forEach(t=>add(TRAITS[t].bon));if(S.eye)add(eyeBon());
+  add(S.gain);if(S.form)add(formBon(S.form));if(S.eye)add(eyeBon());
   if(S.stage>=4&&catsEaten()>=5)add({hp:3,atk:3,def:3,spd:3,mag:3});
   if(S.size){const m=SIZES[S.size].m;for(const k in m)base[k]*=m[k]}
-  wpn=wpn===undefined?S.weapon:wpn;
-  if(wpn){const w=WEAPONS[wpn];for(const k in w.m)base[k]*=w.m[k];base.crit+=w.crit}
   for(const k in base)base[k]=Math.round(base[k]);return base;
 }
 function statHTML(s){const mx={hp:200,atk:60,def:60,spd:60,mag:60,crit:40};
   return Object.keys(mx).map(k=>`<div class="stat"><span>${statName(k)}</span><div class="bar"><b style="width:${Math.min(100,s[k]/mx[k]*100)}%"></b></div><b>${s[k]}${k==='crit'?'%':''}</b></div>`).join('')}
-function pickWeapon(){
-  const rec=REC[S.size]||[];
-  let h=`<h2>${L('เลือกอาวุธ','Choose a weapon')}</h2><p>${L(`ตัว${SIZES[S.size].th} เหมาะกับ: `,`${SIZES[S.size].en} build suits: `)}${rec.map(w=>N(WEAPONS[w])).join(', ')}</p>`;
-  for(const w of WKEYS){const s=stats(w);const look=Object.assign(beastLook(),{weapon:w});const url=drawBeast(look,{}).toDataURL();
-    h+=`<button class="wp ${rec.includes(w)?'rec':''}" data-w="${w}"><img src="${url}" alt=""><div><b>${N(WEAPONS[w])}${rec.includes(w)?' ★':''}</b><span>${L(WEAPONS[w].dth,WEAPONS[w].den)}</span><br><span>${statName('hp')} ${s.hp} · ${statName('atk')} ${s.atk} · ${statName('def')} ${s.def} · ${statName('spd')} ${s.spd} · ${statName('mag')} ${s.mag} · ${statName('crit')} ${s.crit}%</span></div></button>`}
-  if(S.weapon)h+=`<div class="row"><button class="btn" id="mX">${L('ย้อนกลับ','Back')}</button></div>`;
-  modal(h);
-  $('mbox').querySelectorAll('.wp').forEach(b=>b.onclick=()=>{S.weapon=b.dataset.w;save();close();render();anim.cheer=performance.now()+1500;burst(FEET[0],FEET[1]-40,'heart',4);say(L('พร้อมออกรบ!','Ready for battle!'));beep(700,.1)});
-  const x=$('mX');if(x)x.onclick=close;
-}
 function showStats(){
   const s=stats();
-  let h=`<h2>${S.name}</h2><canvas class="big" id="mbig" width="80" height="80"></canvas><p style="text-align:center;opacity:.8">${L(...STAGEN[S.stage])}${S.weapon?' · '+N(WEAPONS[S.weapon]):''}</p>${statHTML(s)}`;
-  if(S.traits.length)h+=`<p>${S.traits.map(t=>`✦ <b>${N(TRAITS[t])}</b>: ${bonTxt(TRAITS[t].bon)}`).join('<br>')}</p>`;
+  let h=`<h2>${S.name}</h2><canvas class="big" id="mbig" width="80" height="80"></canvas><p style="text-align:center;opacity:.8">${L(...STAGEN[S.stage])}</p>${statHTML(s)}`;
+  if(S.form)h+=`<p>✦ ${formTxt(S.form).join(' · ')}<br>${L('โบนัสรูปร่าง','Form bonus')}: ${bonTxt(formBon(S.form))}</p>`;
   if(S.eye)h+=`<p>${L('พรจากดวงตา','Eye blessing')}: ${bonTxt(eyeBon())}</p>`;
   h+=`<div class="row"><button class="btn" id="mX">${L('ปิด','Close')}</button></div>`;
   modal(h);$('mbig').getContext('2d').drawImage(beastCanvas({}),0,0);$('mX').onclick=close;
 }
 function hatch(){
-  S.traits=rollTraits();S.stage=1;S.born=Date.now();
+  S.form=rollForm();S.stage=1;S.born=Date.now();
   anim.trans={t0:performance.now()-1500,done:()=>{
     for(let i=0;i<14;i++)parts.push({x:FEET[0]+(Math.random()-.5)*18,y:FEET[1]-14-Math.random()*16,vx:(Math.random()-.5)*1.4,vy:-.6-Math.random()*.6,t0:performance.now(),life:900,kind:'shell'});
     render();anim.cheer=performance.now()+1500;beep(660,.1);setTimeout(()=>beep(990,.15),130);
     const def=S.lang==='en'?NAMES_EN[Math.random()*NAMES_EN.length|0]:NAMES[Math.random()*NAMES.length|0];
     modal(`<h2>${L('ฟักแล้ว!','Hatched!')}</h2><canvas class="big" id="mbig" width="80" height="80"></canvas>
-      <p>${L('ลักษณะพิเศษ','Special traits')}:</p><p>${S.traits.map(t=>`✦ <b>${N(TRAITS[t])}</b> — ${bonTxt(TRAITS[t].bon)}`).join('<br>')}</p>
+      <p>${L('ลักษณะพิเศษ','Special traits')}:</p><p>✦ ${formTxt(S.form).join('<br>✦ ')}<br>${bonTxt(formBon(S.form))}</p>
       <p>${L('ตั้งชื่อให้น้อง','Name your beast')}</p><input id="mName" maxlength="14" value="${def}">
       <div class="row"><button class="btn go" id="mOk">${L('ตกลง','OK')}</button></div>`);
     $('mbig').getContext('2d').drawImage(beastCanvas({happy:1}),0,0);
@@ -587,7 +537,7 @@ cv.addEventListener('pointerdown',()=>{
 });
 $('foods').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)feed(b.dataset.f)});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
-$('act').addEventListener('click',e=>{if(e.target.id==='bEvo')evolve();if(e.target.id==='bWpn')pickWeapon()});
+$('act').addEventListener('click',e=>{if(e.target.id==='bEvo')evolve();});
 $('bLang').onclick=()=>{S.lang=S.lang==='th'?'en':'th';save();render()};
 $('bStat').onclick=showStats;
 $('bMenu').onclick=menu;
@@ -595,10 +545,10 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&S.stage>0&&!$(
 setInterval(()=>{const b=S.belly;digest();if(b!==S.belly)render()},1000);
 
 /* ===== hook ทดสอบ ===== */
-window.__bw={get S(){return S},set S(v){S=v;save();render()},fresh,render,feed,evolve,hatch,stats,drawBeast,beastLook,WEAPONS,TRAITS,COLORS,FOODS,WORMS,FRUITS,
+window.__bw={get S(){return S},set S(v){S=v;save();render()},fresh,render,feed,evolve,hatch,stats,drawBeast,beastLook,rollForm,COLORS,FOODS,WORMS,FRUITS,
   emptyBelly(){S.belly=0;save();render()},
   iconPNG(sz){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#3a3248';g.fillRect(0,0,sz,sz);
-    const b=drawBeast(beastLook(),{});g.drawImage(b,10,12,60,62,sz*.02,sz*.02,sz*.96,sz*.96);return c.toDataURL()}};
+    const b=drawBeast(beastLook(),{});g.drawImage(b,8,8,64,64,sz*.02,sz*.02,sz*.96,sz*.96);return c.toDataURL()}};
 
 render();requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
