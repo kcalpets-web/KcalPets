@@ -92,7 +92,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.3.0';
+const VER='0.4.0';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -544,7 +544,7 @@ function menu(){
 
 /* ===== ต่อสู้ (อัตโนมัติ · สนามสี่เหลี่ยม · ปล่อยจากมุม สูงสุด 4 ตัว) ===== */
 const AW=200,AH=200,TEAM=['#f2a650','#e0524a','#4f8fe0','#9a62d6'];
-const HOMES=[[22,AH-10],[AW-22,48],[AW-22,AH-10],[22,48]];   // มุมของแต่ละตัว (ตำแหน่งเท้า) · 0 = น้องเรา
+const HOMES=[[22,AH-22],[AW-22,22],[AW-22,AH-22],[22,22]];   // มุมของแต่ละตัว (ตำแหน่งเท้า) · 0 = น้องเรา
 const REWARD=[0,40,90,150];
 const WILDN=[['ปุยป่า','Wild Puff'],['ขนฟูดุ','Grumpfur'],['ตาวาว','Glimmeye'],['เขาแหลม','Sharphorn'],['ก้อนขน','Furball'],['ปุยไฟ','Emberfluff']];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -558,7 +558,7 @@ function wildPower(){return .85+.03*Math.min(R.wins,15)}
 function fighter(b,slot,pw=1){
   const st=stats(b);for(const k of['hp','atk','def','mag'])st[k]=Math.round(st[k]*pw);
   const[x,y]=HOMES[slot],k=beastLook(b).k;
-  return {b,st,slot,mine:slot===0,col:TEAM[slot],x,y,hd:Math.atan2(AH/2+20-y,AW/2-x),hp:st.hp,max:st.hp,ko:false,home:false,
+  return {b,st,slot,mine:slot===0,col:TEAM[slot],x,y,hd:Math.atan2(AH/2-y,AW/2-x),hp:st.hp,max:st.hp,ko:false,home:false,
     spd:22+st.spd*.8,turn:3+st.spd*.04,tgt:null,sCD:1+Math.random(),sRate:Math.max(.9,2.6-st.spd*.02),pv:100+st.spd*1.4,cCD:1.5,ch:0,hit:null,hurt:0,ph:Math.random()*9,r:11*k,k,ko_t:0,eyes:(b.form||{eyes:1}).eyes};
 }
 let B=null;
@@ -570,8 +570,8 @@ function newBattle(n){
 const angD=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 function hurt(B,f,raw,from,crit){
   if(f.ko)return;const late=B.t>30?1+(B.t-30)/10:1;const dmg=Math.max(1,Math.round(raw*2*late*70/(70+f.st.def)*(crit?1.8:1)));
-  f.hp=Math.max(0,f.hp-dmg);f.hurt=.12;B.fx.push({x:f.x,y:f.y-32*f.k,t:0,txt:(crit?'!':'')+dmg,col:crit?'#fff35a':'#ffffff'});
-  if(f.hp<=0){f.ko=true;f.ch=0;B.fx.push({x:f.x,y:f.y-44*f.k,t:0,txt:'KO',col:'#ff8a8a'})}
+  f.hp=Math.max(0,f.hp-dmg);f.hurt=.12;B.fx.push({x:f.x,y:f.y-14*f.k,t:0,txt:(crit?'!':'')+dmg,col:crit?'#fff35a':'#ffffff'});
+  if(f.hp<=0){f.ko=true;f.ch=0;B.fx.push({x:f.x,y:f.y-22*f.k,t:0,txt:'KO',col:'#ff8a8a'})}
 }
 function step(B,dt){
   B.t+=dt;const F=B.F;
@@ -597,13 +597,13 @@ function step(B,dt){
         const inFront=foes.some(o=>{const d=Math.hypot(o.x-f.x,o.y-f.y);return d>50&&Math.abs(angD(f.hd,Math.atan2(o.y-f.y,o.x-f.x)))<Math.max(.12,6/d)});
         if(inFront){const spr=[[0],[0],[-.12,.12],[-.22,0,.22]][f.eyes],each=f.st.mag*[0,1,.6,.45][f.eyes];
           const ec=COLORS[f.b.eye||'white'].c;
-          spr.forEach(a=>B.shots.push({x:f.x+Math.cos(f.hd)*8,y:f.y-16*f.k,hd:f.hd+a,v:f.pv,o:f,dmg:each,big:f.eyes===1,col:ec,life:1.9,crit:Math.random()*100<f.st.crit}));
+          spr.forEach(a=>B.shots.push({x:f.x+Math.cos(f.hd)*12*f.k,y:f.y+Math.sin(f.hd)*12*f.k,hd:f.hd+a,v:f.pv,o:f,dmg:each,big:f.eyes===1,col:ec,life:1.9,crit:Math.random()*100<f.st.crit}));
           f.sCD=f.sRate;beepB(820,.04)}}
     }
     // ชนขอบสนาม → หมุนไปทิศสุ่มที่หันเข้าสนาม
     const bump=n=>{if(f.ch>0){f.ch=0}if(f.tgt==null)f.tgt=n+(Math.random()-.5)*2.4};
-    if(f.x<14){f.x=14;bump(0)}if(f.x>AW-14){f.x=AW-14;bump(Math.PI)}
-    if(f.y<44){f.y=44;bump(Math.PI/2)}if(f.y>AH-6){f.y=AH-6;bump(-Math.PI/2)}
+    const W0=8+f.r;if(f.x<W0){f.x=W0;bump(0)}if(f.x>AW-W0){f.x=AW-W0;bump(Math.PI)}
+    if(f.y<W0){f.y=W0;bump(Math.PI/2)}if(f.y>AH-W0){f.y=AH-W0;bump(-Math.PI/2)}
   }
   // ไม่ให้ซ้อนกัน
   for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const a=F[i],b=F[j];if(a.ko||b.ko)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=a.r+b.r-4;
@@ -611,7 +611,7 @@ function step(B,dt){
       const ab=Math.atan2(dy,dx);if(a.ch<=0&&a.tgt==null)a.tgt=ab+Math.PI+(Math.random()-.5)*2;if(b.ch<=0&&b.tgt==null)b.tgt=ab+(Math.random()-.5)*2}}
   // ลูกพลัง
   for(const s of B.shots){s.life-=dt;s.x+=Math.cos(s.hd)*s.v*dt;s.y+=Math.sin(s.hd)*s.v*dt;
-    for(const o of F){if(o===s.o||o.ko)continue;if(Math.hypot(o.x-s.x,(o.y-16*o.k)-s.y)<o.r+(s.big?3:2)){hurt(B,o,s.dmg,s.o,s.crit);s.life=0;beepB(300,.04);break}}
+    for(const o of F){if(o===s.o||o.ko)continue;if(Math.hypot(o.x-s.x,o.y-s.y)<o.r+(s.big?3:2)){hurt(B,o,s.dmg,s.o,s.crit);s.life=0;beepB(300,.04);break}}
     if(s.x<0||s.x>AW||s.y<0||s.y>AH)s.life=0}
   B.shots=B.shots.filter(s=>s.life>0);
   B.fx.forEach(e=>e.t+=dt);B.fx=B.fx.filter(e=>e.t<.9);
@@ -621,31 +621,65 @@ function step(B,dt){
 }
 let bgArena=null;
 function arenaBG(){if(bgArena)return bgArena;const c=document.createElement('canvas');c.width=AW;c.height=AH;const g=c.getContext('2d');
+  // มองจากด้านบน: พื้นหญ้า + รั้วไม้ล้อมรอบ
   g.fillStyle='#6aa850';g.fillRect(0,0,AW,AH);
-  for(let y=0;y<AH;y+=10)for(let x=0;x<AW;x+=10)if(((x+y)/10)%2){g.fillStyle='#72b058';g.fillRect(x,y,10,10)}
-  g.fillStyle='#5a9a48';for(let i=0;i<160;i++){g.fillRect((i*71)%AW,(i*37)%AH,1,2)}
-  g.fillStyle='#8a5a32';g.fillRect(0,24,AW,4);g.fillRect(0,AH-3,AW,3);g.fillRect(0,24,3,AH);g.fillRect(AW-3,24,3,AH);
-  g.fillStyle='#b07a44';for(let x=0;x<AW;x+=12){g.fillRect(x,20,3,10)}
-  g.fillStyle='#9ad0e8';g.fillRect(0,0,AW,20);g.fillStyle='#8fb88a';for(let x=0;x<AW;x++){const h=12-Math.round(Math.sin(x*.08)*4);g.fillRect(x,h,1,20-h)}
-  HOMES.forEach(([x,y],i)=>{g.fillStyle=TEAM[i];g.globalAlpha=.35;g.beginPath();g.ellipse(x,y-2,14,6,0,0,7);g.fill();g.globalAlpha=1;g.fillRect(x-1,y-2,2,2)});
+  for(let y=0;y<AH;y+=10)for(let x=0;x<AW;x+=10)if(((x+y)/10)%2){g.fillStyle='#71ae56';g.fillRect(x,y,10,10)}
+  for(let i=0;i<220;i++){g.fillStyle=i%3?'#5c9a48':'#82c060';g.fillRect((i*71+13)%AW,(i*37+5)%AH,1,2)}
+  [[40,60],[150,90],[90,150],[120,40],[60,130]].forEach(([x,y])=>{g.fillStyle='#f6d24a';g.fillRect(x,y,1,1);g.fillStyle='#ffffff';g.fillRect(x-1,y,1,1);g.fillRect(x+1,y,1,1);g.fillRect(x,y-1,1,1);g.fillRect(x,y+1,1,1)});
+  g.fillStyle='#6a4024';g.fillRect(0,0,AW,6);g.fillRect(0,AH-6,AW,6);g.fillRect(0,0,6,AH);g.fillRect(AW-6,0,6,AH);
+  g.fillStyle='#b07a44';g.fillRect(1,2,AW-2,2);g.fillRect(1,AH-4,AW-2,2);g.fillRect(2,1,2,AH-2);g.fillRect(AW-4,1,2,AH-2);
+  g.fillStyle='#8a5a32';for(let x=0;x<AW;x+=16){g.fillRect(x,0,4,6);g.fillRect(x,AH-6,4,6)}for(let y=0;y<AH;y+=16){g.fillRect(0,y,6,4);g.fillRect(AW-6,y,6,4)}
+  g.fillStyle='rgba(30,50,20,.25)';g.fillRect(6,6,AW-12,2);g.fillRect(6,6,2,AH-12);
+  HOMES.forEach(([x,y],i)=>{g.fillStyle=TEAM[i];g.globalAlpha=.3;g.beginPath();g.arc(x,y,14,0,7);g.fill();g.globalAlpha=.8;g.lineWidth=1;g.strokeStyle=TEAM[i];g.beginPath();g.arc(x,y,14,0,7);g.stroke();g.globalAlpha=1});
   return bgArena=c}
+// น้องมุมสูง: ตัวกลมขนปุย ตา/เขาอยู่ด้านหน้า หมุนได้ 16 ทิศ (แกน x ท้องถิ่น = ด้านหน้า)
+const DIRS=16;
+function drawTop(look,dir,o={}){
+  const G=new Grid(48,48),C=24,k=look.k,F=look.form,B0=look.body,SH=dk(B0,.26),a0=dir*2*Math.PI/DIRS,ca=Math.cos(a0),sa=Math.sin(a0);
+  const T=(x,y)=>[C+(x*ca-y*sa)*k,C+(x*sa+y*ca)*k];
+  const disc=(x,y,r,c,sx=0,sy=0)=>{const[X,Y]=T(x,y),R=Math.max(.7,r*k);for(let yy=Math.floor(Y+sy-R-1);yy<=Y+sy+R+1;yy++)for(let xx=Math.floor(X+sx-R-1);xx<=X+sx+R+1;xx++){const dx=xx+.5-X-sx,dy=yy+.5-Y-sy;if(dx*dx+dy*dy<=R*R)G.set(xx,yy,c)}};
+  const poly=(pts,c)=>{const Q=pts.map(([x,y])=>T(x,y));const xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]);
+    for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++)for(let x=Math.floor(Math.min(...xs));x<=Math.max(...xs);x++){let ins=false;const px=x+.5,py=y+.5;
+      for(let i=0,j=Q.length-1;i<Q.length;j=i++){const[xi,yi]=Q[i],[xj,yj]=Q[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)ins=!ins}if(ins)G.set(x,y,c)}};
+  const fluff=(x,y,r,c,b,sx=0,sy=0)=>{disc(x,y,r,c,sx,sy);const n=14;for(let i=0;i<n;i++){const t=i/n*Math.PI*2;disc(x+Math.cos(t)*r,y+Math.sin(t)*r,b,c,sx,sy)}};
+  // เท้า 4 ข้างโผล่จากใต้ขน + หางด้านหลัง
+  [[6,-9],[6,9],[-6,-9],[-6,9]].forEach(([x,y])=>disc(x,y,2.6,dk(B0,.12)));
+  fluff(-11.5,0,2.6,SH,1.3);fluff(-11.5,0,2.1,B0,1.1);
+  // เขา (ชี้ออกด้านหน้า กระจายเป็นพัด)
+  const n=F.horns.length,HC=HORNC[F.hc].c,sp=n<=1?0:Math.min(80,15*(n-1)+10);
+  F.horns.forEach((z,i)=>{const a=(n<=1?0:-sp+2*sp*i/(n-1))*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;
+    const L=[4,6.5,9][z],w=[3,3.8,4.6][z],R=9.5;const pt=(t,s)=>[dx*(R+L*t)+px*(w/2)*s*(1-t),dy*(R+L*t)+py*(w/2)*s*(1-t)];
+    poly([pt(0,-1),pt(.6,-1),pt(1,0),pt(.6,1),pt(0,1)],HC);poly([pt(0,0),pt(1,0),pt(.6,1),pt(0,1)],dk(HC,.2))});
+  // ตัว (เงาขวาล่าง · ไฮไลต์ซ้ายบน ตามจอ ไม่หมุน)
+  fluff(0,0,10.6,SH,2,.9,.9);fluff(0,0,10.2,B0,1.9);
+  {const[X,Y]=T(0,0);for(let yy=-4;yy<=0;yy++)for(let xx=-5;xx<=-1;xx++)if(xx*xx/9+yy*yy/6<1.3&&G.get(X+xx-2,Y+yy-3))G.set(X+xx-2,Y+yy-3,lt(B0,.22))}
+  disc(5.4,0,5.2,look.belly);   // หน้า
+  // ตา (มองไปด้านหน้า)
+  const ep=[null,[[7.2,0,3.2]],[[6.6,-3.4,2.5],[6.6,3.4,2.5]],[[6.4,-3.8,2.1],[6.4,3.8,2.1],[9.4,0,1.9]]][Math.min(3,Math.max(1,F.eyes))];
+  ep.forEach(([x,y,r],i)=>{const ec=(look.eye2&&i%2)?look.eye2:look.eye,R=Math.max(2,r);
+    if(o.blink){const[X,Y]=T(x,y);G.set(X,Y,OUT);G.set(X+ (Math.abs(sa)>Math.abs(ca)?1:0),Y+(Math.abs(sa)>Math.abs(ca)?0:1),OUT);return}
+    disc(x,y,R/k*1,OUT);disc(x,y,(R-.8)/k,ec);disc(x+R*.35/k,y,R*.45/k,'#1c1224');const[X,Y]=T(x,y);G.set(X-1,Y-1,'#ffffff')});
+  if(o.mouth){disc(10.6,0,1.4,'#4a1428')}
+  G.outline(OUT);
+  if(o.sil){for(let i=0;i<G.a.length;i++)if(G.a[i])G.a[i]='#ffffff'}
+  return G.canvas();
+}
 const SPR=new Map();
-function sprOf(b,o){const key=b.id+JSON.stringify(o);if(!SPR.has(key))SPR.set(key,drawBeast(beastLook(b),o));return SPR.get(key)}
+function sprOf(b,dir,o){const key=b.id+':'+dir+JSON.stringify(o);if(!SPR.has(key))SPR.set(key,drawTop(beastLook(b),dir,o));return SPR.get(key)}
 let bRaf=0,bLast=0,bSpeed=1;
 function drawBattle(){
   const g=$('bcv').getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(arenaBG(),0,0);
-  const F=[...B.F].sort((a,b)=>a.y-b.y);
-  for(const f of F){ // ลูกศรทิศที่หันหน้า + เงา
-    g.fillStyle='rgba(20,40,10,.35)';g.fillRect(Math.round(f.x-f.r),Math.round(f.y-1),Math.round(f.r*2),3);
-    if(!f.ko){g.fillStyle=f.col;const ax=f.x+Math.cos(f.hd)*(f.r+5),ay=f.y+Math.sin(f.hd)*(f.r*.5+3);g.fillRect(Math.round(ax)-1,Math.round(ay)-1,3,3)}}
+  const F=[...B.F].sort((a,b)=>(a.ko-b.ko)||(a.y-b.y));
+  for(const f of F){ // เงา
+    g.fillStyle='rgba(20,40,10,.3)';g.beginPath();g.arc(Math.round(f.x+2),Math.round(f.y+3),f.r+1,0,7);g.fill()}
   for(const f of F){
-    const o=f.hurt>0?{sil:1}:f.ko?{blink:1}:f.ch>0?{mouth:1}:(Math.floor(B.t*2+f.slot)%7===0?{blink:1}:{});
-    const img=sprOf(f.b,o);g.save();g.translate(Math.round(f.x),Math.round(f.y)-(f.ko?0:Math.floor(B.t*3+f.slot)%2));
-    if(Math.cos(f.hd)<0)g.scale(-1,1);if(f.ko&&f.home)g.globalAlpha=.6;g.drawImage(img,-40,-72);g.restore();
+    const o=f.hurt>0?{sil:1}:f.ko?{blink:1}:f.ch>0?{mouth:1}:(Math.floor(B.t*2+f.slot)%9===0?{blink:1}:{});
+    const dir=((Math.round(f.hd/(2*Math.PI/DIRS))%DIRS)+DIRS)%DIRS,img=sprOf(f.b,dir,o);
+    if(f.ko&&f.home)g.globalAlpha=.55;g.drawImage(img,Math.round(f.x)-24,Math.round(f.y)-24);g.globalAlpha=1;
     // หลอดพลัง
-    const w=24,bx=Math.round(f.x-w/2),by=Math.round(f.y-38*f.k-8);
+    const w=22,bx=Math.round(f.x-w/2),by=Math.round(f.y-f.r-9);
     g.fillStyle='#22172b';g.fillRect(bx-1,by-1,w+2,5);g.fillStyle='#4a3a52';g.fillRect(bx,by,w,3);
-    g.fillStyle=f.hp/f.max>.3?f.col:'#ff5a5a';g.fillRect(bx,by,Math.round(w*f.hp/f.max),3);}
+    g.fillStyle=f.hp/f.max>.3?f.col:'#ff5a5a';g.fillRect(bx,by,Math.round(w*f.hp/f.max),3);g.fillStyle=f.col;g.fillRect(bx-3,by,2,3);}
   for(const s of B.shots){g.fillStyle=s.col;const r=s.big?2:1;g.fillRect(Math.round(s.x)-r,Math.round(s.y)-r,r*2+1,r*2+1);g.fillStyle='#ffffff';g.fillRect(Math.round(s.x),Math.round(s.y),1,1);
     g.globalAlpha=.4;g.fillStyle=s.col;g.fillRect(Math.round(s.x-Math.cos(s.hd)*4),Math.round(s.y-Math.sin(s.hd)*4),2,2);g.globalAlpha=1}
   g.font='bold 8px monospace';g.textAlign='center';
