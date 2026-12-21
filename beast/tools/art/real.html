@@ -8,7 +8,8 @@
 <script>
 // ห้องทดลองภาพเท่านั้น ไม่ขึ้นเกม · วาดขนด้วยเส้นนับพันเส้น + แสงจากซ้ายบน
 const COL={red:'#d9564c',orange:'#eb8a3a',yellow:'#efc64e',green:'#62b45a',blue:'#4f86d6',purple:'#9563cc',pink:'#ef98bc',white:'#ece6da'};
-const HORN={ivory:['#efe3c4','#a8916a','#fffaf0'],gold:['#e6bd50','#7a5418','#fff4b8'],onyx:['#4d4259','#17121c','#a89cc0'],coral:['#ee8878','#9a3e34','#ffd6cc'],crystal:['#a8e0f4','#3f8cbc','#ffffff']};
+// สีเขาธรรมชาติ (เคราติน): [โคน, ปลาย]
+const HORN={ivory:['#b49c76','#f2e8d4'],gold:['#6e4418','#e0b064'],onyx:['#231b18','#76695f'],coral:['#5e281e','#d48c74'],crystal:['#5f6f7c','#d8e4ea']};
 const BEASTS=[
   {body:'purple',belly:'pink',eye:'red',eyes:2,horns:[0,2,2,0],hc:'gold',size:1},
   {body:'orange',belly:'yellow',eye:'blue',eyes:2,horns:[0,2,0],hc:'gold',size:.9},
@@ -54,18 +55,36 @@ function fur(g,R,cx,cy,rx,ry,c,o={}){
   if(!o.top){const ao=g.createLinearGradient(0,cy,0,cy+ry*1.15);ao.addColorStop(0,'rgba(20,10,30,0)');ao.addColorStop(1,'rgba(20,10,30,.35)');
     g.save();g.beginPath();g.ellipse(cx,cy,rx*1.12,ry*1.12,0,0,7);g.clip();g.fillStyle=ao;g.fillRect(cx-rx*1.2,cy,rx*2.4,ry*1.3);g.restore()}
 }
-// เขา: กรวยโค้ง ไล่แสง + เงาวาว + วงแหวนสำหรับเขาใหญ่
+// เขาสมจริง: แกนโค้ง โคนหนาเรียวไปปลาย · แรเงาทรงกระบอก · วงแหวนข้อที่โคน · ลายเสี้ยนตามยาว
 function horn(g,bx,by,ang,L,w,mat,bend,big){
-  const[c,sd,hi]=HORN[mat];const dx=Math.cos(ang),dy=Math.sin(ang),px=-dy,py=dx;
-  const tip=[bx+dx*L+px*bend,by+dy*L+py*bend],mid=[bx+dx*L*.55+px*bend*.35,by+dy*L*.55+py*bend*.35];
-  const l0=[bx-px*w/2,by-py*w/2],r0=[bx+px*w/2,by+py*w/2];
-  g.save();if(mat==='crystal')g.globalAlpha=.88;
-  const gr=g.createLinearGradient(l0[0],l0[1],r0[0],r0[1]);gr.addColorStop(0,hi);gr.addColorStop(.35,c);gr.addColorStop(1,sd);
-  g.fillStyle=gr;g.beginPath();g.moveTo(...l0);g.quadraticCurveTo(mid[0]-px*w*.28,mid[1]-py*w*.28,...tip);g.quadraticCurveTo(mid[0]+px*w*.28,mid[1]+py*w*.28,...r0);g.closePath();g.fill();
-  if(big){g.strokeStyle=sd;g.globalAlpha=.45;g.lineWidth=1.6;for(const t of[.22,.4,.56]){const cx=bx+dx*L*t+px*bend*t*t,cy=by+dy*L*t+py*bend*t*t,ww=w*(1-t)*.5;g.beginPath();g.moveTo(cx-px*ww,cy-py*ww);g.quadraticCurveTo(cx+dx*3,cy+dy*3,cx+px*ww,cy+py*ww);g.stroke()}g.globalAlpha=1}
-  g.strokeStyle=hi;g.globalAlpha=.8;g.lineWidth=Math.max(1,w*.09);g.beginPath();g.moveTo(bx-px*w*.22+dx*L*.08,by-py*w*.22+dy*L*.08);g.quadraticCurveTo(mid[0]-px*w*.12,mid[1]-py*w*.12,tip[0]-dx*L*.12,tip[1]-dy*L*.12);g.stroke();
+  const[cb,ct]=HORN[mat],dx=Math.cos(ang),dy=Math.sin(ang),px=-dy,py=dx;
+  const pt=t=>[bx+dx*L*t+px*bend*t*t,by+dy*L*t+py*bend*t*t];
+  const nrm=t=>{const tx=dx*L+px*bend*2*t,ty=dy*L+py*bend*2*t,m=Math.hypot(tx,ty);return[-ty/m,tx/m,tx/m,ty/m]};
+  const wd=t=>w*Math.pow(1-t*.9,.85);
+  const colAt=t=>mixH(cb,ct,Math.pow(t,.7));
+  const N=56;g.save();
+  for(let i=0;i<N;i++){const t0=i/N,t1=Math.min(1,(i+1.6)/N),[x0,y0]=pt(t0),[x1,y1]=pt(t1),[n0x,n0y]=nrm(t0),[n1x,n1y]=nrm(t1),w0=wd(t0)/2,w1=wd(t1)/2;
+    const c=colAt(t0),gr=g.createLinearGradient(x0-n0x*w0,y0-n0y*w0,x0+n0x*w0,y0+n0y*w0);
+    gr.addColorStop(0,dk(c,.55));gr.addColorStop(.18,c);gr.addColorStop(.32,lt(c,.38));gr.addColorStop(.46,lt(c,.12));gr.addColorStop(.72,dk(c,.22));gr.addColorStop(.92,dk(c,.5));gr.addColorStop(1,dk(c,.35));
+    g.fillStyle=gr;g.beginPath();g.moveTo(x0-n0x*w0,y0-n0y*w0);g.lineTo(x1-n1x*w1,y1-n1y*w1);g.lineTo(x1+n1x*w1,y1+n1y*w1);g.lineTo(x0+n0x*w0,y0+n0y*w0);g.closePath();g.fill()}
+  // ลายเสี้ยนตามยาว
+  g.lineWidth=.7;for(let s=-.36;s<=.36;s+=.12){g.strokeStyle=s<0?'rgba(255,250,240,.14)':'rgba(20,10,5,.16)';g.beginPath();
+    for(let i=0;i<=24;i++){const t=i/24*.92,[x,y]=pt(t),[nx,ny]=nrm(t),o=s*wd(t);i?g.lineTo(x+nx*o,y+ny*o):g.moveTo(x+nx*o,y+ny*o)}g.stroke()}
+  // วงแหวนข้อ (ถี่ที่โคน จางไปทางปลาย)
+  const ridges=big?13:w>14?8:5;
+  for(let r=0;r<ridges;r++){const t=Math.pow((r+.6)/(ridges+2),1.25)*.8,[x,y]=pt(t),[nx,ny,tx,ty]=nrm(t),hw=wd(t)/2*.98,a=1-t*1.1;
+    if(a<=0)continue;const bow=hw*.35;
+    g.strokeStyle=`rgba(25,12,6,${.45*a})`;g.lineWidth=Math.max(.8,w*.05);g.beginPath();g.moveTo(x-nx*hw,y-ny*hw);g.quadraticCurveTo(x+tx*bow,y+ty*bow,x+nx*hw,y+ny*hw);g.stroke();
+    g.strokeStyle=`rgba(255,248,232,${.28*a})`;g.lineWidth=Math.max(.6,w*.03);g.beginPath();g.moveTo(x-nx*hw+tx*1.4,y-ny*hw+ty*1.4);g.quadraticCurveTo(x+tx*(bow+1.4),y+ty*(bow+1.4),x+nx*hw*.4+tx*1.4,y+ny*hw*.4+ty*1.4);g.stroke()}
+  // เงาที่โคน + ประกายปลาย
+  {const[x,y]=pt(0),ao=g.createRadialGradient(x,y,0,x,y,w*.9);ao.addColorStop(0,'rgba(15,8,5,.45)');ao.addColorStop(1,'rgba(15,8,5,0)');g.fillStyle=ao;g.beginPath();g.arc(x,y,w*.9,0,7);g.fill()}
+  {const[x,y]=pt(.86),[nx,ny]=nrm(.86);g.fillStyle='rgba(255,252,245,.5)';g.beginPath();g.ellipse(x-nx*wd(.86)*.18,y-ny*wd(.86)*.18,Math.max(.8,wd(.86)*.12),L*.05,Math.atan2(dy,dx)+Math.PI/2,0,7);g.fill()}
   g.restore();
 }
+// ขนปกโคนเขา
+function hornTuft(g,R,x,y,ang,w,c){g.lineCap='round';for(let i=0;i<70;i++){const a=ang+(R()-.5)*2.6,r0=w*(.25+R()*.45),l=w*(.35+R()*.45);
+  const sx=x+Math.cos(a)*r0*.6,sy=y+Math.sin(a)*r0*.6;const sh=R();g.strokeStyle=sh<.5?mix(dk(c,.35),c,sh*2):mix(c,lt(c,.4),sh-.5);g.globalAlpha=.7;g.lineWidth=1+R()*.6;
+  g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+Math.cos(a)*l,sy+Math.sin(a)*l);g.stroke()}g.globalAlpha=1}
 // ตาโตเงาวาว (sq = บีบแกน ใช้ตอนมองจากด้านบน)
 function eye(g,x,y,r,col,ang=0,sq=1){
   g.save();g.translate(x,y);g.rotate(ang);g.scale(sq,1);
@@ -93,10 +112,13 @@ function drawSide(g,b,ox,oy,S,seed){
   shadow(g,cx,oy-4*k,62*k,13*k,.45);
   fur(g,R,cx+46*k,cy+38*k,14*k,13*k,dk(B,.08),{len:5*k});                     // หาง
   const hp=HPOS[Math.min(4,b.horns.length)];
-  b.horns.slice(0,4).forEach((z,i)=>{const d=hp[i],a=(-90+d)*Math.PI/180;const L=[18,28,40][z]*k,w=[13,17,21][z]*k;
-    horn(g,cx+Math.cos(a)*rx*.8,cy+Math.sin(a)*ry*.8,(-90+d*1.1)*Math.PI/180,L+rx*.3,w,b.hc,(d===0?0:Math.sign(d))*L*.38,z===2)});
+  const tufts=[];
+  b.horns.slice(0,4).forEach((z,i)=>{const d=hp[i],a=(-90+d)*Math.PI/180;const L=[18,28,40][z]*k,w=[14,18,23][z]*k;
+    const hx0=cx+Math.cos(a)*rx*.8,hy0=cy+Math.sin(a)*ry*.8,ha=(-90+d*1.1)*Math.PI/180;
+    horn(g,hx0,hy0,ha,L+rx*.3,w,b.hc,(d===0?0:Math.sign(d))*L*.38,z===2);tufts.push([cx+Math.cos(a)*rx*.98,cy+Math.sin(a)*ry*.98,ha,w])});
   [[-24,-2],[24,-2]].forEach(([x])=>fur(g,R,cx+x*k,oy-10*k,17*k,11*k,dk(B,.12),{len:4*k,dens:1.2}));   // เท้า
   fur(g,R,cx,cy,rx,ry,B,{patch:[cx,cy+ry*.42,rx*.58,ry*.5,BL],len:7*k});
+  tufts.forEach(([x,y,ha,w])=>hornTuft(g,R,x,y,ha,w,B));
   fur(g,R,cx-rx*.92,cy+ry*.2,10*k,14*k,dk(B,.05),{len:4*k,dens:1.3});fur(g,R,cx+rx*.92,cy+ry*.2,10*k,14*k,dk(B,.05),{len:4*k,dens:1.3});   // แขน
   const E=[null,[[0,-.22,22]],[[-.4,-.18,17],[.4,-.18,17]],[[-.42,-.08,14],[.42,-.08,14],[0,-.5,12.5]]][b.eyes];
   E.forEach(([x,y,r],i)=>eye(g,cx+x*rx,cy+y*ry,r*k*(b.eyes===1?1.05:1),COL[(b.eye2&&i%2)?b.eye2:b.eye]));
@@ -120,7 +142,7 @@ function drawTop(g,b,cx,cy,S,ang,seed){
   b.horns.slice(0,4).forEach((z,i)=>{const a=ang+TPOS[i]*Math.PI/180;const L=[11,16,22][z]*k,w=[8,10,12][z]*k;
     const bx=cx+Math.cos(ang)*r*.1+Math.cos(a)*r*.28,by=cy+Math.sin(ang)*r*.1+Math.sin(a)*r*.28;
     shadow(g,bx+Math.cos(a)*L*.5+3*k,by+Math.sin(a)*L*.5+4*k,L*.45,L*.3,.25);
-    horn(g,bx,by,a,L,w,b.hc,(TPOS[i]===180?0:-Math.sign(TPOS[i]))*L*.3,z===2)});
+    horn(g,bx,by,a,L,w,b.hc,(TPOS[i]===180?0:-Math.sign(TPOS[i]))*L*.3,z===2);hornTuft(g,R,bx,by,a,w*.8,B)});
   const E=[null,[[.62,0,11]],[[.55,-.33,8.5],[.55,.33,8.5]],[[.52,-.38,7.2],[.52,.38,7.2],[.8,0,6.5]]][b.eyes];
   E.forEach(([x,y,er],i)=>{const ex=cx+(x*Math.cos(ang)-y*Math.sin(ang))*r,ey=cy+(x*Math.sin(ang)+y*Math.cos(ang))*r;eye(g,ex,ey,er*k,COL[(b.eye2&&i%2)?b.eye2:b.eye],ang,.72)});
 }
