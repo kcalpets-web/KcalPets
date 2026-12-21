@@ -246,7 +246,7 @@ function drawBeast(look,o={}){
   // เขา (วาดก่อนตัว ฐานจมในขน)
   const n=F.horns.length,HC=HORNC[F.hc].c,sp=n<=1?0:Math.min(72,13*(n-1)+8);
   F.horns.forEach((z,i)=>{const a=(-90+(n<=1?0:-sp+2*sp*i/(n-1)))*Math.PI/180;const dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;
-    const L=[4.5,7.5,11][z],w=[2.8,3.6,4.6][z],bend=(dx>=0?1:-1)*L*.28,R=11.5;
+    const L=[5,8,11.5][z],w=[3,3.8,4.6][z],bend=(dx>=0?1:-1)*L*.28,R=13;
     const bx=dx*R,by=-15+dy*R*1.0;
     const pt=(t,side)=>[bx+dx*L*t+px*(w/2)*side*(1-t)+bend*t*t,by+dy*L*t+py*(w/2)*side*(1-t)];
     const pts=[pt(-.25,-1),pt(.35,-1),pt(.7,-1),pt(1,0),pt(.7,1),pt(.35,1),pt(-.25,1)];
@@ -548,7 +548,7 @@ setInterval(()=>{const b=S.belly;digest();if(b!==S.belly)render()},1000);
 window.__bw={get S(){return S},set S(v){S=v;save();render()},fresh,render,feed,evolve,hatch,stats,drawBeast,beastLook,rollForm,COLORS,FOODS,WORMS,FRUITS,
   emptyBelly(){S.belly=0;save();render()},
   iconPNG(sz){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#3a3248';g.fillRect(0,0,sz,sz);
-    const b=drawBeast(beastLook(),{});g.drawImage(b,8,8,64,64,sz*.02,sz*.02,sz*.96,sz*.96);return c.toDataURL()}};
+    const b=drawBeast(beastLook(),{});g.drawImage(b,12,22,56,56,sz*.02,sz*.02,sz*.96,sz*.96);return c.toDataURL()}};
 
 render();requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
