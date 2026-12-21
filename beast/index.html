@@ -69,6 +69,8 @@ header .st{font-size:12px;opacity:.75}
 #bleg span{border:2px solid;border-radius:14px;padding:2px 8px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px}#bleg i{width:8px;height:8px;border-radius:2px;display:inline-block}
 #bcv{width:100%;max-width:480px;aspect-ratio:1;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .big{display:block;margin:6px auto;width:144px;height:144px;background:radial-gradient(circle at 50% 40%,#bfe3f2,#7fbf6a 70%,#5a9a40);border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:10px;background:linear-gradient(#3a3150,#2a2338);border:1px solid #7c6aa0;border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px rgba(0,0,0,.6);font-size:14px;font-weight:700;white-space:nowrap}
+#upd.on{display:flex}
 </style>
 </head>
 <body>
@@ -92,7 +94,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.7.0';
+const VER='0.7.1';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -947,7 +949,7 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&S.stage>0&&!$(
 setInterval(()=>{const b=S.belly;digest();if(b!==S.belly)render()},1000);
 
 /* ===== hook ทดสอบ ===== */
-window.__bw={get S(){return S},set S(v){R.beasts[R.cur]=S=v;save();render()},get R(){return R},get B(){return B},startBattle,simBattle,endBattle,wildBeast,arenaMenu,menu,fresh,render,feed,evolve,hatch,stats,iconOf,drawBeast,beastLook,rollForm,COLORS,FOODS,WORMS,FRUITS,
+window.__bw={get S(){return S},set S(v){R.beasts[R.cur]=S=v;save();render()},get R(){return R},get B(){return B},startBattle,simBattle,endBattle,wildBeast,arenaMenu,menu,fresh,render,feed,evolve,hatch,stats,iconOf,checkUpd:()=>checkUpd(1),drawBeast,beastLook,rollForm,COLORS,FOODS,WORMS,FRUITS,
   emptyBelly(){S.belly=0;save();render()},
   iconPNG(sz){const c=mkC(sz,sz),g=c.getContext('2d'),q=Math.ceil(sz/38);const sk=g.createLinearGradient(0,0,0,sz);
     sk.addColorStop(0,'#6cb8ea');sk.addColorStop(.44,'#cfeaf4');sk.addColorStop(.46,'#8cc86a');sk.addColorStop(1,'#4f8f3a');g.fillStyle=sk;g.fillRect(0,0,sz,sz);
@@ -955,6 +957,19 @@ window.__bw={get S(){return S},set S(v){R.beasts[R.cur]=S=v;save();render()},get
 
 render();requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ===== อัปเดต: เจอเวอร์ชันใหม่บนเว็บ → ปุ่ม "รีเฟรช" กดแล้วโหลดเวอร์ชันใหม่ทันที ===== */
+const verN=v=>v.split('.').map(Number).reduce((a,x)=>a*1000+x,0);
+let updShown=false;
+async function checkUpd(force){if(updShown||(!force&&location.protocol!=='https:'))return;
+  try{const t=await (await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='([\d.]+)'/);
+    if(m&&verN(m[1])>verN(VER)){updShown=true;const e=document.createElement('div');e.id='upd';
+      e.innerHTML=`<span>✦ ${L('มีเวอร์ชันใหม่','New version')} v${m[1]}</span><button class="btn go sm" id="updGo">${L('รีเฟรช','Refresh')}</button>`;
+      document.body.appendChild(e);e.classList.add('on');
+      $('updGo').onclick=async()=>{$('updGo').disabled=true;save();
+        try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(_){}
+        location.reload()}}}catch(_){}}
+setTimeout(checkUpd,3000);setInterval(checkUpd,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
 })();
 </script>
 </body>
