@@ -94,7 +94,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.7.1';
+const VER='0.7.2';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -641,7 +641,7 @@ function render(){
   // ลักษณะพิเศษ
   let ch=S.form?formTxt(S.form).map(t=>`<span class="chip">✦ ${t}</span>`):[];
   if(S.eye)ch.push(`<span class="chip eye">${L('ตา','Eyes')} ${N(COLORS[S.eye])}${S.eye2?'/'+N(COLORS[S.eye2]):''}</span>`);
-  if(S.body)ch.push(`<span class="chip eye">${L('ตัว','Body')} ${N(COLORS[S.body])}${S.belly2?' · '+L('ท้อง','belly')+N(COLORS[S.belly2]):''}</span>`);
+  if(S.body)ch.push(`<span class="chip eye">${L('ตัว','Body')} ${N(COLORS[S.body])}${S.belly2?' · '+L('ท้อง','Belly ')+N(COLORS[S.belly2]):''}</span>`);
   $('traits').innerHTML=ch.join('');
   // ความคืบหน้า
   const need=NEED[S.stage]||0,n=S.cnt[S.stage]||0;
