@@ -15,7 +15,7 @@ const out = process.argv[2] || '/tmp', lang = process.argv[3] || 'th';
   await shot('1-egg'); await thai();
   for (let i = 0; i < 6; i++) { await p.click('#cv'); await p.waitForTimeout(120) }
   await p.waitForTimeout(1200); await shot('2-hatched'); await thai();
-  ok(await p.evaluate(() => __bw.S.stage) === 1, 'ฟักแล้ว ขั้น 1'); ok(await p.evaluate(() => { const f = __bw.S.form; return f.horns.length <= 6 && f.eyes >= 1 && f.eyes <= 3 }), 'สุ่มเขา 0–6 ตา 1–3');
+  ok(await p.evaluate(() => __bw.S.stage) === 1, 'ฟักแล้ว ขั้น 1'); ok(await p.evaluate(() => { const f = __bw.S.form; return f.horns.length <= 4 && f.eyes >= 1 && f.eyes <= 3 }), 'สุ่มเขา 0–4 ตา 1–3');
   await closeModal();
   const feedN = async (ids) => { for (const id of ids) { await p.evaluate(() => __bw.emptyBelly()); await p.click(`[data-f="${id}"]`); await p.waitForTimeout(1400) } };
   await feedN(['w_red', 'w_red', 'w_blue']); await shot('3-feeding-worms'); await thai();
@@ -40,7 +40,7 @@ const out = process.argv[2] || '/tmp', lang = process.argv[3] || 'th';
     return c.toDataURL() });
   require('fs').writeFileSync(`${out}/${lang}-11-sheet.png`, Buffer.from(sheet.split(',')[1], 'base64'));
   // ทุกจำนวนตา 1–8 × เขา 0–6 วาดได้ไม่ error
-  ok(await p.evaluate(() => { for (let e = 1; e <= 3; e++) for (let h = 0; h <= 6; h++) __bw.drawBeast(__bw.beastLook(Object.assign(__bw.fresh(), { stage: 4, size: 'l', form: { horns: Array(h).fill(2), hc: 0, eyes: e } })), {}); return true }), 'วาดได้ครบ ตา 1–3 × เขา 0–6');
+  ok(await p.evaluate(() => { for (let e = 1; e <= 3; e++) for (let h = 0; h <= 4; h++) __bw.drawBeast(__bw.beastLook(Object.assign(__bw.fresh(), { stage: 4, size: 'l', form: { horns: Array(h).fill(2), hc: 0, eyes: e } })), {}); return true }), 'วาดได้ครบ ตา 1–3 × เขา 0–4');
   // ลานประลอง
   await p.click('#bFight'); await shot('12-arena-menu'); await thai();
   await p.click('[data-n="3"]'); await p.waitForTimeout(3500); await shot('13-battle'); await thai();

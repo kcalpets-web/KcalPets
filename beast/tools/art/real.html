@@ -10,12 +10,12 @@
 const COL={red:'#d9564c',orange:'#eb8a3a',yellow:'#efc64e',green:'#62b45a',blue:'#4f86d6',purple:'#9563cc',pink:'#ef98bc',white:'#ece6da'};
 const HORN={ivory:['#efe3c4','#a8916a','#fffaf0'],gold:['#e6bd50','#7a5418','#fff4b8'],onyx:['#4d4259','#17121c','#a89cc0'],coral:['#ee8878','#9a3e34','#ffd6cc'],crystal:['#a8e0f4','#3f8cbc','#ffffff']};
 const BEASTS=[
-  {body:'purple',belly:'pink',eye:'red',eyes:2,horns:[0,2,0,1,0],hc:'gold',size:1},
+  {body:'purple',belly:'pink',eye:'red',eyes:2,horns:[0,2,2,0],hc:'gold',size:1},
   {body:'orange',belly:'yellow',eye:'blue',eyes:2,horns:[0,2,0],hc:'gold',size:.9},
   {body:'blue',belly:'white',eye:'green',eyes:1,horns:[1],hc:'coral',size:1},
   {body:'pink',belly:'white',eye:'yellow',eyes:3,horns:[2,0,2],hc:'onyx',size:.95},
   {body:'green',belly:'yellow',eye:'orange',eye2:'blue',eyes:2,horns:[],hc:'ivory',size:.85},
-  {body:'white',belly:'yellow',eye:'purple',eyes:3,horns:[1,1,2,1,1],hc:'crystal',size:1.05},
+  {body:'white',belly:'yellow',eye:'purple',eyes:3,horns:[1,2,2,1],hc:'crystal',size:1.05},
 ];
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
@@ -84,15 +84,17 @@ function eye(g,x,y,r,col,ang=0,sq=1){
 function blush(g,x,y,r){const b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,'rgba(255,110,140,.45)');b.addColorStop(1,'rgba(255,110,140,0)');g.fillStyle=b;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 function shadow(g,x,y,rx,ry,a=.4){const s=g.createRadialGradient(x,y,0,x,y,rx);s.addColorStop(0,`rgba(20,30,10,${a})`);s.addColorStop(1,'rgba(20,30,10,0)');g.save();g.translate(x,y);g.scale(1,ry/rx);g.translate(-x,-y);g.fillStyle=s;g.beginPath();g.arc(x,y,rx,0,7);g.fill();g.restore()}
 
+// ตำแหน่งเขาบนหัว (องศาจากด้านบน) ตามจำนวน 1–4 · เรียงสมมาตร
+const HPOS=[[],[0],[-34,34],[-44,0,44],[-52,-20,20,52]];
 // ---------- ภาพด้านข้าง ----------
 function drawSide(g,b,ox,oy,S,seed){
   const R=rng(seed),k=b.size*S,B=COL[b.body],BL=lt(COL[b.belly],.25);
   const cx=ox,cy=oy-62*k,rx=58*k,ry=56*k;
   shadow(g,cx,oy-4*k,62*k,13*k,.45);
   fur(g,R,cx+46*k,cy+38*k,14*k,13*k,dk(B,.08),{len:5*k});                     // หาง
-  const n=b.horns.length,sp=n<=1?0:Math.min(72,13*(n-1)+8);
-  b.horns.forEach((z,i)=>{const a=(-90+(n<=1?0:-sp+2*sp*i/(n-1)))*Math.PI/180;const L=[26,44,66][z]*k,w=[15,20,26][z]*k;
-    horn(g,cx+Math.cos(a)*rx*.82,cy+Math.sin(a)*ry*.82,a,L+rx*.18,w,b.hc,(Math.cos(a)>=0?1:-1)*L*.28,z===2)});
+  const hp=HPOS[Math.min(4,b.horns.length)];
+  b.horns.slice(0,4).forEach((z,i)=>{const d=hp[i],a=(-90+d)*Math.PI/180;const L=[18,28,40][z]*k,w=[13,17,21][z]*k;
+    horn(g,cx+Math.cos(a)*rx*.8,cy+Math.sin(a)*ry*.8,(-90+d*1.1)*Math.PI/180,L+rx*.3,w,b.hc,(d===0?0:Math.sign(d))*L*.38,z===2)});
   [[-24,-2],[24,-2]].forEach(([x])=>fur(g,R,cx+x*k,oy-10*k,17*k,11*k,dk(B,.12),{len:4*k,dens:1.2}));   // เท้า
   fur(g,R,cx,cy,rx,ry,B,{patch:[cx,cy+ry*.42,rx*.58,ry*.5,BL],len:7*k});
   fur(g,R,cx-rx*.92,cy+ry*.2,10*k,14*k,dk(B,.05),{len:4*k,dens:1.3});fur(g,R,cx+rx*.92,cy+ry*.2,10*k,14*k,dk(B,.05),{len:4*k,dens:1.3});   // แขน
@@ -113,11 +115,12 @@ function drawTop(g,b,cx,cy,S,ang,seed){
   // ตัว: แสงคงที่ตามจอ (ไม่หมุน)
   fur(g,R,cx,cy,r,r,B,{top:1,len:6*k,patch:[cx+Math.cos(ang)*r*.78,cy+Math.sin(ang)*r*.78,r*.32,r*.4,lt(COL[b.belly],.25)]});
   // เขามองจากด้านบน: งอกกลางหัว ลู่ไปด้านหลัง/ข้าง (ไม่บังตา)
-  const n=b.horns.length,sp=n<=1?0:Math.min(110,22*(n-1)+14);
-  b.horns.forEach((z,i)=>{const off=(n<=1?0:-sp+2*sp*i/(n-1))*Math.PI/180,a=ang+Math.PI+off;const L=[20,28,38][z]*k,w=[8,10,13][z]*k;
-    const bx=cx+Math.cos(ang)*r*.18,by=cy+Math.sin(ang)*r*.18;
-    shadow(g,bx+Math.cos(a)*L*.55+3*k,by+Math.sin(a)*L*.55+4*k,L*.45,L*.3,.28);
-    horn(g,bx+Math.cos(a)*r*.12,by+Math.sin(a)*r*.12,a,L,w,b.hc,(off>=0?1:-1)*L*.2,z===2)});
+  // มองจากด้านบน: เขางอกจากหัว (หลังตา) เห็นสั้นลง เอนออกข้าง/หลังแบบสมมาตร
+  const TPOS=[[],[180],[-125,125],[-120,180,120],[-105,-145,145,105]][Math.min(4,b.horns.length)];
+  b.horns.slice(0,4).forEach((z,i)=>{const a=ang+TPOS[i]*Math.PI/180;const L=[11,16,22][z]*k,w=[8,10,12][z]*k;
+    const bx=cx+Math.cos(ang)*r*.1+Math.cos(a)*r*.28,by=cy+Math.sin(ang)*r*.1+Math.sin(a)*r*.28;
+    shadow(g,bx+Math.cos(a)*L*.5+3*k,by+Math.sin(a)*L*.5+4*k,L*.45,L*.3,.25);
+    horn(g,bx,by,a,L,w,b.hc,(TPOS[i]===180?0:-Math.sign(TPOS[i]))*L*.3,z===2)});
   const E=[null,[[.62,0,11]],[[.55,-.33,8.5],[.55,.33,8.5]],[[.52,-.38,7.2],[.52,.38,7.2],[.8,0,6.5]]][b.eyes];
   E.forEach(([x,y,er],i)=>{const ex=cx+(x*Math.cos(ang)-y*Math.sin(ang))*r,ey=cy+(x*Math.sin(ang)+y*Math.cos(ang))*r;eye(g,ex,ey,er*k,COL[(b.eye2&&i%2)?b.eye2:b.eye],ang,.72)});
 }

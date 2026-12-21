@@ -92,7 +92,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.4.0';
+const VER='0.4.1';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -126,10 +126,10 @@ const STATN={hp:['พลังชีวิต','HP'],atk:['โจมตี','ATK
 const statName=k=>L(STATN[k][0],STATN[k][1]);
 const bonTxt=b=>Object.keys(b).map(k=>statName(k)+' +'+b[k]+(k==='crit'?'%':'')).join(' · ');
 
-/* ===== รูปร่าง (สุ่มตอนฟัก): เขา 0–6 อัน ขนาดคละ · ตา 1–3 ดวง ===== */
+/* ===== รูปร่าง (สุ่มตอนฟัก): เขา 0–4 อัน ขนาดคละ · ตา 1–3 ดวง ===== */
 const HORNC=[{c:'#f3e6c0',th:'งาช้าง',en:'Ivory'},{c:'#e8c25a',th:'ทอง',en:'Gold'},{c:'#5a4a66',th:'นิล',en:'Onyx'},{c:'#f08a7a',th:'ปะการัง',en:'Coral'},{c:'#9ad8f0',th:'คริสตัล',en:'Crystal'}];
 const HSIZE=[{th:'เล็ก',en:'small',atk:2},{th:'กลาง',en:'medium',atk:3},{th:'ใหญ่',en:'large',atk:5}];
-function rollForm(){const n=Math.floor(Math.random()*7),horns=[];for(let i=0;i<n;i++)horns.push(Math.floor(Math.random()*3));
+function rollForm(){const n=Math.floor(Math.random()*5),horns=[];for(let i=0;i<n;i++)horns.push(Math.floor(Math.random()*3));
   return {horns,hc:Math.floor(Math.random()*HORNC.length),eyes:1+Math.floor(Math.random()*3)}}
 function formBon(f){const b={};const add=(k,v)=>{if(v)b[k]=(b[k]||0)+v};
   f.horns.forEach(z=>add('atk',HSIZE[z].atk));if(!f.horns.length)add('def',6);add('mag',f.eyes);add('crit',f.eyes);return b}
@@ -192,7 +192,7 @@ const NAMES_EN=['Ember','Rex','Nova','Fang','Storm','Biscuit','Pepper','Atlas','
 /* ===== เซฟ ===== */
 function fresh(){return {id:Math.random().toString(36).slice(2,9),stage:0,taps:0,form:null,name:'',fed:[{},{},{},{}],cnt:[0,0,0,0],gain:{},belly:0,bellyT:Date.now(),eye:null,eye2:null,body:null,belly2:null,size:null,born:0,seed:Math.random()*1e9|0}}
 const MAX_BEASTS=8,EGG_PRICE=100;
-function fixBeast(b){if(!b.id)b.id=Math.random().toString(36).slice(2,9);if(b.stage>0&&!b.form)b.form=rollForm();if(b.form&&b.form.eyes>3)b.form.eyes=1+Math.floor(Math.random()*3);delete b.v;delete b.lang;return b}
+function fixBeast(b){if(!b.id)b.id=Math.random().toString(36).slice(2,9);if(b.stage>0&&!b.form)b.form=rollForm();if(b.form&&b.form.eyes>3)b.form.eyes=1+Math.floor(Math.random()*3);if(b.form&&b.form.horns.length>4)b.form.horns=b.form.horns.slice(0,4);delete b.v;delete b.lang;return b}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));
     if(s&&s.v===2&&s.beasts&&s.beasts.length){s.beasts.forEach(fixBeast);s.cur=Math.min(s.cur||0,s.beasts.length-1);return s}
     if(s&&s.v===1){const lang=s.lang||'th';return {v:2,lang,coins:0,wins:0,cur:0,beasts:[fixBeast(s)]}}}catch(e){}
