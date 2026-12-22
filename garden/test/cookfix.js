@@ -38,6 +38,12 @@ await closeAll(3);
 await E(()=>{__g2.S.inv.branch=1;__g69.cookOpen()});await W(300);await p.click('[data-ckin="clown"]');await W(200);await p.click('[data-ckin="branch"]');await W(200);await p.click('[data-ckgo]');await W(2600);
 ok(await E(()=>!!(__g2.S.cooked&&__g2.S.cooked.f_fish)),'ทำปลาย่างสำเร็จ');await closeAll(3);await W(1500);
 ok(await E(()=>__g73.qCur().id)!=='cook','เควสทำอาหารผ่าน');
+// m107: ปลารมควันทำที่กองไฟได้ (ปลา 1 + ไม้ 1) และอยู่ในสมุดสร้าง
+await closeAll(3);await E(()=>{const S=__g2.S;S.inv.clown=1;S.inv.wood=1;S.inv.f_smoked=0;__g69.cookOpen()});await W(300);
+await p.click('[data-ckin="clown"]');await W(200);await p.click('[data-ckin="wood"]');await W(200);await p.click('[data-ckgo]');await W(2600);
+ok(await E(()=>(__g2.S.inv.f_smoked||0)===1&&!(__g2.S.inv.f_burnt>0)),'ปลา 1 + ไม้ 1 ที่กองไฟ = ปลารมควัน');
+ok(await E(()=>__g35&&__g35.gbList?__g35.gbList().some(r=>r.id==='f_smoked'):__g153.f&&!__g153.f.hide),'ปลารมควันอยู่ในสมุดสร้าง');
+await closeAll(3);
 // เรือแล่นเองถึงบึงบัว
 await closeAll(4);await E(()=>__g2.setSail());await W(2500);ok(await E(()=>__g2.SCN)==='sea','ออกเรือ');
 await E(()=>__g49.autoSail(__g2.ISLE.marsh));let nr='';for(let k=0;k<60&&nr!=='marsh';k++){await W(500);nr=await E(()=>__g2.SAIL.near&&__g2.SAIL.near.id)}
