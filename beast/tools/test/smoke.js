@@ -43,11 +43,17 @@ const out = process.argv[2] || '/tmp', lang = process.argv[3] || 'th';
   ok(await p.evaluate(() => { for (let e = 1; e <= 3; e++) for (let h = 0; h <= 4; h++) __bw.drawBeast(__bw.beastLook(Object.assign(__bw.fresh(), { stage: 4, size: 'l', form: { horns: Array(h).fill(2), hc: 0, eyes: e } })), {}); return true }), 'วาดได้ครบ ตา 1–3 × เขา 0–4');
   // ลานประลอง
   await p.click('#bFight'); await shot('12-arena-menu'); await thai();
-  await p.click('[data-n="3"]'); await p.waitForTimeout(3500); await shot('13-battle'); await thai();
+  await p.click('[data-n="3"]'); const e0 = await p.evaluate(() => __bw.R.energy); await p.waitForTimeout(3500); await shot('13-battle'); await thai();
   await p.evaluate(() => { document.getElementById('bSpd').click(); document.getElementById('bSpd').click() });
   await p.waitForFunction(() => !__bw.B, null, { timeout: 120000 }); await shot('14-result'); await thai();
   const c1 = await p.evaluate(() => __bw.R.coins); ok(c1 >= 0, 'จบการต่อสู้ เหรียญ ' + c1);
   await closeModal();
+  // พลังงาน: เข้าสู้ใช้ ⚡1 · หมดแล้วกดไม่ได้ · ฟื้นตามเวลา (fast = 6 วิ/ช่อง)
+  ok(e0 === 9, 'เข้าสู้ใช้พลังงาน 1 (เหลือ 9)');
+  await p.evaluate(() => { __bw.R.energy = 0; __bw.R.enT = Date.now(); __bw.render() }); await p.click('#bFight'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => [...document.querySelectorAll('[data-n]')].every(b => b.disabled) && __bw.startBattle(1) === false && !__bw.B), 'พลังงานหมด → สู้ไม่ได้'); await shot('12b-no-energy'); await thai();
+  await p.evaluate(() => { __bw.R.enT = Date.now() - 6000 * 3 - 100; __bw.enTick() });
+  ok(await p.evaluate(() => __bw.R.energy) === 3, 'ฟื้นพลังงานตามเวลา (3 ช่อง)'); await p.evaluate(() => { __bw.R.energy = 10; __bw.render() }); await closeModal();
   const sims = await p.evaluate(() => [1, 2, 3].map(n => __bw.simBattle(n).res)); ok(sims.every(r => r === 'win' || r === 'lose'), 'จำลองสู้ 1–3 ตัวจบได้ ' + sims);
   // ร้านไข่ + น้องหลายตัว
   await p.evaluate(() => { __bw.R.coins = 120 }); await p.click('#bMenu'); await shot('15-roster'); await thai();

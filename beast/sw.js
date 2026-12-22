@@ -1,5 +1,5 @@
 // ออฟไลน์ของนักรบอสูร · อัป VERSION ทุกครั้งที่แก้ index.html
-const VERSION = 'beast-v0.8.2';
+const VERSION = 'beast-v0.9.0';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 // cache:'reload' = ดึงจากเน็ตจริง ไม่เอาของเก่าในแคชเบราว์เซอร์
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));

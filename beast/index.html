@@ -59,7 +59,7 @@ header .st{font-size:12px;opacity:.75}
 .stat .bar{height:10px;background:#1d1a24;border-radius:6px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
 .stat .bar b{display:block;height:100%;background:linear-gradient(#bfe8a0,#6fb85a 50%,#3f8a3a);border-radius:6px}
 .ci{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
-#coin{display:flex;align-items:center;gap:3px;font-weight:800;font-size:14px}#coin img{width:18px;height:18px}
+#coin{display:flex;align-items:center;gap:3px;font-weight:800;font-size:14px}#coin small{font-size:10px;opacity:.6;font-weight:700}#coin img{width:18px;height:18px}
 .roster{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
 .rb{background:radial-gradient(circle at 50% 35%,#3c3350,#29233a 75%);border:2px solid #4a3f5c;border-radius:12px;padding:4px 2px;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .rb.on{border-color:#f2a650}.rb img{width:56px;height:56px}.rb b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rb span{font-size:10px;opacity:.7}
@@ -94,7 +94,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.8.2';
+const VER='0.9.0';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -194,13 +194,19 @@ const NAMES_EN=['Ember','Rex','Nova','Fang','Storm','Biscuit','Pepper','Atlas','
 /* ===== เซฟ ===== */
 function fresh(){return {id:Math.random().toString(36).slice(2,9),stage:0,taps:0,form:null,name:'',fed:[{},{},{},{}],cnt:[0,0,0,0],gain:{},belly:0,bellyT:Date.now(),eye:null,eye2:null,body:null,belly2:null,size:null,born:0,seed:Math.random()*1e9|0}}
 const MAX_BEASTS=8,EGG_PRICE=100;
+// พลังงานลานประลอง (ผู้ออกแบบ): ใช้ร่วมทั้งบัญชี · สูงสุด 10 · เข้าสู้ 1 ครั้ง = ⚡1 (ค่าผ่านทาง) · ฟื้น 1 ทุก 6 นาที
+const EN_MAX=10,EN_MS=FAST?6000:6*60*1000;
 function fixBeast(b){if(!b.id)b.id=Math.random().toString(36).slice(2,9);if(b.stage>0&&!b.form)b.form=rollForm();if(b.form&&b.form.eyes>3)b.form.eyes=1+Math.floor(Math.random()*3);if(b.form&&b.form.horns.length>4)b.form.horns=b.form.horns.slice(0,4);delete b.v;delete b.lang;return b}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));
-    if(s&&s.v===2&&s.beasts&&s.beasts.length){s.beasts.forEach(fixBeast);s.cur=Math.min(s.cur||0,s.beasts.length-1);return s}
-    if(s&&s.v===1){const lang=s.lang||'th';return {v:2,lang,coins:0,wins:0,cur:0,beasts:[fixBeast(s)]}}}catch(e){}
-  return {v:2,lang:/^th/.test(navigator.language||'th')?'th':'en',coins:0,wins:0,cur:0,beasts:[fresh()]}}
+    if(s&&s.v===2&&s.beasts&&s.beasts.length){s.beasts.forEach(fixBeast);if(s.energy==null){s.energy=EN_MAX;s.enT=Date.now()}s.cur=Math.min(s.cur||0,s.beasts.length-1);return s}
+    if(s&&s.v===1){const lang=s.lang||'th';return {v:2,lang,coins:0,wins:0,cur:0,energy:EN_MAX,enT:Date.now(),beasts:[fixBeast(s)]}}}catch(e){}
+  return {v:2,lang:/^th/.test(navigator.language||'th')?'th':'en',coins:0,wins:0,cur:0,energy:EN_MAX,enT:Date.now(),beasts:[fresh()]}}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(R))}catch(e){}}
 R=load();S=R.beasts[R.cur];
+function enTick(){const now=Date.now();if(R.energy>=EN_MAX){R.enT=now;return false}
+  const n=Math.floor((now-R.enT)/EN_MS);if(n<=0)return false;R.energy=Math.min(EN_MAX,R.energy+n);R.enT=R.energy>=EN_MAX?now:R.enT+n*EN_MS;save();return true}
+function enLeft(){const ms=Math.max(0,EN_MS-(Date.now()-R.enT)),m=Math.floor(ms/60000),sec=Math.floor(ms/1000)%60;return m+':'+String(sec).padStart(2,'0')}
+enTick();
 function digest(){
   const now=Date.now();
   if(S.belly<=0){S.bellyT=now;return}
@@ -520,6 +526,11 @@ function foodIcon(f){
   }
   return c.toDataURL();
 }
+// สายฟ้าพลังงาน
+const BOLT=(()=>{const c=mkC(64,64),g=c.getContext('2d');const P=()=>{g.beginPath();g.moveTo(38,3);g.lineTo(12,36);g.lineTo(29,36);g.lineTo(22,61);g.lineTo(52,24);g.lineTo(34,24);g.lineTo(42,3);g.closePath()};
+  g.save();g.translate(2,2);P();g.fillStyle='rgba(60,30,0,.45)';g.fill();g.restore();
+  const gr=g.createLinearGradient(14,4,50,60);gr.addColorStop(0,'#fffbd0');gr.addColorStop(.35,'#ffd84a');gr.addColorStop(.75,'#f29a18');gr.addColorStop(1,'#c0620a');P();g.fillStyle=gr;g.fill();
+  g.strokeStyle='rgba(120,60,0,.6)';g.lineWidth=1.5;g.stroke();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.moveTo(36,7);g.lineTo(18,32);g.lineTo(23,32);g.closePath();g.fill();return c.toDataURL()})();
 const ICON={};function iconOf(f){return ICON[f.id]||(ICON[f.id]=foodIcon(f))}
 
 // เหรียญทองเสมือนจริง: ขอบหยัก แสงโลหะ ลายรอยเท้าอสูรนูน
@@ -657,7 +668,7 @@ function render(){
   let act='';
   if(ready)act=`<button class="btn go" id="bEvo">✦ ${L('แปลงร่างขั้นที่ ','Evolve to stage ')}${S.stage}!</button>`;
   else if(S.stage===4)act=`<button class="btn go" id="bFight">${L('ไปลานประลอง','Go to the arena')}</button>`;
-  $('coin').innerHTML=`<img src="${COIN}" alt="">${R.coins}`;
+  $('coin').innerHTML=`<img src="${BOLT}" alt="">${R.energy}<small>/${EN_MAX}</small><img src="${COIN}" alt="" style="margin-left:6px">${R.coins}`;
   $('act').innerHTML=act;
 }
 function feed(id){
@@ -956,12 +967,19 @@ function arenaMenu(){
     <p style="text-align:center">${S.name} · ${statName('hp')} ${st.hp} · ${statName('atk')} ${st.atk} · ${statName('mag')} ${st.mag} · ${statName('spd')} ${st.spd}</p>
     <p style="font-size:13px;opacity:.85">${L('น้องคิดเองว่าจะบุกพุ่งชน · ยิงพลังจากตาระยะไกล · ตั้งรับ (โล่ลดดาเมจ) หรือหนีตอนเลือดน้อย · นิสัยขึ้นกับค่าพลัง (โจมตีสูงชอบบุก · เวทสูงชอบยิง) · พลังหมดจะเดินกลับมุมของตัวเอง · อสูรป่าตีกันเองด้วย','Your beast decides for itself: rush and ram, fire eye beams from range, guard (shield cuts damage) or flee when low. Its style follows its stats (high ATK likes to rush, high MAG likes to shoot). Out of HP, it walks back to its corner. Wild beasts fight each other too.')}</p>
     <div class="row"><button class="btn" id="mX">${L('ย้อนกลับ','Back')}</button></div>`;
-  [1,2,3].forEach(n=>{h+=`<div class="row"><button class="btn go" data-n="${n}">${L(`สู้กับอสูรป่า ${n} ตัว`,`Fight ${n} wild beast${n>1?'s':''}`)}</button></div>`});
+  enTick();const no=R.energy<1;
+  h+=`<p id="enInfo" style="text-align:center;font-weight:700;margin-top:10px"></p>`;
+  [1,2,3].forEach(n=>{h+=`<div class="row"><button class="btn go" data-n="${n}" ${no?'disabled':''}>${L(`สู้กับอสูรป่า ${n} ตัว`,`Fight ${n} wild beast${n>1?'s':''}`)} · <img class="ci" src="${BOLT}" alt="">1</button></div>`});
   modal(h);bigDraw(beastCanvas({}));$('mX').onclick=close;
-  $('mbox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{close();startBattle(+b.dataset.n)});
+  const info=()=>{const e=$('enInfo');if(!e)return;enTick();e.innerHTML=`<img class="ci" src="${BOLT}" alt="">${L('พลังงาน','Energy')} ${R.energy}/${EN_MAX}`+(R.energy<EN_MAX?` · ${L('ฟื้น +1 ใน','+1 in')} ${enLeft()}`:'');
+    $('mbox').querySelectorAll('[data-n]').forEach(b=>b.disabled=R.energy<1)};info();
+  clearInterval(arenaMenu.t);arenaMenu.t=setInterval(()=>{if(!$('enInfo')){clearInterval(arenaMenu.t);return}info()},1000);
+  $('mbox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(startBattle(+b.dataset.n))close()});
 }
 function startBattle(n){
-  B=newBattle(n);bLast=0;B.warm=0;$('battle').classList.add('on');$('bSpd').textContent='×'+bSpeed;cancelAnimationFrame(bRaf);bRaf=requestAnimationFrame(bLoop);
+  enTick();if(R.energy<1){say(L('พลังงานหมด รอฟื้นก่อนนะ','Out of energy, wait a bit'));return false}
+  R.energy--;if(R.energy===EN_MAX-1)R.enT=Date.now();save();render();
+  B=newBattle(n);bLast=0;B.warm=0;$('battle').classList.add('on');$('bSpd').textContent='×'+bSpeed;cancelAnimationFrame(bRaf);bRaf=requestAnimationFrame(bLoop);return true;
 }
 function endBattle(quit){
   const res=quit?'quit':B.res,n=B.n;cancelAnimationFrame(bRaf);$('battle').classList.remove('on');
@@ -997,10 +1015,10 @@ $('bLang').onclick=()=>{R.lang=R.lang==='th'?'en':'th';save();render()};
 $('bStat').onclick=showStats;
 $('bMenu').onclick=menu;
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&S.stage>0&&!$('mName'))close()});
-setInterval(()=>{const b=S.belly;digest();if(b!==S.belly)render()},1000);
+setInterval(()=>{const b=S.belly;digest();if(enTick()|b!==S.belly)render()},1000);
 
 /* ===== hook ทดสอบ ===== */
-window.__bw={get S(){return S},set S(v){R.beasts[R.cur]=S=v;save();render()},get R(){return R},get B(){return B},startBattle,simBattle,endBattle,wildBeast,arenaMenu,menu,fresh,render,feed,evolve,hatch,stats,iconOf,checkUpd:()=>checkUpd(1),drawBeast,beastLook,rollForm,COLORS,FOODS,WORMS,FRUITS,
+window.__bw={get S(){return S},set S(v){R.beasts[R.cur]=S=v;save();render()},get R(){return R},get B(){return B},startBattle,simBattle,endBattle,wildBeast,arenaMenu,menu,fresh,render,feed,evolve,hatch,stats,iconOf,enTick,checkUpd:()=>checkUpd(1),drawBeast,beastLook,rollForm,COLORS,FOODS,WORMS,FRUITS,
   emptyBelly(){S.belly=0;save();render()},
   iconPNG(sz){const c=mkC(sz,sz),g=c.getContext('2d'),q=Math.ceil(sz/38);const sk=g.createLinearGradient(0,0,0,sz);
     sk.addColorStop(0,'#6cb8ea');sk.addColorStop(.44,'#cfeaf4');sk.addColorStop(.46,'#8cc86a');sk.addColorStop(1,'#4f8f3a');g.fillStyle=sk;g.fillRect(0,0,sz,sz);
