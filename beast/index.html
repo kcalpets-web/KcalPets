@@ -39,13 +39,16 @@ header .st{font-size:12px;opacity:.75}
 #tabs{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto}
 #tabs button{flex:1;min-width:0;white-space:nowrap;font-size:12px;padding:6px 4px}
 #tabs button.on{background:linear-gradient(#f6b85a,#d97f22);border-color:#ffd08a;color:#2a1608}
-#foods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start;flex:1}
+#foods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start;flex:1}
 .fd{background:radial-gradient(circle at 50% 35%,#3c3350,#29233a 75%);border:1px solid #4f4466;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.35);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;cursor:pointer;min-height:72px}
 .fd:active{background:#3a3248;transform:scale(.96)}
 .fd{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .fd .pl{width:64px;height:46px;background-size:100% 100%;display:flex;align-items:center;justify-content:center}
 .fd img{width:40px;height:40px;margin-top:-6px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));pointer-events:none;-webkit-user-drag:none}
 .fd.drag img{opacity:.15}
+.fd .pl{width:84px;height:60px}.fd img{width:50px;height:50px}.fd{min-height:96px}
+.fd.pop{animation:pop .5s .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{0%{transform:scale(.2) translateY(20px);opacity:0}100%{transform:none;opacity:1}}
 #ghost{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;z-index:60;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));display:none}
 #ghost.back{transition:transform .25s ease-in}
 .fd span{font-size:11px;line-height:1.15;text-align:center}
@@ -99,7 +102,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.10.0';
+const VER='0.11.0';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -636,7 +639,13 @@ function say(txt,ms=1800){const e=$('say');e.textContent=txt;e.classList.add('on
 function modal(html){$('mbox').innerHTML=html;$('modal').classList.add('on')}
 function close(){$('modal').classList.remove('on')}
 let tab='meat';
-function stageFoods(){return S.stage===1?WORMS:S.stage===2?FRUITS:S.stage===3?FOODS.filter(f=>f.cat===tab):[]}
+// จานสุ่ม 6 ใบ (ผู้ออกแบบ): ป้อนจานไหนไป จานนั้นสุ่มอาหารใหม่เด้งขึ้นมา
+const PLATES=6;let popI=-1;
+function foodPool(){return S.stage===1?WORMS:S.stage===2?FRUITS:S.stage===3?FOODS:[]}
+function rollPlate(skip){const c=foodPool().filter(f=>!skip.includes(f.id));return c[Math.floor(Math.random()*c.length)].id}
+function stageFoods(){const pool=foodPool();if(!pool.length)return [];
+  if(!S.pl||S.plSt!==S.stage||S.pl.some(id=>!pool.find(f=>f.id===id))){S.plSt=S.stage;S.pl=[];for(let i=0;i<PLATES;i++)S.pl.push(rollPlate(S.pl));save()}
+  return S.pl.map(id=>ALLFOOD[id])}
 function majority(obj,list){
   // นับสีจากอาหารที่กิน → [สีอันดับ1, สีอันดับ2 (ถ้าเท่ากัน = ตาสองสี)]
   const cnt={};for(const id in obj){const f=ALLFOOD[id];cnt[f.col]=(cnt[f.col]||0)+obj[id]}
@@ -672,16 +681,16 @@ function render(){
   $('pb').style.width=Math.min(100,n/need*100)+'%';$('pt').textContent=n+'/'+need;
   $('hint').textContent=hintTxt();
   // แท็บ
-  $('tabs').innerHTML=S.stage===3?Object.keys(CATS).map(c=>`<button class="btn ${c===tab?'on':''}" data-tab="${c}">${N(CATS[c])}</button>`).join(''):'';
+  $('tabs').innerHTML='';
   // อาหาร
   const ready=S.stage>=1&&S.stage<=3&&n>=need;
-  $('foods').innerHTML=ready?'':stageFoods().map(f=>`<button class="fd" data-f="${f.id}"><div class="pl" style="background-image:url(${PLATE})"><img src="${iconOf(f)}" alt=""></div><span>${N(f)}</span>${S.fed[S.stage][f.id]?`<small>×${S.fed[S.stage][f.id]}</small>`:''}</button>`).join('');
+  $('foods').innerHTML=ready?'':stageFoods().map((f,i)=>`<button class="fd${i===popI?' pop':''}" data-f="${f.id}"><div class="pl" style="background-image:url(${PLATE})"><img src="${iconOf(f)}" alt=""></div><span>${N(f)}</span>${S.fed[S.stage][f.id]?`<small>×${S.fed[S.stage][f.id]}</small>`:''}</button>`).join('');
   // ปุ่ม
   let act='';
   if(ready)act=`<button class="btn go" id="bEvo">✦ ${L('แปลงร่างขั้นที่ ','Evolve to stage ')}${S.stage}!</button>`;
   else if(S.stage===4)act=`<button class="btn go" id="bFight">${L('ไปลานประลอง','Go to the arena')}</button>`;
   $('coin').innerHTML=`<img src="${BOLT}" alt="">${R.energy}<small>/${EN_MAX}</small><img src="${COIN}" alt="" style="margin-left:6px">${R.coins}`;
-  $('act').innerHTML=act;
+  $('act').innerHTML=act;popI=-1;
 }
 function feed(id,dropped){
   if(anim.eat||anim.trans)return;
@@ -692,6 +701,7 @@ function feed(id,dropped){
   S.fed[st][id]=(S.fed[st][id]||0)+1;S.cnt[st]++;
   if(S.belly===0)S.bellyT=Date.now();S.belly++;
   for(const k in f.gain)S.gain[k]=(S.gain[k]||0)+f.gain[k];
+  const pi=S.pl?S.pl.indexOf(id):-1;if(pi>=0){S.pl[pi]=rollPlate(S.pl);popI=pi}
   const img=new Image();img.src=iconOf(f);
   anim.eat={t0:performance.now()-(dropped?420:0),img};beep(520,.06);setTimeout(()=>beep(380,.05),600);setTimeout(()=>beep(440,.05),900);
   save();render();

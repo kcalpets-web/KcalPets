@@ -21,9 +21,10 @@ const out = process.argv[2] || '/tmp', lang = process.argv[3] || 'th';
     const mx = c.x + c.width / 2, my = c.y + (86 - 26 * k) / 96 * c.height;
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(b.x + b.width / 2 + (mx - b.x - b.width / 2) * i / 8, b.y + b.height / 2 + (my - b.y - b.height / 2) * i / 8);
     if (shotName) await shot(shotName); await p.mouse.up() };
-  const feedN = async (ids) => { for (const id of ids) { await p.evaluate(() => __bw.emptyBelly()); await dragFeed(id); await p.waitForTimeout(1400) } };
+  const feedN = async (ids) => { for (const id of ids) { await p.evaluate(id => { __bw.emptyBelly(); const S = __bw.S; if (!S.pl.includes(id)) { S.pl[0] = id; __bw.render() } }, id); await dragFeed(id); await p.waitForTimeout(1400) } };
   await feedN(['w_red', 'w_red']); await p.evaluate(() => __bw.emptyBelly()); await dragFeed('w_blue', '3b-dragging'); await p.waitForTimeout(1400); await shot('3-feeding-worms'); await thai();
-  const n0 = await p.evaluate(() => __bw.S.cnt[1]); await p.click('[data-f="w_red"]'); await p.waitForTimeout(300); ok(await p.evaluate(() => __bw.S.cnt[1]) === n0 && n0 === 3, 'แตะเฉย ๆ ไม่ป้อน · ลากเข้าปากถึงป้อน');
+  ok(await p.evaluate(() => document.querySelectorAll('[data-f]').length === 6 && new Set(__bw.S.pl).size === 6), 'จานสุ่ม 6 ใบ ไม่ซ้ำกัน');
+  const n0 = await p.evaluate(() => __bw.S.cnt[1]); await p.click('[data-f]'); await p.waitForTimeout(300); ok(await p.evaluate(() => __bw.S.cnt[1]) === n0 && n0 === 3, 'แตะเฉย ๆ ไม่ป้อน · ลากเข้าปากถึงป้อน');
   await feedN(['w_red', 'w_blue', 'w_red', 'w_green', 'w_red', 'w_blue', 'w_purple']);
   await p.click('#bEvo'); await p.waitForTimeout(2600); await shot('4-evo1'); await thai();
   ok(await p.evaluate(() => __bw.S.eye) === 'red', 'ตาสีแดง (กินแดงมากสุด)'); await closeModal();
@@ -32,7 +33,7 @@ const out = process.argv[2] || '/tmp', lang = process.argv[3] || 'th';
   ok(await p.evaluate(() => __bw.S.body) === 'purple' && await p.evaluate(() => __bw.S.belly2) === 'pink', 'ตัวม่วง ท้องชมพู'); await closeModal();
   const tabs = ['meat', 'dairy', 'veg', 'rice', 'bread'];
   const plan = [['meat', 'm_beef'], ['meat', 'm_chick'], ['dairy', 'd_cheese'], ['veg', 'v_corn'], ['rice', 'r_sticky'], ['bread', 'b_crois'], ['meat', 'm_beef'], ['meat', 'm_pork'], ['rice', 'r_white'], ['bread', 'b_bag'], ['dairy', 'd_duck'], ['meat', 'm_beef']];
-  for (const [t, id] of plan) { await p.click(`[data-tab="${t}"]`); await feedN([id]); if (id === 'd_cheese') await shot('6-feeding-food') }
+  for (const [t, id] of plan) { await feedN([id]); if (id === 'd_cheese') await shot('6-feeding-food') }
   await thai();
   await p.click('#bEvo'); await p.waitForTimeout(2600); await shot('7-evo3'); await thai();
   ok(await p.evaluate(() => __bw.S.size) === 'l', 'อาหารหนัก → ตัวใหญ่');
