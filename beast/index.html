@@ -42,7 +42,12 @@ header .st{font-size:12px;opacity:.75}
 #foods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start;flex:1}
 .fd{background:radial-gradient(circle at 50% 35%,#3c3350,#29233a 75%);border:1px solid #4f4466;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.35);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;cursor:pointer;min-height:72px}
 .fd:active{background:#3a3248;transform:scale(.96)}
-.fd img{width:44px;height:44px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.fd{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fd .pl{width:64px;height:46px;background-size:100% 100%;display:flex;align-items:center;justify-content:center}
+.fd img{width:40px;height:40px;margin-top:-6px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));pointer-events:none;-webkit-user-drag:none}
+.fd.drag img{opacity:.15}
+#ghost{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;z-index:60;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));display:none}
+#ghost.back{transition:transform .25s ease-in}
 .fd span{font-size:11px;line-height:1.15;text-align:center}
 .fd small{font-size:10px;opacity:.6}
 #act{display:flex;gap:8px;margin-top:8px}
@@ -82,7 +87,7 @@ header .st{font-size:12px;opacity:.75}
     <button class="btn sm" id="bLang"></button>
     <button class="btn sm" id="bMenu">≡</button>
   </header>
-  <div id="stage"><canvas id="cv" width="432" height="384"></canvas><div id="say"></div><div id="belly"></div></div>
+  <div id="stage"><canvas id="cv" width="432" height="384"></canvas><div id="say"></div><img id="ghost" alt=""><div id="belly"></div></div>
   <div id="traits"></div>
   <div id="prog"><div class="bar"><b id="pb"></b></div><span id="pt"></span></div>
   <div id="hint"></div>
@@ -94,7 +99,7 @@ header .st{font-size:12px;opacity:.75}
 <div id="modal"><div id="mbox"></div></div>
 <script>
 (()=>{'use strict';
-const VER='0.9.0';
+const VER='0.10.0';
 const SAVE_KEY='beastwarrior_save_v1';
 const FAST=/[?&]fast=1/.test(location.search);
 const DIGEST=FAST?1000:30000;   // ms ต่อ 1 ช่องท้อง
@@ -194,7 +199,7 @@ const NAMES_EN=['Ember','Rex','Nova','Fang','Storm','Biscuit','Pepper','Atlas','
 /* ===== เซฟ ===== */
 function fresh(){return {id:Math.random().toString(36).slice(2,9),stage:0,taps:0,form:null,name:'',fed:[{},{},{},{}],cnt:[0,0,0,0],gain:{},belly:0,bellyT:Date.now(),eye:null,eye2:null,body:null,belly2:null,size:null,born:0,seed:Math.random()*1e9|0}}
 const MAX_BEASTS=8,EGG_PRICE=100;
-// พลังงานลานประลอง (ผู้ออกแบบ): ใช้ร่วมทั้งบัญชี · สูงสุด 10 · เข้าสู้ 1 ครั้ง = ⚡1 (ค่าผ่านทาง) · ฟื้น 1 ทุก 6 นาที
+// พลังงานลานประลอง (ผู้ออกแบบ): ใช้ร่วมทั้งบัญชี · สูงสุด 10 · ค่าผ่านทาง = ⚡ตามจำนวนศัตรู (1/2/3) · ฟื้น 1 ทุก 6 นาที
 const EN_MAX=10,EN_MS=FAST?6000:6*60*1000;
 function fixBeast(b){if(!b.id)b.id=Math.random().toString(36).slice(2,9);if(b.stage>0&&!b.form)b.form=rollForm();if(b.form&&b.form.eyes>3)b.form.eyes=1+Math.floor(Math.random()*3);if(b.form&&b.form.horns.length>4)b.form.horns=b.form.horns.slice(0,4);delete b.v;delete b.lang;return b}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -531,6 +536,16 @@ const BOLT=(()=>{const c=mkC(64,64),g=c.getContext('2d');const P=()=>{g.beginPat
   g.save();g.translate(2,2);P();g.fillStyle='rgba(60,30,0,.45)';g.fill();g.restore();
   const gr=g.createLinearGradient(14,4,50,60);gr.addColorStop(0,'#fffbd0');gr.addColorStop(.35,'#ffd84a');gr.addColorStop(.75,'#f29a18');gr.addColorStop(1,'#c0620a');P();g.fillStyle=gr;g.fill();
   g.strokeStyle='rgba(120,60,0,.6)';g.lineWidth=1.5;g.stroke();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.moveTo(36,7);g.lineTo(18,32);g.lineTo(23,32);g.closePath();g.fill();return c.toDataURL()})();
+// จานกระเบื้อง (มองเฉียง) วาดครั้งเดียว
+const PLATE=(()=>{const w=160,h=116,c=mkC(w,h),g=c.getContext('2d'),cx0=w/2,cy0=h/2+2;
+  let gr=g.createRadialGradient(cx0,cy0+14,10,cx0,cy0+14,78);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(cx0,cy0+12,78,38,0,0,7);g.fill();
+  gr=g.createLinearGradient(0,cy0-40,0,cy0+44);gr.addColorStop(0,'#ffffff');gr.addColorStop(.55,'#ecebf1');gr.addColorStop(1,'#bdbac8');g.fillStyle=gr;g.beginPath();g.ellipse(cx0,cy0,74,38,0,0,7);g.fill();
+  g.strokeStyle='rgba(90,85,110,.35)';g.lineWidth=1.2;g.stroke();
+  g.strokeStyle='#8fb3d9';g.lineWidth=2;g.beginPath();g.ellipse(cx0,cy0,66,33,0,0,7);g.stroke();
+  gr=g.createLinearGradient(0,cy0-26,0,cy0+26);gr.addColorStop(0,'#cfcdd8');gr.addColorStop(.35,'#f3f2f6');gr.addColorStop(1,'#ffffff');g.fillStyle=gr;g.beginPath();g.ellipse(cx0,cy0+2,50,25,0,0,7);g.fill();
+  g.strokeStyle='rgba(120,115,140,.3)';g.lineWidth=1;g.beginPath();g.ellipse(cx0,cy0+2,50,25,0,Math.PI*1.05,Math.PI*1.95);g.stroke();
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2.5;g.lineCap='round';g.beginPath();g.ellipse(cx0,cy0,70,35.5,0,Math.PI*1.15,Math.PI*1.45);g.stroke();
+  return c.toDataURL()})();
 const ICON={};function iconOf(f){return ICON[f.id]||(ICON[f.id]=foodIcon(f))}
 
 // เหรียญทองเสมือนจริง: ขอบหยัก แสงโลหะ ลายรอยเท้าอสูรนูน
@@ -568,7 +583,7 @@ const bg=(()=>{const c=mkC(W*Q,H*Q),g=c.getContext('2d'),R=rng(7);g.scale(Q,Q);
   return c})();
 const CACHE={};
 function beastCanvas(o){const look=beastLook();const key=JSON.stringify([look,o]);return CACHE[key]||(CACHE[key]=drawBeast(look,o))}
-let anim={hop:0,eat:null,trans:null,happy:0,say:0},parts=[];
+let anim={hop:0,eat:null,trans:null,happy:0,say:0},parts=[],drag=null;
 let blinkT=performance.now()+2500,blinking=0;
 function heart(x,y,s,col){cx.fillStyle=col;cx.beginPath();cx.moveTo(x,y+s*.9);cx.bezierCurveTo(x-s*1.3,y,x-s*.8,y-s*1.1,x,y-s*.35);cx.bezierCurveTo(x+s*.8,y-s*1.1,x+s*1.3,y,x,y+s*.9);cx.fill()}
 function frame(t){
@@ -587,6 +602,7 @@ function frame(t){
     const o={};
     if(t<blinking)o.blink=1;
     if(anim.happy>t)o.happy=1;
+    if(drag&&drag.near&&!anim.eat)o.mouth=1;
     if(anim.eat){const e=anim.eat,p=(t-e.t0);if(p>420&&p<1100)o.mouth=Math.floor((p-420)/140)%2===0;}
     if(anim.trans){const p=t-anim.trans.t0;if(p<1800){o.sil=Math.floor(p/(p<900?220:110))%2===0}}
     if(anim.cheer>t)o.cheer=1;
@@ -632,12 +648,8 @@ function hintTxt(){
   const s=S.stage;
   if(s===0)return L('แตะไข่เบา ๆ เพื่อช่วยให้ฟัก','Tap the egg gently to help it hatch');
   if(s===4)return L(`โตเต็มวัยแล้ว! พาไปลานประลองหาเหรียญซื้อไข่ใบใหม่ (${EGG_PRICE})`,`Fully grown! Win coins in the arena to buy a new egg (${EGG_PRICE})`);
-  const n=S.cnt[s];
-  if(n===0)return s===1?L('ป้อนหนอนสีต่าง ๆ — สีที่กินมากที่สุดจะกลายเป็นสีตา','Feed colorful worms — the most eaten color becomes the eye color')
-    :s===2?L('ป้อนผลไม้ — สีที่กินมากสุดเป็นสีตัว อันดับสองเป็นสีท้อง','Feed fruit — top color becomes the body, second becomes the belly')
-    :L('ป้อนอาหารหลากหลาย — อาหารหนักทำให้ตัวใหญ่ · กินครบ 5 หมู่ได้โบนัส','Feed a variety — heavy food makes it bigger · all 5 groups gives a bonus');
-  if(s===1||s===2){const m=majority(S.fed[s]);const c=COLORS[m[0][0]];return s===1?L(`ดวงตาเริ่มอมสี${c.th}…`,`Its eyes are turning ${c.en.toLowerCase()}…`):L(`ขนเริ่มอมสี${c.th}…`,`Its fur is turning ${c.en.toLowerCase()}…`)}
-  const z=SIZES[sizeOf()],ce=catsEaten();return L(`ดูท่าจะตัว${z.th} · กินแล้ว ${ce}/5 หมู่`,`Looks ${z.en.toLowerCase()} · ${ce}/5 food groups`);
+  // ผู้ออกแบบ: ไม่บอกว่าอาหารเปลี่ยนอะไร ให้ผู้เล่นสังเกตเอง
+  return L('ลากอาหารจากจานไปที่ปากน้อง','Drag food from a plate to its mouth');
 }
 function render(){
   digest();
@@ -663,7 +675,7 @@ function render(){
   $('tabs').innerHTML=S.stage===3?Object.keys(CATS).map(c=>`<button class="btn ${c===tab?'on':''}" data-tab="${c}">${N(CATS[c])}</button>`).join(''):'';
   // อาหาร
   const ready=S.stage>=1&&S.stage<=3&&n>=need;
-  $('foods').innerHTML=ready?'':stageFoods().map(f=>`<button class="fd" data-f="${f.id}"><img src="${iconOf(f)}" alt=""><span>${N(f)}</span>${S.fed[S.stage][f.id]?`<small>×${S.fed[S.stage][f.id]}</small>`:''}</button>`).join('');
+  $('foods').innerHTML=ready?'':stageFoods().map(f=>`<button class="fd" data-f="${f.id}"><div class="pl" style="background-image:url(${PLATE})"><img src="${iconOf(f)}" alt=""></div><span>${N(f)}</span>${S.fed[S.stage][f.id]?`<small>×${S.fed[S.stage][f.id]}</small>`:''}</button>`).join('');
   // ปุ่ม
   let act='';
   if(ready)act=`<button class="btn go" id="bEvo">✦ ${L('แปลงร่างขั้นที่ ','Evolve to stage ')}${S.stage}!</button>`;
@@ -671,7 +683,7 @@ function render(){
   $('coin').innerHTML=`<img src="${BOLT}" alt="">${R.energy}<small>/${EN_MAX}</small><img src="${COIN}" alt="" style="margin-left:6px">${R.coins}`;
   $('act').innerHTML=act;
 }
-function feed(id){
+function feed(id,dropped){
   if(anim.eat||anim.trans)return;
   digest();
   if(S.belly>=STOMACH){say(L('อิ่มแล้ว… รอย่อยก่อนนะ','Full… let me digest'));anim.hop=performance.now()+450;return}
@@ -681,7 +693,7 @@ function feed(id){
   if(S.belly===0)S.bellyT=Date.now();S.belly++;
   for(const k in f.gain)S.gain[k]=(S.gain[k]||0)+f.gain[k];
   const img=new Image();img.src=iconOf(f);
-  anim.eat={t0:performance.now(),img};beep(520,.06);setTimeout(()=>beep(380,.05),600);setTimeout(()=>beep(440,.05),900);
+  anim.eat={t0:performance.now()-(dropped?420:0),img};beep(520,.06);setTimeout(()=>beep(380,.05),600);setTimeout(()=>beep(440,.05),900);
   save();render();
   if(S.cnt[st]>=NEED[st])setTimeout(()=>say(L('ตัวสั่น ๆ … พร้อมแปลงร่างแล้ว!','Trembling… ready to evolve!'),2500),1400);
 }
@@ -699,9 +711,7 @@ function evolve(){
 }
 function showEvo(st){
   let h=`<h2>✦ ${L(...STAGEN[st+1])}!</h2><canvas class="big" id="mbig" width="320" height="320"></canvas>`;
-  if(st===1){const two=S.eye2;h+=`<p>${two?L(`ตาสองสี! ${COLORS[S.eye].th} กับ ${COLORS[S.eye2].th} (กินสองสีเท่ากัน)`,`Two-toned eyes! ${COLORS[S.eye].en} and ${COLORS[S.eye2].en} (tied colors)`):L(`ดวงตาสี${COLORS[S.eye].th}`,`${COLORS[S.eye].en} eyes`)}</p><p>${L('พรจากดวงตา','Eye blessing')}: ${bonTxt(eyeBon())}</p>`}
-  if(st===2){h+=`<p>${L(`ขนสี${COLORS[S.body].th}`,`${COLORS[S.body].en} fur`)}${S.belly2?L(` · ท้องสี${COLORS[S.belly2].th}`,` · ${COLORS[S.belly2].en.toLowerCase()} belly`):''}</p>`}
-  if(st===3){const z=SIZES[S.size];h+=`<p>${L(`ตัว${z.th}!`,`${z.en} build!`)} ${S.size==='s'?L('ว่องไว','agile'):S.size==='l'?L('แข็งแรง ทนทาน','strong and tough'):L('สมดุล','balanced')}</p>`+(catsEaten()>=5?`<p>★ ${L('กินครบ 5 หมู่! ค่าพลังทุกอย่าง +3','All 5 food groups! All stats +3')}</p>`:'')}
+  h+=`<p style="text-align:center">${L('น้องเปลี่ยนไปแล้ว! ลองสังเกตดูสิว่าตรงไหน','It has changed! Look closely to see how')}</p>`;
   h+=`<div class="row"><button class="btn go" id="mOk">${L('เยี่ยม!','Great!')}</button></div>`;
   modal(h);bigDraw(beastCanvas({happy:1}));
   $('mOk').onclick=close;
@@ -967,18 +977,18 @@ function arenaMenu(){
     <p style="text-align:center">${S.name} · ${statName('hp')} ${st.hp} · ${statName('atk')} ${st.atk} · ${statName('mag')} ${st.mag} · ${statName('spd')} ${st.spd}</p>
     <p style="font-size:13px;opacity:.85">${L('น้องคิดเองว่าจะบุกพุ่งชน · ยิงพลังจากตาระยะไกล · ตั้งรับ (โล่ลดดาเมจ) หรือหนีตอนเลือดน้อย · นิสัยขึ้นกับค่าพลัง (โจมตีสูงชอบบุก · เวทสูงชอบยิง) · พลังหมดจะเดินกลับมุมของตัวเอง · อสูรป่าตีกันเองด้วย','Your beast decides for itself: rush and ram, fire eye beams from range, guard (shield cuts damage) or flee when low. Its style follows its stats (high ATK likes to rush, high MAG likes to shoot). Out of HP, it walks back to its corner. Wild beasts fight each other too.')}</p>
     <div class="row"><button class="btn" id="mX">${L('ย้อนกลับ','Back')}</button></div>`;
-  enTick();const no=R.energy<1;
+  enTick();
   h+=`<p id="enInfo" style="text-align:center;font-weight:700;margin-top:10px"></p>`;
-  [1,2,3].forEach(n=>{h+=`<div class="row"><button class="btn go" data-n="${n}" ${no?'disabled':''}>${L(`สู้กับอสูรป่า ${n} ตัว`,`Fight ${n} wild beast${n>1?'s':''}`)} · <img class="ci" src="${BOLT}" alt="">1</button></div>`});
+  [1,2,3].forEach(n=>{h+=`<div class="row"><button class="btn go" data-n="${n}" ${R.energy<n?'disabled':''}>${L(`สู้กับอสูรป่า ${n} ตัว`,`Fight ${n} wild beast${n>1?'s':''}`)} · <img class="ci" src="${BOLT}" alt="">${n}</button></div>`});
   modal(h);bigDraw(beastCanvas({}));$('mX').onclick=close;
   const info=()=>{const e=$('enInfo');if(!e)return;enTick();e.innerHTML=`<img class="ci" src="${BOLT}" alt="">${L('พลังงาน','Energy')} ${R.energy}/${EN_MAX}`+(R.energy<EN_MAX?` · ${L('ฟื้น +1 ใน','+1 in')} ${enLeft()}`:'');
-    $('mbox').querySelectorAll('[data-n]').forEach(b=>b.disabled=R.energy<1)};info();
+    $('mbox').querySelectorAll('[data-n]').forEach(b=>b.disabled=R.energy<+b.dataset.n)};info();
   clearInterval(arenaMenu.t);arenaMenu.t=setInterval(()=>{if(!$('enInfo')){clearInterval(arenaMenu.t);return}info()},1000);
   $('mbox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(startBattle(+b.dataset.n))close()});
 }
 function startBattle(n){
-  enTick();if(R.energy<1){say(L('พลังงานหมด รอฟื้นก่อนนะ','Out of energy, wait a bit'));return false}
-  R.energy--;if(R.energy===EN_MAX-1)R.enT=Date.now();save();render();
+  enTick();if(R.energy<n){say(L('พลังงานไม่พอ รอฟื้นก่อนนะ','Not enough energy, wait a bit'));return false}
+  if(R.energy>=EN_MAX)R.enT=Date.now();R.energy-=n;save();render();
   B=newBattle(n);bLast=0;B.warm=0;$('battle').classList.add('on');$('bSpd').textContent='×'+bSpeed;cancelAnimationFrame(bRaf);bRaf=requestAnimationFrame(bLoop);return true;
 }
 function endBattle(quit){
@@ -1008,7 +1018,22 @@ cv.addEventListener('pointerdown',()=>{
   if(anim.trans||anim.eat)return;
   anim.hop=t+450;anim.happy=t+600;burst(FEET[0],FEET[1]-36*beastLook().k,'heart',1);beep(600,.05);
 });
-$('foods').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)feed(b.dataset.f)});
+// ป้อนด้วยการลาก (ผู้ออกแบบ): ลากอาหารจากจานไปปล่อยที่ปากน้อง
+const ghost=$('ghost');
+function mouthAt(){const r=cv.getBoundingClientRect(),k=beastLook().k;return {x:r.left+FEET[0]/W*r.width,y:r.top+(FEET[1]-26*k)/H*r.height,rad:Math.max(26,(18*k+6)/W*r.width)}}
+function dragMove(x,y){if(!drag)return;drag.x=x;drag.y=y;ghost.style.transform=`translate(${x}px,${y}px) scale(${drag.near?1.15:1})`;
+  const m=mouthAt();drag.near=Math.hypot(x-m.x,y-m.y)<m.rad}
+$('foods').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-f]');if(!b||anim.eat||anim.trans)return;e.preventDefault();
+  drag={id:b.dataset.f,b,x0:e.clientX,y0:e.clientY,moved:false,near:false,pid:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6){drag.moved=true;ghost.src=iconOf(ALLFOOD[drag.id]);ghost.classList.remove('back');ghost.style.display='block';drag.b.classList.add('drag')}
+  if(drag.moved)dragMove(e.clientX,e.clientY)});
+function dragEnd(e){if(!drag||(e&&e.pointerId!==drag.pid))return;const d=drag;drag=null;
+  if(!d.moved){say(L('ลากไปที่ปากน้องสิ','Drag it to its mouth'));return}
+  if(d.near){ghost.style.display='none';d.b.classList.remove('drag');feed(d.id,1);return}
+  const r=d.b.getBoundingClientRect();ghost.classList.add('back');ghost.style.transform=`translate(${r.left+r.width/2}px,${r.top+r.height/2-6}px)`;
+  setTimeout(()=>{ghost.style.display='none';ghost.classList.remove('back');d.b.classList.remove('drag')},260)}
+addEventListener('pointerup',dragEnd);addEventListener('pointercancel',dragEnd);
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
 $('act').addEventListener('click',e=>{if(e.target.id==='bEvo')evolve();if(e.target.id==='bFight')arenaMenu()});
 $('bLang').onclick=()=>{R.lang=R.lang==='th'?'en':'th';save();render()};
