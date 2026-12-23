@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>แกะกล่องห้องจิ๋ว</title>
+<meta name="claude:search" content="A cozy unpacking and room decorating game for phones, in Thai and English. Tap a moving box, take out furniture and keepsakes, and drag them wherever you like in a pastel cutaway room. Recolour and flip things, switch on lamps, play the radio, change the wallpaper and the time of day, then take a photo and move to the next room. No timer, no score, no way to lose. Soft flat pastel drawings, like a dollhouse.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d5c8f2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#4b3560;--card:#fffaf4;--bg:#d5c8f2;--ground:#b9a7e2;--coral:#d9485a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.4 Mali,'Sarabun','Noto Sans Thai',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .5s}
+button{font:inherit;font-weight:700;color:inherit;border:0;background:var(--card);cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top)}
+#app::before{content:'';position:absolute;inset:auto 0 0;height:calc(168px + env(safe-area-inset-bottom));background:var(--ground);transition:background .5s}
+header{display:flex;gap:8px;align-items:center;padding:10px 16px 8px;width:100%;max-width:620px;margin:auto}
+header button{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;flex:none}
+header button:disabled{opacity:.45}
+#name{width:auto;flex:1;display:flex;justify-content:flex-start;gap:8px;padding:0 14px;font-size:18px;white-space:nowrap;overflow:hidden}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#stage{position:relative;min-height:0}
+#room{position:absolute;inset:2px 12px 6px;width:calc(100% - 24px);height:calc(100% - 8px);overflow:visible;touch-action:none}
+.it{transition:transform .28s cubic-bezier(.3,1.5,.5,1);cursor:grab}
+.it.drag{transition:none;cursor:grabbing}
+.b{transform-box:fill-box;transform-origin:50% 100%}
+.plop .b{animation:plop .4s}
+@keyframes plop{0%{transform:scale(1.08,.86)}50%{transform:scale(.96,1.05)}100%{transform:none}}
+.breathe{transform-box:fill-box;transform-origin:50% 100%;animation:br 3.4s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.02,.965)}}
+footer{position:relative;width:100%;max-width:620px;margin:auto;padding:0 16px calc(12px + env(safe-area-inset-bottom));height:calc(168px + env(safe-area-inset-bottom))}
+#say{height:58px;padding-top:6px;display:grid;place-content:center;text-align:center;font-size:15px;line-height:1.3;text-wrap:balance}
+#say b{display:block;font-size:16px}
+#tray{display:grid;grid-template-columns:112px repeat(3,minmax(0,1fr));gap:8px;height:96px}
+#box{position:relative;background:none;padding:0}
+#box svg{width:100%;height:100%;overflow:visible;display:block}
+#box.pop svg{animation:plop .35s;transform-origin:50% 100%}
+#box em{position:absolute;right:0;top:2px;min-width:30px;height:30px;border-radius:15px;background:var(--coral);color:#fff;font-style:normal;display:grid;place-items:center;font-size:16px}
+.slot{background:#ffffff66;border-radius:20px;padding:8px;touch-action:none;cursor:grab;display:grid;place-items:center;height:96px}
+.slot svg{width:100%;height:80px;pointer-events:none}
+.slot.new svg{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:translateY(20px) scale(.2)}}
+.slot.gone svg{visibility:hidden}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:22px;font-size:18px;min-height:56px;padding:0 20px}
+.big.go{background:var(--coral);color:#fff}
+#tray.fin{display:flex;gap:10px;height:64px;margin-top:10px}
+#tray.fin .big{flex:1}
+#bar{position:absolute;z-index:3;display:flex;gap:4px;background:var(--card);border-radius:18px;padding:4px;box-shadow:0 4px 0 #4b356033}
+#bar[hidden],#veil[hidden]{display:none}
+#bar button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+#veil{position:fixed;inset:0;z-index:9;background:#4b3560b8;display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet{background:var(--card);border-radius:28px;padding:18px;width:100%;max-width:440px}
+.sheet h2{margin:0;font-size:24px;line-height:1.2}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h2{flex:1}
+.top button{width:44px;height:44px;display:grid;place-items:center;background:#efe5f8;border-radius:16px}
+.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rooms button{padding:6px 6px 8px;border-radius:18px;background:#efe5f8;font-size:15px}
+.rooms button.on{background:#ffd3cf}
+.rooms svg{width:100%;display:block;border-radius:12px;margin-bottom:4px;pointer-events:none}
+.rooms button:disabled{cursor:default}.rooms button:disabled svg{opacity:.35}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.row button{background:#efe5f8;min-height:48px;border-radius:16px;padding:4px 10px;font-size:15px}
+.photo{background:#fff;padding:14px 14px 16px;width:min(100%,360px,62dvh);transform:rotate(-2deg);animation:shot .5s cubic-bezier(.3,1.4,.5,1);border-radius:6px}
+.photo svg{width:100%;display:block;pointer-events:none}
+.photo p{margin:10px 0 0;font-size:20px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+@keyframes shot{0%{transform:scale(1.2) rotate(5deg);opacity:0}}
+.after{display:grid;gap:14px;justify-items:center;width:100%;max-width:360px}
+.after .big{width:100%}
+@media (orientation:landscape) and (max-height:560px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}#stage{grid-row:1/3;grid-column:1}header,footer{grid-column:2}footer{align-self:end}}
+@media (prefers-reduced-motion:reduce){*,.b{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div id="app">
+<header>
+<button id="name"></button>
+<button id="undo"></button><button id="paint"></button><button id="time"></button><button id="snd"></button>
+</header>
+<div id="stage"><svg id="room" viewBox="-8 -8 416 536"><g id="back"></g><g id="items"></g><ellipse id="mark" ry="5" fill="#fff" opacity="0" pointer-events="none"></ellipse><g id="light" pointer-events="none"></g><g id="hand"></g></svg><div id="bar" hidden></div></div>
+<footer><div id="say" aria-live="polite"></div><div id="tray"></div></footer>
+</div>
+<div id="veil" hidden></div>
+<script>
+{
+'use strict';
+const VER='0.1.0', KEY='tinyroom_save', FL=350, BOT=512;
+const $=i=>document.getElementById(i);
+
+/* ---------- drawing helpers: origin = bottom centre of the object ---------- */
+const r=(x,y,w,h,q,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
+const e=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+const p=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+const s=(d,c,w=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const sh=(w,h=5)=>e(0,0,w,h,'#4b35602b');
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const tone=(a,s,l)=>({a,s,l});
+const T=[tone('#f6b0bb','#e08d9d','#fdd3d9'),tone('#fbd685','#e9b95d','#feebb9'),tone('#a5dac0','#7dc0a1','#cdeedf'),tone('#a2cbec','#7badd6','#cde5f8'),tone('#c6b1ea','#a58fd1','#e2d6f7'),tone('#dcae82','#bd8a60','#f0cda9'),tone('#fbf0e2','#e3cfb9','#fffaf3')];
+const W=T[5], C=T[6], LEAF='#7fbf8e', LEAF2='#5fa577', INK='#4b3560';
+const COAT=[tone('#f3a96b','#dd8b4b','#ffe9d2'),tone('#8d86a3','#726b8a','#d9d4e6'),tone('#fff6ea','#e8d5c0','#fff'),tone('#5d5270','#473d59','#8b80a0')];
+const legs=(xs,h,w,f)=>xs.map(x=>r(x-w/2,-h,w,h,w/2,f)).join('');
+const leaf=(x,y,a,l,f)=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C${-l*.42} ${-l*.3} ${-l*.3} ${-l*.85} 0 ${-l}C${l*.3} ${-l*.85} ${l*.42} ${-l*.3} 0 0Z" fill="${f}"/>`;
+const pot=(w,h,k)=>p(`M${-w/2} ${-h}H${w/2}L${w/2-4} -4Q${w/2-5} 0 ${w/2-9} 0H${-w/2+9}Q${-w/2+5} 0 ${-w/2+4} -4Z`,k.a)+p(`M${w/6} ${-h}H${w/2}L${w/2-4} -4Q${w/2-5} 0 ${w/2-9} 0H${w/8}Z`,k.s)+r(-w/2-2,-h-3,w+4,7,3.5,k.l);
+const face=(x,y,g,c=INK)=>e(x-g,y,1.8,2.2,c)+e(x+g,y,1.8,2.2,c)+s(`M${x-2.5} ${y+4}q2.5 2.4 5 0`,c,1.6);
+
+/* k: floor | small | wall | rug | ceil · sf: surfaces [x1,x2,y] · gl: glows [x,y,radius] · c: default tone */
+const I={
+bed:{k:'floor',w:196,h:112,c:0,sf:[[-52,84,-60]],n:['เตียงนอน','Bed','นอนกลิ้งได้ทั้งวันหยุด','Made for slow Sunday mornings'],a:k=>sh(98,7)+
+ r(-98,-112,20,112,9,W.a)+r(-84,-108,6,104,3,W.s)+r(84,-66,14,66,7,W.a)+r(-84,-34,172,24,4,W.s)+
+ r(-82,-58,170,28,12,'#fff9f1')+r(-82,-44,170,14,6,'#eadcf0')+
+ r(-78,-78,50,26,13,'#fff')+p('M-74 -58Q-52 -50 -30 -58Q-34 -52 -46 -52H-64Q-72 -52 -74 -58Z','#e6d9f0')+
+ p('M-28 -66Q30 -74 80 -66Q92 -64 92 -52V-22Q92 -14 84 -14H-26Q-34 -14 -33 -24Z',k.a)+p('M-33 -30Q30 -22 92 -32V-22Q92 -14 84 -14H-26Q-34 -14 -33 -24Z',k.s)+
+ p('M-28 -66Q-18 -68 -8 -69L-12 -14H-26Q-34 -14 -33 -24Z',k.l)+rep(8,i=>e(10+(i%4)*21,-54+(i>3?17:0)+(i%2)*3,3.4,3.4,k.l))},
+drawer:{k:'floor',w:66,h:68,c:1,sf:[[-24,24,-64]],n:['ตู้ข้างเตียง','Bedside table','ลิ้นชักล่างฝืดนิดหน่อย','The bottom drawer sticks a little'],a:k=>sh(34)+legs([-24,24],14,7,W.s)+r(-31,-60,62,50,8,k.a)+r(12,-60,19,50,8,k.s)+r(-33,-68,66,12,6,k.l)+rep(2,i=>r(-25,-52+i*20,50,16,5,k.l)+e(0,-44+i*20,3.4,3.4,W.s))},
+wardrobe:{k:'floor',w:104,h:182,c:2,sf:[[-42,42,-178]],n:['ตู้เสื้อผ้า','Wardrobe','ข้างในมีเสื้อกันหนาวตัวโปรด','Your favourite jumper lives here'],a:k=>sh(54,6)+legs([-42,42],14,9,W.s)+r(-50,-174,100,164,10,k.a)+p('M34 -174H40Q50 -174 50 -164V-20Q50 -10 40 -10H34Z',k.s)+r(-53,-182,106,14,7,k.l)+r(-43,-160,40,112,7,k.l)+r(3,-160,40,112,7,k.l)+r(-37,-154,28,100,5,k.a)+r(9,-154,28,100,5,k.a)+e(-7,-100,3.4,3.4,W.s)+e(7,-100,3.4,3.4,W.s)+r(-43,-42,86,24,6,k.l)+r(-10,-32,20,5,2.5,W.s)},
+rugo:{k:'rug',w:196,h:66,c:4,n:['พรมกลม','Round rug','นุ่มจนอยากถอดถุงเท้า','Soft enough to go barefoot'],a:k=>e(0,-33,98,33,k.s)+e(0,-35,97,32,k.a)+e(0,-35,80,25,k.l)+e(0,-35,62,18,k.a)+e(0,-35,34,9,k.l)},
+lamp:{k:'small',w:42,h:58,c:1,on:1,gl:[[0,-40,92]],n:['โคมไฟหัวเตียง','Table lamp','แตะเพื่อเปิดหรือปิดไฟ','Tap it to switch the light'],a:(k,o)=>sh(15,3)+r(-13,-6,26,6,3,W.s)+r(-3,-30,6,26,3,W.a)+p('M-12 -57H12L21 -27Q0 -21 -21 -27Z',o?'#fff0b5':k.a)+p('M4 -57H12L21 -27Q14 -24 7 -23Z',o?'#ffdf8c':k.s)+(o?s('M-20 -28Q0 -22 20 -28',k.a,4):'')},
+teddy:{k:'small',w:42,h:50,c:5,n:['ตุ๊กตาหมี','Teddy bear','เพื่อนตั้งแต่เจ็ดขวบ','A friend since you were seven'],a:k=>sh(18,3)+e(-12,-43,6,6,k.s)+e(12,-43,6,6,k.s)+e(0,-14,14,14,k.a)+e(0,-12,8,9,k.l)+e(-15,-17,5,8,k.s)+e(15,-17,5,8,k.s)+e(-10,-4,7,5,k.s)+e(10,-4,7,5,k.s)+e(0,-34,16,14,k.a)+e(0,-29,7,5,k.l)+face(0,-35,7)+p('M0 -21L-8 -25V-17ZM0 -21L8 -25V-17Z','#e8697a')},
+frame:{k:'wall',w:62,h:74,c:5,n:['รูปครอบครัว','Family picture','ยิ้มเบี้ยวกันทุกคน','Not one straight smile in it'],a:k=>r(-29,-71,60,72,6,'#4b356022')+r(-31,-74,62,74,6,k.a)+r(-31,-6,62,6,3,k.s)+r(-24,-67,48,58,3,'#fff')+r(-20,-63,40,44,2,'#cfe6f8')+p('M-20 -36Q0 -46 20 -34V-19H-20Z',LEAF)+e(-8,-38,6,6.5,'#ffd9bf')+e(7,-36,5,5.5,'#ffd9bf')+p('M-17 -19Q-16 -31 -8 -31T1 -19Z','#e8697a')+p('M-1 -19Q0 -30 7 -30T15 -19Z','#7badd6')+p('M-14 -38Q-14 -46 -8 -45T-2 -38Q-8 -42 -14 -38Z',INK)+p('M2 -36Q2 -43 7 -42T12 -36Q7 -40 2 -36Z','#8a5a44')},
+shelf:{k:'wall',w:112,h:26,c:5,sf:[[-46,46,-24]],n:['ชั้นติดผนัง','Wall shelf','วางของชิ้นเล็กข้างบนได้','Small things can sit on top'],a:k=>p('M-40 -14H-32V-4Q-40 -4 -40 -14ZM40 -14H32V-4Q40 -4 40 -14Z',W.s)+r(-56,-26,112,8,4,k.l)+r(-56,-20,112,8,4,k.a)+r(-56,-15,112,3,1.5,k.s)},
+books:{k:'small',w:46,h:34,c:3,n:['กองหนังสือ','Stack of books','เล่มบนสุดยังอ่านไม่จบ','The top one is still unfinished'],a:k=>sh(22,3)+r(-22,-11,44,11,3,k.a)+r(-22,-8,40,5,1,'#fff6e8')+r(-19,-21,40,10,3,'#f6b0bb')+r(-15,-18,36,4,1,'#fff6e8')+r(-20,-31,36,10,3,'#fbd685')+r(-20,-28,32,4,1,'#fff6e8')+p('M6 -31h6v14l-3 -3l-3 3Z','#e8697a')},
+plant:{k:'small',w:42,h:58,c:0,n:['ต้นไม้กระถาง','Potted plant','รอดจากการย้ายบ้านมาได้','It survived the whole move'],a:k=>sh(14,3)+leaf(0,-20,-52,30,LEAF2)+leaf(0,-20,52,30,LEAF2)+leaf(0,-20,-24,36,LEAF)+leaf(0,-20,26,35,LEAF)+leaf(0,-20,0,38,'#9bd3a4')+pot(28,21,k)},
+alarm:{k:'small',w:34,h:38,c:2,n:['นาฬิกาปลุก','Alarm clock','วันนี้ไม่ต้องตั้งปลุก','No need to set it today'],a:k=>sh(13,3)+s('M-9 -4L-12 0M9 -4L12 0',k.s,4)+e(-9,-33,6,5,k.s)+e(9,-33,6,5,k.s)+e(0,-18,16,16,k.a)+e(0,-18,11.5,11.5,'#fff')+s('M0 -18V-25M0 -18L5 -15',INK,2.2)},
+slip:{k:'small',w:46,h:16,c:0,n:['รองเท้าแตะกระต่าย','Bunny slippers','หูข้างซ้ายพับเสมอ','The left ear always flops'],a:k=>sh(23,4)+[-11,11].map(x=>e(x,-5,10,6,k.a)+e(x,-8,8,5,k.l)+leaf(x-3,-10,-24,13,k.l)+leaf(x+3,-10,x<0?70:20,13,k.a)+e(x-2.5,-8,1.2,1.4,INK)+e(x+2.5,-8,1.2,1.4,INK)).join('')},
+fairy:{k:'wall',w:176,h:46,c:1,on:1,gl:[[-64,-16,40],[-22,-6,44],[22,-6,44],[64,-16,40]],n:['ไฟประดับ','String lights','แขวนแล้วเหมือนวันพิเศษ','Every night feels like a party'],a:(k,o)=>s('M-86 -42Q0 26 86 -42',INK+'88',2)+rep(9,i=>{const t=(i+.5)/9,x=-86+172*t,y=-42+68*2*t*(1-t);const q=[k,T[0],T[2],T[3]][i%4];return r(x-2.5,y-1,5,5,1.5,INK)+e(x,y+9,5,6.5,o?q.l:q.s)+(o?e(x-1,y+8,2.2,3.2,'#fff'):'')})},
+cat:{k:'small',w:58,h:42,c:0,cat:1,n:['แมว','The cat','แอบเข้ามาอยู่ในกล่องเอง แตะเพื่อปลุก','It climbed in the box by itself. Tap to wake it'],a:(k,o)=>o?sh(20,4)+s('M15 -5Q32 -4 27 -20',k.a,7)+p('M-15 0Q-18 -26 0 -27T17 -6Q17 0 12 0Z',k.a)+p('M-7 0Q-9 -18 0 -19T8 0Z',k.l)+p('M-15 -48L-14 -34L-4 -40ZM12 -48L12 -34L2 -40Z',k.s)+e(-1,-32,15,12,k.a)+e(-1,-27,7,5,k.l)+s('M-1 -44V-39M-5 -43L-4 -39M3 -43L2 -39',k.s,2)+face(-1,-32,6.5)+e(-7,-2,5,3.4,k.l)+e(6,-2,5,3.4,k.l)
+ :sh(28,4)+'<g class="breathe">'+e(3,-13,26,14,k.a)+p('M-2 -26Q26 -30 29 -12Q27 0 6 0Q22 -10 -2 -26Z',k.s)+s('M27 -8Q18 3 -4 -3',k.a,7)+p('M-27 -30L-25 -16L-15 -23ZM-1 -30L-3 -16L-12 -23Z',k.s)+e(-14,-14,14,11,k.a)+e(-14,-10,6,4.5,k.l)+s('M-22 -15q2.5 2.4 5 0M-11 -15q2.5 2.4 5 0',INK,1.7)+e(-14,-11,1.7,1.2,'#e8697a')+'</g>'},
+sofa:{k:'floor',w:186,h:96,c:4,sf:[[-62,62,-44]],n:['โซฟา','Sofa','ตรงกลางยุบเป็นหลุมพอดีตัว','The middle has your exact shape'],a:k=>sh(94,7)+legs([-72,72],14,8,W.s)+r(-80,-96,160,74,24,k.a)+p('M-80 -58H80V-34H-80Z',k.s)+s('M0 -90V-58',k.s,3)+r(-72,-54,71,24,10,k.l)+r(1,-54,71,24,10,k.l)+r(-80,-32,160,22,8,k.a)+r(-93,-68,30,58,14,k.a)+r(63,-68,30,58,14,k.a)+r(-93,-24,30,14,7,k.s)+r(63,-24,30,14,7,k.s)+r(-89,-65,22,10,5,k.l)+r(67,-65,22,10,5,k.l)},
+ctable:{k:'floor',w:114,h:44,c:5,sf:[[-44,44,-38]],n:['โต๊ะกลาง','Coffee table','มีรอยแก้ววงเล็กๆ อยู่หนึ่งวง','It has one small mug ring'],a:k=>sh(54,6)+legs([-40,40],36,8,W.s)+r(-46,-18,92,6,3,W.a)+e(0,-34,57,10,k.s)+e(0,-38,57,10,k.a)+e(0,-39,49,7,k.l)},
+bookcase:{k:'floor',w:104,h:200,c:6,sf:[[-40,40,-196],[-34,34,-137],[-34,34,-76],[-34,34,-15]],n:['ชั้นหนังสือ','Bookcase','วางของได้ทุกชั้น รวมถึงข้างบน','Every shelf holds things, the top too'],a:k=>sh(54,6)+r(-50,-196,100,196,8,k.a)+r(42,-196,8,196,4,k.s)+r(-53,-200,106,11,5,k.l)+rep(3,i=>{const y=-187+i*61;return r(-41,y,82,51,4,k===C?'#d9c3ae':k.s)+r(-41,y+46,82,7,2,k.l)})},
+flamp:{k:'floor',w:58,h:166,c:0,on:1,hit:1,gl:[[0,-128,120]],n:['โคมไฟตั้งพื้น','Floor lamp','แสงกำลังดีตอนอ่านหนังสือ','Just right for reading'],a:(k,o)=>sh(22,5)+e(0,-4,20,5,W.s)+r(-2.5,-130,5,127,2,W.a)+p('M-17 -166H17L29 -122Q0 -114 -29 -122Z',o?'#fff0b5':k.a)+p('M7 -166H17L29 -122Q18 -118 10 -117Z',o?'#ffdf8c':k.s)+(o?s('M-27 -123Q0 -116 27 -123',k.a,5):'')},
+rugr:{k:'rug',w:220,h:74,c:0,n:['พรมลายทาง','Striped rug','ซ่อนรอยถลอกบนพื้นได้พอดี','Hides the scratch on the floor'],a:k=>p('M-88 -74H88L110 0H-110Z',k.s)+p('M-88 -76H88L110 -3H-110Z',k.a)+rep(3,i=>{const y=-62+i*21,a=90+i*6.5;return p(`M${-a} ${y}H${a}L${a+3} ${y+9}H${-a-3}Z`,k.l)})+rep(15,i=>s(`M${-105+i*15} -2v6`,k.l,3))},
+radio:{k:'small',w:54,h:44,c:2,music:1,n:['วิทยุเก่า','Old radio','แตะเพื่อเปิดเพลงเบาๆ','Tap it for quiet music'],a:(k,o)=>sh(26,3)+s('M14 -34L24 -46',W.s,2.5)+r(-27,-36,54,35,9,k.a)+r(-27,-9,54,8,4,k.s)+e(-11,-19,11,11,k.l)+e(-11,-19,7,7,k.s)+r(5,-29,17,8,3,o?'#fff0b5':'#fff')+e(9,-14,3.6,3.6,W.s)+e(18,-14,3.6,3.6,W.s)+(o?s('M-20 -47v-9l8 -2v9',INK,2.2)+e(-22,-46,3.2,2.6,INK)+e(-14,-48,3.2,2.6,INK):'')},
+cushion:{k:'small',w:44,h:38,c:1,n:['หมอนอิง','Cushion','กอดแล้วใจเย็นลงทันที','One hug and all is calm'],a:k=>sh(18,3)+p('M-20 -36Q0 -31 20 -36Q16 -18 20 -1Q0 -5 -20 -1Q-16 -18 -20 -36Z',k.a)+p('M-18 -10Q0 -3 18 -10L20 -1Q0 -5 -20 -1Z',k.s)+p('M0 -11C-14 -20 -7 -28 0 -22C7 -28 14 -20 0 -11Z',k.l)},
+monstera:{k:'floor',w:92,h:142,c:6,hit:1,n:['มอนสเตอร่า','Monstera','ใบใหม่กำลังคลี่ออกมา','A new leaf is unfolding'],a:k=>sh(30,5)+s('M0 -40Q-6 -80 -26 -92M0 -40Q4 -90 6 -112M0 -40Q12 -70 30 -84M0 -40Q-10 -58 -30 -60',LEAF2,4)+[[-24,-84,-42,44,LEAF],[6,-98,6,44,LEAF2],[27,-78,50,42,LEAF],[-26,-54,-70,34,LEAF2],[22,-54,78,32,'#9bd3a4']].map(([x,y,a,l,f])=>`<g transform="translate(${x} ${y}) rotate(${a})">`+p(`M0 0C${-l*.7} ${-l*.05} ${-l*.55} ${-l*.8} 0 ${-l}C${l*.55} ${-l*.8} ${l*.7} ${-l*.05} 0 0Z`,f)+s(`M0 -2V${-l*.85}M${-l*.44} ${-l*.42}L${-l*.16} ${-l*.3}M${l*.44} ${-l*.42}L${l*.16} ${-l*.3}M${-l*.34} ${-l*.7}L${-l*.12} ${-l*.55}M${l*.34} ${-l*.7}L${l*.12} ${-l*.55}`,'#ffffff77',2.4)+'</g>').join('')+pot(50,42,k)},
+poster:{k:'wall',w:70,h:92,c:3,n:['โปสเตอร์ทะเล','Seaside poster','ทริปที่อยากกลับไปอีก','The trip you want to repeat'],a:k=>r(-33,-89,70,90,3,'#4b356022')+r(-35,-92,70,90,3,'#fff')+r(-30,-87,60,68,2,k.l)+e(12,-66,10,10,'#ffd27a')+p('M-30 -52Q-15 -58 0 -52T30 -52V-19H-30Z',k.a)+p('M-30 -40Q-15 -46 0 -40T30 -40V-19H-30Z',k.s)+p('M-14 -52L-4 -78V-52ZM-1 -52V-72L9 -52Z','#fff')+p('M-18 -49H12L7 -42H-13Z','#e8697a')+r(-16,-13,32,4,2,INK+'66')+r(-8,-97,16,8,2,'#fbd685cc')},
+wclock:{k:'wall',w:52,h:52,c:0,clock:1,n:['นาฬิกาแขวน','Wall clock','เดินตรงกับเวลาจริง','It keeps the real time'],a:k=>{const d=new Date,m=d.getMinutes()*6,h=(d.getHours()%12)*30+m/12;return e(2,-24,26,26,'#4b356022')+e(0,-26,26,26,k.a)+e(0,-26,20,20,'#fff')+rep(4,i=>`<g transform="translate(0 -26) rotate(${i*90})">${r(-1,-18,2,4,1,k.s)}</g>`)+`<g transform="translate(0 -26)"><g transform="rotate(${h})">${r(-1.6,-10,3.2,11,1.6,INK)}</g><g transform="rotate(${m})">${r(-1.1,-15,2.2,16,1.1,INK)}</g>${e(0,0,2.4,2.4,'#e8697a')}</g>`}},
+mug:{k:'small',w:30,h:34,c:0,n:['แก้วโกโก้','Mug of cocoa','ยังอุ่นอยู่เลย','Still warm'],a:k=>sh(10,2.5)+s('M-3 -26q-4 -4 0 -8M4 -26q-4 -4 0 -8','#ffffffcc',2.2)+s('M9 -16Q18 -17 16 -10T8 -5',k.s,4)+p('M-11 -21H11V-6Q11 0 5 0H-5Q-11 0 -11 -6Z',k.a)+p('M4 -21H11V-6Q11 0 5 0H2Q5 -8 4 -21Z',k.s)+e(0,-21,11,3.6,k.l)+e(0,-20.6,8.4,2.3,'#8a5a44')},
+basket:{k:'small',w:50,h:42,c:4,n:['ตะกร้าไหมพรม','Yarn basket','ผ้าพันคอที่ถักค้างไว้','A scarf, half finished'],a:k=>sh(23,4)+s('M10 -36L22 -48M2 -36L-8 -48',W.a,3)+e(-9,-28,11,11,k.a)+e(9,-28,11,11,T[1].a)+s('M-17 -32Q-9 -26 -2 -34M-15 -24Q-8 -20 -1 -28',k.l,2)+s('M2 -31Q9 -25 17 -32M5 -23Q12 -22 18 -26',T[1].l,2)+p('M-24 -25H24L20 -4Q19 0 15 0H-15Q-19 0 -20 -4Z',W.a)+s('M-21 -17H21M-20 -9H20',W.s,2.4)+r(-25,-28,50,6,3,W.l)},
+candle:{k:'small',w:26,h:34,c:6,on:1,gl:[[0,-26,54]],n:['เทียนหอม','Scented candle','กลิ่นวานิลลาจางๆ','A little vanilla'],a:(k,o)=>sh(11,2.5)+r(-10,-19,20,19,5,k.a)+r(3,-19,7,19,4,k.s)+e(0,-19,10,3.2,k.l)+s('M0 -19V-23',INK,1.6)+(o?p('M0 -35Q7 -26 0 -21Q-7 -26 0 -35Z','#ffb14e')+p('M0 -30Q3 -25 0 -22Q-3 -25 0 -30Z','#fff0b5'):'')},
+fridge:{k:'floor',w:88,h:178,c:2,sf:[[-32,32,-174]],n:['ตู้เย็น','Fridge','แม่เหล็กจากทุกที่ที่เคยไป','A magnet from every trip'],a:k=>sh(46,6)+legs([-32,32],8,9,W.s)+r(-42,-178,84,172,18,k.a)+p('M28 -178Q42 -176 42 -160V-24Q42 -6 26 -6Q30 -90 28 -178Z',k.s)+s('M-42 -118H42',k.s,3)+s('M-34 -168Q-20 -173 0 -172',k.l,4)+r(-33,-108,6,34,3,'#fff')+r(-33,-146,6,20,3,'#fff')+r(-10,-160,18,22,2,'#fff')+r(-7,-156,12,3,1.5,k.s)+r(-7,-150,9,3,1.5,k.s)+e(-1,-160,3,3,'#e8697a')+p('M4 -96C-5 -102 0 -108 4 -104C8 -108 13 -102 4 -96Z','#e8697a')+e(-8,-88,4.5,4.5,'#fbd685')},
+stove:{k:'floor',w:156,h:92,c:6,sf:[[-66,66,-84]],n:['เคาน์เตอร์กับเตาอบ','Counter and oven','คุกกี้ถาดแรกไหม้แน่นอน','The first tray always burns'],a:k=>sh(78,6)+r(-74,-10,148,10,3,W.s)+r(-76,-82,152,76,8,k.a)+r(-78,-92,156,16,7,W.l)+r(-78,-82,156,6,3,W.a)+r(-68,-70,64,58,8,'#8d86a3')+rep(3,i=>e(-54+i*18,-62,3.6,3.6,'#fff'))+r(-61,-52,50,33,6,'#5d5270')+r(-57,-48,42,25,4,'#ffc98a')+p('M-46 -48H-36L-46 -23H-56Z','#ffffff55')+r(-58,-55,44,4,2,'#fff')+rep(2,i=>r(6+i*33,-68,29,54,6,k.l)+r(i?41:30,-52,3.5,16,1.7,W.s))},
+rtable:{k:'floor',w:116,h:74,c:5,sf:[[-46,46,-66]],n:['โต๊ะกินข้าว','Dining table','นั่งสองคนกำลังพอดี','Just right for two'],a:k=>sh(34,6)+p('M-6 -64H6L9 -12Q26 -8 30 0H-30Q-26 -8 -9 -12Z',W.s)+e(0,-62,58,11,k.s)+e(0,-66,58,11,k.a)+e(0,-67,48,7.5,k.l)},
+stool:{k:'floor',w:52,h:52,c:3,sf:[[-14,14,-47]],n:['เก้าอี้สตูล','Stool','ขาสั้นไปข้างหนึ่งนิดเดียว','One leg is a tiny bit short'],a:k=>sh(23,5)+s('M-15 -42L-21 -3M15 -42L21 -3M-18 -20H18',W.s,6)+r(-25,-50,50,14,7,k.s)+e(0,-47,25,7,k.a)+e(-2,-48,18,4,k.l)},
+mat:{k:'rug',w:130,h:36,c:1,n:['พรมเช็ดเท้า','Kitchen mat','ลายมะนาวฝาน','Shaped like a lemon slice'],a:k=>e(0,-17,65,18,k.s)+e(0,-19,65,18,k.a)+e(0,-19,57,14.5,'#fff')+e(0,-19,53,12.5,k.l)+s('M-51 -19H51M-34 -28L34 -10M34 -28L-34 -10','#fff',3)},
+pot:{k:'small',w:56,h:38,c:0,n:['หม้อซุป','Soup pot','ใบเดียวทำได้ทุกเมนู','One pot, every recipe'],a:k=>sh(23,3)+r(-29,-21,58,7,3.5,k.s)+r(-21,-26,42,26,8,k.a)+p('M8 -26H21V-8Q21 0 13 0H6Q10 -12 8 -26Z',k.s)+p('M-23 -26Q-20 -36 0 -36T23 -26Z',k.l)+e(0,-37,4.5,3.5,W.s)},
+kettle:{k:'small',w:50,h:46,c:3,n:['กาน้ำ','Kettle','ร้องเพลงเวลาน้ำเดือด','It sings when it boils'],a:k=>sh(20,3)+s('M-13 -28Q-12 -46 3 -45T16 -28',W.s,4.5)+p('M12 -12L25 -30L20 -33L8 -24Z',k.s)+p('M-19 -8Q-20 -30 0 -31T19 -8Q19 0 11 0H-11Q-19 0 -19 -8Z',k.a)+p('M6 -30Q20 -26 19 -8Q19 0 11 0H4Q12 -12 6 -30Z',k.s)+e(0,-31,9,3,k.l)+e(0,-34,3.4,3,W.s)+s('M-13 -12Q-14 -21 -7 -25',k.l,3)},
+toaster:{k:'small',w:48,h:40,c:1,n:['เครื่องปิ้งขนมปัง','Toaster','เด้งแรงจนแมวตกใจ','It pops so hard the cat jumps'],a:k=>sh(22,3)+[-9,7].map(x=>r(x-7,-40,15,20,5,'#d99a5b')+r(x-5,-38,11,16,4,'#ffe2b0')).join('')+r(-23,-28,46,26,9,k.a)+r(-23,-9,46,7,3.5,k.s)+r(-17,-28,34,4,2,k.s)+r(20,-21,6,5,2,W.s)+face(-2,-17,6)},
+fruit:{k:'small',w:54,h:36,c:3,n:['ชามผลไม้','Fruit bowl','ส้มหวาน แอปเปิลกรอบ','Sweet oranges, crisp apples'],a:k=>sh(18,3)+e(-12,-23,9,9,'#ffae5c')+e(12,-23,9,9,'#8fcf86')+e(0,-27,9.5,9,'#ee7480')+s('M0 -35q1 -4 4 -4',W.s,2)+p('M-27 -20H27Q24 0 8 0H-8Q-24 0 -27 -20Z',k.a)+p('M10 -20H27Q24 0 8 0H2Q12 -8 10 -20Z',k.s)+r(-28,-22,56,5,2.5,k.l)},
+cake:{k:'small',w:46,h:46,c:0,n:['เค้กต้อนรับบ้านใหม่','Housewarming cake','ชิ้นใหญ่สุดเป็นของคุณ','The biggest slice is yours'],a:k=>sh(20,3)+e(0,-3,23,4,'#fff')+r(-3,-12,6,10,2,'#fff')+r(-17,-28,34,20,5,'#ffe2b0')+r(-17,-19,34,4,0,'#fff')+p('M-18 -30Q-18 -34 -12 -34H12Q18 -34 18 -30V-24Q15 -19 12 -24Q8 -18 4 -24Q0 -18 -4 -24Q-8 -18 -12 -24Q-15 -19 -18 -24Z',k.a)+[-10,0,10].map(x=>e(x,-36,4,4.4,'#e8697a')+e(x-1,-37.5,1.2,1.2,'#fff')).join('')},
+herb:{k:'small',w:36,h:42,c:6,n:['กระถางโหระพา','Basil pot','เด็ดใส่จานได้เลย','Pick a leaf straight for dinner'],a:k=>sh(13,3)+[[-10,-24,8],[10,-24,8],[0,-32,9],[-6,-30,7],[7,-31,7]].map(([x,y,q],i)=>e(x,y,q,q*.85,i%2?LEAF:'#9bd3a4')).join('')+s('M0 -18V-32M-8 -24L0 -18L8 -24',LEAF2,1.8)+pot(26,18,k)},
+hang:{k:'ceil',w:72,h:104,c:0,on:1,hit:1,gl:[[0,-14,116]],n:['โคมแขวน','Hanging lamp','แขวนเหนือโต๊ะสวยที่สุด','Loveliest above the table'],a:(k,o)=>r(-1.5,-104,3,74,1,INK)+r(-9,-104,18,5,2.5,W.s)+(o?e(0,-6,13,6,'#fff0b5'):e(0,-6,11,5,'#fff'))+p('M-36 -6Q-33 -36 0 -36T36 -6Q0 0 -36 -6Z',k.a)+p('M10 -35Q33 -32 36 -6Q26 -4 17 -3.4Q20 -22 10 -35Z',k.s)+s('M-28 -14Q-24 -28 -10 -31',k.l,4)+r(-6,-41,12,8,3,W.a)},
+rack:{k:'wall',w:98,h:62,c:5,n:['ราวแขวนครัว','Utensil rail','ทัพพี ตะหลิว กระทะ ครบ','Ladle, spatula and pan'],a:k=>r(-49,-62,98,7,3.5,k.a)+r(-49,-57,98,2.5,1,k.s)+s('M-32 -56V-26M0 -56V-30M30 -56V-36','#8d86a3',3.5)+e(-32,-20,8,8,'#8d86a3')+e(-32,-22,6,4,'#d9d4e6')+r(-7,-32,14,20,4,'#8d86a3')+s('M-3 -28v11M3 -28v11','#d9d4e6',2)+e(30,-20,17,17,'#5d5270')+e(30,-20,12.5,12.5,'#726b8a')}
+};
+const R=[
+{id:'bed',n:['ห้องนอน','Bedroom'],bg:'#d5c8f2',gr:'#b9a7e2',w:0,win:[222,58,118,128],q:['rugo','bed','drawer','lamp','teddy','shelf','books','plant','frame','wardrobe','alarm','fairy','slip','cat']},
+{id:'living',n:['ห้องนั่งเล่น','Living room'],bg:'#bfe3dc',gr:'#92cabf',w:1,win:[128,50,144,122],q:['sofa','rugr','cushion','flamp','ctable','mug','bookcase','radio','books','monstera','poster','candle','wclock','basket','cat']},
+{id:'kitchen',n:['ห้องครัว','Kitchen'],bg:'#ffd8c4',gr:'#f5b79d',w:2,win:[136,66,112,96],q:['stove','kettle','pot','fridge','mat','rtable','hang','fruit','stool','shelf','herb','toaster','rack','cake','cat']}];
+/* wallpapers: base, pattern colour, skirting, floor, floor line, pattern */
+const P=[['#fde2dd','#f9cfcb','#fffaf3','#e6bd96','#d6a67c','stripe'],['#fdf0cf','#f8dfa3','#fffaf3','#d9ab83','#c8956b','dot'],['#d3ecdf','#bfe0cf','#fffaf3','#eccba6','#dcb489','check'],['#d6e7f7','#c0d8ef','#fffaf3','#dfb48f','#cd9d75','stripe'],['#e5dbf6','#d5c6ef','#fffaf3','#ecd0b4','#dcb998','dot'],['#f7ded0','#f0cbb6','#fffaf3','#c99e80','#b68768','check']];
+const X={th:{open:'แตะกล่องเพื่อแกะของออกมา',drag:'ลากของขึ้นไปวางตรงไหนก็ได้ในห้อง',full:'วางของในมือก่อน แล้วค่อยแกะต่อนะ',last:'หยิบออกมาหมดแล้ว เหลือแค่หาที่วาง',fin:'ห้องนี้น่าอยู่แล้ว|ขยับของต่อได้ตามใจ พร้อมเมื่อไรค่อยถ่ายรูป',photo:'ถ่ายรูปห้อง',next:'ไปห้องถัดไป',stay:'กลับไปแต่งต่อ',home:'บ้านจิ๋วของคุณ',all:'ครบทุกห้องแล้ว บ้านหลังนี้เป็นของคุณ',lock:'รอแกะกล่อง',reset:'เริ่มห้องนี้ใหม่',sure:'แตะอีกครั้ง ของทุกชิ้นจะกลับเข้ากล่อง',lang:'English',undo:'ย้อนกลับ',paint:'เปลี่ยนวอลเปเปอร์',time:'เปลี่ยนเวลา',snd:'เปิดหรือปิดเสียง',flip:'กลับด้าน',color:'เปลี่ยนสี',put:'เก็บลงกล่อง',close:'ปิด',box:'แกะกล่อง เหลือ '},
+en:{open:'Tap the box to unpack something',drag:'Drag it up into the room, anywhere you like',full:'Find a place for these first',last:'The box is empty. Just find homes for these',fin:'This room feels like home|Keep moving things, or take a photo',photo:'Take a photo',next:'Next room',stay:'Keep decorating',home:'Your tiny home',all:'Every room is done. This home is yours',lock:'Still packed',reset:'Start this room over',sure:'Tap again to pack everything back up',lang:'ภาษาไทย',undo:'Undo',paint:'Change wallpaper',time:'Change time of day',snd:'Sound on or off',flip:'Flip',color:'Change colour',put:'Put back in the box',close:'Close',box:'Open the box, items left: '}};
+const G={undo:'M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 8h-2',paint:'M5 4h13v6H5zM18 7h3v6h-9v3M10.500 16h3v5h-3z',t0:'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19',t1:'M3 18h18M6 18a6 6 0 0 1 12 0M12 5v4M4 10l2 2M20 10l-2 2',t2:'M20 14A8.500 8.500 0 0 1 10 4a8.500 8.500 0 1 0 10 10z',s1:'M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11',s0:'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4',flip:'M12 3v18M9 7L3 17h6zM15 7l6 10h-6z',color:'M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z',put:'M4 9h16v11H4zM4 9l3-4h10l3 4M12 12v5M9.500 15l2.500 2.500l2.500-2.500',home:'M3 11l9-7l9 7M6 10v10h12V10',x:'M6 6l12 12M18 6L6 18',cam:'M4 8h4l1.500-3h5L16 8h4v11H4zM12 10.500a3 3 0 1 0 0 6a3 3 0 0 0 0-6',go:'M5 12h14M13 6l6 6l-6 6'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${G[n]}"/></svg>`;
+
+/* ---------- state ---------- */
+const fresh=o=>({q:[...o.q],h:[],it:[],w:o.w,t:0,done:0});
+const S={lang:'th',snd:1,room:0,seen:0,rooms:R.map(fresh)};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.rooms){
+  Object.assign(S,o);
+  S.rooms=R.map((d,i)=>{const c=o.rooms[i];if(!c)return fresh(d);
+    c.it=c.it.filter(a=>d.q.includes(a.id));c.h=c.h.filter(a=>d.q.includes(a));c.q=c.q.filter(a=>d.q.includes(a));
+    for(const a of d.q)if(!c.q.includes(a)&&!c.h.includes(a)&&!c.it.some(b=>b.id===a))c.q.push(a);return c})}}catch(_){}
+S.room=Math.min(S.room|0,R.length-1);
+let hist=[],sel=null,drag=null,msg='';
+const cur=()=>S.rooms[S.room], L=k=>X[S.lang][k], nm=(id,j=0)=>I[id].n[(S.lang==='th'?0:1)+j];
+const find=id=>cur().it.find(a=>a.id===id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+const mark=()=>{hist.push(JSON.stringify(cur()));if(hist.length>40)hist.shift()};
+
+/* ---------- pictures ---------- */
+$('defs').innerHTML=P.map((c,i)=>`<pattern id="wp${i}" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="${c[0]}"/>${c[5]==='stripe'?r(0,0,14,28,0,c[1]):c[5]==='dot'?e(7,7,3.2,3.2,c[1])+e(21,21,3.2,3.2,c[1]):r(0,0,14,28,0,c[1]+'99')+r(0,0,28,14,0,c[1]+'99')}</pattern>`).join('')+
+[['#a8d8f5','#eaf6fb'],['#f6a99b','#ffe3b0'],['#3d3a78','#8c7cc4']].map((c,i)=>`<linearGradient id="sky${i}" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')+
+'<radialGradient id="glow"><stop stop-color="#ffe9a8" stop-opacity=".85"/><stop offset=".45" stop-color="#ffd98a" stop-opacity=".32"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient><clipPath id="rc"><rect width="400" height="520" rx="20"/></clipPath>';
+function backdrop(o,d){
+  const c=P[o.w],[x,y,w,h]=d.win,t=o.t,k=T[[0,3,1][R.indexOf(d)]];
+  const star=[[.2,.2],[.45,.12],[.3,.42],[.62,.38]].map(([a,b])=>e(x+w*a,y+h*b,1.8,1.8,'#fff')).join('');
+  return r(-8,0,416,536,28,'#4b35602e')+r(-8,-8,416,536,28,'#fffaf4')+'<g clip-path="url(#rc)">'+r(0,0,400,360,0,`url(#wp${o.w})`)+r(0,0,400,10,0,c[2])+
+  r(x-8,y-8,w+16,h+16,10,c[2])+r(x,y,w,h,4,`url(#sky${t})`)+
+  (t===2?star+e(x+w*.76,y+h*.26,12,12,'#fff3c9'):t===1?e(x+w*.7,y+h*.62,16,16,'#fff0c4'):e(x+w*.3,y+h*.3,15,7,'#fff')+e(x+w*.4,y+h*.25,11,9,'#fff')+e(x+w*.75,y+h*.46,13,6,'#ffffffcc'))+
+  p(`M${x} ${y+h*.82}Q${x+w*.3} ${y+h*.62} ${x+w*.6} ${y+h*.8}T${x+w} ${y+h*.74}V${y+h}H${x}Z`,['#a7d8a6','#c79aa0','#5a5494'][t])+
+  r(x+w/2-3,y,6,h,0,c[2])+r(x,y+h*.45,w,5,0,c[2])+r(x-14,y+h+4,w+28,10,5,c[2])+r(x-14,y+h+11,w+28,4,2,'#4b356022')+
+  p(`M${x-12} ${y-8}H${x+w*.26}Q${x+w*.2} ${y+h*.5} ${x-12} ${y+h*.72}Z`,k.a)+p(`M${x+w+12} ${y-8}H${x+w*.74}Q${x+w*.8} ${y+h*.5} ${x+w+12} ${y+h*.72}Z`,k.a)+
+  s(`M${x} ${y}Q${x+2} ${y+h*.35} ${x-6} ${y+h*.6}M${x+w} ${y}Q${x+w-2} ${y+h*.35} ${x+w+6} ${y+h*.6}`,k.s,3)+r(x-20,y-14,w+40,7,3.5,W.a)+
+  r(0,FL,400,170,0,c[3])+[0,24,54,92,138].map((v,i)=>s(`M0 ${FL+v}H400`,c[4],2)+rep(3,j=>s(`M${(j*150+i*67)%400} ${FL+v}v${[24,30,38,46,34][i]}`,c[4],2))).join('')+
+  (t<2?p(`M${x} ${FL+10}H${x+w}L${x+w-46} ${FL+118}H${x-60}Z`,t?'#ffd59a55':'#fff6d055'):'')+
+  r(0,FL-16,400,18,0,c[2])+r(0,FL-1,400,5,0,'#4b356022')+'</g>'}
+const body=(a)=>{const d=I[a.id],k=d.cat?COAT[a.c%4]:T[a.c%7];
+  const hw=Math.max(d.w,44),hh=Math.max(d.h,44);
+  return `<g transform="scale(${a.f?-1:1} 1)"><g class="b">${d.a(k,a.on)}</g></g>`+(d.hit||d.k==='small'||d.k==='wall'?`<rect x="${-hw/2}" y="${-hh}" width="${hw}" height="${hh+4}" fill="#fff" fill-opacity="0" pointer-events="all"/>`:'')};
+function order(o){
+  const out=[],kids=q=>o.it.filter(a=>a.p===q).sort((a,b)=>a.y-b.y||a.x-b.x);
+  const put=a=>{out.push(a);if(I[a.id].sf)out.push(...kids(a.id))};
+  const root=o.it.filter(a=>!a.p),is=(...k)=>root.filter(a=>k.includes(I[a.id].k));
+  is('wall').forEach(put);is('ceil').forEach(put);is('rug').forEach(put);
+  is('floor','small').sort((a,b)=>a.y-b.y||(I[a.id].k==='small')-(I[b.id].k==='small')).forEach(put);return out}
+function lights(o){
+  const on=o.it.filter(a=>I[a.id].gl&&a.on&&a!==drag?.a);
+  return '<g clip-path="url(#rc)">'+(o.t?r(0,0,400,520,0,o.t===2?'#2a2c8c6e':'#f08a5a26'):'')+on.map(a=>I[a.id].gl.map(g=>`<circle cx="${a.x+(a.f?-g[0]:g[0])}" cy="${a.y+g[1]}" r="${g[2]*(o.t===2?1.15:1)}" fill="url(#glow)" opacity="${[.28,.6,.95][o.t]}"/>`).join('')).join('')+'</g>'}
+const still=i=>{const o=S.rooms[i];return `<svg viewBox="-8 -8 416 536" aria-hidden="true">${backdrop(o,R[i])}${order(o).map(a=>`<g transform="translate(${a.x} ${a.y})">${body(a)}</g>`).join('')}${lights(o)}</svg>`};
+const BOX=o=>`<svg viewBox="-56 -88 112 96" aria-hidden="true">${e(0,0,50,6,'#4b356033')}${o?p('M-44 -52L-56 -74L-14 -70L0 -52ZM44 -52L56 -74L14 -70L0 -52Z','#efc79a'):p('M-44 -56H44L36 -68H-36Z','#efc79a')}${r(-44,-56,88,56,4,'#deab78')}${p('M14 -56H44V-4Q44 0 40 0H14Z','#cc9461')}${r(-8,-56,16,o?14:24,0,'#fbe3b5')}${p('M-26 -14C-40 -24 -32 -34 -26 -27C-20 -34 -12 -24 -26 -14Z','#e8697a')}</svg>`;
+
+/* ---------- where things land ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function land(id,x,y){
+  const d=I[id],o=cur(),hw=d.w/2;
+  x=clamp(x,hw+4,396-hw);
+  if(d.k==='wall')return{x,y:clamp(y,d.h+16,328),p:null};
+  if(d.k==='ceil')return{x,y:d.h+8,p:null};
+  if(d.k==='rug')return{x,y:clamp(y,FL+d.h+6,BOT),p:null};
+  if(d.k==='floor')return{x,y:clamp(y,FL+10,BOT),p:null};
+  const sf=[];
+  for(const a of o.it)if(a.id!==id&&I[a.id].sf)for(const q of I[a.id].sf){
+    const u=a.f?[-q[1],-q[0]]:q;if(x>=a.x+u[0]-10&&x<=a.x+u[1]+10)sf.push({y:a.y+q[2],p:a.id,x:clamp(x,a.x+u[0],a.x+u[1])})}
+  let b=null;
+  for(const q of sf)if(Math.abs(q.y-y)<(y>FL+8?24:34)&&(!b||Math.abs(q.y-y)<Math.abs(b.y-y)))b=q;
+  if(!b&&y<FL+8)for(const q of sf)if(q.y>y&&(!b||q.y<b.y))b=q;
+  if(b)return b;
+  y=clamp(y,FL+12,BOT);
+  /* never fall behind furniture, where it could not be seen */
+  for(const a of o.it.filter(a=>I[a.id].k==='floor').sort((a,b)=>a.y-b.y))if(Math.abs(a.x-x)<I[a.id].w/2+hw*.3&&a.y>=y&&y>a.y-I[a.id].h)y=Math.min(a.y+5,BOT);
+  return{x,y,p:null}}
+const settle=q=>{for(const a of cur().it)if(a.p===q)Object.assign(a,land(a.id,a.x,a.y))};
+
+/* ---------- screen ---------- */
+const els={},box=$('items');
+const pos=(g,a)=>g.style.transform=`translate(${a.x}px,${a.y}px)`;
+function sync(){
+  const o=cur(),list=order(o),ids=new Set(list.map(a=>a.id));
+  for(const k in els)if(!ids.has(k)){els[k].remove();delete els[k]}
+  list.forEach((a,i)=>{
+    let g=els[a.id];
+    if(!g){g=els[a.id]=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','it');g.dataset.id=a.id;pos(g,a)}
+    const key=[a.c,a.on,a.f].join();if(g.k!==key){g.k=key;g.innerHTML=body(a)}
+    if(box.children[i]!==g){box.insertBefore(g,box.children[i]||null)}});
+  box.getBoundingClientRect();
+  for(const a of list)pos(els[a.id],a);
+  $('light').innerHTML=lights(o)}
+function draw(anim){
+  const o=cur(),d=R[S.room];
+  document.documentElement.lang=S.lang;document.title=S.lang==='th'?'แกะกล่องห้องจิ๋ว':'Tiny room unpacking';
+  const st=document.documentElement.style;st.setProperty('--bg',d.bg);st.setProperty('--ground',d.gr);
+  $('back').innerHTML=backdrop(o,d);sync();
+  $('name').innerHTML=ic('home')+`<span>${d.n[S.lang==='th'?0:1]}</span>`;
+  for(const[b,g]of[['undo','undo'],['paint','paint'],['time','t'+o.t],['snd','s'+S.snd]]){$(b).innerHTML=ic(g);$(b).setAttribute('aria-label',L(b));$(b).title=L(b)}
+  $('undo').disabled=!hist.length;
+  tray(anim);bar();music();save()}
+function tray(anim){
+  const o=cur(),t=$('tray'),fin=!o.q.length&&!o.h.length;
+  t.className=fin?'fin':'';
+  if(fin)t.innerHTML=`<button class="big ${o.done?'':'go'}" id="cam">${ic('cam')}${L('photo')}</button>`+(o.done&&S.room<R.length-1?`<button class="big go" id="next">${L('next')}${ic('go')}</button>`:'');
+  else t.innerHTML=`<button id="box" aria-label="${L('box')+o.q.length}">${BOX(o.h.length||!o.q.length)}${o.q.length?`<em>${o.q.length}</em>`:''}</button>`+[0,1,2].map(i=>{const id=o.h[i];if(!id)return'<div class="slot" style="cursor:default"></div>';const D=I[id],m=Math.max(D.w,D.h)*1.08;
+    return `<div class="slot${anim===id?' new':''}" data-h="${id}" title="${nm(id)}"><svg viewBox="${-m/2} ${-D.h/2-m/2} ${m} ${m}">${D.a(D.cat?COAT[D.c]:T[D.c],D.on)}</svg></div>`}).join('');
+  if(fin)msg='';
+  const m=fin?L('fin'):msg||(o.h.length?(o.q.length?L('drag'):L('last')):L('open')),q=m.split('|');
+  $('say').innerHTML=q[1]?`<b>${q[0]}</b><span>${q[1]}</span>`:q[0]}
+const at=(x,y)=>{const m=$('room').getScreenCTM().inverse();return{x:m.a*x+m.e,y:m.d*y+m.f}};
+function bar(){
+  const b=$('bar'),a=sel&&find(sel);if(!a||drag){b.hidden=true;return}
+  const d=I[a.id];b.innerHTML=['flip','color','put'].map(k=>`<button data-b="${k}" aria-label="${L(k)}" title="${L(k)}">${ic(k)}</button>`).join('');b.hidden=false;
+  const m=$('room').getScreenCTM(),q=$('stage').getBoundingClientRect(),w=148,top=a.y-d.h;
+  let y=m.d*top+m.f-q.top-60;if(y<4)y=Math.min(m.d*a.y+m.f-q.top+8,q.height-56);
+  b.style.left=clamp(m.a*a.x+m.e-q.left-w/2,8,q.width-w-8)+'px';b.style.top=y+'px'}
+
+/* ---------- sound ---------- */
+let ac,tick,beat=0;
+const audio=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}};
+function tone1(f,len=.3,v=.12,ty='sine',when=0){if(!S.snd||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.05)}
+const sfx={pop(){tone1(420,.12);tone1(640,.2,.1,'sine',.07)},lift(){tone1(520,.1,.05)},put(){tone1(196,.16,.2);tone1(392,.22,.06,'triangle',.02)},tap(){tone1(760,.09,.06)},meow(){if(!S.snd||!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='sawtooth';f.type='lowpass';f.frequency.value=1500;o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(760,t+.14);o.frequency.linearRampToValueAtTime(440,t+.45);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.08);g.gain.linearRampToValueAtTime(0,t+.48);o.connect(f).connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)},cam(){tone1(1500,.05,.1,'square');[523,659,784,1047].forEach((f,i)=>tone1(f,.6,.08,'triangle',.15+i*.1))}};
+function music(){
+  const on=S.snd&&!document.hidden&&cur().it.some(a=>I[a.id].music&&a.on);
+  if(on&&!tick)tick=setInterval(()=>{if(!ac)return;const ch=[[262,330,392,494],[220,262,330,392],[175,220,262,330],[196,247,294,349]][(beat>>3)%4];
+    if(beat%8===0)tone1(ch[0]/2,2.8,.08,'triangle');if(beat%2===0||Math.random()<.35)tone1(ch[Math.random()*4|0]*2,1.3,.04,'triangle');beat++},330);
+  if(!on&&tick){clearInterval(tick);tick=0}}
+document.addEventListener('visibilitychange',music);
+
+/* ---------- touch ---------- */
+const app=$('app');
+app.addEventListener('pointerdown',ev=>{
+  audio();if(drag||ev.button||!ev.isPrimary)return;
+  if(ev.target.closest('#bar'))return;
+  const slot=ev.target.closest('[data-h]'),g=ev.target.closest('.it'),q=at(ev.clientX,ev.clientY);
+  if(!slot&&!g){if(sel){sel=null;bar()}return}
+  if(slot){const id=slot.dataset.h,d=I[id];
+    drag={id,slot,a:{id,x:q.x,y:q.y,f:0,c:d.c,on:d.on||0,p:null},dx:0,dy:d.h/2-(ev.pointerType==='touch'?34:0),kids:[],sx:ev.clientX,sy:ev.clientY,pid:ev.pointerId}}
+  else{const a=find(g.dataset.id);drag={id:a.id,a,dx:a.x-q.x,dy:a.y-q.y,old:JSON.stringify(cur()),kids:cur().it.filter(k=>k.p===a.id).map(k=>({k,x:k.x-a.x,y:k.y-a.y})),sx:ev.clientX,sy:ev.clientY,pid:ev.pointerId}}
+  drag.live=false;try{app.setPointerCapture(ev.pointerId)}catch(_){}
+  ev.preventDefault()});
+app.addEventListener('pointermove',ev=>{
+  if(!drag||ev.pointerId!==drag.pid)return;
+  if(!drag.live){if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<6)return;
+    drag.live=true;sfx.lift();$('bar').hidden=true;
+    if(drag.slot){drag.slot.classList.add('gone');const g=drag.g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','it drag');g.innerHTML=body(drag.a);$('hand').append(g)}
+    else{drag.g=els[drag.id];$('hand').append(drag.g,...drag.kids.map(o=>els[o.k.id]));for(const c of $('hand').children)c.classList.add('drag');$('light').innerHTML=lights(cur())}}
+  const q=at(ev.clientX,ev.clientY),a=drag.a;a.x=q.x+drag.dx;a.y=q.y+drag.dy;pos(drag.g,a);
+  for(const o of drag.kids){o.k.x=a.x+o.x;o.k.y=a.y+o.y;pos(els[o.k.id],o.k)}
+  const m=$('mark');if(inside(q)){const t=land(a.id,a.x,a.y);m.setAttribute('cx',t.x);m.setAttribute('cy',t.y);m.setAttribute('rx',I[a.id].w/2);m.setAttribute('opacity',.75)}else m.setAttribute('opacity',0)});
+const inside=q=>q.x>-30&&q.x<430&&q.y>-40&&q.y<532;
+function drop(ev,cancel){
+  if(!drag||ev.pointerId!==drag.pid)return;
+  const d=drag,o=cur(),q=at(ev.clientX,ev.clientY);drag=null;$('mark').setAttribute('opacity',0);
+  if(!d.live){if(!cancel){if(d.slot){msg=nm(d.id)+'|'+nm(d.id,2);tray()}else poke(d.a)}return}
+  for(const c of[...$('hand').children])c.classList.remove('drag');
+  if(cancel||!inside(q)){
+    if(d.slot){d.g.remove();tray();return}
+    S.rooms[S.room]=JSON.parse(d.old);
+    if(cancel){draw();return}
+    mark();putAway(d.id);return}
+  if(d.slot){mark();o.h.splice(o.h.indexOf(d.id),1);o.it.push(d.a);els[d.id]=d.g;d.g.dataset.id=d.id;d.g.k=[d.a.c,d.a.on,d.a.f].join();msg='';if(!S.seen)S.seen=1}
+  else{hist.push(d.old);if(hist.length>40)hist.shift()}
+  const t=land(d.id,d.a.x,d.a.y);
+  sync1(d,t);sfx.put();sel=null;draw();plop(d.id)}
+function sync1(d,t){Object.assign(d.a,{x:Math.round(t.x),y:Math.round(t.y),p:t.p});for(const c of d.kids){c.k.x=d.a.x+c.x;c.k.y=d.a.y+c.y}}
+const plop=id=>{const g=els[id];if(!g)return;g.classList.remove('plop');g.getBoundingClientRect();g.classList.add('plop');setTimeout(()=>g.classList.remove('plop'),450)};
+app.addEventListener('pointerup',e=>drop(e,false));app.addEventListener('pointercancel',e=>drop(e,true));
+function poke(a){
+  const d=I[a.id],same=sel===a.id;sel=a.id;
+  if(d.gl||d.music||d.cat){a.on=a.on?0:1;d.cat&&a.on?sfx.meow():sfx.tap()}else{if(same)sel=null;sfx.tap()}
+  draw();plop(a.id)}
+function putAway(id){const o=cur();o.it=o.it.filter(a=>a.id!==id);if(o.h.length<3)o.h.push(id);else o.q.unshift(id);settle(id);sel=null;msg='';draw()}
+$('bar').addEventListener('click',ev=>{
+  const k=ev.target.closest('button')?.dataset.b,a=find(sel);if(!k||!a)return;mark();sfx.tap();
+  if(k==='put')return putAway(a.id);
+  if(k==='flip'){a.f=a.f?0:1;for(const c of cur().it)if(c.p===a.id)c.x=2*a.x-c.x}
+  if(k==='color')a.c=(a.c+1)%(I[a.id].cat?4:7);
+  draw();plop(a.id)});
+$('tray').addEventListener('click',ev=>{
+  const o=cur(),b=ev.target.closest('button');if(!b)return;
+  if(b.id==='box'){if(!o.q.length)return;if(o.h.length>2){msg=L('full');tray();return}
+    const id=o.q.shift();o.h.push(id);msg=S.seen?nm(id)+'|'+nm(id,2):L('drag');sfx.pop();draw(id);$('box')?.classList.add('pop')}
+  if(b.id==='cam')photo();if(b.id==='next')goto(S.room+1)});
+$('undo').onclick=()=>{if(!hist.length)return;const done=cur().done;S.rooms[S.room]=JSON.parse(hist.pop());cur().done=done;sel=null;msg='';sfx.tap();draw()};
+$('paint').onclick=()=>{mark();cur().w=(cur().w+1)%P.length;sfx.tap();draw()};
+$('time').onclick=()=>{cur().t=(cur().t+1)%3;sfx.tap();draw()};
+$('snd').onclick=()=>{audio();S.snd=S.snd?0:1;sfx.tap();draw()};
+
+/* ---------- photo and home ---------- */
+const veil=$('veil');
+const shut=()=>{veil.hidden=true;veil.innerHTML=''};
+function goto(i){S.room=i;hist=[];sel=null;msg='';shut();for(const k in els){els[k].remove();delete els[k]}draw()}
+function photo(){
+  sfx.cam();cur().done=1;sel=null;draw();
+  const n=R[S.room].n[S.lang==='th'?0:1],dt=new Date().toLocaleDateString(S.lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short'}),more=S.room<R.length-1;
+  veil.innerHTML=`<div class="after"><div class="photo">${still(S.room)}<p><span>${n}</span><span>${dt}</span></p></div>${more?'':`<b style="color:#fff;text-align:center">${L('all')}</b>`}<button class="big go" data-v="${more?'next':'home'}">${more?L('next'):L('home')}${ic(more?'go':'home')}</button><button class="big" data-v="x">${L('stay')}</button></div>`;veil.hidden=false}
+function home(){
+  veil.innerHTML=`<div class="sheet"><div class="top"><h2>${L('home')}</h2><button data-v="x" aria-label="${L('close')}">${ic('x')}</button></div><div class="rooms">${R.map((d,i)=>{const lock=i&&!S.rooms[i-1].done;return `<button data-r="${i}" class="${i===S.room?'on':''}"${lock?' disabled':''}>${still(i)}${lock?L('lock'):d.n[S.lang==='th'?0:1]}</button>`}).join('')}</div><div class="row"><button data-v="reset">${L('reset')}</button><button data-v="lang">${L('lang')}</button></div></div>`;veil.hidden=false}
+$('name').onclick=()=>{sfx.tap();home()};
+veil.addEventListener('click',ev=>{
+  if(ev.target===veil)return shut();const b=ev.target.closest('button');if(!b)return;sfx.tap();
+  if(b.dataset.r)return goto(+b.dataset.r);
+  const v=b.dataset.v;
+  if(v==='x')shut();if(v==='next')goto(S.room+1);if(v==='home')home();
+  if(v==='lang'){S.lang=S.lang==='th'?'en':'th';msg='';draw();home()}
+  if(v==='reset'){if(b.dataset.ok){const d=cur().done;S.rooms[S.room]=fresh(R[S.room]);cur().done=d;goto(S.room)}else{b.dataset.ok=1;b.textContent=L('sure')}}});
+addEventListener('keydown',ev=>{if(ev.key==='Escape')shut()});
+new ResizeObserver(()=>bar()).observe($('stage'));
+setInterval(()=>{const g=els.wclock,a=g&&find('wclock');if(a&&!drag)g.innerHTML=body(a)},30000);
+window.__room={S,I,R,draw,goto,land,cur,VER};
+draw();
+}
+</script>
+</body>
+</html>
