@@ -1,117 +1,150 @@
-// เนื้อเรื่องบทที่ 1 · ข้อความเป็นคู่ [ไทย, อังกฤษ]
+// เนื้อเรื่องบทที่ 1 "เมืองที่ไม่ยอมตื่น" (โลกเอิร์ทแลน) · ข้อความเป็นคู่ [ไทย, อังกฤษ] หรือ 'ไทย|อังกฤษ' = คำพูด
 // ทางเลือก: h ฮีโร่ · s ค่าที่ใช้ · dc แต้มที่ต้องได้ · ease [เบาะแส, ลด] · ok/no ผล · ไม่มี dc = ไม่ต้องทอย
-// ผล fx: clue · ally · item [ชื่อ,จำนวน] · dmg [ฮีโร่|all, จำนวน] · heal · flag
+// ผล fx: clue · ally · coin · item [ชื่อ,จำนวน] · dmg [ฮีโร่|all, จำนวน] · heal · flag (ใช้แค่การต่อสู้ถัดไป)
+// ฉาก: join คนเข้าทีมหลังจบฉาก · battle/win ต่อสู้และเหรียญรางวัล · shop ร้านค้า · map [จาก,ถึง] เปิดแผนที่ก่อนเข้าฉาก
 (function(g){'use strict';
 const HEROES={
- mage:{n:['มาริน','Marin'],cls:'mage',race:'human',col:'#3f4fa3',die:'blue',st:{p:0,q:1,i:3,c:2},hp:16,ac:11,atk:5,dmg:[1,8,2],rng:'any'},
- assassin:{n:['ซิลเวน','Sylwen'],cls:'assassin',race:'elf',col:'#2f6b52',die:'green',st:{p:1,q:5,i:2,c:1},hp:18,ac:13,atk:5,dmg:[1,6,3],rng:'melee'},
- orc:{n:['ครูล','Krull'],cls:'berserker',race:'orc',col:'#a13a2d',die:'red',st:{p:4,q:1,i:0,c:1},hp:24,ac:12,atk:4,dmg:[1,10,3],rng:'melee'},
- defender:{n:['อัลดริก','Aldric'],cls:'defender',race:'human',col:'#4d6a84',die:'steel',st:{p:3,q:0,i:1,c:3},hp:28,ac:15,atk:4,dmg:[1,6,2],rng:'melee'}};
+ news:{n:['นิวส์','News'],cls:'archer',col:'#2f6b52',die:'green',st:{p:2,q:4,i:1,c:2},hp:21,ac:12,atk:5,dmg:[1,8,2],rng:'any'},
+ icari:{n:['อิคาริ','Icari'],cls:'mage',col:'#3f4fa3',die:'blue',st:{p:0,q:2,i:4,c:3},hp:17,ac:12,atk:5,dmg:[1,6,2],rng:'any'},
+ raft:{n:['ราฟท์','Raft'],cls:'assassin',col:'#57506a',die:'steel',st:{p:1,q:5,i:2,c:1},hp:19,ac:13,atk:5,dmg:[1,6,3],rng:'melee'},
+ reno:{n:['เรโน่','Reno'],cls:'defender',col:'#a13a2d',die:'red',st:{p:4,q:0,i:1,c:3},hp:30,ac:15,atk:5,dmg:[1,8,2],rng:'melee'}};
 const STAT={p:['พลัง','Might'],q:['ว่องไว','Agility'],i:['ปัญญา','Wits'],c:['บารมี','Charm']};
-const RACE={human:['มนุษย์','Human'],elf:['เอลฟ์','Elf'],orc:['ออร์ค','Orc'],goblin:['ก็อบลิน','Goblin'],beast:['บีสต์','Beast'],undead:['อันเดด','Undead']};
 const CLS={mage:'Mage',assassin:'Assassin',berserker:'Berserker',defender:'Defender',knight:'Knight',archer:'Archer'};
 const CLUES={
- flame:['เปลวไฟมีสีเขียวซ่อนอยู่ เป็นไฟเวทของคนตาย','Green hides inside the flames: this is a dead man’s magic'],
- ledger:['เกวียนน้ำมันเข้าปราสาท มีตราราชสำนักมนุษย์อนุมัติ','Oil carts entered the castle under the human royal seal'],
- cloak:['คนสวมผ้าคลุมจ้างก็อบลินขนน้ำมัน จ่ายด้วยเหรียญใหม่ของมนุษย์','A cloaked stranger paid goblins in fresh human coin to haul oil'],
- rite:['มีคนเป็นถือแหวนตราเข้าสุสาน แล้วปลุกราชาคนตาย','Someone living, wearing a seal ring, woke the dead king'],
- letter:['จดหมายไหม้ครึ่งฉบับ เขียนว่า “จุดไฟก่อนพิธีลงนาม”','A half-burnt letter: “Light it before the treaty is signed”'],
- name:['มอร์ทิสหลุดชื่อคนจ้าง คือที่ปรึกษาแคสเซียน','Mortis let the name slip: Counsellor Cassian']};
-const ALLIES={goblin:['ก็อบลิน: พิคโก คนขับเกวียน','Goblins: Picko the carter'],orc:['ออร์ค: ผู้เฒ่ากราม','Orcs: Elder Gram'],undead:['อันเดด: วิญญาณคนเฝ้าสุสาน','Undead: the gravekeeper’s ghost'],elf:['เอลฟ์: ทูตไลรา','Elves: Envoy Lyra']};
+ wisp:['ควันม่วงลอยออกจากคนที่หลับ มีบางอย่างดูดชีวิตเขาทีละนิด','Violet smoke rises from the sleepers. Something is drinking their lives.'],
+ old:['ป่าจำมันได้ มันชื่อไนท์แมร์','The forest knows its name: Nightmare'],
+ spread:['ที่นาคาคูคูก็มีคนหลับไม่ตื่น มันไปมาแล้วหลายเมือง','People sleep in Nakakuku too. It has visited many towns.'],
+ dream:['ไนท์แมร์แพ้ได้แค่ในความฝัน','Nightmare can be beaten only inside a dream'],
+ crown:['คนหลับทุกคนถูกถามคำเดียวกันในฝัน “มงกุฎอยู่ที่ไหน”','Every sleeper hears the same question: “Where is the crown?”'],
+ crest:['เกราะเปล่ามีตรามงกุฎดำ ไม่ใช่ตราของอาณาจักรไหน','The empty armour bears a black crown, the crest of no kingdom'],
+ king:['ไนท์คิงส่งไนท์แมร์มา เขาตามหามงกุฎแห่งราชา','The Knight King sent Nightmare. He seeks the King’s crown.']};
+const ALLIES={forest:['ป่าศักดิ์สิทธิ์แห่งลูโทเนียร์','The sacred forest of Luthonia'],mirage:['มิราจ ผู้ส่งสารของผู้สร้าง','Mirage, the Creator’s messenger'],town:['คนไลท์ทาวน์ที่ยังตื่นอยู่','The people of Light Town still awake'],smith:['เอสกับออสก้า','S and Oscar'],dreamers:['คนที่ติดอยู่ในความฝัน','The people trapped in the dream']};
+const INAME={potion:['ยา','Potion'],bomb:['ระเบิด','Bomb'],luck:['นาฬิกาย้อนเวลา','Hourglass']};
+const SHOP=[
+ {id:'potion',who:'oscar',item:'potion',cost:12,t:['ยา','Potion'],d:['ฟื้น 12','Heals 12']},
+ {id:'luck',who:'oscar',item:'luck',cost:18,t:['นาฬิกาย้อน','Hourglass'],d:['ทอยใหม่ได้ 1 ครั้ง','One reroll']},
+ {id:'bomb',who:'smith',item:'bomb',cost:12,t:['ระเบิด','Bomb'],d:['โดน 3 ตัวติดกัน','Hits 3 in a row']},
+ {id:'news',who:'smith',up:'news',cost:25,t:['หัวธนูเหล็ก','Iron arrows']},
+ {id:'icari',who:'oscar',up:'icari',cost:25,t:['สร้อยใบไม้','Leaf charm']},
+ {id:'raft',who:'smith',up:'raft',cost:25,t:['มีดคู่ใหม่','New knives']},
+ {id:'reno',who:'smith',up:'reno',cost:25,t:['ลับดาบดำ','Honed blade']}];
+// แผนที่: x,y จุดกลาง · pin ปลายหมุด (พิกัดเดียวกับ tools/art/map.js)
+const PLACES={
+ luthonia:{x:240,y:250,pin:[240,212],n:['ลูโทเนียร์','Luthonia'],d:['เมืองในป่า ใต้ต้นไม้ใหญ่ บ้านของนิวส์กับอิคาริ','The forest city beneath the great tree, home of News and Icari']},
+ light:{x:196,y:385,pin:[198,326],n:['ไลท์ทาวน์','Light Town'],d:['เมืองหลวงกลางแผ่นดิน ใช้ดวงอาทิตย์เป็นตราเมือง','The capital at the heart of the land. Its crest is the sun.']},
+ wadu:{x:196,y:145,n:['วาดู','Wadu'],d:['ดินแดนหิมะทางเหนือ','The snow country of the north']},
+ tar:{x:326,y:178,n:['ทาร์','Tar'],d:['ทะเลทรายสุดขอบตะวันออก','The desert at the eastern edge']},
+ vaneya:{x:84,y:310,n:['วาเนยา','Vaneya'],d:['หมู่เกาะเล็กๆ ต่อกันด้วยสะพาน มีทานตะวันทุกเกาะ','Many small isles joined by bridges, with sunflowers on every one']},
+ nakakuku:{x:104,y:575,n:['นาคาคูคู','Nakakuku'],d:['เกาะประมงที่มีมังกรทะเล มีสะพานเชื่อมแผ่นดินใหญ่ บ้านของราฟท์','A fishing isle with a sea dragon and a bridge to the mainland. Raft’s home.']},
+ tudai:{x:312,y:570,n:['ทูได','Tudai'],d:['ดินแดนภูเขาสูงทางใต้','The high mountains of the south']}};
 const S={
-fire:{art:'fire',title:['คืนไฟไหม้','The night of fire'],text:[
- ['คืนก่อนวันลงนามสงบศึก ปราสาทหกบัลลังก์ลุกเป็นไฟ หกเผ่าอยู่ข้างในครบ','On the eve of the peace treaty, the Castle of Six Thrones is burning, with all six peoples inside.'],
- ['ก่อนฟ้าสาง ทุกเผ่าจะโทษกันเอง แล้วสงครามครั้งสุดท้ายจะเริ่ม','By dawn each will blame the others, and the final war will begin.'],
- '“ต้องรู้ให้ได้ว่าใครจุด ก่อนพระอาทิตย์ขึ้น”|“We find who lit it before the sun is up.”'],
+sleep:{art:'sleep',map:[0,'luthonia'],title:['เช้าที่ไม่มีใครตื่น','The morning no one woke'],text:[
+ ['เช้านี้ลูโทเนียร์เงียบผิดปกติ คนหลับอยู่เกือบทุกบ้าน ปลุกเท่าไหร่ก็ไม่ตื่น','Luthonia is too quiet this morning. In almost every house people lie asleep, and nothing wakes them.'],
+ '“พี่นิวส์ มีบางอย่างกำลังกินชีวิตพวกเขา”|“News, something is eating their lives.”'],
  ch:[
- {h:'mage',s:'i',dc:11,t:['จ้องดูสีของเปลวไฟ','Study the flames'],ok:{t:['ในเปลวส้มมีสีเขียววูบอยู่ มารินหน้าซีด “นี่ไม่ใช่ไฟของคนเป็น”','Green flickers inside the orange. Marin turns pale. “No living hand made this fire.”'],fx:{clue:'flame'}},no:{t:['ควันลอยมาแสบตา มารินเห็นแค่แสงพร่าๆ และเสียเวลาไปเปล่าๆ','Smoke stings Marin’s eyes. There is only a blur, and time is lost.']}},
- {h:'defender',s:'c',dc:11,t:['เรียกคนที่วิ่งหนีมา','Call to the people fleeing'],ok:{t:['พ่อครัวปราสาทหยุดหอบ เขายัดขวดยาสองขวดใส่มืออัลดริก “ช่วยคนข้างในด้วย”','A castle cook stops, panting, and presses two potions into Aldric’s hands. “Help them.”'],fx:{item:['potion',2]}},no:{t:['ไม่มีใครหยุดฟัง คนที่วิ่งผ่านชนอัลดริกจนล้ม','Nobody stops. The crowd knocks Aldric to the ground.'],fx:{dmg:['defender',3]}}},
- {h:'orc',t:['วิ่งลงเนินไปเลย','Run straight down the hill'],ok:{t:['ครูลนำหน้าไปก่อน ทุกคนวิ่งตาม ระหว่างทางครูลเก็บขวดไฟที่ใครทำตกไว้ได้ใบหนึ่ง','Krull charges ahead and the rest follow. On the way Krull picks up a fire flask someone dropped.'],fx:{item:['flask',1]}}}],next:'road'},
-road:{art:'road',title:['เกวียนคว่ำ','The broken cart'],text:[
- ['เกวียนขนถังน้ำมันคว่ำอยู่กลางทางป่า ก็อบลินตัวเล็กติดอยู่ข้างล้อ','A cart of oil barrels lies wrecked on the forest road. A small goblin is pinned beside the wheel.'],
- '“ข้าแค่คนขับ! ข้าไม่รู้ว่าเขาจะเอาไปเผา!”|“I only drive! I didn’t know they’d burn it!”'],
+ {h:'icari',s:'i',dc:11,t:['ฟังลมหายใจคนหลับ','Listen to a sleeper'],ok:{t:['ควันม่วงเส้นบางๆ ลอยออกจากหน้าผากคนหลับ อิคาริเอื้อมมือแตะ แล้วหนาวไปถึงกระดูก','A thin thread of violet smoke rises from the sleeper’s brow. Icari touches it and feels cold to the bone.'],fx:{clue:'wisp'}},no:{t:['อิคาริก้มลงใกล้เกินไป เผลอหลับไปวูบหนึ่ง นิวส์ต้องเขย่าตัวแรงๆ','Icari leans too close and nods off for a moment. News has to shake her awake.'],fx:{dmg:['icari',3]}}},
+ {h:'news',s:'c',dc:11,t:['เคาะประตูทีละบ้าน','Knock on every door'],ok:{t:['ยายขายยาท้ายซอยยังตื่นอยู่คนเดียว เธอยัดขวดยาใส่มือนิวส์สองขวด “ไปหาคนช่วยที่ไลท์ทาวน์นะ”','Only the old herb seller is awake. She presses two potions into News’s hands. “Find help in Light Town.”'],fx:{item:['potion',2]}},no:{t:['เคาะจนมือแดง ไม่มีประตูไหนเปิดเลย','News knocks until both hands are red. Not one door opens.'],fx:{dmg:['news',2]}}},
+ {h:'news',t:['เก็บของออกเดินทางเลย','Pack and go'],ok:{t:['นิวส์หยิบเงินเก็บหลังร้านเหล้าของที่บ้าน แล้วเขียนโน้ตทิ้งไว้ว่า “เดี๋ยวกลับมาปลุก”','News takes the savings from behind the family bar and leaves a note: “Back soon to wake you.”'],fx:{coin:15}}}],next:'root'},
+root:{art:'root',title:['รากไม้ใหญ่','The great root'],text:[
+ ['ป่าศักดิ์สิทธิ์เคยคืนชีวิตให้อิคาริ วันนี้ใบไม้ร่วงทั้งป่า รากมีเถาสีดำพันอยู่','The sacred forest once gave Icari her life back. Today its leaves are falling, and black vines choke its roots.'],
+ '“มันเจ็บ… ป่ากำลังฝันร้าย”|“It hurts… The forest is having a bad dream.”'],
  ch:[
- {h:'orc',s:'p',dc:13,t:['ยกเกวียนช่วยก็อบลิน','Lift the cart off the goblin'],ok:{t:['ครูลยกเกวียนขึ้นด้วยแขนเดียว พิคโกกอดขาครูลแน่น “คนจ้างข้าสวมผ้าคลุม จ่ายเหรียญมนุษย์ใหม่เอี่ยม!”','Krull heaves the cart up. Picko hugs Krull’s leg. “The one who hired me wore a cloak and paid in shiny human coin!”'],fx:{ally:'goblin',clue:'cloak'}},no:{t:['เกวียนหล่นทับเท้าครูล ก็อบลินดิ้นหลุดแล้ววิ่งหายเข้าป่า','The cart drops on Krull’s foot. The goblin wriggles free and bolts into the trees.'],fx:{dmg:['orc',4]}}},
- {h:'assassin',s:'q',dc:12,t:['ค้นเกวียนก่อนไฟลาม','Search the cart'],ok:{t:['ซิลเวนดึงใบสั่งของออกมาทัน ตราประทับบนนั้นเป็นของราชสำนักมนุษย์ อัลดริกมองแล้วเงียบไป','Sylwen snatches out an order slip. It bears the human royal seal. Aldric looks at it and says nothing.'],fx:{clue:'ledger'}},no:{t:['ถังน้ำมันติดไฟวาบ ซิลเวนกระโดดหลบแทบไม่ทัน','A barrel flares up and Sylwen barely leaps clear.'],fx:{dmg:['assassin',4]}}},
- {h:'defender',t:['ให้ยาก็อบลิน แล้วถามดีๆ','Offer the goblin a potion'],need:'potion',ok:{t:['พิคโกดื่มยาจนหมดขวด แล้วพยักหน้า “เจ้าใจดี ข้าจะไปบอกพวกพ้องให้ช่วย”','Picko drains the bottle and nods. “You are kind. I’ll tell my kin to help you.”'],fx:{item:['potion',-1],ally:'goblin'}}},
- {h:'mage',t:['ไม่มีเวลา ไปต่อ','No time. Keep moving'],ok:{t:['เสียงร้องค่อยๆ เบาลงข้างหลัง ไม่มีใครในทีมพูดอะไร','The cries fade behind you. Nobody in the party speaks.']}}],next:'ambush'},
-ambush:{art:'ambush',title:['ดวงตาในป่า','Eyes in the trees'],text:[
- ['โจรป่าโผล่ออกมาล้อมทาง หมาป่าตัวหัวหน้าแยกเขี้ยว','Bandits step out and block the road. Their wolf chief bares his teeth.'],
- '“คืนนี้ปราสาทไม่มีทหาร ทางนี้เป็นของพวกข้า”|“No soldiers tonight. This road is ours.”'],
+ {h:'icari',s:'c',dc:12,t:['วางมือบนราก แล้วถามป่า','Ask the forest'],ok:{t:['เสียงใบไม้รวมกันเป็นชื่อเดียว “ไนท์แมร์” แล้วแสงอุ่นๆ ก็ไหลเข้ามือของอิคาริ','The leaves whisper one name together: “Nightmare.” Warm light flows into Icari’s hands.'],fx:{clue:'old',ally:'forest'}},no:{t:['ฝันร้ายของป่าไหลย้อนเข้ามา อิคาริทรุดลงกับพื้น','The forest’s bad dream floods back, and Icari falls to her knees.'],fx:{dmg:['icari',4]}}},
+ {h:'news',s:'q',dc:12,t:['ปีนขึ้นไปตัดเถาดำ','Climb and cut the vines'],ok:{t:['เถาดำขาดแล้วสลายเป็นควัน ป่าขยับกิ่งลงมารับนิวส์ ในมือมียางไม้รักษาแผลหนึ่งขวด','The vines snap and turn to smoke. A branch lowers News gently down with a bottle of healing sap.'],fx:{ally:'forest',item:['potion',1]}},no:{t:['เถาดำมีหนาม นิวส์ลื่นตกลงมาทั้งที่กำมีดอยู่','The vines have thorns. News slips and falls, knife in hand.'],fx:{dmg:['news',4]}}},
+ {h:'icari',t:['เก็บดอกไม้ที่ยังบานอยู่','Pick the last flowers'],ok:{t:['อิคาริเก็บดอกไม้ที่เหลืออยู่มาต้มเป็นยาได้หนึ่งขวด แล้วกระซิบขอบคุณต้นไม้','Icari brews the last flowers into one potion and whispers thanks to the tree.'],fx:{item:['potion',1]}}}],next:'edge'},
+edge:{art:'edge',join:'raft',title:['เกวียนระเบิด','A cart of bombs'],text:[
+ ['ที่ชายป่า คนสวมผ้าคลุมลากเกวียนระเบิดมาคนเดียว เขาชื่อราฟท์ ข้ามสะพานมาจากนาคาคูคู','At the forest edge a hooded stranger drags a cart of bombs. This is Raft, who crossed the bridge from Nakakuku.'],
+ '“ของลุงเอส อย่าเอาไฟเข้าใกล้ล่ะ”|“These are for old S. Keep fire away.”'],
  ch:[
- {h:'assassin',s:'q',dc:13,t:['ปามีดก่อนมันตั้งตัว','Throw a knife first'],ok:{t:['มีดของซิลเวนปักเข้าไหล่หัวหน้าโจร มันร้องลั่นก่อนการต่อสู้เริ่ม','Sylwen’s knife finds the chief’s shoulder. He howls before the fight begins.'],fx:{flag:'hitwolf'}},no:{t:['มีดปักต้นไม้ ลูกธนูสวนกลับมาเฉี่ยวแขนซิลเวน','The knife hits a tree. An arrow answers and grazes Sylwen.'],fx:{dmg:['assassin',3]}}},
- {h:'orc',s:'p',dc:14,t:['คำรามข่มขวัญ','Roar at them'],ok:{t:['เสียงคำรามสะเทือนทั้งป่า โจรตัวหนึ่งทิ้งกระบองแล้ววิ่งหนี','The roar shakes the forest. One bandit drops his club and runs.'],fx:{flag:'scare'}},no:{t:['ครูลสำลักควันไฟ พวกโจรหัวเราะกันครืน','Krull chokes on the smoke. The bandits howl with laughter.']}},
- {h:'defender',t:['ยกโล่ ตั้งแนวรับ','Raise shields'],ok:{t:['อัลดริกก้าวออกมาข้างหน้า “อยู่หลังข้า”','Aldric steps forward. “Stay behind me.”']}}],battle:'forest',next:'camp'},
-camp:{art:'camp',title:['พักหายใจ','A short rest'],text:[
- ['พวกโจรแตกหนีไปหมด ทีมมีเวลาพักข้างกองไฟแค่ครู่เดียว','The bandits scatter. There is time for only a short rest by the fire.'],
- ['ปราสาทยังลุกไหม้อยู่ไกลๆ','Far off, the castle still burns.']],
+ {h:'icari',s:'i',dc:13,t:['ถามเรื่องคนที่นาคาคูคู','Ask about Nakakuku'],ok:{t:['ราฟท์เงียบไปพักหนึ่ง “ชาวประมงหลับไปครึ่งท่าแล้ว ข้าเลยรีบมาหาลุง” ทั้งสามคนตกลงไปด้วยกัน','Raft goes quiet. “Half the pier is asleep. That’s why I’m hurrying to him.” The three agree to travel together.'],fx:{clue:'spread'}},no:{t:['“ถามมากจัง” ราฟท์ดึงผ้าคลุมลงต่ำ แต่ก็ยอมให้เดินตามไปด้วย','“You ask a lot.” Raft pulls the hood low, but lets you walk along.']}},
+ {h:'news',s:'p',dc:12,t:['ช่วยเข็นเกวียนขึ้นเนิน','Push the cart uphill'],ok:{t:['ล้อเกวียนข้ามรากไม้ไปได้พอดี ราฟท์โยนระเบิดให้สองลูก “ค่าแรง ไปด้วยกันไหมล่ะ”','The wheel clears the root. Raft tosses over two bombs. “Your wages. Coming with me?”'],fx:{item:['bomb',2]}},no:{t:['เกวียนไถลลงมาทับเท้านิวส์ ราฟท์หัวเราะจนต้องนั่งพัก แล้วชวนไปด้วยกัน','The cart rolls back over News’s foot. Raft laughs until he has to sit, then invites you along.'],fx:{dmg:['news',3]}}},
+ {h:'news',t:['แบ่งขนมให้ครึ่งหนึ่ง','Share your lunch'],ok:{t:['ราฟท์กินหมดในสองคำ แล้วยื่นเหรียญให้ถุงเล็กๆ “ไม่ชอบติดหนี้ใคร ไปกันเถอะ”','Raft finishes it in two bites and hands over a small purse. “I hate owing people. Let’s go.”'],fx:{coin:10}}}],next:'wolves'},
+wolves:{art:'wolves',title:['เงาที่มีเขี้ยว','Shadows with teeth'],text:[
+ ['พอแดดหมด เงาไม้ก็ลุกขึ้นมาเป็นหมาป่า ตาสีถ่านแดงล้อมเกวียนไว้ทุกด้าน','When the light goes, the tree shadows stand up as wolves. Ember eyes ring the cart.'],
+ '“มันไม่ได้มาล่า มันมากันไม่ให้เราไปถึงเมือง”|“They aren’t hunting. They want to keep us from the town.”'],
  ch:[
- {h:'defender',t:['ทำแผลให้ทุกคน','Tend everyone’s wounds'],ok:{t:['อัลดริกพันแผลให้ทีละคน ครูลบ่นว่าเจ็บ แต่ก็นั่งนิ่งจนเสร็จ','Aldric binds each wound in turn. Krull grumbles but sits still to the end.'],fx:{heal:12}}},
- {h:'mage',s:'i',dc:12,t:['ต้มยาจากสมุนไพรในป่า','Brew healing herbs'],ok:{t:['หม้อยาส่งกลิ่นหอม มารินกรอกได้สองขวดพอดี ทุกคนได้จิบคนละนิด','The pot smells sweet. Marin fills two bottles, and everyone gets a sip.'],fx:{item:['potion',2],heal:4}},no:{t:['หม้อเดือดล้นจนไฟดับ เหลือแค่น้ำแกงขมๆ ให้จิบ','The pot boils over and drowns the fire. Only a bitter broth is left.'],fx:{heal:4}}},
- {h:'orc',s:'c',dc:10,t:['เล่าเรื่องตลกออร์ค','Tell an orcish joke'],ok:{t:['ไม่มีใครเข้าใจมุก แต่ทุกคนหัวเราะจนน้ำตาไหล ใจชื้นขึ้นมาก','Nobody gets the joke, yet everyone laughs until they cry. Spirits rise.'],fx:{item:['luck',1],heal:6}},no:{t:['เงียบกริบ ได้ยินแค่เสียงฟืนแตก','Silence, except for the crackling logs.'],fx:{heal:4}}}],next:'bridge'},
-bridge:{art:'bridge',title:['สะพานหินดำ','Blackstone Bridge'],text:[
- ['ออร์คเฒ่านั่งขวางสะพาน ขวานพาดอยู่บนตัก ไฟจากปราสาทย้อมฟ้าเป็นสีแดง','An old orc sits across the bridge, an axe on his knees. The burning castle paints the sky red.'],
- '“ใครจุดไฟนั่น ตอบข้ามา แล้วค่อยข้าม”|“Who lit that fire? Answer me, then cross.”'],
+ {h:'news',s:'q',dc:14,t:['ยิงตัวหัวหน้าก่อน','Shoot the alpha first'],ok:{t:['ลูกธนูปักกลางอกหมาป่าตัวใหญ่ ควันม่วงพุ่งออกจากแผล','The arrow sinks into the great wolf’s chest, and violet smoke bursts out.'],fx:{flag:'hitwolf'}},no:{t:['ลูกธนูทะลุเงาไปเฉยๆ แล้วเงาตัวหนึ่งก็งับแขนนิวส์','The arrow passes through empty shadow. Another shadow bites News’s arm.'],fx:{dmg:['news',3]}}},
+ {h:'raft',s:'q',dc:14,t:['กลิ้งระเบิดเข้าฝูง','Roll a bomb at them'],ok:{t:['แสงวาบเดียว หมาป่าเงาหายไปหนึ่งตัว ราฟท์ยักไหล่ “ลุงเอสทำของดี”','One flash and one wolf is gone. Raft shrugs. “Old S makes good stuff.”'],fx:{flag:'scare'}},no:{t:['สายชนวนสั้นกว่าที่คิด ผ้าคลุมของราฟท์ไหม้เป็นรู','The fuse is shorter than expected. It burns a hole in Raft’s cloak.'],fx:{dmg:['raft',3]}}},
+ {h:'icari',t:['จุดแสงให้ทุกคนมองเห็น','Light the way'],ok:{t:['ดอกไม้ในมืออิคาริสว่างขึ้น แผลเล็กๆ ของทุกคนปิดลงก่อนการต่อสู้จะเริ่ม','The flower in Icari’s hand glows, and small wounds close before the fight begins.'],fx:{heal:6}}}],battle:'forest',win:20,next:'camp'},
+camp:{art:'camp',title:['คนที่เดินออกจากสายฟ้า','Out of the lightning'],text:[
+ ['ฟ้าผ่าลงข้างกองไฟ คนสวมหน้ากากดำเดินออกมาจากแสง เขาคือมิราจ ผู้ส่งสารของผู้สร้าง','Lightning strikes beside the campfire, and a masked figure steps out: Mirage, messenger of the Creator.'],
+ '“ข้าเห็นคืนนี้มาหลายครั้งแล้ว บางครั้งพวกเจ้าก็รอด”|“I have seen this night many times. Sometimes you live.”'],
  ch:[
- {h:'mage',s:'i',dc:14,ease:['flame',4],t:['เล่าสิ่งที่เห็นในคืนไฟไหม้','Tell him what you saw'],ok:{t:['กรามฟังจนจบแล้วลุกขึ้นช้าๆ “คนตายไม่ตื่นเอง มีคนปลุกมัน ออร์คจะรอฟังความจริงจากพวกเจ้า”','Gram hears it all, then slowly rises. “The dead do not wake alone. My people will wait for your truth.”'],fx:{ally:'orc'}},no:{t:['“เรื่องเล่าเด็ก” กรามถ่มน้ำลาย เขาให้ข้าม แต่ฟาดด้ามขวานใส่คนละที','“A child’s tale.” Gram spits. He lets you cross, with a whack of the axe handle each.'],fx:{dmg:['all',2]}}},
- {h:'orc',s:'p',dc:15,t:['ท้าประลองกำลัง','Test your strength'],ok:{t:['สองออร์คงัดข้อกันจนหินสะพานร้าว กรามหัวเราะก้อง “เลือดแท้! เผ่าข้าอยู่ข้างเจ้า”','Two orcs lock arms until the stones crack. Gram laughs. “True blood! My clan stands with you.”'],fx:{ally:'orc'}},no:{t:['กรามเหวี่ยงครูลลงไปกองกับพื้น “กลับไปกินข้าวเยอะๆ แล้วค่อยมาใหม่” แล้วเขาก็หลีกทางให้','Gram throws Krull flat. “Eat more and try again.” Then he steps aside.'],fx:{dmg:['orc',6]}}},
- {h:'assassin',s:'q',dc:13,t:['แอบปีนข้ามใต้สะพาน','Climb under the bridge'],ok:{t:['ใต้สะพานมีถุงของคนลักลอบขนของซ่อนไว้ ซิลเวนหยิบมา แล้วหย่อนเชือกรับทุกคนข้ามไป','A smuggler’s bag hangs beneath the arch. Sylwen takes it and drops a rope for the others.'],fx:{item:['flask',2]}},no:{t:['หินหลุดมือ ซิลเวนร่วงลงน้ำ กรามก้มมองแล้วส่ายหน้า ก่อนช่วยดึงขึ้นมา','A stone slips and Sylwen falls into the river. Gram shakes his head and hauls the elf out.'],fx:{dmg:['assassin',5]}}},
- {h:'orc',t:['ทักทายด้วยภาษาออร์ค','Greet him in Orcish'],race:'orc',ok:{t:['“กรุ๊ก มา ทาร์” กรามพยักหน้าแล้วขยับให้ เขาไม่ถามต่อ แต่ก็ไม่สัญญาอะไร','“Gruk ma tar.” Gram nods and moves over. He asks nothing more, and promises nothing.']}}],next:'grave'},
-grave:{art:'grave',title:['คนเฝ้าสุสาน','The gravekeeper'],text:[
- ['สุสานหลังปราสาทถูกขุดเปิดหลายหลุม วิญญาณคนเฝ้าสุสานถือตะเกียงยืนรอ','Behind the castle, graves lie open. The gravekeeper’s ghost waits with a lantern.'],
- '“มีคนมาปลุกราชาของข้า ข้าห้ามไม่ทัน”|“Someone woke my king. I could not stop them.”'],
+ {h:'icari',s:'c',dc:13,t:['ถามว่าครั้งที่แพ้ แพ้เพราะอะไร','Ask why we lost'],ok:{t:['“เพราะสู้มันตอนตื่น ไนท์แมร์แพ้ได้แค่ในฝัน” มิราจก้มหัวให้อิคาริ “ครั้งนี้ข้าจะช่วย”','“You fought it awake. Nightmare loses only in dreams.” Mirage bows to Icari. “This time I will help.”'],fx:{clue:'dream',ally:'mirage'}},no:{t:['“ถ้าบอก มันจะไม่เกิดขึ้น” มิราจยิ้มแล้วนั่งผิงไฟเงียบๆ ทุกคนได้พัก','“If I tell you, it will not happen.” Mirage sits by the fire in silence, and everyone rests.'],fx:{heal:6}}},
+ {h:'raft',s:'q',dc:14,t:['ฉกนาฬิกาทรายที่เอว','Lift the hourglass'],ok:{t:['ราฟท์ฉกมาได้สองอัน มิราจไม่หันมาด้วยซ้ำ “ข้ารู้ว่าเจ้าจะเอาไป เลยพกมาเผื่อ”','Raft lifts two. Mirage doesn’t even turn around. “I knew you would, so I brought spares.”'],fx:{item:['luck',2]}},no:{t:['ไฟฟ้าช็อตจนผมราฟท์ตั้ง มิราจหัวเราะเบาๆ','A shock makes Raft’s hair stand up. Mirage laughs softly.'],fx:{dmg:['raft',4],heal:4}}},
+ {h:'news',t:['นั่งพัก ทำแผลให้กัน','Rest and mend'],ok:{t:['นิวส์พันแผลให้ทุกคน มิราจเติมฟืนให้ แล้วหายไปพร้อมฟ้าแลบ','News binds everyone’s wounds. Mirage adds a log to the fire and vanishes with the lightning.'],fx:{heal:14}}}],next:'bar'},
+bar:{art:'bar',map:['luthonia','light'],join:'reno',title:['ร้านเหล้าชายเมือง','The bar at the edge'],text:[
+ ['ร้านเหล้าชายเมืองไลท์ทาวน์ยังเปิดไฟ เรโน่ อดีตทหาร ยืนเฝ้าพ่อที่หลับอยู่บนเคาน์เตอร์','A bar at the edge of Light Town still has its lamps lit. Reno, once a soldier, guards a father asleep on the counter.'],
+ '“พ่อข้าหลับมาสามวันแล้ว ใครรู้วิธีปลุก พูดมา”|“Three days asleep. If you can wake him, speak.”'],
  ch:[
- {h:'defender',s:'c',dc:13,t:['ปลอบวิญญาณ แล้วถามว่าใคร','Comfort the ghost'],ok:{t:['“คนเป็น สวมแหวนตรา กลิ่นหมึกติดมือ” วิญญาณยื่นตะเกียงให้ “ข้าจะเป็นพยานให้”','“A living one. A seal ring, and ink on the hands.” The ghost lifts its lantern. “I will bear witness.”'],fx:{clue:'rite',ally:'undead'}},no:{t:['วิญญาณร้องไห้จนลมหนาวพัดกรีด แล้วจางหายไป','The ghost weeps, an icy wind cuts through you, and it fades away.'],fx:{dmg:['all',2]}}},
- {h:'mage',s:'i',dc:12,t:['อ่านวงเวทบนพื้น','Read the magic circle'],ok:{t:['วงเวทต้องใช้เลือดคนเป็นกับแหวนตราราชสำนัก มารินจดไว้ทุกเส้น','The rite needed living blood and a royal seal ring. Marin copies every line.'],fx:{clue:'rite'}},no:{t:['วงเวทยังไม่ดับดี ประกายไฟเขียวดีดใส่มือมาริน','The circle still smoulders. Green sparks bite Marin’s hand.'],fx:{dmg:['mage',4]}}},
- {h:'orc',t:['ช่วยกลบหลุมให้เรียบร้อย','Fill the graves back in'],ok:{t:['ครูลกลบดินจนมือพอง วิญญาณโค้งให้ แล้วบาดแผลของทุกคนก็หายเจ็บ','Krull shovels until both hands blister. The ghost bows, and everyone’s wounds stop aching.'],fx:{heal:12}}}],next:'gate'},
-gate:{art:'gate',title:['ประตูปราสาท','The castle gate'],text:[
- ['ทหารกระดูกยืนเฝ้าประตู ข้างหลังคือไฟกับเสียงคนร้อง','Bone soldiers guard the gate. Behind them are fire and screams.'],
- ['พวกมันหันมาพร้อมกันทุกตัว','They all turn at once.']],
+ {h:'icari',s:'i',dc:15,ease:['wisp',4],t:['ฟังเสียงละเมอของพ่อเรโน่','Listen to him mumble'],ok:{t:['“มงกุฎ… ข้าไม่รู้ว่ามงกุฎอยู่ที่ไหน” เรโน่กำด้ามดาบแน่น “ใครถามพ่อข้า ข้าไปด้วย”','“The crown… I don’t know where it is.” Reno grips the sword. “Whoever is asking him, I’m coming.”'],fx:{clue:'crown'}},no:{t:['ควันม่วงสะบัดใส่หน้าอิคาริ เรโน่ดึงเธอออกมาทัน “พอแล้ว ข้าไปด้วย”','The smoke lashes at Icari. Reno pulls her clear. “Enough. I’m coming with you.”'],fx:{dmg:['icari',4]}}},
+ {h:'news',s:'c',dc:12,t:['คุยแบบลูกเจ้าของร้านเหล้า','Talk bar to bar'],ok:{t:['นิวส์ช่วยเช็ดแก้วไปคุยไป เรโน่ยิ้มเป็นครั้งแรก แล้วเคาะระฆังเรียกลูกค้าเก่ามาช่วยกันเฝ้าเมือง','News dries glasses while they talk. Reno smiles at last and rings the bell to call old regulars to guard the town.'],fx:{ally:'town'}},no:{t:['นิวส์ทำแก้วแตกไปสามใบ เรโน่ถอนหายใจ “ไปช่วยพ่อข้าก่อน แล้วค่อยคิดเงิน”','News breaks three glasses. Reno sighs. “Help my father first. We’ll settle the bill later.”']}},
+ {h:'raft',t:['บอกว่ากำลังไปหาเอส','Say you’re off to see S'],ok:{t:['“เอสช่างตีเหล็กน่ะเหรอ” เรโน่คว้าโล่กับยาหลังเคาน์เตอร์ “ข้ารู้ทางลัด”','“S the blacksmith?” Reno grabs a shield and a potion from behind the counter. “I know a short cut.”'],fx:{item:['potion',1]}}}],next:'street'},
+street:{art:'street',title:['เกราะที่ไม่มีคน','Armour with no one inside'],text:[
+ ['เที่ยงคืน ชุดเกราะเปล่าเดินเรียงแถวกลางถนน ข้างในมีแต่ควันม่วง','At midnight, empty armour marches down the street. There is only violet smoke inside.'],
+ ['บ้านไหนมันเดินผ่าน ไฟในบ้านนั้นก็ดับ','Where it passes, the lamps go out.']],
  ch:[
- {h:'mage',s:'i',dc:13,t:['ร่ายเวทตัดสายใยคนตาย','Cut the binding thread'],ok:{t:['เส้นแสงเขียวขาดผึง ทหารกระดูกทุกตัวเซไปพร้อมกัน','The green thread snaps and every bone soldier staggers.'],fx:{flag:'weak'}},no:{t:['เวทดีดกลับ หมวกมารินไหม้เป็นรู','The spell snaps back and burns a hole in Marin’s hat.'],fx:{dmg:['mage',3]}}},
- {h:'defender',s:'p',dc:14,t:['พุ่งชนด้วยโล่','Charge with the shield'],ok:{t:['โล่กระแทกทหารกระดูกแตกกระจายไปหนึ่งตัว','The shield smashes one bone soldier to pieces.'],fx:{flag:'smash'}},no:{t:['อัลดริกชนเสาประตูเต็มแรง เสียงดังไปทั้งปราสาท','Aldric hits the gatepost. The whole castle hears it.'],fx:{dmg:['defender',4]}}},
- {h:'assassin',t:['เข้าไปพร้อมกัน','Go in together'],ok:{t:['ทุกคนสบตากัน แล้วก้าวออกไปพร้อมกัน','You trade one look, then step out as one.']}}],battle:'gate',next:'hall'},
-hall:{art:'hall',title:['โถงเพลิง','The burning hall'],text:[
- ['คานหักทับทูตเอลฟ์อยู่ใต้กองไฟ อีกฝั่งมีจดหมายปิดผนึกกำลังไหม้','A fallen beam traps the elven envoy in the fire. Across the hall, a sealed letter is burning.'],
- '“ไปทางไหนก็ได้ แค่เลือกเร็วๆ!”|“Either one! Just choose, quickly!”'],
+ {h:'raft',s:'q',dc:14,t:['ย่องไปดูตราบนอกเกราะ','Sneak a look at the crest'],ok:{t:['ตรามงกุฎสีดำ เรโน่ส่ายหน้า “ข้ารบมาทุกชายแดน ไม่เคยเห็นตรานี้”','A black crown. Reno frowns. “I’ve fought on many borders and never seen that crest.”'],fx:{clue:'crest'}},no:{t:['หมวกเกราะหันมา 180 องศา ราฟท์โดนฟาดกระเด็น','The helmet turns all the way round, and Raft is knocked flying.'],fx:{dmg:['raft',4]}}},
+ {h:'reno',s:'p',dc:14,t:['พุ่งชนด้วยโล่','Charge with the shield'],ok:{t:['เกราะตัวหน้าแตกเป็นชิ้น ควันม่วงลอยหายไป','The first suit bursts apart and its smoke drifts away.'],fx:{flag:'smash'}},no:{t:['เรโน่ชนเต็มแรง แต่ข้างในว่างเปล่า เลยถลาไปชนกำแพง','Reno hits it hard, but it is hollow, and the wall behind is not.'],fx:{dmg:['reno',4]}}},
+ {h:'icari',s:'i',dc:14,t:['เป่าควันในเกราะให้จาง','Thin the smoke'],ok:{t:['ลมจากปีกอิคาริพัดผ่านช่องเกราะ พวกมันเซไปทั้งแถว','Wind from Icari’s wings blows through the plates, and the whole line staggers.'],fx:{flag:'weak'}},no:{t:['ควันย้อนกลับมา อิคาริไอจนตาแดง','The smoke blows back, and Icari coughs until her eyes are red.'],fx:{dmg:['icari',3]}}},
+ {h:'news',t:['เข้าไปพร้อมกัน','Go in together'],ok:{t:['สี่คนสบตากัน แล้วก้าวออกไปกลางถนนพร้อมกัน','Four people trade one look and step into the street together.']}}],battle:'street',win:30,next:'shop'},
+shop:{art:'shop',shop:1,title:['ร้านของเอสกับออสก้า','S and Oscar’s shop'],text:[
+ ['เอส ช่างตีเหล็กที่เลี้ยงราฟท์มา ตีอาวุธให้ทีม ส่วนออสก้าขายยากับของแปลก','S, the blacksmith who raised Raft, works on your weapons. Oscar sells potions and odd things.']],ch:[],next:'brew'},
+brew:{art:'brew',title:['ยาเข้าฝัน','The dream potion'],text:[
+ ['ออสก้าต้มยาที่ทำให้หลับทั้งที่ยังรู้ตัว ดื่มแล้วจะเข้าไปในฝันที่ไนท์แมร์ซ่อนอยู่ได้','Oscar brews a potion that brings sleep with open eyes. It leads into the dream where Nightmare hides.'],
+ '“ใครสักคนต้องใส่ของรักลงไป ยาถึงจะพากลับบ้านได้”|“Someone must add a treasure, or it won’t bring you home.”'],
  ch:[
- {h:'orc',s:'p',dc:13,t:['แบกคานช่วยทูตเอลฟ์','Lift the burning beam'],ok:{t:['ครูลแบกคานขึ้นทั้งที่ไฟลาม ทูตไลราคลานออกมาทัน “เอลฟ์จะไม่ลืมคืนนี้”','Krull lifts the burning beam and Envoy Lyra crawls out. “The elves will remember tonight.”'],fx:{ally:'elf'}},no:{t:['คานไถลลงมาทับแขนครูล ทูตเอลฟ์หนีออกทางหน้าต่างไปได้เอง','The beam slides onto Krull’s arm. The envoy escapes through a window alone.'],fx:{dmg:['orc',5]}}},
- {h:'assassin',s:'q',dc:14,t:['คว้าจดหมายจากกองไฟ','Snatch the letter'],ok:{t:['ซิลเวนกลิ้งผ่านเปลวไฟ คว้ามาได้ครึ่งฉบับ “จุดไฟก่อนพิธีลงนาม”','Sylwen rolls through the flames and saves half of it. “Light it before the treaty is signed.”'],fx:{clue:'letter'}},no:{t:['เหลือแค่เถ้าในมือ กับแขนเสื้อที่ไหม้','Nothing but ash in hand, and a burning sleeve.'],fx:{dmg:['assassin',5]}}},
- {h:'mage',s:'i',dc:16,t:['เรียกฝนกลางโถง','Call rain into the hall'],ok:{t:['ฝนเทลงมาจากเพดาน ไฟดับ ทูตเอลฟ์รอด และจดหมายก็ยังอยู่','Rain pours from the ceiling. The envoy lives, and the letter survives.'],fx:{ally:'elf',clue:'letter'}},no:{t:['มีแต่ไอน้ำร้อนลวกทุกคน','Only scalding steam comes, and it burns everyone.'],fx:{dmg:['all',3]}}}],next:'door'},
-door:{art:'door',title:['ประตูหกตรา','The door of six seals'],text:[
- ['ประตูห้องบัลลังก์มีวงล้อหกสี สีละเผ่า หลังประตูมีเสียงหัว⁠เราะแห้งๆ','The throne room door bears a wheel of six colours, one for each people. Dry laughter comes from behind it.'],
- ['บนวงล้อสลักว่า “เปิดได้เมื่อครบหก”','The wheel reads: “Six together, or not at all.”']],
+ {h:'reno',s:'c',dc:13,t:['ขอให้เอสช่วยเฝ้าร่าง','Ask S to stand guard'],ok:{t:['เอสวางค้อนลง ลากเก้าอี้มาขวางประตู “นอนไปเถอะ ใครเข้ามาข้าทุบเอง” ออสก้าหยิบไม้กวาดมายืนข้างๆ','S drags a chair across the door. “Sleep. I’ll flatten anyone who comes in.” Oscar stands by with a broom.'],fx:{ally:'smith'}},no:{t:['เอสหลับคาขวดเหล้าไปแล้ว ออสก้ายักไหล่ “เขาเป็นแบบนี้แหละ”','S is already asleep over a bottle. Oscar shrugs. “That’s how he is.”'],fx:{heal:4}}},
+ {h:'raft',s:'q',dc:13,t:['แอบเติมยาใส่ขวดเพิ่ม','Fill a few extra bottles'],ok:{t:['ออสก้าทำเป็นมองไม่เห็น ราฟท์ได้ยาติดมือมาสองขวด','Oscar pretends not to see. Raft comes away with two potions.'],fx:{item:['potion',2]}},no:{t:['ยาหกใส่มือราฟท์ แสบจนน้ำตาไหล เอสหัวเราะลั่นร้าน','It spills on Raft’s hand and stings to tears. S roars with laughter.'],fx:{dmg:['raft',3]}}},
+ {h:'icari',s:'i',dc:12,t:['คนยาตามจังหวะใบไม้','Stir like rustling leaves'],ok:{t:['ยาเปลี่ยนเป็นสีดอกไม้ ทุกคนจิบแล้วแผลหายไปเกือบหมด','The potion turns the colour of flowers. One sip, and most wounds are gone.'],fx:{heal:16}},no:{t:['ยาเดือดปุดใส่หน้า แต่อย่างน้อยก็ดื่มได้','It bubbles over in Icari’s face, but at least it can be drunk.'],fx:{dmg:['icari',2],heal:6}}},
+ {h:'news',t:['ใส่ริบบิ้นเก่าของน้อง','Add an old ribbon'],ok:{t:['ริบบิ้นที่นิวส์เก็บไว้ตั้งแต่วันที่อิคาริจากไปละลายลงในหม้อ ออสก้ายื่นนาฬิกาทรายให้เงียบๆ','The ribbon News kept from the day Icari died melts into the pot. Quietly, Oscar hands over an hourglass.'],fx:{item:['luck',1],heal:6}}}],next:'dream'},
+dream:{art:'dream',title:['ข้างในความฝัน','Inside the dream'],text:[
+ ['ที่นี่ปราสาทห้อยกลับหัว เกาะทุกเกาะที่ลอยอยู่คือความฝันของคนหนึ่งคน','Here a castle hangs upside down. Every floating isle is one person’s dream.'],
+ '“นั่นบ้านเรา… แต่ไม่มีประตู”|“That’s our house… but it has no door.”'],
  ch:[
- {h:'mage',s:'i',dc:13,t:['หมุนวงล้อตามลำดับสนธิสัญญา','Turn it in treaty order'],ok:{t:['วงล้อดังกริ๊ก แสงหกสีไหลออกมารักษาแผลของทุกคน','The wheel clicks. Six-coloured light flows out and heals everyone.'],fx:{heal:14}},no:{t:['หนามเหล็กดีดใส่มือมาริน แต่ประตูก็แง้มออก','A needle stabs Marin’s hand, but the door creaks open.'],fx:{dmg:['mage',3],heal:4}}},
- {h:'orc',s:'p',dc:14,t:['พังประตู','Break it down'],ok:{t:['ประตูล้มโครม ข้างหลังมีตู้ยาของทหารยาม หยิบได้สองขวด','The door crashes down. Behind it is a guard’s medicine chest with two potions.'],fx:{item:['potion',2]}},no:{t:['ประตูไม่ขยับ แต่ไหล่ครูลขยับ สุดท้ายซิลเวนไขกลอนให้','The door does not move. Krull’s shoulder does. Sylwen picks the lock in the end.'],fx:{dmg:['orc',5],heal:4}}},
- {h:'defender',t:['เรียกพันธมิตรมาช่วยเปิด','Call on your allies'],allies:2,ok:{t:['มือของหลายเผ่าวางบนวงล้อพร้อมกัน ประตูเปิดออกเองอย่างนุ่มนวล','Hands of many peoples rest on the wheel together, and the door swings gently open.'],fx:{heal:14,item:['luck',1]}}},
- {h:'assassin',t:['ไขกลอนเงียบๆ','Quietly pick the lock'],ok:{t:['กลอนเปิดเงียบกริบ ทุกคนมีเวลาหายใจสั้นๆ ก่อนก้าวเข้าไป','The lock opens without a sound. There is a moment to breathe before stepping in.'],fx:{heal:6}}}],next:'throne'},
-throne:{art:'throne',title:['ราชาแห่งเถ้า','The king of ash'],text:[
- ['มอร์ทิส ราชาที่ตายไปสามร้อยปี นั่งอยู่บนบัลลังก์กลาง','Mortis, three hundred years dead, sits upon the centre throne.'],
- '“ข้าถูกปลุกมาเผา ไม่ได้ถูกปลุกมาคุย”|“I was woken to burn, not to talk.”'],
+ {h:'news',s:'q',dc:14,t:['ยิงเชือกไปช่วยคนที่ติดอยู่','Shoot them a rope'],ok:{t:['คนลูโทเนียร์ไต่เชือกข้ามมาทีละคน พวกเขายังจำนิวส์ได้ “บอกมาเลยว่าให้ช่วยอะไร”','One by one the people of Luthonia climb across. They know News. “Tell us how to help.”'],fx:{ally:'dreamers'}},no:{t:['เชือกกลายเป็นงูแล้วรัดแขนนิวส์ ที่นี่ไม่มีอะไรเป็นอย่างที่เห็น','The rope becomes a snake and squeezes News’s arm. Nothing here is what it seems.'],fx:{dmg:['news',4]}}},
+ {h:'icari',s:'i',dc:14,t:['ฟังความฝันทุกเกาะพร้อมกัน','Listen to every dream'],ok:{t:['ทุกฝันมีเสียงเดียวกันถามซ้ำๆ “มงกุฎแห่งราชาอยู่ที่ไหน”','In every dream one voice asks the same thing: “Where is the King’s crown?”'],fx:{clue:'crown'}},no:{t:['เสียงฝันร้ายเป็นร้อยดังพร้อมกัน ทุกคนต้องปิดหู','A hundred nightmares shout at once. Everyone covers their ears.'],fx:{dmg:['all',2]}}},
+ {h:'reno',t:['เดินนำ แล้วไม่มองลงไป','Lead on, don’t look down'],ok:{t:['เรโน่ก้าวไปบนเมฆเหมือนเดินบนถนน คนอื่นก้าวตามจนหายกลัว','Reno walks on cloud as if it were road. The others follow until the fear is gone.'],fx:{heal:8}}}],next:'doors'},
+doors:{art:'doors',title:['ประตูสี่บาน','Four doors'],text:[
+ ['ประตูสี่บาน สำหรับคนสี่คน หลังแต่ละบานคือฝันร้ายของเจ้าของ เงาบนฟ้ากำลังมองอยู่','Four doors for four people. Behind each waits its owner’s worst dream. The shadow above is watching.'],
+ ['เปิดแค่บานเดียวก็ผ่านไปได้','One open door is enough to pass.']],
  ch:[
- {h:'defender',s:'c',dc:14,ease:['rite',3],t:['ยั่วให้บอกชื่อคนจ้าง','Goad him to name names'],ok:{t:['“แคสเซียน! ไอ้มนุษย์มือเปื้อนหมึกนั่น ไม่ใช่นายข้า!” เขาชะงักเมื่อรู้ตัวว่าหลุดปาก','“Cassian! That ink-stained human is no master of mine!” He stops, knowing he has said too much.'],fx:{clue:'name'}},no:{t:['มอร์ทิสหัวเราะ คลื่นไฟเขียวซัดใส่ทุกคน','Mortis laughs, and a wave of green fire rolls over you.'],fx:{dmg:['all',2]}}},
- {h:'assassin',s:'q',dc:14,t:['อ้อมไปแทงก่อน','Slip behind and strike'],ok:{t:['มีดเสียบช่องเกราะพอดี ไฟเขียวพุ่งออกจากรอยแผล','The blade slides between the plates. Green fire spills from the wound.'],fx:{flag:'stab'}},no:{t:['ดาบใหญ่ฟาดลงมาเฉียดหัว ซิลเวนกระเด็นกลับมา','The great sword whistles past. Sylwen is thrown back.'],fx:{dmg:['assassin',4]}}},
- {h:'orc',t:['พูดพอแล้ว ลุย!','Enough talk. Attack!'],ok:{t:['ครูลกระทืบพื้นจนธงบนเพดานสั่น','Krull stamps until the banners shake.']}}],battle:'boss',next:'dawn'},
-endA:{art:'endA',end:1,title:['รุ่งเช้าของหกเผ่า','Dawn of six peoples'],text:[
- ['พันธมิตรยืนยันคำพูดของพวกคุณต่อหน้าทุกเผ่า หลักฐานชี้ไปที่คนคนเดียว คือแคสเซียน ซึ่งหนีไปแล้ว','Your allies vouch for you before every people. The proof points to one man, Cassian, and he has already fled.'],
- ['ดาบทุกเล่มถูกเก็บเข้าฝัก อย่างน้อยก็วันนี้','Every sword is sheathed, for today at least.']]},
-endB:{art:'endB',end:1,title:['ความจริงในเงามืด','Truth in the dark'],text:[
- ['พวกคุณรู้ความจริงแล้ว แต่ไม่มีเผ่าไหนมากพอที่จะยืนข้างคุณ ตอนเช้าประกาศจับก็ติดทั่วเมือง','You know the truth, but too few will stand beside you. By morning your faces are on every wanted poster.'],
- ['จดบันทึกหลักฐานถูกซ่อนไว้ใต้เสื้อคลุม การตามล่าแคสเซียนเพิ่งเริ่ม','The proof is hidden under a cloak. The hunt for Cassian has only begun.']]},
-endC:{art:'endC',end:1,title:['กลองศึก','War drums'],text:[
- ['มอร์ทิสล้มแล้ว แต่ไม่มีใครรู้ว่าใครอยู่เบื้องหลัง หลักฐานที่มีน้อยเกินไป','Mortis has fallen, but no one can say who stood behind him. The proof is too thin.'],
- ['พอฟ้าสาง กลองศึกก็ดังจากทั้งหกทิศ','At first light, war drums sound from all six horizons.']]}
+ {h:'news',s:'c',dc:13,t:['เปิดประตูของนิวส์','Open News’s door'],ok:{t:['ข้างในคือวันที่อิคาริหยุดหายใจ นิวส์จับมือน้องที่ยืนอยู่ตรงนี้ แล้วฝันร้ายก็แตกเป็นแสง','Inside is the day Icari stopped breathing. News takes the hand of the sister standing here, and the nightmare breaks into light.'],fx:{heal:16}},no:{t:['นิวส์ก้าวไม่ออก อิคาริต้องเป็นคนดึงพี่ออกมา','News cannot move. Icari has to pull her brother out.'],fx:{dmg:['news',4]}}},
+ {h:'raft',s:'q',dc:14,t:['เปิดประตูของราฟท์','Open Raft’s door'],ok:{t:['เด็กคนหนึ่งนั่งรออยู่ที่ท่าเรือ ราฟท์นั่งลงข้างๆ “เดี๋ยวลุงก็มา” เด็กยิ้มแล้วยื่นระเบิดให้สองลูก','A child waits alone on a pier. Raft sits down too. “The old man is coming.” The child smiles and hands over two bombs.'],fx:{item:['bomb',2]}},no:{t:['น้ำทะเลทะลักออกมาจากประตู ซัดราฟท์กระแทกพื้น','The sea bursts through the door and slams Raft to the ground.'],fx:{dmg:['raft',4]}}},
+ {h:'reno',s:'p',dc:14,t:['เปิดประตูของเรโน่','Open Reno’s door'],ok:{t:['หิมะที่ชายแดนวาดู กับเพื่อนทหารที่ไม่ได้กลับบ้าน เรโน่ทำความเคารพ พวกเขายื่นยาให้สองขวด','Snow on the Wadu border, and comrades who never came home. Reno salutes them. They hand over two potions.'],fx:{item:['potion',2]}},no:{t:['ลูกธนูในฝันก็เจ็บเหมือนของจริง','Arrows in a dream hurt just as much.'],fx:{dmg:['reno',5]}}},
+ {h:'icari',t:['ให้ทุกคนช่วยกันเปิดทุกบาน','Open them all together'],allies:3,ok:{t:['มือหลายสิบมือผลักประตูพร้อมกัน ฝันร้ายทั้งสี่กลายเป็นแค่ความทรงจำ','Dozens of hands push at once, and four nightmares become only memories.'],fx:{heal:20,item:['luck',1]}}}],next:'lair'},
+lair:{art:'lair',title:['ไนท์แมร์','Nightmare'],text:[
+ ['ผู้กัดกินชีวิตยามหลับใหลนั่งอยู่กลางความฝันของทุกคน ปีกของมันบังฟ้าทั้งผืน','The devourer of sleeping lives sits at the centre of everyone’s dream. Its wings cover the sky.'],
+ '“หลับเถอะ ตื่นไปก็ไม่มีอะไรรออยู่”|“Sleep. Nothing waits for you when you wake.”'],
+ ch:[
+ {h:'reno',s:'c',dc:16,ease:['crest',4],t:['ถามว่าใครส่งมันมา','Demand who sent it'],ok:{t:['“ไนท์คิงจะได้มงกุฎแห่งราชา แล้วพวกเจ้าทุกคนจะคุกเข่า” มันพูดด้วยความภูมิใจ','“The Knight King will have the King’s crown, and all of you will kneel,” it says with pride.'],fx:{clue:'king'}},no:{t:['มันหัวเราะ คลื่นความง่วงซัดใส่ทุกคน','It laughs, and a wave of drowsiness rolls over you.'],fx:{dmg:['all',2]}}},
+ {h:'raft',s:'q',dc:14,t:['ย่องไปแทงปีก','Creep up and stab a wing'],ok:{t:['มีดของราฟท์กรีดปีกขาดเป็นทาง ควันม่วงทะลักออกมา','Raft’s knife tears through a wing, and violet smoke pours out.'],fx:{flag:'stab'}},no:{t:['ปีกสะบัดกลับ ราฟท์กระเด็นไปไกล','The wing whips back and throws Raft far away.'],fx:{dmg:['raft',4]}}},
+ {h:'icari',s:'i',dc:16,ease:['old',4],t:['เรียกชื่อที่ป่าบอกมา','Speak the forest’s word'],ok:{t:['รากไม้แทงทะลุพื้นความฝันขึ้นมารัดขามันไว้ ไนท์แมร์คำรามด้วยความเจ็บ','Roots burst through the floor of the dream and bind its legs. Nightmare howls in pain.'],fx:{flag:'stab'}},no:{t:['เสียงของอิคาริหายไปในความมืด','Icari’s voice is swallowed by the dark.'],fx:{dmg:['icari',3]}}},
+ {h:'news',t:['ง้างธนู พอแล้วไม่ต้องคุย','Draw. Enough talk.'],ok:{t:['“มีสิ” นิวส์ตอบ “ร้านต้องเปิดตอนเช้า”','“Something does wait,” says News. “The bar opens in the morning.”']}}],battle:'boss',next:'dawn'},
+endA:{art:'endA',end:1,title:['เช้าวันใหม่','A new morning'],text:[
+ ['ไนท์แมร์สลายเป็นควันหนีไป คนลูโทเนียร์กับไลท์ทาวน์ตื่นขึ้นพร้อมกัน พ่อของเรโน่ถามหาข้าวเช้าเป็นอย่างแรก','Nightmare flees as smoke, and both towns wake together. The first thing Reno’s father asks for is breakfast.'],
+ ['หลักฐานทุกชิ้นชี้ไปที่ไนท์คิง เขาตามหามงกุฎแห่งราชา และทีมนี้จะไปให้ถึงก่อน','Every clue points to the Knight King and the King’s crown. This party means to reach it first.']]},
+endB:{art:'endB',end:1,title:['คนที่ยังไม่ตื่น','Those still asleep'],text:[
+ ['ไนท์แมร์หนีไปแล้ว และทีมรู้ว่าไนท์คิงตามหามงกุฎ แต่คนช่วยปลุกมีน้อยเกินไป อีกครึ่งเมืองยังหลับอยู่','Nightmare has fled, and you know the Knight King seeks a crown. But too few came to help, and half the town still sleeps.'],
+ ['คืนนี้ทั้งสี่คนผลัดกันเฝ้าใต้แสงจันทร์','Tonight the four take turns keeping watch beneath the moon.']]},
+endC:{art:'endC',end:1,title:['เงาเหนือเมือง','A shadow over the town'],text:[
+ ['คนเริ่มตื่นทีละบ้าน แต่ไม่มีใครตอบได้ว่าใครส่งไนท์แมร์มา หลักฐานที่มีน้อยเกินไป','House by house people wake, but no one can say who sent Nightmare. The clues are too few.'],
+ ['เงาปีกยังลอยอยู่เหนือไลท์ทาวน์ ครั้งหน้ามันอาจไม่มาตัวเดียว','The winged shadow still hangs over Light Town. Next time it may not come alone.']]}
 };
-const ORDER=['fire','road','ambush','camp','bridge','grave','gate','hall','door','throne'];
-const NEED_CLUE=2,NEED_ALLY=2;
+const ORDER=['sleep','root','edge','wolves','camp','bar','street','shop','brew','dream','doors','lair'],ENDS=['endA','endB','endC'];
+const NEED_CLUE=3,NEED_ALLY=2;
+// จะรู้ว่าใครอยู่เบื้องหลังได้ ต้องมีเบาะแสพอ
 const ending=s=>s.clues.length>=NEED_CLUE?(s.allies.length>=NEED_ALLY?'endA':'endB'):'endC';
 const dcOf=(c,s)=>c.dc-(c.ease&&s.clues.includes(c.ease[0])?c.ease[1]:0);
-const open=(c,s)=>(!c.need||s.items[c.need]>0)&&(!c.allies||s.allies.length>=c.allies);
+const open=(c,s)=>!c.allies||s.allies.length>=c.allies;
 const chance=(dc,m)=>Math.max(5,Math.min(95,(21-(dc-m))*5));
-const fresh=()=>({v:1,scene:'fire',hp:Object.fromEntries(Object.keys(HEROES).map(k=>[k,HEROES[k].hp])),items:{potion:2,flask:1,luck:1},clues:[],allies:[],flags:[],pend:null,battle:null,pos:{orc:[0,0],defender:[0,1],assassin:[1,2],mage:[2,1]}});
+const fresh=()=>({v:2,scene:'sleep',trav:1,team:['news','icari'],hp:Object.fromEntries(Object.keys(HEROES).map(k=>[k,HEROES[k].hp])),items:{potion:2,bomb:1,luck:1},coin:10,up:{},clues:[],allies:[],flags:[],pend:null,battle:null,pos:{reno:[0,1],raft:[0,2],news:[1,0],icari:[2,1]}});
 function apply(s,fx){if(!fx)return;const cl=(k,n)=>s.hp[k]=Math.max(1,Math.min(HEROES[k].hp,s.hp[k]+n));
- if(fx.clue&&!s.clues.includes(fx.clue))s.clues.push(fx.clue);if(fx.ally&&!s.allies.includes(fx.ally))s.allies.push(fx.ally);if(fx.flag)s.flags.push(fx.flag);
- if(fx.item)s.items[fx.item[0]]=Math.max(0,s.items[fx.item[0]]+fx.item[1]);if(fx.heal)for(const k in s.hp)cl(k,fx.heal);if(fx.dmg)for(const k in s.hp)if(fx.dmg[0]=='all'||fx.dmg[0]==k)cl(k,-fx.dmg[1])}
-g.ST={HEROES,STAT,RACE,CLS,CLUES,ALLIES,S,ORDER,ending,dcOf,open,chance,fresh,apply,NEED_CLUE,NEED_ALLY};
+ if(fx.clue&&!s.clues.includes(fx.clue))s.clues.push(fx.clue);if(fx.ally&&!s.allies.includes(fx.ally))s.allies.push(fx.ally);if(fx.flag)s.flags.push(fx.flag);if(fx.coin)s.coin+=fx.coin;
+ if(fx.item)s.items[fx.item[0]]=Math.max(0,s.items[fx.item[0]]+fx.item[1]);if(fx.heal)for(const k of s.team)cl(k,fx.heal);if(fx.dmg)for(const k of s.team)if(fx.dmg[0]=='all'||fx.dmg[0]==k)cl(k,-fx.dmg[1])}
+const canBuy=(q,s)=>s.coin>=q.cost&&!(q.up&&s.up[q.up]);
+function buy(q,s){if(!canBuy(q,s))return false;s.coin-=q.cost;if(q.item)s.items[q.item]++;else s.up[q.up]=1;return true}
+// ออกจากฉาก → ฉากถัดไป (คนเข้าทีม แผนที่ ตอนจบ)
+function leave(s){const c=S[s.scene];if(c.join&&!s.team.includes(c.join))s.team.push(c.join);s.flags=[];s.scene=c.next=='dawn'?ending(s):c.next;if(S[s.scene].map)s.trav=1}
+g.ST={HEROES,STAT,CLS,CLUES,ALLIES,INAME,SHOP,PLACES,S,ORDER,ENDS,ending,dcOf,open,chance,fresh,apply,canBuy,buy,leave,NEED_CLUE,NEED_ALLY};
 })(typeof window!='undefined'?window:globalThis);
