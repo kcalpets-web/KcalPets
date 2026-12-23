@@ -1,0 +1,35 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><link rel="stylesheet" href="base.css"><body><script src="kit.js"></script><script>
+let g=`<rect width="390" height="844" fill="#f0e2c2"/>`;
+let a=`<linearGradient id="gr" x2="0" y2="1"><stop offset="0" stop-color="#574a7c"/><stop offset=".22" stop-color="#8a5a78"/><stop offset=".5" stop-color="#b98a62"/><stop offset="1" stop-color="#6f8a58"/></linearGradient><rect x="-10" y="96" width="410" height="560" fill="url(#gr)"/>`;
+a+=`<g filter="url(#wc)"><path d="M-20 100H410V150C340 170 300 140 240 152S80 170-20 146Z" fill="#3a2f60"/><path d="M-20 360C90 340 160 392 230 372S360 350 420 372V404C330 392 260 414 180 402S60 380-20 396Z" fill="#d8ab78" opacity=".7"/><path d="M-10 420C10 480 0 560 12 660H-20Z" fill="#33503f"/><path d="M400 420C376 480 388 560 374 660H410Z" fill="#33503f"/></g>`;
+let deco='';const pine=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-100L14-66L7-68L22-38L12-40L30-6L4-9L4 6L-4 6L-4-9L-30-6L-12-40L-22-38L-7-68L-14-66Z" fill="${c}" stroke="${INK}" stroke-width="1.6"/>`;
+[[8,184,.8],[34,160,.55],[384,182,.8],[356,160,.55]].forEach(p=>deco+=pine(...p,'#2f2b58'));
+seed=5;for(let i=0;i<60;i++){const l=i%2,x=l?rr(4,28):rr(362,386),y=rr(200,640);deco+=L(`M${x} ${y}q-1-6-4-9M${x+2} ${y}q1-7 4-10`,1.1,y>420?'#1f3a2c':'#43305a')}
+a+=inked(deco);
+// ช่องสนาม: ศัตรูด้านบน (หลัง กลาง หน้า) · เราด้านล่าง (หน้า กลาง หลัง)
+const cell=(side,r,c)=>{const y=side?[430,498,566][r]:[156,218,280][r];const w=side?[96,100,104][r]:[86,89,92][r];return{x:195+(c-1)*(w+5),y,w,h:side?62:58}};
+let tiles='';for(const s of[0,1])for(let r=0;r<3;r++)for(let c=0;c<3;c++){const q=cell(s,r,c);seed=s*90+r*13+c*7+3;tiles+=box(q.x-q.w/2,q.y,q.w,q.h,s?'#dfe3b0':'#d9b9c0',{o:.5,w:1.7,r:9})}
+const tg=cell(0,0,1),me=cell(1,1,2);
+tiles+=box(tg.x-tg.w/2,tg.y,tg.w,tg.h,'#ff7d54',{w:3.4,c:'#8d1f18',r:9})+box(me.x-me.w/2,me.y,me.w,me.h,'#ffe08a',{w:3.4,c:'#8a5a12',r:9});
+a+=inked(tiles);
+const put=(s,r,c,ch,hp,mx,sc,fl,o)=>{const q=cell(s,r,c),fy=q.y+q.h-13;const w=q.w-26;a+=`<ellipse cx="${q.x}" cy="${fy-2}" rx="30" ry="6" fill="#1d1030" opacity=".4"/>`+inked(at(q.x,fy,sc,CH[ch](o),fl));post.push(()=>{const by=q.y+q.h-9;g+=`<rect x="${q.x-w/2}" y="${by}" width="${w}" height="8" rx="3" fill="#2a1a1c"/><rect x="${q.x-w/2+1.6}" y="${by+1.6}" width="${(w-3.2)*hp/mx}" height="4.8" rx="2" fill="${s?'#8fbf4d':'#e2553f'}"/>`})};
+const post=[];
+put(0,0,1,'skel',6,8,.6,0,{mage:1});put(0,1,0,'skel',9,14,.64,0,{big:1});put(0,2,2,'skel',10,10,.62,1);put(0,2,1,'skel',4,10,.62,1);
+put(1,0,1,'defender',16,18,.62);put(1,0,0,'orc',9,16,.62);put(1,1,2,'assassin',11,11,.64);put(1,2,1,'mage',7,9,.62);
+// เส้นโจมตี
+a+=inked(L('M322 500C388 420 384 196 250 188',4.4,'#8d1f18').replace('/>',' stroke-dasharray="11 9"/>')+P('M230 187L251 177L250 199Z','#c23c30',1.6));
+g+=`<mask id="mk"><g filter="url(#wc)"><path d="M8 106C120 100 260 110 382 104V650C260 656 120 646 8 654Z" fill="#fff"/></g></mask><g mask="url(#mk)">${a}</g>`;post.forEach(f=>f());
+// ลำดับตา
+g+=inked(box(12,12,40,40,'#f7ecd0')+L('M37 24L25 32L37 40',2.8));
+const ord=[['assassin','#2f6b52'],['skel','#8a5a78',{mage:1}],['orc','#a13a2d'],['skel','#8a5a78'],['mage','#3f4fa3'],['skel','#8a5a78',{big:1}],['defender','#7f8f9c']];
+ord.forEach((o,i)=>{const r=i?18:25,x=i?92+i*42:88,y=i?36:36;g+=`<clipPath id="o${i}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y}" r="${r}" fill="#faf1d8"/><circle cx="${x}" cy="${y}" r="${r}" fill="${o[1]}" opacity=".4"/><g clip-path="url(#o${i})">${inked(at(x-(i?1:2),y+(o[0]=='orc'?96:91)*r/27,r/27,CH[o[0]](o[2])))}</g>`+inked(C(x,y,r,'none',i?1.8:3))});
+g+=T(195,86,'ตาของซิลเวน',20,{f:'ch',b:700,a:'middle'});
+// เต๋า
+g+=`<g filter="url(#b5)" opacity=".45"><ellipse cx="50" cy="394" rx="28" ry="7" fill="#1d1030"/></g><g transform="rotate(-8 48 364)">${d20(48,364,35,'14')}</g>`;
+seed=77;g+=inked(box(92,343,284,42,'#faf1d8',{dbl:1,w:2.2}))+T(104,361,'14 + 5 ว่องไว + 2 ชนะทาง',14.5,{b:600})+T(104,379,'= 21 ต้องได้ 13',14.5)+T(364,376,'โดน!',21,{f:'ch',b:700,a:'end',c:'#b02a20'});
+// คำสั่ง
+const act=[['โจมตี','#c9493a',L('M10 34L32 10M12 26L20 34',3.6)+P('M16 27L34 6L36 8L20 31Z','#e4ecee',1.6)],['แทงข้างหลัง','#2f6b52',P('M22 4L28 22L22 28L16 22Z','#e4ecee',1.8)+L('M12 26H32M22 28V38',3.4)],['ตั้งรับ','#5a7a94',P('M22 6Q30 11 37 9C38 24 32 33 22 38C12 33 6 24 7 9Q14 11 22 6Z','#e4ecee',1.8)+L('M22 12V31M13 19H31',1.8)],['กระเป๋า','#a8742c',P('M10 16C4 30 8 38 22 38S40 30 34 16Z','#e8cf98',1.8)+L('M9 16Q22 21 35 16M15 15C14 4 30 4 29 15',2)]];
+act.forEach((q,i)=>{const x=12+i*93,y=668;seed=30+i*7;g+=inked(box(x,y,87,84,q[1],{w:i==1?3.4:2.2,dbl:1}))+`<g transform="translate(${x+21} ${y+9})">${inked(q[2])}</g>`+T(x+43.5,y+71,q[0],14.5,{b:600,a:'middle',c:'#fff6df',s:INK,sw:3})});
+seed=91;g+=T(16,781,'แทงข้างหลัง',16.5,{b:600,c:'#2f6b52'})+T(16,804,'ข้ามแถวหน้าไปตีแถวหลังได้ ดาเมจ 2 เท่า',15)+T(16,827,'ทีม: มนุษย์ 2 คน พลังโจมตี +1',14.5,{c:'#6a4a35'});
+g+=`<rect width="390" height="844" filter="url(#paper)" opacity=".5"/>`;page(g);
+</script></body></html>

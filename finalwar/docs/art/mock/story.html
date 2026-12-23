@@ -1,0 +1,44 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><link rel="stylesheet" href="base.css"><body><script src="kit.js"></script><script>
+let g=`<rect width="390" height="844" fill="#f0e2c2"/>`;
+// ---- ภาพนิทาน
+const pine=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-100L14-66L7-68L22-38L12-40L30-6L4-9L4 6L-4 6L-4-9L-30-6L-12-40L-22-38L-7-68L-14-66Z" fill="${c}"/>`;
+let a=`<linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#2c2f66"/><stop offset=".45" stop-color="#7a4a80"/><stop offset=".75" stop-color="#e07a4c"/><stop offset="1" stop-color="#f6bd62"/></linearGradient><linearGradient id="gorge" x2="0" y2="1"><stop offset="0" stop-color="#c4694f"/><stop offset="1" stop-color="#3a2c5c"/></linearGradient>
+<rect x="-10" y="-10" width="410" height="380" fill="url(#sky)"/><ellipse cx="205" cy="150" rx="115" ry="70" fill="#ffb24d" opacity=".75" filter="url(#blur)"/>`;
+a+=`<g filter="url(#wc)"><path d="M-20 60C60 30 120 70 190 52S330 20 410 50V84C340 70 300 92 220 84S80 100-20 90Z" fill="#4c3a72" opacity=".55"/><path d="M250 40C300 60 350 100 410 96V120C350 124 300 90 256 74Z" fill="#2b2040" opacity=".6"/>
+<circle cx="82" cy="74" r="30" fill="#fbeec4"/></g>`;
+a+=`<g filter="url(#wc)"><path d="M-20 210L40 160L90 196L150 150L210 200L260 176L330 204L420 160V330H-20Z" fill="#7d4a78" opacity=".8"/></g>`;
+// ปราสาทไฟไหม้
+a+='<g transform="translate(-84 20)">'+inked(P('M240 204L240 150L250 150L250 142L258 142L258 150L268 150L268 118L264 118L281 88L298 118L294 118L294 150L306 150L306 134L302 134L315 108L328 134L324 134L324 156L336 156L336 148L344 148L344 204Z','#4a2f55',1.6)+L('M281 88V74 M315 108V96',1.4)+P('M281 74l13 4l-13 5Z','#c23c30',1)+P('M315 96l11 4l-11 4Z','#c23c30',1)+P('M277 124h8v11h-8Z','#ffd36b',1)+P('M311 142h7v9h-7Z','#ffd36b',1)+P('M250 166h7v10h-7Z','#ffd36b',1)+P('M298 152C288 140 300 134 296 122C308 130 314 142 306 154Z','#ff8a3c',1.2)+P('M326 158C318 146 330 142 328 130C340 140 342 150 334 159Z','#ffb34a',1.2)+P('M242 152C236 142 246 138 243 128C254 136 256 146 250 152Z','#ff8a3c',1.2))+'</g>';
+a+=`<g filter="url(#wc)"><path d="M-20 232C60 206 110 226 170 214S330 190 420 206V400H-20Z" fill="#4b3a6e"/></g>`;
+a+=`<g filter="url(#ink)">`+[[14,250,1.25,'#2b2a55'],[52,244,.95,'#36325f'],[372,236,1.2,'#2b2a55'],[346,226,.8,'#36325f'],[90,236,.6,'#3f3a6a']].map(p=>pine(...p)).join('')+`</g>`;
+// เหวและสะพาน
+a+=`<path d="M100 262L410 240V400H60Z" fill="url(#gorge)" filter="url(#wc)"/>`;
+a+=`<g filter="url(#wc)"><path d="M150 330C220 318 300 334 420 316V340C320 352 240 338 150 348Z" fill="#f2b983" opacity=".45"/></g>`;
+a+=inked(P('M96 268C170 244 260 240 400 252V288C372 290 366 330 366 372H336C336 312 318 294 286 294C250 294 236 316 234 372H206C206 316 190 298 160 300C136 302 126 330 124 372H84Z','#8b7a86',2.4)+S('M96 290C170 268 260 262 400 274V288C372 290 366 330 366 372H336C336 312 318 294 286 294C250 294 236 316 234 372H206C206 316 190 298 160 300C136 302 126 330 124 372H84Z','#2b1a4a',.3)+
+ [[120,270,18],[170,266,20],[222,258,18],[280,262,22],[330,264,18],[214,300,14],[214,326,12],[344,310,14],[104,300,16],[100,326,14],[150,282,14],[252,276,16],[372,272,14]].map(q=>L(`M${q[0]} ${q[1]}h${q[2]}v8`,1.1)).join('')+
+ P('M94 270C170 242 260 236 402 250V240C260 226 170 232 92 258Z','#b5a19c',2));
+// พื้นหน้า
+a+=`<g filter="url(#wc)"><path d="M-20 296C30 278 100 284 146 306S190 350 230 380H-20Z" fill="#3d5a4a"/><path d="M-20 334C50 318 110 330 170 380H-20Z" fill="#263f41"/></g>`;
+let gr='';seed=21;for(let i=0;i<46;i++){const x=rr(0,170),y=298+rr(0,60)+Math.max(0,x-120)*.4;gr+=L(`M${x} ${y}q-1-6-4-9M${x+2} ${y}q1-7 4-11`,1.1,i%3?'#16292c':'#8fae6a')}a+=inked(gr);
+a+=`<ellipse cx="292" cy="246" rx="46" ry="6" fill="#1d1030" opacity=".35"/>`+inked(at(288,250,1.02,CH.elder(),1));
+a+='<g transform="translate(146 4)">'+inked(P('M210 246L213 196L218 196L220 246Z','#6b3f27')+P('M206 197C196 180 212 176 208 158C226 170 232 184 224 198Z','#ff9a3d')+P('M212 197C208 188 216 184 215 175C223 183 224 190 220 197Z','#ffe08a',1))+`<circle cx="215" cy="180" r="34" fill="#ffb24d" opacity=".38" filter="url(#blur)"/></g>`;
+a+=[[30,318],[86,316],[140,324],[58,350],[112,352]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="24" ry="4.5" fill="#0d1a22" opacity=".4"/>`).slice(0,0).join('');
+a+=inked(at(38,326,.72,CH.defender())+at(100,322,.78,CH.orc())+at(66,352,.68,CH.mage())+at(132,350,.68,CH.assassin()));
+a+=`<g filter="url(#blur)" opacity=".5"><path d="M300 200L390 170L390 270L290 280Z" fill="#ff9a4a"/></g>`.replace('.5"','.18"');
+// ขอบภาพลุ่ยแบบสีน้ำ
+g+=`<mask id="mk"><g filter="url(#wc)"><path d="M10 58H380V362C330 372 290 360 230 368S90 362 10 370Z" fill="#fff"/></g></mask><g mask="url(#mk)"><g transform="translate(0 40) scale(1 .95)">${a}</g></g>`;
+// ---- หัวหน้า
+g+=inked(box(12,12,40,36,'#f7ecd0')+L('M37 22L25 30L37 38',2.8))+T(195,38,'สะพานหินดำ',25,{f:'ch',b:700,a:'middle'})+inked(box(338,12,40,36,'#f7ecd0')+P('M346 22C351 20 355 21 358 24C361 21 365 20 370 22V39C365 37 361 38 358 41C355 38 351 37 346 39Z','#b8433a',1.6)+L('M358 24V41',1.4));
+// ---- เนื้อเรื่อง
+const tx=['ออร์คเฒ่านั่งขวางสะพาน ขวานพาดอยู่บนตัก','ไฟจากปราสาทฝั่งโน้นย้อมฟ้าเป็นสีแดง'];
+g+=T(20,402,tx[0],16)+T(20,427,tx[1],16)+T(20,455,'“ใครจุดไฟนั่น ตอบข้ามา แล้วค่อยข้าม”',17,{b:600,c:'#8d2a22'});
+// ---- ทางเลือก
+const rows=[['mage','เล่าสิ่งที่เห็นในคืนไฟไหม้','ปัญญา +3','12','60%','#3f4fa3'],['assassin','แอบปีนข้ามใต้สะพาน','ว่องไว +5','13','65%','#2f6b52'],['orc','ท้าประลองกำลัง','พลัง +4','15','50%','#a13a2d'],['orc','ทักทายด้วยภาษาออร์ค','เฉพาะเผ่าออร์ค',null,'','#6d7f2e']];
+rows.forEach((r,i)=>{const y=474+i*66;seed=50+i*9;g+=inked(box(14,y,362,58,'#faf1d8',{dbl:1}))+`<clipPath id="c${i}"><circle cx="46" cy="${y+29}" r="23"/></clipPath><circle cx="46" cy="${y+29}" r="23" fill="${r[5]}" opacity=".3"/><g clip-path="url(#c${i})">${inked(at(44,y+29+(r[0]=='orc'?87:82),.88,CH[r[0]]()))}</g>`+inked(C(46,y+29,23,'none',2));
+ g+=T(80,y+26,r[1],16.5,{b:600})+T(80,y+46,r[2],13.5,{b:600,c:r[5]});
+ if(r[3]){g+=T(158,y+46,'โอกาส '+r[4],13.5,{c:'#5b4640'})+d20(346,y+29,23,r[3],{c:r[5]})}else g+=T(362,y+35,'ไม่ต้องทอย',13.5,{a:'end',b:600,c:r[5]})});
+// ---- ทีม
+g+=inked(L('M14 746C120 741 260 750 376 745',1.6));
+[['mage','#3f4fa3',3,4],['assassin','#2f6b52',4,4],['orc','#a13a2d',5,6],['defender','#7f8f9c',7,7]].forEach((h,i)=>{const x=16+i*92;g+=`<clipPath id="t${i}"><rect x="${x}" y="756" width="82" height="50"/></clipPath><rect x="${x+2}" y="764" width="78" height="42" fill="${h[1]}" opacity=".28" filter="url(#wc)"/><g clip-path="url(#t${i})">${inked(at(x+38,832,.62*1.05,CH[h[0]]()))}</g>`+inked(L(`M${x} 806h82`,1.8))+heart(x+22,822,.8,'#c23c30')+T(x+34,828,h[2]+'/'+h[3],15,{b:600})});
+g+=`<rect width="390" height="844" filter="url(#paper)" opacity=".5"/>`;page(g);
+</script></body></html>
