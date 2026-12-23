@@ -18,5 +18,5 @@ node tools/test/sim.js                                # สมดุล: อั�
 NODE_PATH=$(npm root -g) node tools/test/smoke.js     # กดเล่นจริงจนจบบท 5 ขนาดจอ · ล้นจอ · ไทยในโหมดอังกฤษ
 NODE_PATH=$(npm root -g) node tools/art/bake.js [ชื่อภาพ]
 ```
-## ก่อนขึ้นเว็บจริงครั้งแรก
-`sw.js` ที่รากต้องข้าม path `/finalwar` ก่อน (แบบเดียวกับ `/beast`) ไม่งั้นแคชชนกับ Luthonia
+## เว็บจริง
+https://kcalpets-web.github.io/KcalPets/finalwar/ (อัปเดตจาก main) · `sw.js` ที่รากข้าม path `/finalwar` แล้ว
