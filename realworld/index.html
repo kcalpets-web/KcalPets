@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>หุบเขาป่า</title>
-<meta name="claude:search" content="ต้นแบบโลก 3D สมจริง หุบเขาป่าสนริมลำธาร เดินสำรวจมุมมองบุคคลที่ 1 บนมือถือ มีลำแสงลอดต้นไม้ น้ำใส เฟิร์น หินมอส. A realistic first-person walk through a misty conifer forest by a stream, a walking simulator prototype.">
+<meta name="claude:search" content="ต้นแบบโลก 3D สมจริง หุบเขาป่าสนริมลำธาร เดินสำรวจมุมมองบุคคลที่ 1 บนมือถือ เปลี่ยนเวลาเช้าถึงกลางคืนและฝนได้ มีสระ ทุ่งแดด ต้นไม้ยักษ์ สวนหินมอส. A realistic first-person walk through a misty conifer valley by a stream with day, night and rain, a walking simulator prototype.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#12170f;color:#f1f3e8;font:16px/1.5 "Noto Sans Thai",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
@@ -18,13 +18,16 @@ button:focus-visible{outline:3px solid #cfe07a;outline-offset:2px}
 #q{display:flex;gap:8px;margin-top:10px}#q button{flex:1}#q [aria-pressed=true]{background:#f1f3e8;color:#1a2110}
 #err{color:#ffc9a8;margin-top:10px}
 #hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#hud button{pointer-events:auto;background:#0d120b80;font-size:14px}
-#fps{font-size:13px;background:#0d120b80;padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+#fps{font-size:13px;background:#0d120b80;padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#place{position:fixed;left:0;right:0;top:24%;text-align:center;font-size:28px;font-weight:700;text-shadow:0 2px 14px #000a;opacity:0;transition:opacity .8s;pointer-events:none}#place.on{opacity:1}
+#sky{position:fixed;top:64px;right:12px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 76px);overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:14px;background:#0d120be0}#auto{grid-column:1/-1}#sky [aria-pressed=true]{background:#cfe07a;color:#1a2110;font-weight:700}#hud div{display:flex;gap:8px}
 #pad{position:fixed;width:108px;height:108px;margin:-54px;border-radius:50%;border:2px solid #ffffff66;background:#ffffff14;opacity:0;pointer-events:none;transition:opacity .2s}#pad.on{opacity:1}
 #knob{position:absolute;inset:32px;border-radius:50%;background:#ffffffa6}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head>
 <body><canvas id="c"></canvas><div id="pad"><div id="knob"></div></div>
-<div id="hud" hidden><span id="fps">กำลังวัด…</span><button id="snd">ปิดเสียง</button></div>
+<div id="hud" hidden><span id="fps">กำลังวัด…</span><div><button id="air" aria-expanded="false">บรรยากาศ</button><button id="snd">ปิดเสียง</button></div></div>
+<div id="sky" hidden><button data-t="dawn">เช้ามืด</button><button data-t="morning">เช้า</button><button data-t="noon">กลางวัน</button><button data-t="evening">เย็น</button><button data-t="night">กลางคืน</button><button id="rain">ฝนตก</button><button id="auto">เวลาเดินเอง</button></div><div id="place" role="status"></div>
 <div id="intro"><div><h1>หุบเขาป่า</h1><p>นิ้วซ้ายลากเพื่อเดิน นิ้วขวาลากเพื่อหันมอง บนคอมใช้ WASD กับเมาส์</p>
 <div id="load"><div id="bar"></div></div><button id="go" disabled>กำลังโหลดป่า (ราว 20 MB)</button>
 <div id="q"><button id="qhi">ภาพสวย</button><button id="qlo">ประหยัด</button></div><div id="err" role="status"></div></div></div>

@@ -1,8 +1,7 @@
 // เดิน + หันมอง + เสียง + ปรับความละเอียดอัตโนมัติ
-import { height, streamX, streamW, bank } from './world.js';
+import { height, bank, PLACES, BOUNDS } from './world.js';
 const $ = i => document.getElementById(i), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const AREA = { x: 0, z: -11, r: 21 }; // เขตเดิน: ให้อยู่ในช่วงที่มีเงาแดดจริง
-export function play({ camera, renderer, post, time, solid, cull, QL, qn, sceneTris }) {
+export function play({ camera, renderer, post, time, solid, cull, shadow, shC, sky, QL, qn, sceneTris }) {
   const p = { x: camera.position.x, z: camera.position.z, y: 0, yaw: .33, pitch: -.1, vx: 0, vz: 0, bob: 0 }, keys = {}, stick = { x: 0, y: 0, id: null }, look = { id: null };
   let scale = 1, w = 0, h = 0;
   function resize() { const W = innerWidth, H = innerHeight, cap = Math.sqrt(1.35e6 / (W * H)); const d = Math.min(devicePixelRatio, cap, 2) * QL.px * scale;
@@ -20,31 +19,38 @@ export function play({ camera, renderer, post, time, solid, cull, QL, qn, sceneT
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   addEventListener('keydown', e => { keys[e.code] = 1; if (/^Arrow|Space/.test(e.code)) e.preventDefault(); }); addEventListener('keyup', e => { keys[e.code] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
   // ---- เสียงน้ำ/ลม สร้างจากเสียงซ่า ----
-  let ac, gw, ga, muted = false;
+  let ac, gw, ga, gr, gc, muted = false;
   function sound() { if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); const b = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const ch = (type, f, q, rate) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = rate; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(ac.destination); s.start(); return { g, fl }; };
-      const w1 = ch('bandpass', 900, .7, 1), w2 = ch('bandpass', 2600, .9, .7); gw = [w1, w2]; ga = ch('lowpass', 260, .3, .5); } catch { ac = null; } }
-  function mix(t) { if (!ac) return; const near = 1 / (1 + Math.pow(Math.max(0, bank(p.x, p.z)) * .45, 1.6)), m = muted ? 0 : 1, n = ac.currentTime; gw[0].g.gain.setTargetAtTime(.055 * near * m, n, .3); gw[1].g.gain.setTargetAtTime(.022 * near * (.75 + .25 * Math.sin(t * 2.7) * Math.sin(t * 1.1)) * m, n, .1); gw[0].fl.frequency.setTargetAtTime(850 + 260 * Math.sin(t * .9) * Math.sin(t * 2.3), n, .1); ga.g.gain.setTargetAtTime((.05 + .035 * Math.sin(t * .31)) * m, n, .5); }
+      const w1 = ch('bandpass', 900, .7, 1), w2 = ch('bandpass', 2600, .9, .7); gw = [w1, w2]; gr = ch('highpass', 1900, .3, .85); const o = ac.createOscillator(), og = ac.createGain(), lf = ac.createOscillator(), lg = ac.createGain(); o.frequency.value = 4300; lf.type = 'square'; lf.frequency.value = 17; lg.gain.value = 0; og.gain.value = 0; lf.connect(lg).connect(og.gain); o.connect(og).connect(ac.destination); o.start(); lf.start(); gc = lg; ga = ch('lowpass', 260, .3, .5); } catch { ac = null; } }
+  function mix(t) { if (!ac) return; { const m = muted ? 0 : 1, n = ac.currentTime; gr.g.gain.setTargetAtTime(.045 * sky.now.rain * m, n, .4); gc.gain.setTargetAtTime(.0035 * sky.now.night * (1 - sky.now.rain) * (Math.sin(t * 1.9) > -.2 ? 1 : 0) * m, n, .08); } const near = 1 / (1 + Math.pow(Math.max(0, bank(p.x, p.z)) * .45, 1.6)), m = muted ? 0 : 1, n = ac.currentTime; gw[0].g.gain.setTargetAtTime(.055 * near * m, n, .3); gw[1].g.gain.setTargetAtTime(.022 * near * (.75 + .25 * Math.sin(t * 2.7) * Math.sin(t * 1.1)) * m, n, .1); gw[0].fl.frequency.setTargetAtTime(850 + 260 * Math.sin(t * .9) * Math.sin(t * 2.3), n, .1); ga.g.gain.setTargetAtTime((.05 + .035 * Math.sin(t * .31)) * m, n, .5); }
   // ---- ขยับ ----
-  function hit(x, z) { for (const o of solid) { const dx = x - o[0], dz = z - o[1], r = o[2] * .8 + .28, d = Math.hypot(dx, dz); if (d < r) { const k = r / (d || 1e-3); x = o[0] + (dx || 1e-3) * k; z = o[1] + dz * k; } } const ax = x - AREA.x, az = z - AREA.z, a = Math.hypot(ax, az); if (a > AREA.r) { x = AREA.x + ax / a * AREA.r; z = AREA.z + az / a * AREA.r; } return [x, z]; }
+  function hit(x, z) { solid.near(x, z, o => { const dx = x - o[0], dz = z - o[1], r = o[2] * .8 + .28, d = Math.hypot(dx, dz); if (d < r) { const k = r / (d || 1e-3); x = o[0] + (dx || 1e-3) * k; z = o[1] + dz * k; } }); return [clamp(x, -BOUNDS.x, BOUNDS.x), clamp(z, BOUNDS.z1, BOUNDS.z0)]; }
   function move(dt) {
     let f = -stick.y + (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = stick.x + (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); if (keys.ArrowLeft) p.yaw += dt * 1.6; if (keys.ArrowRight) p.yaw -= dt * 1.6;
     const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; } const wade = bank(p.x, p.z) < 0, sp = (wade ? 1.0 : 1.75) * (keys.ShiftLeft ? 1.8 : 1), sy = Math.sin(p.yaw), cy = Math.cos(p.yaw), k = 1 - Math.exp(-dt * 7);
-    p.vx += ((-sy * f + cy * s) * sp - p.vx) * k; p.vz += ((-cy * f - sy * s) * sp - p.vz) * k; let [x, z] = hit(p.x + p.vx * dt, p.z + p.vz * dt); [x, z] = hit(x, z);
-    const v = Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; p.bob += v * 3.9; const g = Math.max(height(x, z), -.3); p.y += (g - p.y) * (1 - Math.exp(-dt * 9));
+    p.vx += ((-sy * f + cy * s) * sp - p.vx) * k; p.vz += ((-cy * f - sy * s) * sp - p.vz) * k; let [x, z] = hit(p.x + p.vx * dt, p.z + p.vz * dt); [x, z] = hit(x, z); if (height(x, z) < -.62 && height(x, z) < height(p.x, p.z)) { if (height(x, p.z) >= -.62) z = p.z; else if (height(p.x, z) >= -.62) x = p.x; else { x = p.x; z = p.z; } } // น้ำลึกเดินไม่ได้
+    const v = Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; p.bob += v * 3.9; const g = Math.max(height(x, z), -.62); p.y += (g - p.y) * (1 - Math.exp(-dt * 9));
     camera.position.set(x, Math.max(p.y + 1.45 + Math.sin(p.bob) * .022, .5), z); camera.rotation.set(p.pitch + Math.sin(time.value * .7) * .002, p.yaw, Math.sin(p.bob * .5) * .0035, 'YXZ'); }
   // ---- ลูปภาพ + ลดความละเอียดเมื่อช้า ----
+  // ---- ชื่อสถานที่ ----
+  let here = -1; function place() { const i = PLACES.findIndex(o => Math.hypot(p.x - o.x, p.z - o.z) < o.r + 2); if (i !== here) { here = i; if (i >= 0) { $('place').textContent = PLACES[i].n; $('place').classList.add('on'); setTimeout(() => $('place').classList.remove('on'), 3500); } } }
   let run = false, prev = 0, acc = 0, n = 0, warm = 0;
-  function frame(t) { if (!run) return; requestAnimationFrame(frame); const raw = (t - prev) / 1000; prev = t; const dt = clamp(raw, 0, .1); time.value += dt; move(dt); camera.updateMatrixWorld();
+  function frame(t) { if (!run) return; requestAnimationFrame(frame); const raw = (t - prev) / 1000; prev = t; const dt = clamp(raw, 0, .1); time.value += dt; move(dt); camera.updateMatrixWorld(); const moved = sky.step(dt); place();
+    if (moved || Math.hypot(p.x - shC.x, p.z - shC.z) > 9) { shadow(); last.x = 1e9; }
     if (Math.hypot(p.x - last.x, p.z - last.z) > .35 || Math.abs(p.yaw - last.yaw) > .06 || Math.abs(p.pitch - last.pitch) > .12) { last.x = p.x; last.z = p.z; last.yaw = p.yaw; last.pitch = p.pitch; cull(); }
     post.render(time.value); mix(time.value);
     if (raw < .5) { acc += raw; n++; } if (acc > 1.5) { const fps = n / acc; $('fps').textContent = `${Math.round(fps)} เฟรม/วิ · ${w}×${h}`; acc = n = 0; if (++warm > 1 && fps < 27 && scale > .5) { scale = Math.max(.5, scale * (fps < 16 ? .72 : .86)); warm = 0; resize(); } } }
   const start = () => { if (!run) { run = true; prev = performance.now(); acc = n = 0; requestAnimationFrame(frame); } };
   addEventListener('resize', resize); document.addEventListener('visibilitychange', () => { if (document.hidden) { run = false; ac?.suspend(); } else if ($('intro').hidden) { ac?.resume(); start(); } });
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); run = false; $('err').textContent = 'เครื่องหน่วยความจำไม่พอ ลองเลือก “ประหยัด” แล้วโหลดใหม่'; $('intro').hidden = false; });
-  resize(); move(0); p.y = height(p.x, p.z); move(0); camera.updateMatrixWorld(); cull(); post.render(time.value);
+  resize(); move(0); p.y = height(p.x, p.z); move(0); camera.updateMatrixWorld(); sky.step(0); shadow(); cull(); post.render(time.value);
   $('go').disabled = false; $('go').textContent = 'เริ่มเดิน'; $('load').hidden = true;
   $('go').onclick = () => { $('intro').hidden = true; $('hud').hidden = false; sound(); start(); };
   $('snd').onclick = () => { muted = !muted; $('snd').textContent = muted ? 'เปิดเสียง' : 'ปิดเสียง'; };
+  const mark = () => { document.querySelectorAll('#sky [data-t]').forEach(b => b.setAttribute('aria-pressed', !sky.auto && b.dataset.t === sky.name)); $('auto').setAttribute('aria-pressed', sky.auto); $('rain').setAttribute('aria-pressed', !!sky.rain); };
+  $('air').onclick = () => { $('sky').hidden = !$('sky').hidden; $('air').setAttribute('aria-expanded', !$('sky').hidden); mark(); };
+  document.querySelectorAll('#sky [data-t]').forEach(b => b.onclick = () => { sky.auto = false; sky.set(b.dataset.t, sky.rain); mark(); });
+  $('rain').onclick = () => { sky.set(sky.name, sky.rain ? 0 : 1); mark(); }; $('auto').onclick = () => { sky.auto = !sky.auto; mark(); };
   window.__walk = { p, keys, step: move, frame: dt => { time.value += dt; move(dt); camera.updateMatrixWorld(); cull(); }, tris: sceneTris, stats: () => ({ w, h, scale, qn }) };
 }
