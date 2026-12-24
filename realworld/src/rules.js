@@ -18,6 +18,7 @@ export const JOBS = {
 export const UPS = {
   detector: { role: 'hunter', n: 'เครื่องตรวจหาของ', d: 'ดังถี่ขึ้นเมื่อเข้าใกล้ของที่รับจ้างหา', c: 200 },
   lens: { role: 'explorer', n: 'เลนส์ซูม', d: 'ซูมได้ถึง 3 เท่า ถ่ายของไกลได้ชัด', c: 200 },
+  album: { role: 'explorer', n: 'อัลบั้มเล่มใหญ่', d: 'เก็บภาพได้ 40 ภาพ จากเดิม 24', c: 150 },
   boots: { n: 'รองเท้าเดินป่า', d: 'เดินเร็วขึ้น 30%', c: 150 } };
 const D = { dawn: .8, morning: .9, noon: .7, evening: .9, night: .15 };
 // สิ่งที่ถ่ายขายได้: r = ขนาด (ม.) · h = สูงจากพื้น · light = คะแนนแสงแต่ละช่วง · rain = ตัวคูณเมื่อฝนตก
@@ -58,9 +59,11 @@ export function scorePhoto({ off, size, time, rain, seen, ambient, id }) { const
 export const stars = sc => sc >= 88 ? 5 : sc >= 74 ? 4 : sc >= 58 ? 3 : sc >= 40 ? 2 : 1;
 export const price = (S, ph) => ph.id ? Math.max(3, Math.round(SUBJECTS[ph.id].base * (.3 + ph.sc / 100) * Math.pow(.6, S.sold[ph.id] || 0))) : 2;
 export function sell(S, i) { const ph = S.photos[i]; if (!ph) return 0; const p = price(S, ph); S.coins += p; if (ph.id) S.sold[ph.id] = (S.sold[ph.id] || 0) + 1; S.photos.splice(i, 1); return p; }
+export const cap = S => S.up.album ? 40 : 24;
+export const drop = (S, i) => S.photos.splice(i, 1).length;
 export const fits = (w, ph) => ph.id === w.id && (!w.time || w.time.includes(ph.time)) && stars(ph.sc) >= w.stars;
 export function takeJob(S, id) { S.jobs[id] = { s: 'active', pay: JOBS[id].pay }; }
 export function submit(S) { const a = active(S); if (!a?.want) return 0; let b = -1; S.photos.forEach((p, i) => { if (fits(a.want, p) && (b < 0 || p.sc > S.photos[b].sc)) b = i; }); if (b < 0) return 0; const st = stars(S.photos[b].sc); S.photos.splice(b, 1); S.kind++; return finish(S, 1 + Math.max(0, st - 3) * .15); }
 const K = r => 'realworld_save_' + r;
 export const load = r => { try { const s = JSON.parse(localStorage.getItem(K(r))); return s && s.v === 1 ? { ...newSave(r), ...s } : null; } catch { return null; } };
-export const save = S => { for (let i = 0; i < 3; i++) try { localStorage.setItem(K(S.role), JSON.stringify(S)); return true; } catch { if (S.photos.length > 4) S.photos.splice(0, 3); else return false; } return false; };
+export const save = S => { try { localStorage.setItem(K(S.role), JSON.stringify(S)); return true; } catch { return false; } };
