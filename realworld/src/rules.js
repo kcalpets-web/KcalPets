@@ -26,7 +26,14 @@ export const SUBJECTS = {
   giant: { n: 'ต้นไม้ยักษ์', base: 55, r: 2.2, h: 3, light: { ...D, evening: 1 }, rain: .8 }, rocks: { n: 'สวนหินมอส', base: 45, r: 2, h: 1, light: { ...D, noon: 1 }, rain: 1.1 },
   log: { n: 'ขอนไม้ล้ม', base: 25, r: 1.4, h: .8, light: { ...D, morning: 1 }, rain: .9 }, vase: { n: 'แจกันโบราณ', base: 70, r: .3, h: .25, light: { ...D, morning: 1, noon: .95 }, rain: .8 },
   fly: { n: 'หิ่งห้อย', base: 80, light: { night: 1 }, rain: 0, ambient: true } };
-export const newSave = role => ({ v: 1, role, coins: role === 'hunter' ? 40 : 60, rep: 0, kind: 0, up: {}, jobs: {}, photos: [], sold: {}, n: 0, play: 0, note: '' });
+export const newSave = role => ({ v: 1, role, coins: role === 'hunter' ? 40 : 60, rep: 0, kind: 0, up: {}, jobs: {}, photos: [], sold: {}, n: 0, play: 0, note: '', t: 8, day: 1, rain: 0, wx: 9 });
+// ---- นาฬิกา: 1 วันในเกม = 24 นาทีจริง · t = ชั่วโมง 0-24 · wx = ชั่วโมงที่เหลือก่อนฝนเริ่ม/หยุด ----
+export const PHASES = { dawn: [5, 7], morning: [7, 11], noon: [11, 16], evening: [16, 19], night: [19, 5] };
+export const phase = t => { t = ((t % 24) + 24) % 24; return t < 5 || t >= 19 ? 'night' : t < 7 ? 'dawn' : t < 11 ? 'morning' : t < 16 ? 'noon' : 'evening'; };
+export const clock = t => { const m = Math.floor(t * 12 + 1e-6) * 5 % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+export function pass(S, h, rnd = Math.random) { S.t += h; if (S.t >= 24) { S.t -= 24; S.day++; } S.wx -= h; if (S.wx <= 0) { S.rain = S.rain ? 0 : 1; S.wx = S.rain ? 1 + rnd() * 2 : 6 + rnd() * 9; } }
+export const need = a => a?.night ? 'night' : a?.want?.time?.[0] || null; // งานนี้ต้องทำช่วงไหน
+export function rest(S, name, rnd) { const h = ((PHASES[name][0] - S.t) % 24 + 24) % 24 || 24; for (let i = 0; i < 48; i++) pass(S, h / 48, rnd); S.t = PHASES[name][0]; S.play += h * 60; return h; }
 export const jobsOf = S => Object.entries(JOBS).filter(([, j]) => j.role === S.role).map(([id, j]) => ({ id, ...j, s: state(S, id) }));
 export function state(S, id) { const j = S.jobs[id]; if (!j) return 'new'; if (j.s === 'lost' && (S.n > j.n || S.play > j.at + 240)) { delete S.jobs[id]; return 'new'; } return j.s; } // งานที่หลุดไปกลับมาใหม่เมื่อทำงานอื่นเสร็จ หรือผ่านไป 4 นาที
 export const active = S => { const e = Object.entries(S.jobs).find(([, j]) => j.s === 'active' || j.s === 'got'); return e ? { id: e[0], ...JOBS[e[0]], ...e[1] } : null; };
@@ -55,5 +62,5 @@ export const fits = (w, ph) => ph.id === w.id && (!w.time || w.time.includes(ph.
 export function takeJob(S, id) { S.jobs[id] = { s: 'active', pay: JOBS[id].pay }; }
 export function submit(S) { const a = active(S); if (!a?.want) return 0; let b = -1; S.photos.forEach((p, i) => { if (fits(a.want, p) && (b < 0 || p.sc > S.photos[b].sc)) b = i; }); if (b < 0) return 0; const st = stars(S.photos[b].sc); S.photos.splice(b, 1); S.kind++; return finish(S, 1 + Math.max(0, st - 3) * .15); }
 const K = r => 'realworld_save_' + r;
-export const load = r => { try { const s = JSON.parse(localStorage.getItem(K(r))); return s && s.v === 1 ? s : null; } catch { return null; } };
+export const load = r => { try { const s = JSON.parse(localStorage.getItem(K(r))); return s && s.v === 1 ? { ...newSave(r), ...s } : null; } catch { return null; } };
 export const save = S => { for (let i = 0; i < 3; i++) try { localStorage.setItem(K(S.role), JSON.stringify(S)); return true; } catch { if (S.photos.length > 4) S.photos.splice(0, 3); else return false; } return false; };

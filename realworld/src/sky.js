@@ -6,9 +6,9 @@ const T = { // d ทิศแสง · c สีแสง · env แสงรอ�
   noon:    { d: [.22, .93, -.30], c: [12, 11.2, 9.6], env: 1.0, bg: 1.6, fog: .42, fc: [.17, .21, .22], tint: [1, 1, 1], ex: 1.12, night: 0 },
   evening: { d: [.72, .33, -.61], c: [9.2, 6.0, 3.5], env: .58, bg: .75, fog: .95, fc: [.10, .10, .125], tint: [1.03, .96, .92], ex: 1.3, night: 0 },
   night:   { d: [-.35, .75, -.56], c: [.42, .60, 1.0], env: .075, bg: .035, fog: .9, fc: [.006, .010, .019], tint: [.62, .84, 1.25], ex: 3.1, night: 1 } };
-const ORDER = Object.keys(T), lerp = (a, b, k) => a + (b - a) * k, mixv = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+const lerp = (a, b, k) => a + (b - a) * k, mixv = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 export function makeSky({ scene, sun, sunDir, sunCol, fogCol, post, wetU, time, camera, noReflect }) {
-  let from, to, k = 1, dur = 5, hold = 0, shT = 0, rFrom = 0, rTo = 0; const now = { rain: 0, night: 0 };
+  let from, to, k = 1, dur = 5, shT = 0, rFrom = 0, rTo = 0; const now = { rain: 0, night: 0 };
   const blend = (a, b, k) => { const o = {}; for (const i in a) o[i] = Array.isArray(a[i]) ? mixv(a[i], b[i], k) : lerp(a[i], b[i], k); return o; };
   // เม็ดฝน + หิ่งห้อย: อยู่ในกล่องรอบกล้อง วนซ้ำไม่รู้จบ
   const box = (n, per) => { const p = new Float32Array(n * per * 3), e = new Float32Array(n * per); for (let i = 0; i < n; i++) { const r = [Math.random(), Math.random(), Math.random()]; for (let j = 0; j < per; j++) { p.set(r, (i * per + j) * 3); e[i * per + j] = j; } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('e', new THREE.BufferAttribute(e, 1)); return g; };
@@ -26,10 +26,10 @@ export function makeSky({ scene, sun, sunDir, sunCol, fogCol, post, wetU, time, 
   function flies(cam) { const P = fly.geometry.attributes.position, t = fu.uT.value, out = [], md = (a, b) => ((a % b) + b) % b, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }; if (fu.uK.value < .3) return out;
     for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getY(i), c = P.getZ(i), x = md(a * 26 + Math.sin(t * .5 + b * 40) * .9 - cam.x + 13, 26) - 13, y = md(b * 3.2 + Math.sin(t * .8 + a * 50) * .35 - cam.y + 1.6, 3.2) - 1.6, z = md(c * 26 + Math.cos(t * .4 + a * 60) * .9 - cam.z + 13, 26) - 13;
       const v = Math.pow(Math.max(0, Math.sin(t * 1.6 + c * 70)), 3) * ss(13, 8, Math.hypot(x, z)) * ss(1, 2, Math.hypot(x, y, z)); if (v > .1) out.push([x + cam.x, y + cam.y - .35, z + cam.z, v]); } return out; }
-  const api = { now, flies, name: 'morning', rain: 0, auto: false,
-    set(name, r = 0, instant, d = 5) { const cur = from ? blend(from, to, k) : T[name], cr = now.rain; from = cur; to = T[name]; rFrom = cr; rTo = r; api.name = name; api.rain = r; k = instant ? 1 : 0; dur = d; shT = 0; hold = 0; if (instant) { from = to; rFrom = r; apply(); } },
+  const api = { now, flies, name: 'morning', rain: 0,
+    set(name, r = 0, instant, d = 5) { const cur = from ? blend(from, to, k) : T[name], cr = now.rain; from = cur; to = T[name]; rFrom = cr; rTo = r; api.name = name; api.rain = r; k = instant ? 1 : 0; dur = d; shT = 0; if (instant) { from = to; rFrom = r; apply(); } },
     // คืน true เมื่อทิศแสงเปลี่ยนพอที่ต้องทำเงาใหม่
-    step(dt) { const h = post.h || 800; fu.uS.value = h; if (api.auto && k >= 1 && (hold += dt) > 75) { const i = ORDER.indexOf(api.name); api.set(ORDER[(i + 1) % ORDER.length], Math.random() < .25 ? 1 : 0, false, 30); }
-      if (k >= 1) return false; k = Math.min(1, k + dt / dur); apply(); shT += dt; if (shT > .35 || k >= 1) { shT = 0; return true; } return false; } };
+    step(dt) { const h = post.h || 800; fu.uS.value = h;
+      if (k >= 1) return false; k = Math.min(1, k + dt / dur); apply(); shT += dt; if (shT > (dur > 10 ? 1 : .35) || k >= 1) { shT = 0; return true; } return false; } };
   return api;
 }
