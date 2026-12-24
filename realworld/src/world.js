@@ -4,34 +4,52 @@ const h2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; r
 export function noise(x, y) { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f*f*(3-2*f); g = g*g*(3-2*g); return (h2(i,j)*(1-f)+h2(i+1,j)*f)*(1-g)+(h2(i,j+1)*(1-f)+h2(i+1,j+1)*f)*g; }
 export const fbm = (x, y) => noise(x,y)*.55 + noise(x*2.1+7,y*2.1)*.3 + noise(x*4.3,y*4.3+3)*.15;
 export const streamX = z => 1.5*Math.sin(z*.15+.4) + .6*Math.sin(z*.37);
-// จุดเด่นในหุบเขา (x, z, รัศมี)
-export const PLACES = [{ n: 'สระในป่า', x: 0, z: -98, r: 15 }, { n: 'ทุ่งแดด', x: -37, z: -128, r: 13 }, { n: 'ต้นไม้ยักษ์', x: 28, z: -122, r: 9 }, { n: 'สวนหินมอส', x: 30, z: -72, r: 11 }];
-export const BOUNDS = { x: 58, z0: 24, z1: -162 };
+// จุดเด่นในหุบเขา (x, z, รัศมี) · k: m ทุ่งโล่ง g ต้นยักษ์ r หิน f ดงเฟิร์น l ไม้ล้ม
+export const PLACES = [{ n: 'สระในป่า', x: 0, z: -98, r: 15 }, { n: 'ทุ่งแดด', x: -37, z: -128, r: 13, k: 'm' }, { n: 'ต้นไม้ยักษ์', x: 28, z: -122, r: 9, k: 'g' }, { n: 'สวนหินมอส', x: 30, z: -72, r: 11 },
+  { n: 'หุบน้ำตก', x: 0, z: -404, r: 24 }, { n: 'วงหินเก่า', x: -150, z: -62, r: 13, k: 'r' }, { n: 'ดงเฟิร์น', x: 118, z: -34, r: 20, k: 'f' }, { n: 'ยักษ์คู่', x: 168, z: -186, r: 14, k: 'g' }, { n: 'ทุ่งดอกไม้', x: -176, z: -226, r: 26, k: 'm' }, { n: 'ป่าไม้ล้ม', x: 104, z: -286, r: 20, k: 'l' }];
+export const BOUNDS = { x: 300, z0: 90, z1: -470 };
 export const pool = z => Math.exp(-(((z + 98) / 8.5) ** 2));
 export const inPlace = (i, x, z, m = 0) => Math.hypot(x - PLACES[i].x, z - PLACES[i].z) < PLACES[i].r + m;
-export const streamW = z => 9 * pool(z) + 1.0 + .3*Math.sin(z*.55+1) + .2*Math.sin(z*1.3);
+export const kindAt = (k, x, z, m = 0) => PLACES.some(o => k.includes(o.k || '-') && Math.abs(x - o.x) < o.r + m && Math.hypot(x - o.x, z - o.z) < o.r + m);
+const fst = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
+// ---------- หุบน้ำตก: ฝั่งตะวันออกค่อย ๆ สูงขึ้นเดินได้ · ฝั่งตะวันตกเป็นผากั้น มีทางลาดลับที่ RAMP ----------
+export const FALLS = { z: -430, top: 17, rim: 5, rimW: 6, bridge: -407, log: -376, terrace: -338, ramp: -95, pinch: -357 };
+const deep = z => fst(-290, -340, z);
+const streamW0 = z => 9 * pool(z) + 1.0 + .3*Math.sin(z*.55+1) + .2*Math.sin(z*1.3);
+export const streamW = z => { const g = deep(z); return g ? mix(streamW0(z), 2 + 5.5 * Math.exp(-(((z - FALLS.z - 7) / 7) ** 2)) + .4 * Math.sin(z * .5), g) : streamW0(z); };
 // ระยะจากขอบน้ำ (ติดลบ = ในลำธาร)
-export const bank = (x, z) => FALLS.on ? fallsBank(x, z) : Math.abs(x - streamX(z)) - streamW(z) + (noise(x*1.7, z*1.7)-.5)*.7;
-// ---------- เขตน้ำตก (ต้นแบบ · เปิดด้วย ?zone=falls) หุบลึก หน้าผารูปเกือกม้า ----------
-export const FALLS = { on: false, z: -36, top: 17, rim: 5, bridge: -13 };
-const fst = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+export const bank = (x, z) => Math.abs(x - streamX(z)) - streamW(z) + (noise(x*1.7, z*1.7)-.5)*.7;
 export const fallsX = () => streamX(FALLS.z);
 export const cliffZ = x => FALLS.z + Math.min(9, .03 * (x - fallsX()) ** 2) + (fbm(x * .22 + 5, 2) - .5) * 4 * fst(1.5, 5, Math.abs(x - fallsX()));
-function fallsHeight(x, z) {
-  const c = Math.abs(x - streamX(z)), w = 2 + 5.5 * Math.exp(-(((z - FALLS.z - 7) / 7) ** 2)) + .4 * Math.sin(z * .5), d = c - w + (fbm(x * .5, z * .5) - .5) * 1.6, n = fbm(x * .28, z * .28) - .5;
-  let h = d < 0 ? -.75 * (1 - Math.exp(d * 1.1)) + (noise(x * 3, z * 3) - .5) * .12 : .35 * (1 - Math.exp(-d)) + (noise(x * 1.6, z * 1.6) - .5) * .25;
-  const side = 2.1 + 2.6 * noise(z * .16 + (x > streamX(z) ? 9 : 40), 3); h += fst(side, side + 1.9, d) * (FALLS.rim + n * 1.6) + fst(side + 2, side + 26, d) * 3.5 + (fbm(x * 1.5, z * 1.5) - .5) * .25 * fst(side + 1, side + 3, d);
-  const t = fst(0, 2.2, cliffZ(x) - z), lip = 1.6 * (1 - fst(1.1, 2.6, Math.abs(x - fallsX()))); return h + (Math.max(h, FALLS.top + n * 3 - lip) - h) * t;
-}
-export const steep = (x, z) => Math.hypot(height(x + .4, z) - height(x - .4, z), height(x, z + .4) - height(x, z - .4)) / .8;
-const fallsBank = (x, z) => Math.abs(x - streamX(z)) - (2 + 5.5 * Math.exp(-(((z - FALLS.z - 7) / 7) ** 2)) + .4 * Math.sin(z * .5)) + (fbm(x * .5, z * .5) - .5) * 1.6;
-export function height(x, z) {
-  if (FALLS.on) return fallsHeight(x, z);
-  const d = bank(x, z);
+// ผาเว้าเข้าไปเป็นชานเดิน แล้วเป็นถ้ำหลังม่านน้ำ
+const shelf = dx => fst(-20, -16, dx) * fst(4.4, 3.2, dx), hollow = dx => fst(-5, -3.4, dx) * fst(4.4, 3.2, dx);
+export const wallZ = x => { const dx = x - fallsX(); return cliffZ(x) - 2 * shelf(dx) - 5 * hollow(dx); };
+const slopeF = f => f < 48 ? .075 * Math.pow(f, 1.32) : 12.43 + 7 * (1 - Math.exp(-(f - 48) * .0489)); // ไกลจากลำธารแล้วค่อยราบ เป็นเนินสลับ
+function valley(x, z, d) {
   if (d < 0) return -(.34 + .75*pool(z)*Math.min(1, -d/4))*(1-Math.exp(d*2.2)) + (noise(x*3,z*3)-.5)*.1;
   const far = Math.max(0, d-2.5);
-  return .55*(1-Math.exp(-d*.9)) + .075*Math.pow(far,1.32) + (fbm(x*.28,z*.28)-.5)*1.3*Math.min(1,d*.22) + (fbm(x*1.5,z*1.5)-.5)*.22*Math.min(1,d);
+  return .55*(1-Math.exp(-d*.9)) + slopeF(far) + (far > 50 ? (fbm(x*.021+3,z*.021)-.5)*17*fst(50, 95, far) : 0) + (fbm(x*.28,z*.28)-.5)*1.3*Math.min(1,d*.22) + (fbm(x*1.5,z*1.5)-.5)*.22*Math.min(1,d);
 }
+function gorge(x, z, d, west) {
+  const n = fbm(x * .28, z * .28) - .5; let h = d < 0 ? -.75 * (1 - Math.exp(d * 1.1)) + (noise(x * 3, z * 3) - .5) * .12 : .35 * (1 - Math.exp(-d)) + (noise(x * 1.6, z * 1.6) - .5) * .25 * Math.min(1, d * 2);
+  const side = (2.1 + 2.6 * noise(z * .16 + (west ? 40 : 9), 3)) * (1 - .93 * Math.exp(-(((z - FALLS.pinch) / 7) ** 2)));
+  return h + fst(side, side + 1.9, d) * ((west ? FALLS.rimW : FALLS.rim) + n * 1.6) + fst(side + 2, side + 26, d) * 3.5 + Math.max(0, slopeF(Math.max(0, d - 2.5)) - 5.6) + (d > 52 ? (fbm(x*.021+3,z*.021)-.5)*17*fst(52, 97, d) : 0) + (fbm(x * 1.5, z * 1.5) - .5) * .25 * fst(side + 1, side + 3, d);
+}
+export function height(x, z) {
+  const d = bank(x, z); if (z > -290) return valley(x, z, d);
+  const west = x < streamX(z), g = deep(z), v = valley(x, z, d), q = gorge(x, z, d, west); let h;
+  if (west && d > 0) { const nt = Math.exp(-(((x - FALLS.ramp) / 7) ** 2)), zc = FALLS.terrace + (fbm(x * .09, 7) - .5) * 9 * fst(12, 30, d); h = mix(v, q, fst(-10 * nt, 2.1 + 14 * nt, zc - z)); } else h = mix(v, q, g);
+  if (z < FALLS.z + 24) { const dx = x - fallsX(), cz = cliffZ(x), sh = shelf(dx); if (sh > 0) h = mix(h, 5.5, sh * fst(cz + 1.7, cz + .7, z));
+    const t = fst(0, 2, wallZ(x) - z); if (t > 0) { const lip = 1.6 * (1 - fst(1.1, 2.6, Math.abs(dx))); h = mix(h, Math.max(h + 9, FALLS.top + (fbm(x * .28, z * .28) - .5) * 3 - lip), t); } }
+  return h;
+}
+export const steep = (x, z) => Math.hypot(height(x + .4, z) - height(x - .4, z), height(x, z + .4) - height(x, z - .4)) / .8;
+// ของที่เดินบนได้เหนือพื้น (ขอนไม้ สะพาน): เส้นจาก a ไป b กว้างข้างละ w
+export const DECKS = [];
+export function floorAt(x, z, y = 1e9) { let g = height(x, z); for (const o of DECKS) { const [ax, ay, az] = o.a, dx = o.b[0] - ax, dz = o.b[2] - az; let t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz); if (t < 0 || t > 1 || Math.hypot(ax + dx * t - x, az + dz * t - z) > o.w) continue; const Y = ay + (o.b[1] - ay) * t; if (Y > g && Y < y + .5) g = Y; } return g; }
+export const deckAt = (x, z, y) => DECKS.find(o => { const [ax, ay, az] = o.a, dx = o.b[0] - ax, dz = o.b[2] - az, t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz); return t > 0 && t < 1 && Math.hypot(ax + dx * t - x, az + dz * t - z) < o.w && Math.abs(ay + (o.b[1] - ay) * t - y) < .3; });
+// ขอบหุบแต่ละฝั่งที่ตำแหน่ง z (sd 1 = ตะวันออก)
+export const rimX = (sd, z) => { let x = streamX(z) + sd * 2.5; for (let i = 0; i < 160 && !(height(x, z) > 4 && steep(x, z) < .7); i++) x += sd * .1; return x; };
 // กลุ่มของแข็งแบบตาราง ค้นเร็วแม้โลกกว้าง
 export function makeSolids() { const C = 6, m = new Map(), all = []; const key = (x, z) => Math.floor(x / C) + ',' + Math.floor(z / C);
   return { all, push(...os) { for (const o of os) { all.push(o); const k = key(o[0], o[1]); m.has(k) ? m.get(k).push(o) : m.set(k, [o]); } },

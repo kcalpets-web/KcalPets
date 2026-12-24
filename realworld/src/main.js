@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { RGBELoader } from '../lib/addons/RGBELoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
-import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, FALLS, steep } from './world.js';
+import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, FALLS, steep, kindAt, DECKS, rimX } from './world.js';
 import { makeSky } from './sky.js';
 import { makePost } from './post.js';
 const Q = new URLSearchParams(location.search), A = 'assets/', $ = i => document.getElementById(i);
@@ -10,7 +10,7 @@ const Q = new URLSearchParams(location.search), A = 'assets/', $ = i => document
 const LEVELS = { hi: { px: 1.0, msaa: 4, ao: 8, fog: 18, fogRes: .34, refl: .4, shadow: 3072, dist: 1, near: 1 }, lo: { px: .7, msaa: 2, ao: 5, fog: 12, fogRes: .25, refl: .25, shadow: 2048, dist: .62, near: .55 }, still: { px: 1, msaa: 4, ao: 16, fog: 40, fogRes: .5, refl: .5, shadow: 4096, dist: 1.6, near: 2 } };
 let saved = null; try { saved = localStorage.getItem('realworld_q'); } catch {}
 const qn = Q.get('q') || (Q.has('still') ? 'still' : saved === 'lo' ? 'lo' : 'hi'), QL = LEVELS[qn] || LEVELS.hi;
-let done = 0; const step = p => p.then(v => { done++; if ($('bar')) $('bar').style.width = Math.round(done / 33 * 100) + '%'; return v; });
+let done = 0; const step = p => p.then(v => { done++; if ($('bar')) $('bar').style.width = Math.round(done / 25 * 100) + '%'; return v; });
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false, preserveDrawingBuffer: true });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 1, .08, 220), time = { value: +(Q.get('t') || 3) }, wetU = { value: 0 };
@@ -71,31 +71,32 @@ function mossy(m, T, amt, wet) {
 const dummy = new THREE.Object3D(); const noReflect = [];
 // วางซ้ำหลายต้น: เก็บรายการไว้ แล้วทุกครั้งที่กล้องขยับ คัดเฉพาะที่อยู่ใกล้และอยู่ในมุมมองมาวาด
 // levels = [{v: แบบ, d: วาดถึงระยะกี่เมตร}] เรียงใกล้→ไกล · รุ่นใกล้ใช้ตัวเต็ม รุ่นไกลใช้ตัวเบา
-const groups = [], CELL = 8, CAP = 3200;
-function scatter(variant, list, { cast = true, reflect = true, far = 70, lo, loAt = 6 } = {}) {
-  if (!list.length) return;
+const groups = [], CELL = 8, CAP = 3200, keyOf = (x, z) => Math.floor(x / CELL) * 1000 + Math.floor(z / CELL);
+// กลุ่มหนึ่ง = แบบหนึ่ง · ของเก็บเป็นช่อง 8 ม. เติม/ทิ้งช่องได้ระหว่างเล่น
+function makeGroup(variant, cap, { cast = true, reflect = true, far = 70, lo, loAt = 6 } = {}) {
   const levels = lo ? [{ v: variant, d: loAt }, { v: lo, d: far }] : [{ v: variant, d: far }];
-  const n = list.length, cap = Math.min(n, CAP), pos = new Float32Array(n * 3), cols = new Float32Array(n * 3), base = [], cells = new Map();
-  list.forEach((o, i) => { dummy.position.set(o.x, o.y, o.z); dummy.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ'); dummy.scale.set(o.s, o.s * (o.sy || 1), o.s); dummy.updateMatrix(); base.push(dummy.matrix.clone()); const c = o.c || WHITE;
-    pos[i*3] = o.x; pos[i*3+1] = o.z; pos[i*3+2] = Math.max(variant.size.x, variant.size.z) * o.s * .6 + .3; cols[i*3] = c.r; cols[i*3+1] = c.g; cols[i*3+2] = c.b;
-    const k = Math.floor(o.x / CELL) * 1000 + Math.floor(o.z / CELL); cells.has(k) ? cells.get(k).push(i) : cells.set(k, [i]); });
-  for (const L of levels) L.parts = L.v.parts.map(p => { const im = new THREE.InstancedMesh(p.g, p.m, cap), all = new Float32Array(n * 16), m = new THREE.Matrix4(); base.forEach((b, i) => m.multiplyMatrices(b, p.x).toArray(all, i * 16));
-    im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); im.castShadow = cast; im.receiveShadow = true; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); if (!reflect || (lo && L.v === variant && loAt < 5)) noReflect.push(im); return { im, all }; });
-  groups.push({ small: far <= 45, n, cap, pos, cols, levels, cells, cast });
+  for (const L of levels) L.parts = L.v.parts.map(p => { const im = new THREE.InstancedMesh(p.g, p.m, cap);
+    im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); im.castShadow = cast; im.receiveShadow = true; im.frustumCulled = false; im.count = 0; im.visible = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); if (!reflect || (lo && L.v === variant && loAt < 5)) noReflect.push(im); return { im, x: p.x }; });
+  const g = { small: far <= 45, cap, levels, cells: new Map(), cast, size: Math.max(variant.size.x, variant.size.z), n: 0 }; groups.push(g); return g;
 }
-const put = (g, l, i, k, s = 1) => { if (k[l] >= g.cap) return; const at = k[l]++; for (const p of g.levels[l].parts) { const M = p.im.instanceMatrix.array, C = p.im.instanceColor.array, A = p.all, a = at * 16, b = i * 16; for (let q = 0; q < 16; q++) M[a + q] = q < 12 ? A[b + q] * s : A[b + q]; C[at*3] = g.cols[i*3]; C[at*3+1] = g.cols[i*3+1]; C[at*3+2] = g.cols[i*3+2]; } };
+function fillCell(g, key, list) { const n = list.length; if (!n) return; const c = { n, pos: new Float32Array(n * 3), cols: new Float32Array(n * 3), all: g.levels.map(L => L.parts.map(() => new Float32Array(n * 16))) }, m = new THREE.Matrix4();
+  list.forEach((o, i) => { dummy.position.set(o.x, o.y, o.z); dummy.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ'); dummy.scale.set(o.s, o.s * (o.sy || 1), o.s); dummy.updateMatrix(); const k = o.c || WHITE; c.pos[i*3] = o.x; c.pos[i*3+1] = o.z; c.pos[i*3+2] = g.size * o.s * .6 + .3; c.cols[i*3] = k.r; c.cols[i*3+1] = k.g; c.cols[i*3+2] = k.b;
+    g.levels.forEach((L, l) => L.parts.forEach((p, q) => m.multiplyMatrices(dummy.matrix, p.x).toArray(c.all[l][q], i * 16))); }); g.cells.set(key, c); g.n += n; }
+function scatter(variant, list, o) { if (!list.length) return; const g = makeGroup(variant, Math.min(list.length, CAP), o), by = new Map(); for (const e of list) { const k = keyOf(e.x, e.z); by.has(k) ? by.get(k).push(e) : by.set(k, [e]); } for (const [k, l] of by) fillCell(g, k, l); }
+const put = (g, c, l, i, k, s = 1) => { if (k[l] >= g.cap) return; const at = k[l]++, ps = g.levels[l].parts; for (let j = 0; j < ps.length; j++) { const p = ps[j], M = p.im.instanceMatrix.array, C = p.im.instanceColor.array, A = c.all[l][j], a = at * 16, b = i * 16; for (let q = 0; q < 16; q++) M[a + q] = q < 12 ? A[b + q] * s : A[b + q]; C[at*3] = c.cols[i*3]; C[at*3+1] = c.cols[i*3+1]; C[at*3+2] = c.cols[i*3+2]; } };
 const flush = (g, k) => g.levels.forEach((L, i) => L.parts.forEach(p => { p.im.count = k[i]; p.im.visible = k[i] > 0; for (const a of [p.im.instanceMatrix, p.im.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, k[i] * a.itemSize); a.needsUpdate = true; } }));
-const around = (g, x, z, r, f) => { const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL), z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL); for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const l = g.cells.get(i * 1000 + j); if (l) for (const e of l) f(e); } };
+const around = (g, x, z, r, f) => { const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL), z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL); for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const c = g.cells.get(i * 1000 + j); if (c) for (let e = 0; e < c.n; e++) f(e, c); } };
 // ของที่ทอดเงารอบจุด (ใช้ตอนทำเงาใหม่)
-function cullShadow(x, z, r) { for (const g of groups) { const k = g.levels.map(() => 0), l = g.levels.length - 1; if (g.cast) around(g, x, z, r, i => { if (Math.hypot(g.pos[i*3] - x, g.pos[i*3+1] - z) < r) put(g, l, i, k); }); flush(g, k); } }
+function cullShadow(x, z, r) { for (const g of groups) { const k = g.levels.map(() => 0), l = g.levels.length - 1; if (g.cast) around(g, x, z, r, (i, c) => { if (Math.hypot(c.pos[i*3] - x, c.pos[i*3+1] - z) < r) put(g, c, l, i, k); }); flush(g, k); } }
 function cull() {
   const cx = camera.position.x, cz = camera.position.z, f = camera.getWorldDirection(new THREE.Vector3()), fl = Math.hypot(f.x, f.z) || 1, fx = f.x / fl, fz = f.z / fl;
   const half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect / Math.max(.35, Math.abs(fl))) + .12, wide = half > 1.35, sn = Math.sin(half), cs = Math.cos(half);
   for (const g of groups) { const k = g.levels.map(() => 0), nl = g.levels.length, R = g.levels.map((L, l) => L.d * (l || nl === 1 ? QL.dist : QL.near));
-    around(g, cx, cz, R[nl - 1], i => { const dx = g.pos[i*3] - cx, dz = g.pos[i*3+1] - cz, r = g.pos[i*3+2], d = Math.sqrt(dx * dx + dz * dz); let l = 0; while (l < nl && d > R[l]) l++; if (l >= nl) return;
-      if (!wide && d > r) { const along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (side * cs - along * sn > r) return; } put(g, l, i, k, g.small && l === nl - 1 ? Math.min(1, (R[l] - d) / (R[l] * .15) + .05) : 1); }); // ต้นเล็กค่อย ๆ โตขึ้นที่ขอบระยะ ไม่โผล่พรวด
+    around(g, cx, cz, R[nl - 1], (i, c) => { const dx = c.pos[i*3] - cx, dz = c.pos[i*3+1] - cz, r = c.pos[i*3+2], d = Math.sqrt(dx * dx + dz * dz); let l = 0; while (l < nl && d > R[l]) l++; if (l >= nl) return;
+      if (!wide && d > r) { const along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (side * cs - along * sn > r) return; } put(g, c, l, i, k, g.small && l === nl - 1 ? Math.min(1, (R[l] - d) / (R[l] * .15) + .05) : 1); }); // ต้นเล็กค่อย ๆ โตขึ้นที่ขอบระยะ ไม่โผล่พรวด
     flush(g, k); }
-  for (const c of chunks) { const d = Math.max(Math.abs(c.x - cx), Math.abs(c.z - cz)); c.hi && (c.hi.visible = d < 30); c.lo.visible = !(c.hi && c.hi.visible) && d < 100; }
+  for (const c of tiles.values()) { const d = Math.max(Math.abs(c.x - cx), Math.abs(c.z - cz)); if (c.hi) c.hi.visible = d < 30; if (c.lo) c.lo.visible = !(c.hi && c.hi.visible) && d < 100; }
+  for (const o of zones) o.g.visible = Math.hypot(o.x - cx, o.z - cz) < o.r;
 }
 const WHITE = new THREE.Color(1, 1, 1);
 const spread = (kitv, list, o = {}) => kitv.forEach((v, i) => scatter(v, list.filter(e => e.v % kitv.length === i), { ...o, lo: o.lo?.[i] }));
@@ -103,20 +104,20 @@ const spread = (kitv, list, o = {}) => kitv.forEach((v, i) => scatter(v, list.fi
 const dress = (lo, hi) => { const ms = {}; hi.forEach(v => v.parts.forEach(p => ms[p.m.name] = p.m)); lo.forEach(v => v.parts.forEach(p => p.m = ms[p.m.name] || p.m)); return lo; };
 
 // พื้นดินแบ่งแผ่นละ 20 ม. ใกล้ละเอียด ไกลหยาบ มีชายพับลงกันรอยต่อ
-const chunks = [], TS = 20, ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
-function tile(cx, cz, N) {
+const tiles = new Map(), zones = [], TS = 20, ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+function* tile(cx, cz, N) {
   const S = N + 3, e = TS / N, H = new Float32Array(S * S), P = new Float32Array(S * S * 3), Nn = new Float32Array(S * S * 3), w = new Float32Array(S * S * 2), X = i => cx - TS / 2 + (Math.min(N + 1, Math.max(1, i)) - 1) * e, Z = j => cz - TS / 2 + (Math.min(N + 1, Math.max(1, j)) - 1) * e;
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) H[j*S+i] = height(cx - TS / 2 + (i - 1) * e, cz - TS / 2 + (j - 1) * e);
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * S + i, a = Math.min(N + 1, Math.max(1, i)), b = Math.min(N + 1, Math.max(1, j)), q = b * S + a, x = X(i), z = Z(j), d = bank(x, z), sk = a !== i || b !== j;
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) H[j*S+i] = height(cx - TS / 2 + (i - 1) * e, cz - TS / 2 + (j - 1) * e), i === S - 1 && (yield);
+  for (let j = 0; j < S; j++, yield) for (let i = 0; i < S; i++) { const k = j * S + i, a = Math.min(N + 1, Math.max(1, i)), b = Math.min(N + 1, Math.max(1, j)), q = b * S + a, x = X(i), z = Z(j), d = bank(x, z), sk = a !== i || b !== j;
     P[k*3] = x; P[k*3+1] = H[q] - (sk ? .5 : 0); P[k*3+2] = z; const nx = (H[q-1] - H[q+1]) / (2*e), nz = (H[q-S] - H[q+S]) / (2*e), l = 1 / Math.hypot(nx, 1, nz); Nn[k*3] = nx * l; Nn[k*3+1] = l; Nn[k*3+2] = nz * l;
-    w[k*2] = 1 - ss(-.15, .42, d + (noise(x*2.3, z*2.3) - .5) * .8); w[k*2+1] = ss(.34, .56, fbm(x*.55 + 9, z*.55) + .1 * Math.exp(-Math.max(d, 0) * .4)) ; if (inPlace(1, x, z)) w[k*2+1] = Math.max(w[k*2+1], .8); }
+    w[k*2] = 1 - ss(-.15, .42, d + (noise(x*2.3, z*2.3) - .5) * .8); w[k*2+1] = ss(.34, .56, fbm(x*.55 + 9, z*.55) + .1 * Math.exp(-Math.max(d, 0) * .4)) ; if (kindAt('m', x, z)) w[k*2+1] = Math.max(w[k*2+1], .8); }
   const ix = []; for (let j = 0; j < S - 1; j++) for (let i = 0; i < S - 1; i++) { const a = j * S + i; ix.push(a, a + S, a + 1, a + 1, a + S, a + S + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3)); g.setAttribute('w', new THREE.BufferAttribute(w, 2)); g.setIndex(ix); g.computeBoundingSphere(); return g;
 }
 async function terrain(T) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 1 }); if (FALLS.on) { m.defines = { ...m.defines, CLIFF: 1 }; T.rock = await set3('rock_face_03'); }
+  const m = new THREE.MeshStandardMaterial({ roughness: 1 }); m.defines = { ...m.defines, CLIFF: 1 };
   m.onBeforeCompile = s => {
-    s.uniforms.uWet = wetU; ['leaf', 'moss', 'peb', ...(T.rock ? ['rock'] : [])].forEach(k => { for (const c of 'dna') s.uniforms[k + c] = { value: T[k][c] }; });
+    s.uniforms.uWet = wetU; ['leaf', 'moss', 'peb', 'rock'].forEach(k => { for (const c of 'dna') s.uniforms[k + c] = { value: T[k][c] }; });
     s.vertexShader = 'attribute vec2 w;varying vec2 vW;varying vec3 vP,vNw;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=w;vP=position;vNw=normal;');
     s.fragmentShader = 'varying vec2 vW;varying vec3 vP,vNw;uniform float uWet;uniform sampler2D leafd,leafn,leafa,mossd,mossn,mossa,pebd,pebn,peba;vec3 gN,gA;\n#ifdef CLIFF\nuniform sampler2D rockd,rockn;\n#endif\n' + s.fragmentShader
       .replace('#include <map_fragment>', `
@@ -144,10 +145,9 @@ async function terrain(T) {
       .replace('#include <normal_fragment_maps>', 'vec3 nw=normalize(normalize(vNw)*gN.z+vec3(gN.x,0.,-gN.y)); normal=normalize((viewMatrix*vec4(nw,0.)).xyz);');
   };
   m.side = m.shadowSide = THREE.FrontSide;
-  for (let cz = 70; cz >= -210; cz -= TS) { for (let cx = -100; cx <= 100; cx += TS) { const mk = N => { const me = new THREE.Mesh(tile(cx, cz, N), m); me.receiveShadow = me.castShadow = true; scene.add(me); return me; };
-      const wet = Math.min(...[-10, -5, 0, 5, 10].map(o => Math.abs(cx - streamX(cz + o)) - streamW(cz + o))) < 12, walk = Math.abs(cx) < BOUNDS.x + 30 && cz < BOUNDS.z0 + 30 && cz > BOUNDS.z1 - 30;
-      chunks.push({ x: cx, z: cz, hi: walk ? mk(wet ? 68 : 30) : null, lo: mk(wet ? 20 : 9) }); } await new Promise(r => setTimeout(r)); }
+  ground = m;
 }
+let ground;
 // ลำต้นสูง: เปลือกไม้สแกน โคนบาน มีร่องราก มอสด้านล่าง
 function trunkGeo(seed) {
   const R = 18, H = 26, g = new THREE.CylinderGeometry(1, 1, 1, R, H, true), P = g.attributes.position, U = g.attributes.uv;
@@ -156,18 +156,36 @@ function trunkGeo(seed) {
     const bx = Math.sin(y * .13 + seed) * .22 - Math.sin(seed) * .22; P.setXYZ(i, Math.cos(a) * r + bx, y, Math.sin(a) * r); U.setXY(i, U.getX(i) * 2, y * .62); }
   g.computeVertexNormals(); return g;
 }
-// เขตน้ำตก: ต้นไม้ไม่ขึ้นบนผาชันและไม่บังสะพาน
-const badSlope = (x, z) => FALLS.on && (steep(x, z) > .8 || Math.abs(z - FALLS.bridge) < 2.6 && Math.abs(x) < 16 || (x > 0 && x < 15 && z > FALLS.z && z < 4));
+// ---------- สร้างโลกเฉพาะรอบตัว: แบ่งงานเป็นชิ้นเล็ก ทำทีละนิดทุกเฟรม ----------
+const species = [], jobs = new Map(); let queue = [], qx = 1e9, qz = 0;
+// ชนิดของต้นเล็ก: สุ่มจากเลขช่อง จึงได้ต้นเดิมทุกครั้งที่กลับมา
+function grow(kitv, dens, seed, m, fn, o) { const gs = kitv.map((v, i) => makeGroup(v, o.cap || CAP, { ...o, lo: o.lo?.[i] })); species.push({ gs, dens, seed, m, fn, far: o.far, done: new Set() }); }
+let free;
+function* plant(s, i, j, key) { const o = [], q = rng((i * 73856093 ^ j * 19349663 ^ s.seed * 83492791) >>> 0); for (let a = 0; a < 4; a++, yield) for (let b = 0; b < 4; b++) { const X = i * CELL + a * 2, Z = j * CELL + b * 2, D = s.dens(bank(X + 1, Z + 1), X + 1, Z + 1) * 4; let n = Math.floor(D) + (q() < D % 1 ? 1 : 0); const cliff = n && Z < -285 && steep(X + 1, Z + 1) > 1.5;
+      while (n-- > 0) { const x = X + q() * 2, z = Z + q() * 2, d = bank(x, z); if (d < .15 || cliff || !free(x, z, s.m)) continue; const e = s.fn(x, z, d, q); if (e) o.push({ x, z, y: height(x, z) - .02, ry: q() * 6.3, v: Math.floor(q() * 97), ...e }); } }
+  s.gs.forEach((g, k) => fillCell(g, key, o.filter(e => e.v % s.gs.length === k))); }
+function* ground1(t, hi) { const wall = t.z < -285 && (Math.abs(t.x - streamX(t.z)) < 34 || t.z < FALLS.z + 24 || (t.x < 0 && Math.abs(t.z - FALLS.terrace) < 22)), wet = wall || Math.min(...[-10, -5, 0, 5, 10].map(o => Math.abs(t.x - streamX(t.z + o)) - streamW(t.z + o))) < 12, g = yield* tile(t.x, t.z, hi ? wet ? 68 : 30 : wet ? 20 : 9), me = new THREE.Mesh(g, ground); me.receiveShadow = me.castShadow = true; me.visible = false; scene.add(me); t[hi ? 'hi' : 'lo'] = me; }
+function plan(x, z) { qx = x; qz = z; const L = [], add = (id, d, make) => L.push({ id, d, make }), lim = QL.near > 1 ? 1.6 : 1;
+  for (let i = Math.round((x - 130) / TS); i <= Math.round((x + 130) / TS); i++) for (let j = Math.floor((z - 130) / TS); j <= Math.floor((z + 130) / TS); j++) { const cx = i * TS, cz = j * TS + 10, d = Math.max(Math.abs(cx - x), Math.abs(cz - z)); if (d > 116) continue; const k = i * 1000 + j; let t = tiles.get(k); if (!t) tiles.set(k, t = { x: cx, z: cz }); if (!t.lo) add('L' + k, d * .5, () => ground1(t, 0)); if (!t.hi && d < 46) add('H' + k, d, () => ground1(t, 1)); }
+  species.forEach((s, n) => { const R = s.far * lim * QL.dist + 12, r = Math.ceil(R / CELL), I = Math.floor(x / CELL), J = Math.floor(z / CELL); for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const i = I + a, j = J + b, d = Math.hypot((i + .5) * CELL - x, (j + .5) * CELL - z), k = i * 1000 + j; if (d < R && !s.done.has(k)) add('P' + n + ',' + k, d + 4, () => plant(s, i, j, k)); }
+    for (const k of s.done) { const i = Math.round(k / 1000), j = k - i * 1000; if (Math.hypot((i + .5) * CELL - x, (j + .5) * CELL - z) > R + 30) { s.done.delete(k); for (const g of s.gs) { const c = g.cells.get(k); if (c) { g.n -= c.n; g.cells.delete(k); } } } } });
+  for (const [k, t] of tiles) if (Math.max(Math.abs(t.x - x), Math.abs(t.z - z)) > 165) { for (const me of [t.lo, t.hi]) if (me) { scene.remove(me); me.geometry.dispose(); } tiles.delete(k); }
+  queue = L.sort((a, b) => a.d - b.d); const keep = new Set(L.map(q => q.id)); for (const k of jobs.keys()) if (!keep.has(k)) jobs.delete(k); }
+// คืน true เมื่อมีของใหม่ (ต้อง cull ใหม่) · ms = เวลาที่ให้ใช้ในเฟรมนี้
+function stream(x, z, ms = 3) { if (Math.hypot(x - qx, z - qz) > 4) plan(x, z); if (!queue.length) return false; const t0 = performance.now(); let any = false; while (queue.length && performance.now() - t0 < ms) { const q = queue[0]; let g = jobs.get(q.id); if (!g) jobs.set(q.id, g = q.make()); let e; do e = g.next(); while (!e.done && performance.now() - t0 < ms); if (e.done) { jobs.delete(q.id); queue.shift(); any = true; if (q.id[0] === 'P') { const [n, k] = q.id.slice(1).split(','); species[n].done.add(+k); } } } return any; }
+const fill = () => { plan(camera.position.x, camera.position.z); stream(qx, qz, 1e9); };
+// ต้นไม้ไม่ขึ้นบนผาชัน ในหุบ และแนวสะพานกับขอนไม้
+const badSlope = (x, z) => z < -285 && (steep(x, z) > .8 || ((Math.abs(z - FALLS.bridge) < 2.6 || Math.abs(z - FALLS.log) < 2.4) && Math.abs(x) < 16) || (x > 0 && x < 15 && z > FALLS.z && z < -386) || (Math.abs(x) < 15 && height(x, z) < 4.2 && z < -325));
 async function build() {
-  const [sky, leaf, moss, peb, bk, fir, firLow, fern, rA, rB, log, stump, roots, gA, gB, shrub, flower, sticks, bark, firFar, fernLo, gALo, gBLo, rALo] = await Promise.all([
+  const [sky, leaf, moss, peb, bk, fir, firLow, fern, rA, rB, log, stump, roots, gA, gB, shrub, flower, sticks, bark, firFar, fernLo, gALo, gBLo, rALo, rockT] = await Promise.all([
     new RGBELoader().loadAsync(A + 'sky.hdr'), set3('forest_leaves_03'), set3('forrest_ground_01'), set3('ganges_river_pebbles'), set3('bark_brown_02'),
-    kit('fir', { sway: .02, trans: .5 }), kit('firLow', { sway: .012, trans: .5 }), kit('fern', { sway: .12, trans: .75 }), kit('rocksA'), kit('rocksB'), kit('log'), kit('stump'), kit('roots'), kit('grassA', { sway: .2, trans: .7 }), kit('grassB', { sway: .2, trans: .7 }), kit('shrub', { sway: .08, trans: .7 }), kit('flower', { sway: .1, trans: .6 }), kit('sticks'), kit('bark'), kit('firFar'), kit('fernLo', {}), kit('grassALo', {}), kit('grassBLo', {}), kit('rocksLo')].map(step));
+    kit('fir', { sway: .02, trans: .5 }), kit('firLow', { sway: .012, trans: .5 }), kit('fern', { sway: .12, trans: .75 }), kit('rocksA'), kit('rocksB'), kit('log'), kit('stump'), kit('roots'), kit('grassA', { sway: .2, trans: .7 }), kit('grassB', { sway: .2, trans: .7 }), kit('shrub', { sway: .08, trans: .7 }), kit('flower', { sway: .1, trans: .6 }), kit('sticks'), kit('bark'), kit('firFar'), kit('fernLo', {}), kit('grassALo', {}), kit('grassBLo', {}), kit('rocksLo'), set3('rock_face_03')].map(step));
   dress(firFar, firLow); dress(fernLo, fern); dress(gALo, gA); dress(gBLo, gB); dress(rALo, rA);
   sky.mapping = THREE.EquirectangularReflectionMapping; scene.background = scene.environment = sky; const rot = Q.has('rot') ? +Q.get('rot') : 0;
   // หมุนท้องฟ้าให้ดวงอาทิตย์ในภาพตรงกับแสง
   const az = (629 / 1024 - .5) * Math.PI * 2, want = Math.atan2(sunDir.z, sunDir.x); scene.backgroundRotation.y = scene.environmentRotation.y = az - want + rot;
   scene.environmentIntensity = .8; scene.backgroundIntensity = 1.3;
-  await terrain({ leaf, moss, peb });
+  await terrain({ leaf, moss, peb, rock: rockT });
   for (const [k, a, wet] of [[rA, .95, 1], [rB, .7, 1], [log, .6, 0], [stump, .75, 0], [roots, .5, 0]]) for (const v of k) for (const p of v.parts) mossy(p.m, moss, a, wet);
   const r = rng(11), col = (h, s, l) => new THREE.Color(1 + (r() - .5) * h, 1 + (r() - .5) * s, 1 + (r() - .5) * l), at = (x, z, dy = 0) => ({ x, z, y: height(x, z) + dy });
   const slopeRot = (x, z) => { const e = .3; return { rx: Math.atan2(height(x, z + e) - height(x, z - e), 2 * e), rz: -Math.atan2(height(x + e, z) - height(x - e, z), 2 * e) }; };
@@ -184,9 +202,15 @@ async function build() {
     for (let z = -22; z > -200; z -= R2(3, 7)) { const sd = q() < .5 ? -1 : 1, s = R2(.45, 1.2), x = X(z) + sd * (W(z) + R2(-.1, .9)); rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: Math.floor(q() * 6), c: WHITE }); solid.push([x, z, s * .9]); }
     for (let i = 0; i < 150; i++) { const x = R2(-90, 90), z = R2(-68, -200); if (bank(x, z) < 3 || inPlace(1, x, z, 1) || inPlace(2, x, z)) continue; const s = R2(.4, 1.4); rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: i, c: WHITE }); solid.push([x, z, s * 1.2]); }
     const G = PLACES[3]; for (let i = 0; i < 26; i++) { const a = i * 2.4, d = 2.6 + Math.sqrt(i / 26) * 8.5, x = G.x + Math.cos(a) * d, z = G.z + Math.sin(a) * d, s = R2(.7, 2.3); if (solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] + s * .8 + .5)) continue; rocks.push({ ...at(x, z, -.35 * s), s, ry: q() * 6.3, v: i, c: WHITE }); solid.push([x, z, s * 1.25]); } }
+  const WX = 330, Z0 = 120, Z1 = -500, core = (x, z) => Math.abs(x) < 95 && z < 66 && z > -204, clearing = (x, z, m = 0) => kindAt('mrg', x, z, m) || inPlace(3, x, z);
+  { const q = rng(401), R2 = (a, b) => a + q() * (b - a); // หินทั่วแผนที่ใหญ่
+    for (let i = 0; i < 420; i++) { const z = R2(-200, FALLS.z + 8), sd = q() < .5 ? -1 : 1, s = .12 + Math.pow(q(), 2.2) * .5, x = X(z) + sd * (W(z) + (q() - .6) * .9); small.push({ ...at(x, z, -.22 * s), s, ry: q() * 6.3, rx: (q() - .5) * .4, v: i, c: WHITE }); if (s > .3) solid.push([x, z, s]); }
+    for (let z = -200; z > -345; z -= R2(3, 7)) { const sd = q() < .5 ? -1 : 1, s = R2(.45, 1.2), x = X(z) + sd * (W(z) + R2(-.1, .9)); rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: Math.floor(q() * 6), c: WHITE }); solid.push([x, z, s * .9]); }
+    for (let i = 0; i < 2300; i++) { const x = R2(-WX, WX), z = R2(Z1, Z0); if (core(x, z) || bank(x, z) < 3 || clearing(x, z, 1) || badSlope(x, z)) continue; const s = R2(.4, 1.4) * (q() < .06 ? 2 : 1); rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: i, c: WHITE }); solid.push([x, z, s * 1.2]); }
+    const G = PLACES[5]; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, x = G.x + Math.cos(a) * 7.5, z = G.z + Math.sin(a) * 7.5, s = R2(1.1, 1.6); rocks.push({ ...at(x, z, -.3), s, sy: 1.9, ry: a, v: i % 2 ? 1 : 4, c: WHITE }); solid.push([x, z, s * 1.1]); } }
   spread(rA, rocks, { lo: rALo, loAt: 12 }); spread(rB, small, { far: 38 });
   // ขอนล้มพาดลำธาร + ตอไม้
-  if (!FALLS.on) { const z = -8.6, x = X(z); scatter(log[0], [{ x: x + .2, y: .22, z, s: 1.5, ry: .38, rz: .07, c: new THREE.Color(.75, .78, .68) }]); solid.push([x + 2.6, z - .9, .9], [x - 2.6, z + 1, .9]); }
+  { const z = -8.6, x = X(z); scatter(log[0], [{ x: x + .2, y: .22, z, s: 1.5, ry: .38, rz: .07, c: new THREE.Color(.75, .78, .68) }]); solid.push([x + 2.6, z - .9, .9], [x - 2.6, z + 1, .9]); }
   scatter(stump[0], [{ ...at(X(-3) + W(-3) + 2.2, -3.6, -.08), s: .75, ry: 1.1 }]); solid.push([X(-3) + W(-3) + 2.2, -3.6, .8]);
   // ลำต้นใหญ่ + ยอด
   const bm = new THREE.MeshStandardMaterial({ map: bk.d, normalMap: bk.n, roughnessMap: bk.a, aoMap: bk.a, normalScale: new THREE.Vector2(2.4, 2.4) });
@@ -195,60 +219,58 @@ async function build() {
   const trees = [], placed = [[X(-2) - W(-2) - 2.7, -2.6], [X(-6) + W(-6) + 3.1, -6.6], [X(-11) - W(-11) - 2.2, -12.4], [X(-14) + W(-14) + 1.7, -14.8], [X(-20) - W(-20) - 1.6, -21]];
   placed.forEach(p => trees.push(p)); for (let i = 0, n = 0; i < 4000 && n < 105; i++) { const x = (r() - .5) * 100, z = 22 - r() * 92; if (bank(x, z) < 1.8 || (Math.hypot(x - 1, z - 5) < 6) || badSlope(x, z)) continue; if (trees.some(t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); n++; }
   { const q = rng(91), tg = makeSolids(); tg.push(...trees); const hero = trees.length; for (let i = 0, n = 0; i < 9000 && n < 560; i++) { const x = (q() - .5) * 190, z = 66 - q() * 272; if ((z > -72 && z < 24 && Math.abs(x) < 51) || bank(x, z) < 1.8 || badSlope(x, z) || inPlace(1, x, z, 1) || inPlace(2, x, z) || (inPlace(3, x, z) && q() < .8) || solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] + .5) || tg.near(x, z, t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); tg.push([x, z]); n++; } }
-  if (FALLS.on) for (let i = trees.length - 1; i >= 0; i--) { const [x, z] = trees[i]; if (badSlope(x, z) || (z > FALLS.z - 3 && z < 14 && height(x, z) < FALLS.rim - .8)) trees.splice(i, 1); } // ไม่มีต้นไม้กลางหุบ
+  { const q = rng(907), tg = makeSolids(); tg.push(...trees); for (let i = 0, n = 0; i < 40000 && n < 3900; i++) { const x = (q() - .5) * 2 * WX, z = Z0 - q() * (Z0 - Z1); if (core(x, z) || bank(x, z) < 1.8 || clearing(x, z, 1) || (kindAt('l', x, z) && q() < .75) || badSlope(x, z) || solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] + .5) || tg.near(x, z, t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); tg.push([x, z]); n++; } }
   const tv = [0, 1, 2, 3].map(() => []), crowns = [];
   trees.forEach(([x, z], i) => { const s = .75 + r() * .55, o = { ...at(x, z), s, ry: r() * 6.3, rz: (r() - .5) * .05, v: i, c: col(.1, .1, .3) }; const crown = { x, z, y: o.y + (7 + r() * 5) * s, s: s * (1.7 + r() * .6), ry: r() * 6.3, v: i, c: col(.15, .1, .25) };
     tv[i % 4].push(o); solid.push([x, z, s * .75, 1]);
     crowns.push(crown); });
   tv.forEach((l, i) => scatter({ parts: [{ g: trunkGeo(i * 1.7 + .4), m: bm, x: new THREE.Matrix4() }], size: V3(1, 24, 1) }, l)); spread(firLow, crowns, { lo: firFar, loAt: 16 });
-  { const G = PLACES[2]; scatter({ parts: [{ g: trunkGeo(5.3), m: bm, x: new THREE.Matrix4() }], size: V3(1, 24, 1) }, [{ ...at(G.x, G.z, -.3), s: 4.6, sy: .42, ry: 1, c: new THREE.Color(.95, .95, .9) }]); solid.push([G.x, G.z, 3.1, 1]);
-    spread(firLow, [0, 1, 2, 3, 4].map(i => ({ x: G.x + Math.cos(i * 1.26) * 2.6, z: G.z + Math.sin(i * 1.26) * 2.6, y: height(G.x, G.z) + 13 + i % 2 * 3, s: 3, ry: i * 2, v: i, c: WHITE })), { lo: firFar, loAt: 24 }); }
+  { const gs = [[PLACES[2].x, PLACES[2].z, 4.6, 1], [PLACES[7].x - 4.4, PLACES[7].z, 4.2, 2], [PLACES[7].x + 4.6, PLACES[7].z - 2, 5, 4]]; scatter({ parts: [{ g: trunkGeo(5.3), m: bm, x: new THREE.Matrix4() }], size: V3(1, 24, 1) }, gs.map(([x, z, s, ry]) => ({ ...at(x, z, -.3), s, sy: .42, ry, c: new THREE.Color(.95, .95, .9) }))); gs.forEach(g => solid.push([g[0], g[1], g[2] * .67, 1]));
+    spread(firLow, gs.flatMap(([x, z]) => [0, 1, 2, 3, 4].map(i => ({ x: x + Math.cos(i * 1.26) * 2.6, z: z + Math.sin(i * 1.26) * 2.6, y: height(x, z) + 13 + i % 2 * 3, s: 3, ry: i * 2, v: i, c: WHITE }))), { lo: firFar, loAt: 24 }); }
+  { const G = PLACES[9], q = rng(61), L = []; for (let i = 0; i < 11; i++) { const a = i * 2.4, d = 3 + Math.sqrt(i / 11) * 14, x = G.x + Math.cos(a) * d, z = G.z + Math.sin(a) * d, ry = q() * 6.3, s = 1.1 + q() * .7; L.push({ ...at(x, z, .02), s, ry, rz: (q() - .5) * .12, c: new THREE.Color(.75, .78, .68) }); for (const o of [-1.6, -.5, .6, 1.7]) solid.push([x + Math.cos(ry) * o * s, z - Math.sin(ry) * o * s, .5]); } scatter(log[0], L); }
   scatter(roots[0], [{ ...at(placed[1][0] - .3, placed[1][1] + .5, -.35), s: .8, ry: 2.2, c: new THREE.Color(.8, .8, .7) }]);
   // สนอ่อน
-  const free = (x, z, m) => !solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] * .75 + m);
+  free = (x, z, m) => !solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] * .75 + m);
   const near = [], farT = []; near.push({ ...at(X(-10) + W(-10) + 4.6, -11), s: .62, ry: 1, v: 0, c: WHITE }, { ...at(X(-6) - W(-6) - 4.2, -7.4), s: .5, ry: 3, v: 1, c: WHITE });
-  for (let i = 0, n = 0; i < 900 && n < 75; i++) { const x = (r() - .5) * 80, z = -12 - r() * 55; if (bank(x, z) < 2.5 || badSlope(x, z) || (FALLS.on && height(x, z) < 4) || !free(x, z, .8)) continue; farT.push({ ...at(x, z, -.1), s: .4 + r() * .8, ry: r() * 6.3, v: i, c: col(.15, .1, .25) }); n++; }
+  for (let i = 0, n = 0; i < 900 && n < 75; i++) { const x = (r() - .5) * 80, z = -12 - r() * 55; if (bank(x, z) < 2.5 || !free(x, z, .8)) continue; farT.push({ ...at(x, z, -.1), s: .4 + r() * .8, ry: r() * 6.3, v: i, c: col(.15, .1, .25) }); n++; }
   { const q = rng(33); for (let i = 0, n = 0; i < 4000 && n < 260; i++) { const x = (q() - .5) * 170, z = -60 - q() * 140; if (bank(x, z) < 2.5 || inPlace(1, x, z, -2) || inPlace(2, x, z, -3) || !free(x, z, .8)) continue; farT.push({ ...at(x, z, -.1), s: .4 + q() * .8, ry: q() * 6.3, v: i, c: WHITE }); n++; } }
-  if (FALLS.on) near.length = 0;
+  { const q = rng(612); for (let i = 0, n = 0; i < 9000 && n < 3300; i++) { const x = (q() - .5) * 2 * WX, z = Z0 - q() * (Z0 - Z1); if ((Math.abs(x) < 85 && z < 0 && z > -200) || bank(x, z) < 2.5 || clearing(x, z, -2) || badSlope(x, z) || !free(x, z, .8)) continue; farT.push({ ...at(x, z, -.1), s: .4 + q() * .8, ry: q() * 6.3, v: i, c: WHITE }); n++; } }
   spread(fir, near, { lo: firLow, loAt: 9 }); spread(firLow, farT, { lo: firFar, loAt: 16 });
   // เฟิร์น พุ่ม หญ้า เศษไม้ — แน่นใกล้กล้องและริมน้ำ
-  // dens(b,x,z) = จำนวนต่อตารางเมตร ตามระยะจากน้ำ
-  const field = (dens, max, m, fn, W0 = 62) => { const o = [], q = rng(Math.floor(max * 131) + 7); for (let cz = 30; cz > -172; cz -= 2) for (let cx = -W0; cx < W0; cx += 2) { const b0 = bank(cx + 1, cz - 1), D = dens(b0, cx + 1, cz - 1) * 4; let n = Math.floor(D) + (q() < D % 1 ? 1 : 0);
-      while (n-- > 0) { const x = cx + q() * 2, z = cz - q() * 2, b = bank(x, z); if (b < .15 || (FALLS.on && steep(x, z) > 1.5) || !free(x, z, m) || Math.hypot(x - camera.position.x, z - camera.position.z) < .9) continue; const e = fn(x, z, b, q); if (e) o.push({ x, z, y: height(x, z) - .02, ry: q() * 6.3, v: Math.floor(q() * 97), ...e }); } } return o; };
   const wood = new THREE.MeshStandardMaterial({ map: bk.d, normalMap: bk.n, roughness: .95 }); // กิ่งไม้ในเรื่อง
-  const tone = (q, h, g, l) => new THREE.Color(1 + (q() - .5) * h, 1 + (q() - .5) * g, 1 + (q() - .5) * l), mead = (x, z) => inPlace(1, x, z) ? 1 : 0, rest = () => new Promise(r => setTimeout(r));
-  spread(fern, field((b, x, z) => mead(x, z) ? .03 : .16 + .95 * Math.exp(-b * .16), 1, .1, (x, z, b, q) => fbm(x * .3 + 4, z * .3) > .38 && { s: .65 + q() * .75, ...slopeRot(x, z), c: tone(q, .25, .12, .3) }), { lo: fernLo, loAt: 4.5, far: 32 }); await rest();
-  spread(gA, field((b, x, z) => mead(x, z) ? 34 : .8 + 56 * Math.exp(-b * .45), 2, 0, (x, z, b, q) => (mead(x, z) || fbm(x * .6, z * .6 + 5) > .34) && { s: .9 + q() * 1.1, c: tone(q, .3, .1, .4) }), { cast: false, reflect: false, lo: gALo, loAt: 2.8, far: 15 }); await rest();
-  spread(gB, field((b, x, z) => mead(x, z) ? 11 : .2 + 9 * Math.exp(-b * .42), 3, 0, (x, z, b, q) => (mead(x, z) || fbm(x * .5, z * .5 + 5) > .44) && { s: .7 + q() * .9, c: tone(q, .3, .1, .4) }), { cast: false, reflect: false, lo: gBLo, loAt: 3.2, far: 22 }); await rest();
-  spread(shrub, field((b, x, z) => b < 1.5 || mead(x, z) ? 0 : .012 + .05 * Math.exp(-b * .15), 4, .5, (x, z, b, q) => ({ s: .5 + q() * .5, c: tone(q, .2, .1, .3).multiplyScalar(.8) })), { far: 40 });
-  spread(flower, field((b, x, z) => mead(x, z) ? 3.5 : 2.2 * Math.exp(-b * .5), 5, 0, (x, z, b, q) => (mead(x, z) || fbm(x * .9 + 3, z * .9) > .55) && { s: .7 + q() * .7, c: WHITE }), { cast: false, reflect: false, far: 10 });
-  spread(sticks, field(b => .05 + .3 * Math.exp(-b * .3), 6, 0, (x, z, b, q) => ({ s: .5 + q() * .8, ...slopeRot(x, z) })), { reflect: false, far: 16 });
-  spread(bark, field(b => .05 + .25 * Math.exp(-b * .3), 7, 0, (x, z, b, q) => ({ s: .5 + q() * .6, c: new THREE.Color(.7, .65, .6) })), { reflect: false, far: 12 });
-  if (FALLS.on) await (await import('./falls.js')).buildFalls({ scene, kit, set3, spread, scatter, mossy, moss, solid, slopeRot, rA, rB, fern, fernLo, time, post: () => post, sunCol, fogCol, WHITE });
+  const tone = (q, h, g, l) => new THREE.Color(1 + (q() - .5) * h, 1 + (q() - .5) * g, 1 + (q() - .5) * l), mead = (x, z) => kindAt('m', x, z), dell = (x, z) => kindAt('f', x, z);
+  grow(fern, (b, x, z) => mead(x, z) ? .03 : dell(x, z) ? 1.5 : .16 + .95 * Math.exp(-b * .16), 1, .1, (x, z, b, q) => (dell(x, z) || fbm(x * .3 + 4, z * .3) > .38) && { s: .65 + q() * .75, ...slopeRot(x, z), c: tone(q, .25, .12, .3) }, { lo: fernLo, loAt: 4.5, far: 32 });
+  grow(gA, (b, x, z) => mead(x, z) ? 34 : .8 + 56 * Math.exp(-b * .45), 2, 0, (x, z, b, q) => (mead(x, z) || fbm(x * .6, z * .6 + 5) > .34) && { s: .9 + q() * 1.1, c: tone(q, .3, .1, .4) }, { cast: false, reflect: false, lo: gALo, loAt: 2.8, far: 15 });
+  grow(gB, (b, x, z) => mead(x, z) ? 11 : .2 + 9 * Math.exp(-b * .42), 3, 0, (x, z, b, q) => (mead(x, z) || fbm(x * .5, z * .5 + 5) > .44) && { s: .7 + q() * .9, c: tone(q, .3, .1, .4) }, { cast: false, reflect: false, lo: gBLo, loAt: 3.2, far: 22 });
+  grow(shrub, (b, x, z) => b < 1.5 || mead(x, z) ? 0 : .012 + .05 * Math.exp(-b * .15), 4, .5, (x, z, b, q) => ({ s: .5 + q() * .5, c: tone(q, .2, .1, .3).multiplyScalar(.8) }), { far: 40 });
+  grow(flower, (b, x, z) => mead(x, z) ? 3.5 : 2.2 * Math.exp(-b * .5), 5, 0, (x, z, b, q) => (mead(x, z) || fbm(x * .9 + 3, z * .9) > .55) && { s: .7 + q() * .7, c: WHITE }, { cast: false, reflect: false, far: 10 });
+  grow(sticks, b => .05 + .3 * Math.exp(-b * .3), 6, 0, (x, z, b, q) => ({ s: .5 + q() * .8, ...slopeRot(x, z) }), { reflect: false, far: 16 });
+  grow(bark, b => .05 + .25 * Math.exp(-b * .3), 7, 0, (x, z, b, q) => ({ s: .5 + q() * .6, c: new THREE.Color(.7, .65, .6) }), { reflect: false, far: 12 });
+  const falls = await (await import('./falls.js')).buildFalls({ scene, kit, set3, spread, mossy, moss, bk, rock: rockT, solid, slopeRot, rA, fern, fernLo, time, sunCol, fogCol, WHITE, zones });
   // แสงแดด
   const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.setScalar(QL.shadow); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 5, far: 150 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3; scene.add(sun, sun.target);
-  return { sun, solid, wood };
+  return { sun, solid, wood, falls };
 }
 camera.position.set(streamX(5) + 1.35, 1.35, 5.2);
 scene.fog = new THREE.FogExp2(new THREE.Color(.62, .58, .48), 0);
-FALLS.on = Q.get('zone') === 'falls'; const { sun, solid, wood } = await build();
+const { sun, solid, wood, falls } = await build(); fill();
 renderer.shadowMap.autoUpdate = false; const tiny = new THREE.WebGLRenderTarget(8, 8), tinyCam = new THREE.PerspectiveCamera(1, 1, .1, .2); tinyCam.position.y = -500; tinyCam.updateMatrixWorld();
 // ทำเงาใหม่รอบผู้เล่น (เรียกเมื่อเดินไกลหรือดวงอาทิตย์ขยับ) แล้วต้อง cull() ใหม่
 const shC = { x: 1e9, z: 0 };
-function shadow() { const x = Math.round(camera.position.x / 4) * 4, z = Math.round(camera.position.z / 4) * 4; shC.x = x; shC.z = z; sun.target.position.set(x, height(x, z), z); { // ขยับกล้องเงาทีละพิกเซลเงาพอดี เงาจึงไม่สั่นตอนทำใหม่
+function shadow() { post.lit.uniforms.fall.value.set(falls.X, 1.6, FALLS.z + 3.6, Math.hypot(camera.position.x, camera.position.z - FALLS.z) < 150 ? .085 : 0); const x = Math.round(camera.position.x / 4) * 4, z = Math.round(camera.position.z / 4) * 4; shC.x = x; shC.z = z; sun.target.position.set(x, height(x, z), z); { // ขยับกล้องเงาทีละพิกเซลเงาพอดี เงาจึงไม่สั่นตอนทำใหม่
     const R = V3(0, 1, 0).cross(sunDir).normalize(), U = sunDir.clone().cross(R), c = sun.shadow.camera, t = sun.target.position; for (const [a, s] of [[R, (c.right - c.left) / sun.shadow.mapSize.x], [U, (c.top - c.bottom) / sun.shadow.mapSize.y]]) { const d = t.dot(a); t.addScaledVector(a, Math.round(d / s) * s - d); } }
   sun.position.copy(sun.target.position).addScaledVector(sunDir, 85); sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
-  cullShadow(x, z, 56); for (const c of chunks) { c.lo.visible = Math.hypot(c.x - x, c.z - z) < 60; if (c.hi) c.hi.visible = false; }
+  cullShadow(x, z, 56); for (const c of tiles.values()) { if (c.lo) c.lo.visible = Math.hypot(c.x - x, c.z - z) < 60; if (c.hi) c.hi.visible = false; }
   renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(tiny); renderer.render(scene, tinyCam); renderer.setRenderTarget(null); renderer.info.render.frame++; /* บังคับ three.js ส่งตำแหน่งต้นไม้ใหม่ในภาพถัดไป */ }
 // หมอกแบบง่ายใช้เฉพาะในภาพสะท้อนน้ำ (ภาพหลักใช้หมอกลำแสงใน post.js)
 let hid = []; const post = makePost(renderer, scene, camera, sun, { sunDir, sunCol, q: QL, fogCol, exposure: +(Q.get('ex') || 1.25), beforeReflect: () => { scene.fog.density = .017; hid = noReflect.filter(o => o.visible); hid.forEach(o => o.visible = false); }, afterReflect: () => { scene.fog.density = 0; hid.forEach(o => o.visible = true); } });
 const sky = makeSky({ scene, sun, sunDir, sunCol, fogCol, post, wetU, time, camera, noReflect });
 sky.set(Q.get('time') || 'morning', Q.has('rain') ? 1 : 0, true);
 function shot(w, h, look = [streamX(-7) + .2, .7, -7], pos, fov) {
-  if (pos) camera.position.set(...pos); camera.fov = fov || (w < h ? 64 : 48); camera.aspect = w / h; camera.updateProjectionMatrix(); camera.lookAt(...look); camera.updateMatrixWorld(); sky.step(0); shadow(); cull(); post.cut();
+  if (pos) camera.position.set(...pos); camera.fov = fov || (w < h ? 64 : 48); camera.aspect = w / h; camera.updateProjectionMatrix(); camera.lookAt(...look); camera.updateMatrixWorld(); fill(); sky.step(0); shadow(); cull(); post.cut();
   renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.size(w, h); const t = performance.now(); post.render(time.value); renderer.getContext().finish(); return { ms: Math.round(performance.now() - t), tris: sceneTris() };
 }
 const sceneTris = () => { let n = 0; scene.traverse(o => { if (o.isMesh) n += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3 * (o.count ?? 1) * o.visible; }); return Math.round(n); };
-window.__rw = { groups, shot, camera, scene, renderer, post, height, streamX, solid, cull, shadow, sky, qn };
-if (!Q.has('still')) { const [{ play }, { startGame }, { makeFox }] = await Promise.all([import('./walk.js'), import('./game.js'), import('./fox.js')]); const walk = play({ camera, renderer, post, time, solid, cull, shadow, shC, sky, QL, qn, sceneTris }); const fox = makeFox({ scene, camera, sky, solid, wood, walk, post, time }); startGame({ walk, fox }); }
+window.__rw = { groups, shot, camera, scene, renderer, post, height, streamX, solid, cull, shadow, sky, qn, fill, stream, tiles, species };
+if (!Q.has('still')) { const [{ play }, { startGame }, { makeFox }] = await Promise.all([import('./walk.js'), import('./game.js'), import('./fox.js')]); const walk = play({ camera, renderer, post, time, solid, cull, shadow, stream, fill, shC, sky, QL, qn, sceneTris }); const fox = makeFox({ scene, camera, sky, solid, wood, walk, post, time, falls, kit, zones }); startGame({ walk, fox }); }
 window.__ready = true;
