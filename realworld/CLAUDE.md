@@ -31,6 +31,8 @@
 - หลังเรนเดอร์เงาแยก ต้อง `renderer.info.render.frame++` ไม่งั้น three.js ไม่ส่งตำแหน่งต้นไม้ใหม่ในภาพถัดไป (ต้นไม้หายจากเงาสะท้อน)
 - ฉากแรกใช้ตัวสุ่มเดิม ส่วนขยายใช้ `rng` แยก อย่าสลับลำดับ
 
+- กันภาพกระพริบ: TAA ใน post.js (ขยับกล้องแล้วเทียบเฟรมก่อน) · ภาพตัดฉับให้เรียก `post.cut()` · เงาขยับทีละพิกเซลเงา · ต้นเล็ก (`far` ≤ 45) ค่อย ๆ โตที่ขอบระยะ · วัดด้วย `node realworld/tools/flicker.js /tmp/out lo old new ref:4`
+
 ## ทดสอบ
 `NODE_PATH=$(npm root -g) node realworld/tools/walk-test.js /tmp/out` (โหลด แตะเดิน ชน ขอบเขต ~1 นาที)
 `node realworld/tools/rules-test.mjs` (กติกา) · `node realworld/tools/game-test.js /tmp/out hunter|explorer` (เล่นจบอาชีพ + ภาพหน้าจอ) `mouse-test.js /tmp/out` (เมาส์บนคอม) รันพร้อมกันได้ · เปลี่ยนเวลาในเทสต์ด้วย `__game.setTime('night')`

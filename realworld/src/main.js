@@ -79,9 +79,9 @@ function scatter(variant, list, { cast = true, reflect = true, far = 70, lo, loA
     const k = Math.floor(o.x / CELL) * 1000 + Math.floor(o.z / CELL); cells.has(k) ? cells.get(k).push(i) : cells.set(k, [i]); });
   for (const L of levels) L.parts = L.v.parts.map(p => { const im = new THREE.InstancedMesh(p.g, p.m, cap), all = new Float32Array(n * 16), m = new THREE.Matrix4(); base.forEach((b, i) => m.multiplyMatrices(b, p.x).toArray(all, i * 16));
     im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); im.castShadow = cast; im.receiveShadow = true; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); if (!reflect || (lo && L.v === variant && loAt < 5)) noReflect.push(im); return { im, all }; });
-  groups.push({ n, cap, pos, cols, levels, cells, cast });
+  groups.push({ small: far <= 45, n, cap, pos, cols, levels, cells, cast });
 }
-const put = (g, l, i, k) => { if (k[l] >= g.cap) return; const at = k[l]++; for (const p of g.levels[l].parts) { const M = p.im.instanceMatrix.array, C = p.im.instanceColor.array, A = p.all, a = at * 16, b = i * 16; for (let q = 0; q < 16; q++) M[a + q] = A[b + q]; C[at*3] = g.cols[i*3]; C[at*3+1] = g.cols[i*3+1]; C[at*3+2] = g.cols[i*3+2]; } };
+const put = (g, l, i, k, s = 1) => { if (k[l] >= g.cap) return; const at = k[l]++; for (const p of g.levels[l].parts) { const M = p.im.instanceMatrix.array, C = p.im.instanceColor.array, A = p.all, a = at * 16, b = i * 16; for (let q = 0; q < 16; q++) M[a + q] = q < 12 ? A[b + q] * s : A[b + q]; C[at*3] = g.cols[i*3]; C[at*3+1] = g.cols[i*3+1]; C[at*3+2] = g.cols[i*3+2]; } };
 const flush = (g, k) => g.levels.forEach((L, i) => L.parts.forEach(p => { p.im.count = k[i]; p.im.visible = k[i] > 0; for (const a of [p.im.instanceMatrix, p.im.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, k[i] * a.itemSize); a.needsUpdate = true; } }));
 const around = (g, x, z, r, f) => { const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL), z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL); for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const l = g.cells.get(i * 1000 + j); if (l) for (const e of l) f(e); } };
 // ของที่ทอดเงารอบจุด (ใช้ตอนทำเงาใหม่)
@@ -91,7 +91,7 @@ function cull() {
   const half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect / Math.max(.35, Math.abs(fl))) + .12, wide = half > 1.35, sn = Math.sin(half), cs = Math.cos(half);
   for (const g of groups) { const k = g.levels.map(() => 0), nl = g.levels.length, R = g.levels.map((L, l) => L.d * (l || nl === 1 ? QL.dist : QL.near));
     around(g, cx, cz, R[nl - 1], i => { const dx = g.pos[i*3] - cx, dz = g.pos[i*3+1] - cz, r = g.pos[i*3+2], d = Math.sqrt(dx * dx + dz * dz); let l = 0; while (l < nl && d > R[l]) l++; if (l >= nl) return;
-      if (!wide && d > r) { const along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (side * cs - along * sn > r) return; } put(g, l, i, k); });
+      if (!wide && d > r) { const along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (side * cs - along * sn > r) return; } put(g, l, i, k, g.small && l === nl - 1 ? Math.min(1, (R[l] - d) / (R[l] * .15) + .05) : 1); }); // ต้นเล็กค่อย ๆ โตขึ้นที่ขอบระยะ ไม่โผล่พรวด
     flush(g, k); }
   for (const c of chunks) { const d = Math.max(Math.abs(c.x - cx), Math.abs(c.z - cz)); c.hi && (c.hi.visible = d < 30); c.lo.visible = !(c.hi && c.hi.visible) && d < 100; }
 }
@@ -240,7 +240,9 @@ const { sun, solid, props } = await build();
 renderer.shadowMap.autoUpdate = false; const tiny = new THREE.WebGLRenderTarget(8, 8), tinyCam = new THREE.PerspectiveCamera(1, 1, .1, .2); tinyCam.position.y = -500; tinyCam.updateMatrixWorld();
 // ทำเงาใหม่รอบผู้เล่น (เรียกเมื่อเดินไกลหรือดวงอาทิตย์ขยับ) แล้วต้อง cull() ใหม่
 const shC = { x: 1e9, z: 0 };
-function shadow() { const x = Math.round(camera.position.x / 4) * 4, z = Math.round(camera.position.z / 4) * 4; shC.x = x; shC.z = z; sun.target.position.set(x, height(x, z), z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 85); sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
+function shadow() { const x = Math.round(camera.position.x / 4) * 4, z = Math.round(camera.position.z / 4) * 4; shC.x = x; shC.z = z; sun.target.position.set(x, height(x, z), z); { // ขยับกล้องเงาทีละพิกเซลเงาพอดี เงาจึงไม่สั่นตอนทำใหม่
+    const R = V3(0, 1, 0).cross(sunDir).normalize(), U = sunDir.clone().cross(R), c = sun.shadow.camera, t = sun.target.position; for (const [a, s] of [[R, (c.right - c.left) / sun.shadow.mapSize.x], [U, (c.top - c.bottom) / sun.shadow.mapSize.y]]) { const d = t.dot(a); t.addScaledVector(a, Math.round(d / s) * s - d); } }
+  sun.position.copy(sun.target.position).addScaledVector(sunDir, 85); sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
   cullShadow(x, z, 56); for (const c of chunks) { c.lo.visible = Math.hypot(c.x - x, c.z - z) < 60; if (c.hi) c.hi.visible = false; }
   renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(tiny); renderer.render(scene, tinyCam); renderer.setRenderTarget(null); renderer.info.render.frame++; /* บังคับ three.js ส่งตำแหน่งต้นไม้ใหม่ในภาพถัดไป */ }
 // หมอกแบบง่ายใช้เฉพาะในภาพสะท้อนน้ำ (ภาพหลักใช้หมอกลำแสงใน post.js)
@@ -248,7 +250,7 @@ let hid = []; const post = makePost(renderer, scene, camera, sun, { sunDir, sunC
 const sky = makeSky({ scene, sun, sunDir, sunCol, fogCol, post, wetU, time, camera, noReflect });
 sky.set(Q.get('time') || 'morning', Q.has('rain') ? 1 : 0, true);
 function shot(w, h, look = [streamX(-7) + .2, .7, -7], pos, fov) {
-  if (pos) camera.position.set(...pos); camera.fov = fov || (w < h ? 64 : 48); camera.aspect = w / h; camera.updateProjectionMatrix(); camera.lookAt(...look); camera.updateMatrixWorld(); sky.step(0); shadow(); cull();
+  if (pos) camera.position.set(...pos); camera.fov = fov || (w < h ? 64 : 48); camera.aspect = w / h; camera.updateProjectionMatrix(); camera.lookAt(...look); camera.updateMatrixWorld(); sky.step(0); shadow(); cull(); post.cut();
   renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.size(w, h); const t = performance.now(); post.render(time.value); renderer.getContext().finish(); return { ms: Math.round(performance.now() - t), tris: sceneTris() };
 }
 const sceneTris = () => { let n = 0; scene.traverse(o => { if (o.isMesh) n += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3 * (o.count ?? 1) * o.visible; }); return Math.round(n); };
