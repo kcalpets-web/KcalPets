@@ -5,7 +5,7 @@ const LIT = /* glsl */`
 precision highp float; varying vec2 vUv;
 #include <packing>
 uniform sampler2D tC,tD,tR,tS; uniform mat4 invVP,VP,SM; uniform vec3 cam,sun,sunCol,fogCol; uniform vec2 res; uniform float time,near,far,aoOn;
-uniform mat4 V;uniform sampler2D tF,tZ;uniform vec2 fres;uniform float fogK,rain;uniform vec3 tint;
+uniform mat4 V;uniform sampler2D tF,tZ;uniform vec2 fres;uniform float fogK,rain;uniform vec3 tint;uniform vec4 fall;
 float hash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float h3(vec2 p){p=mod(floor(p+.5),1024.);vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h3(i),h3(i+vec2(1,0)),f.x),mix(h3(i+vec2(0,1)),h3(i+vec2(1,1)),f.x),f.y);}
@@ -58,6 +58,7 @@ void main(){
     // ฟองบาง ๆ ริมหิน
     float fo=smoothstep(.10,.0,thick*max(-rd.y,.15)*2.)*smoothstep(.5,.75,ns(W.xz*vec2(16.,9.)+vec2(0.,-time*2.2)))*.35;
     wc=mix(wc,(sunCol*ls*.18+fogCol*1.3),fo);
+    if(fall.w>0.){float fd=length((W.xz-fall.xz)*vec2(.8,1.)),fr=smoothstep(9.,1.,fd);float t=ns(W.xz*3.+vec2(0.,-time*1.6))*.6+ns(W.xz*8.+vec2(time*.7,-time*2.4))*.4;wc=mix(wc,(sunCol*ls*.22+fogCol*1.9),smoothstep(.86-fr*.75,1.02-fr*.45,t)*.85);}
     col=mix(col,wc,smoothstep(0.,.02,thick)); dist=tw; P=W;
   }
   col=col*F4.a+F4.rgb;
@@ -71,7 +72,7 @@ void main(){ vec2 uv=vUv; float jit=hash(gl_FragCoord.xy); vec3 P=wpos(uv); floa
   float L=sky?mix(75.,40.,smoothstep(0.,.5,rd.y)):min(dist,75.); const int N=FOGN; float dt=L/float(N),tr=1.; vec3 ins=vec3(0.);
   float mu=dot(rd,sun); float g=.72; float ph=.06+(1.-g*g)/(12.566*pow(1.+g*g-2.*g*mu,1.5));
   for(int i=0;i<N;i++){float t=(float(i)+jit)*dt;vec3 p=cam+rd*t;
-    float den=.006*exp(-max(p.y,0.)*.045)+.013*exp(-max(p.y,0.)*.9)*smoothstep(4.,22.,t); den*=(.55+.9*ns(p.xz*.16+p.y*.2))*fogK;
+    float den=.006*exp(-max(p.y,0.)*.045)+.013*exp(-max(p.y,0.)*.9)*smoothstep(4.,22.,t); den*=(.55+.9*ns(p.xz*.16+p.y*.2))*fogK; if(fall.w>0.){vec3 q=(p-fall.xyz)/vec3(6.,5.5,6.5);den+=fall.w*exp(-dot(q,q))*(.45+1.1*ns(p.xz*.5+vec2(p.y*.4,-time*.35)));}
     float s=lit(p); vec3 sc=sunCol*s*ph*.9+fogCol; ins+=tr*den*dt*sc; tr*=exp(-den*dt);}
   if(OUTZ==1){gl_FragColor=vec4(sky?1.:min(dist,75.)/75.,sky?1.:ao(uv,P,jit),0.,1.);return;}
   gl_FragColor=vec4(min(ins,vec3(30.)),tr);
@@ -108,7 +109,7 @@ export function makePost(renderer, scene, camera, sun, opt) {
   const sm = (f, u, defines = {}) => new THREE.ShaderMaterial({ defines, vertexShader: VS, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
   const U = v => ({ value: v }), H = { type: THREE.HalfFloatType };
   let A, B, Rf, b1, b2, F, F2, Z, w, h, frame = 0;
-  const lit = sm(LIT, { tC:U(), tD:U(), tR:U(), tS:U(), invVP:U(new THREE.Matrix4), VP:U(new THREE.Matrix4), V:U(), SM:U(), cam:U(new THREE.Vector3), sun:U(opt.sunDir), sunCol:U(opt.sunCol), fogCol:U(opt.fogCol), res:U(new THREE.Vector2), time:U(0), near:U(0), far:U(0), aoOn:U(1), tF:U(), tZ:U(), fres:U(new THREE.Vector2), fogK:U(1), rain:U(0), tint:U(new THREE.Vector3(1, 1, 1)) }, { AON: opt.q.ao });
+  const lit = sm(LIT, { tC:U(), tD:U(), tR:U(), tS:U(), invVP:U(new THREE.Matrix4), VP:U(new THREE.Matrix4), V:U(), SM:U(), cam:U(new THREE.Vector3), sun:U(opt.sunDir), sunCol:U(opt.sunCol), fogCol:U(opt.fogCol), res:U(new THREE.Vector2), time:U(0), near:U(0), far:U(0), aoOn:U(1), tF:U(), tZ:U(), fres:U(new THREE.Vector2), fogK:U(1), rain:U(0), tint:U(new THREE.Vector3(1, 1, 1)), fall:U(new THREE.Vector4(0, 0, 0, 0)) }, { AON: opt.q.ao });
   const fogM = sm(FOG, lit.uniforms, { FOGN: opt.q.fog, AON: 1, OUTZ: 0 }), fogZ = sm(FOG, lit.uniforms, { FOGN: 1, OUTZ: 1, AON: opt.q.ao }), smooth = sm(SMOOTH, lit.uniforms);
   const blur = sm(BLUR, { t:U(), d:U(new THREE.Vector2), th:U(0) }), outM = sm(OUT, { tC:U(), tB:U(), res:U(new THREE.Vector2), ex:U(opt.exposure), sh:U(.9), sn:U(0), dk:U(0) });
   const taa = sm(TAA, { tC:U(), tH:U(), tD:U(), inv:U(new THREE.Matrix4), prev:U(new THREE.Matrix4), res:U(new THREE.Vector2), reset:U(1) }, { GAM: '1.25', BLEND: '.1', FAST: '.5' });

@@ -60,7 +60,8 @@ const JOBS = {
   flower: { m: 'celandine_01', pick: /_[abe]_/ },
   sticks: { m: 'dry_branches_medium_01', target: 1200 },
   bark: { m: 'bark_debris_01', target: 900 },
-  // ของในเกม + ร้าน (size = ขนาดภาพ)
+  // หน้าผาเขตน้ำตก (size = ขนาดภาพ)
+  cliff: { m: 'namaqualand_cliff_02', target: 15000 }, face: { m: 'rock_face_01', target: 4500 },
 };
 const only = process.env.ONLY?.split(',');
 for (const [name, j] of Object.entries(JOBS)) {
@@ -93,7 +94,7 @@ for (const [name, j] of Object.entries(JOBS)) {
   console.log(name, (fs.statSync(`${out}/${name}.glb`).size / 1e6).toFixed(2) + 'MB', rep.join(' | '));
 }
 if (!only || only.includes('tex')) {
-  for (const t of ['forrest_ground_01', 'forest_leaves_03', 'ganges_river_pebbles', 'bark_brown_02']) for (const k of ['diff', 'nor_gl', 'arm']) {
+  for (const t of ['forrest_ground_01', 'forest_leaves_03', 'ganges_river_pebbles', 'bark_brown_02', 'rock_face_03', 'weathered_brown_planks']) for (const k of ['diff', 'nor_gl', 'arm']) {
     let im = sharp(`${raw}/t/${t}_${k}.jpg`); if (k === 'arm') im = im.resize(512);
     await im.webp({ quality: 80 }).toFile(`${out}/${t}_${k}.webp`);
   }
