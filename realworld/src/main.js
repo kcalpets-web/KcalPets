@@ -17,6 +17,7 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const sunDir = V3(-.42, .72, -.62).normalize(), sunCol = new THREE.Color(1, .83, .6).multiplyScalar(9);
 
 // ---------- โหลด ----------
+window.createImageBitmap = undefined; // ให้ภาพใน .glb โหลดผ่าน <img> เพราะบางเว็บบล็อก fetch(blob:)
 const gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tl = new THREE.TextureLoader();
 const tex = (n, srgb) => tl.loadAsync(A + n + '.webp').then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; });
 const set3 = async n => { const [d, nn, a] = await Promise.all([tex(n + '_diff', 1), tex(n + '_nor_gl'), tex(n + '_arm')]); return { d, n: nn, a }; };
