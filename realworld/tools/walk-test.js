@@ -1,0 +1,19 @@
+// ทดสอบเล่นแบบมือถือ: node walk-test.js <โฟลเดอร์ภาพ>  (โหลด → เริ่ม → แตะลากเดิน/หัน → ชนหิน/ขอบเขต)
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), out = process.argv[2], root = path.join(__dirname, '..');
+const mt = { '.js': 'text/javascript', '.html': 'text/html', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
+const srv = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(p, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': mt[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, async () => {
+  let bad = 0; const ok = (c, m) => { console.log(c ? 'ผ่าน ' : 'ตก  ', m); if (!c) bad++; };
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), cx = await b.newContext({ viewport: { width: 200, height: 400 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), pg = await cx.newPage(); pg.setDefaultTimeout(90000);
+  const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); }); pg.on('requestfailed', r => errs.push('โหลดไม่ได้ ' + r.url()));
+  try { await pg.goto(`http://localhost:${srv.address().port}/?q=lo`); await pg.waitForFunction('window.__walk'); await pg.screenshot({ path: out + '/w-intro.png' });
+    ok(await pg.evaluate(() => !document.getElementById('go').disabled), 'โหลดครบ ปุ่มเริ่มกดได้'); await pg.tap('#go');
+    const st = () => pg.evaluate(() => ({ ...__walk.p, ...__walk.stats() })), cdp = await cx.newCDPSession(pg), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+    const a = await st(); await T('touchStart', [{ x: 40, y: 300, id: 1 }]); await T('touchMove', [{ x: 40, y: 245, id: 1 }]); await pg.waitForTimeout(5000);
+    const c = await st(); ok(Math.hypot(c.x - a.x, c.z - a.z) > .15, `นิ้วซ้ายเดิน (${Math.hypot(c.x - a.x, c.z - a.z).toFixed(2)} ม.)`);
+    await T('touchStart', [{ x: 40, y: 245, id: 1 }, { x: 150, y: 200, id: 2 }]); await T('touchMove', [{ x: 40, y: 245, id: 1 }, { x: 100, y: 190, id: 2 }]); const e = await st(); ok(e.yaw - c.yaw > .1, 'นิ้วขวาหันมองพร้อมเดิน'); await T('touchEnd', []); await pg.screenshot({ path: out + '/w-play.png' });
+    // จำลองเดินสุ่ม 10 นาที (ไม่วาดภาพ) หาจุดติด/หลุดโลก
+    const r = await pg.evaluate(() => { const p = __walk.p, k = __walk.keys, H = __rw.height; let far = 0, inside = 0, stuck = 0, NaNs = 0, seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; k.KeyW = 1; let lx = p.x, lz = p.z; const cam = __rw.camera; let low = 9;
+      const seen = new Set(); for (let i = 0; i < 12000; i++) { if (i % 80 === 0) p.yaw += (rnd() - .5) * 3; __walk.step(.05); far = Math.max(far, Math.hypot(p.x, p.z + 11)); low = Math.min(low, cam.position.y - H(p.x, p.z)); if (!isFinite(p.x + p.z + p.y)) NaNs++; seen.add(Math.round(p.x / 3) + ',' + Math.round(p.z / 3));
+        for (const o of __rw.solid) if (Math.hypot(p.x - o[0], p.z - o[1]) < o[2] * .8) { inside++; break; } if (i % 400 === 399) { if (Math.hypot(p.x - lx, p.z - lz) < .15) stuck++; lx = p.x; lz = p.z; } } k.KeyW = 0; return { far, inside, stuck, NaNs, low, cells: seen.size }; });
+    ok(r.far < 21.6, `ไม่หลุดเขต (ไกลสุด ${r.far.toFixed(1)} ม.)`); ok(!r.NaNs, 'ตำแหน่งไม่เพี้ยน'); ok(r.inside < 120, `ไม่ทะลุหิน/ต้นไม้ (${r.inside}/12000)`); ok(r.stuck < 6, `ไม่ติดค้าง (${r.stuck}/30)`); ok(r.low > .9, `ตาไม่จมดิน (${r.low.toFixed(2)} ม.)`); ok(r.cells > 60, `เดินถึงหลายพื้นที่ (${r.cells} ช่อง)`);
+    ok(!errs.length, 'ไม่มี error ' + errs.slice(0, 3).join(' | ')); } catch (x) { ok(false, x.message.slice(0, 300) + errs.join('|').slice(0, 500)); } await b.close(); srv.close(); process.exitCode = bad ? 1 : 0; });

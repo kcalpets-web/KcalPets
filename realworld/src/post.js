@@ -5,13 +5,15 @@ const LIT = /* glsl */`
 precision highp float; varying vec2 vUv;
 #include <packing>
 uniform sampler2D tC,tD,tR,tS; uniform mat4 invVP,VP,SM; uniform vec3 cam,sun,sunCol,fogCol; uniform vec2 res; uniform float time,near,far,aoOn;
-uniform mat4 V;
+uniform mat4 V;uniform sampler2D tF,tZ;uniform vec2 fres;
 float hash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float h3(vec2 p){p=mod(floor(p+.5),1024.);vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h3(i),h3(i+vec2(1,0)),f.x),mix(h3(i+vec2(0,1)),h3(i+vec2(1,1)),f.x),f.y);}
 vec3 wpos(vec2 uv){float d=texture2D(tD,uv).x;vec4 p=invVP*vec4(vec3(uv,d)*2.-1.,1.);return p.xyz/p.w;}
 float lit(vec3 p){vec4 s=SM*vec4(p,1.);s.xyz/=s.w;if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s.xy,vec2(1.))))return .3;return step(s.z-.0015,unpackRGBAToDepth(texture2D(tS,s.xy)));}
-float litSoft(vec3 p){float s=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=.07*sqrt((float(i)+.5)/12.);s+=lit(p+vec3(cos(a)*r,0.,sin(a)*r));}return s/12.;}
+float litSoft(vec3 p){vec4 s=SM*vec4(p,1.);s.xyz/=s.w;if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s.xy,vec2(1.))))return .3;
+  vec2 n=vec2(textureSize(tS,0)),q=s.xy*n-.5,b=floor(q),f=q-b;float o=0.; // เฉลี่ย 4x4 จุดแบบไล่น้ำหนัก กันขอบเป็นขั้น
+  for(int y=-1;y<=2;y++)for(int x=-1;x<=2;x++){float w=(x==-1?1.-f.x:x==2?f.x:1.)*(y==-1?1.-f.y:y==2?f.y:1.);o+=w*step(s.z-.0015,unpackRGBAToDepth(texture2D(tS,(b+vec2(x,y)+.5)/n)));}return o/9.;}
 float wh(vec2 p){ // ผิวน้ำไหลตามลำธาร (+z)
   vec2 q=p; q.x+=.25*ns(p*1.1); float t=time;
   return ns(q*vec2(3.2,1.7)+vec2(0.,-t*1.1))*.55+ns(q*vec2(7.5,4.2)+vec2(3.,-t*1.9))*.28+ns(q*vec2(17.,10.)+vec2(t*.5,-t*2.6))*.11+ns(q*vec2(36.,24.)-vec2(t*.6,t*3.))*.04;}
@@ -20,15 +22,18 @@ float ao(vec2 uv,vec3 P,float jit){
   vec2 px=1./res; vec3 a=wpos(uv+vec2(px.x,0.))-P,b=P-wpos(uv-vec2(px.x,0.)),c=wpos(uv+vec2(0.,px.y))-P,d=P-wpos(uv-vec2(0.,px.y));
   vec3 N=normalize(cross(dot(a,a)<dot(b,b)?a:b,dot(c,c)<dot(d,d)?c:d));
   float R=.55, sr=clamp(R/z*.9,.004,.25), o=0.;
-  for(int i=0;i<18;i++){float k=(float(i)+.5)/18.,th=6.2831*(float(i)*.618034*2.+jit);vec2 s=uv+vec2(cos(th)*res.y/res.x,sin(th))*sr*k;
+  for(int i=0;i<AON;i++){float k=(float(i)+.5)/float(AON),th=6.2831*(float(i)*.618034*2.+jit);vec2 s=uv+vec2(cos(th)*res.y/res.x,sin(th))*sr*k;
     vec3 q=wpos(s)-P;float l=dot(q,q);o+=max(0.,dot(q,N)-.02*z*.15)/(l+.012)*step(l,R*R*2.);}
-  return clamp(1.-o*.085*1.6,0.12,1.);}
+  return clamp(1.-o*1.9/float(AON),0.12,1.);}
 void main(){
   vec2 uv=vUv; float jit=hash(gl_FragCoord.xy);
   vec3 P=wpos(uv); float dz=texture2D(tD,uv).x; vec3 col=texture2D(tC,uv).rgb;
   vec3 rd=normalize((invVP*vec4(uv*2.-1.,1.,1.)).xyz/(invVP*vec4(uv*2.-1.,1.,1.)).w-cam); float dist=length(P-cam);
   bool sky=dz>=.99999;
-  if(!sky&&aoOn>.5)col*=ao(uv,P,jit);
+  // หมอกและเงามุมอับคำนวณไว้แล้วในภาพเล็ก · เลือกจุดที่ลึกใกล้เคียงกัน กันขอบเรือง
+  float zc=min(min(dist,rd.y<0.?-cam.y/rd.y:1e9),75.)/75.; vec4 F4=vec4(0.); float ws=0.,ao1=0.; vec2 fp=1./fres;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 u=uv+vec2(x,y)*fp; vec4 f=texture2D(tF,u); vec2 zz=texture2D(tZ,u).xy; float z2=zz.x; float k=1./(.004+abs(z2-(sky?1.:zc)))*(x==0&&y==0?2.:1.); F4+=f*k; ws+=k; ao1+=zz.y*k;}
+  F4/=ws; if(!sky&&aoOn>.5)col*=ao1/ws;
   float tw=rd.y<0.?-cam.y/rd.y:1e9;
   if(tw<dist&&tw<70.){
     vec3 W=cam+rd*tw; float e=.012+tw*.004; float h0=wh(W.xz);
@@ -53,15 +58,24 @@ void main(){
     wc=mix(wc,(sunCol*ls*.18+vec3(.16,.19,.2)),fo);
     col=mix(col,wc,smoothstep(0.,.02,thick)); dist=tw; P=W;
   }
+  col=col*F4.a+F4.rgb;
+  gl_FragColor=vec4(min(col,vec3(60.)),1.);
+}`;
+// หมอก: ผลลัพธ์ rgb = แสงในหมอก, a = ความโปร่ง
+const FOG = LIT.slice(0, LIT.indexOf('void main')) + `
+void main(){ vec2 uv=vUv; float jit=hash(gl_FragCoord.xy); vec3 P=wpos(uv); float dz=texture2D(tD,uv).x; vec4 q=invVP*vec4(uv*2.-1.,1.,1.); vec3 rd=normalize(q.xyz/q.w-cam);
+  float dist=length(P-cam); bool sky=dz>=.99999; float tw=rd.y<0.?-cam.y/rd.y:1e9; if(tw<dist)dist=tw;
   // หมอก + ลำแสงจากเงาจริง
-  float L=sky?mix(75.,40.,smoothstep(0.,.5,rd.y)):min(dist,75.); const int N=40; float dt=L/float(N),tr=1.; vec3 ins=vec3(0.);
+  float L=sky?mix(75.,40.,smoothstep(0.,.5,rd.y)):min(dist,75.); const int N=FOGN; float dt=L/float(N),tr=1.; vec3 ins=vec3(0.);
   float mu=dot(rd,sun); float g=.72; float ph=.06+(1.-g*g)/(12.566*pow(1.+g*g-2.*g*mu,1.5));
   for(int i=0;i<N;i++){float t=(float(i)+jit)*dt;vec3 p=cam+rd*t;
     float den=.006*exp(-max(p.y,0.)*.045)+.013*exp(-max(p.y,0.)*.9)*smoothstep(4.,22.,t); den*=.55+.9*ns(p.xz*.16+p.y*.2);
     float s=lit(p); vec3 sc=sunCol*s*ph*.9+fogCol; ins+=tr*den*dt*sc; tr*=exp(-den*dt);}
-  col=col*tr+ins;
-  gl_FragColor=vec4(min(col,vec3(60.)),1.);
+  if(OUTZ==1){gl_FragColor=vec4(sky?1.:min(dist,75.)/75.,sky?1.:ao(uv,P,jit),0.,1.);return;}
+  gl_FragColor=vec4(min(ins,vec3(30.)),tr);
 }`;
+// เกลี่ยหมอกในภาพเล็ก (ไม่ข้ามขอบความลึก)
+const SMOOTH = `precision highp float;varying vec2 vUv;uniform sampler2D tF,tZ;uniform vec2 fres;void main(){vec4 s=vec4(0.);float w=0.,z=texture2D(tZ,vUv).x;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 u=vUv+vec2(x,y)/fres;float k=1./(.01+abs(texture2D(tZ,u).x-z));s+=texture2D(tF,u)*k;w+=k;}gl_FragColor=s/w;}`;
 const BLUR = `precision highp float;varying vec2 vUv;uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-10;i<=10;i++){float k=exp(-float(i*i)/38.);vec3 c=texture2D(t,vUv+d*float(i)).rgb;if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*3.,l);c=min(c,vec3(8.));}s+=c*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`;
 const OUT = /* glsl */`precision highp float;varying vec2 vUv;uniform sampler2D tC,tB;uniform vec2 res;uniform float ex;
 vec3 agx(vec3 c){const mat3 M=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);
@@ -76,16 +90,18 @@ void main(){vec2 p=1./res;vec3 c=texture2D(tC,vUv).rgb;
  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.018; gl_FragColor=vec4(c,1.);}`;
 export function makePost(renderer, scene, camera, sun, opt) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(), qc = new THREE.Camera(); quad.frustumCulled = false; qs.add(quad);
-  const sm = (f, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
+  const sm = (f, u, defines = {}) => new THREE.ShaderMaterial({ defines, vertexShader: VS, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
   const U = v => ({ value: v }), H = { type: THREE.HalfFloatType };
-  let A, B, Rf, b1, b2, w, h;
-  const lit = sm(LIT, { tC:U(), tD:U(), tR:U(), tS:U(), invVP:U(new THREE.Matrix4), VP:U(new THREE.Matrix4), V:U(), SM:U(), cam:U(new THREE.Vector3), sun:U(opt.sunDir), sunCol:U(opt.sunCol), fogCol:U(opt.fogCol), res:U(new THREE.Vector2), time:U(0), near:U(0), far:U(0), aoOn:U(1) });
+  let A, B, Rf, b1, b2, F, F2, Z, w, h, frame = 0;
+  const lit = sm(LIT, { tC:U(), tD:U(), tR:U(), tS:U(), invVP:U(new THREE.Matrix4), VP:U(new THREE.Matrix4), V:U(), SM:U(), cam:U(new THREE.Vector3), sun:U(opt.sunDir), sunCol:U(opt.sunCol), fogCol:U(opt.fogCol), res:U(new THREE.Vector2), time:U(0), near:U(0), far:U(0), aoOn:U(1), tF:U(), tZ:U(), fres:U(new THREE.Vector2) }, { AON: opt.q.ao });
+  const fogM = sm(FOG, lit.uniforms, { FOGN: opt.q.fog, AON: 1, OUTZ: 0 }), fogZ = sm(FOG, lit.uniforms, { FOGN: 1, OUTZ: 1, AON: opt.q.ao }), smooth = sm(SMOOTH, lit.uniforms);
   const blur = sm(BLUR, { t:U(), d:U(new THREE.Vector2), th:U(0) }), outM = sm(OUT, { tC:U(), tB:U(), res:U(new THREE.Vector2), ex:U(opt.exposure) });
   const pass = (m, t) => { quad.material = m; renderer.setRenderTarget(t); renderer.render(qs, qc); };
   const mir = new THREE.PerspectiveCamera(), clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.0);
-  function size(W, Hh) { w = W; h = Hh; for (const t of [A, B, Rf, b1, b2]) t?.dispose();
-    A = new THREE.WebGLRenderTarget(w, h, { ...H, samples: 4, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
-    B = new THREE.WebGLRenderTarget(w, h, H); Rf = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { ...H, samples: 2 });
+  function size(W, Hh) { w = W; h = Hh; for (const t of [A, B, Rf, b1, b2, F, F2, Z]) t?.dispose();
+    A = new THREE.WebGLRenderTarget(w, h, { ...H, samples: opt.q.msaa, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
+    B = new THREE.WebGLRenderTarget(w, h, H); Rf = new THREE.WebGLRenderTarget(Math.round(w * opt.q.refl), Math.round(h * opt.q.refl), H);
+    const fw = Math.round(w * opt.q.fogRes), fh = Math.round(h * opt.q.fogRes); F = new THREE.WebGLRenderTarget(fw, fh, H); F2 = F.clone(); Z = new THREE.WebGLRenderTarget(fw, fh, { ...H, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); lit.uniforms.fres.value.set(fw, fh);
     b1 = new THREE.WebGLRenderTarget(w >> 2, h >> 2, H); b2 = b1.clone(); }
   function render(time) {
     camera.updateMatrixWorld();
@@ -96,14 +112,13 @@ export function makePost(renderer, scene, camera, sun, opt) {
     // ภาพสะท้อน = กล้องที่ y กลับด้าน (ใช้แกน y ของกล้องกลับด้วยเพื่อคงทิศสามเหลี่ยม)
     mir.matrixWorld.copy(flip).multiply(camera.matrixWorld).multiply(flip); mir.matrixWorldInverse.copy(mir.matrixWorld).invert();
     opt.beforeReflect?.(); renderer.clippingPlanes = [clip]; renderer.setRenderTarget(Rf); renderer.clear(); renderer.render(scene, mir); renderer.clippingPlanes = []; opt.afterReflect?.();
-    renderer.shadowMap.autoUpdate = false;
     renderer.setRenderTarget(A); renderer.clear(); renderer.render(scene, camera);
     const u = lit.uniforms; u.tC.value = A.texture; u.tD.value = A.depthTexture; u.tR.value = Rf.texture; u.tS.value = sun.shadow.map.texture; u.SM.value = sun.shadow.matrix;
     u.VP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); u.invVP.value.copy(u.VP.value).invert(); u.V.value = camera.matrixWorldInverse; u.cam.value.setFromMatrixPosition(camera.matrixWorld); u.res.value.set(w, h); u.time.value = time;
-    pass(lit, B);
+    pass(fogM, F); pass(fogZ, Z); u.tF.value = F.texture; u.tZ.value = Z.texture; pass(smooth, F2); u.tF.value = F2.texture; pass(lit, B);
     blur.uniforms.t.value = B.texture; blur.uniforms.d.value.set(3 / w, 0); blur.uniforms.th.value = 1.1; pass(blur, b1);
     blur.uniforms.t.value = b1.texture; blur.uniforms.d.value.set(0, 5 / h); blur.uniforms.th.value = 0; pass(blur, b2);
     outM.uniforms.tC.value = B.texture; outM.uniforms.tB.value = b2.texture; outM.uniforms.res.value.set(w, h); pass(outM, null);
   }
-  return { size, render, lit };
+  return { size, render, lit, get w() { return w; } };
 }

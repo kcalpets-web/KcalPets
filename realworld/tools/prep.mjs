@@ -43,6 +43,12 @@ const JOBS = {
   fir: { m: 'fir_sapling_medium', pick: /_[ab]_LOD0/, target: { branches: 9000, branches_dead: 3500, twigs: 60000 }, thin: { twigs: [.3, 1.75] } },
   firLow: { m: 'fir_sapling_medium', pick: /_[ab]_LOD0/, target: { branches: 2500, branches_dead: 600, twigs: 15000 }, thin: { twigs: [.1, 2.7] } },
   fern: { m: 'fern_02' },
+  // รุ่นเบา (bare = ไม่มีภาพในไฟล์ ใช้วัสดุร่วมกับรุ่นเต็ม)
+  firFar: { m: 'fir_sapling_medium', pick: /_[ab]_LOD0/, bare: 1, target: { branches: 500, branches_dead: 100, twigs: 7500 }, thin: { twigs: [.042, 3.6] }, err: .5 },
+  fernLo: { m: 'fern_02', bare: 1, target: 340, err: .5 },
+  grassALo: { m: 'grass_medium_01', pick: /(tall_|mid_b|small_)/, bare: 1, target: 90, thin: { '*': [.45, 1.3] }, err: .5 },
+  grassBLo: { m: 'grass_medium_02', bare: 1, target: 160, thin: { '*': [.5, 1.2] }, err: .5 },
+  rocksLo: { m: 'rock_moss_set_01', bare: 1, target: 1500 },
   rocksA: { m: 'rock_moss_set_01', res: '2k', target: 7000 },
   rocksB: { m: 'rock_moss_set_02', res: '2k', target: 4000 },
   log: { m: 'dead_tree_trunk_02', target: 14000 },
@@ -64,12 +70,13 @@ for (const [name, j] of Object.entries(JOBS)) {
   let rep = [];
   for (const me of root.listMeshes()) for (const p of me.listPrimitives()) {
     const mat = p.getMaterial().getName().replace(j.m + '_', ''), a = tris(p);
-    let isl = ''; if (j.thin?.[mat]) isl = 'islands ' + thin(p, ...j.thin[mat]);
+    let isl = ''; const th = j.thin?.[mat] || j.thin?.['*']; if (th) isl = 'islands ' + thin(p, ...th);
     const t = typeof j.target === 'number' ? j.target : j.target?.[mat];
-    if (t && tris(p) > t) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: t / tris(p), error: mat === 'twigs' ? .05 : .02 });
+    if (t && tris(p) > t) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: t / tris(p), error: j.err || (mat === 'twigs' ? .05 : .02) });
     p.setAttribute('TANGENT', null);
     rep.push(`${mat} ${a}->${tris(p)} ${isl}`);
   }
+  if (j.bare) for (const t of root.listTextures()) t.dispose();
   // รวมช่องโปร่งใสเข้ากับภาพสี · webp
   for (const tx of root.listTextures()) {
     const uri = tx.getURI(), base = uri.split('/').pop().replace(/_1k\.\w+$/, ''), stem = base.replace(/_(diff|nor_gl|arm|rough)$/, '');
@@ -80,7 +87,7 @@ for (const [name, j] of Object.entries(JOBS)) {
     tx.setImage(new Uint8Array(await im.webp({ quality: /nor/.test(base) ? 82 : 80, alphaQuality: 90 }).toBuffer())).setMimeType('image/webp').setURI(base + '.webp');
     if (alpha) for (const m of root.listMaterials()) if (m.getBaseColorTexture() === tx) m.setAlphaMode('MASK').setAlphaCutoff(.4).setDoubleSided(true);
   }
-  await doc.transform(prune(), dedup(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+  await doc.transform(prune({ keepAttributes: !!j.bare }), dedup(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
   await io.write(`${out}/${name}.glb`, doc);
   console.log(name, (fs.statSync(`${out}/${name}.glb`).size / 1e6).toFixed(2) + 'MB', rep.join(' | '));
 }
