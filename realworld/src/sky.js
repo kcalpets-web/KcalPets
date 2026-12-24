@@ -22,7 +22,11 @@ export function makeSky({ scene, sun, sunDir, sunCol, fogCol, post, wetU, time, 
     scene.fog.color.setRGB(sunCol.r * .032 + fogCol.r, sunCol.g * .032 + fogCol.g, sunCol.b * .032 + fogCol.b);
     const u = post.lit.uniforms; u.fogK.value = s.fog * lerp(1, 1.5, r); u.rain.value = r; u.tint.value.set(...mixv(s.tint, [s.tint[0] * .93, s.tint[1] * .99, s.tint[2] * 1.05], r)); post.out.uniforms.ex.value = s.ex * lerp(1, 1.25, r); wetU.value = r;
     ru.uK.value = r; ru.uC.value.setRGB(fogCol.r * 3 + .02, fogCol.g * 3 + .02, fogCol.b * 3 + .025); rain.visible = r > .01; fu.uK.value = s.night * (1 - r); fly.visible = fu.uK.value > .01; }
-  const api = { now, name: 'morning', rain: 0, auto: false,
+  // ตำแหน่งหิ่งห้อยที่กำลังสว่าง (สูตรเดียวกับ vertex shader ด้านบน) ใช้ให้คะแนนภาพ
+  function flies(cam) { const P = fly.geometry.attributes.position, t = fu.uT.value, out = [], md = (a, b) => ((a % b) + b) % b, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }; if (fu.uK.value < .3) return out;
+    for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getY(i), c = P.getZ(i), x = md(a * 26 + Math.sin(t * .5 + b * 40) * .9 - cam.x + 13, 26) - 13, y = md(b * 3.2 + Math.sin(t * .8 + a * 50) * .35 - cam.y + 1.6, 3.2) - 1.6, z = md(c * 26 + Math.cos(t * .4 + a * 60) * .9 - cam.z + 13, 26) - 13;
+      const v = Math.pow(Math.max(0, Math.sin(t * 1.6 + c * 70)), 3) * ss(13, 8, Math.hypot(x, z)) * ss(1, 2, Math.hypot(x, y, z)); if (v > .1) out.push([x + cam.x, y + cam.y - .35, z + cam.z, v]); } return out; }
+  const api = { now, flies, name: 'morning', rain: 0, auto: false,
     set(name, r = 0, instant, d = 5) { const cur = from ? blend(from, to, k) : T[name], cr = now.rain; from = cur; to = T[name]; rFrom = cr; rTo = r; api.name = name; api.rain = r; k = instant ? 1 : 0; dur = d; shT = 0; hold = 0; if (instant) { from = to; rFrom = r; apply(); } },
     // คืน true เมื่อทิศแสงเปลี่ยนพอที่ต้องทำเงาใหม่
     step(dt) { const h = post.h || 800; fu.uS.value = h; if (api.auto && k >= 1 && (hold += dt) > 75) { const i = ORDER.indexOf(api.name); api.set(ORDER[(i + 1) % ORDER.length], Math.random() < .25 ? 1 : 0, false, 30); }

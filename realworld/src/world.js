@@ -6,6 +6,7 @@ export const fbm = (x, y) => noise(x,y)*.55 + noise(x*2.1+7,y*2.1)*.3 + noise(x*
 export const streamX = z => 1.5*Math.sin(z*.15+.4) + .6*Math.sin(z*.37);
 // จุดเด่นในหุบเขา (x, z, รัศมี)
 export const PLACES = [{ n: 'สระในป่า', x: 0, z: -98, r: 15 }, { n: 'ทุ่งแดด', x: -37, z: -128, r: 13 }, { n: 'ต้นไม้ยักษ์', x: 28, z: -122, r: 9 }, { n: 'สวนหินมอส', x: 30, z: -72, r: 11 }];
+export const SHOP = { x: 7, z: 13, r: 4 };
 export const BOUNDS = { x: 58, z0: 24, z1: -162 };
 export const pool = z => Math.exp(-(((z + 98) / 8.5) ** 2));
 export const inPlace = (i, x, z, m = 0) => Math.hypot(x - PLACES[i].x, z - PLACES[i].z) < PLACES[i].r + m;

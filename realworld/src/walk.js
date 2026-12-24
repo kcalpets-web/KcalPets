@@ -4,6 +4,8 @@ const $ = i => document.getElementById(i), clamp = (v, a, b) => Math.min(b, Math
 export function play({ camera, renderer, post, time, solid, cull, shadow, shC, sky, QL, qn, sceneTris }) {
   const p = { x: camera.position.x, z: camera.position.z, y: 0, yaw: .33, pitch: -.1, vx: 0, vz: 0, bob: 0 }, keys = {}, stick = { x: 0, y: 0, id: null }, look = { id: null };
   let scale = 1, w = 0, h = 0;
+  const api = { p, lock: false, tick: null, speed: 1, begin() { $('intro').hidden = true; $('hud').hidden = false; sound(); start(); }, refresh() { last.x = 1e9; }, resize, draw() { cull(); post.render(time.value); }, reshadow() { shC.x = 1e9; },
+    beep(f = 880, d = .07, v = .05) { if (!ac || muted) return; const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } };
   function resize() { const W = innerWidth, H = innerHeight, cap = Math.sqrt(1.35e6 / (W * H)); const d = Math.min(devicePixelRatio, cap, 2) * QL.px * scale;
     w = Math.max(2, Math.round(W * d)); h = Math.max(2, Math.round(H * d)); renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.size(w, h); camera.aspect = W / H; camera.fov = W < H ? 64 : 50; camera.updateProjectionMatrix(); last.x = 1e9; }
   const last = { x: 1e9, z: 0, yaw: 0, pitch: 0 };
@@ -14,7 +16,7 @@ export function play({ camera, renderer, post, time, solid, cull, shadow, shC, s
     else if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; } });
   cv.addEventListener('pointermove', e => {
     if (e.pointerId === stick.id) { let x = (e.clientX - stick.ox) / 52, y = (e.clientY - stick.oy) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = y; knob.style.transform = `translate(${x * 34}px,${y * 34}px)`; }
-    else if (e.pointerId === look.id) { const k = .0042; p.yaw -= (e.clientX - look.x) * k; p.pitch = clamp(p.pitch - (e.clientY - look.y) * k, -1.15, 1.0); look.x = e.clientX; look.y = e.clientY; } });
+    else if (e.pointerId === look.id) { const k = .0042 * camera.fov / 64; p.yaw -= (e.clientX - look.x) * k; p.pitch = clamp(p.pitch - (e.clientY - look.y) * k, -1.15, 1.0); look.x = e.clientX; look.y = e.clientY; } });
   const up = e => { if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; knob.style.transform = ''; pad.classList.remove('on'); } if (e.pointerId === look.id) look.id = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   addEventListener('keydown', e => { keys[e.code] = 1; if (/^Arrow|Space/.test(e.code)) e.preventDefault(); }); addEventListener('keyup', e => { keys[e.code] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
@@ -28,7 +30,7 @@ export function play({ camera, renderer, post, time, solid, cull, shadow, shC, s
   function hit(x, z) { solid.near(x, z, o => { const dx = x - o[0], dz = z - o[1], r = o[2] * .8 + .28, d = Math.hypot(dx, dz); if (d < r) { const k = r / (d || 1e-3); x = o[0] + (dx || 1e-3) * k; z = o[1] + dz * k; } }); return [clamp(x, -BOUNDS.x, BOUNDS.x), clamp(z, BOUNDS.z1, BOUNDS.z0)]; }
   function move(dt) {
     let f = -stick.y + (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = stick.x + (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); if (keys.ArrowLeft) p.yaw += dt * 1.6; if (keys.ArrowRight) p.yaw -= dt * 1.6;
-    const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; } const wade = bank(p.x, p.z) < 0, sp = (wade ? 1.0 : 1.75) * (keys.ShiftLeft ? 1.8 : 1), sy = Math.sin(p.yaw), cy = Math.cos(p.yaw), k = 1 - Math.exp(-dt * 7);
+    if (api.lock) f = s = 0; const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; } const wade = bank(p.x, p.z) < 0, sp = (wade ? 1.0 : 1.75) * api.speed * (keys.ShiftLeft ? 1.8 : 1), sy = Math.sin(p.yaw), cy = Math.cos(p.yaw), k = 1 - Math.exp(-dt * 7);
     p.vx += ((-sy * f + cy * s) * sp - p.vx) * k; p.vz += ((-cy * f - sy * s) * sp - p.vz) * k; let [x, z] = hit(p.x + p.vx * dt, p.z + p.vz * dt); [x, z] = hit(x, z); if (height(x, z) < -.62 && height(x, z) < height(p.x, p.z)) { if (height(x, p.z) >= -.62) z = p.z; else if (height(p.x, z) >= -.62) x = p.x; else { x = p.x; z = p.z; } } // น้ำลึกเดินไม่ได้
     const v = Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; p.bob += v * 3.9; const g = Math.max(height(x, z), -.62); p.y += (g - p.y) * (1 - Math.exp(-dt * 9));
     camera.position.set(x, Math.max(p.y + 1.45 + Math.sin(p.bob) * .022, .5), z); camera.rotation.set(p.pitch + Math.sin(time.value * .7) * .002, p.yaw, Math.sin(p.bob * .5) * .0035, 'YXZ'); }
@@ -38,19 +40,18 @@ export function play({ camera, renderer, post, time, solid, cull, shadow, shC, s
   let run = false, prev = 0, acc = 0, n = 0, warm = 0;
   function frame(t) { if (!run) return; requestAnimationFrame(frame); const raw = (t - prev) / 1000; prev = t; const dt = clamp(raw, 0, .1); time.value += dt; move(dt); camera.updateMatrixWorld(); const moved = sky.step(dt); place();
     if (moved || Math.hypot(p.x - shC.x, p.z - shC.z) > 9) { shadow(); last.x = 1e9; }
-    if (Math.hypot(p.x - last.x, p.z - last.z) > .35 || Math.abs(p.yaw - last.yaw) > .06 || Math.abs(p.pitch - last.pitch) > .12) { last.x = p.x; last.z = p.z; last.yaw = p.yaw; last.pitch = p.pitch; cull(); }
-    post.render(time.value); mix(time.value);
+    if (Math.hypot(p.x - last.x, p.z - last.z) > .35 || Math.abs(p.yaw - last.yaw) > .06 || Math.abs(p.pitch - last.pitch) > .12 || last.x > 1e8) { last.x = p.x; last.z = p.z; last.yaw = p.yaw; last.pitch = p.pitch; cull(); }
+    api.tick?.(dt); post.render(time.value); mix(time.value);
     if (raw < .5) { acc += raw; n++; } if (acc > 1.5) { const fps = n / acc; $('fps').textContent = `${Math.round(fps)} เฟรม/วิ · ${w}×${h}`; acc = n = 0; if (++warm > 1 && fps < 27 && scale > .5) { scale = Math.max(.5, scale * (fps < 16 ? .72 : .86)); warm = 0; resize(); } } }
   const start = () => { if (!run) { run = true; prev = performance.now(); acc = n = 0; requestAnimationFrame(frame); } };
   addEventListener('resize', resize); document.addEventListener('visibilitychange', () => { if (document.hidden) { run = false; ac?.suspend(); } else if ($('intro').hidden) { ac?.resume(); start(); } });
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); run = false; $('err').textContent = 'เครื่องหน่วยความจำไม่พอ ลองเลือก “ประหยัด” แล้วโหลดใหม่'; $('intro').hidden = false; });
   resize(); move(0); p.y = height(p.x, p.z); move(0); camera.updateMatrixWorld(); sky.step(0); shadow(); cull(); post.render(time.value);
-  $('go').disabled = false; $('go').textContent = 'เริ่มเดิน'; $('load').hidden = true;
-  $('go').onclick = () => { $('intro').hidden = true; $('hud').hidden = false; sound(); start(); };
   $('snd').onclick = () => { muted = !muted; $('snd').textContent = muted ? 'เปิดเสียง' : 'ปิดเสียง'; };
   const mark = () => { document.querySelectorAll('#sky [data-t]').forEach(b => b.setAttribute('aria-pressed', !sky.auto && b.dataset.t === sky.name)); $('auto').setAttribute('aria-pressed', sky.auto); $('rain').setAttribute('aria-pressed', !!sky.rain); };
   $('air').onclick = () => { $('sky').hidden = !$('sky').hidden; $('air').setAttribute('aria-expanded', !$('sky').hidden); mark(); };
   document.querySelectorAll('#sky [data-t]').forEach(b => b.onclick = () => { sky.auto = false; sky.set(b.dataset.t, sky.rain); mark(); });
   $('rain').onclick = () => { sky.set(sky.name, sky.rain ? 0 : 1); mark(); }; $('auto').onclick = () => { sky.auto = !sky.auto; mark(); };
   window.__walk = { p, keys, step: move, frame: dt => { time.value += dt; move(dt); camera.updateMatrixWorld(); cull(); }, tris: sceneTris, stats: () => ({ w, h, scale, qn }) };
+  return api;
 }

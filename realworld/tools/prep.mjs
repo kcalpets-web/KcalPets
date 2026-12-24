@@ -60,6 +60,9 @@ const JOBS = {
   flower: { m: 'celandine_01', pick: /_[abe]_/ },
   sticks: { m: 'dry_branches_medium_01', target: 1200 },
   bark: { m: 'bark_debris_01', target: 900 },
+  // ของในเกม + ร้าน (size = ขนาดภาพ)
+  chest: { m: 'treasure_chest', target: 3500, size: 768 }, vase: { m: 'antique_ceramic_vase_01', target: 5000, size: 768 }, cat: { m: 'concrete_cat_statue', target: 5000, size: 768 },
+  table: { m: 'wooden_table_02', size: 512 }, lantern: { m: 'wooden_lantern_01', target: 3000, size: 512 }, barrel: { m: 'wine_barrel_01', target: 2500, size: 512 }, crate: { m: 'wooden_crate_02', target: 2500, size: 512 }, register: { m: 'CashRegister_01', target: 4000, size: 512 },
 };
 const only = process.env.ONLY?.split(',');
 for (const [name, j] of Object.entries(JOBS)) {
@@ -83,7 +86,7 @@ for (const [name, j] of Object.entries(JOBS)) {
     let src = `${dir}/${uri}`; if (j.res) src = `${dir}/textures/${base}_${j.res}.jpg`;
     let im = sharp(src); const al = `${dir}/textures/${stem}_alpha_1k.png`; let alpha = false;
     if (/_diff$/.test(base) && fs.existsSync(al)) { im = await cutout(src, al); alpha = true; }
-    if (/_(arm|rough)$/.test(base)) im = im.resize(512);
+    if (/_(arm|rough)$/.test(base)) im = im.resize(j.size ? 256 : 512); else if (j.size) im = im.resize(j.size);
     tx.setImage(new Uint8Array(await im.webp({ quality: /nor/.test(base) ? 82 : 80, alphaQuality: 90 }).toBuffer())).setMimeType('image/webp').setURI(base + '.webp');
     if (alpha) for (const m of root.listMaterials()) if (m.getBaseColorTexture() === tx) m.setAlphaMode('MASK').setAlphaCutoff(.4).setDoubleSided(true);
   }
@@ -92,7 +95,7 @@ for (const [name, j] of Object.entries(JOBS)) {
   console.log(name, (fs.statSync(`${out}/${name}.glb`).size / 1e6).toFixed(2) + 'MB', rep.join(' | '));
 }
 if (!only || only.includes('tex')) {
-  for (const t of ['forrest_ground_01', 'forest_leaves_03', 'ganges_river_pebbles', 'bark_brown_02']) for (const k of ['diff', 'nor_gl', 'arm']) {
+  for (const t of ['forrest_ground_01', 'forest_leaves_03', 'ganges_river_pebbles', 'bark_brown_02', 'weathered_brown_planks']) for (const k of ['diff', 'nor_gl', 'arm']) {
     let im = sharp(`${raw}/t/${t}_${k}.jpg`); if (k === 'arm') im = im.resize(512);
     await im.webp({ quality: 80 }).toFile(`${out}/${t}_${k}.webp`);
   }
