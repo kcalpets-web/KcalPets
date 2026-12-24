@@ -4,7 +4,7 @@ const $ = i => document.getElementById(i), clamp = (v, a, b) => Math.min(b, Math
 export function play({ camera, renderer, post, time, solid, cull, shadow, shC, sky, QL, qn, sceneTris }) {
   const p = { x: camera.position.x, z: camera.position.z, y: 0, yaw: .33, pitch: -.1, vx: 0, vz: 0, bob: 0 }, keys = {}, stick = { x: 0, y: 0, id: null }, look = { id: null };
   let scale = 1, w = 0, h = 0;
-  const api = { p, lock: false, tick: null, speed: 1, begin(e) { if (e?.pointerType === 'mouse') { mouseMode(); grab(); } $('intro').hidden = true; $('hud').hidden = false; sound(); start(); }, refresh() { last.x = 1e9; }, resize, draw() { cull(); post.render(time.value); }, reshadow() { shC.x = 1e9; }, grab: () => api.mouse && grab(), free() { if (document.pointerLockElement) document.exitPointerLock(); hint(); }, mouse: false, get locked() { return document.pointerLockElement === cv; },
+  const api = { p, lock: false, tick: null, speed: 1, begin(e) { if (e?.pointerType === 'mouse') { mouseMode(); grab(); } $('intro').hidden = true; $('hud').hidden = false; api.lock = false; sound(); ac?.resume(); start(); hint(); }, refresh() { last.x = 1e9; }, resize, draw() { cull(); post.render(time.value); }, reshadow() { shC.x = 1e9; }, grab: () => api.mouse && grab(), free() { if (document.pointerLockElement) document.exitPointerLock(); hint(); }, stop() { run = false; ac?.suspend(); for (const k in keys) keys[k] = 0; }, go() { ac?.resume(); start(); }, get running() { return run; }, mouse: false, get locked() { return document.pointerLockElement === cv; },
     beep(f = 880, d = .07, v = .05) { if (!ac || muted) return; const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } };
   function resize() { const W = innerWidth, H = innerHeight, cap = Math.sqrt(1.35e6 / (W * H)); const d = Math.min(devicePixelRatio, cap, 2) * QL.px * scale;
     w = Math.max(2, Math.round(W * d)); h = Math.max(2, Math.round(H * d)); renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.size(w, h); camera.aspect = W / H; camera.fov = W < H ? 64 : 50; camera.updateProjectionMatrix(); last.x = 1e9; }
@@ -19,7 +19,7 @@ export function play({ camera, renderer, post, time, solid, cull, shadow, shC, s
   const mouseMode = () => { if (!api.mouse) { api.mouse = true; document.body.classList.add('mouse'); } };
   const refused = () => { if (!everLocked && !hover) { hover = true; } hint(); };
   function grab() { if (hover || api.lock || api.locked) return; try { const r = cv.requestPointerLock?.(); if (r?.catch) r.catch(refused); else if (!cv.requestPointerLock) refused(); } catch { refused(); } }
-  document.addEventListener('pointerlockchange', () => { if (api.locked) { everLocked = true; if (api.lock) document.exitPointerLock(); } hint(); }); document.addEventListener('pointerlockerror', refused);
+  document.addEventListener('pointerlockchange', () => { if (api.locked) { everLocked = true; if (api.lock) document.exitPointerLock(); } else if (!api.lock && $('intro').hidden) api.onfree?.(); hint(); }); document.addEventListener('pointerlockerror', refused);
   document.addEventListener('mousemove', e => { if (api.lock || !$('intro').hidden) return; if (api.locked) { if (Math.abs(e.movementX) < 300 && Math.abs(e.movementY) < 300) turn(e.movementX, e.movementY, .0023); }
     else if (hover && e.target === cv && look.id === null) { turn(e.movementX, e.movementY, .0034); const m = .1, x = e.clientX / innerWidth, y = e.clientY / innerHeight; edge = [x < m ? x / m - 1 : x > 1 - m ? (x - 1 + m) / m : 0, y < m ? y / m - 1 : y > 1 - m ? (y - 1 + m) / m : 0]; } else edge = [0, 0]; });
   document.documentElement.addEventListener('mouseleave', () => { edge = [0, 0]; });
@@ -56,11 +56,10 @@ export function play({ camera, renderer, post, time, solid, cull, shadow, shC, s
     api.tick?.(dt); post.render(time.value); mix(time.value);
     if (raw < .5) { acc += raw; n++; } if (acc > 1.5) { const fps = n / acc; $('fps').textContent = `${Math.round(fps)} เฟรม/วิ · ${w}×${h}`; acc = n = 0; if (++warm > 1 && fps < 27 && scale > .5) { scale = Math.max(.5, scale * (fps < 16 ? .72 : .86)); warm = 0; resize(); } } }
   const start = () => { if (!run) { run = true; prev = performance.now(); acc = n = 0; requestAnimationFrame(frame); } };
-  addEventListener('resize', resize); document.addEventListener('visibilitychange', () => { if (document.hidden) { run = false; ac?.suspend(); } else if ($('intro').hidden) { ac?.resume(); start(); } });
+  addEventListener('resize', () => { resize(); if (!run && $('intro').hidden) api.draw(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { run = false; ac?.suspend(); api.onhide?.(); } else if ($('intro').hidden && $('menu').hidden) { ac?.resume(); start(); } });
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); run = false; $('err').textContent = 'เครื่องหน่วยความจำไม่พอ ลองเลือก “ประหยัด” แล้วโหลดใหม่'; $('intro').hidden = false; });
   resize(); move(0); p.y = height(p.x, p.z); move(0); camera.updateMatrixWorld(); sky.step(0); shadow(); cull(); post.render(time.value);
   $('snd').onclick = () => { muted = !muted; $('snd').textContent = muted ? 'เปิดเสียง' : 'ปิดเสียง'; };
-  $('opt').onclick = () => { $('menu').hidden = !$('menu').hidden; $('opt').setAttribute('aria-expanded', !$('menu').hidden); };
   window.__walk = { p, keys, step: move, frame: dt => { time.value += dt; move(dt); camera.updateMatrixWorld(); cull(); }, tris: sceneTris, stats: () => ({ w, h, scale, qn }) };
   return api;
 }

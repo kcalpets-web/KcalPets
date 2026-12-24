@@ -36,7 +36,7 @@ export function startGame({ THREE, camera, renderer, sky, solid, props, walk }) 
   function frameBox() { const W = innerWidth, H = innerHeight, w = Math.min(W * .88, H * .62 * 4 / 3), h = w * 3 / 4; return { w, h, W, H }; }
   let fov0 = 64; function zoom() { camera.fov = 2 * Math.atan(Math.tan(fov0 * Math.PI / 360) / +$('zoom').value) * 180 / Math.PI; camera.updateProjectionMatrix(); walk.refresh(); }
   function layout() { if (!cam) return; const f = frameBox(); $('frame').style.width = f.w + 'px'; $('frame').style.height = f.h + 'px'; fov0 = f.W < f.H ? 64 : 50; zoom(); }
-  function camOn() { cam = true; $('cam').hidden = false; $('zoom').hidden = !S.up.lens; $('zoom').value = 1; $('game').hidden = $('hud').hidden = true; $('menu').hidden = true; layout(); acts(); }
+  function camOn() { cam = true; $('cam').hidden = false; $('zoom').hidden = !S.up.lens; $('zoom').value = 1; $('game').hidden = $('hud').hidden = true; layout(); acts(); }
   function camOff() { cam = false; $('cam').hidden = $('zoom').hidden = true; $('game').hidden = $('hud').hidden = false; camera.fov = fov0; camera.updateProjectionMatrix(); walk.refresh(); acts(); }
   addEventListener('resize', () => setTimeout(layout)); $('zoom').oninput = zoom;
   // มองเห็นแค่ไหน 0-1: ต้นไม้ใหญ่กับเนินดินบังได้
@@ -47,7 +47,7 @@ export function startGame({ THREE, camera, renderer, sky, solid, props, walk }) 
   function shoot() { if (S.photos.length >= 12) { toast('อัลบั้มเต็ม 12 ภาพ นำไปขายที่ร้านก่อน'); return; } walk.draw(); const f = frameBox(), c = document.createElement('canvas'), src = renderer.domElement, k = src.width / f.W; c.width = 400; c.height = 300; c.getContext('2d').drawImage(src, (f.W - f.w) / 2 * k, (f.H - f.h) / 2 * k, f.w * k, f.h * k, 0, 0, 400, 300);
     const b = rate(); S.photos.push({ ...b, time: R.phase(S.t), rain: !!S.rain, img: c.toDataURL('image/jpeg', .78) }); $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on'); walk.beep(1800, .03, .05); persist(); hud(); toast(b.id ? `${R.SUBJECTS[b.id].n} ${star(R.stars(b.sc))}` : 'ภาพป่าทั่วไป ลองให้มีสิ่งเด่นอยู่กลางกรอบ'); }
   // ---------- ร้าน ----------
-  function open(t) { tab = t; walk.lock = true; $('sheet').hidden = false; $('game').hidden = $('hud').hidden = true; deal = null; $('menu').hidden = true; walk.free(); draw(); acts(); }
+  function open(t) { tab = t; walk.lock = true; $('sheet').hidden = false; $('game').hidden = $('hud').hidden = true; deal = null; walk.free(); draw(); acts(); }
   function close() { if (deal) { deal = null; draw(); return; } $('sheet').hidden = true; $('game').hidden = $('hud').hidden = false; walk.lock = false; walk.grab(); hud(); acts(); }
   $('back').onclick = close;
   function draw() { $('scoin').textContent = `${S.coins} เหรียญ`; $('stitle').textContent = deal ? R.JOBS[deal].who : 'ร้านป้าจัน'; const T = $('tabs'), B = $('sbody'); T.replaceChildren(); T.hidden = !!deal; T.style.display = deal ? 'none' : '';
@@ -80,11 +80,19 @@ export function startGame({ THREE, camera, renderer, sky, solid, props, walk }) 
       let nr = D < 4 ? 'shop' : null; if (a?.s === 'active' && a.item) { const o = props[a.item], q = Math.hypot(o.position.x - p.x, o.position.z - p.z); if (o.visible && q < 2.2) nr = 'item'; else if (S.up.detector && o.visible && q < 18 && (beepT -= .15) <= 0) { beepT = .15 + q * .085; walk.beep(700 + (18 - q) * 40, .05, .045); } } if (nr !== near) { near = nr; acts(); } }
     if ((saveT += dt) > 20) { saveT = 0; persist(); } };
   // ---------- เลือกอาชีพ ----------
-  function begin(r, fresh, e) { S = (!fresh && R.load(r)) || R.newSave(r); if (S.pos && !fresh) { [p.x, p.z] = S.pos; } hr = -1; skyTo(true); world(); hud(); clockTick(0); $('game').hidden = false; walk.begin(e); acts(); persist(); if (!S.play) toast(r === 'hunter' ? 'มีจดหมายจ้างงานรออยู่ที่ร้านป้าจัน ตามลูกศรไปได้เลย' : 'ร้านป้าจันรับซื้อภาพ และมีงานจ้างรออยู่ กดกล้องเพื่อเริ่มถ่าย', 6500); }
-  $('load').hidden = true; $('roles').replaceChildren(...Object.entries(R.ROLES).map(([r, o]) => { const s = R.load(r); return el('button', { class: 'role', id: 'role-' + r, onclick: e => begin(r, false, e) }, el('b', {}, (s ? 'เล่นต่อ: ' : '') + o.n), el('small', {}, s ? `${s.coins} เหรียญ · งานเสร็จ ${Object.values(s.jobs).filter(j => j.s === 'done').length} จาก 3` : o.d)); }));
+  function begin(r, fresh, e) { S = (!fresh && R.load(r)) || R.newSave(r); if (S.pos && !fresh) [p.x, p.z] = S.pos; else { p.x = P0.x; p.z = P0.z; p.yaw = P0.yaw; p.pitch = P0.pitch; } p.vx = p.vz = 0; p.y = height(p.x, p.z); hr = -1; skyTo(true); world(); hud(); clockTick(0); $('game').hidden = false; walk.begin(e); acts(); persist(); if (!S.play) toast(r === 'hunter' ? 'มีจดหมายจ้างงานรออยู่ที่ร้านป้าจัน ตามลูกศรไปได้เลย' : 'ร้านป้าจันรับซื้อภาพ และมีงานจ้างรออยู่ กดกล้องเพื่อเริ่มถ่าย', 6500); }
+  const P0 = { ...p }; $('load').hidden = true;
+  function roles() { $('roles').replaceChildren(...Object.entries(R.ROLES).map(([r, o]) => { const s = R.load(r); return el('button', { class: 'role', id: 'role-' + r, onclick: e => begin(r, false, e) }, el('b', {}, (s ? 'เล่นต่อ: ' : '') + o.n), el('small', {}, s ? `${s.coins} เหรียญ · งานเสร็จ ${Object.values(s.jobs).filter(j => j.s === 'done').length} จาก 3` : o.d)); })); }
+  // ---------- เมนูหยุดเกม: ภาพ เสียง เวลาในเกมหยุดหมด ----------
+  let pausedAt = 0; const HI = new URLSearchParams(location.search).get('q') || (() => { try { return localStorage.getItem('realworld_q'); } catch {} })();
+  function pause() { if (!S || !$('menu').hidden) return; pausedAt = performance.now(); walk.lock = true; walk.stop(); walk.free(); $('minfo').textContent = `${R.ROLES[S.role].n} · วันที่ ${S.day} ${R.clock(S.t)} · ${S.coins} เหรียญ`; $('menu').hidden = false; persist(); }
+  function resume() { $('menu').hidden = true; walk.lock = !$('sheet').hidden; walk.go(); walk.grab(); }
+  function home() { if (cam) camOff(); persist(); if (!$('sheet').hidden) close(); S = null; near = null; $('menu').hidden = $('game').hidden = $('hud').hidden = $('pin').hidden = true; $('acts').replaceChildren(); walk.lock = true; walk.free(); $('intro').hidden = false; roles(); }
+  walk.onfree = pause; walk.onhide = pause; $('opt').onclick = pause; $('resume').onclick = resume; $('home').onclick = home;
+  $('gfx').textContent = HI === 'lo' ? 'เปลี่ยนเป็นภาพสวย (โหลดใหม่)' : 'เปลี่ยนเป็นภาพประหยัด (โหลดใหม่)'; $('gfx').onclick = () => { persist(); try { localStorage.setItem('realworld_q', HI === 'lo' ? 'hi' : 'lo'); } catch {} location.reload(); };
   // ---------- ปุ่มลัดบนคอม ----------
-  walk.click = () => { if (cam) shoot(); };
-  addEventListener('keydown', e => { if (!S || e.repeat || e.ctrlKey || e.metaKey) return; if (!$('sheet').hidden) { if (e.code === 'Escape') close(); return; } const k = { KeyE: 'E', KeyQ: 'Q', KeyC: 'C' }[e.code]; if (k) $('acts').querySelector(`[data-k=${k}]`)?.click(); });
+  roles(); walk.click = () => { if (cam) shoot(); };
+  addEventListener('keydown', e => { if (!S || e.repeat || e.ctrlKey || e.metaKey) return; if (!$('menu').hidden) { if ((e.code === 'Escape' || e.code === 'KeyP') && performance.now() - pausedAt > 300) resume(); return; } if (!$('sheet').hidden) { if (e.code === 'Escape') close(); return; } if (e.code === 'Escape' || e.code === 'KeyP') return pause(); const k = { KeyE: 'E', KeyQ: 'Q', KeyC: 'C' }[e.code]; if (k) $('acts').querySelector(`[data-k=${k}]`)?.click(); });
   addEventListener('wheel', e => { if (cam && S.up.lens) { $('zoom').value = +$('zoom').value - Math.sign(e.deltaY) * .2; zoom(); } }, { passive: true });
   window.__game = { setTime(n, rain = 0) { S.t = (R.PHASES[n][0] + 1) % 24; S.rain = rain; S.wx = 20; hr = Math.floor(S.t); skyTo(true); clockTick(0); },  get S() { return S; }, SPOTS, at, rate, world, walk, shop: () => open('jobs'), begin };
 }
