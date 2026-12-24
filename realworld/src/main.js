@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { RGBELoader } from '../lib/addons/RGBELoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
-import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, SHOP } from './world.js';
+import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids } from './world.js';
 import { makeSky } from './sky.js';
 import { makePost } from './post.js';
 const Q = new URLSearchParams(location.search), A = 'assets/', $ = i => document.getElementById(i);
@@ -150,25 +150,6 @@ function trunkGeo(seed) {
     const bx = Math.sin(y * .13 + seed) * .22 - Math.sin(seed) * .22; P.setXYZ(i, Math.cos(a) * r + bx, y, Math.sin(a) * r); U.setXY(i, U.getX(i) * 2, y * .62); }
   g.computeVertexNormals(); return g;
 }
-// ของชิ้นเดียว (ไม่ทำซ้ำ): คืน Group ที่ฐานอยู่ y=0
-async function prop(n) { const g = await gl.loadAsync(A + n + '.glb'), o = g.scene, w = new THREE.Group(); o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V3()); o.position.set(-c.x, -b.min.y, -c.z); w.add(o); o.traverse(m => { if (m.isMesh) { m.castShadow = !m.material.transparent; m.receiveShadow = true; if (m.material.transparent) m.material.depthWrite = false; } }); return w; }
-async function buildProps(solid) {
-  const [chest, vase, cat, table, lantern, barrel, crate, register, wood] = await Promise.all([...['chest', 'vase', 'cat', 'table', 'lantern', 'barrel', 'crate', 'register'].map(prop), set3('weathered_brown_planks')].map(step));
-  // ร้าน: เพิงไม้ โต๊ะ ตะเกียง ถัง
-  const shop = new THREE.Group(), G = height(SHOP.x, SHOP.z), put1 = (o, x, z, y = 0, ry = 0, s = 1) => { o.position.set(SHOP.x + x, height(SHOP.x + x, SHOP.z + z) + y, SHOP.z + z); o.rotation.y = ry; o.scale.setScalar(s); shop.add(o); return o; };
-  const wm = new THREE.MeshStandardMaterial({ map: wood.d, normalMap: wood.n, roughnessMap: wood.a, color: 0xb8a894 }), plank = (w, h, d, x, y, z, rx = 0, u = 0) => { const g = new THREE.BoxGeometry(w, h, d), U = g.attributes.uv, L = Math.max(w, h, d); for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * (w > d && w >= h ? L : .22) * .6 + u, U.getY(i) * (h === L ? L : .22) * .6 + u * 1.7); const m = new THREE.Mesh(g, wm); m.position.set(SHOP.x + x, G + y, SHOP.z + z); m.rotation.x = rx; m.castShadow = m.receiveShadow = true; shop.add(m); };
-  for (const [x, z, h] of [[-1.9, -1.0, 2.75], [1.9, -1.0, 2.75], [-1.9, 1.4, 2.35], [1.9, 1.4, 2.35]]) plank(.12, h + 1.2, .12, x, h / 2 - .6, z, 0, x + z);
-  for (let i = 0; i < 15; i++) plank(4.6 + (i % 3) * .07, .035, .215, (i % 2) * .05, 2.83 - i * .0345, -1.42 + i * .212, .16, i * .37); // หลังคาลาด
-  for (let i = 0; i < 9; i++) plank(3.9, .2, .03, 0, .15 + i * .235, 1.42, 0, i * .53); // ผนังหลัง
-  plank(3.9, .1, .1, 0, 2.62, -1.0, 0, 3);
-  put1(table, -.62, -.35); const t2 = table.clone(); put1(t2, .52, -.35); put1(register, .85, -.3, .8, Math.PI, .72); put1(barrel, 2.5, -.7); put1(crate, -2.6, .5, 0, .2); put1(lantern, -.95, -.35, .8, .5);
-  const glow = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 8), new THREE.MeshBasicMaterial({ color: 0 })); glow.position.copy(lantern.position); glow.position.y += .16; shop.add(glow); scene.add(shop);
-  const lamp = new THREE.PointLight(0xffa04a, 0, 9, 1.6); lamp.position.copy(glow.position); lamp.position.y += .35; lamp.position.z -= .1; scene.add(lamp);
-  solid.push([SHOP.x - .7, SHOP.z - .3, .85], [SHOP.x + .6, SHOP.z - .3, .85], [SHOP.x + 2.5, SHOP.z - .7, .45], [SHOP.x - 2.6, SHOP.z + .5, .6], [SHOP.x, SHOP.z + 1.2, 1], [SHOP.x - 1.5, SHOP.z + 1.3, .6], [SHOP.x + 1.5, SHOP.z + 1.3, .6]);
-  cat.traverse(m => { if (m.isMesh) { m.material.emissiveMap = m.material.map; m.material.emissive.setRGB(0, 0, 0); m.castShadow = false; } });
-  for (const o of [chest, vase, cat]) { o.visible = false; scene.add(o); }
-  return { chest, vase, cat, glow, lamp, shop, wood: wm };
-}
 async function build() {
   const [sky, leaf, moss, peb, bk, fir, firLow, fern, rA, rB, log, stump, roots, gA, gB, shrub, flower, sticks, bark, firFar, fernLo, gALo, gBLo, rALo] = await Promise.all([
     new RGBELoader().loadAsync(A + 'sky.hdr'), set3('forest_leaves_03'), set3('forrest_ground_01'), set3('ganges_river_pebbles'), set3('bark_brown_02'),
@@ -207,7 +188,7 @@ async function build() {
   placed.forEach(p => trees.push(p)); for (let i = 0, n = 0; i < 4000 && n < 105; i++) { const x = (r() - .5) * 100, z = 22 - r() * 92; if (bank(x, z) < 1.8 || (Math.hypot(x - 1, z - 5) < 6)) continue; if (trees.some(t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); n++; }
   { const q = rng(91), tg = makeSolids(); tg.push(...trees); const hero = trees.length; for (let i = 0, n = 0; i < 9000 && n < 560; i++) { const x = (q() - .5) * 190, z = 66 - q() * 272; if ((z > -72 && z < 24 && Math.abs(x) < 51) || bank(x, z) < 1.8 || inPlace(1, x, z, 1) || inPlace(2, x, z) || (inPlace(3, x, z) && q() < .8) || solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] + .5) || tg.near(x, z, t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); tg.push([x, z]); n++; } }
   const tv = [0, 1, 2, 3].map(() => []), crowns = [];
-  trees.forEach(([x, z], i) => { const s = .75 + r() * .55, o = { ...at(x, z), s, ry: r() * 6.3, rz: (r() - .5) * .05, v: i, c: col(.1, .1, .3) }; const crown = { x, z, y: o.y + (7 + r() * 5) * s, s: s * (1.7 + r() * .6), ry: r() * 6.3, v: i, c: col(.15, .1, .25) }; if (Math.hypot(x - SHOP.x, z - SHOP.z) < 5) return; // เว้นที่ให้ร้าน
+  trees.forEach(([x, z], i) => { const s = .75 + r() * .55, o = { ...at(x, z), s, ry: r() * 6.3, rz: (r() - .5) * .05, v: i, c: col(.1, .1, .3) }; const crown = { x, z, y: o.y + (7 + r() * 5) * s, s: s * (1.7 + r() * .6), ry: r() * 6.3, v: i, c: col(.15, .1, .25) };
     tv[i % 4].push(o); solid.push([x, z, s * .75, 1]);
     crowns.push(crown); });
   tv.forEach((l, i) => scatter({ parts: [{ g: trunkGeo(i * 1.7 + .4), m: bm, x: new THREE.Matrix4() }], size: V3(1, 24, 1) }, l)); spread(firLow, crowns, { lo: firFar, loAt: 16 });
@@ -223,8 +204,8 @@ async function build() {
   // เฟิร์น พุ่ม หญ้า เศษไม้ — แน่นใกล้กล้องและริมน้ำ
   // dens(b,x,z) = จำนวนต่อตารางเมตร ตามระยะจากน้ำ
   const field = (dens, max, m, fn, W0 = 62) => { const o = [], q = rng(Math.floor(max * 131) + 7); for (let cz = 30; cz > -172; cz -= 2) for (let cx = -W0; cx < W0; cx += 2) { const b0 = bank(cx + 1, cz - 1), D = dens(b0, cx + 1, cz - 1) * 4; let n = Math.floor(D) + (q() < D % 1 ? 1 : 0);
-      while (n-- > 0) { const x = cx + q() * 2, z = cz - q() * 2, b = bank(x, z); if (b < .15 || !free(x, z, m) || Math.hypot(x - SHOP.x, z - SHOP.z) < 3 || Math.hypot(x - camera.position.x, z - camera.position.z) < .9) continue; const e = fn(x, z, b, q); if (e) o.push({ x, z, y: height(x, z) - .02, ry: q() * 6.3, v: Math.floor(q() * 97), ...e }); } } return o; };
-  const props = await buildProps(solid);
+      while (n-- > 0) { const x = cx + q() * 2, z = cz - q() * 2, b = bank(x, z); if (b < .15 || !free(x, z, m) || Math.hypot(x - camera.position.x, z - camera.position.z) < .9) continue; const e = fn(x, z, b, q); if (e) o.push({ x, z, y: height(x, z) - .02, ry: q() * 6.3, v: Math.floor(q() * 97), ...e }); } } return o; };
+  const wood = new THREE.MeshStandardMaterial({ map: bk.d, normalMap: bk.n, roughness: .95 }); // กิ่งไม้ในเรื่อง
   const tone = (q, h, g, l) => new THREE.Color(1 + (q() - .5) * h, 1 + (q() - .5) * g, 1 + (q() - .5) * l), mead = (x, z) => inPlace(1, x, z) ? 1 : 0, rest = () => new Promise(r => setTimeout(r));
   spread(fern, field((b, x, z) => mead(x, z) ? .03 : .16 + .95 * Math.exp(-b * .16), 1, .1, (x, z, b, q) => fbm(x * .3 + 4, z * .3) > .38 && { s: .65 + q() * .75, ...slopeRot(x, z), c: tone(q, .25, .12, .3) }), { lo: fernLo, loAt: 4.5, far: 32 }); await rest();
   spread(gA, field((b, x, z) => mead(x, z) ? 34 : .8 + 56 * Math.exp(-b * .45), 2, 0, (x, z, b, q) => (mead(x, z) || fbm(x * .6, z * .6 + 5) > .34) && { s: .9 + q() * 1.1, c: tone(q, .3, .1, .4) }), { cast: false, reflect: false, lo: gALo, loAt: 2.8, far: 15 }); await rest();
@@ -235,11 +216,11 @@ async function build() {
   spread(bark, field(b => .05 + .25 * Math.exp(-b * .3), 7, 0, (x, z, b, q) => ({ s: .5 + q() * .6, c: new THREE.Color(.7, .65, .6) })), { reflect: false, far: 12 });
   // แสงแดด
   const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.setScalar(QL.shadow); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 5, far: 150 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3; scene.add(sun, sun.target);
-  return { sun, solid, props };
+  return { sun, solid, wood };
 }
 camera.position.set(streamX(5) + 1.35, 1.35, 5.2);
 scene.fog = new THREE.FogExp2(new THREE.Color(.62, .58, .48), 0);
-const { sun, solid, props } = await build();
+const { sun, solid, wood } = await build();
 renderer.shadowMap.autoUpdate = false; const tiny = new THREE.WebGLRenderTarget(8, 8), tinyCam = new THREE.PerspectiveCamera(1, 1, .1, .2); tinyCam.position.y = -500; tinyCam.updateMatrixWorld();
 // ทำเงาใหม่รอบผู้เล่น (เรียกเมื่อเดินไกลหรือดวงอาทิตย์ขยับ) แล้วต้อง cull() ใหม่
 const shC = { x: 1e9, z: 0 };
@@ -258,5 +239,5 @@ function shot(w, h, look = [streamX(-7) + .2, .7, -7], pos, fov) {
 }
 const sceneTris = () => { let n = 0; scene.traverse(o => { if (o.isMesh) n += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3 * (o.count ?? 1) * o.visible; }); return Math.round(n); };
 window.__rw = { groups, shot, camera, scene, renderer, post, height, streamX, solid, cull, shadow, sky, qn };
-if (!Q.has('still')) { const [{ play }, { startGame }, { makeFox }] = await Promise.all([import('./walk.js'), import('./game.js'), import('./fox.js')]); const walk = play({ camera, renderer, post, time, solid, cull, shadow, shC, sky, QL, qn, sceneTris }); const fox = makeFox({ scene, camera, sky, solid, props, walk, post, time }); startGame({ THREE, camera, renderer, sky, solid, props, walk, fox }); }
+if (!Q.has('still')) { const [{ play }, { startGame }, { makeFox }] = await Promise.all([import('./walk.js'), import('./game.js'), import('./fox.js')]); const walk = play({ camera, renderer, post, time, solid, cull, shadow, shC, sky, QL, qn, sceneTris }); const fox = makeFox({ scene, camera, sky, solid, wood, walk, post, time }); startGame({ walk, fox }); }
 window.__ready = true;
