@@ -79,7 +79,7 @@ void main(){ vec2 uv=vUv; float jit=hash(gl_FragCoord.xy); vec3 P=wpos(uv); floa
 // เกลี่ยหมอกในภาพเล็ก (ไม่ข้ามขอบความลึก)
 const SMOOTH = `precision highp float;varying vec2 vUv;uniform sampler2D tF,tZ;uniform vec2 fres;void main(){vec4 s=vec4(0.);float w=0.,z=texture2D(tZ,vUv).x;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 u=vUv+vec2(x,y)/fres;float k=1./(.01+abs(texture2D(tZ,u).x-z));s+=texture2D(tF,u)*k;w+=k;}gl_FragColor=s/w;}`;
 const BLUR = `precision highp float;varying vec2 vUv;uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-10;i<=10;i++){float k=exp(-float(i*i)/38.);vec3 c=texture2D(t,vUv+d*float(i)).rgb;if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*3.,l);c=min(c,vec3(8.));}s+=c*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`;
-const OUT = /* glsl */`precision highp float;varying vec2 vUv;uniform sampler2D tC,tB;uniform vec2 res;uniform float ex,sh;
+const OUT = /* glsl */`precision highp float;varying vec2 vUv;uniform sampler2D tC,tB;uniform vec2 res;uniform float ex,sh,sn,dk;
 vec3 agx(vec3 c){const mat3 M=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);
  c=M*c;c=clamp((log2(max(c,1e-10))+12.47393)/(4.026069+12.47393),0.,1.);vec3 x=c,x2=x*x,x4=x2*x2;
  c=15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+.4298*x2+.1191*x-.00232;
@@ -88,7 +88,7 @@ vec3 agx(vec3 c){const mat3 M=mat3(.842479062253094,.0423282422610123,.042375654
 void main(){vec2 p=1./res;vec3 c=texture2D(tC,vUv).rgb;
  vec3 b=(texture2D(tC,vUv+vec2(p.x,0.)).rgb+texture2D(tC,vUv-vec2(p.x,0.)).rgb+texture2D(tC,vUv+vec2(0.,p.y)).rgb+texture2D(tC,vUv-vec2(0.,p.y)).rgb)*.25;
  c=max(c+clamp((c-b)*sh,-.35*c,.5*c),0.);
- c+=texture2D(tB,vUv).rgb*.16; vec2 q=vUv-.5;c*=1.-dot(q,q)*.75; c=agx(c*ex);
+ c+=texture2D(tB,vUv).rgb*.16; vec2 q=vUv-.5;c*=1.-dot(q,q)*.75; float gy=dot(c,vec3(.3,.6,.1)); c=mix(c,mix(vec3(gy)*vec3(.72,.9,1.12),c,.25),sn)*(1.-sn*(.25+dot(q,q)*1.1))*(1.-dk); c=agx(c*ex);
  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.018; gl_FragColor=vec4(c,1.);}`;
 // TAA: เฉลี่ยกับเฟรมก่อน (ตามตำแหน่งจริงในโลก) กันหญ้า/ใบไม้กระพริบ · ของเก่าที่ไม่เข้ากับเพื่อนบ้านรอบจุดถูกตัดทิ้ง กันภาพซ้อน
 const TAA = /* glsl */`precision highp float;varying vec2 vUv;uniform sampler2D tC,tH,tD;uniform mat4 inv,prev;uniform vec2 res;uniform float reset;
@@ -110,9 +110,9 @@ export function makePost(renderer, scene, camera, sun, opt) {
   let A, B, Rf, b1, b2, F, F2, Z, w, h, frame = 0;
   const lit = sm(LIT, { tC:U(), tD:U(), tR:U(), tS:U(), invVP:U(new THREE.Matrix4), VP:U(new THREE.Matrix4), V:U(), SM:U(), cam:U(new THREE.Vector3), sun:U(opt.sunDir), sunCol:U(opt.sunCol), fogCol:U(opt.fogCol), res:U(new THREE.Vector2), time:U(0), near:U(0), far:U(0), aoOn:U(1), tF:U(), tZ:U(), fres:U(new THREE.Vector2), fogK:U(1), rain:U(0), tint:U(new THREE.Vector3(1, 1, 1)) }, { AON: opt.q.ao });
   const fogM = sm(FOG, lit.uniforms, { FOGN: opt.q.fog, AON: 1, OUTZ: 0 }), fogZ = sm(FOG, lit.uniforms, { FOGN: 1, OUTZ: 1, AON: opt.q.ao }), smooth = sm(SMOOTH, lit.uniforms);
-  const blur = sm(BLUR, { t:U(), d:U(new THREE.Vector2), th:U(0) }), outM = sm(OUT, { tC:U(), tB:U(), res:U(new THREE.Vector2), ex:U(opt.exposure), sh:U(.9) });
+  const blur = sm(BLUR, { t:U(), d:U(new THREE.Vector2), th:U(0) }), outM = sm(OUT, { tC:U(), tB:U(), res:U(new THREE.Vector2), ex:U(opt.exposure), sh:U(.9), sn:U(0), dk:U(0) });
   const taa = sm(TAA, { tC:U(), tH:U(), tD:U(), inv:U(new THREE.Matrix4), prev:U(new THREE.Matrix4), res:U(new THREE.Vector2), reset:U(1) }, { GAM: '1.25', BLEND: '.1', FAST: '.5' });
-  const hal = (i, b) => { let f = 1, r = 0; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, J = Array.from({ length: 8 }, (_, i) => [hal(i + 1, 2) - .5, hal(i + 1, 3) - .5]), clean = new THREE.Matrix4(), cleanInv = new THREE.Matrix4(), last = new THREE.Vector3(1e9, 0, 0); let H1, H2, taaOn = true;
+  const hal = (i, b) => { let f = 1, r = 0; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, J = Array.from({ length: 8 }, (_, i) => [hal(i + 1, 2) - .5, hal(i + 1, 3) - .5]), clean = new THREE.Matrix4(), cleanInv = new THREE.Matrix4(), last = new THREE.Vector3(1e9, 0, 0); let H1, H2, taaOn = true; const over = { on: false, scene: new THREE.Scene(), tD: U(), res: U(new THREE.Vector2(1, 1)) };
   const pass = (m, t) => { quad.material = m; renderer.setRenderTarget(t); renderer.render(qs, qc); };
   const mir = new THREE.PerspectiveCamera(), clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.0);
   function size(W, Hh) { w = W; h = Hh; for (const t of [A, B, Rf, b1, b2, F, F2, Z, H1, H2]) t?.dispose(); last.x = 1e9; H1 = new THREE.WebGLRenderTarget(w = W, h = Hh, { ...H, depthBuffer: false }); H2 = H1.clone();
@@ -139,6 +139,7 @@ export function makePost(renderer, scene, camera, sun, opt) {
     blur.uniforms.t.value = res.texture; blur.uniforms.d.value.set(3 / w, 0); blur.uniforms.th.value = 1.1; pass(blur, b1);
     blur.uniforms.t.value = b1.texture; blur.uniforms.d.value.set(0, 5 / h); blur.uniforms.th.value = 0; pass(blur, b2);
     outM.uniforms.tC.value = res.texture; outM.uniforms.tB.value = b2.texture; outM.uniforms.res.value.set(w, h); pass(outM, null);
+    if (over.on) { over.tD.value = A.depthTexture; over.res.value.set(w, h); const c = renderer.autoClear; renderer.autoClear = false; renderer.render(over.scene, camera); renderer.autoClear = c; } // วาดทับภาพที่เสร็จแล้ว (กลิ่น) บังด้วยความลึกเอง
   }
-  return { size, render, lit, taa, cut() { last.x = 1e9; }, set taaOn(v) { taaOn = v; last.x = 1e9; }, out: outM, get w() { return w; }, get h() { return h; } };
+  return { over, size, render, lit, taa, cut() { last.x = 1e9; }, set taaOn(v) { taaOn = v; last.x = 1e9; }, out: outM, get w() { return w; }, get h() { return h; } };
 }

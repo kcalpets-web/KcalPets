@@ -46,6 +46,8 @@ function leafy(m, k = {}) {
       wp=modelMatrix*wp; float hh=clamp((wp.y-io.y)*${(k.sway || .05).toFixed(3)},0.,.3);
       wp.xz+=hh*vec2(sin(uT*1.3+wp.x*.6+io.z)+.4*sin(uT*3.1+wp.z*2.+io.x),cos(uT*1.1+wp.z*.7+io.x))*.5;
       vec4 mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;`);
+    // ใบที่ชิดกล้องมากให้จางหาย ไม่บังตา (สำคัญตอนเป็นจิ้งจอก)
+    s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.45,.95,length(vViewPosition)))discard;');
     s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', `irradiance += directLight.color * ${(k.trans ?? .55).toFixed(2)} * saturate( .25 - .75 * dot( geometryNormal, directLight.direction ) );
       reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor * vec3(1.1,1.15,.7) );`));
   };
@@ -127,6 +129,7 @@ async function terrain(T) {
         vec3 c=mix(mix(L,M,wm),B,wb);
         vec3 nL=texture2D(leafn,p*.55).xyz*2.-1., nL2=texture2D(leafn,pr*.41).xyz*2.-1.; nL2.xy=nL2.xy*mat2(.8,-.6,.6,.8); nL=mix(nL,nL2,k);
         vec3 nM=texture2D(mossn,p*.6).xyz*2.-1., nB=texture2D(pebn,p*.62).xyz*2.-1.;
+        float nr=smoothstep(3.2,.7,distance(vP,cameraPosition)); if(nr>0.){float d1=dot(texture2D(leafd,p*2.9).rgb,vec3(.33)),d0=dot(texture2D(leafd,p*2.9,7.).rgb,vec3(.33));c*=mix(1.,clamp(d1/max(d0,.01),.45,1.7),nr*.65);} // พื้นใกล้ตามาก (ระดับจิ้งจอก) เพิ่มรายละเอียดเล็ก
         gN=mix(mix(nL*vec3(1.5,1.5,1.),nM,wm),nB*vec3(.8,.8,1.),wb);
         gA=mix(mix(texture2D(leafa,p*.55).rgb,texture2D(mossa,p*.6).rgb,wm),texture2D(peba,p*.62).rgb,wb);
         float wet=max(smoothstep(.22,.02,vP.y),uWet*.7); c*=mix(1.,.45,wet); gA.g=mix(gA.g,.55,wet*.8);
@@ -164,7 +167,7 @@ async function buildProps(solid) {
   solid.push([SHOP.x - .7, SHOP.z - .3, .85], [SHOP.x + .6, SHOP.z - .3, .85], [SHOP.x + 2.5, SHOP.z - .7, .45], [SHOP.x - 2.6, SHOP.z + .5, .6], [SHOP.x, SHOP.z + 1.2, 1], [SHOP.x - 1.5, SHOP.z + 1.3, .6], [SHOP.x + 1.5, SHOP.z + 1.3, .6]);
   cat.traverse(m => { if (m.isMesh) { m.material.emissiveMap = m.material.map; m.material.emissive.setRGB(0, 0, 0); m.castShadow = false; } });
   for (const o of [chest, vase, cat]) { o.visible = false; scene.add(o); }
-  return { chest, vase, cat, glow, lamp, shop };
+  return { chest, vase, cat, glow, lamp, shop, wood: wm };
 }
 async function build() {
   const [sky, leaf, moss, peb, bk, fir, firLow, fern, rA, rB, log, stump, roots, gA, gB, shrub, flower, sticks, bark, firFar, fernLo, gALo, gBLo, rALo] = await Promise.all([
@@ -255,5 +258,5 @@ function shot(w, h, look = [streamX(-7) + .2, .7, -7], pos, fov) {
 }
 const sceneTris = () => { let n = 0; scene.traverse(o => { if (o.isMesh) n += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3 * (o.count ?? 1) * o.visible; }); return Math.round(n); };
 window.__rw = { groups, shot, camera, scene, renderer, post, height, streamX, solid, cull, shadow, sky, qn };
-if (!Q.has('still')) { const [{ play }, { startGame }] = await Promise.all([import('./walk.js'), import('./game.js')]); const walk = play({ camera, renderer, post, time, solid, cull, shadow, shC, sky, QL, qn, sceneTris }); startGame({ THREE, camera, renderer, sky, solid, props, walk }); }
+if (!Q.has('still')) { const [{ play }, { startGame }, { makeFox }] = await Promise.all([import('./walk.js'), import('./game.js'), import('./fox.js')]); const walk = play({ camera, renderer, post, time, solid, cull, shadow, shC, sky, QL, qn, sceneTris }); const fox = makeFox({ scene, camera, sky, solid, props, walk, post, time }); startGame({ THREE, camera, renderer, sky, solid, props, walk, fox }); }
 window.__ready = true;
