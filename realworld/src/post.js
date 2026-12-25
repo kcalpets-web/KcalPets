@@ -5,7 +5,7 @@ const LIT = /* glsl */`
 precision highp float; varying vec2 vUv;
 #include <packing>
 uniform sampler2D tC,tD,tR,tS; uniform mat4 invVP,VP,SM; uniform vec3 cam,sun,sunCol,fogCol; uniform vec2 res; uniform float time,near,far,aoOn;
-uniform mat4 V;uniform sampler2D tF,tZ;uniform vec2 fres;uniform float fogK,rain;uniform vec3 tint;uniform vec4 fall;
+uniform mat4 V;uniform sampler2D tF,tZ;uniform vec2 fres;uniform float fogK,rain;uniform vec3 tint;uniform vec4 fall;uniform float nk;
 float hash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float h3(vec2 p){p=mod(floor(p+.5),1024.);vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h3(i),h3(i+vec2(1,0)),f.x),mix(h3(i+vec2(0,1)),h3(i+vec2(1,1)),f.x),f.y);}
@@ -62,6 +62,7 @@ void main(){
     col=mix(col,wc,smoothstep(0.,.02,thick)); dist=tw; P=W;
   }
   col=col*F4.a+F4.rgb;
+  if(nk>0.){float nd=length((invVP*vec4(vec3(vUv,texture2D(tD,vUv).x)*2.-1.,1.)).xyz/(invVP*vec4(vec3(vUv,texture2D(tD,vUv).x)*2.-1.,1.)).w-cam),kd=mix(.07,1.,exp(-max(nd-3.5,0.)*.21));kd=mix(kd,.30,smoothstep(28.,90.,nd));col*=mix(1.,mix(kd,1.,smoothstep(.6,1.4,max(col.r,col.g))),nk);} // คืนมืดลงตามระยะ แสงตาสัตว์ยังเห็นชัด
   gl_FragColor=vec4(min(col,vec3(60.)),1.);
 }`;
 // หมอก: ผลลัพธ์ rgb = แสงในหมอก, a = ความโปร่ง
@@ -109,7 +110,7 @@ export function makePost(renderer, scene, camera, sun, opt) {
   const sm = (f, u, defines = {}) => new THREE.ShaderMaterial({ defines, vertexShader: VS, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
   const U = v => ({ value: v }), H = { type: THREE.HalfFloatType };
   let A, B, Rf, b1, b2, F, F2, Z, w, h, frame = 0;
-  const lit = sm(LIT, { tC:U(), tD:U(), tR:U(), tS:U(), invVP:U(new THREE.Matrix4), VP:U(new THREE.Matrix4), V:U(), SM:U(), cam:U(new THREE.Vector3), sun:U(opt.sunDir), sunCol:U(opt.sunCol), fogCol:U(opt.fogCol), res:U(new THREE.Vector2), time:U(0), near:U(0), far:U(0), aoOn:U(1), tF:U(), tZ:U(), fres:U(new THREE.Vector2), fogK:U(1), rain:U(0), tint:U(new THREE.Vector3(1, 1, 1)), fall:U(new THREE.Vector4(0, 0, 0, 0)) }, { AON: opt.q.ao });
+  const lit = sm(LIT, { nk:U(0), tC:U(), tD:U(), tR:U(), tS:U(), invVP:U(new THREE.Matrix4), VP:U(new THREE.Matrix4), V:U(), SM:U(), cam:U(new THREE.Vector3), sun:U(opt.sunDir), sunCol:U(opt.sunCol), fogCol:U(opt.fogCol), res:U(new THREE.Vector2), time:U(0), near:U(0), far:U(0), aoOn:U(1), tF:U(), tZ:U(), fres:U(new THREE.Vector2), fogK:U(1), rain:U(0), tint:U(new THREE.Vector3(1, 1, 1)), fall:U(new THREE.Vector4(0, 0, 0, 0)) }, { AON: opt.q.ao });
   const fogM = sm(FOG, lit.uniforms, { FOGN: opt.q.fog, AON: 1, OUTZ: 0 }), fogZ = sm(FOG, lit.uniforms, { FOGN: 1, OUTZ: 1, AON: opt.q.ao }), smooth = sm(SMOOTH, lit.uniforms);
   const blur = sm(BLUR, { t:U(), d:U(new THREE.Vector2), th:U(0) }), outM = sm(OUT, { tC:U(), tB:U(), res:U(new THREE.Vector2), ex:U(opt.exposure), sh:U(.9), sn:U(0), dk:U(0) });
   const taa = sm(TAA, { tC:U(), tH:U(), tD:U(), inv:U(new THREE.Matrix4), prev:U(new THREE.Matrix4), res:U(new THREE.Vector2), reset:U(1) }, { GAM: '1.25', BLEND: '.1', FAST: '.5' });
