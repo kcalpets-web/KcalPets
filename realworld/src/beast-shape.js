@@ -14,7 +14,7 @@ export function warper(w) { const seg = [[.36, w.tl], [-.16, w.bd], [-.33, 1], [
 const make = (o, w) => { const raw = { ...FOX_RAW, ...o, w }, W = warper(w), H = raw.J.head, h = W(H), up = q => { const f = W(q.map((v, i) => H[i] + (v - H[i]) * raw.hs)); return f.map((v, i) => h[i] + (v - h[i]) / raw.hs); }; return { ...raw, raw, eye: up(raw.eye), nose: up(raw.nose), J: Object.fromEntries(Object.entries(raw.J).map(([k, v]) => [k, W(v)])) }; };
 export const FOX = make({ scale: .5, hs: 1.24, m: { torso: .93, leg: .84, paw: .88, muz: .80, ear: 1.42, tail: 1.95 } }, { leg: .78, nk: .72, bd: 1, tl: 1, mz0: -.78, mz: .8 });
 // ลูกจิ้งจอก: หัวโต ปากสั้น ขาสั้น ตัวป้อม หางเล็ก ขนฟู
-export const CUB = make({ scale: .40, hs: 2.0, fluff: .92, eyeR: .0118, pupil: .60, eyeCol: 0x33200f, eye: [.0385, .9360, -.7300], zMin: -1.28, yMax: 1.48, xMax: .262, m: { torso: 1.10, leg: 1.36, paw: 1.34, muz: .80, ear: 1.12, tail: 1.9 } }, { leg: .56, nk: .30, bd: .60, tl: .70, mz0: -.868, mz: .31 });
+export const CUB = make({ res: 1.55, scale: .40, hs: 2.0, fluff: .92, eyeR: .0118, pupil: .60, eyeCol: 0x33200f, eye: [.0385, .9360, -.7300], zMin: -1.28, yMax: 1.48, xMax: .262, m: { torso: 1.10, leg: 1.36, paw: 1.34, muz: .80, ear: 1.12, tail: 1.9 } }, { leg: .56, nk: .30, bd: .60, tl: .70, mz0: -.868, mz: .31 });
 export const LEG = [['f', 1], ['f', -1], ['h', 1], ['h', -1]];
 // ลำดับกระดูก: 0 สะโพก 1 เอว 2 อก 3 คอ 4 หัว 5 ขากรรไกร 6-8 หาง 9.. ขาละ 4 (บน ล่าง หลังเท้า นิ้ว) 25 กระดูกสะบัก
 export const BONES = ['hipC', 'loin', 'chest', 'neck', 'head', 'jaw', 't0', 't1', 't2', ...LEG.flatMap(([k, s]) => (k === 'f' ? ['fS', 'fE', 'fW', 'fA'] : ['hH', 'hK', 'hH2', 'hA']).map(n => [n, s]))];
