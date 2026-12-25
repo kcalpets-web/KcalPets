@@ -11,9 +11,10 @@ export function startGame({ walk, fox }) {
   $('opt').onclick = pause; $('resume').onclick = resume; $('home').onclick = home;
   $('gfx').textContent = HI === 'lo' ? 'เปลี่ยนเป็นภาพสวย (โหลดใหม่)' : 'เปลี่ยนเป็นภาพประหยัด (โหลดใหม่)'; $('gfx').onclick = () => { fox.save(); try { localStorage.setItem('realworld_q', HI === 'lo' ? 'hi' : 'lo'); } catch {} location.reload(); };
   addEventListener('keydown', e => { if (!fox.on || e.repeat || e.ctrlKey || e.metaKey) return; const esc = e.code === 'Escape' || e.code === 'KeyP'; if (!$('menu').hidden) { if (esc && performance.now() - pausedAt > 300) resume(); return; } if (esc) return pause(); const k = { KeyE: 'E', KeyQ: 'Q', KeyC: 'C' }[e.code]; if (k) $('acts').querySelector(`[data-k=${k}]`)?.click(); });
-  // มุมกล้อง: เลือกได้ที่หน้าแรก ในเมนู หรือปุ่ม V
-  const me = walk.me, views = () => { const e = me.view === 'eye'; $('vb').setAttribute('aria-pressed', !e); $('ve').setAttribute('aria-pressed', e); $('view').textContent = e ? 'มุมกล้อง: มองผ่านตา' : 'มุมกล้อง: ตามหลัง'; }, setView = v => { me.set(v); views(); };
-  $('vb').onclick = () => setView('back'); $('ve').onclick = () => setView('eye'); $('view').onclick = () => { setView(me.view === 'eye' ? 'back' : 'eye'); walk.look(); }; views();
+  // มุมกล้อง: ปุ่มบนจอระหว่างเล่น · V · ล้อเมาส์ซูมเข้าออก
+  const me = walk.me, NAME = { back: 'กล้อง: ใกล้', far: 'กล้อง: ไกล', eye: 'กล้อง: ผ่านตา' }, views = () => { $('view').textContent = NAME[me.view]; }; views();
+  $('view').onclick = () => { me.next(); views(); };
   addEventListener('keydown', e => { if (e.code === 'KeyV' && fox.on && !e.repeat && !walk.lock) $('view').onclick(); });
+  let wt = 0; $('c').addEventListener('wheel', e => { if (!fox.on || walk.lock || Math.abs(e.deltaY) < 4 || e.timeStamp - wt < 260) return; wt = e.timeStamp; if (me.zoom(e.deltaY > 0 ? 1 : -1)) views(); }, { passive: true });
   $('load').hidden = true; front(); window.__game = { walk };
 }
