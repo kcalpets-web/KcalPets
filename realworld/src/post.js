@@ -62,7 +62,7 @@ void main(){
     col=mix(col,wc,smoothstep(0.,.02,thick)); dist=tw; P=W;
   }
   col=col*F4.a+F4.rgb;
-  if(nk>0.){float nd=length((invVP*vec4(vec3(vUv,texture2D(tD,vUv).x)*2.-1.,1.)).xyz/(invVP*vec4(vec3(vUv,texture2D(tD,vUv).x)*2.-1.,1.)).w-cam),kd=mix(.07,1.,exp(-max(nd-3.5,0.)*.21));kd=mix(kd,.30,smoothstep(28.,90.,nd));col*=mix(1.,mix(kd,1.,smoothstep(.6,1.4,max(col.r,col.g))),nk);} // คืนมืดลงตามระยะ แสงตาสัตว์ยังเห็นชัด
+  if(nk>0.){float nd=length((invVP*vec4(vec3(vUv,texture2D(tD,vUv).x)*2.-1.,1.)).xyz/(invVP*vec4(vec3(vUv,texture2D(tD,vUv).x)*2.-1.,1.)).w-cam),kd=mix(.20,1.,exp(-max(nd-4.5,0.)*.115));kd=mix(kd,.42,smoothstep(28.,90.,nd));col*=mix(1.,mix(kd,1.,smoothstep(.6,1.4,max(col.r,col.g))),nk);} // คืนมืดลงตามระยะ แสงตาสัตว์ยังเห็นชัด
   gl_FragColor=vec4(min(col,vec3(60.)),1.);
 }`;
 // หมอก: ผลลัพธ์ rgb = แสงในหมอก, a = ความโปร่ง
