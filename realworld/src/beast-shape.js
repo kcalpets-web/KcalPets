@@ -19,7 +19,7 @@ export const CUB = { kind: 'cub', scale: .5, hs: 1, st: .56, soft: 1, fine: 1.7,
     fS: [.075, .40, -.17], fE: [.080, .27, -.105], fW: [.077, .135, -.13], fA: [.077, .05, -.14], fT: [.077, .022, -.195], hH: [.07, .43, .19], hK: [.085, .285, .115], hH2: [.077, .165, .245], hA: [.077, .05, .22], hT: [.077, .022, .16] },
   grid: [[-.215, .215, () => .0098], [-.012, .885, v => v < .10 ? .0098 : v > .50 ? .0095 : .0150], [-.56, .66, v => v < -.25 ? .0095 : v < -.05 ? .0125 : .0150]],
   face: `vec3 a=vec3(abs(vR.x),vR.yz);float hd=smoothstep(-.27,-.31,vR.z)*smoothstep(.50,.53,vR.y);bool nose=length((a-vec3(0.,.589,-.505))/vec3(.0175,.0140,.016))<1.;
-    vec3 dc=diffuseColor.rgb;float mo=n3(vR*vec3(30.,26.,18.))*.6+n3(vR*75.)*.4,org=smoothstep(.10,.22,dc.r-dc.b);dc=mix(dc,dc*vec3(.50,.40,.36),org*smoothstep(.46,.78,mo)*.62);dc=mix(dc,vec3(.56,.33,.15),org*smoothstep(.44,.20,mo)*.40);dc=mix(dc,dc*.55,hd*org*smoothstep(.026,.004,a.x)*smoothstep(.645,.70,a.y)*.5);
+    vec3 dc=diffuseColor.rgb;float mo=n3(vR*vec3(30.,26.,18.))*.6+n3(vR*75.)*.4,org=smoothstep(.10,.22,dc.r-dc.b);dc=mix(dc,dc*vec3(.50,.40,.36),org*smoothstep(.46,.78,mo)*.42);dc=mix(dc,vec3(.56,.33,.15),org*smoothstep(.44,.20,mo)*.40);dc=mix(dc,dc*.55,hd*org*smoothstep(.026,.004,a.x)*smoothstep(.645,.70,a.y)*.5);
     float wm=smoothstep(.013,-.013,a.y-(.604-.42*max(a.x-.046,0.)+.016*(n3(vR*80.)-.5)))*hd;dc=mix(dc,vec3(.62,.56,.49),wm*.92);
     dc=mix(dc,vec3(.30,.125,.04),hd*smoothstep(.030,.008,a.x)*smoothstep(-.42,-.46,a.z)*smoothstep(.590,.602,a.y)*.55);
     vec2 sa=vec2(.043,.622),sb=vec2(.0275,.592),pq=a.xy-sa,ba=sb-sa;float td=length(pq-ba*clamp(dot(pq,ba)/dot(ba,ba),0.,1.));dc=mix(dc,vec3(.085,.040,.022),hd*smoothstep(.0135,.003,td)*smoothstep(-.37,-.40,a.z)*.72);
