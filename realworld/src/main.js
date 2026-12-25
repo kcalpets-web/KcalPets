@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { link } from './bump.js';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { RGBELoader } from '../lib/addons/RGBELoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
@@ -82,7 +83,8 @@ function makeGroup(variant, cap, { cast = true, reflect = true, far = 70, lo, lo
 function fillCell(g, key, list) { const n = list.length; if (!n) return; const c = { n, pos: new Float32Array(n * 3), cols: new Float32Array(n * 3), all: g.levels.map(L => L.parts.map(() => new Float32Array(n * 16))) }, m = new THREE.Matrix4();
   list.forEach((o, i) => { dummy.position.set(o.x, o.y, o.z); dummy.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ'); dummy.scale.set(o.s, o.s * (o.sy || 1), o.s); dummy.updateMatrix(); const k = o.c || WHITE; c.pos[i*3] = o.x; c.pos[i*3+1] = o.z; c.pos[i*3+2] = g.size * o.s * .6 + .3; c.cols[i*3] = k.r; c.cols[i*3+1] = k.g; c.cols[i*3+2] = k.b;
     g.levels.forEach((L, l) => L.parts.forEach((p, q) => m.multiplyMatrices(dummy.matrix, p.x).toArray(c.all[l][q], i * 16))); }); g.cells.set(key, c); g.n += n; }
-function scatter(variant, list, o) { if (!list.length) return; const g = makeGroup(variant, Math.min(list.length, CAP), o), by = new Map(); for (const e of list) { const k = keyOf(e.x, e.z); by.has(k) ? by.get(k).push(e) : by.set(k, [e]); } for (const [k, l] of by) fillCell(g, k, l); }
+const hits = []; // ของที่ต้องชนตามรูปทรงจริง (bump.js)
+function scatter(variant, list, o) { if (!list.length) return; if (o?.hit) hits.push([variant, list]); const g = makeGroup(variant, Math.min(list.length, CAP), o), by = new Map(); for (const e of list) { const k = keyOf(e.x, e.z); by.has(k) ? by.get(k).push(e) : by.set(k, [e]); } for (const [k, l] of by) fillCell(g, k, l); }
 const put = (g, c, l, i, k, s = 1) => { if (k[l] >= g.cap) return; const at = k[l]++, ps = g.levels[l].parts; for (let j = 0; j < ps.length; j++) { const p = ps[j], M = p.im.instanceMatrix.array, C = p.im.instanceColor.array, A = c.all[l][j], a = at * 16, b = i * 16; for (let q = 0; q < 16; q++) M[a + q] = q < 12 ? A[b + q] * s : A[b + q]; C[at*3] = c.cols[i*3]; C[at*3+1] = c.cols[i*3+1]; C[at*3+2] = c.cols[i*3+2]; } };
 const flush = (g, k) => g.levels.forEach((L, i) => L.parts.forEach(p => { p.im.count = k[i]; p.im.visible = k[i] > 0; for (const a of [p.im.instanceMatrix, p.im.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, k[i] * a.itemSize); a.needsUpdate = true; } }));
 const around = (g, x, z, r, f) => { const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL), z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL); for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const c = g.cells.get(i * 1000 + j); if (c) for (let e = 0; e < c.n; e++) f(e, c); } };
@@ -208,7 +210,7 @@ async function build() {
     for (let z = -200; z > -345; z -= R2(3, 7)) { const sd = q() < .5 ? -1 : 1, s = R2(.45, 1.2), x = X(z) + sd * (W(z) + R2(-.1, .9)); rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: Math.floor(q() * 6), c: WHITE }); solid.push([x, z, s * .9]); }
     for (let i = 0; i < 2300; i++) { const x = R2(-WX, WX), z = R2(Z1, Z0); if (core(x, z) || bank(x, z) < 3 || clearing(x, z, 1) || badSlope(x, z)) continue; const s = R2(.4, 1.4) * (q() < .06 ? 2 : 1); rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: i, c: WHITE }); solid.push([x, z, s * 1.2]); }
     const G = PLACES[5]; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, x = G.x + Math.cos(a) * 7.5, z = G.z + Math.sin(a) * 7.5, s = R2(1.1, 1.6); rocks.push({ ...at(x, z, -.3), s, sy: 1.9, ry: a, v: i % 2 ? 1 : 4, c: WHITE }); solid.push([x, z, s * 1.1]); } }
-  spread(rA, rocks, { lo: rALo, loAt: 12 }); spread(rB, small, { far: 38 });
+  spread(rA, rocks, { lo: rALo, loAt: 12, hit: 1 }); spread(rB, small, { far: 38, hit: 1 });
   // ขอนล้มพาดลำธาร + ตอไม้
   { const z = -8.6, x = X(z); scatter(log[0], [{ x: x + .2, y: .22, z, s: 1.5, ry: .38, rz: .07, c: new THREE.Color(.75, .78, .68) }]); solid.push([x + 2.6, z - .9, .9], [x - 2.6, z + 1, .9]); }
   scatter(stump[0], [{ ...at(X(-3) + W(-3) + 2.2, -3.6, -.08), s: .75, ry: 1.1 }]); solid.push([X(-3) + W(-3) + 2.2, -3.6, .8]);
@@ -224,8 +226,8 @@ async function build() {
   trees.forEach(([x, z], i) => { const s = .75 + r() * .55, o = { ...at(x, z), s, ry: r() * 6.3, rz: (r() - .5) * .05, v: i, c: col(.1, .1, .3) }; const crown = { x, z, y: o.y + (7 + r() * 5) * s, s: s * (1.7 + r() * .6), ry: r() * 6.3, v: i, c: col(.15, .1, .25) };
     tv[i % 4].push(o); solid.push([x, z, s * .75, 1]);
     crowns.push(crown); });
-  tv.forEach((l, i) => scatter({ parts: [{ g: trunkGeo(i * 1.7 + .4), m: bm, x: new THREE.Matrix4() }], size: V3(1, 24, 1) }, l)); spread(firLow, crowns, { lo: firFar, loAt: 16 });
-  { const gs = [[PLACES[2].x, PLACES[2].z, 4.6, 1], [PLACES[7].x - 4.4, PLACES[7].z, 4.2, 2], [PLACES[7].x + 4.6, PLACES[7].z - 2, 5, 4]]; scatter({ parts: [{ g: trunkGeo(5.3), m: bm, x: new THREE.Matrix4() }], size: V3(1, 24, 1) }, gs.map(([x, z, s, ry]) => ({ ...at(x, z, -.3), s, sy: .42, ry, c: new THREE.Color(.95, .95, .9) }))); gs.forEach(g => solid.push([g[0], g[1], g[2] * .67, 1]));
+  tv.forEach((l, i) => scatter({ parts: [{ g: trunkGeo(i * 1.7 + .4), m: bm, x: new THREE.Matrix4() }], size: V3(1, 24, 1) }, l, { hit: 1 })); spread(firLow, crowns, { lo: firFar, loAt: 16 });
+  { const gs = [[PLACES[2].x, PLACES[2].z, 4.6, 1], [PLACES[7].x - 4.4, PLACES[7].z, 4.2, 2], [PLACES[7].x + 4.6, PLACES[7].z - 2, 5, 4]]; scatter({ parts: [{ g: trunkGeo(5.3), m: bm, x: new THREE.Matrix4() }], size: V3(1, 24, 1) }, gs.map(([x, z, s, ry]) => ({ ...at(x, z, -.3), s, sy: .42, ry, c: new THREE.Color(.95, .95, .9) })), { hit: 1 }); gs.forEach(g => solid.push([g[0], g[1], g[2] * .67, 1]));
     spread(firLow, gs.flatMap(([x, z]) => [0, 1, 2, 3, 4].map(i => ({ x: x + Math.cos(i * 1.26) * 2.6, z: z + Math.sin(i * 1.26) * 2.6, y: height(x, z) + 13 + i % 2 * 3, s: 3, ry: i * 2, v: i, c: WHITE }))), { lo: firFar, loAt: 24 }); }
   { const G = PLACES[9], q = rng(61), L = []; for (let i = 0; i < 11; i++) { const a = i * 2.4, d = 3 + Math.sqrt(i / 11) * 14, x = G.x + Math.cos(a) * d, z = G.z + Math.sin(a) * d, ry = q() * 6.3, s = 1.1 + q() * .7; L.push({ ...at(x, z, .02), s, ry, rz: (q() - .5) * .12, c: new THREE.Color(.75, .78, .68) }); for (const o of [-1.6, -.5, .6, 1.7]) solid.push([x + Math.cos(ry) * o * s, z - Math.sin(ry) * o * s, .5]); } scatter(log[0], L); }
   scatter(roots[0], [{ ...at(placed[1][0] - .3, placed[1][1] + .5, -.35), s: .8, ry: 2.2, c: new THREE.Color(.8, .8, .7) }]);
@@ -249,7 +251,7 @@ async function build() {
   const falls = await (await import('./falls.js')).buildFalls({ scene, kit, set3, spread, mossy, moss, bk, rock: rockT, solid, slopeRot, rA, fern, fernLo, time, sunCol, fogCol, WHITE, zones });
   // แสงแดด
   const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.setScalar(QL.shadow); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 5, far: 150 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3; scene.add(sun, sun.target);
-  return { sun, solid, wood, falls };
+  link(solid, hits); return { sun, solid, wood, falls };
 }
 camera.position.set(streamX(5) + 1.35, 1.35, 5.2);
 scene.fog = new THREE.FogExp2(new THREE.Color(.62, .58, .48), 0);
