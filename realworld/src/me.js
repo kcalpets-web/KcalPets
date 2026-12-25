@@ -1,4 +1,5 @@
 // ตัวจิ้งจอกของผู้เล่น + มุมกล้อง: 'back' = ตามหลังใกล้ · 'far' = ถอยไกล · 'eye' = มองผ่านตา (จำไว้ในเครื่อง)
+import { makeRipple } from './ripple.js';
 import * as THREE from 'three';
 import { height, floorAt } from './world.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = (dt, k) => 1 - Math.exp(-dt * k);
@@ -17,7 +18,8 @@ export function makeMe({ scene, camera, solid, walk, post, beast, scale, S }) {
   function room(max) { let last = .1; for (let d = .2; d <= max; d += .15) { const x = T.x + D.x * d, y = T.y + D.y * d, z = T.z + D.z * d; if (height(x, z) + .14 - y > .45) break; let hit = false, thin = false; solid.near(x, z, o => { const q = Math.hypot(o[0] - x, o[1] - z), own = Math.hypot(o[0] - T.x, o[1] - T.z); /* หินจริงกว้างกว่ารัศมีชน กล้องต้องไม่มุดเข้าไปใกล้กว่าตัวน้อง */ if (q < o[2] * .8 + .10 && (o[3] || y < height(o[0], o[1]) + o[2] * .8) || !o[3] && q < Math.min(o[2] * 1.1 + .1, own - .05) && y < height(o[0], o[1]) + o[2] * .9) { if (o[3] && o[2] < .35) thin = true; else hit = true; } }); if (hit) break; if (!thin) last = d; /* ต้นเล็กบังแวบเดียวได้ ไม่ต้องดึงกล้องเข้า */ } return last; }
   me.cam = (dt, bob) => { const base = p.y + walk.lift, y = base + (me.crouch ? .33 : .45); fy = fy === null || Math.abs(fy - y) > 1.2 ? y : fy + (y - fy) * ease(dt, walk.fall ? 20 : 11); T.set(p.x, Math.max(fy, .38), p.z);
     const pi = clamp(p.pitch - .15, -1.15, .75), po = pi > 0 ? pi * .12 : pi, c = Math.cos(po); D.set(Math.sin(p.yaw) * c, -Math.sin(po), Math.cos(p.yaw) * c); const m = room(FAR[view]); dist = m < dist ? m : dist + (m - dist) * ease(dt, 6); camera.position.copy(T).addScaledVector(D, dist); camera.position.y = Math.max(camera.position.y, height(camera.position.x, camera.position.z) + .14, .1); camera.rotation.set(pi, p.yaw, 0, 'YXZ'); };
-  me.tick = (dt, rain) => { t += dt; const v = walk.moving, sp = Math.hypot(p.vx, p.vz); p.face ??= p.yaw; if (!me.third) { p.face = p.yaw; return; }
+  const rip = makeRipple({ walk, post, height }); me.ripple = rip;
+  me.tick = (dt, rain) => { t += dt; rip.tick(dt); const v = walk.moving, sp = Math.hypot(p.vx, p.vz); p.face ??= p.yaw; if (!me.third) { p.face = p.yaw; return; }
     if (sp > .25) p.face += wrap(Math.atan2(-p.vx, -p.vz) - p.face) * ease(dt, 9); const dy = wrap(p.face - lastYaw) / dt; lastYaw = p.face; turn += (clamp(dy * .12, -.7, .7) - turn) * ease(dt, 6);
     s += (Math.min(v, 6) / scale - s) * ease(dt, 9); const V = s * scale, amp = clamp(V / .5, 0, 1), run = V < 1.8 ? clamp((V - 1) / .8, 0, 1) * .62 : .62 + clamp((V - 1.8) / 2.2, 0, 1) * .38, freq = Math.min(5, 1.6 + V * .9), sl = V > .12 ? s / freq : 0; gal += (clamp((V - 2.9) / 1, 0, 1) - gal) * ease(dt, 6); if (gal < .01) gal = 0; sn1f += ((sn1 > 0 ? 1.15 + Math.sin(t * 9) * .06 : 0) - sn1f) * ease(dt, 5); ph += V > .12 ? freq * dt : 0; // ก้าวถี่ตามจริง ระยะก้าวคิดจากความเร็ว
     cr += ((me.crouch ? 1 : 0) - cr) * ease(dt, 8); nd += ((me.nose && v < 2.6 ? 1 : 0) - nd) * ease(dt, 6); lk += ((sp > .4 ? 0 : clamp(wrap(p.yaw - p.face), -1, 1)) - lk) * ease(dt, 4);
