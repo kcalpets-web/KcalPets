@@ -19,7 +19,7 @@ float wh(vec2 p){ // ผิวน้ำไหลตามลำธาร (+z)
   return ns(q*vec2(3.2,1.7)+vec2(0.,-t*1.1))*.55+ns(q*vec2(7.5,4.2)+vec2(3.,-t*1.9))*.28+ns(q*vec2(17.,10.)+vec2(t*.5,-t*2.6))*.11+ns(q*vec2(36.,24.)-vec2(t*.6,t*3.))*.04;}
 float ring(vec2 p){vec2 i=floor(p),f=fract(p)-.5;float a=h3(i),t=fract(time*1.4+a*7.);vec2 c=(vec2(h3(i+9.+floor(time*1.4+a*7.)),h3(i+31.+floor(time*1.4+a*7.)))-.5)*.5;float d=length(f-c)-t*.24;return cos(d*70.)*exp(-d*d*900.)*(1.-t);}
 // คลื่นจากก้าวเดิน: xy = ความชัน, z = ความสูง (ราว -1..1)
-uniform vec4 rp[14]; uniform vec3 rpc;
+uniform vec4 rp[14]; uniform vec3 rpc; uniform vec4 rb; uniform float rbk;
 vec3 wake(vec2 p){vec3 o=vec3(0.);for(int i=0;i<14;i++){vec4 r=rp[i];if(r.w<=0.)continue;vec2 d=p-r.xy;float l=length(d)+1e-4,a=r.z,x=l-a*.48-.02,s=.035+.055*a,e=exp(-x*x/(2.*s*s))*r.w*exp(-a*1.15)*smoothstep(2.6,1.8,a)/(1.+l*.8),k=80./(1.+a*.7);if(e<.004)continue;o.z+=cos(x*k)*e;o.xy-=d/l*(sin(x*k)*k+x/(s*s)*cos(x*k))*e;}return o;}
 float ao(vec2 uv,vec3 P,float jit){
   vec3 vp=(V*vec4(P,1.)).xyz; float z=-vp.z; if(z>40.)return 1.;
@@ -47,15 +47,17 @@ void main(){
     vec3 n=normalize(vec3(-g.x,1.,-g.y));
     vec2 off=(V*vec4(n.x,0.,n.z,0.)).xy*.055*shal/(1.+tw*.12);
     vec2 ruv=uv+off; vec3 RP=wpos(ruv); if(RP.y>.01){ruv=uv;RP=P;}
-    float path=length(RP-W); vec3 bed=texture2D(tC,ruv).rgb*tint;
+    float path=length(RP-W); vec4 B4=texture2D(tC,ruv); vec3 bed=B4.rgb*tint;
     float ls=litSoft(W+vec3(0.,.02,0.));
+    if(rbk>0.){vec2 d=RP.xz-rb.xy;bed*=1.-rbk*smoothstep(1.,.1,length(vec2(d.x*rb.w-d.y*rb.z,d.x*rb.z+d.y*rb.w-.06)/vec2(.23,.50)));} // เงาใต้ตัวเรดบนก้นลำธาร
     // ลายแสงใต้น้ำ
     float ca=abs(ns(RP.xz*5.+vec2(0.,-time*.8)+n.xz*3.)-.5)+abs(ns(RP.xz*7.3+vec2(4.,-time))-.5); ca=pow(max(0.,1.-ca*2.2),3.);
     bed*=.72+ca*.75*ls; bed*=clamp(1.+wk*(.28+.55*ls),.45,2.2); // คลื่นรวมแสงเป็นวงบนก้อนหิน
     bed*=exp(-path*vec3(1.05,.72,1.15))*vec3(1.05,1.,.86); bed+=(fogCol+sunCol*.012)*vec3(.09,.10,.055)*(1.-exp(-path*1.6));
     float ct=max(dot(-rd,n),0.); float F=.02+.98*pow(1.-ct,5.);
     vec2 rfl=vec2(uv.x,uv.y)+(V*vec4(n.x,0.,n.z,0.)).xy*vec2(.10,.22);
-    vec3 refl=texture2D(tR,clamp(vec2(rfl.x,1.-rfl.y),.002,.998)).rgb*tint;
+    vec4 R4=texture2D(tR,clamp(vec2(rfl.x,1.-rfl.y),.002,.998)); vec3 refl=R4.rgb*tint;
+    float mr=clamp(R4.a-1.,0.,1.)*(1.-.85*clamp(B4.a-1.,0.,1.)); F=mix(F,max(F,mix(.56,.34,ct)/(1.+abs(wk)*1.4)),mr); refl*=1.+.3*mr; // เงาสะท้อนของเรด (alpha 2) ชัดกว่าน้ำจริง คลื่นแรงแล้วจางลง ไม่ทับขาตัวเองใต้น้ำ
     vec3 H=normalize(sun-rd); float sp=pow(max(dot(n,H),0.),420.)*9.*ls;
     vec3 wc=mix(bed,refl,F)+sunCol*sp*(.3+F);
     wc+=(fogCol*.55+sunCol*ls*.05)*max(wk-.12,0.)*.5;
@@ -114,7 +116,7 @@ export function makePost(renderer, scene, camera, sun, opt) {
   const sm = (f, u, defines = {}) => new THREE.ShaderMaterial({ defines, vertexShader: VS, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
   const U = v => ({ value: v }), H = { type: THREE.HalfFloatType };
   let A, B, Rf, b1, b2, F, F2, Z, w, h, frame = 0;
-  const lit = sm(LIT, { nk:U(0), tC:U(), tD:U(), tR:U(), tS:U(), invVP:U(new THREE.Matrix4), VP:U(new THREE.Matrix4), V:U(), SM:U(), cam:U(new THREE.Vector3), sun:U(opt.sunDir), sunCol:U(opt.sunCol), fogCol:U(opt.fogCol), res:U(new THREE.Vector2), time:U(0), near:U(0), far:U(0), aoOn:U(1), tF:U(), tZ:U(), fres:U(new THREE.Vector2), fogK:U(1), rain:U(0), tint:U(new THREE.Vector3(1, 1, 1)), fall:U(new THREE.Vector4(0, 0, 0, 0)), rp:U(Array.from({ length: 14 }, () => new THREE.Vector4(0, 0, 9, 0))), rpc:U(new THREE.Vector3()) }, { AON: opt.q.ao });
+  const lit = sm(LIT, { nk:U(0), tC:U(), tD:U(), tR:U(), tS:U(), invVP:U(new THREE.Matrix4), VP:U(new THREE.Matrix4), V:U(), SM:U(), cam:U(new THREE.Vector3), sun:U(opt.sunDir), sunCol:U(opt.sunCol), fogCol:U(opt.fogCol), res:U(new THREE.Vector2), time:U(0), near:U(0), far:U(0), aoOn:U(1), tF:U(), tZ:U(), fres:U(new THREE.Vector2), fogK:U(1), rain:U(0), tint:U(new THREE.Vector3(1, 1, 1)), fall:U(new THREE.Vector4(0, 0, 0, 0)), rp:U(Array.from({ length: 14 }, () => new THREE.Vector4(0, 0, 9, 0))), rpc:U(new THREE.Vector3()), rb:U(new THREE.Vector4(0, 0, 0, 1)), rbk:U(0) }, { AON: opt.q.ao });
   const fogM = sm(FOG, lit.uniforms, { FOGN: opt.q.fog, AON: 1, OUTZ: 0 }), fogZ = sm(FOG, lit.uniforms, { FOGN: 1, OUTZ: 1, AON: opt.q.ao }), smooth = sm(SMOOTH, lit.uniforms);
   const blur = sm(BLUR, { t:U(), d:U(new THREE.Vector2), th:U(0) }), outM = sm(OUT, { tC:U(), tB:U(), res:U(new THREE.Vector2), ex:U(opt.exposure), sh:U(.9), sn:U(0), dk:U(0) });
   const taa = sm(TAA, { tC:U(), tH:U(), tD:U(), inv:U(new THREE.Matrix4), prev:U(new THREE.Matrix4), meI:U(new THREE.Matrix4), meP:U(new THREE.Matrix4), meOn:U(0), res:U(new THREE.Vector2), reset:U(1) }, { GAM: '1.25', BLEND: '.1', FAST: '.5' });
