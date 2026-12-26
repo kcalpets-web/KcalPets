@@ -11,7 +11,7 @@ export const PLACES = [{ n: 'สระในป่า', x: 0, z: -98, r: 15 }, {
 export const HOME = { x: 25, z: 180, r: 23, play: 11, den: { x: 33.5, z: 186, face: 1.15 }, area: { x0: 1, x1: 52, z0: 156, z1: 204 } };
 // ท่าข้ามขอนในฉากเปิด: ลำธารกว้างขึ้นตั้งแต่ตรงนี้ลงไปตลอดทุ่ง
 export const HOLLOW = { a: [9.8, 0, 168], b: [4.2, 0, 168] }; // แนวขอนกลวงบนตลิ่ง ไม่ให้หญ้าขึ้นทะลุ
-export const inHollow = (x, z) => { const { a, b } = HOLLOW, dx = b[0] - a[0], dz = b[2] - a[2], t = ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz); return t > -.03 && t < 1.03 && Math.hypot(a[0] + dx * t - x, a[2] + dz * t - z) < .58; };
+export const inHollow = (x, z) => { if (Math.hypot(x + 5.7, z - 167.9) < 1.5) return true; /* แผงราก */ const { a, b } = HOLLOW, dx = b[0] - a[0], dz = b[2] - a[2], t = ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz); return t > -.03 && t < 1.03 && Math.hypot(a[0] + dx * t - x, a[2] + dz * t - z) < .58; };
 export const FORD = { z: 168 }; export const atFord = (x, z) => z > 161 && z < 178 && x > -13 && x < 16;
 export const BOUNDS = { x: 300, z0: 90, z1: -470 };
 export const pool = z => Math.exp(-(((z + 98) / 8.5) ** 2));
