@@ -3,7 +3,7 @@ import { push, POINTS } from './bump.js';
 import { height, bank, PLACES, BOUNDS, FALLS, floorAt, deckAt, steep, streamX, fallsX } from './world.js';
 const $ = i => document.getElementById(i), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // ร่างของผู้เล่น (จิ้งจอก): ความสูงตา ความเร็ว ขนาดตัว
-export const BODY = { eye: .35, walk: 1.55, wade: 1.15, run: 2.0, r: .16, bob: .012, step: 7.5, floor: -.14, minY: .24, canRun: true };
+export const BODY = { eye: .35, walk: 1.55, wade: 1.15, run: 1.484, r: .16, bob: .012, step: 7.5, floor: -.14, minY: .24, canRun: true };
 export function play({ camera, renderer, post, time, solid, cull, shadow, stream, fill, shC, sky, QL, qn, sceneTris }) {
   const p = { x: camera.position.x, z: camera.position.z, y: 0, yaw: .33, pitch: -.1, vx: 0, vz: 0, bob: 0 }, keys = {}, stick = { x: 0, y: 0, id: null }, look = { id: null };
   let scale = 1, w = 0, h = 0;
