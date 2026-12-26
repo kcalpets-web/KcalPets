@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { height, floorAt, DECKS, FORD } from './world.js';
 import { makeHollow } from './hollow.js';
+import { makeSwept } from './swept.js';
 import { makePlate, makePit, Roots } from './rootplate.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), hyp = Math.hypot, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, R = Math.random, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const WAVE = { every: 5.4, v: 4.6 }; // คลื่นใหญ่มาทุกกี่วินาที และเร็วเท่าไร
@@ -28,7 +29,7 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
   const WG = `varying float M;uniform float uT,uK;uniform vec2 uS[2];float h1(vec2 p){p=mod(p,512.);vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
   float crest(vec2 p){float o=0.;for(int i=0;i<2;i++){float d=p.y-uS[i].x+.55*sin(p.x*.45+float(i)*2.)+.25*sin(p.x*1.3);o+=uS[i].y*exp(-d*d/(d>0.?.42:2.6));}return o*M;}
   float H(vec2 p){float t=uT;return -.42+uK*.62+uK*(.11*sin(p.y*1.05-t*3.4+sin(p.x*.6)*1.3)+.07*sin(p.y*2.2+p.x*1.1-t*5.6)+.05*sin(p.x*2.3-p.y*1.2+t*2.1)+.26*(ns(p*vec2(.9,.6)-vec2(0.,t*1.7))-.5))+crest(p);}`;
-  const rg = new THREE.PlaneGeometry(20, 74, props.lo ? 40 : 64, props.lo ? 130 : 230); rg.rotateX(-Math.PI / 2); rg.translate(1, 0, 177); { const P = rg.attributes.position, m = new Float32Array(P.count); for (let i = 0; i < P.count; i++) m[i] = 1 - ss(.15, .8, height(P.getX(i), P.getZ(i))); rg.setAttribute('m', new THREE.BufferAttribute(m, 1)); } /* คลื่นใหญ่ยุบลงตรงตลิ่ง */
+  const rg = new THREE.PlaneGeometry(20, 104, props.lo ? 40 : 64, props.lo ? 180 : 320); rg.rotateX(-Math.PI / 2); rg.translate(1, 0, 192); { const P = rg.attributes.position, m = new Float32Array(P.count); for (let i = 0; i < P.count; i++) m[i] = 1 - ss(.15, .8, height(P.getX(i), P.getZ(i))); rg.setAttribute('m', new THREE.BufferAttribute(m, 1)); } /* คลื่นใหญ่ยุบลงตรงตลิ่ง */
   const river = new THREE.Mesh(rg, new THREE.ShaderMaterial({ uniforms: u, vertexShader: `${WG}attribute float m;varying vec3 W;varying float C;void main(){M=m;vec3 q=position;q.y=H(q.xz);C=crest(q.xz);W=q;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`, fragmentShader: `${WG}uniform vec3 sun,fog;uniform float uF,uI;uniform vec4 uL;varying vec3 W;varying float C;
     float fine(vec2 p){float t=uT;vec2 q=p+.35*vec2(ns(p*.8-vec2(0.,t)),0.);return ns(q*vec2(2.6,1.4)-vec2(0.,t*4.2))*.5+ns(q*vec2(6.,3.4)-vec2(t*.4,t*8.))*.3+ns(q*vec2(15.,9.)-vec2(-t*.6,t*15.))*.2;}
     void main(){if(uI>.5){vec2 d=uL.zw-uL.xy,q=W.xz-uL.xy;float t=clamp(dot(q,d)/dot(d,d),0.,1.);if(length(q-d*t)<.62)discard;}vec2 p=W.xz;float e=.05,h=H(p),f=fine(p);vec2 g=vec2(H(p+vec2(e,0.))-h,H(p+vec2(0.,e))-h)/e+vec2(fine(p+vec2(e,0.))-f,fine(p+vec2(0.,e))-f)/e*.20*(.25+.75*smoothstep(18.,4.,length(cameraPosition-W)));vec3 n=normalize(vec3(-g.x,1.,-g.y)),v=normalize(cameraPosition-W);
@@ -45,7 +46,7 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
   const LEAD = 0, WAITIN = 1, IN = 2, EYES = 3, CRACK = 4; // ช่วงย่อยของการวิ่ง
   // ---------- สถานะ ----------
   let on = false, st = '', t = 0, T = 0, wn = 0, bark = 0, zap = 2, tb = -1, uR = 0, zone = 0, call = 0, ended = false, first = true;
-  const api = { get on() { return on; }, get stage() { return st; }, get brace() { return false; }, get crawl() { return st === 'tear' || st === 'run' && zone >= IN; }, get zone() { return zone; }, black: 0, river, log, strips, get wave() { return tHit(); } };
+  const api = { get on() { return on; }, get stage() { return st; }, get brace() { return false; }, get still() { return !!SW[st]; }, get crawl() { return ['tear', 'drift', 'fall'].includes(st) || st === 'run' && zone >= IN; }, get zone() { return zone; }, black: 0, river, log, strips, get off() { return SW.off; }, get bumps() { return SW.bumps; }, get wave() { return tHit(); } };
   const cry = (a, hi = 0, v = .05) => { const n = walk.pan(a.x, a.z), k = a === A.mom ? .62 : 1, d = v / (1 + hyp(a.x - p.x, a.z - p.z) * .035); walk.sfx({ f: 620 * k + hi, mid: 1150 * k + hi, to: 700 * k + hi, d: .26, v: d, type: 'triangle', p: n }); walk.sfx({ noise: 1, f: 1300 * k, to: 800 * k, d: .24, v: d * .5, p: n }); };
   const thunder = (near = .6) => { sky.flash(.55 + near * .6); const w = (1.1 - near) * 1400; setTimeout(() => { if (!on) return; walk.sfx({ noise: 1, f: 150, mid: 90, to: 45, d: 3.2, v: .30 * near + .08, q: .5, p: R() - .5 }); if (near > .7) walk.sfx({ noise: 1, f: 900, to: 120, d: .5, v: .10, q: .4 }); }, w); };
   // เวลาจากคลื่นลูกล่าสุดที่ถึงขอน (ลบ = กำลังมา)
@@ -54,16 +55,16 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
   // ---------- กล้อง ----------
   const look = (n, pos, at0, dt, k = 3.2, zoom = 1, eye = false) => dir.shot(n, pos, at0, dt, { k, zoom, eye });
   const G1 = dir.ground;
-  api.enter = from => { on = true; T = -3.2; reset(); river.visible = mist.visible = true; u.uK.value = 0; first = from !== 'log'; [...kids, A.pup].forEach(k => { k.free = true; k.wag = 0; k.st = 'up'; k.rest = 0; }); if (from === 'log' || from === 'storm') { sky.set('storm', 1, true); u.uK.value = 1; }
-    if (from === 'log') { kids.forEach((k, i) => { k.put(-8.3 - i * .7, Z + 1 + i * .8, -1.6); k.show(true); k.st = 'safe'; }); A.pup.show(false); parents(); p.x = GATE[0]; p.z = Z; p.vx = p.vz = 0; p.y = height(p.x, p.z); p.face = p.yaw = Math.PI / 2; go('run'); set(WAITIN); } else { if (from === 'storm') parents(); go('storm'); } };
-  api.leave = () => { on = false; st = ''; river.visible = mist.visible = false; dir.end(); walk.lock = false; api.black = 0; props.wind.value = 1; walk.roar = 0; u.uI.value = 0; walk.ride = false; walk.dash = walk.rail = null; sky.shelter = false; reset(); Object.values(A).forEach(a => { a.free = false; }); };
-  const go = s => { st = s; t = 0; save(s === 'storm' ? 'storm' : 'log'); acts(); };
+  api.enter = from => { on = true; T = -3.2; reset(); river.visible = mist.visible = true; u.uK.value = 0; first = from !== 'log'; [...kids, A.pup].forEach(k => { k.free = true; k.wag = 0; k.st = 'up'; k.rest = 0; }); if (from) { sky.set('storm', 1, true); u.uK.value = 1; }
+    if (from === 'drift' || from === 'alone') { tb = 9; strips.forEach(v => { v.t = 99; v.whole.visible = false; }); go(from); } else if (from === 'log') { kids.forEach((k, i) => { k.put(-8.3 - i * .7, Z + 1 + i * .8, -1.6); k.show(true); k.st = 'safe'; }); A.pup.show(false); parents(); p.x = GATE[0]; p.z = Z; p.vx = p.vz = 0; p.y = height(p.x, p.z); p.face = p.yaw = Math.PI / 2; go('run'); set(WAITIN); } else { if (from === 'storm') parents(); go('storm'); } };
+  api.leave = () => { on = false; SW.leave(); st = ''; river.visible = mist.visible = false; dir.end(); walk.lock = false; api.black = 0; props.wind.value = 1; walk.roar = 0; u.uI.value = 0; walk.ride = false; walk.dash = walk.rail = null; sky.shelter = false; reset(); Object.values(A).forEach(a => { a.free = false; }); };
+  const go = s => { st = s; t = 0; save({ storm: 'storm', drift: 'drift', fall: 'drift', alone: 'alone' }[s] || 'log'); if (SW[s]) SW.enter(s); acts(); };
   function parents() { for (const [a, x, z] of [[A.mom, -7.4, Z + .5], [A.dad, -9.2, Z + 1.9]]) { a.put(x, z, -Math.PI / 2); a.show(true); a.liesDown = a.idle.down = false; a.free = true; a.lookAt = me3; a.wag = 0; } }
   const me3 = { get x() { return p.x; }, get z() { return p.z; } };
   const ahead = x => kids[1].st === 'safe' || kids[1].st === 'cross' && kids[1].x < x, clearIn = () => ahead(6.2); let lab = '', zt = 0;
   const set = z => { zone = z; zt = 0; walk.lock = z === IN || z === CRACK; acts(); };
-  api.label = () => lab = st === 'run' && zone === WAITIN && clearIn() ? 'มุด' : '';
-  api.act = () => { if (st === 'run' && zone === WAITIN && clearIn()) { set(IN); walk.sfx({ noise: 1, f: 900, to: 400, d: .4, v: .05 }); } return true; };
+  api.label = () => lab = st === 'alone' ? SW.label() : st === 'run' && zone === WAITIN && clearIn() ? 'มุด' : '';
+  api.act = () => { if (st === 'alone') SW.act(); if (st === 'run' && zone === WAITIN && clearIn()) { set(IN); walk.sfx({ noise: 1, f: 900, to: 400, d: .4, v: .05 }); } return true; };
   // เดินหน้าไปทางเดียว: หันเข้าหาจุดถัดไป ถึงแล้วหยุดรอปุ่ม
   function rail(x, z, stop = 0) { const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz) || 1, k = stop ? clamp((d - .06) * 2.2, 0, 1) : 1; walk.rail = { x: dx / d * k, z: dz / d * k }; return d; }
   // พี่น้องวิ่งนำไปก่อน รอจังหวะ แล้วข้ามทีละตัว
@@ -74,12 +75,12 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
     else if (k.st === 'cross') { const out = k.x > X1 + .4 && Math.abs(k.z - Z) > .15; k.go(out ? X1 + .35 : -6.6, Z, out ? 1.8 : 3.0); if (k.x < X1 + .3 && k.x > -5.6) k.z += (Z - k.z) * (1 - Math.exp(-dt * 10)); if (k.x < -5.9) k.st = 'safe'; }
     else { const x = -8.3 - i * .7, z = Z + 1 + i * .8; if (hyp(k.x - x, k.z - z) > .3) k.go(x, z, 1.8); else { k.stay(); k.turnTo = Math.atan2(-(p.x - k.x), -(p.z - k.z)); k.lookAt = me3; } } }
   api.tick = dt => { t += dt; T += dt; walk.roar = u.uK.value; props.wind.value += (1 + 2.2 * sky.now.rain + (st === 'storm' ? ss(0, 4, t) * .8 : .8) - props.wind.value) * (1 - Math.exp(-dt * .8)); u.uF.value = sky.lit; if (st !== 'storm' || t > 1) u.uK.value = Math.min(1, u.uK.value + dt / 9);
-    if ((zap -= dt) < 0) { zap = 5 + R() * 6; if (st !== 'storm' || t > 6) thunder(.3 + R() * .6); }
+    if (st !== 'alone' && (zap -= dt) < 0) { zap = 5 + R() * 6; if (st !== 'storm' || t > 6) thunder(.3 + R() * .6); }
     // คลื่นใหญ่สองลูก: ลูกที่กำลังมา กับลูกที่เพิ่งผ่าน
-    const big = u.uK.value * (st === 'tear' ? 1.05 * (1 - .8 * ss(.1, .9, tb)) : 1.22), k0 = Math.floor(T / WAVE.every); for (let i = 0; i < 2; i++) { const z = Z + (T - (k0 + i) * WAVE.every) * WAVE.v; u.uS.value[(k0 + i) & 1].set(z, big * ss(Z - 21, Z - 13, z) * (1 - .62 * ss(Z + 1, Z + 6, z)) * (1 - ss(Z + 14, Z + 22, z))); }
-    if (Math.floor((T - dt) / WAVE.every) !== k0 && u.uK.value > .4) { const near = 1 / (1 + Math.max(0, hyp(p.x - 1, p.z - Z) - 5) * .12); walk.sfx({ noise: 1, f: 700, mid: 1400, to: 260, d: 1.3, v: .16 * near, q: .4 }); dir.shake = Math.max(dir.shake, .035 * near); for (let x = -3.6; x < 5; x += .5) spray(x, .95, Z + .1, 9, 1.15, .6); hit(); }
+    const big = u.uK.value * (SW[st] ? 0 : st === 'tear' ? 1.05 * (1 - .8 * ss(.1, .9, tb)) : 1.22), k0 = Math.floor(T / WAVE.every); for (let i = 0; i < 2; i++) { const z = Z + (T - (k0 + i) * WAVE.every) * WAVE.v; u.uS.value[(k0 + i) & 1].set(z, big * ss(Z - 21, Z - 13, z) * (1 - .62 * ss(Z + 1, Z + 6, z)) * (1 - ss(Z + 14, Z + 22, z))); }
+    if (!SW[st] && Math.floor((T - dt) / WAVE.every) !== k0 && u.uK.value > .4) { const near = 1 / (1 + Math.max(0, hyp(p.x - 1, p.z - Z) - 5) * .12); walk.sfx({ noise: 1, f: 700, mid: 1400, to: 260, d: 1.3, v: .16 * near, q: .4 }); dir.shake = Math.max(dir.shake, .035 * near); for (let x = -3.6; x < 5; x += .5) spray(x, .95, Z + .1, 9, 1.15, .6); hit(); }
     if (u.uK.value > .5 && tb < 0 && R() < dt * 22) spray(-3.6 + R() * 8.6, .35, Z - .35, 2, .55, .3);
-    ({ storm: storming, run: running, tear: tearing })[st]?.(dt);
+    ({ storm: storming, run: running, tear: tearing, drift: sweeping, fall: sweeping, alone: sweeping })[st]?.(dt);
     // ละอองกับรากที่ขาด
     mist.material.uniforms.h.value = post.h || 800; for (let i = 0; i < N; i++) { const v = sv[i]; if (v.l <= 0) { sa[i * 2] = 0; continue; } v.l -= dt; v.y -= 7.5 * dt; sp[i * 3] += v.x * dt; sp[i * 3 + 1] += v.y * dt; sp[i * 3 + 2] += v.z * dt; sa[i * 2] = clamp(v.l / v.T, 0, 1) * .55; } sg.attributes.position.needsUpdate = sg.attributes.a.needsUpdate = true;
     for (const v of strips) if (v.t < 0) pull(v); else { v.t += dt; v.ends.forEach((e, i) => { const o = e.userData; o.v += ((1 - o.a) * 34 - o.v * 3.2) * dt; o.a += o.v * dt; e.quaternion.copy(o.q0).slerp(qd, clamp(o.a, -.2, 1.25)); e.rotateOnAxis(V(0, 1, 0), Math.sin(v.t * 11) * .5 * Math.exp(-v.t * 1.6) * o.sd); if (i) e.position.copy(at(v.u, v.y, v.z)); }); } };
@@ -118,5 +119,7 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
     if (tb >= 0) { float0 += (crest(at(0).z) * .7 - float0) * (1 - Math.exp(-dt * 5)); log.position.y += float0; uR += (XF - CX + .30 - uR) * (1 - Math.exp(-dt * 1.6)); } lay(); { const q = at(uR); p.x = q.x; p.z = q.z; p.y = q.y; p.face = p.yaw = Math.PI / 2 + log.rotation.y; } p.vx = p.vz = 0;
     // มุมกล้อง: ผ่านตาน้อง แม่อยู่ตรงหน้า ปากโพรงค่อย ๆ เลื่อนหนีฝั่ง → จากฝั่ง เห็นหน้าเรดในโพรงลอยออกไป → มองตามแม่ไปจนลับ
     if (tb < 1.1) { const c = at(uR - .10, FLOOR + .30), q = at(uR - 2.6, FLOOR + .27); look('eyes', c.toArray(), q.toArray(), dt, 60, 1, true); } else if (tb < 2.55) { const c = at(XF - CX - 2.0, FLOOR + .66, .45), q = at(uR + .1, FLOOR + .26); look('last', G1(c.x, c.z, .3).map((v, i) => i === 1 ? Math.max(v, c.y) : v), q.toArray(), dt, 26, 1.15); } else look('gone', G1(m.x - .35, m.z - 2.7, .98), [m.x + (p.x - m.x) * .5, .85, m.z + (p.z - m.z) * .5 + 1.2], dt, 5, 1.35);
-    if (tb > 5.2) api.black = 1; if (tb > 6.6 && !ended) { ended = true; api.end?.(); } }
+    if (tb > 5.2) api.black = 1; if (tb > 6.2) go('drift'); }
+  const SW = makeSwept({ G, log, river, at, u, spray, look, G1, walk, me, sky, tell, acts, api, dir, thunder, cry, A });
+  function sweeping(dt) { const n = SW[st](dt); lay(); if (n === 'end') { if (!ended) { ended = true; api.end?.(); } } else if (n) go(n); }
   lay(); return api; }
