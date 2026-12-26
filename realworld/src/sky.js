@@ -27,7 +27,7 @@ export function makeSky({ scene, sun, sunDir, sunCol, fogCol, post, wetU, time, 
   const api = { now, name: 'morning', rain: 0, lit: 0, flash(v) { fl = v; flT = 0; }, // ฟ้าแลบ
     set(name, r = 0, instant, d = 5) { const cur = from ? blend(from, to, k) : T[name], cr = now.rain; from = cur; to = T[name]; rFrom = cr; rTo = r; api.name = name; api.rain = r; k = instant ? 1 : 0; dur = d; shT = 0; if (instant) { from = to; rFrom = r; apply(); } },
     // คืน true เมื่อทิศแสงเปลี่ยนพอที่ต้องทำเงาใหม่
-    step(dt) { const h = post.h || 800; fu.uS.value = h; if (fl > 0) { flT += dt; const f = fl * (flT < .07 ? 1 : flT < .15 ? .25 : Math.exp(-(flT - .15) * 5)); api.lit = f; if (f < .01) fl = api.lit = 0; const s = now.s, r = now.rain; scene.environmentIntensity = s.env * lerp(1, .85, r) * (1 + api.lit * 2.6); scene.backgroundIntensity = s.bg * lerp(1, .6, r) * (1 + api.lit * 5); }
+    step(dt) { const h = post.h || 800; rain.visible = now.rain > .01 && !api.shelter; /* อยู่ในโพรง ฝนไม่ถึง */ fu.uS.value = h; if (fl > 0) { flT += dt; const f = fl * (flT < .07 ? 1 : flT < .15 ? .25 : Math.exp(-(flT - .15) * 5)); api.lit = f; if (f < .01) fl = api.lit = 0; const s = now.s, r = now.rain; scene.environmentIntensity = s.env * lerp(1, .85, r) * (1 + api.lit * 2.6); scene.backgroundIntensity = s.bg * lerp(1, .6, r) * (1 + api.lit * 5); }
       if (k >= 1) return false; k = Math.min(1, k + dt / dur); apply(); shT += dt; if (shT > (dur > 10 ? 1 : .35) || k >= 1) { shT = 0; return true; } return false; } };
   return api;
 }

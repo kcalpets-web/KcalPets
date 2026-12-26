@@ -1,0 +1,11 @@
+// ท่อนไม้กลวงล้มขวางทาง: ผิวนอกกับผิวในเป็นเส้นรอบเดียวกัน ข้างในมืด ปลายแตกเป็นเสี้ยน · เดินบนพื้นข้างใน = DECKS
+import * as THREE from 'three';
+import { DECKS } from './world.js';
+export function makeHollow({ a, b, bark, R0 = .60, R1 = .47 }) { // a, b = [x, y พื้นข้างใน, z] ปากทางเข้า/ออก
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(), NQ = 96, NS = 34, half = NS / 2, pos = [], uv = [], col = [], idx = [], n = (q, y) => .5 + .5 * Math.sin(q * 3 + y * 1.1) * Math.cos(q * 5 - y * .7);
+  for (let s = 0; s <= NS; s++) for (let q = 0; q <= NQ; q++) { const w = q / NQ * Math.PI * 2, inn = s > half, k = inn ? (NS - s) / (half - 1) : s / (half), t = Math.min(1, Math.max(0, k)), jag = (Math.abs(Math.sin(w * 4.5 + 1)) ** 3 * .34 + Math.abs(Math.sin(w * 11)) * .10) * (t < .5 ? -1 : 1) * Math.abs(t * 2 - 1) ** 9, y = (t - .5) * L + jag;
+    let r = inn ? R1 + .035 * n(w * 1, y * 1.7) : R0 + .07 * n(w, y) + .03 * Math.sin(w * 9 + y * .4); let X = Math.cos(w) * r, Y = Math.sin(w) * r; if (inn) Y = Math.max(Y, -.40); pos.push(X, Y, y); uv.push(w * .62, y * .5); const e = Math.min(1, Math.min(t, 1 - t) * L / 1.5), c = inn ? .66 - .46 * e : 1; col.push(c, c * (inn ? .80 : 1), c * (inn ? .56 : 1)); }
+  for (let s = 0; s < NS; s++) for (let q = 0; q < NQ; q++) { const i = s * (NQ + 1) + q, j = i + NQ + 1; idx.push(i, i + 1, j, j, i + 1, j + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = bark.clone(); m.onBeforeCompile = (s, r) => { bark.onBeforeCompile(s, r); s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', 'roughnessFactor=max(roughnessFactor,.92);\n#include <lights_physical_fragment>'); }; m.envMapIntensity = .7; m.customProgramCacheKey = () => 'hollow'; m.vertexColors = true; m.side = THREE.DoubleSide; const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.clone().normalize()); o.position.copy(A).lerp(B, .5); o.position.y += .37;
+  DECKS.push({ a: [A.x, A.y, A.z], b: [B.x, B.y, B.z], w: .34, k: 'hollow' }); return o; }

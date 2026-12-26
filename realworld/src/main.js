@@ -3,7 +3,7 @@ import { link } from './bump.js';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { RGBELoader } from '../lib/addons/RGBELoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
-import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, FALLS, steep, kindAt, HOME, DECKS, rimX, seen, FORD, atFord } from './world.js';
+import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, FALLS, steep, kindAt, HOME, DECKS, rimX, seen, FORD, atFord, inHollow } from './world.js';
 import { makeSky } from './sky.js';
 import { makePost } from './post.js';
 const Q = new URLSearchParams(location.search), A = 'assets/', $ = i => document.getElementById(i);
@@ -170,7 +170,7 @@ function trunkGeo(seed) {
 // ---------- สร้างโลกเฉพาะรอบตัว: แบ่งงานเป็นชิ้นเล็ก ทำทีละนิดทุกเฟรม ----------
 const species = [], jobs = new Map(); let queue = [], qx = 1e9, qz = 0;
 // ชนิดของต้นเล็ก: สุ่มจากเลขช่อง จึงได้ต้นเดิมทุกครั้งที่กลับมา
-function grow(kitv, dens, seed, m, fn, o) { const gs = kitv.map((v, i) => makeGroup(v, o.cap || CAP, { ...o, lo: o.lo?.[i] })); species.push({ gs, dens, seed, m, fn, far: o.far, done: new Set() }); }
+function grow(kitv, dens, seed, m, fn, o) { const gs = kitv.map((v, i) => makeGroup(v, o.cap || CAP, { ...o, lo: o.lo?.[i] })); species.push({ gs, dens, seed, m, fn: (x, z, b, q) => { const o = fn(x, z, b, q); return !inHollow(x, z) && o; }, far: o.far, done: new Set() }); }
 let free;
 function* plant(s, i, j, key) { const o = [], q = rng((i * 73856093 ^ j * 19349663 ^ s.seed * 83492791) >>> 0); for (let a = 0; a < 4; a++, yield) for (let b = 0; b < 4; b++) { const X = i * CELL + a * 2, Z = j * CELL + b * 2, D = s.dens(bank(X + 1, Z + 1), X + 1, Z + 1) * 4; let n = Math.floor(D) + (q() < D % 1 ? 1 : 0); const cliff = n && Z < -285 && steep(X + 1, Z + 1) > 1.5;
       while (n-- > 0) { const x = X + q() * 2, z = Z + q() * 2, d = bank(x, z); if (d < .15 || cliff || !free(x, z, s.m)) continue; const e = s.fn(x, z, d, q); if (e) o.push({ x, z, y: height(x, z) - .02, ry: q() * 6.3, v: Math.floor(q() * 97), ...e }); } }

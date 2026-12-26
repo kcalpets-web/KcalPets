@@ -1,6 +1,7 @@
 // ฉากเปิด ชุดที่ 2: พายุมา → วิ่งกลับหาฝูง (เรดตัวสุดท้าย) → ข้ามขอนที่คลื่นซัด → เถาวัลย์ขาด · กล้องล็อกมุมทั้งชุด (me.cine + walk.eye)
 import * as THREE from 'three';
-import { height, floorAt, DECKS, FORD } from './world.js';
+import { height, floorAt, DECKS, FORD, HOLLOW } from './world.js';
+import { makeHollow } from './hollow.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), hyp = Math.hypot, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, R = Math.random, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const WAVE = { every: 5.4, v: 4.6 }; // คลื่นใหญ่มาทุกกี่วินาที และเร็วเท่าไร
 export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, props, noReflect, HOME, save, dir }) {
@@ -37,9 +38,13 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
   const N = props.lo ? 160 : 320, sp = new Float32Array(N * 3), sa = new Float32Array(N * 2), sv = Array.from({ length: N }, () => ({ x: 0, y: 0, z: 0, l: 0, T: 1 })), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('a', new THREE.BufferAttribute(sa, 2)); let si = 0;
   const mist = new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { sun: u.sun, fog: u.fog, h: { value: 800 } }, vertexShader: 'attribute vec2 a;varying float A;uniform float h;void main(){vec4 m=viewMatrix*vec4(position,1.);A=a.x*smoothstep(.25,1.,-m.z);gl_Position=projectionMatrix*m;gl_PointSize=min(a.y*h/max(-m.z,.2),h*.09);}', fragmentShader: 'varying float A;uniform vec3 sun,fog;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4((fog*3.2+sun*.1)*1.9,A*smoothstep(1.,.2,d));}' })); mist.frustumCulled = false; mist.visible = false; G.add(mist); noReflect.push(mist);
   function spray(x, y, z, n, k = 1, w = .1) { for (let i = 0; i < n; i++) { const j = si = (si + 1) % N, v = sv[j]; sp[j * 3] = x + (R() - .5) * w; sp[j * 3 + 1] = y; sp[j * 3 + 2] = z + (R() - .5) * .3; v.x = (R() - .5) * 1.3 * k; v.y = (1 + R() * 2.4) * k; v.z = (.4 + R() * 1.7) * k; v.l = v.T = .5 + R() * .7; sa[j * 2 + 1] = .012 + R() * R() * .06; } }
+  // ---------- ทางเดียวไปถึงขอน: ท่อนไม้กลวง (มุด) → ริมตลิ่ง (กระโดด) → ขอน (เดินหน้า + เกาะ) ----------
+  const E0 = HOLLOW.a, E1 = HOLLOW.b, HL = hyp(E1[0] - E0[0], E1[2] - E0[2]), hx = (E1[0] - E0[0]) / HL, hz = (E1[2] - E0[2]) / HL, GATE = [E0[0] - hx * .62, E0[2] - hz * .62], EDGE = [9.25, Z], HOP = 6.55, along = (x, z) => (x - E0[0]) * hx + (z - E0[2]) * hz, axis = u => [E0[0] + hx * u, E0[2] + hz * u];
+  G.add(makeHollow({ a: E0, b: E1, bark: props.bark }));
+  const LEAD = 0, WAITIN = 1, IN = 2, EYES = 3, OUT = 4, JUMP = 5, FLY = 6, LOG = 7; // ช่วงย่อยของการวิ่ง
   // ---------- สถานะ ----------
   let on = false, st = '', t = 0, T = 0, wn = 0, brace = 0, wash = -1, fails = 0, hint = 0, bark = 0, zap = 2, tb = -1, uR = 0, zone = 0, call = 0, ended = false, first = true;
-  const api = { get on() { return on; }, get stage() { return st; }, get brace() { return brace > 0 || (st === 'vine'); }, black: 0, river, log, vines, get wave() { return tHit(); }, get fails() { return fails; }, deck };
+  const api = { get on() { return on; }, get stage() { return st; }, get brace() { return brace > 0 || (st === 'vine'); }, get crawl() { return st === 'run' && (zone === IN || zone === EYES); }, get zone() { return zone; }, black: 0, river, log, vines, get wave() { return tHit(); }, get fails() { return fails; }, deck };
   const cry = (a, hi = 0, v = .05) => { const n = walk.pan(a.x, a.z), k = a === A.mom ? .62 : 1, d = v / (1 + hyp(a.x - p.x, a.z - p.z) * .035); walk.sfx({ f: 620 * k + hi, mid: 1150 * k + hi, to: 700 * k + hi, d: .26, v: d, type: 'triangle', p: n }); walk.sfx({ noise: 1, f: 1300 * k, to: 800 * k, d: .24, v: d * .5, p: n }); };
   const thunder = (near = .6) => { sky.flash(.55 + near * .6); const w = (1.1 - near) * 1400; setTimeout(() => { if (!on) return; walk.sfx({ noise: 1, f: 150, mid: 90, to: 45, d: 3.2, v: .30 * near + .08, q: .5, p: R() - .5 }); if (near > .7) walk.sfx({ noise: 1, f: 900, to: 120, d: .5, v: .10, q: .4 }); }, w); };
   // เวลาจากคลื่นลูกล่าสุดที่ถึงขอน (ลบ = กำลังมา)
@@ -48,16 +53,22 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
   // ---------- กล้อง ----------
   const look = (n, pos, at0, dt, k = 3.2, zoom = 1, eye = false) => dir.shot(n, pos, at0, dt, { k, zoom, eye });
   const G1 = dir.ground;
-  api.enter = from => { on = true; T = -3.2; reset(); fails = 0; seenBank = from === 'log'; river.visible = mist.visible = true; u.uK.value = 0; first = from !== 'log'; [...kids, A.pup].forEach(k => { k.free = true; k.wag = 0; k.st = 'up'; k.rest = 0; }); if (from === 'log' || from === 'storm') { sky.set('storm', 1, true); u.uK.value = 1; }
-    if (from === 'log') { kids.forEach((k, i) => { k.put(-8.3 - i * .7, Z + 1 + i * .8, -1.6); k.show(true); k.st = 'safe'; }); A.pup.show(false); parents(); p.x = 8.8; p.z = Z; p.vx = p.vz = 0; p.y = height(p.x, p.z); p.face = p.yaw = Math.PI / 2; go('run'); zone = 1; } else { if (from === 'storm') parents(); go('storm'); } };
-  api.leave = () => { on = false; st = ''; river.visible = mist.visible = false; dir.end(); walk.lock = false; api.black = 0; brace = 0; props.wind.value = 1; walk.roar = 0; walk.dash = null; reset(); Object.values(A).forEach(a => { a.free = false; }); };
-  let seenBank = false; const go = s => { st = s; t = 0; save(s === 'storm' ? 'storm' : 'log'); acts(); };
+  api.enter = from => { on = true; T = -3.2; reset(); fails = 0; river.visible = mist.visible = true; u.uK.value = 0; first = from !== 'log'; [...kids, A.pup].forEach(k => { k.free = true; k.wag = 0; k.st = 'up'; k.rest = 0; }); if (from === 'log' || from === 'storm') { sky.set('storm', 1, true); u.uK.value = 1; }
+    if (from === 'log') { kids.forEach((k, i) => { k.put(-8.3 - i * .7, Z + 1 + i * .8, -1.6); k.show(true); k.st = 'safe'; }); A.pup.show(false); parents(); p.x = EDGE[0]; p.z = Z; p.vx = p.vz = 0; p.y = height(p.x, p.z); p.face = p.yaw = Math.PI / 2; go('run'); set(JUMP); } else { if (from === 'storm') parents(); go('storm'); } };
+  api.leave = () => { on = false; st = ''; river.visible = mist.visible = false; dir.end(); walk.lock = false; api.black = 0; brace = 0; props.wind.value = 1; walk.roar = 0; walk.dash = walk.rail = walk.hop = null; sky.shelter = false; reset(); Object.values(A).forEach(a => { a.free = false; }); };
+  const go = s => { st = s; t = 0; save(s === 'storm' ? 'storm' : 'log'); acts(); };
   function parents() { for (const [a, x, z] of [[A.mom, -7.4, Z + .5], [A.dad, -9.2, Z + 1.9]]) { a.put(x, z, -Math.PI / 2); a.show(true); a.liesDown = a.idle.down = false; a.free = true; a.lookAt = me3; a.wag = 0; } }
   const me3 = { get x() { return p.x; }, get z() { return p.z; } };
-  api.label = () => st === 'run' && zone === 2 ? 'เกาะขอน' : '';
-  api.act = () => { if (st === 'run' && zone === 2) { brace = 1.35; hint = 2; return true; } return st !== 'run'; };
+  const clearLog = () => kids[1].st === 'safe' || kids[1].st === 'cross' && kids[1].x < 2.5; let lab = '', zt = 0;
+  const set = z => { zone = z; zt = 0; walk.lock = z === IN || z === FLY; acts(); };
+  api.label = () => lab = st !== 'run' || wash >= 0 ? '' : zone === WAITIN ? 'มุด' : zone === JUMP && clearLog() ? 'กระโดด' : zone === LOG ? 'เกาะขอน' : '';
+  api.act = () => { if (st !== 'run' || wash >= 0) return true; if (zone === WAITIN) { set(IN); walk.sfx({ noise: 1, f: 900, to: 400, d: .4, v: .05 }); } else if (zone === JUMP && clearLog()) leap(); else if (zone === LOG) { brace = 1.35; hint = 2; } return true; };
+  function leap() { set(FLY); const d = p.x - HOP, T = .60; p.vx = p.vz = 0; walk.hop = { wait: .16, t: 0, T, d, y0: p.y, y1: p.y, a: .44, end: () => { walk.dash = null; p.vx = -.6; p.vz = 0; p.z = Z; walk.sfx({ noise: 1, f: 420, to: 160, d: .22, v: .10 }); dir.shake = Math.max(dir.shake, .03); spray(p.x, p.y, Z, 10, .6, .4); if (on) set(LOG); } }; walk.sfx({ noise: 1, f: 700, to: 300, d: .25, v: .06 }); }
+  // เดินหน้าไปทางเดียว: หันเข้าหาจุดถัดไป ถึงแล้วหยุดรอปุ่ม
+  function rail(x, z, stop = 0) { const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz) || 1, k = stop ? clamp((d - .06) * 2.2, 0, 1) : 1; walk.rail = { x: dx / d * k, z: dz / d * k }; return d; }
   // พี่น้องวิ่งนำไปก่อน รอจังหวะ แล้วข้ามทีละตัว
-  function sib(k, i, dt) { k.lookAt = null; const d = hyp(k.x - p.x, k.z - p.z), ahead = p.x - k.x;
+  function sib(k, i, dt) { k.lookAt = null; const d = hyp(k.x - p.x, k.z - p.z), ahead = p.x - k.x; { const u = along(k.x, k.z); if (k.st === 'up' && u > -2.2 && u < HL + .5) { const q = axis(u + 1.6); if (u > -.5) { const c = axis(u), e = 1 - Math.exp(-dt * 9); k.x += (c[0] - k.x) * e; k.z += (c[1] - k.z) * e; } k.go(q[0], q[1], ahead > 5 ? 1.5 : 2.5); return; } if (k.st === 'up' && u <= -2.2) { const q = axis(-1.6); k.go(q[0], q[1], ahead > [6, 3][i] ? 1.6 : ahead > [3, 1.2][i] ? 2.4 : 3.1); return; } } // มุดท่อนไม้ไปก่อนเรด
+   
     if (k.st === 'up') { k.go(p.x > 17 ? Math.max(9.2, k.x - 3) : 9.2, p.x > 17 ? k.z + (p.z + (i ? .95 : -.8) - k.z) * .8 - 1.4 : Z + .5 - i * 1.1, ahead > [5, 1.8][i] ? 1.3 : ahead > [2.8, .8][i] ? 2.2 : 3); if (hyp(k.x - 9.2, k.z - (Z + .5 - i * 1.1)) < .45) k.st = 'wait'; }
     else if (k.st === 'wait') { k.stay(); k.turnTo = Math.PI / 2; k.lookAt = d < 9 ? me3 : null; const clear = kids.every(o => o === k || o.st !== 'cross' || o.x < 5.4), ok = i === 0 ? p.x < 21 : p.x < 15.5 && kids[0].st !== 'wait' && kids[0].st !== 'up'; if (ok && clear && next() > 2.2) { k.st = 'cross'; cry(k, 300); } }
     else if (k.st === 'cross') { const hit = k.x < 6.6 && k.x > -5.2 && (next() < .5 || Math.abs(tHit()) < .5); if (hit) { k.stay(); k.liesDown = true; } else { k.liesDown = false; k.go(k.x > 7.6 && Math.abs(k.z - Z) > .15 ? 7.3 : -6.2, Z, k.x > 7.6 && Math.abs(k.z - Z) > .15 ? 1.8 : 3.1); } if (k.x < 7.4 && k.x > -6) k.z += (Z - k.z) * (1 - Math.exp(-dt * 8)); if (k.x < -5.9) { k.st = 'safe'; k.liesDown = false; } }
@@ -73,27 +84,35 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
     mist.material.uniforms.h.value = post.h || 800; for (let i = 0; i < N; i++) { const v = sv[i]; if (v.l <= 0) { sa[i * 2] = 0; continue; } v.l -= dt; v.y -= 7.5 * dt; sp[i * 3] += v.x * dt; sp[i * 3 + 1] += v.y * dt; sp[i * 3 + 2] += v.z * dt; sa[i * 2] = clamp(v.l / v.T, 0, 1) * .55; } sg.attributes.position.needsUpdate = sg.attributes.a.needsUpdate = true;
     for (const v of vines) if (v.t >= 0) { v.t += dt; v.ends.forEach((e, i) => { const o = e.userData; o.v += ((1 - o.a) * 34 - o.v * 3.2) * dt; o.a += o.v * dt; e.quaternion.copy(o.q0).slerp(qd, clamp(o.a, -.2, 1.25)); e.rotateOnAxis(V(0, 1, 0), Math.sin(v.t * 11) * .5 * Math.exp(-v.t * 1.6) * o.sd); if (i && tb >= 0) e.position.copy(at(v.u, .1)); }); } };
   // คลื่นถึงขอน: ไม่เกาะ = ถูกซัดตก
-  function hit() { if (st !== 'run' || zone !== 2 || p.x > 5.3 || p.x < -4.6 || wash >= 0) return; if (brace > 0) { dir.shake = Math.max(dir.shake, .06); hint = 2; spray(p.x, p.y + .15, p.z - .1, 30, .9, .5); return; } if (fails >= 2) { brace = 1; spray(p.x, p.y + .15, p.z, 30, .9, .5); return; } /* พลาดสองครั้งแล้วช่วยเกาะให้ */ wash = 0; fails++; walk.lock = true; walk.sfx({ noise: 1, f: 1200, to: 300, d: .9, v: .2, q: .4 }); }
+  function hit() { if (st !== 'run' || zone !== LOG || p.x > 5.3 || p.x < -4.6 || wash >= 0) return; if (brace > 0) { dir.shake = Math.max(dir.shake, .06); hint = 2; spray(p.x, p.y + .15, p.z - .1, 30, .9, .5); return; } if (fails >= 2) { brace = 1; spray(p.x, p.y + .15, p.z, 30, .9, .5); return; } /* พลาดสองครั้งแล้วช่วยเกาะให้ */ wash = 0; fails++; walk.lock = true; walk.sfx({ noise: 1, f: 1200, to: 300, d: .9, v: .2, q: .4 }); }
   function storming(dt) { const f = first; if (t - dt <= 0) { Object.values(A).forEach(a => { a.hop = null; }); walk.lock = true; me.idle.down = false; if (sky.name !== 'storm') sky.set('storm', 0, false, 5); }
     const c = [p.x, p.z], S = Math.atan2(-(4 - p.x), -(Z - p.z)); if (t < 5.2) { [...kids, A.pup].forEach(k => { k.stay(); if (t > 1.6) { k.liesDown = k.idle.down = false; k.lookAt = { x: k.x - 20, z: k.z - 14 }; } });
       // กล้องต่ำหลังทุกตัว เห็นฟ้ามืดเข้ามา
       const a = Math.atan2(c[0] - (p.x - 14), c[1] - (p.z - 9)), q = G1(c[0] + Math.sin(a) * (2.7 - t * .1), c[1] + Math.cos(a) * (2.7 - t * .1), .30); look('sky', q, [c[0] - 3, height(...c) + .75 + t * .05, c[1] - 1.9], dt); p.face += wrap(a - p.face) * (1 - Math.exp(-dt * (t > 1.6 ? 3 : 0))); p.yaw = p.face; if (t > 1.5 && t - dt <= 1.5) { thunder(.75); tell(['ลมเปลี่ยนกลิ่น นกเงียบไปหมด']); sky.set('storm', 1, false, 5); } if (t > 3.4 && t - dt <= 3.4) { walk.sfx({ f: 300, mid: 520, to: 360, d: 2.4, v: .035, vib: 7, p: .6 }); } }
     else if (t < 8.2) { if (t - dt < 5.2) { parents(); A.pup.st = 'home'; thunder(.9); tell(['แม่เรียก', 'น้ำขึ้นแล้ว ต้องข้ามไปก่อนขอนจะหลุด']); bark = .2; } look('mom', [-3.5 - (t - 5.2) * .15, 1.55, Z + 2.9 - (t - 5.2) * .1], [-7.0, 1.42, Z + .35], dt, 6); if ((bark -= dt) < 0) { bark = 1.1; cry(A.mom, 0, .11); A.mom.nod = -.35; setTimeout(() => { A.mom.nod = 0; }, 260); } }
-    else { walk.lock = false; p.yaw = p.face = S; zone = 0; T = -2; go('run'); running(0); return; }
+    else { walk.lock = false; p.yaw = p.face = S; T = -2; go('run'); set(LEAD); running(0); return; }
     if (t > 4) kids.forEach((k, i) => sib(k, i, dt)); pup(dt); }
   // ลูกหมาป่าได้ยินเสียงหอน หันมองเรดแล้ววิ่งกลับไปทางตัวเอง
   function pup() { const k = A.pup; if (!k.on || k.st !== 'home') return; k.liesDown = false; k.go(HOME.x + 24, HOME.z - 16, 2.4); k.lookAt = null; if (k.x > HOME.x + 20) k.show(false); }
   function running(dt) { kids.forEach((k, i) => sib(k, i, dt)); pup(dt); const m = A.mom; m.lookAt = A.dad.lookAt = me3; m.stay(); m.turnTo = Math.atan2(-(p.x - m.x), -(p.z - m.z)); if ((bark -= dt) < 0) { bark = 1.6 + R() * 1.4; cry(m, 0, .10); m.nod = -.3; setTimeout(() => { m.nod = 0; }, 240); }
-    // ทางเข้าขอน: ค่อย ๆ รวบเข้าแนวกลาง ไม่ให้พลัดลงน้ำตอนวิ่งเข้า
-    if (wash < 0) { if (p.x < 9.4) { const w = Math.max(.16, (p.x - 7.2) * 1.4), z = clamp(p.z, Z - w, Z + w); p.z += (z - p.z) * (1 - Math.exp(-dt * 14)); } const z0 = p.x < 8.2 ? 2 : p.x < 14 ? 1 : 0, z = zone === 2 && p.x < 8.5 ? 2 : zone === 1 && z0 === 0 && p.x < 14.8 ? 1 : z0; if (z !== zone) { if (z === 1 && !zone) tell(['ขอนยังอยู่ แต่น้ำขึ้นมาถึงแล้ว']); if (z === 2 && hint < 1) { hint = 1; tell(['คลื่นมาเป็นจังหวะ', 'กด “เกาะขอน” ก่อนคลื่นถึงตัว']); } zone = z; acts(); } }
-    const h = height(p.x, p.z), y = p.y; if (zone === 0) { // กล้องต่ำนำหน้า เรดวิ่งเข้าหา ฟ้ามืดไล่หลัง
-      const dx = 7 - p.x, dz = Z - p.z, d = hyp(dx, dz) || 1, a = [dx / d, dz / d]; look('lead', G1(p.x + a[0] * 2.35 - a[1] * .6, p.z + a[1] * 2.35 + a[0] * .6, .36), [p.x - a[0] * .5, h + .36, p.z - a[1] * .5], dt, 5); }
-    else if (zone === 1 && p.x > 11.6 && !seenBank) { const f = Math.atan2(p.x + 6, p.z - Z), sn = Math.sin(f), cs = Math.cos(f), b = Math.sin(p.bob * 1.0) * .022, q = [p.x - sn * .16, h + .30 + b, p.z - cs * .16]; look('eyes', q, [q[0] - sn * 3, q[1] - .10 + b, q[2] - cs * 3], dt, 40, 1, true); }
-    else if (zone === 1) { seenBank = true; look('bank', G1(Math.max(p.x + 2.7, 10.2), p.z + .9, 1.0), [p.x - 2.6, h + .28, p.z - .15], dt, 4); }
-    else look('log', [p.x * .9 + .3, 1.8, Z + 4.2], [p.x - .15, 1.05, Z - .2], dt, 3.5);
-    if (wash >= 0) { wash += dt; walk.dash = { x: 0, z: 2.6 * Math.exp(-wash) }; if (wash > .35) api.black = 1; if (wash > 1.35) { wash = -1; walk.dash = null; walk.lock = false; p.x = 8.6; p.z = Z; p.vx = p.vz = 0; p.y = height(8.6, Z); walk.fall = null; p.face = p.yaw = Math.PI / 2; api.black = 0; zone = 1; T = .4; acts(); tell(['ยังไม่หลุดไปไหน แม่ยังรออยู่', 'รอให้คลื่นผ่าน แล้วค่อยออก']); } return; }
-    if (p.x < 11 && kids[1].st !== 'safe') { const lim = kids[1].st === 'cross' ? Math.min(9.9, kids[1].x + .85) : 9.9; if (p.x < lim) { p.x += (lim - p.x) * Math.min(1, dt * 12); p.vx = Math.max(0, p.vx); } } // เรดอยู่ท้ายสุดเสมอ ไม่แซงน้อง
-    if (zone === 2 && p.x < .4 && kids[1].st === 'safe') { uR = p.x - CX; walk.lock = true; p.vx = p.vz = 0; go('vine'); } else if (zone === 2 && p.x < .4) p.x = .4; }
+    sky.shelter = zone === EYES; zt += dt; const h = Math.max(height(p.x, p.z), floorAt(p.x, p.z, p.y + .1)), u = along(p.x, p.z), hb = Math.sin(p.bob) * .02;
+    if (zone === LEAD) { // กล้องต่ำนำหน้า เรดวิ่งเข้าหา ฟ้ามืดไล่หลัง
+      const d = rail(GATE[0], GATE[1], 1), a = [walk.rail.x, walk.rail.z], l = hyp(...a) || 1; a[0] /= l; a[1] /= l;
+      if (d > 3.3) look('lead', G1(p.x + a[0] * 2.35 - a[1] * .6, p.z + a[1] * 2.35 + a[0] * .6, .36), [p.x - a[0] * .5, h + .36, p.z - a[1] * .5], dt, 5); else gate(dt); if (d < .22) { set(WAITIN); tell(['ท่อนไม้ล้มขวางทาง', 'พี่กับน้องมุดเข้าไปแล้ว']); } }
+    else if (zone === WAITIN) { walk.rail = { x: 0, z: 0 }; p.vx *= .8; p.vz *= .8; p.face += wrap(Math.atan2(-hx, -hz) - p.face) * (1 - Math.exp(-dt * 6)); gate(dt); }
+    else if (zone === IN) { walk.dash = { x: hx * .75, z: hz * .75 }; const q = axis(-1.75 + zt * .35); look('in', [q[0], E0[1] + .42, q[1]], [E1[0], E1[1] + .30, E1[2]], dt, 6, 1 + zt * .12); if (u > .35) { walk.dash = null; set(EYES); } }
+    else if (zone === EYES) { const q = axis(u + .9); rail(q[0], q[1]); const c = axis(u + .10), v = axis(u + 2.6), sw = Math.cos(p.bob * .5) * .012; look('eyes', [c[0] + hz * sw, h + .27 + hb, c[1] - hx * sw], [v[0] + hz * sw * 5, h + .24 + hb * .5, v[1] - hx * sw * 5], dt, 60, 1, true); if (u > HL + .15) { set(OUT); tell(['ขอนยังอยู่ แต่น้ำขึ้นมาถึงแล้ว']); } }
+    else if (zone === OUT) { // พ้นโพรง: เปิดกว้างให้เห็นแม่น้ำกับขอน
+      const hold = clearLog() ? 0 : 1.2, d = rail(EDGE[0] + hold, Z + hold * .3, 1); look('wide2', G1(p.x * .45 + 8.6, p.z * .5 + Z * .5 + 3.6, 1.55), [p.x * .55 + 1.6, .95, Z + (p.z - Z) * .4], dt, 3); if (d < .3 && !hold) set(JUMP); }
+    else if (zone === JUMP) { const d = rail(EDGE[0], Z, 1); if (d < .12) walk.rail = { x: 0, z: 0 }; p.face += wrap(Math.PI / 2 - p.face) * (1 - Math.exp(-dt * 6)); edge(dt); if ((clearLog() ? 'กระโดด' : '') !== lab) acts(); }
+    else if (zone === FLY) { const o = walk.hop; walk.dash = o && o.wait <= 0 ? { x: -o.d / o.T, z: (Z - p.z) * 4 } : { x: 0, z: 0 }; edge(dt); }
+    else { walk.rail = { x: -1, z: 0 }; p.z += (Z - p.z) * (1 - Math.exp(-dt * 8)); look('log', [p.x * .9 + .3, 1.8, Z + 4.2], [p.x - .15, 1.05, Z - .2], dt, 3.5); if (hint < 1 && zt > .3) { hint = 1; tell(['คลื่นมาเป็นจังหวะ', 'กด “เกาะขอน” ก่อนคลื่นถึงตัว']); } }
+    if (wash >= 0) { wash += dt; walk.dash = { x: 0, z: 2.6 * Math.exp(-wash) }; if (wash > .35) api.black = 1; if (wash > 1.35) { wash = -1; walk.dash = null; p.x = EDGE[0]; p.z = Z; p.vx = p.vz = 0; p.y = height(EDGE[0], Z); walk.fall = null; p.face = p.yaw = Math.PI / 2; api.black = 0; T = .4; set(JUMP); tell(['ยังไม่หลุดไปไหน แม่ยังรออยู่', 'รอให้คลื่นผ่าน แล้วค่อยออก']); } return; }
+    if (zone === LOG && kids[1].st !== 'safe') { const lim = Math.min(HOP, kids[1].x + .85); if (p.x < lim) { p.x += (lim - p.x) * Math.min(1, dt * 12); p.vx = Math.max(0, p.vx); } } // เรดอยู่ท้ายสุดเสมอ ไม่แซงน้อง
+    if (zone === LOG && p.x < .4 && kids[1].st === 'safe') { uR = p.x - CX; walk.lock = true; walk.rail = null; p.vx = p.vz = 0; go('vine'); } else if (zone === LOG && p.x < .4) p.x = .4; }
+  // ปากโพรง: มองจากข้างโพรงกลับไปหาเรดที่วิ่งมา · ริมตลิ่ง: ด้านข้างเห็นทั้งขอนทั้งคลื่น
+  const gate = dt => look('gate', G1(E0[0] - hx * .1 + hz * 2.5, E0[2] - hz * .1 - hx * 2.5, .62), [GATE[0] - hx * .25, 1.06, GATE[1] - hz * .25], dt, 3);
+  const edge = dt => look('jump', [8.4, 1.95, Z + 4.4], [7.7, 1.15, Z - .3], dt, 4);
   let float0 = 0; const crest = z => u.uS.value.reduce((s, c) => { const d = z - c.x; return s + c.y * Math.exp(-d * d / (d > 0 ? .42 : 2.6)); }, 0); // ขอนลอยขึ้นลงตามคลื่น
   function breaking(dt) { const m = A.mom, B = 5.6; kids.forEach((k, i) => sib(k, i, dt)); A.dad.lookAt = m.lookAt = me3; me.cine && (p.yaw = p.face); if (tb < 0) { p.face += wrap(Math.PI / 2 - p.face) * (1 - Math.exp(-dt * 6)); }
     if (T % WAVE.every > 3.6 && t < B) T -= dt * .9; // คลื่นลูกถัดไปมาพร้อมเส้นสุดท้าย
