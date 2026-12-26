@@ -5,7 +5,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, decodeURICom
   let bad = 0; const ok = (c, m) => { console.log(c ? 'ผ่าน ' : 'ตก  ', m); if (!c) bad++; };
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), cx = await b.newContext({ viewport: { width: 200, height: 400 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), pg = await cx.newPage(); pg.setDefaultTimeout(90000);
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); }); pg.on('requestfailed', r => errs.push('โหลดไม่ได้ ' + r.url()));
-  try { await pg.goto(`http://localhost:${srv.address().port}/?q=lo`); await pg.waitForFunction('window.__walk'); await pg.screenshot({ path: out + '/w-intro.png' });
+  try { await pg.addInitScript(() => localStorage.getItem('realworld_save_fox') || localStorage.setItem('realworld_save_fox', '{"v":1,"step":0}')); /* ข้ามฉากเปิด */ await pg.goto(`http://localhost:${srv.address().port}/?q=lo`); await pg.waitForFunction('window.__walk'); await pg.screenshot({ path: out + '/w-intro.png' });
     ok(await pg.evaluate(() => !!document.getElementById('start')), 'โหลดครบ ปุ่มเริ่มกดได้'); await pg.tap('#start');
     const st = () => pg.evaluate(() => ({ ...__walk.p, ...__walk.stats() })), cdp = await cx.newCDPSession(pg), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
     const a = await st(); await T('touchStart', [{ x: 40, y: 300, id: 1 }]); await T('touchMove', [{ x: 40, y: 245, id: 1 }]); await pg.waitForTimeout(5000);
