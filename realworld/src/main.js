@@ -34,10 +34,14 @@ async function kit(n, foliage) {
   return out;
 }
 // ใบไม้: แสงลอดใบ + ไหวตามลม
+// สลับลำดับกิ่ง (ชิ้นที่ไม่ติดกัน) ไว้ครั้งเดียว ตอนวาดภาพสะท้อนจึงวาดแค่ช่วงต้น = กิ่งโปร่งลงแต่ทรงเดิม
+const thinned = new Map(); function thin(g) { if (thinned.has(g)) return; const I = g.index, n = I ? I.count : 0; if (n < 15000) { thinned.set(g, 0); return; } const P = g.attributes.position.count, up = new Uint32Array(P).map((_, i) => i), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }; for (let i = 0; i < n; i += 3) { const a = find(I.getX(i)); up[find(I.getX(i + 1))] = a; up[find(I.getX(i + 2))] = a; }
+  const m = new Map(); for (let i = 0; i < n; i += 3) { const k = find(I.getX(i)); m.has(k) ? m.get(k).push(i) : m.set(k, [i]); } const L = [...m.values()]; if (L.length < 40) { thinned.set(g, 0); return; } const q = rng(5); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(q() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } const A = new I.array.constructor(n); let o = 0; for (const c of L) for (const i of c) { A[o++] = I.getX(i); A[o++] = I.getX(i + 1); A[o++] = I.getX(i + 2); } I.array.set(A); I.needsUpdate = true; thinned.set(g, Math.floor(n * .4 / 3) * 3); }
+const brush = { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }; // ช่อง 0 = ตัวเรด ที่เหลือ = รอยที่เพิ่งผ่าน (xyz ตำแหน่งพื้น, w แรงแหวก)
 function leafy(m, k = {}) {
   m.side = THREE.DoubleSide; if (m.alphaTest > 0) m.alphaToCoverage = true; m.shadowSide = THREE.DoubleSide; m.metalness = 0; m.roughness = Math.max(m.roughness, .7);
-  m.onBeforeCompile = s => { s.uniforms.uT = time;
-    s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <project_vertex>', `
+  m.onBeforeCompile = s => { s.uniforms.uT = time; s.uniforms.uB = brush;
+    s.vertexShader = 'uniform float uT;uniform vec4 uB[6];\n' + s.vertexShader.replace('#include <project_vertex>', `
       vec4 wp=vec4(transformed,1.);
       #ifdef USE_INSTANCING
       wp=instanceMatrix*wp; vec3 io=instanceMatrix[3].xyz;
@@ -46,6 +50,7 @@ function leafy(m, k = {}) {
       #endif
       wp=modelMatrix*wp; float hh=clamp((wp.y-io.y)*${(k.sway || .05).toFixed(3)},0.,.3);
       wp.xz+=hh*vec2(sin(uT*1.3+wp.x*.6+io.z)+.4*sin(uT*3.1+wp.z*2.+io.x),cos(uT*1.1+wp.z*.7+io.x))*.5;
+      if(uB[0].w>0.&&distance(io.xz,uB[0].xz)<4.5)for(int i=0;i<6;i++){vec4 b=uB[i];vec2 q=wp.xz-b.xz;float l2=dot(q,q),y=wp.y-b.y;if(b.w==0.||l2>.7||y>.75)continue;float w=exp(-l2*7.)*smoothstep(.02,.22,y)*smoothstep(.75,.45,y)*b.w;wp.xz+=q/sqrt(l2+.01)*w*.17;wp.y-=abs(w)*.045;} // ใบไม้แหวกตามตัวเรด
       vec4 mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;`);
     // ใบที่ชิดกล้องมากให้จางหาย ไม่บังตา (สำคัญตอนเป็นจิ้งจอก)
     s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.45,.95,length(vViewPosition)))discard;');
@@ -78,7 +83,7 @@ function makeGroup(variant, cap, { cast = true, reflect = true, far = 70, lo, lo
   const levels = lo ? [{ v: variant, d: loAt }, { v: lo, d: far }] : [{ v: variant, d: far }];
   for (const L of levels) L.parts = L.v.parts.map(p => { const im = new THREE.InstancedMesh(p.g, p.m, cap);
     im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); im.castShadow = cast; im.receiveShadow = true; im.frustumCulled = false; im.count = 0; im.visible = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); if (!reflect || (lo && L.v === variant && loAt < 5)) noReflect.push(im); return { im, x: p.x }; });
-  const g = { small: far <= 45, cap, levels, cells: new Map(), cast, size: Math.max(variant.size.x, variant.size.z), n: 0 }; groups.push(g); return g;
+  const g = { small: far <= 45, cap, levels, cells: new Map(), cast, size: Math.max(variant.size.x, variant.size.z), n: 0, reflect, rk: 0 }; groups.push(g); return g;
 }
 function fillCell(g, key, list) { const n = list.length; if (!n) return; const c = { n, pos: new Float32Array(n * 3), cols: new Float32Array(n * 3), all: g.levels.map(L => L.parts.map(() => new Float32Array(n * 16))) }, m = new THREE.Matrix4();
   list.forEach((o, i) => { dummy.position.set(o.x, o.y, o.z); dummy.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ'); dummy.scale.set(o.s, o.s * (o.sy || 1), o.s); dummy.updateMatrix(); const k = o.c || WHITE; c.pos[i*3] = o.x; c.pos[i*3+1] = o.z; c.pos[i*3+2] = g.size * o.s * .6 + .3; c.cols[i*3] = k.r; c.cols[i*3+1] = k.g; c.cols[i*3+2] = k.b;
@@ -86,17 +91,18 @@ function fillCell(g, key, list) { const n = list.length; if (!n) return; const c
 const hits = []; // ของที่ต้องชนตามรูปทรงจริง (bump.js)
 function scatter(variant, list, o) { if (!list.length) return; if (o?.hit) hits.push([variant, list]); const g = makeGroup(variant, Math.min(list.length, CAP), o), by = new Map(); for (const e of list) { const k = keyOf(e.x, e.z); by.has(k) ? by.get(k).push(e) : by.set(k, [e]); } for (const [k, l] of by) fillCell(g, k, l); }
 const put = (g, c, l, i, k, s = 1) => { if (k[l] >= g.cap) return; const at = k[l]++, ps = g.levels[l].parts; for (let j = 0; j < ps.length; j++) { const p = ps[j], M = p.im.instanceMatrix.array, C = p.im.instanceColor.array, A = c.all[l][j], a = at * 16, b = i * 16; for (let q = 0; q < 16; q++) M[a + q] = q < 12 ? A[b + q] * s : A[b + q]; C[at*3] = c.cols[i*3]; C[at*3+1] = c.cols[i*3+1]; C[at*3+2] = c.cols[i*3+2]; } };
-const flush = (g, k) => g.levels.forEach((L, i) => L.parts.forEach(p => { p.im.count = k[i]; p.im.visible = k[i] > 0; for (const a of [p.im.instanceMatrix, p.im.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, k[i] * a.itemSize); a.needsUpdate = true; } }));
+// k2 = จำนวนรวมต้นใกล้ที่ต่อท้ายไว้ในรุ่นเบา ใช้เฉพาะตอนวาดภาพสะท้อน
+const flush = (g, k, k2 = k) => g.levels.forEach((L, i) => L.parts.forEach(p => { p.im.count = k[i]; p.im.visible = k[i] > 0; for (const a of [p.im.instanceMatrix, p.im.instanceColor]) { a.clearUpdateRanges(); a.addUpdateRange(0, k2[i] * a.itemSize); a.needsUpdate = true; } }));
 const around = (g, x, z, r, f) => { const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL), z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL); for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const c = g.cells.get(i * 1000 + j); if (c) for (let e = 0; e < c.n; e++) f(e, c); } };
 // ของที่ทอดเงารอบจุด (ใช้ตอนทำเงาใหม่)
 function cullShadow(x, z, r) { for (const g of groups) { const k = g.levels.map(() => 0), l = g.levels.length - 1; if (g.cast) around(g, x, z, r, (i, c) => { if (Math.hypot(c.pos[i*3] - x, c.pos[i*3+1] - z) < r) put(g, c, l, i, k); }); flush(g, k); } }
 function cull() {
   const cx = camera.position.x, cz = camera.position.z, f = camera.getWorldDirection(new THREE.Vector3()), fl = Math.hypot(f.x, f.z) || 1, fx = f.x / fl, fz = f.z / fl;
   const half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect / Math.max(.35, Math.abs(fl))) + .12, wide = half > 1.35, sn = Math.sin(half), cs = Math.cos(half);
-  for (const g of groups) { const k = g.levels.map(() => 0), nl = g.levels.length, R = g.levels.map((L, l) => L.d * (l || nl === 1 ? QL.dist : QL.near));
+  for (const g of groups) { const k = g.levels.map(() => 0), nl = g.levels.length, near = [], R = g.levels.map((L, l) => L.d * (l || nl === 1 ? QL.dist : QL.near));
     around(g, cx, cz, R[nl - 1], (i, c) => { const dx = c.pos[i*3] - cx, dz = c.pos[i*3+1] - cz, r = c.pos[i*3+2], d = Math.sqrt(dx * dx + dz * dz); let l = 0; while (l < nl && d > R[l]) l++; if (l >= nl) return;
-      if (!wide && d > r) { const along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (side * cs - along * sn > r) return; } put(g, c, l, i, k, g.small && l === nl - 1 ? Math.min(1, (R[l] - d) / (R[l] * .15) + .05) : 1); }); // ต้นเล็กค่อย ๆ โตขึ้นที่ขอบระยะ ไม่โผล่พรวด
-    flush(g, k); }
+      if (!wide && d > r) { const along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (side * cs - along * sn > r) return; } if (nl === 2 && !l && g.reflect) near.push(c, i); put(g, c, l, i, k, g.small && l === nl - 1 ? Math.min(1, (R[l] - d) / (R[l] * .15) + .05) : 1); }); // ต้นเล็กค่อย ๆ โตขึ้นที่ขอบระยะ ไม่โผล่พรวด
+    const k2 = k.slice(); for (let q = 0; q < near.length; q += 2) put(g, near[q], 1, near[q + 1], k2); g.rk = k2[1]; flush(g, k, k2); }
   for (const c of tiles.values()) { const d = Math.max(Math.abs(c.x - cx), Math.abs(c.z - cz)); if (c.hi) c.hi.visible = d < 30; if (c.lo) c.lo.visible = !(c.hi && c.hi.visible) && d < 100; }
   for (const o of zones) o.g.visible = Math.hypot(o.x - cx, o.z - cz) < o.r;
 }
@@ -251,6 +257,7 @@ async function build() {
   const falls = await (await import('./falls.js')).buildFalls({ scene, kit, set3, spread, mossy, moss, bk, rock: rockT, solid, slopeRot, rA, fern, fernLo, time, sunCol, fogCol, WHITE, zones });
   // แสงแดด
   const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.setScalar(QL.shadow); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 5, far: 150 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3; scene.add(sun, sun.target);
+  for (const g of groups) if (g.reflect) for (const p of g.levels[g.levels.length - 1].parts) thin(p.im.geometry);
   link(solid, hits); return { sun, solid, wood, falls };
 }
 camera.position.set(streamX(5) + 1.35, 1.35, 5.2);
@@ -265,7 +272,9 @@ function shadow() { post.lit.uniforms.fall.value.set(falls.X, 1.6, FALLS.z + 3.6
   cullShadow(x, z, 56); for (const c of tiles.values()) { if (c.lo) c.lo.visible = Math.hypot(c.x - x, c.z - z) < 60; if (c.hi) c.hi.visible = false; }
   renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(tiny); renderer.render(scene, tinyCam); renderer.setRenderTarget(null); renderer.info.render.frame++; /* บังคับ three.js ส่งตำแหน่งต้นไม้ใหม่ในภาพถัดไป */ }
 // หมอกแบบง่ายใช้เฉพาะในภาพสะท้อนน้ำ (ภาพหลักใช้หมอกลำแสงใน post.js)
-let hid = []; const post = makePost(renderer, scene, camera, sun, { sunDir, sunCol, q: QL, fogCol, exposure: +(Q.get('ex') || 1.25), beforeReflect: () => { scene.fog.density = .017; hid = noReflect.filter(o => o.visible); hid.forEach(o => o.visible = false); }, afterReflect: () => { scene.fog.density = 0; hid.forEach(o => o.visible = true); } });
+// มองเห็นผิวน้ำไหม (ไล่จุดตามลำธาร เช็คกรอบภาพและเนินบัง) ไม่เห็นก็ไม่ต้องวาดภาพสะท้อน ประหยัดเกือบครึ่ง
+const wv = new THREE.Vector3(); let wHold = 0; function seesWater(now = true) { if (!now && wHold > 0) { wHold--; return true; } const c = camera.position; if (height(c.x, c.z) < .05) return true; for (let i = 0; i <= 74; i += i < 16 ? .5 : 1.5) for (const sg of [1, -1]) { const z = c.z + i * sg, X = streamX(z), W = streamW(z); if (Math.abs(X - c.x) > 76) continue; for (const q of [0, -.55, .55, -1, 1]) { const x = X + W * q; wv.set(x, 0, z).applyMatrix4(camera.matrixWorldInverse); const d = -wv.z; if (d < .05 || d > 72) continue; wv.applyMatrix4(camera.projectionMatrix); if (Math.abs(wv.x) > 1.12 || Math.abs(wv.y) > 1.12 || height(x, z) > .02) continue; let hide = false; const n = Math.min(26, Math.ceil(d / 1.2)); for (let k = 1; k < n; k++) { const u = k / n; if (height(c.x + (x - c.x) * u, c.z + (z - c.z) * u) > c.y * (1 - u) + .06) { hide = true; break; } } if (!hide) { wHold = 8; return true; } } } return false; }
+let hid = []; const post = makePost(renderer, scene, camera, sun, { sunDir, sunCol, q: QL, fogCol, exposure: +(Q.get('ex') || 1.25), water: () => seesWater(false), beforeReflect: () => { scene.fog.density = .017; hid = noReflect.filter(o => o.visible); hid.forEach(o => o.visible = false); for (const g of groups) if (g.levels.length === 2 && g.reflect) { for (const p of g.levels[0].parts) p.im.visible = false; for (const p of g.levels[1].parts) { g.mk = p.im.count; p.im.count = g.rk; p.im.visible = g.rk > 0; } } for (const [g, n] of thinned) if (n) g.setDrawRange(0, n); }, afterReflect: () => { scene.fog.density = 0; for (const [g, n] of thinned) if (n) g.setDrawRange(0, Infinity); hid.forEach(o => o.visible = true); for (const g of groups) if (g.levels.length === 2 && g.reflect) { for (const p of g.levels[0].parts) p.im.visible = p.im.count > 0; for (const p of g.levels[1].parts) { p.im.count = g.mk; p.im.visible = g.mk > 0; } } } });
 const sky = makeSky({ scene, sun, sunDir, sunCol, fogCol, post, wetU, time, camera, noReflect });
 sky.set(Q.get('time') || 'morning', Q.has('rain') ? 1 : 0, true);
 function shot(w, h, look = [streamX(-7) + .2, .7, -7], pos, fov) {
@@ -273,6 +282,6 @@ function shot(w, h, look = [streamX(-7) + .2, .7, -7], pos, fov) {
   renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.size(w, h); const t = performance.now(); post.render(time.value); renderer.getContext().finish(); return { ms: Math.round(performance.now() - t), tris: sceneTris() };
 }
 const sceneTris = () => { let n = 0; scene.traverse(o => { if (o.isMesh) n += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3 * (o.count ?? 1) * o.visible; }); return Math.round(n); };
-window.__rw = { groups, shot, camera, scene, renderer, post, height, streamX, solid, cull, shadow, sky, qn, fill, stream, tiles, species, trunk: (x, z) => { let b = null, B = 1e9; for (let r = 0; r < 12 && !b; r++) for (let i = 0; i < 12; i++) solid.near(x + Math.cos(i) * r * 2, z + Math.sin(i) * r * 2, o => { const d = Math.hypot(o[0] - x, o[1] - z); if (o[3] && d < B) { b = o; B = d; } }); return b; } };
-if (!Q.has('still')) { const [{ play }, { startGame }, { makeFox }, { unpack, WOLF, CUB }, { makeBeast }, { makeMe }, wolfBuf, foxBuf] = await Promise.all([import('./walk.js'), import('./game.js'), import('./fox.js'), import('./beast-shape.js'), import('./beast.js'), import('./me.js'), new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(A + 'wolf.bin'), new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(A + 'cub.bin')]); const beast = makeBeast(WOLF, unpack(wolfBuf), { shells: qn === 'lo' ? 9 : 15 }); const walk = play({ camera, renderer, post, time, solid, cull, shadow, stream, fill, shC, sky, QL, qn, sceneTris }); const me = walk.me = makeMe({ scene, camera, solid, walk, post, scale: CUB.scale, S: CUB, beast: makeBeast(CUB, unpack(foxBuf), { shells: qn === 'lo' ? 6 : 9, tint: [1.12, 1.42, 1.75] }) }); noReflect.push(...me.fur); /* เงาในน้ำใช้ขนน้อยชั้น */ const fox = makeFox({ scene, camera, sky, solid, wood, walk, post, time, beast, me }); startGame({ walk, fox }); }
+window.__rw = { seesWater, brush: brush.value, groups, shot, camera, scene, renderer, post, height, streamX, solid, cull, shadow, sky, qn, fill, stream, tiles, species, trunk: (x, z) => { let b = null, B = 1e9; for (let r = 0; r < 12 && !b; r++) for (let i = 0; i < 12; i++) solid.near(x + Math.cos(i) * r * 2, z + Math.sin(i) * r * 2, o => { const d = Math.hypot(o[0] - x, o[1] - z); if (o[3] && d < B) { b = o; B = d; } }); return b; } };
+if (!Q.has('still')) { const [{ play }, { startGame }, { makeFox }, { unpack, WOLF, CUB }, { makeBeast }, { makeMe }, wolfBuf, foxBuf] = await Promise.all([import('./walk.js'), import('./game.js'), import('./fox.js'), import('./beast-shape.js'), import('./beast.js'), import('./me.js'), new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(A + 'wolf.bin'), new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(A + 'cub.bin')]); const beast = makeBeast(WOLF, unpack(wolfBuf), { shells: qn === 'lo' ? 9 : 15 }); const walk = play({ camera, renderer, post, time, solid, cull, shadow, stream, fill, shC, sky, QL, qn, sceneTris }); const me = walk.me = makeMe({ scene, camera, solid, walk, post, brush: brush.value, scale: CUB.scale, S: CUB, beast: makeBeast(CUB, unpack(foxBuf), { shells: qn === 'lo' ? 6 : 9, tint: [1.12, 1.42, 1.75] }) }); noReflect.push(...me.fur); /* เงาในน้ำใช้ขนน้อยชั้น */ const fox = makeFox({ scene, camera, sky, solid, wood, walk, post, time, beast, me }); startGame({ walk, fox }); }
 window.__ready = true;

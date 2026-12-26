@@ -11,18 +11,18 @@ export function makeBeast(S, g, { shells = 15, eyeCol = 0xa87420, tips = S.tips 
       s.fragmentShader = `uniform float uH,uWet,uDk,uTip,uFine,uSoft;uniform vec3 uTint;varying vec3 vR;varying float vL;varying vec3 vN0;
         float hh(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
         float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-        float sz=mix(520.,300.,smoothstep(.012,.05,vL))*uFine;vec3 q=vR*sz+n3(vR*70.)*1.6;vec3 ci=floor(q);float r1=hh(ci),r2=hh(ci+7.7);float clump=n3(vR*vec3(75.,60.,48.));
+        float sz=mix(520.,300.,smoothstep(.012,.05,vL))*uFine;vec3 q=vR*sz+n3(vR*70.)*1.6;vec3 ci=floor(q);float r1=hh(ci),r2=hh(ci+7.7);vec3 dr=max(abs(dFdx(vR)),abs(dFdy(vR)));float px=max(dr.x,max(dr.y,dr.z))*sz,f1=smoothstep(.9,2.4,px)*.85,f2=smoothstep(2.6,6.,px)*.8;vec3 qb=q*.4,cb=floor(qb);r1=mix(mix(r1,hh(cb+3.),f1),.5,f2);r2=mix(mix(r2,hh(cb+5.),f1),.5,f2); /* เส้นขนเล็กกว่าพิกเซล = ใช้กระจุกใหญ่ขึ้น แล้วเฉลี่ยเมื่อไกล กันระยิบ */float clump=n3(vR*vec3(75.,60.,48.));
         ${S.face || 'bool nose=false;'}
         #ifdef SHELL
           if(nose)discard;
-          float top=mix(mix(.30,.5,uSoft),1.,r1)*mix(mix(.55,.86,uSoft),1.12,clump)*mix(1.,.72,uWet);float d=length(fract(q)-.5-(vec3(r2,hh(ci+3.1),hh(ci+5.3))-.5)*.4);
+          float top=mix(mix(.30,.5,uSoft),1.,r1)*mix(mix(.55,.86,uSoft),1.12,clump)*mix(1.,.72,uWet);float d=length(fract(q)-.5-(vec3(r2,hh(ci+3.1),hh(ci+5.3))-.5)*.4);d=mix(mix(d,length(fract(qb)-.5),f1),.42,f2);
           if(vL<.0022||uH>top||d>mix(.80,.26,uH/top))discard;
         #endif
         float tip=uH;vec3 c=diffuseColor.rgb;float bigv=n3(vR*22.)*.5+n3(vR*9.+4.)*.5;c*=mix(.76,1.2,bigv);float lg=smoothstep(.008,.035,vL);
         c*=mix(mix(vec3(.80),mix(vec3(.42,.39,.37),vec3(.62,.58,.55),uSoft),lg),vec3(1.18),smoothstep(0.,.75,tip+(vL<.0022?1.:0.)));                  // โคนขนมืด
         float band=smoothstep(.45,.62,tip)*(1.-smoothstep(.72,.9,tip));c*=1.+band*mix(.55,.12,uSoft)*smoothstep(.02,.04,vL);            // แถบสีอ่อนกลางเส้น
         c=mix(c,c*.28,uTip*step(.62,r2)*smoothstep(.70,.88,tip)*smoothstep(.02,.04,vL));                         // ปลายดำของขนยาว
-        c*=mix(1.,mix(mix(.72,.86,uSoft),mix(1.22,1.12,uSoft),r1),mix(.35,1.,lg));c*=mix(1.,mix(1.75,1.3,uSoft),lg)*mix(1.,.74,uWet);diffuseColor.rgb=min(c*uTint,vec3(.95));`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness;if(vL<.0004||nose)roughnessFactor=.32;roughnessFactor=mix(roughnessFactor,.45,uWet);')
+        c*=mix(1.,mix(mix(.72,.86,uSoft),mix(1.22,1.12,uSoft),r1),mix(.35,1.,lg));c*=mix(1.,mix(1.75,1.3,uSoft),lg)*mix(1.,.74,uWet);{float st=n3(vR*vec3(210.,170.,64.)+n3(vR*40.)*2.),s2=n3(vR*vec3(105.,90.,34.)+7.);c*=mix(1.,(.62+.76*st)*(.80+.40*s2),max(f1,.25)*smoothstep(.004,.016,vL));} /* ลายกระจุกขนตามแนวลำตัว ใหญ่กว่าพิกเซล จึงเห็นเป็นขนโดยไม่ระยิบ */ diffuseColor.rgb=min(c*uTint,vec3(.95));`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness;if(vL<.0004||nose)roughnessFactor=.32;roughnessFactor=mix(roughnessFactor,.45,uWet);')
         .replace('#include <opaque_fragment>', 'outgoingLight*=1.-uDk;\n#include <opaque_fragment>')
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat fo=mix(.45,1.,uH);fo=mix(1.,fo,smoothstep(.006,.03,vL));reflectedLight.indirectDiffuse*=vL<.0022?1.:fo;reflectedLight.directDiffuse*=vL<.0022?1.:mix(.7,1.,uH);reflectedLight.directSpecular*=vL<.0022?1.:.35;reflectedLight.indirectSpecular*=vL<.0022?1.:.3;'); }; return m; };
   if (S.scale) group.scale.setScalar(S.scale); const layers = []; for (let i = 0; i <= shells; i++) { const m = new THREE.SkinnedMesh(i % 3 ? geoL : geo, mat(i / shells)); m.bind(sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = i === 0 || i === 6; m.receiveShadow = true; m.h = i / shells; group.add(m); layers.push(m); }

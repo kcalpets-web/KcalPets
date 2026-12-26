@@ -3,7 +3,7 @@ import { push, POINTS } from './bump.js';
 import { height, bank, PLACES, BOUNDS, FALLS, floorAt, deckAt, steep, streamX, fallsX } from './world.js';
 const $ = i => document.getElementById(i), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // ร่างของผู้เล่น (จิ้งจอก): ความสูงตา ความเร็ว ขนาดตัว
-export const BODY = { eye: .35, walk: 2.1, wade: 1.25, run: 2.3, r: .16, bob: .012, step: 7.5, floor: -.14, minY: .24, canRun: true };
+export const BODY = { eye: .35, walk: 1.55, wade: 1.15, run: 2.0, r: .16, bob: .012, step: 7.5, floor: -.14, minY: .24, canRun: true };
 export function play({ camera, renderer, post, time, solid, cull, shadow, stream, fill, shC, sky, QL, qn, sceneTris }) {
   const p = { x: camera.position.x, z: camera.position.z, y: 0, yaw: .33, pitch: -.1, vx: 0, vz: 0, bob: 0 }, keys = {}, stick = { x: 0, y: 0, id: null }, look = { id: null };
   let scale = 1, w = 0, h = 0;
@@ -56,20 +56,20 @@ export function play({ camera, renderer, post, time, solid, cull, shadow, stream
   const current = z => z > -300 || z < FALLS.z + 9 ? 0 : (.42 + .42 * Math.exp(-(((z - FALLS.pinch) / 9) ** 2))) * Math.min(1, (-300 - z) / 30) * api.flow;
   function move(dt) {
     let f = -stick.y + (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = stick.x + (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); if (keys.ArrowLeft) p.yaw += dt * 1.6; if (keys.ArrowRight) p.yaw -= dt * 1.6;
-    if (api.lock) f = s = 0; else if (hover) turn(edge[0] * dt * 520, edge[1] * dt * 260, .0042); const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; } const B = api.body, wade = bank(p.x, p.z) < 0 && p.y < .3; api.wade = wade; api.deck = deckAt(p.x, p.z, p.y); api.sprint = !!(B.canRun && (keys.ShiftLeft || stick.run) && l > .3); const sp = (wade ? B.wade : B.walk) * api.speed * (api.sprint ? B.run : 1) * (api.deck?.k === 'ladder' ? .17 : 1), sy = Math.sin(p.yaw), cy = Math.cos(p.yaw), lad = api.deck?.k === 'ladder', k = lad ? 1 : 1 - Math.exp(-dt * 7);
+    if (api.lock) f = s = 0; else if (hover) turn(edge[0] * dt * 520, edge[1] * dt * 260, .0042); const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; } const B = api.body, wade = bank(p.x, p.z) < 0 && p.y < .3; api.wade = wade; api.deck = deckAt(p.x, p.z, p.y); api.sprint = !!(B.canRun && (keys.ShiftLeft || stick.run) && l > .3); const sp = (wade ? B.wade : B.walk) * api.speed * (api.sprint ? B.run : 1) * (api.deck?.k === 'ladder' ? .17 : 1), sy = Math.sin(p.yaw), cy = Math.cos(p.yaw), lad = api.deck?.k === 'ladder', k = lad ? 1 : 1 - Math.exp(-dt * (api.sprint ? 4 : 6)); // ออกวิ่งค่อย ๆ เร่ง
     p.vx += ((-sy * f + cy * s) * sp - p.vx) * k; p.vz += ((-cy * f - sy * s) * sp - p.vz) * k; if (api.dash) { p.vx = api.dash.x; p.vz = api.dash.z; } let fx = api.push.x, fz = api.push.z; if (wade) { const c = current(p.z); fz += c; fx += (streamX(p.z + 1) - streamX(p.z)) * c; } let [x, z] = hit(p.x + (p.vx + fx) * dt, p.z + (p.vz + fz) * dt); [x, z] = hit(x, z); [x, z] = climb(x, z);
     const v = Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; p.bob += v * B.step; api.moving = v / Math.max(dt, .001); const g = Math.max(floorAt(x, z, p.y), B.floor); if (!api.fall && p.y - g > .7 && !api.lift) api.fall = { v: 0, y: p.y }; if (api.fall) { const f = api.fall; f.v += 9.8 * dt; p.y = Math.max(g, p.y - f.v * dt); if (p.y <= g) { api.fall = null; api.onland?.(f.y - g); } } else p.y += (g - p.y) * (lad ? 1 : 1 - Math.exp(-dt * 18));
     if (api.me?.third) api.me.cam(dt); else camera.position.set(x, Math.max(p.y + B.eye + Math.sin(p.bob) * B.bob, B.minY) + api.lift, z), camera.rotation.set(p.pitch + Math.sin(time.value * .7) * .002, p.yaw, Math.sin(p.bob * .5) * .0035 + api.roll, 'YXZ'); }
   // ---- ลูปภาพ + ลดความละเอียดเมื่อช้า ----
   // ---- ชื่อสถานที่ ----
   let here = -1; function place() { const i = PLACES.findIndex(o => Math.hypot(p.x - o.x, p.z - o.z) < o.r + 2); if (i !== here) { here = i; if (i >= 0) { $('place').textContent = PLACES[i].n; $('place').classList.add('on'); setTimeout(() => $('place').classList.remove('on'), 3500); } } }
-  let fresh = false, freshT = 0, run = false, prev = 0, acc = 0, n = 0, warm = 0;
+  let fresh = false, freshT = 0, run = false, prev = 0, acc = 0, n = 0, warm = 0, good = 0, rose = 0, top = 1;
   function frame(t) { if (!run) return; requestAnimationFrame(frame); const raw = (t - prev) / 1000; prev = t; const dt = clamp(raw, 0, .1); time.value += dt; move(dt); camera.updateMatrixWorld(); const moved = sky.step(dt); place();
     if (stream(p.x, p.z, dt > .03 ? 2 : 3.5)) fresh = true; if (fresh && (freshT += dt) > .3) { fresh = false; freshT = 0; last.x = 1e9; }
     if (moved || Math.hypot(p.x - shC.x, p.z - shC.z) > 9) { shadow(); last.x = 1e9; }
     if (Math.hypot(p.x - last.x, p.z - last.z) > .35 || Math.abs(p.yaw - last.yaw) > .06 || Math.abs(p.pitch - last.pitch) > .12 || last.x > 1e8) { last.x = p.x; last.z = p.z; last.yaw = p.yaw; last.pitch = p.pitch; cull(); }
     api.tick?.(dt); post.render(time.value); mix(time.value);
-    if (raw < .5) { acc += raw; n++; } if (acc > 1.5) { const fps = n / acc; $('fps').textContent = `${Math.round(fps)} เฟรม/วิ · ${w}×${h}`; acc = n = 0; if (++warm > 1 && fps < 27 && scale > .5) { scale = Math.max(.5, scale * (fps < 16 ? .72 : .86)); warm = 0; resize(); } } }
+    if (raw < .5) { acc += raw; n++; } if (acc > 1.5) { const fps = n / acc; $('fps').textContent = `${Math.round(fps)} เฟรม/วิ · ${w}×${h}`; acc = n = 0; if (++warm > 1 && fps < 27 && scale > .5) { scale = Math.max(.5, scale * (fps < 16 ? .72 : .86)); warm = good = 0; if (rose) { rose = 0; top = scale; } resize(); } else if (scale < top && fps > 52) { if (++good >= 5) { scale = Math.min(top, scale * 1.12); good = warm = 0; rose = 1; resize(); } } else { good = 0; if (scale >= top) rose = 0; } /* เครื่องเย็นลงแล้วภาพกลับมาคม แต่ถ้าขึ้นแล้วช้าอีกก็หยุดที่เดิม */ } }
   const start = () => { if (!run) { run = true; prev = performance.now(); acc = n = 0; requestAnimationFrame(frame); } };
   addEventListener('resize', () => { resize(); if (!run && $('intro').hidden) api.draw(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { run = false; ac?.suspend(); api.onhide?.(); } else if ($('intro').hidden && $('menu').hidden) { ac?.resume(); start(); } });
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); run = false; $('err').textContent = 'เครื่องหน่วยความจำไม่พอ ลองเลือก “ประหยัด” แล้วโหลดใหม่'; $('intro').hidden = false; });

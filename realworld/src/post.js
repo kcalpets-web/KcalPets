@@ -97,7 +97,7 @@ void main(){vec2 p=1./res;vec3 c=texture2D(tC,vUv).rgb;
  c+=texture2D(tB,vUv).rgb*.16; vec2 q=vUv-.5;c*=1.-dot(q,q)*.75; float gy=dot(c,vec3(.3,.6,.1)); c=mix(c,mix(vec3(gy)*vec3(.72,.9,1.12),c,.25),sn)*(1.-sn*(.25+dot(q,q)*1.1))*(1.-dk); c=agx(c*ex);
  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.018; gl_FragColor=vec4(c,1.);}`;
 // TAA: เฉลี่ยกับเฟรมก่อน (ตามตำแหน่งจริงในโลก) กันหญ้า/ใบไม้กระพริบ · ของเก่าที่ไม่เข้ากับเพื่อนบ้านรอบจุดถูกตัดทิ้ง กันภาพซ้อน
-const TAA = /* glsl */`precision highp float;varying vec2 vUv;uniform sampler2D tC,tH,tD;uniform mat4 inv,prev;uniform vec2 res;uniform float reset;
+const TAA = /* glsl */`precision highp float;varying vec2 vUv;uniform sampler2D tC,tH,tD;uniform mat4 inv,prev,meI,meP;uniform vec2 res;uniform float reset,meOn;
 vec3 enc(vec3 c){c/=1.+max(c.r,max(c.g,c.b));return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}
 vec3 dec(vec3 y){float t=y.x-y.z;vec3 c=max(vec3(t+y.y,y.x+y.z,t-y.y),0.);return c/max(1.-max(c.r,max(c.g,c.b)),.004);}
 vec3 hist(vec2 uv){vec2 p=uv*res,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,o=w2/w;
@@ -105,7 +105,7 @@ vec3 hist(vec2 uv){vec2 p=uv*res,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w
  s+=vec4(enc(texture2D(tH,vec2(b.x,a.y)).rgb),1.)*w.x*w0.y;s+=vec4(enc(texture2D(tH,vec2(a.x,b.y)).rgb),1.)*w0.x*w.y;s+=vec4(enc(texture2D(tH,b).rgb),1.)*w.x*w.y;s+=vec4(enc(texture2D(tH,vec2(d.x,b.y)).rgb),1.)*w3.x*w.y;s+=vec4(enc(texture2D(tH,vec2(b.x,d.y)).rgb),1.)*w.x*w3.y;return s.rgb/s.a;}
 void main(){vec2 p=1./res;vec3 c=enc(texture2D(tC,vUv).rgb),m=vec3(0.),q=vec3(0.),lo=vec3(9.),hi=vec3(-9.);float z=1.;
  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 u=vUv+vec2(x,y)*p;vec3 s=enc(texture2D(tC,u).rgb);m+=s;q+=s*s;lo=min(lo,s);hi=max(hi,s);z=min(z,texture2D(tD,u).x);}
- m/=9.;vec3 sd=sqrt(max(q/9.-m*m,0.));vec4 w=inv*vec4(vec3(vUv,z)*2.-1.,1.);vec4 o=prev*vec4(w.xyz/w.w,1.);vec2 h=o.xy/o.w*.5+.5;
+ m/=9.;vec3 sd=sqrt(max(q/9.-m*m,0.));vec4 w=inv*vec4(vec3(vUv,z)*2.-1.,1.);vec3 Wp=w.xyz/w.w;if(meOn>.5){vec3 L=(meI*vec4(Wp,1.)).xyz;if(abs(L.x)<.26&&L.y>.07&&L.y<1.05&&L.z>-.66&&L.z<.78)Wp=(meP*vec4(L,1.)).xyz;} /* จุดบนตัวเรด: ย้อนตามตัวเรด ไม่ใช่ตามพื้นโลก ขนจึงไม่กระพริบตอนเดิน */ vec4 o=prev*vec4(Wp,1.);vec2 h=o.xy/o.w*.5+.5;
  if(reset>.5||o.w<=0.||any(lessThan(h,vec2(0.)))||any(greaterThan(h,vec2(1.)))){gl_FragColor=vec4(dec(c),1.);return;}
  vec3 a=max(lo,m-sd*GAM),b=min(hi,m+sd*GAM),k=(a+b)*.5,e=(b-a)*.5+1e-4,H=hist(h),d=H-k,t=abs(d/e);float l=max(t.x,max(t.y,t.z));if(l>1.)H=k+d/l;
  float mv=length((h-vUv)*res);gl_FragColor=vec4(dec(mix(H,c,mix(BLEND,FAST,clamp(mv/8.,0.,1.)))),1.);}`;
@@ -117,8 +117,8 @@ export function makePost(renderer, scene, camera, sun, opt) {
   const lit = sm(LIT, { nk:U(0), tC:U(), tD:U(), tR:U(), tS:U(), invVP:U(new THREE.Matrix4), VP:U(new THREE.Matrix4), V:U(), SM:U(), cam:U(new THREE.Vector3), sun:U(opt.sunDir), sunCol:U(opt.sunCol), fogCol:U(opt.fogCol), res:U(new THREE.Vector2), time:U(0), near:U(0), far:U(0), aoOn:U(1), tF:U(), tZ:U(), fres:U(new THREE.Vector2), fogK:U(1), rain:U(0), tint:U(new THREE.Vector3(1, 1, 1)), fall:U(new THREE.Vector4(0, 0, 0, 0)), rp:U(Array.from({ length: 14 }, () => new THREE.Vector4(0, 0, 9, 0))), rpc:U(new THREE.Vector3()) }, { AON: opt.q.ao });
   const fogM = sm(FOG, lit.uniforms, { FOGN: opt.q.fog, AON: 1, OUTZ: 0 }), fogZ = sm(FOG, lit.uniforms, { FOGN: 1, OUTZ: 1, AON: opt.q.ao }), smooth = sm(SMOOTH, lit.uniforms);
   const blur = sm(BLUR, { t:U(), d:U(new THREE.Vector2), th:U(0) }), outM = sm(OUT, { tC:U(), tB:U(), res:U(new THREE.Vector2), ex:U(opt.exposure), sh:U(.9), sn:U(0), dk:U(0) });
-  const taa = sm(TAA, { tC:U(), tH:U(), tD:U(), inv:U(new THREE.Matrix4), prev:U(new THREE.Matrix4), res:U(new THREE.Vector2), reset:U(1) }, { GAM: '1.25', BLEND: '.1', FAST: '.5' });
-  const hal = (i, b) => { let f = 1, r = 0; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, J = Array.from({ length: 8 }, (_, i) => [hal(i + 1, 2) - .5, hal(i + 1, 3) - .5]), clean = new THREE.Matrix4(), cleanInv = new THREE.Matrix4(), last = new THREE.Vector3(1e9, 0, 0); let H1, H2, taaOn = true; const over = { on: false, scene: new THREE.Scene(), tD: U(), res: U(new THREE.Vector2(1, 1)) };
+  const taa = sm(TAA, { tC:U(), tH:U(), tD:U(), inv:U(new THREE.Matrix4), prev:U(new THREE.Matrix4), meI:U(new THREE.Matrix4), meP:U(new THREE.Matrix4), meOn:U(0), res:U(new THREE.Vector2), reset:U(1) }, { GAM: '1.25', BLEND: '.1', FAST: '.5' });
+  const hal = (i, b) => { let f = 1, r = 0; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, J = Array.from({ length: 8 }, (_, i) => [hal(i + 1, 2) - .5, hal(i + 1, 3) - .5]), clean = new THREE.Matrix4(), cleanInv = new THREE.Matrix4(), last = new THREE.Vector3(1e9, 0, 0); let H1, H2, taaOn = true, body = null, seen = false; const was = new THREE.Matrix4(); const over = { on: false, scene: new THREE.Scene(), tD: U(), res: U(new THREE.Vector2(1, 1)) };
   const pass = (m, t) => { quad.material = m; renderer.setRenderTarget(t); renderer.render(qs, qc); };
   const mir = new THREE.PerspectiveCamera(), clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.0);
   function size(W, Hh) { w = W; h = Hh; for (const t of [A, B, Rf, b1, b2, F, F2, Z, H1, H2]) t?.dispose(); last.x = 1e9; H1 = new THREE.WebGLRenderTarget(w = W, h = Hh, { ...H, depthBuffer: false }); H2 = H1.clone();
@@ -134,18 +134,18 @@ export function makePost(renderer, scene, camera, sun, opt) {
     mir.matrixAutoUpdate = false; mir.matrixWorldAutoUpdate = false;
     // ภาพสะท้อน = กล้องที่ y กลับด้านสองครั้ง (ทิศสามเหลี่ยมคงเดิม) ภาพที่ได้หัวกลับ จึงอ่านด้วย 1-y
     mir.matrixWorld.copy(flip).multiply(camera.matrixWorld).multiply(flip); mir.matrixWorldInverse.copy(mir.matrixWorld).invert();
-    opt.beforeReflect?.(); renderer.clippingPlanes = [clip]; renderer.setRenderTarget(Rf); renderer.clear(); renderer.render(scene, mir); renderer.clippingPlanes = []; opt.afterReflect?.();
+    if (opt.water?.() ?? true) { opt.beforeReflect?.(); renderer.clippingPlanes = [clip]; renderer.setRenderTarget(Rf); renderer.clear(); renderer.render(scene, mir); renderer.clippingPlanes = []; opt.afterReflect?.(); }
     // เลื่อนภาพทีละเศษพิกเซลสลับกัน 8 แบบ ให้การเฉลี่ยเก็บรายละเอียดที่เล็กกว่าพิกเซลได้
     clean.copy(camera.projectionMatrix); cleanInv.copy(camera.projectionMatrixInverse); if (taaOn) { const j = J[frame++ % 8]; camera.projectionMatrix.elements[8] += j[0] * 2 / w; camera.projectionMatrix.elements[9] += j[1] * 2 / h; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); }
     renderer.setRenderTarget(A); renderer.clear(); renderer.render(scene, camera);
     const u = lit.uniforms; u.tC.value = A.texture; u.tD.value = A.depthTexture; u.tR.value = Rf.texture; u.tS.value = sun.shadow.map.texture; u.SM.value = sun.shadow.matrix;
     u.VP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); u.invVP.value.copy(u.VP.value).invert(); u.V.value = camera.matrixWorldInverse; u.cam.value.setFromMatrixPosition(camera.matrixWorld); u.res.value.set(w, h); u.time.value = time;
     pass(fogM, F); pass(fogZ, Z); u.tF.value = F.texture; u.tZ.value = Z.texture; pass(smooth, F2); u.tF.value = F2.texture; pass(lit, B); camera.projectionMatrix.copy(clean); camera.projectionMatrixInverse.copy(cleanInv); let res = B;
-    if (taaOn) { const t = taa.uniforms, now = u.VP.value.multiplyMatrices(clean, camera.matrixWorldInverse); t.tC.value = B.texture; t.tH.value = H1.texture; t.tD.value = A.depthTexture; t.inv.value.copy(now).invert(); t.res.value.set(w, h); t.reset.value = last.distanceTo(u.cam.value) > 1.5 ? 1 : 0; pass(taa, H2); t.prev.value.copy(now); last.copy(u.cam.value); [H1, H2] = [H2, H1]; res = H1; }
+    if (taaOn) { const t = taa.uniforms, now = u.VP.value.multiplyMatrices(clean, camera.matrixWorldInverse); t.tC.value = B.texture; t.tH.value = H1.texture; t.tD.value = A.depthTexture; t.inv.value.copy(now).invert(); t.res.value.set(w, h); if (body?.visible) { t.meI.value.copy(body.matrixWorld).invert(); t.meP.value.copy(was); t.meOn.value = seen ? 1 : 0; was.copy(body.matrixWorld); seen = true; } else { t.meOn.value = 0; seen = false; } t.reset.value = last.distanceTo(u.cam.value) > 1.5 ? 1 : 0; pass(taa, H2); t.prev.value.copy(now); last.copy(u.cam.value); [H1, H2] = [H2, H1]; res = H1; }
     blur.uniforms.t.value = res.texture; blur.uniforms.d.value.set(3 / w, 0); blur.uniforms.th.value = 1.1; pass(blur, b1);
     blur.uniforms.t.value = b1.texture; blur.uniforms.d.value.set(0, 5 / h); blur.uniforms.th.value = 0; pass(blur, b2);
     outM.uniforms.tC.value = res.texture; outM.uniforms.tB.value = b2.texture; outM.uniforms.res.value.set(w, h); pass(outM, null);
     if (over.on) { over.tD.value = A.depthTexture; over.res.value.set(w, h); const c = renderer.autoClear; renderer.autoClear = false; renderer.render(over.scene, camera); renderer.autoClear = c; } // วาดทับภาพที่เสร็จแล้ว (กลิ่น) บังด้วยความลึกเอง
   }
-  return { over, size, render, lit, taa, cut() { last.x = 1e9; }, set taaOn(v) { taaOn = v; last.x = 1e9; }, out: outM, get w() { return w; }, get h() { return h; } };
+  return { over, size, render, lit, taa, cut() { last.x = 1e9; }, set body(o) { body = o; seen = false; }, set taaOn(v) { taaOn = v; last.x = 1e9; }, out: outM, get w() { return w; }, get h() { return h; } };
 }
