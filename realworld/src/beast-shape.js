@@ -24,7 +24,9 @@ export const CUB = { kind: 'cub', scale: .5, hs: 1, st: .58, soft: 1, fine: 1.7,
     dc=mix(dc,vec3(.30,.125,.04),hd*smoothstep(.030,.008,a.x)*smoothstep(-.42,-.46,a.z)*smoothstep(.590,.602,a.y)*.55);
     vec2 sa=vec2(.043,.622),sb=vec2(.0275,.592),pq=a.xy-sa,ba=sb-sa;float td=length(pq-ba*clamp(dot(pq,ba)/dot(ba,ba),0.,1.));dc=mix(dc,vec3(.085,.040,.022),hd*smoothstep(.0135,.003,td)*smoothstep(-.37,-.40,a.z)*.72);
     float ed=length((a-vec3(.0530,.632,-.4190))*vec3(.84,1.12,1.));dc=mix(dc,vec3(.60,.36,.16),hd*smoothstep(.022,.008,length((a.xy-vec2(.050,.664))*vec2(.7,1.2)))*.5);dc=mix(dc,vec3(.016,.011,.009),hd*smoothstep(.0235,.0170,ed));
+    if(uJw.y>.01){vec2 e=a.xy-vec2(.0530,.632);float ln=abs(e.y+.0045-9.*e.x*e.x);dc=mix(dc,mix(vec3(.34,.165,.065),vec3(.03,.016,.012),smoothstep(.0052,.0022,ln)*smoothstep(.021,.016,abs(e.x))),hd*smoothstep(.030,.024,ed)*uJw.y);} /* หลับตา: เปลือกตากับเส้นโค้ง */
     float ml=abs(a.y-(.5655+5.5*a.x*a.x));dc=mix(dc,vec3(.05,.028,.02),hd*smoothstep(.0042,.0012,ml)*smoothstep(.052,.040,a.x)*smoothstep(-.395,-.42,a.z)*.85);dc=mix(dc,vec3(.05,.03,.022),hd*smoothstep(.0026,.0008,a.x)*step(.5655,a.y)*step(a.y,.582)*step(a.z,-.47)*.8);
+    if(uJw.x>.01){float ly=a.y-(.5655+5.5*a.x*a.x),mw=hd*smoothstep(.042,.034,a.x)*smoothstep(-.405,-.425,a.z)*smoothstep(.001,-.0015,ly)*smoothstep(-.016,-.012,ly);dc=mix(dc,mix(vec3(.045,.010,.010),vec3(.42,.13,.12),smoothstep(-.005,-.009,ly)*smoothstep(.022,.014,a.x)),mw*smoothstep(.02,.2,uJw.x));} /* อ้าปาก: ผิวที่ยืดใต้ริมฝีปาก = ในปากกับลิ้น */
     if(nose)dc=vec3(.013,.011,.011);diffuseColor.rgb=dc;` };
 export const LEG = [['f', 1], ['f', -1], ['h', 1], ['h', -1]];
 // ลำดับกระดูก: 0 สะโพก 1 เอว 2 อก 3 คอ 4 หัว 5 ขากรรไกร 6-8 หาง 9.. ขาละ 4 (บน ล่าง หลังเท้า นิ้ว) 25 กระดูกสะบัก
