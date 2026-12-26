@@ -54,3 +54,6 @@ export const rimX = (sd, z) => { let x = streamX(z) + sd * 2.5; for (let i = 0; 
 export function makeSolids() { const C = 6, m = new Map(), all = []; const key = (x, z) => Math.floor(x / C) + ',' + Math.floor(z / C);
   return { all, push(...os) { for (const o of os) { all.push(o); const k = key(o[0], o[1]); m.has(k) ? m.get(k).push(o) : m.set(k, [o]); } },
     near(x, z, f) { const i = Math.floor(x / C), j = Math.floor(z / C); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = m.get((i + a) + ',' + (j + b)); if (l) for (const o of l) if (f(o)) return true; } return false; } }; }
+
+// ผิวดินที่มองเห็นจริง (ตาข่ายสามเหลี่ยม) ต่างจาก height() ได้หลายซม. ใช้วางเท้าเรด · main.js ใส่ให้
+export const seen = { at: null };

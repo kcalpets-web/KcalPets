@@ -3,7 +3,7 @@ import { link } from './bump.js';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { RGBELoader } from '../lib/addons/RGBELoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
-import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, FALLS, steep, kindAt, DECKS, rimX } from './world.js';
+import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, FALLS, steep, kindAt, DECKS, rimX, seen } from './world.js';
 import { makeSky } from './sky.js';
 import { makePost } from './post.js';
 const Q = new URLSearchParams(location.search), A = 'assets/', $ = i => document.getElementById(i);
@@ -113,6 +113,8 @@ const dress = (lo, hi) => { const ms = {}; hi.forEach(v => v.parts.forEach(p => 
 
 // พื้นดินแบ่งแผ่นละ 20 ม. ใกล้ละเอียด ไกลหยาบ มีชายพับลงกันรอยต่อ
 const tiles = new Map(), zones = [], TS = 20, ss = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+seen.at = (x, z) => { const t = tiles.get(Math.round(x / TS) * 1000 + Math.floor(z / TS)), g = t?.hi?.geometry; if (!g) return height(x, z); const P = g.attributes.position.array, S = Math.round(Math.sqrt(P.length / 3)), e = TS / (S - 3), a = (x - t.x + TS / 2) / e + 1, b = (z - t.z + TS / 2) / e + 1, i = Math.min(S - 3, Math.max(1, Math.floor(a))), j = Math.min(S - 3, Math.max(1, Math.floor(b))), u = a - i, v = b - j, k = (j * S + i) * 3 + 1, n = S * 3;
+  return u + v < 1 ? P[k] + (P[k + 3] - P[k]) * u + (P[k + n] - P[k]) * v : P[k + n + 3] + (P[k + n] - P[k + n + 3]) * (1 - u) + (P[k + 3] - P[k + n + 3]) * (1 - v); };
 function* tile(cx, cz, N) {
   const S = N + 3, e = TS / N, H = new Float32Array(S * S), P = new Float32Array(S * S * 3), Nn = new Float32Array(S * S * 3), w = new Float32Array(S * S * 2), X = i => cx - TS / 2 + (Math.min(N + 1, Math.max(1, i)) - 1) * e, Z = j => cz - TS / 2 + (Math.min(N + 1, Math.max(1, j)) - 1) * e;
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) H[j*S+i] = height(cx - TS / 2 + (i - 1) * e, cz - TS / 2 + (j - 1) * e), i === S - 1 && (yield);
