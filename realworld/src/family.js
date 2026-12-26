@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { makeIdle } from './idle.js';
 import { rockTop } from './bump.js';
-import { height, bank, seen } from './world.js';
+import { height, bank, seen, floorAt } from './world.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = (dt, k) => 1 - Math.exp(-dt * k);
 const spr = (o, to, k, c, dt) => { const n = dt > .025 ? 2 : 1; dt = Math.min(dt, .05) / n; for (let i = 0; i < n; i++) { o.v += ((to - o.x) * k - o.v * c) * dt; o.x += o.v * dt; } return o.x; }, sp0 = () => ({ x: 0, v: 0 });
 export function makeActor({ beast, S, scale, scene, solid, quick = 1 }) {
@@ -16,7 +16,7 @@ export function makeActor({ beast, S, scale, scene, solid, quick = 1 }) {
   a.nod = 0; // ก้มลงคลอเคลีย
   // กระโจน: d = ระยะ · โค้งสูงตามระยะ
   a.leap = (dir, d = .9, up = .2) => { if (a.hop) return; a.hop = { wait: .1, t: 0, T: .34 + d * .13, x: -Math.sin(dir) * d, z: -Math.cos(dir) * d, a: up }; };
-  const ground = (x, z) => Math.max(seen.at(x, z), rockTop(x, z, a.y + .3, a.y + .2));
+  const ground = (x, z) => Math.max(a.free ? floorAt(x, z, a.y + .15) : -9, seen.at(x, z), rockTop(x, z, a.y + .3, a.y + .2));
   // ไม่ทะลุต้นไม้ หิน และไม่ลงน้ำ
   function solidOut(x, z) { solid.near(x, z, o => { const p = x - o[0], q = z - o[1], r = o[2] * (o[3] ? .62 : .85) + .17 * scale / .5, e = Math.hypot(p, q) || .01; if (e < r) { x = o[0] + p / e * r; z = o[1] + q / e * r; } }); return [x, z]; }
   a.tick = (dt, cam, rain = 0) => { if (!a.on || dt <= 0) return; t += dt; let vx = 0, vz = 0; const G = a.goal, still = id.sit > .25 || ly.x > .25;
@@ -26,7 +26,7 @@ export function makeActor({ beast, S, scale, scene, solid, quick = 1 }) {
     a.v += (top - a.v) * ease(dt, top > a.v ? 5 * quick : 8); spin += (clamp(want * 7, -5.2, 5.2) * (still ? 0 : 1) - spin) * ease(dt, 11); a.face += spin * dt; turn += (clamp(spin * .17, -.85, .85) - turn) * ease(dt, 7);
     const H = a.hop; let u = -1, lift = 0; vx = -Math.sin(a.face) * a.v; vz = -Math.cos(a.face) * a.v;
     if (H) { if (H.wait > 0) { H.wait -= dt; vx *= .4; vz *= .4; } else { H.t += dt; u = Math.min(1, H.t / H.T); vx = H.x / H.T; vz = H.z / H.T; lift = 4 * H.a * u * (1 - u); if (u >= 1) { a.hop = null; dC.v += 1.5; dH.v += .8; H.end?.(); } } }
-    const x0 = a.x, z0 = a.z; let [x, z] = solidOut(a.x + vx * dt, a.z + vz * dt); if (bank(x, z) < .35 && bank(x, z) < bank(a.x, a.z)) { x = a.x; z = a.z; } a.x = x; a.z = z; const V = Math.hypot(x - x0, z - z0) / dt, walkV = H ? hv : Math.min(V, 5); if (!H) hv = walkV;
+    const x0 = a.x, z0 = a.z; let [x, z] = solidOut(a.x + vx * dt, a.z + vz * dt); if (!a.free && bank(x, z) < .35 && bank(x, z) < bank(a.x, a.z)) { x = a.x; z = a.z; } a.x = x; a.z = z; const V = Math.hypot(x - x0, z - z0) / dt, walkV = H ? hv : Math.min(V, 5); if (!H) hv = walkV;
     const yy = ground(x, z); a.y += (yy - a.y) * ease(dt, 20); const sn = Math.sin(a.face), cs = Math.cos(a.face), L = .2 * scale / .5, hf = ground(x - sn * L, z - cs * L), hb = ground(x + sn * L, z + cs * L), slope = clamp(Math.atan2(hf - hb, L * 2), -.6, .6);
     a.dist = Math.hypot(cam.position.x - x, cam.position.z - z); const cx = x - cam.position.x, cz = z - cam.position.z, e = cam.matrixWorld.elements, front = -(cx * e[8] + cz * e[10]); g.visible = a.dist < 60 && (a.dist < 2.5 || front > -.5); blob.visible = g.visible && a.dist < 26; beast.lod(a.dist < 4.5 ? 0 : 99);
     // ---- จังหวะก้าว (สูตรเดียวกับเรด) ----

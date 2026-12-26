@@ -8,7 +8,7 @@ export async function buildFalls({ scene: root, kit, set3, spread, mossy, moss, 
   for (const k of [cliff, face]) for (const v of k) for (const p of v.parts) mossy(p.m, moss, .95, 1);
   // สแกนผามีผิวด้านเดียว: หาทิศที่ผิวหัน แล้วหมุนให้หันเข้าหุบเสมอ
   const front = k => { const n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); for (const p of k[0].parts) { const P = p.g.attributes.position, I = p.g.index, m = p.x; for (let i = 0; i < I.count; i += 3) { a.fromBufferAttribute(P, I.getX(i)).applyMatrix4(m); b.fromBufferAttribute(P, I.getX(i + 1)).applyMatrix4(m); c.fromBufferAttribute(P, I.getX(i + 2)).applyMatrix4(m); n.add(b.sub(a).cross(c.sub(a))); } } return Math.atan2(n.x, n.z); }, F1 = front(face), F0 = front(cliff);
-  const X = fallsX(), T = FALLS.top;
+  const X = fallsX(), T = FALLS.top; let bark;
   // ---------- ผา ----------
   const big = [], fc = [], grey = () => { const c = R(.62, .85); return new THREE.Color(c, c * .98, c * .94); };
   for (const [dx, y, s, ry, dz] of [[-10.5, -1.5, 1.05, .22, 2.0], [11, -.6, 1.05, -.22, .3], [-11.5, 7.4, 1.0, .3 + Math.PI, -2.7], [11.5, 6, 1.02, -.2, -.8], [-9.5, 12.4, .85, .2, -3.0], [10.5, 11.6, .85, -.25 + Math.PI, -1.4], [-27, 1, 1.3, .7, 0], [28, 1, 1.3, -.7, 0], [-27, 7.6, 1.2, .8, -2.6], [28, 7.4, 1.2, -.8, -2.6]]) big.push({ x: X + dx, z: cliffZ(X + dx) - 1.4 + dz, y, s, ry: (Math.abs(ry) > 2 ? ry - Math.PI : ry) * (dx * ry > 0 && Math.abs(ry) < 2 ? -1 : 1) - F0, v: 0, c: grey() });
@@ -46,12 +46,12 @@ export async function buildFalls({ scene: root, kit, set3, spread, mossy, moss, 
   // ---------- ขอนสนล้มพาดหุบ ----------
   { const z = FALLS.log, e = rimX(1, z), w = rimX(-1, z), a = V(e + 2.2, height(e + 1, z) - .14, z + .5), b = V(w - 3, height(w - 1, z) - .16, z - .5), d = b.clone().sub(a), L = d.length(), g = new THREE.CylinderGeometry(1, 1, L, 20, 70), P = g.attributes.position, U = g.attributes.uv;
     for (let i = 0; i < P.count; i++) { const y = P.getY(i), t = y / L + .5, q = Math.atan2(P.getZ(i), P.getX(i)), l = Math.hypot(P.getX(i), P.getZ(i)), rr = l * (.44 - t * .13 + .35 * Math.exp(-t * L * 1.3) * (.7 + .5 * Math.sin(q * 5)) + (noise(Math.cos(q) * 1.6 + 9, y * .9 + Math.sin(q) * 1.6) - .5) * .09); P.setXYZ(i, Math.cos(q) * rr, y, Math.sin(q) * rr + Math.sin(t * 3.14) * .0); U.setXY(i, U.getX(i) * 2, y * .5); } g.computeVertexNormals();
-    const lm = new THREE.MeshStandardMaterial({ map: bk.d, normalMap: bk.n, roughnessMap: bk.a, normalScale: new THREE.Vector2(2.2, 2.2), color: 0xb5a898 }); mossy(lm, moss, .8, 0); const m = add(g, lm); m.position.copy(a).lerp(b, .5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize());
+    const lm = bark = new THREE.MeshStandardMaterial({ map: bk.d, normalMap: bk.n, roughnessMap: bk.a, normalScale: new THREE.Vector2(2.2, 2.2), color: 0xb5a898 }); mossy(lm, moss, .8, 0); const m = add(g, lm); m.position.copy(a).lerp(b, .5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize());
     for (let i = 0; i < 9; i++) { const t = .2 + i * .085, o = add(new THREE.CylinderGeometry(.018, .05, R(.4, 1.1), 7), lm), s = i % 2 ? 1 : -1; o.position.copy(a).lerp(b, t).add(V(0, R(-.25, 0), s * .5)); o.rotation.set(s * R(1, 1.5), R(-.4, .4), 0); }
     const top = t => .40 - t * .12, A = a.clone().lerp(b, .06), B = a.clone().lerp(b, .95); DECKS.push({ a: [A.x, A.y + top(.06), A.z], b: [B.x, B.y + top(.95), B.z], w: .42, k: 'log' }); }
   // ---------- เพดานหินหลังม่านน้ำ ----------
   { const g = new THREE.BoxGeometry(14, 8.2, 11, 56, 32, 44), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), nx = Math.abs(N.getX(i)), ny = Math.abs(N.getY(i)); U.setXY(i, (nx > .5 ? z : x) * .34, (ny > .5 ? z : y) * .34); }
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), f = (fbm(x * .5 + y * .37 + 7, z * .5 - y * .41) - .5) * 1.9 + (fbm(x * 1.7 + y, z * 1.7 - y * .8) - .5) * .5, arch = y < 0 ? -.10 * x * x * .35 : 0; P.setXYZ(i, x + f * .4, y + f * (y > 3.9 ? .2 : 1) + (y < -3.9 ? arch : 0), z + f * .6); }
     g.computeVertexNormals(); const m = new THREE.MeshStandardMaterial({ map: rock.d, normalMap: rock.n, roughnessMap: rock.a, normalScale: new THREE.Vector2(1.6, 1.6), color: 0x9a968c }); mossy(m, moss, .8, 1); add(g, m).position.set(X - .6, 12.6, FALLS.z - 6.6); }
-  return { X, edge };
+  return { X, edge, bark, rope: rm };
 }

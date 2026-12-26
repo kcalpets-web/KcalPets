@@ -9,6 +9,8 @@ export const PLACES = [{ n: 'สระในป่า', x: 0, z: -98, r: 15 }, {
   { n: 'หุบน้ำตก', x: 0, z: -404, r: 24 }, { n: 'วงหินเก่า', x: -150, z: -62, r: 13, k: 'r' }, { n: 'ดงเฟิร์น', x: 118, z: -34, r: 20, k: 'f' }, { n: 'ยักษ์คู่', x: 168, z: -186, r: 14, k: 'g' }, { n: 'ทุ่งดอกไม้', x: -176, z: -226, r: 26, k: 'm' }, { n: 'ป่าไม้ล้ม', x: 104, z: -286, r: 20, k: 'l' }, { n: 'ทุ่งบ้านเกิด', x: 25, z: 180, r: 23, k: 'm' }];
 // ทุ่งบ้านเกิด (ฉากเปิด): อยู่นอกแผนที่เล่นปกติ (z > 90) · play = รัศมีที่วิ่งเล่น · den = ที่นอนพ่อแม่
 export const HOME = { x: 25, z: 180, r: 23, play: 11, den: { x: 33.5, z: 186, face: 1.15 }, area: { x0: 1, x1: 52, z0: 156, z1: 204 } };
+// ท่าข้ามขอนในฉากเปิด: ลำธารกว้างขึ้นตั้งแต่ตรงนี้ลงไปตลอดทุ่ง
+export const FORD = { z: 168 }; export const atFord = (x, z) => z > 161 && z < 178 && x > -13 && x < 16;
 export const BOUNDS = { x: 300, z0: 90, z1: -470 };
 export const pool = z => Math.exp(-(((z + 98) / 8.5) ** 2));
 export const inPlace = (i, x, z, m = 0) => Math.hypot(x - PLACES[i].x, z - PLACES[i].z) < PLACES[i].r + m;
@@ -18,7 +20,8 @@ const fst = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); retu
 export const FALLS = { z: -430, top: 17, rim: 5, rimW: 6, bridge: -407, log: -376, terrace: -338, ramp: -95, pinch: -357 };
 const deep = z => fst(-290, -340, z);
 const streamW0 = z => 9 * pool(z) + 1.0 + .3*Math.sin(z*.55+1) + .2*Math.sin(z*1.3);
-export const streamW = z => { const g = deep(z); return g ? mix(streamW0(z), 2 + 5.5 * Math.exp(-(((z - FALLS.z - 7) / 7) ** 2)) + .4 * Math.sin(z * .5), g) : streamW0(z); };
+const broad = z => fst(150, 163, z) * fst(226, 206, z);
+export const streamW = z => { if (z > 130) return streamW0(z) + 3.6 * broad(z); const g = deep(z); return g ? mix(streamW0(z), 2 + 5.5 * Math.exp(-(((z - FALLS.z - 7) / 7) ** 2)) + .4 * Math.sin(z * .5), g) : streamW0(z); };
 // ระยะจากขอบน้ำ (ติดลบ = ในลำธาร)
 export const bank = (x, z) => Math.abs(x - streamX(z)) - streamW(z) + (noise(x*1.7, z*1.7)-.5)*.7;
 export const fallsX = () => streamX(FALLS.z);
@@ -38,7 +41,7 @@ function gorge(x, z, d, west) {
   return h + fst(side, side + 1.9, d) * ((west ? FALLS.rimW : FALLS.rim) + n * 1.6) + fst(side + 2, side + 26, d) * 3.5 + Math.max(0, slopeF(Math.max(0, d - 2.5)) - 5.6) + (d > 52 ? (fbm(x*.021+3,z*.021)-.5)*17*fst(52, 97, d) : 0) + (fbm(x * 1.5, z * 1.5) - .5) * .25 * fst(side + 1, side + 3, d);
 }
 // ทุ่งบ้านเกิดราบกว่าหุบเขา เป็นเนินอ่อน ๆ ลาดลงลำธาร
-function home(x, z, d) { const v = valley(x, z, d), w = fst(36, 17, Math.hypot(x - HOME.x, z - HOME.z)) * fst(0, 3, d); return w ? mix(v, .45 + .045 * d + (fbm(x * .11, z * .11 + 3) - .5) * 1.5 + (fbm(x * 1.5, z * 1.5) - .5) * .08, w) : v; }
+function home(x, z, d) { const b = broad(z), v = valley(x, z, d) + (d > 0 ? .42 * b * (1 - Math.exp(-d * 1.6)) * fst(9, 4, d) : -.45 * b * Math.min(1, -d / 2)), w = fst(36, 17, Math.hypot(x - HOME.x, z - HOME.z)) * fst(0, 3, d); return w ? mix(v, .45 + .42 * b * fst(9, 4, d) + .045 * d + (fbm(x * .11, z * .11 + 3) - .5) * 1.5 + (fbm(x * 1.5, z * 1.5) - .5) * .08, w) : v; }
 export function height(x, z) {
   const d = bank(x, z); if (z > 130) return home(x, z, d); if (z > -290) return valley(x, z, d);
   const west = x < streamX(z), g = deep(z), v = valley(x, z, d), q = gorge(x, z, d, west); let h;

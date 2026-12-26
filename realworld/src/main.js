@@ -3,7 +3,7 @@ import { link } from './bump.js';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { RGBELoader } from '../lib/addons/RGBELoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
-import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, FALLS, steep, kindAt, HOME, DECKS, rimX, seen } from './world.js';
+import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, FALLS, steep, kindAt, HOME, DECKS, rimX, seen, FORD, atFord } from './world.js';
 import { makeSky } from './sky.js';
 import { makePost } from './post.js';
 const Q = new URLSearchParams(location.search), A = 'assets/', $ = i => document.getElementById(i);
@@ -37,11 +37,12 @@ async function kit(n, foliage) {
 // สลับลำดับกิ่ง (ชิ้นที่ไม่ติดกัน) ไว้ครั้งเดียว ตอนวาดภาพสะท้อนจึงวาดแค่ช่วงต้น = กิ่งโปร่งลงแต่ทรงเดิม
 const thinned = new Map(); function thin(g) { if (thinned.has(g)) return; const I = g.index, n = I ? I.count : 0; if (n < 15000) { thinned.set(g, 0); return; } const P = g.attributes.position.count, up = new Uint32Array(P).map((_, i) => i), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }; for (let i = 0; i < n; i += 3) { const a = find(I.getX(i)); up[find(I.getX(i + 1))] = a; up[find(I.getX(i + 2))] = a; }
   const m = new Map(); for (let i = 0; i < n; i += 3) { const k = find(I.getX(i)); m.has(k) ? m.get(k).push(i) : m.set(k, [i]); } const L = [...m.values()]; if (L.length < 40) { thinned.set(g, 0); return; } const q = rng(5); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(q() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } const A = new I.array.constructor(n); let o = 0; for (const c of L) for (const i of c) { A[o++] = I.getX(i); A[o++] = I.getX(i + 1); A[o++] = I.getX(i + 2); } I.array.set(A); I.needsUpdate = true; thinned.set(g, Math.floor(n * .4 / 3) * 3); }
+const wind = { value: 1 }; // ลมแรงแค่ไหน (พายุ ~3)
 const brush = { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }; // ช่อง 0 = ตัวเรด ที่เหลือ = รอยที่เพิ่งผ่าน (xyz ตำแหน่งพื้น, w แรงแหวก)
 function leafy(m, k = {}) {
   m.side = THREE.DoubleSide; if (m.alphaTest > 0) m.alphaToCoverage = true; m.shadowSide = THREE.DoubleSide; m.metalness = 0; m.roughness = Math.max(m.roughness, .7);
-  m.onBeforeCompile = s => { s.uniforms.uT = time; s.uniforms.uB = brush;
-    s.vertexShader = 'uniform float uT;uniform vec4 uB[6];\n' + s.vertexShader.replace('#include <project_vertex>', `
+  m.onBeforeCompile = s => { s.uniforms.uT = time; s.uniforms.uB = brush; s.uniforms.uWd = wind;
+    s.vertexShader = 'uniform float uT,uWd;uniform vec4 uB[6];\n' + s.vertexShader.replace('#include <project_vertex>', `
       vec4 wp=vec4(transformed,1.);
       #ifdef USE_INSTANCING
       wp=instanceMatrix*wp; vec3 io=instanceMatrix[3].xyz;
@@ -49,7 +50,7 @@ function leafy(m, k = {}) {
       vec3 io=vec3(0.);
       #endif
       wp=modelMatrix*wp; float hh=clamp((wp.y-io.y)*${(k.sway || .05).toFixed(3)},0.,.3);
-      wp.xz+=hh*vec2(sin(uT*1.3+wp.x*.6+io.z)+.4*sin(uT*3.1+wp.z*2.+io.x),cos(uT*1.1+wp.z*.7+io.x))*.5;
+      wp.xz+=hh*vec2(sin(uT*1.3+wp.x*.6+io.z)+.4*sin(uT*3.1+wp.z*2.+io.x),cos(uT*1.1+wp.z*.7+io.x))*.5*uWd; if(uWd>1.)wp.xz+=hh*(uWd-1.)*vec2(.35,.55)*(.7+.5*sin(uT*2.7+io.x*.3+io.z*.2));
       if(uB[0].w>0.&&distance(io.xz,uB[0].xz)<4.5)for(int i=0;i<6;i++){vec4 b=uB[i];vec2 q=wp.xz-b.xz;float l2=dot(q,q),y=wp.y-b.y;if(b.w==0.||l2>.7||y>.75)continue;float w=exp(-l2*7.)*smoothstep(.02,.22,y)*smoothstep(.75,.45,y)*b.w;wp.xz+=q/sqrt(l2+.01)*w*.17;wp.y-=abs(w)*.045;} // ใบไม้แหวกตามตัวเรด
       vec4 mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;`);
     // ใบที่ชิดกล้องมากให้จางหาย ไม่บังตา (สำคัญตอนเป็นจิ้งจอก)
@@ -219,9 +220,9 @@ async function build() {
     for (let i = 0; i < 2300; i++) { const x = R2(-WX, WX), z = R2(Z1, Z0); if (core(x, z) || bank(x, z) < 3 || clearing(x, z, 1) || badSlope(x, z)) continue; const s = R2(.4, 1.4) * (q() < .06 ? 2 : 1); rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: i, c: WHITE }); solid.push([x, z, s * 1.2]); }
     const G = PLACES[5]; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, x = G.x + Math.cos(a) * 7.5, z = G.z + Math.sin(a) * 7.5, s = R2(1.1, 1.6); rocks.push({ ...at(x, z, -.3), s, sy: 1.9, ry: a, v: i % 2 ? 1 : 4, c: WHITE }); solid.push([x, z, s * 1.1]); } }
   { const q = rng(1201), R2 = (a, b) => a + q() * (b - a), D = HOME.den; // ทุ่งบ้านเกิด: หินริมน้ำ หินรอบทุ่ง และหินใหญ่บังลมหลังที่นอน
-    for (let i = 0; i < 90; i++) { const z = R2(122, 238), sd = q() < .5 ? -1 : 1, s = .12 + Math.pow(q(), 2.2) * .5, x = X(z) + sd * (W(z) + (q() - .6) * .9); small.push({ ...at(x, z, -.22 * s), s, ry: q() * 6.3, rx: (q() - .5) * .4, v: i, c: WHITE }); if (s > .3) solid.push([x, z, s]); }
+    for (let i = 0; i < 90; i++) { const z = R2(122, 238), sd = q() < .5 ? -1 : 1, s = .12 + Math.pow(q(), 2.2) * .5, x = X(z) + sd * (W(z) + (q() - .6) * .9); if (Math.abs(z - FORD.z) < 5) continue; small.push({ ...at(x, z, -.22 * s), s, ry: q() * 6.3, rx: (q() - .5) * .4, v: i, c: WHITE }); if (s > .3) solid.push([x, z, s]); }
     for (const [a, d, s, v] of [[.0, 1.9, 1.5, 1], [.75, 2.3, 1.1, 4], [-.8, 2.2, 1.0, 5]]) { const x = D.x + Math.sin(D.face + a) * d, z = D.z + Math.cos(D.face + a) * d; rocks.push({ ...at(x, z, -.3 * s), s, ry: a * 3 + 1, v, c: WHITE }); solid.push([x, z, s * .9]); }
-    for (let i = 0; i < 60; i++) { const x = R2(-60, 85), z = R2(122, 240), s = R2(.4, 1.5); if (bank(x, z) < 3 || Math.hypot(x - HOME.x, z - HOME.z) < 19) continue; rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: i, c: WHITE }); solid.push([x, z, s * 1.2]); } }
+    for (let i = 0; i < 60; i++) { const x = R2(-60, 85), z = R2(122, 240), s = R2(.4, 1.5); if (bank(x, z) < 3 || atFord(x, z) || Math.hypot(x - HOME.x, z - HOME.z) < 19) continue; rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: i, c: WHITE }); solid.push([x, z, s * 1.2]); } }
   spread(rA, rocks, { lo: rALo, loAt: 12, hit: 1 }); spread(rB, small, { far: 38, hit: 1 });
   // ขอนล้มพาดลำธาร + ตอไม้
   { const z = -8.6, x = X(z); scatter(log[0], [{ x: x + .2, y: .22, z, s: 1.5, ry: .38, rz: .07, c: new THREE.Color(.75, .78, .68) }]); solid.push([x + 2.6, z - .9, .9], [x - 2.6, z + 1, .9]); }
@@ -234,7 +235,7 @@ async function build() {
   placed.forEach(p => trees.push(p)); for (let i = 0, n = 0; i < 4000 && n < 105; i++) { const x = (r() - .5) * 100, z = 22 - r() * 92; if (bank(x, z) < 1.8 || (Math.hypot(x - 1, z - 5) < 6) || badSlope(x, z)) continue; if (trees.some(t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); n++; }
   { const q = rng(91), tg = makeSolids(); tg.push(...trees); const hero = trees.length; for (let i = 0, n = 0; i < 9000 && n < 560; i++) { const x = (q() - .5) * 190, z = 66 - q() * 272; if ((z > -72 && z < 24 && Math.abs(x) < 51) || bank(x, z) < 1.8 || badSlope(x, z) || inPlace(1, x, z, 1) || inPlace(2, x, z) || (inPlace(3, x, z) && q() < .8) || solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] + .5) || tg.near(x, z, t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); tg.push([x, z]); n++; } }
   { const q = rng(907), tg = makeSolids(); tg.push(...trees); for (let i = 0, n = 0; i < 40000 && n < 3900; i++) { const x = (q() - .5) * 2 * WX, z = Z0 - q() * (Z0 - Z1); if (core(x, z) || bank(x, z) < 1.8 || clearing(x, z, 1) || (kindAt('l', x, z) && q() < .75) || badSlope(x, z) || solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] + .5) || tg.near(x, z, t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); tg.push([x, z]); n++; } }
-  const r0 = r, homeT = trees.length, qh = rng(1307); { const tg = makeSolids(); tg.push(...trees.filter(t => t[1] > 100)); for (let i = 0, n = 0; i < 6000 && n < 330; i++) { const x = (qh() - .5) * 230, z = 121 + qh() * 130; if (bank(x, z) < 2 || kindAt('m', x, z, 1) || solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] + .5) || tg.near(x, z, t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); tg.push([x, z]); n++; } } // ป่ารอบทุ่งบ้านเกิด ใช้ตัวสุ่มแยก ป่าเดิมจึงไม่เปลี่ยน
+  const r0 = r, homeT = trees.length, qh = rng(1307); { const tg = makeSolids(); tg.push(...trees.filter(t => t[1] > 100)); for (let i = 0, n = 0; i < 6000 && n < 330; i++) { const x = (qh() - .5) * 230, z = 121 + qh() * 130; if (bank(x, z) < 2 || atFord(x, z) || kindAt('m', x, z, 1) || solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] + .5) || tg.near(x, z, t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); tg.push([x, z]); n++; } } // ป่ารอบทุ่งบ้านเกิด ใช้ตัวสุ่มแยก ป่าเดิมจึงไม่เปลี่ยน
   const tv = [0, 1, 2, 3].map(() => []), crowns = [];
   trees.forEach(([x, z], i) => { const own = i >= homeT, r = own ? qh : r0, s = .75 + r() * .55, o = { ...at(x, z), s, ry: r() * 6.3, rz: (r() - .5) * .05, v: i, c: own ? WHITE : col(.1, .1, .3) }; const crown = { x, z, y: o.y + (7 + r() * 5) * s, s: s * (1.7 + r() * .6), ry: r() * 6.3, v: i, c: own ? WHITE : col(.15, .1, .25) };
     tv[i % 4].push(o); solid.push([x, z, s * .75, 1]);
@@ -296,7 +297,7 @@ const sceneTris = () => { let n = 0; scene.traverse(o => { if (o.isMesh) n += (o
 window.__rw = { seesWater, brush: brush.value, groups, shot, camera, scene, renderer, post, height, streamX, solid, cull, shadow, sky, qn, fill, stream, tiles, species, trunk: (x, z) => { let b = null, B = 1e9; for (let r = 0; r < 12 && !b; r++) for (let i = 0; i < 12; i++) solid.near(x + Math.cos(i) * r * 2, z + Math.sin(i) * r * 2, o => { const d = Math.hypot(o[0] - x, o[1] - z); if (o[3] && d < B) { b = o; B = d; } }); return b; } };
 if (!Q.has('still')) { const [{ play }, { startGame }, { makeFox }, { unpack, WOLF, CUB }, { makeBeast }, { makeMe }, wolfBuf, foxBuf] = await Promise.all([import('./walk.js'), import('./game.js'), import('./fox.js'), import('./beast-shape.js'), import('./beast.js'), import('./me.js'), new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(A + 'wolf.bin'), new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(A + 'cub.bin')]); const cubG = unpack(foxBuf), beast = makeBeast(WOLF, unpack(wolfBuf), { shells: qn === 'lo' ? 9 : 15 }); const walk = play({ camera, renderer, post, time, solid, cull, shadow, stream, fill, shC, sky, QL, qn, sceneTris }); const me = walk.me = makeMe({ scene, camera, solid, walk, post, brush: brush.value, scale: CUB.scale, S: CUB, beast: makeBeast(CUB, cubG, { shells: qn === 'lo' ? 6 : 9, tint: [1.12, 1.42, 1.75] }) }); noReflect.push(...me.fur); /* เงาในน้ำใช้ขนน้อยชั้น */
   // ครอบครัวกับเพื่อนในฉากเปิด: โหลดเฉพาะตอนเริ่มเกมใหม่ (อีก ~0.9 MB)
-  const bin = n => new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(A + n + '.bin').then(unpack), loadCast = async () => { const [{ PUP, ADULT }, { makePrologue }, adult, pup] = await Promise.all([import('./beast-shape.js'), import('./prologue.js'), bin('adult'), bin('pup')]), cub = cubG, lo = qn === 'lo', mk = (S, g, sc, tint, n, quick) => ({ S, scale: sc, quick, beast: makeBeast({ ...S, scale: sc }, g, { shells: lo ? 3 : n, tint }) });
-    return { make: makePrologue, noReflect, cast: { mom: mk(ADULT, adult, .66, [1.15, 1.42, 1.72], 9), dad: mk(ADULT, adult, .72, [1.02, 1.18, 1.35], 9), sis: mk(CUB, cub, .45, [1.22, 1.62, 2.05], 6, 1.1), bro: mk(CUB, cub, .47, [1.02, 1.22, 1.42], 6), pup: mk(PUP, pup, .54, [1.75, 1.72, 1.72], 6) } }; };
+  const vineM = m => { const v = m.clone(); v.color.setRGB(.115, .105, .045); return v; }, bin = n => new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(A + n + '.bin').then(unpack), loadCast = async () => { const [{ PUP, ADULT }, { makePrologue }, adult, pup] = await Promise.all([import('./beast-shape.js'), import('./prologue.js'), bin('adult'), bin('pup')]), cub = cubG, lo = qn === 'lo', mk = (S, g, sc, tint, n, quick) => ({ S, scale: sc, quick, beast: makeBeast({ ...S, scale: sc }, g, { shells: lo ? 3 : n, tint }) });
+    return { make: makePrologue, noReflect, props: { bark: falls.bark, vine: vineM(falls.rope), sunCol, fogCol, wind, lo }, cast: { mom: mk(ADULT, adult, .66, [1.15, 1.42, 1.72], 9), dad: mk(ADULT, adult, .72, [1.02, 1.18, 1.35], 9), sis: mk(CUB, cub, .45, [1.22, 1.62, 2.05], 6, 1.1), bro: mk(CUB, cub, .47, [1.02, 1.22, 1.42], 6), pup: mk(PUP, pup, .54, [1.75, 1.72, 1.72], 6) } }; };
   const fresh = (() => { try { const s = JSON.parse(localStorage.getItem('realworld_save_fox')); return !s || s.pro; } catch { return true; } })(), cast = fresh ? await loadCast() : null; const fox = makeFox({ scene, camera, sky, solid, wood, walk, post, time, beast, me, cast }); startGame({ walk, fox }); }
 window.__ready = true;
