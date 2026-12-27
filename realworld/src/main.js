@@ -165,6 +165,7 @@ function trunkGeo(seed) {
   for (let i = 0; i < P.count; i++) { const v = P.getY(i) + .5, a = U.getX(i) * Math.PI * 2, y = Math.pow(v, 1.8) * 24 - .5, cy = Math.max(0, y);
     const root = Math.exp(-cy * 1.9) * (.75 + .55 * Math.sin(a * 5 + seed) + .3 * Math.sin(a * 3 + seed * 2.3)); const r = (.34 * (1 - y / 30)) * (1 + root * .75 + (noise(Math.cos(a) * 1.5 + seed * 7, y * .9 + Math.sin(a) * 1.5) - .5) * .14);
     const bx = Math.sin(y * .13 + seed) * .22 - Math.sin(seed) * .22; P.setXYZ(i, Math.cos(a) * r + bx, y, Math.sin(a) * r); U.setXY(i, U.getX(i) * 2, y * .62); }
+  { const I = g.index.array; for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; } // วนมุมสลับจากทรงเดิม ต้องกลับด้าน ไม่งั้นเห็นด้านในลำต้น
   g.computeVertexNormals(); return g;
 }
 // ---------- สร้างโลกเฉพาะรอบตัว: แบ่งงานเป็นชิ้นเล็ก ทำทีละนิดทุกเฟรม ----------
@@ -228,9 +229,9 @@ async function build() {
   { const z = -8.6, x = X(z); scatter(log[0], [{ x: x + .2, y: .22, z, s: 1.5, ry: .38, rz: .07, c: new THREE.Color(.75, .78, .68) }]); solid.push([x + 2.6, z - .9, .9], [x - 2.6, z + 1, .9]); }
   scatter(stump[0], [{ ...at(X(-3) + W(-3) + 2.2, -3.6, -.08), s: .75, ry: 1.1 }]); solid.push([X(-3) + W(-3) + 2.2, -3.6, .8]);
   // ลำต้นใหญ่ + ยอด
-  const bm = new THREE.MeshStandardMaterial({ map: bk.d, normalMap: bk.n, roughnessMap: bk.a, aoMap: bk.a, normalScale: new THREE.Vector2(2.4, 2.4) });
+  const bm = new THREE.MeshStandardMaterial({ map: bk.d, normalMap: bk.n, roughnessMap: bk.a, aoMap: bk.a, normalScale: new THREE.Vector2(1.5, 1.5) });
   bm.onBeforeCompile = s => { s.vertexShader = 'varying float vH;varying vec3 vWN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvH=position.y;vWN=mat3(instanceMatrix)*normal;');
-    s.fragmentShader = 'varying float vH;varying vec3 vWN;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat lu=dot(diffuseColor.rgb,vec3(.33));float ms=smoothstep(.25,.75,exp(-max(vH,0.)*.55)*1.1+vWN.x*.22+(lu-.18)*1.1);diffuseColor.rgb=mix(pow(diffuseColor.rgb,vec3(1.25))*vec3(1.75,1.55,1.42),vec3(.10,.15,.03)*(.35+lu*4.),ms*.85);'); };
+    s.fragmentShader = 'varying float vH;varying vec3 vWN;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat lu=dot(diffuseColor.rgb,vec3(.33));float ms=smoothstep(.25,.75,exp(-max(vH,0.)*.55)*1.1+vWN.x*.22+(lu-.18)*1.1);diffuseColor.rgb=mix(pow(diffuseColor.rgb,vec3(1.25))*vec3(1.75,1.55,1.42),vec3(.10,.15,.03)*(.35+lu*4.),ms*.62);'); };
   const trees = [], placed = [[X(-2) - W(-2) - 2.7, -2.6], [X(-6) + W(-6) + 3.1, -6.6], [X(-11) - W(-11) - 2.2, -12.4], [X(-14) + W(-14) + 1.7, -14.8], [X(-20) - W(-20) - 1.6, -21]];
   placed.forEach(p => trees.push(p)); for (let i = 0, n = 0; i < 4000 && n < 105; i++) { const x = (r() - .5) * 100, z = 22 - r() * 92; if (bank(x, z) < 1.8 || (Math.hypot(x - 1, z - 5) < 6) || badSlope(x, z)) continue; if (trees.some(t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); n++; }
   { const q = rng(91), tg = makeSolids(); tg.push(...trees); const hero = trees.length; for (let i = 0, n = 0; i < 9000 && n < 560; i++) { const x = (q() - .5) * 190, z = 66 - q() * 272; if ((z > -72 && z < 24 && Math.abs(x) < 51) || bank(x, z) < 1.8 || badSlope(x, z) || inPlace(1, x, z, 1) || inPlace(2, x, z) || (inPlace(3, x, z) && q() < .8) || solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] + .5) || tg.near(x, z, t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; trees.push([x, z]); tg.push([x, z]); n++; } }
