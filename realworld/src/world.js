@@ -58,14 +58,28 @@ function home(x, z, d) { const b = broad(z), v = valley(x, z, d) + (d > 0 ? .42 
 // ผู้ออกแบบ: แผนที่กว้างไป ผู้เล่นไม่รู้จะไปทางไหน → สองข้างทางเป็นเนินมอสชันปีนไม่ได้ กว้างแคบสลับ เปิดเป็นลานตรงร่องรอย
 // แถวละ [x, z, ครึ่งความกว้าง] · lane() = เลยขอบทางไปกี่เมตร (ติดลบ = อยู่ในทาง)
 const LANE = [[3.2, 7, 5], [4, 1, 4.2], [4.5, -6, 4], [4.6, -12.5, 6], [6, -21, 3.8], [8.5, -27, 4.6], [13, -36, 3.8], [14, -42, 5.2], [18, -51, 3.8], [20.5, -59, 7], [17.5, -67, 4], [16, -76, 5.4], [14.5, -84, 4], [13, -93, 7], [21, -100, 4.6], [22, -109, 4], [24.5, -118.5, 7], [20, -126, 4], [14, -133.5, 5], [8, -141, 4], [4, -153, 7], [5, -165, 4.4], [3.2, -179, 5.4], [4, -192, 4.2], [8, -202, 5.4], [7.5, -214, 5], [7.2, -226, 9]];
-const LX = -60, LZ = -290, LW = 146, LH = 366, LG = new Float32Array(LW * LH).fill(1e3); for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) { const x = LX + i, z = LZ + j; let b = 1e3; for (let k = 1; k < LANE.length; k++) { const [ax, az, aw] = LANE[k - 1], [bx, bz, bw] = LANE[k], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z) - aw - (bw - aw) * t); } LG[j * LW + i] = b; }
+// ทางตันที่ผู้เล่นดมผิดกลิ่น (ฉาก 3): แอ่งเล็กทางขวา
+const POCKET = [[13, -34, 3.4], [18.5, -35.6, 2.6], [23.5, -37.8, 3.6]];
+const LX = -60, LZ = -290, LW = 146, LH = 366, LG = new Float32Array(LW * LH).fill(1e3); for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) { const x = LX + i, z = LZ + j; let b = 1e3; for (const Q of [LANE, POCKET]) for (let k = 1; k < Q.length; k++) { const [ax, az, aw] = Q[k - 1], [bx, bz, bw] = Q[k], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z) - aw - (bw - aw) * t); } LG[j * LW + i] = b; }
 export function lane(x, z) { const u = x - LX, v = z - LZ, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= LW - 1 || j >= LH - 1) return 1e3; const f = u - i, g = v - j, k = j * LW + i; return (LG[k] * (1 - f) + LG[k + 1] * f) * (1 - g) + (LG[k + LW] * (1 - f) + LG[k + LW + 1] * f) * g; }
+// ---------- ของในฉาก 2-5 ของบทที่ 1 (ตรรกะอยู่ใน scenes.js) ----------
+// ขอนกลวงที่พาเรดมา: x กลางขอน · z0 ปากเข้า · z1 ปากออก · y0,y1 พื้นข้างใน
+export const JAM = { x: 6, z0: -17.4, z1: -24.6, y0: 1.1, y1: .88 };
+export const DEAD = [23.4, -37.8]; // สุดแอ่งทางตัน
+// บันไดหินขึ้นที่นอนแม่: [x, z, ความสูงยอด, แบบหิน, ขนาด, หมุน] ก้อนสุดท้าย = ยอด
+export const STAIR = [[17.0, -57.0, 3.75, 5, .62, .3], [17.6, -59.1, 4.25, 0, .6, 1.2], [18.6, -60.9, 4.78, 5, .72, 2.0], [20.2, -62.0, 5.32, 4, .66, .9], [22.9, -61.2, 5.75, 3, 1.55, .5]];
+// ชะง่อนหลบฝน: [x, z, หมุนให้ด้านเปิดหันไปทางไหน]
+export const SHELTER = [[15.2, -70.5, 1.2], [17.6, -78.5, -1.3], [12.4, -87.5, 1.1]];
+// ที่ที่พืชไม่ขึ้น: ในขอนกลวง บนบันไดหิน ใต้ชะง่อน
+export const bare = (x, z) => z < -16 && z > -90 && (Math.abs(x - JAM.x) < .75 && z < JAM.z0 + .5 && z > JAM.z1 - .5 || SHELTER.some(s => Math.hypot(x - s[0], z - s[1]) < .95));
 // เส้นนำสายตา: ทางดินที่สัตว์เดินจนหญ้าบาง (ตามแนวกลิ่นจริงช่วงสวนหินมอส) · worn = ห่างจากกลางทางกี่เมตร
-export const WORN = [[7.8, -26], [8.3, -28], [9.9, -30], [11.2, -32], [12.2, -34], [12.8, -36], [12.9, -38], [13, -40], [13.7, -42], [15.1, -44], [16.6, -46], [17, -48], [17.7, -50], [18, -52], [19, -54], [20.2, -56], [20.8, -58], [21, -60]];
-export function worn(x, z) { if (z > -25 || z < -61.5 || x < 6 || x > 23) return 9; let b = 9; for (let i = 1; i < WORN.length; i++) { const [ax, az] = WORN[i - 1], [bx, bz] = WORN[i]; if (Math.abs(z - az) > 4) continue; const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z)); } return b; }
+export const WORN = [[6, -25], [6.8, -26.2], [8.1, -28], [9.9, -30], [11.4, -32], [12.3, -33.4], [12.7, -35], [13, -37], [13, -39], [13.4, -41], [14.4, -43], [15.8, -45], [16.9, -47], [17.6, -49], [18, -51], [18, -53], [17.5, -55.4]];
+export function worn(x, z) { if (z > -24.4 || z < -57.5 || x < 4 || x > 19) return 9; let b = 9; for (let i = 1; i < WORN.length; i++) { const [ax, az] = WORN[i - 1], [bx, bz] = WORN[i]; if (Math.abs(z - az) > 4) continue; const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z)); } return b; }
 const ridge = (x, z, d) => { if (d < 1) return 0; const e = lane(x, z) + (noise(x * .35, z * .35) - .5) * 1.1; return e < 0 || e > 40 ? 0 : fst(0, 2.3, e) * fst(40, 18, e) * fst(1, 3, d) * fst(-236, -218, z) * (2.7 + 1.5 * noise(x * .13 + 8, z * .13)); };
+// ร่องใต้ขอนกลวง: ดินไม่โผล่เข้าไปในขอน
+const dent = (x, z, h) => { if (z > -16.6 || z < -25.4 || x < 4.6 || x > 7.4) return h; const f = JAM.y0 + (JAM.y1 - JAM.y0) * (JAM.z0 - z) / (JAM.z0 - JAM.z1) - .13; return h > f ? mix(h, f, fst(1.35, .75, Math.abs(x - JAM.x)) * fst(-16.6, -17.2, z) * fst(-25.4, -24.8, z)) : h; };
 export function height(x, z) {
-  const d = bank(x, z); if (z > 130) return home(x, z, d); if (z > -290) { const w = worn(x, z); return valley(x, z, d) + ridge(x, z, d) - (w < .8 ? .035 * fst(.8, .1, w) : 0); }
+  const d = bank(x, z); if (z > 130) return home(x, z, d); if (z > -290) { const w = worn(x, z); return dent(x, z, valley(x, z, d) + ridge(x, z, d) - (w < .8 ? .035 * fst(.8, .1, w) : 0)); }
   const west = x < streamX(z), g = deep(z), v = valley(x, z, d), q = gorge(x, z, wide(x, z), west, d); let h;
   if (west && d > 0) { const nt = Math.exp(-(((x - FALLS.ramp) / 7) ** 2)), zc = FALLS.terrace + (fbm(x * .09, 7) - .5) * 9 * fst(12, 30, d); h = mix(v, q, fst(-10 * nt, 2.1 + 14 * nt, zc - z)); } else h = mix(v, q, g);
   if (z < RUN.foot && z > -430) { const t = fst(3.3, 1.35, Math.abs(x - runX(z)) + (noise(x * .7 + 4, z * .7) - .5) * 1.2), y = mix(.3, 5.5, Math.min(1, (RUN.foot - z) / (RUN.foot - RUN.top))) + (fbm(x * 1.1, z * 1.1) - .5) * .55; if (t > 0 && y > h) h = mix(h, y, t); }

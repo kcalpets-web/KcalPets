@@ -1,10 +1,11 @@
 // คัตซีนท้ายบท: ใกล้ → หน้าน้อง → กว้าง → จอมืด ขึ้นชื่อบทใหม่ (โหลดฉากต่อไปตอนมืด) → เล่นต่อ · เรียกจาก finish() ใน fox.js
 import * as THREE from 'three';
-import { height, bank, streamX, fallsX, FALLS, HOME, runX } from './world.js';
+import { height as ground0, bank, streamX, fallsX, FALLS, HOME, runX } from './world.js';
+import { rockTop } from './bump.js';
 import { makeDirector } from './director.js';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { v = cl((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, R = Math.random;
 export function makeEnding({ me, walk, post, solid, camera, scene, sky, next }) {
-  let wolfAt = null; const dir = makeDirector({ me, walk, post, solid, camera }), p = walk.p; let k = '', t = 0, V = null, moved = false;
+  let wolfAt = null; const height = (x, z) => V?.k === 'bed' && Math.hypot(x - V.at[0], z - V.at[1]) < 2.6 ? Math.max(ground0(x, z), rockTop(x, z)) : ground0(x, z); /* ที่นอนแม่อยู่บนยอดหิน */ const dir = makeDirector({ me, walk, post, solid, camera }), p = walk.p; let k = '', t = 0, V = null, moved = false;
   const api = { get on() { return !!k; }, get kind() { return k; }, get name() { return dir.name; }, get t() { return t; }, set wolf(f) { wolfAt = f; }, black: 0, nose: false, low: 0, card: document.getElementById('card') || Object.assign(document.createElement('div'), { id: 'card' }) };
   if (!api.card.parentNode) { api.card.setAttribute('role', 'status'); document.body.append(api.card); }
   const title = (a, b) => { if (a) api.card.innerHTML = `<b>${a}</b><span>${b}</span>`; api.card.classList.toggle('on', !!a); };
@@ -36,7 +37,8 @@ export function makeEnding({ me, walk, post, solid, camera, scene, sky, next }) 
   function trace(dt) { const h = height(p.x, p.z), [x, z] = V.at, s = Math.sin(p.face), c = Math.cos(p.face);
     if (V.k === 'prints') { if (t < 4) { api.nose = true; along(V.TR, -1.3 + t * .42, 1, dt); return; } api.nose = false; if (once(4.3, dt)) howl(.05); api.low = t > 4.9 && t < 7.6 ? 1 : 0; if (t < 7.2) { dir.shot('fear', pos(V.f, .95, .36), [p.x - s * .13, h + .32, p.z - c * .13], dt, { zoom: 1.35 }); return; } return next1(dt, 7.2); }
     if (V.k === 'stick') { if (once(.25, dt)) me.idle.grabbed(false); if (t < 3.6) { dir.shot('hold', pos(V.a, .85, .34), [p.x - s * .16, h + .26, p.z - c * .16], dt, { zoom: 1.35 }); return; } return next1(dt, 3.6); }
-    api.nose = V.k === 'bed' && t < 3; if (t < 3.6) { const g = height(x, z), u = V.k === 'bed' ? .62 : .55; dir.shot('find', pos(V.a + t * .02, V.k === 'bed' ? 1.5 : 1.0, V.k === 'bed' ? .75 : .4), [x * u + p.x * (1 - u), (V.k === 'bed' ? .1 : .33) + g * u + h * (1 - u), z * u + p.z * (1 - u)], dt, { zoom: V.k === 'bed' ? 1.05 : 1.45 }); return; } return next1(dt, 3.6); }
+    api.nose = V.k === 'bed' && t < 3; if (t < 3.6) { const g = height(x, z), u = V.k === 'bed' ? .62 : .55; const A = V.a + t * .02; dir.shot('find', V.k === 'bed' ? [p.x - Math.sin(A) * 1.5, Math.max(p.y + .62, height(p.x - Math.sin(A) * 1.5, p.z - Math.cos(A) * 1.5) + .3), p.z - Math.cos(A) * 1.5] : pos(A, 1.0, .4), [x * u + p.x * (1 - u), (V.k === 'bed' ? .1 : .33) + g * u + h * (1 - u), z * u + p.z * (1 - u)], dt, { zoom: V.k === 'bed' ? 1.05 : 1.45 }); return; }
+    if (V.k !== 'bed') return next1(dt, 3.6); if (t < 9) { const q = ss(3.6, 8.6, t), a = V.w, S = Math.sin(a), C = Math.cos(a); if (dir.name !== 'vista') face(a); if (once(5, dt)) me.idle.play('wind'); dir.shot('vista', [p.x + S * (1.5 + q * 1.3) + C * .8, p.y + .55 + q * 1.5, p.z + C * (1.5 + q * 1.3) - S * .8], [p.x - S * 4, p.y - .1 + q * .1, p.z - C * 4], dt, { k: 2, zoom: .85 }); return; } face(V.w); return true; } // จากยอดหินเห็นป่าทั้งผืน
   // ได้กลิ่นบ้าน → วิ่งไป → จอมืด ย้ายไปทุ่งบ้านเกิด → เดินออกจากป่าเห็นทุ่ง
   function back(dt) { const h = height(p.x, p.z); if (once(.4, dt)) me.idle.play('wind');
     if (t < 4.4) return void dir.shot('sense', pos(V.a + t * .015, 1.3, .36), [p.x - Math.sin(p.face) * .15, h + .34, p.z - Math.cos(p.face) * .15], dt, { zoom: 1.3 });

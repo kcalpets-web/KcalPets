@@ -3,7 +3,7 @@ import { link } from './bump.js';
 import { GLTFLoader } from '../lib/addons/GLTFLoader.js';
 import { RGBELoader } from '../lib/addons/RGBELoader.js';
 import { MeshoptDecoder } from '../lib/addons/meshopt_decoder.module.js';
-import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, FALLS, steep, kindAt, HOME, DECKS, rimX, gravel, onRun, worn, WORN, forkX, atFork, seen, trod, trodKey, FORD, atFord, inHollow } from './world.js';
+import { rng, noise, fbm, streamX, streamW, bank, height, PLACES, BOUNDS, inPlace, makeSolids, FALLS, steep, kindAt, HOME, DECKS, rimX, gravel, onRun, worn, WORN, forkX, atFork, seen, trod, trodKey, FORD, atFord, inHollow, bare, STAIR, SHELTER } from './world.js';
 import { makeSky } from './sky.js';
 import { makePost } from './post.js';
 const Q = new URLSearchParams(location.search), A = 'assets/', $ = i => document.getElementById(i);
@@ -174,7 +174,7 @@ const species = [], jobs = new Map(); let queue = [], qx = 1e9, qz = 0;
 function grow(kitv, dens, seed, m, fn, o) { const gs = kitv.map((v, i) => makeGroup(v, o.cap || CAP, { ...o, lo: o.lo?.[i] })); species.push({ gs, dens, seed, m, fn: (x, z, b, q) => { const o = fn(x, z, b, q); return !inHollow(x, z) && !trod.has(trodKey(x, z)) && o; }, far: o.far, done: new Set() }); }
 let free;
 function* plant(s, i, j, key) { const o = [], q = rng((i * 73856093 ^ j * 19349663 ^ s.seed * 83492791) >>> 0); for (let a = 0; a < 4; a++, yield) for (let b = 0; b < 4; b++) { const X = i * CELL + a * 2, Z = j * CELL + b * 2, D = s.dens(bank(X + 1, Z + 1), X + 1, Z + 1) * 4; let n = Math.floor(D) + (q() < D % 1 ? 1 : 0); const cliff = n && Z < -285 && steep(X + 1, Z + 1) > 1.5;
-      while (n-- > 0) { const x = X + q() * 2, z = Z + q() * 2, d = bank(x, z); if (d < .15 || cliff || worn(x, z) < .34 || (z < -299 && z > -322 && Math.abs(x - forkX(z)) < .7) || (z < -304 && z > -432 && (onRun(x, z, .75) || (gravel(x, z) < .4 && q() < .8))) || !free(x, z, s.m)) continue; const e = s.fn(x, z, d, q); if (e) o.push({ x, z, y: height(x, z) - .02, ry: q() * 6.3, v: Math.floor(q() * 97), ...e }); } }
+      while (n-- > 0) { const x = X + q() * 2, z = Z + q() * 2, d = bank(x, z); if (d < .15 || cliff || worn(x, z) < .34 || bare(x, z) || (z < -299 && z > -322 && Math.abs(x - forkX(z)) < .7) || (z < -304 && z > -432 && (onRun(x, z, .75) || (gravel(x, z) < .4 && q() < .8))) || !free(x, z, s.m)) continue; const e = s.fn(x, z, d, q); if (e) o.push({ x, z, y: height(x, z) - .02, ry: q() * 6.3, v: Math.floor(q() * 97), ...e }); } }
   s.gs.forEach((g, k) => fillCell(g, key, o.filter(e => e.v % s.gs.length === k))); }
 function* ground1(t, hi) { const wall = t.z < -285 && (Math.abs(t.x - streamX(t.z)) < 34 || t.z < FALLS.z + 24 || (t.x < 0 && Math.abs(t.z - FALLS.terrace) < 22)), wet = wall || Math.min(...[-10, -5, 0, 5, 10].map(o => Math.abs(t.x - streamX(t.z + o)) - streamW(t.z + o))) < 12 || (t.z < -20 && t.z > -70 && t.x > 0 && t.x < 32), g = yield* tile(t.x, t.z, hi ? wet ? 68 : 30 : wet ? 20 : 9), me = new THREE.Mesh(g, ground); me.receiveShadow = me.castShadow = true; me.visible = false; scene.add(me); t[hi ? 'hi' : 'lo'] = me; }
 function plan(x, z) { qx = x; qz = z; const L = [], add = (id, d, make) => L.push({ id, d, make }), lim = QL.near > 1 ? 1.6 : 1;
@@ -226,6 +226,11 @@ async function build() {
     for (let i = 0; i < 90; i++) { const z = R2(122, 238), sd = q() < .5 ? -1 : 1, s = .12 + Math.pow(q(), 2.2) * .5, x = X(z) + sd * (W(z) + (q() - .6) * .9); if (Math.abs(z - FORD.z) < 5) continue; small.push({ ...at(x, z, -.22 * s), s, ry: q() * 6.3, rx: (q() - .5) * .4, v: i, c: WHITE }); if (s > .3) solid.push([x, z, s]); }
     for (const [a, d, s, v] of [[.0, 1.9, 1.5, 1], [.75, 2.3, 1.1, 4], [-.8, 2.2, 1.0, 5]]) { const x = D.x + Math.sin(D.face + a) * d, z = D.z + Math.cos(D.face + a) * d; rocks.push({ ...at(x, z, -.3 * s), s, ry: a * 3 + 1, v, c: WHITE }); solid.push([x, z, s * .9]); }
     for (let i = 0; i < 60; i++) { const x = R2(-60, 85), z = R2(122, 240), s = R2(.4, 1.5); if (bank(x, z) < 3 || atFord(x, z) || Math.hypot(x - HOME.x, z - HOME.z) < 19) continue; rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: i, c: WHITE }); solid.push([x, z, s * 1.2]); } }
+  // ฉาก 2-5 บทที่ 1: กองหินน้ำหลากสองข้างขอนกลวง · บันไดหิน · ชะง่อนหลบฝน (solid ใส่ทีหลังปลูกต้นไม้ ป่าเดิมจึงไม่เปลี่ยน)
+  const late = []; { const c = new THREE.Color(.92, .95, .9), cap = (x, z, top, v, s, ry, sink = .4) => { const h = Math.min(height(x, z), height(x + .7, z), height(x - .7, z), height(x, z + .7), height(x, z - .7)) - sink; rocks.push({ x, z, y: h, s, sy: (top - h) / (rA[v].size.y * s), ry, v, c }); late.push([x, z, s * .9]); };
+    for (const [x, z, v, s, ry, up] of [[3.0, -20.6, 0, .95, 1.4, 1.7], [4.55, -21.5, 1, .82, .4, 1.35], [7.55, -20.7, 4, .8, 1.2, 1.4], [8.9, -21.6, 3, .8, 1.7, 1.9], [4.6, -19.6, 5, .5, 2, .8], [7.4, -22.4, 2, .5, .6, .8]]) cap(x, z, height(x, z) + up, v, s, ry);
+    for (const [x, z, top, v, s, ry] of STAIR) cap(x, z, top, v, s, ry); { const [x, z, top] = STAIR[STAIR.length - 1], v = 0, s = 1.2, sy = .40; rocks.push({ x: x + .06, z: z + .04, y: top + .06 - rA[v].size.y * s * sy, s, sy, ry: .9, v, c }); late.push([x + .06, z + .04, s * .9]); } /* แผ่นหินราบบนยอด ให้ที่นอนวางได้ */
+    for (const [x, z, a] of SHELTER) { const g = height(x, z), S = Math.sin(a), C = Math.cos(a); rocks.push({ x: x - S * .3, z: z - C * .3, y: Math.min(g, height(x - S * 2, z - C * 2) + .35) + .66, s: 1.35, sy: .6, ry: a, rx: -.34, rz: .06, v: 3, c }); /* แผ่นหินเอียงพิงก้อนข้าง ๆ */ for (const [f, r, v, s, h] of [[-.35, -1.75, 1, .78, 1.05], [-.5, 1.8, 0, .62, .9], [.75, 2.2, 5, .42, .4]]) { const X = x + S * f + C * r, Z = z + C * f - S * r; cap(X, Z, g + h, v, s, a + r); } } }
   spread(rA, rocks, { lo: rALo, loAt: 12, hit: 1 }); spread(rB, small, { far: 38, hit: 1 });
   // ขอนล้มพาดลำธาร + ตอไม้
   { const z = -8.6, x = X(z); scatter(log[0], [{ x: x + .2, y: .22, z, s: 1.5, ry: .38, rz: .07, c: new THREE.Color(.75, .78, .68) }]); solid.push([x + 2.6, z - .9, .9], [x - 2.6, z + 1, .9]); }
@@ -275,7 +280,7 @@ async function build() {
   // แสงแดด
   const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.setScalar(QL.shadow); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 5, far: 150 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3; scene.add(sun, sun.target);
   for (const g of groups) if (g.reflect) for (const p of g.levels[g.levels.length - 1].parts) thin(p.im.geometry);
-  link(solid, hits); return { sun, solid, wood, falls };
+  late.forEach(o => solid.push(o)); link(solid, hits); return { sun, solid, wood, falls };
 }
 camera.position.set(streamX(5) + 1.35, 1.35, 5.2);
 scene.fog = new THREE.FogExp2(new THREE.Color(.62, .58, .48), 0);
