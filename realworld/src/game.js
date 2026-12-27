@@ -1,3 +1,4 @@
+import { press as tap } from './press.js';
 // เปลือกเกม: หน้าแรก เมนูหยุดเกม ปุ่มลัด · เนื้อเกมอยู่ใน fox.js
 const $ = i => document.getElementById(i);
 export function startGame({ walk, fox }) {
@@ -10,7 +11,7 @@ export function startGame({ walk, fox }) {
   function resume() { $('menu').hidden = true; walk.lock = !$('fend').hidden; walk.go(); walk.grab(); }
   function home() { fox.leave(); $('menu').hidden = $('hud').hidden = true; $('acts').replaceChildren(); walk.lock = true; walk.free(); $('intro').hidden = false; front(); }
   walk.tick = dt => { if (fox.on) fox.tick(dt); }; walk.click = () => { if (fox.on) fox.click(); }; walk.onfree = walk.onhide = pause; fox.home = home;
-  $('opt').onclick = pause; $('resume').onclick = resume; $('home').onclick = home;
+  tap($('opt'), pause); $('resume').onclick = resume; $('home').onclick = home;
   // ปุ่มเลือกในเมนู: ภาพ (โหลดใหม่แล้วเล่นต่อที่เดิม) และมุมกล้อง
   const press = (id, k, v) => { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset[k] === v); }; press('gfx', 'q', HI === 'lo' ? 'lo' : 'hi'); for (const b of $('gfx').children) b.onclick = () => { if (b.getAttribute('aria-pressed') === 'true') return; fox.save(); try { localStorage.setItem('realworld_q', b.dataset.q); } catch {} const u = new URL(location.href); u.searchParams.delete('q'); location.replace(u); };
   addEventListener('keydown', e => { if (!fox.on || e.repeat || e.ctrlKey || e.metaKey) return; const esc = e.code === 'Escape' || e.code === 'KeyP'; if (!$('menu').hidden) { if (esc && performance.now() - pausedAt > 300) resume(); return; } if (esc) return pause(); const k = { KeyE: 'E', KeyQ: 'Q', KeyC: 'C' }[e.code]; if (k) $('acts').querySelector(`[data-k=${k}]`)?.click(); });

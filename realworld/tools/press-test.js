@@ -1,0 +1,18 @@
+// กดปุ่มด้วยนิ้วที่สองระหว่างวิ่ง: node press-test.js [โฟลเดอร์เกม] · นิ้วแรกคุมจอยค้างไว้ตลอด ปุ่มต้องตอบทันทีที่แตะ ไม่ต้องรอปล่อยนิ้ว
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.resolve(process.argv[2] || path.join(__dirname, '..')), mt = { '.js': 'text/javascript', '.html': 'text/html', '.webp': 'image/webp' };
+const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split('?')[0].replace(/\/$/, '/index.html')); fs.readFile(p, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': mt[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, async () => {
+  let bad = 0; const ok = (c, m) => { console.log(c ? 'ผ่าน ' : 'ตก  ', m); if (!c) bad++; }, errs = [];
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), cx = await b.newContext({ viewport: { width: 390, height: 500 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), p = await cx.newPage(); p.setDefaultTimeout(90000); p.on('pageerror', e => errs.push(e.message));
+  try { await p.addInitScript(() => localStorage.setItem('realworld_save_fox', '{"v":2,"step":1,"tip":1,"mtip":1}')); await p.goto(`http://localhost:${srv.address().port}/?q=lo`); await p.waitForFunction('window.__fox&&document.getElementById("start")'); await p.tap('#start'); await p.waitForSelector('#fsniff');
+    await p.evaluate(() => __game.walk.stop()); // หยุดลูปวาด เดินเวลาเอง ผลไม่ขึ้นกับความเร็วเครื่อง
+    const cdp = await cx.newCDPSession(p), T = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints }), F = { x: 60, y: 200, id: 1 };
+    const go = n => p.evaluate(n => { for (let i = 0; i < n; i++) { __walk.step(1 / 30); __game.walk.tick(1 / 30); } return { run: __game.walk.sprint, mv: __game.walk.moving, crouch: __fox.crouch, sniff: __fox.sniff, hop: !!__game.walk.hop, stam: __fox.stam }; }, n);
+    await T('touchStart', [{ x: 60, y: 300, id: 1 }]); await T('touchMove', [F]); let s = await go(40); ok(s.run && s.mv > 1.8, `นิ้วแรกวิ่งอยู่ (${s.mv.toFixed(2)} ม./วิ)`);
+    let nid = 1; /* ตัวจำลองยกนิ้วเดียวไม่ได้ ใช้นิ้วใหม่ทุกครั้ง */ const down = async id => { const r = await p.evaluate(id => { const q = document.getElementById(id).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, id); await T('touchStart', [F, { x: r[0], y: r[1], id: ++nid }]); }, up = () => T('touchMove', [F]);
+    await down('fact'); s = await go(1); ok(s.hop, 'กระโจน: ติดทันทีที่แตะ'); await up(); s = await go(50); ok(!s.hop && s.mv > 1.4, `ลงพื้นแล้ววิ่งต่อเอง (${s.mv.toFixed(2)})`);
+    await down('fsniff'); s = await go(1); ok(s.sniff > 6, 'ดม: ติดทันทีที่แตะ'); await up(); s = await go(5); ok(s.mv > 1, 'ดมแล้วยังเดินต่อ');
+    await down('fcrouch'); s = await go(1); ok(s.crouch, 'หมอบ: ติดทันทีที่แตะ'); await up(); s = await go(5); ok(s.crouch, 'ปล่อยนิ้วแล้วไม่ลุกเอง (ไม่นับกดซ้ำ)');
+    await down('fcrouch'); await up(); s = await go(20); ok(!s.crouch && s.mv > 1, 'แตะอีกครั้ง = ลุก แล้วไปต่อ');
+    await p.evaluate(() => { __fox.stam = .02; }); await down('fact'); s = await go(1); ok(s.hop, 'เหนื่อยก็ยังกระโจนได้ (สั้นลง)'); await up(); await go(50);
+    await T('touchEnd', []); await go(20); await p.tap('#fcrouch'); ok((await go(1)).crouch, 'นิ้วเดียวยังกดได้ ไม่ติดสองครั้ง'); await p.evaluate(() => document.getElementById('fcrouch').click()); ok(!(await go(1)).crouch, 'คีย์บอร์ดยังใช้ได้');
+    ok(!errs.length, 'ไม่มี error ' + errs.slice(0, 2).join(' | ')); } catch (x) { ok(false, x.message.slice(0, 300) + errs.join('|').slice(0, 300)); } await b.close(); srv.close(); process.exitCode = bad ? 1 : 0; });
