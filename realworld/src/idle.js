@@ -7,7 +7,8 @@ export function makeIdle(R = Math.random) {
   const go = k => { o.act = last = k; at = 0; fade = 1; };
   o.play = k => { if (k === 'sit') { o.down = true; up = 1e9; next = 1e9; } else if (k === 'stand') o.down = false; else { if (k === 'scratch') o.down = true; go(k); next = 1e9; } };
   o.grabbed = got => { go('grab'); o.got = got; next = still + 4 + R() * 3; }; // เพิ่งหัวปักลงหญ้า
-  o.tick = (dt, free, wet) => {
+  o.low = o.lo = 0; // เศร้า/กลัว (คัตซีนสั่ง): หูลู่ หัวตก
+  o.tick = (dt, free, wet) => { o.lo += (o.low - o.lo) * (1 - Math.exp(-dt * 2.6));
     if (o.act === 'grab' && at < .45) { still = 0; } else if (!free) { still = 0; next = 4 + R() * 3; o.down = false; fade = Math.max(0, fade - dt * 4.5); if (!fade) o.act = ''; } else {
       still += dt; if (o.down && (up -= dt) < 0 && !o.act) { o.down = false; next = still + 1.2; if (R() < .6) last = 'sat'; }
       if (!o.act && wet && still > .35) go('shake'); // เพิ่งขึ้นจากน้ำ สะบัดขนก่อน
@@ -23,5 +24,5 @@ export function makeIdle(R = Math.random) {
     const s = a === 'shake' ? E(.18, .4) : 0, w = at * 6.2832 * 5.6; const tl = a === 'tilt' ? E(.35, .5) : 0, wd = a === 'wind' ? E(.9, .8) : 0, gb = o.grab = a === 'grab' ? E(.10, .55) : 0, ch = o.got ? gb * ss((at - .35) / .2) * ss((1.2 - at) / .2) : 0;
     /* ฟัง: เอียงซ้าย ค้าง แล้วพลิกขวา · ดมลม: เชิดจมูก กวาดหาช้า ๆ · งับ: ส่ายหัวสั้น ๆ */ o.hr = s * Math.sin(w) * .55 + tl * .62 * Math.tanh(Math.sin(at * 1.75 + .5) * 5) + ch * Math.sin(at * 42) * .22;
     o.up = -tl * .42 + wd * (.62 + .05 * Math.sin(at * 15) * ss(Math.sin(at * 2.2) * 3)) - gb * 1.15; o.lw = Math.max(tl * .6, wd, gb); o.lk = wd * .75 * Math.sin((at - .9) * 1.35) + tl * .12 * Math.sin(at * 1.75); o.sr = s * Math.sin(w - 1.1) * .17; o.sh = s; o.tail = s * Math.sin(w - 2.4) * .3;
-    o.shut = Math.max(o.jaw > .45 ? 1 : 0, o.sc > .5 ? 1 : 0, s > .3 ? 1 : 0, wd > .6 ? 1 : 0, gb > .5 && at < .3 ? 1 : 0); o.ears = Math.max(o.jaw, s, o.sc * .7); o.done = a === 'shake' && at > .6; };
+    o.shut = Math.max(o.jaw > .45 ? 1 : 0, o.sc > .5 ? 1 : 0, s > .3 ? 1 : 0, wd > .6 ? 1 : 0, gb > .5 && at < .3 ? 1 : 0); o.ears = Math.max(o.jaw, s, o.sc * .7, o.lo * 1.1); o.up -= o.lo * .42; o.done = a === 'shake' && at > .6; };
   return o; }
