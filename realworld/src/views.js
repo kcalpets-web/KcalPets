@@ -3,7 +3,7 @@ import { height, rimX, streamX, fallsX, FALLS } from './world.js';
 import { makeDirector } from './director.js';
 // from = ช่วงของเรื่อง · x,z,r = จุดที่เริ่ม · to = สิ่งที่อยากให้เห็น [x, สูงจากพื้น, z] · d,h = กล้องห่าง/สูง · s = วินาที
 export const VIEWS = [
-  { k: 'rocks', from: [1], x: 19.5, z: -53, r: 4, to: [27, 1.2, -68], d: 2.6, h: .8, s: 4.5 },
+  { k: 'rocks', from: [1], x: 19.5, z: -53, r: 4, to: [25, 1, -66], d: 2.6, h: .8, s: 4.5 },
   { k: 'pool', from: [2], x: 14.5, z: -85, r: 4, to: [2, .3, -99], d: 2.4, h: .6, s: 5 },
   { k: 'giant', from: [3], x: 22, z: -108, r: 3.6, to: [28, 5.5, -122], d: 2.3, h: .4, s: 5, zoom: .85 },
   { k: 'falls', from: [9], x: rimX(-1, -392) - 3.5, z: -392, r: 5, to: [fallsX(), 3, FALLS.z], d: 2.7, h: 1.0, s: 5.5 } ];
