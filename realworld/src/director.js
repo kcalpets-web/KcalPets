@@ -9,5 +9,6 @@ export function makeDirector({ me, walk, post, solid, camera }) {
       const o = me.cine = { p: [...c.p], at: [...c.at], zoom, eye }; if (d.shake > .001) for (let i = 0; i < 3; i++) o.at[i] += Math.sin(t * (41 + i * 13)) * d.shake; walk.eye = Math.atan2(-(c.at[0] - c.p[0]), -(c.at[2] - c.p[2])); if (cut) { me.show(); post.cut(); walk.refresh(); } },
     // กล้องต้องไม่จมในต้นไม้หรือหิน: ขยับเข้าหาจุดที่มองจนพ้น
     clear(pos, at) { for (let i = 0; i <= 8; i++) { const u = i / 10, x = pos[0] + (at[0] - pos[0]) * u, z = pos[2] + (at[2] - pos[2]) * u; if (!solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] * (o[3] ? .8 : 1.1) + .25)) return i ? d.ground(x, z, pos[1] - height(pos[0], pos[2])) : pos; } return pos; },
+    forget() { name = ''; c = null; }, // ฉากอื่นรับกล้องต่อแล้ว ไม่ต้องคืน
     end(yaw) { if (!name) return; name = ''; c = null; me.cine = null; walk.eye = null; d.shake = 0; if (yaw !== undefined) walk.p.yaw = yaw; me.show(); post.cut(); walk.refresh(); } };
   return d; }

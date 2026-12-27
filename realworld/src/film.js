@@ -1,0 +1,27 @@
+// กล้องหนังระหว่างเล่น: แต่ละช่วงทางมีกล้องหลายตัว สลับตามระยะทาง แล้วเลื่อนตามสิ่งที่น้องทำ (เดิน วิ่ง หมอบ กระโจน ดม)
+// บังคับเหมือนเดิมทุกมุม: ดันขึ้น = ไปข้างหน้าตามทาง (walk.eye = ทิศของทาง ไม่ใช่ทิศกล้อง) · อยู่ฝั่งเดียวกันทั้งช่วง · ผู้เล่นลากมุมเอง = คืนกล้องทันที
+import { height } from './world.js';
+import { makeDirector } from './director.js';
+// ช่วงทาง → กล้องตามระยะ (เมตรจากต้นทาง) · wide ตั้งนิ่ง · side ไหลขนานข้าง · low ต่ำ ถอยห่างตามความเร็ว
+export const LEGS = { 1: [{ m: 'wide', to: 14 }, { m: 'side', to: 27 }, { m: 'low', to: 40 }] };
+export function makeFilm({ me, walk, post, solid, camera }) {
+  const dir = makeDirector({ me, walk, post, solid, camera }), p = walk.p, api = { LEGS, get on() { return i >= 0; }, get name() { return dir.name; }, get side() { return sd; } };
+  let i = -1, leg = -1, off = -1, sd = 0, V = null, t = 0, nose = 0, was = false, far = 0; const T = { x: 0, z: -1 };
+  const point = (tr, m) => { let k = 0; while (k < tr.length - 2 && tr.cum[k + 1] < m) k++; const u = Math.min(1, Math.max(0, (m - tr.cum[k]) / (tr.cum[k + 1] - tr.cum[k] || 1))); return [tr[k][0] + (tr[k + 1][0] - tr[k][0]) * u, tr[k][1] + (tr[k + 1][1] - tr[k][1]) * u]; };
+  const tangent = (tr, m) => { const a = point(tr, m - .5), b = point(tr, m + 3.5), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const hidden = (a, b) => { const l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.ceil(l / .3); for (let k = 1; k < n; k++) { const u = k / n, x = a[0] + (b[0] - a[0]) * u, z = a[2] + (b[2] - a[2]) * u, y = a[1] + (b[1] - a[1]) * u; if (height(x, z) > y || solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] * (o[3] ? .8 : 1) && (o[3] || y < height(o[0], o[1]) + o[2]))) return true; } return false; };
+  // ฝั่งที่กล้องเห็นน้องโล่งกว่าตลอดช่วงไหลข้าง
+  function pickSide(tr, L) { let A = 0; const s = L.find(q => q.m === 'side'), a = L[L.indexOf(s) - 1]?.to || 0; for (let m = a; m < s.to; m += .8) { const [x, z] = point(tr, m), [tx, tz] = tangent(tr, m); for (const q of [1, -1]) { const c = [x - tz * q * 2.5, 0, z + tx * q * 2.5]; c[1] = height(c[0], c[2]) + .6; if (hidden(c, [x, height(x, z) + .3, z])) A -= q; if (c[1] - height(x, z) > 1.5) A -= q * .5; } } return A >= 0 ? 1 : -1; }
+  api.drop = () => { i = -1; dir.forget(); }; api.stop = () => { if (i < 0) return; i = -1; dir.end(Math.atan2(-T.x, -T.z)); }; api.reset = () => { api.stop(); leg = off = -1; };
+  // prog = ระยะตามทาง · sniff = กำลังดม
+  api.tick = (dt, step, tr, prog, sniff, ok) => { const L = LEGS[step]; if (api.off || !L || !ok || !tr.length) return api.stop(); { const [x, z] = point(tr, prog); if (Math.hypot(x - p.x, z - p.z) > (i >= 0 ? 4 : 2.5)) return api.stop(); } /* ออกนอกทาง = ผู้เล่นสำรวจเอง */ if (leg !== step) { leg = step; off = -1; sd = pickSide(tr, L); far = 0; [T.x, T.z] = tangent(tr, prog); }
+    far = Math.max(far, prog); const n = L.findIndex(q => prog < q.to); if (n < 0 || prog < far - 4 || off === n) return api.stop(); if (i >= 0 && walk.tug > (walk.mouse ? 500 : 45)) { off = n; walk.tug = 0; return api.stop(); } if (i < 0) walk.tug = 0;
+    const cut = i !== n; if (cut) { i = n; t = 0; if (L[n].m === 'wide') { const m = Math.max(0, prog - 3), [x, z] = point(tr, m), [a, b] = tangent(tr, prog); let best = null, B = 1e9; for (const q of [sd, -sd]) for (const o of [.9, 1.5, .4]) for (const h of [.75, 1.2]) { const c = dir.ground(x - b * q * o, z + a * q * o, h); let w = q === sd ? 0 : 1.5; for (let k = 0; k <= L[n].to - prog; k += 1) { const e = point(tr, prog + k); if (hidden(c, [e[0], height(...e) + .3, e[1]])) w++; } if (solid.near(c[0], c[2], o => Math.hypot(o[0] - c[0], o[1] - c[2]) < o[2] + .35)) w += 20; if (w < B) { B = w; best = c; } } const e = point(tr, L[n].to + 2); V = { c: best, at: [e[0], height(...e) + .9, e[1]] }; } }
+    t += dt; const [tx, tz] = tangent(tr, prog), e = 1 - Math.exp(-dt * 1.8); T.x += (tx - T.x) * e; T.z += (tz - T.z) * e; const l = Math.hypot(T.x, T.z) || 1, a = T.x / l, b = T.z / l, v = Math.hypot(p.vx, p.vz), g = height(p.x, p.z), up = Math.max(0, p.y + walk.lift - g), cr = me.crouch ? .55 : 1, sx = -b * sd, sz = a * sd;
+    if (sniff && !was) nose = 1.7; was = sniff; nose -= dt; const R = (f, s, h) => dir.clear(dir.ground(p.x + a * f + sx * s, p.z + b * f + sz * s, h), [p.x, 0, p.z]), y = p.y + walk.lift, m = L[n].m;
+    if (nose > 0) { const k = (1.7 - nose) / 1.7, f = p.face ?? p.yaw, X = -Math.sin(f), Z = -Math.cos(f), d = 1.15 - .45 * k; dir.shot('f_nose', dir.ground(p.x + X * d + sx * .62, p.z + Z * d + sz * .62, .30 - .08 * k), [p.x + X * .22, y + .17, p.z + Z * .22], dt, { k: 6 }); } // เคลื่อนเข้าหาจมูก
+    else if (m === 'wide') dir.shot('f_wide', V.c, [V.at[0] * .75 + p.x * .25, V.at[1] * .75 + (y + .4) * .25, V.at[2] * .75 + p.z * .25], dt, { k: 1.4 }); // นิ่ง หันตามช้า ๆ
+    else if (m === 'side') { const k = Math.min(1, t / 7), P = R(-.7 + k * 1.3, 1.95 + Math.min(.6, v * .2), .50 * cr + .10 * k); P[1] += up * .5; dir.shot('f_side', P, [p.x + a * (.35 + v * .22), y + .30, p.z + b * (.35 + v * .22)], dt, { k: 4 }); } // ไหลขนาน แซงน้องทีละนิด
+    else { const d = 1.15 + v * .42, P = R(-d, .55, (.26 + v * .05) * cr); P[1] += up * .7; dir.shot('f_low', P, [p.x + a * 1.4, y + .34 + up * .2, p.z + b * 1.4], dt, { k: 5, zoom: v > 1.9 ? .88 : 1 }); } // ต่ำ ยิ่งเร็วยิ่งถอย
+    walk.eye = Math.atan2(-a, -b); };
+  api.camera = dir; return api; }
