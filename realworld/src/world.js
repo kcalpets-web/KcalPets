@@ -19,13 +19,23 @@ export const inPlace = (i, x, z, m = 0) => Math.hypot(x - PLACES[i].x, z - PLACE
 export const kindAt = (k, x, z, m = 0) => PLACES.some(o => k.includes(o.k || '-') && Math.abs(x - o.x) < o.r + m && Math.hypot(x - o.x, z - o.z) < o.r + m);
 const fst = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
 // ---------- หุบน้ำตก: ฝั่งตะวันออกค่อย ๆ สูงขึ้นเดินได้ · ฝั่งตะวันตกเป็นผากั้น มีทางลาดลับที่ RAMP ----------
-export const FALLS = { z: -430, top: 17, rim: 5, rimW: 6, bridge: -407, log: -376, terrace: -338, ramp: -95, pinch: -357 };
+export const FALLS = { z: -430, top: 17, rim: 5, rimW: 6, bridge: -407, log: -347, terrace: -338, ramp: -95, pinch: -357 };
 const deep = z => fst(-290, -340, z);
 const streamW0 = z => 9 * pool(z) + 1.0 + .3*Math.sin(z*.55+1) + .2*Math.sin(z*1.3);
 const broad = z => fst(150, 163, z) * fst(226, 206, z);
 export const streamW = z => { if (z > 130) return streamW0(z) + 3.6 * broad(z); const g = deep(z); return g ? mix(streamW0(z), 2 + 5.5 * Math.exp(-(((z - FALLS.z - 7) / 7) ** 2)) + .4 * Math.sin(z * .5), g) : streamW0(z); };
 // ระยะจากขอบน้ำ (ติดลบ = ในลำธาร)
-export const bank = (x, z) => Math.abs(x - streamX(z)) - streamW(z) + (noise(x*1.7, z*1.7)-.5)*.7;
+const wide = (x, z) => Math.abs(x - streamX(z)) - streamW(z) + (noise(x*1.7, z*1.7)-.5)*.7;
+// ก้นหุบบทที่ 2: น้ำบีบไปชิดฝั่งตะวันตก ที่เหลือเป็นหาดกรวดให้วิ่งหนี · bank = ขอบน้ำจริง · gravel = เลยขอบท้องน้ำเดิมกี่เมตร
+const dry = z => z > -302 || z < -421 ? 0 : fst(-302, -312, z) * fst(-421, -412, z);
+export const bank = (x, z) => { const k = dry(z), d = wide(x, z); return k ? mix(d, Math.abs(x - streamX(z) + streamW(z) - .85) - .85 + (noise(x*1.7, z*1.7)-.5)*.5, k) : d; };
+export const gravel = (x, z) => dry(z) ? wide(x, z) : bank(x, z);
+// แนววิ่งหนี: กลางหาดกรวด แล้วไต่เนินหินถล่มขึ้นไปหลังม่านน้ำ
+export const RUN = { mouth: -308, start: -318, foot: -409, top: -428 };
+export const runX = z => { const f = Math.max(z, RUN.foot), a = streamX(f) - streamW(Math.max(f, -409)) + 3.1; return z >= RUN.foot ? a : mix(a, streamX(-430) + 2.1, fst(RUN.foot, -426, z)); };
+export const onRun = (x, z, m = 1.1) => z < -304 && z > -432 && Math.abs(x - runX(z)) < m;
+export const forkX = z => { const k = Math.min(1, Math.max(0, (-301 - z) / 7)); return (streamX(z) + 3.6) * (1 - k) + runX(z) * k; }; // จากทางแยกลงปากหุบ
+export const atFork = (x, z) => Math.hypot(x - streamX(-300) - 5, z + 300) < 9 || (z < -298 && z > -352 && x > streamX(z) - 2 && x < streamX(z) + 13);
 export const fallsX = () => streamX(FALLS.z);
 export const cliffZ = x => FALLS.z + Math.min(9, .03 * (x - fallsX()) ** 2) + (fbm(x * .22 + 5, 2) - .5) * 4 * fst(1.5, 5, Math.abs(x - fallsX()));
 // ผาเว้าเข้าไปเป็นชานเดิน แล้วเป็นถ้ำหลังม่านน้ำ
@@ -37,8 +47,8 @@ function valley(x, z, d) {
   const far = Math.max(0, d-2.5);
   return .55*(1-Math.exp(-d*.9)) + slopeF(far) + (far > 50 ? (fbm(x*.021+3,z*.021)-.5)*17*fst(50, 95, far) : 0) + (fbm(x*.28,z*.28)-.5)*1.3*Math.min(1,d*.22) + (fbm(x*1.5,z*1.5)-.5)*.22*Math.min(1,d);
 }
-function gorge(x, z, d, west) {
-  const n = fbm(x * .28, z * .28) - .5; let h = d < 0 ? -.75 * (1 - Math.exp(d * 1.1)) + (noise(x * 3, z * 3) - .5) * .12 : .35 * (1 - Math.exp(-d)) + (noise(x * 1.6, z * 1.6) - .5) * .25 * Math.min(1, d * 2);
+function gorge(x, z, d, west, b) {
+  const n = fbm(x * .28, z * .28) - .5; let h = b < 0 ? -.75 * (1 - Math.exp(b * 1.1)) + (noise(x * 3, z * 3) - .5) * .12 : .35 * (1 - Math.exp(-b)) + (noise(x * 1.6, z * 1.6) - .5) * .25 * Math.min(1, b * 2) * (onRun(x, z, 1.6) ? .6 : 1);
   const side = (2.1 + 2.6 * noise(z * .16 + (west ? 40 : 9), 3)) * (1 - .93 * Math.exp(-(((z - FALLS.pinch) / 7) ** 2)));
   return h + fst(side, side + 1.9, d) * ((west ? FALLS.rimW : FALLS.rim) + n * 1.6) + fst(side + 2, side + 26, d) * 3.5 + Math.max(0, slopeF(Math.max(0, d - 2.5)) - 5.6) + (d > 52 ? (fbm(x*.021+3,z*.021)-.5)*17*fst(52, 97, d) : 0) + (fbm(x * 1.5, z * 1.5) - .5) * .25 * fst(side + 1, side + 3, d);
 }
@@ -53,8 +63,9 @@ export function lane(x, z) { const u = x - LX, v = z - LZ, i = Math.floor(u), j 
 const ridge = (x, z, d) => { if (d < 1) return 0; const e = lane(x, z) + (noise(x * .35, z * .35) - .5) * 1.1; return e < 0 || e > 40 ? 0 : fst(0, 2.3, e) * fst(40, 18, e) * fst(1, 3, d) * fst(-236, -218, z) * (2.7 + 1.5 * noise(x * .13 + 8, z * .13)); };
 export function height(x, z) {
   const d = bank(x, z); if (z > 130) return home(x, z, d); if (z > -290) return valley(x, z, d) + ridge(x, z, d);
-  const west = x < streamX(z), g = deep(z), v = valley(x, z, d), q = gorge(x, z, d, west); let h;
+  const west = x < streamX(z), g = deep(z), v = valley(x, z, d), q = gorge(x, z, wide(x, z), west, d); let h;
   if (west && d > 0) { const nt = Math.exp(-(((x - FALLS.ramp) / 7) ** 2)), zc = FALLS.terrace + (fbm(x * .09, 7) - .5) * 9 * fst(12, 30, d); h = mix(v, q, fst(-10 * nt, 2.1 + 14 * nt, zc - z)); } else h = mix(v, q, g);
+  if (z < RUN.foot && z > -430) { const t = fst(3.3, 1.35, Math.abs(x - runX(z)) + (noise(x * .7 + 4, z * .7) - .5) * 1.2), y = mix(.3, 5.5, Math.min(1, (RUN.foot - z) / (RUN.foot - RUN.top))) + (fbm(x * 1.1, z * 1.1) - .5) * .55; if (t > 0 && y > h) h = mix(h, y, t); }
   if (z < FALLS.z + 24) { const dx = x - fallsX(), cz = cliffZ(x), sh = shelf(dx); if (sh > 0) h = mix(h, 5.5, sh * fst(cz + 1.7, cz + .7, z));
     const t = fst(0, 2, wallZ(x) - z); if (t > 0) { const lip = 1.6 * (1 - fst(1.1, 2.6, Math.abs(dx))); h = mix(h, Math.max(h + 9, FALLS.top + (fbm(x * .28, z * .28) - .5) * 3 - lip), t); } }
   return h;

@@ -1,11 +1,11 @@
 // คัตซีนท้ายบท: ใกล้ → หน้าน้อง → กว้าง → จอมืด ขึ้นชื่อบทใหม่ (โหลดฉากต่อไปตอนมืด) → เล่นต่อ · เรียกจาก finish() ใน fox.js
 import * as THREE from 'three';
-import { height, bank, streamX, fallsX, FALLS, HOME } from './world.js';
+import { height, bank, streamX, fallsX, FALLS, HOME, runX } from './world.js';
 import { makeDirector } from './director.js';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { v = cl((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, R = Math.random;
 export function makeEnding({ me, walk, post, solid, camera, scene, sky, next }) {
-  const dir = makeDirector({ me, walk, post, solid, camera }), p = walk.p; let k = '', t = 0, V = null, moved = false;
-  const api = { get on() { return !!k; }, get kind() { return k; }, get name() { return dir.name; }, get t() { return t; }, black: 0, nose: false, low: 0, card: document.getElementById('card') || Object.assign(document.createElement('div'), { id: 'card' }) };
+  let wolfAt = null; const dir = makeDirector({ me, walk, post, solid, camera }), p = walk.p; let k = '', t = 0, V = null, moved = false;
+  const api = { get on() { return !!k; }, get kind() { return k; }, get name() { return dir.name; }, get t() { return t; }, set wolf(f) { wolfAt = f; }, black: 0, nose: false, low: 0, card: document.getElementById('card') || Object.assign(document.createElement('div'), { id: 'card' }) };
   if (!api.card.parentNode) { api.card.setAttribute('role', 'status'); document.body.append(api.card); }
   const title = (a, b) => { if (a) api.card.innerHTML = `<b>${a}</b><span>${b}</span>`; api.card.classList.toggle('on', !!a); };
   // ทางโล่งจากกล้องถึงจุดนั้น (นับต้นไม้ที่บัง)
@@ -22,7 +22,10 @@ export function makeEnding({ me, walk, post, solid, camera, scene, sky, next }) 
     else if (k === 'back') { sky.set('dawn', 0, false, 5); face(open(4, 0)); V.a = near(p.face + .55, 1.3, .36); V.b = open(1.7, p.face + Math.PI); }
     else if (k === 'empty') { V.c = open(6, Math.atan2(-(HOME.x - p.x), -(HOME.z - p.z))); const a = V.c + 1.0; /* กล้องอยู่ฝั่งทุ่งเสมอ หลังที่นอนเป็นหิน */ p.x = V.at[0] + Math.sin(a) * .5; p.z = V.at[1] + Math.cos(a) * .5; p.y = height(p.x, p.z); face(a); V.a = V.c - .2; V.d = V.c + .5; turn(); }
     else if (k === 'mark') { [p.x, p.z] = V.TH.p; p.y = height(p.x, p.z); face(Math.atan2(V.TH.dx, V.TH.dz)); V.a = near(p.face + Math.PI * .62, .85, .42); V.b = near(p.face + 1.25, 1.2, .34); V.d = open(5, Math.atan2(-V.TR.d[0], -V.TR.d[1])); let B = 1e9; for (const m of [1, -1]) for (let i = 1; i < 6; i++) { const a = V.d + Math.PI + m * i * .16, x = p.x + V.TH.dx * .8, z = p.z + V.TH.dz * .8, cx = x - Math.sin(a) * 2.3, cz = z - Math.cos(a) * 2.3; let c = i * .2; for (const q of [0, 2.5, 5]) c += block(cx, cz, x - Math.sin(V.d) * q, z - Math.cos(V.d) * q) * 2; if (c < B) { B = c; V.l = [a, x, z]; } } }
-    else { sky.set('morning', 0, true); p.x = fallsX() - .5; p.z = FALLS.z - 2.4; p.y = height(p.x, p.z); face(0); } };
+    else if (k === 'fork') { face(0); V.w = 0; turn(); V.p = [p.x, p.z]; }
+    else if (V.chase) { V.x = p.x; V.z = p.z; face(0); }
+    else dawn(); };
+  const dawn = () => { { sky.set('morning', 0, true); p.x = fallsX() - .5; p.z = FALLS.z - 2.4; p.y = height(p.x, p.z); face(0); } };
   // หันไปทางที่ต้องไปต่อ กล้องไปอยู่ข้างหลังน้อง แล้วคืนให้ผู้เล่นทั้งที่มองทางนั้นอยู่ (แทนคำบอกทาง)
   const turn = () => { V.w = Math.atan2(-(V.to[0] - p.x), -(V.to[1] - p.z)); V.b = near(V.w + Math.PI + (V.k === 'fur' ? .4 : 0), 1.7, .62); };
   function next1(dt, t0) { let d = V.w - p.face; d = Math.atan2(Math.sin(d), Math.cos(d)); face(p.face + d * (1 - Math.exp(-dt * 3.4))); const x = p.x - Math.sin(V.w) * 5, z = p.z - Math.cos(V.w) * 5; dir.shot('next', pos(V.b, 1.7 + (t - t0) * .05, .62 + (t - t0) * .03), [x, height(x, z) + .55, z], dt, { zoom: 1 }); if (t < t0 + 3.2) return false; face(V.w); return true; }
@@ -52,7 +55,17 @@ export function makeEnding({ me, walk, post, solid, camera, scene, sky, next }) 
     else { if (dir.name !== 'leave') { const [a, x, z] = V.l; p.x = x; p.z = z; p.y = height(x, z); face(V.d); V.q = pos(a, 2.3, .5); } const q = 1.5 * ss(12, 12.8, t); walk.dash = { x: -Math.sin(V.d) * q, z: -Math.cos(V.d) * q }; dir.shot('leave', V.q, [p.x, h + .5, p.z], dt, { zoom: 1 }); }
     if (t > 16.2) api.black = 1.5; if (t > 17.4) { walk.dash = null; moved = true; dir.end(p.face); next('chapter'); title('บทที่ 2', 'สะพานขาด'); } }
   // จบบทที่ 2: หลังม่านน้ำ → ลมจากถ้ำ → เดินเข้าไปในความมืด
-  function two(dt) { if (t >= 4.6 && t - dt < 4.6) me.idle.play('wind'); const X = p.x, h = height(p.x, p.z); if (t < 5) dir.shot('veil', dir.ground(X + .75 - t * .05, FALLS.z - 5.3, .42), [X - .1, h + .55, p.z + 1.2], dt, { zoom: 1 });
+  // หนีทัน: พุ่งลอดม่านน้ำเข้าหลังผา → ตาคู่นั้นหยุดอยู่นอกม่านน้ำ → จอมืด เช้าแล้วมันไปแล้ว
+  function hide(dt) { const X = fallsX(), q = ss(0, 1.5, t), g = height(p.x, p.z); p.x = V.x + (X - 1.1 - V.x) * q; p.z = V.z + (FALLS.z - 3.1 - V.z) * q; p.y = g; face(t < 1.9 ? Math.atan2(-(X - 1.1 - V.x), -(FALLS.z - 3.1 - V.z)) : Math.PI - .5); api.low = t > 2.4 ? 1 : 0; const M = wolfAt; if (M) M(X + 2.75 - ss(3.4, 6, t) * .35, FALLS.z + 2.5, p, dt); if (once(1.1, dt)) walk.sfx({ noise: 1, f: 1500, to: 500, d: .8, v: .12 }); if (once(3, dt)) walk.sfx({ f: 100, to: 64, d: 1.4, v: .10, type: 'sawtooth', vib: 14 });
+    if (t < 2.3) dir.shot('burst', dir.ground(X - 1.9, FALLS.z - 4.2, .5), [p.x, g + .3, p.z], dt, { k: 5 }); else dir.shot('eyes', dir.ground(X - 1.7, FALLS.z - 4.1, .42), [X + 1.9, height(X, FALLS.z - 3) + .6, FALLS.z + 2.5], dt, { zoom: 1.15 });
+    if (t > 6.6) api.black = 1.6; if (t > 7.8) { V.chase = false; api.black = 0; api.low = 0; api.gone?.(); t = 0; dir.end(0); dawn(); } }
+  // ทางแยก (ไม่มีคำบอก): กล้องพาดูทีละทาง ขอนไม้ → ก้นหุบกับรอยเท้าใหญ่ → ป่าฝั่งตะวันตก → กลับมาข้างหลังน้อง
+  function fork(dt) { const X = streamX(-300), g = (x, z, h) => [x, height(x, z) + h, z]; if (once(.2, dt)) me.idle.play('wind');
+    if (t < 3.8) { const z = -309 - t * .9, x = streamX(z) + 6.5; dir.shot('log', g(x, z, 2.5), g(streamX(FALLS.log) + 1, FALLS.log, 4.6).map((v, i) => i === 1 ? 5.6 : v), dt, { zoom: 1.7 }); }
+    else if (t < 7.4) { const q = V.S1?.[1]?.p || [runX(-308), -308], z = q[1] + 1.9 - (t - 3.8) * .45; if (once(5, dt)) howl(.04, 200); dir.shot('gorge', g(q[0] + .5, z, .62), [runX(-320), .15, q[1] - 6], dt, { zoom: 1.05 }); }
+    else if (t < 10.8) { const s = (t - 7.4) * .5, L = V.S3 || [], i = L.findIndex(q => q.k === 'grass'), a = L[i]?.p || [X - 9, -296], b = L[i + 1]?.p || [X - 16, -296], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; dir.shot('wood', dir.clear(g(a[0] - dx * (2.6 - s) - dz * .5, a[1] - dz * (2.6 - s) + dx * .5, .95), g(a[0], a[1], .3)), g(a[0] + dx * 3.5, a[1] + dz * 3.5, .1), dt, { zoom: 1 }); }
+    else return next1(dt, 10.8); }
+  function two(dt) { if (V.chase) return hide(dt); if (t >= 4.6 && t - dt < 4.6) me.idle.play('wind'); const X = p.x, h = height(p.x, p.z); if (t < 5) dir.shot('veil', dir.ground(X + .75 - t * .05, FALLS.z - 5.3, .42), [X - .1, h + .55, p.z + 1.2], dt, { zoom: 1 });
     else if (t < 9) dir.shot('breath', dir.ground(X + .55, p.z - 1.05, .33), [X, h + .33, p.z - .12], dt, { zoom: 1.3 });
     else { walk.dash = t < 14.8 ? { x: (fallsX() - .5 - p.x) * .4, z: -.85 * ss(9.6, 10.6, t) } : null; dir.shot('dark', dir.ground(fallsX() - .1, FALLS.z - 1.2, .55), [X, h + .42, p.z - 1.4], dt, { zoom: 1.1, k: 1.6 }); }
     if (t > 13) api.black = 1.3; if (t > 15.2) return true; }
@@ -60,6 +73,6 @@ export function makeEnding({ me, walk, post, solid, camera, scene, sky, next }) 
   { const N = 26, g = new THREE.PlaneGeometry(1, 1, N, N), P = g.attributes.position, U = g.attributes.uv, X = fallsX() - .5, y0 = height(X, FALLS.z - 3.4); for (let i = 0; i < P.count; i++) { const x = X + (U.getX(i) - .5) * 3.1, y = y0 + U.getY(i) * 2.3; let z = FALLS.z - 5; for (let n = 0; n < 160 && height(x, z) < y; n++) z -= .04; P.setXYZ(i, x, Math.max(y, height(x, z + .08) + .02), z + .09); } g.computeVertexNormals(); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       void main(){vec2 q=vec2((u.x-.5)*2.,max(0.,u.y-.02)*1.08);q.x*=1.12+.25*u.y;float e=length(vec2(q.x,q.y))+(n(u*9.)-.5)*.16+(n(u*28.)-.5)*.06;float a=1.-smoothstep(.70,.86,e);a*=smoothstep(.0,.05,u.y);if(a<.01)discard;gl_FragColor=vec4(vec3(.004,.005,.006),a*.985);}` })); m.renderOrder = 2; api.mouth = m; scene.add(m); }
-  api.tick = dt => { t += dt; me.idle.low = api.low; walk.lock = true; walk.dash = null; if ({ trace, back, empty, mark, two }[k](dt)) { const q = k; api.stop(); next(q === 'two' ? 'end' : q); } };
+  api.tick = dt => { t += dt; me.idle.low = api.low; walk.lock = true; walk.dash = null; if ({ trace, back, empty, mark, fork, two }[k](dt)) { const q = k; api.stop(); next(q === 'two' ? 'end' : q); } };
   api.stop = () => { if (!k) return; k = ''; api.black = 0; api.nose = false; api.low = me.idle.low = 0; title(); walk.dash = null; dir.end(p.face); };
   return api; }
