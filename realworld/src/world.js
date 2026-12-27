@@ -77,7 +77,7 @@ export const WORN = [[6, -25], [6.8, -26.2], [8.1, -28], [9.9, -30], [11.4, -32]
 export function worn(x, z) { if (z > -24.4 || z < -57.5 || x < 4 || x > 19) return 9; let b = 9; for (let i = 1; i < WORN.length; i++) { const [ax, az] = WORN[i - 1], [bx, bz] = WORN[i]; if (Math.abs(z - az) > 4) continue; const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z)); } return b; }
 const ridge = (x, z, d) => { if (d < 1) return 0; const e = lane(x, z) + (noise(x * .35, z * .35) - .5) * 1.1; return e < 0 || e > 40 ? 0 : fst(0, 2.3, e) * fst(40, 18, e) * fst(1, 3, d) * fst(-236, -218, z) * (2.7 + 1.5 * noise(x * .13 + 8, z * .13)); };
 // ร่องใต้ขอนกลวง: ดินไม่โผล่เข้าไปในขอน
-const dent = (x, z, h) => { if (z > -16.6 || z < -25.4 || x < 4.6 || x > 7.4) return h; const f = JAM.y0 + (JAM.y1 - JAM.y0) * (JAM.z0 - z) / (JAM.z0 - JAM.z1) - .13; return h > f ? mix(h, f, fst(1.35, .75, Math.abs(x - JAM.x)) * fst(-16.6, -17.2, z) * fst(-25.4, -24.8, z)) : h; };
+const dent = (x, z, h) => { if (z > -16.6 || z < -25.4 || x < 4.6 || x > 7.4) return h; const f = JAM.y0 + (JAM.y1 - JAM.y0) * (JAM.z0 - z) / (JAM.z0 - JAM.z1) - .24; return h > f ? mix(h, f, fst(1.35, .75, Math.abs(x - JAM.x)) * fst(-16.6, -17.2, z) * fst(-25.4, -24.8, z)) : h; };
 export function height(x, z) {
   const d = bank(x, z); if (z > 130) return home(x, z, d); if (z > -290) { const w = worn(x, z); return dent(x, z, valley(x, z, d) + ridge(x, z, d) - (w < .8 ? .035 * fst(.8, .1, w) : 0)); }
   const west = x < streamX(z), g = deep(z), v = valley(x, z, d), q = gorge(x, z, wide(x, z), west, d); let h;
