@@ -60,7 +60,8 @@ function home(x, z, d) { const b = broad(z), v = valley(x, z, d) + (d > 0 ? .42 
 const LANE = [[3.2, 7, 5], [4, 1, 4.2], [4.5, -6, 4], [4.6, -12.5, 6], [6, -21, 3.8], [8.5, -27, 4.6], [13, -36, 3.8], [14, -42, 5.2], [18, -51, 3.8], [20.5, -59, 7], [17.5, -67, 4], [16, -76, 5.4], [14.5, -84, 4], [13, -93, 7], [21, -100, 4.6], [22, -109, 4], [24.5, -118.5, 7], [20, -126, 4], [14, -133.5, 5], [8, -141, 4], [4, -153, 7], [5, -165, 4.4], [3.2, -179, 5.4], [4, -192, 4.2], [8, -202, 5.4], [7.5, -214, 5], [7.2, -226, 9]];
 // ทางตันที่ผู้เล่นดมผิดกลิ่น (ฉาก 3): แอ่งเล็กทางขวา
 const POCKET = [[13, -34, 3.4], [18.5, -35.6, 2.6], [23.5, -37.8, 3.0], [28, -36.6, 2.2], [32.5, -38.6, 3.6]];
-const LX = -60, LZ = -290, LW = 146, LH = 366, LG = new Float32Array(LW * LH).fill(1e3); for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) { const x = LX + i, z = LZ + j; let b = 1e3; for (const Q of [LANE, POCKET]) for (let k = 1; k < Q.length; k++) { const [ax, az, aw] = Q[k - 1], [bx, bz, bw] = Q[k], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z) - aw - (bw - aw) * t); } LG[j * LW + i] = b; }
+const NOOK = [[16, -57, 3.2], [15.2, -61.5, 3.6], [18, -64, 3.2], [21.5, -66.5, 3.4]]; // ลานหินฝั่งตะวันตกของทางปีน
+const LX = -60, LZ = -290, LW = 146, LH = 366, LG = new Float32Array(LW * LH).fill(1e3); for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) { const x = LX + i, z = LZ + j; let b = 1e3; for (const Q of [LANE, POCKET, NOOK]) for (let k = 1; k < Q.length; k++) { const [ax, az, aw] = Q[k - 1], [bx, bz, bw] = Q[k], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z) - aw - (bw - aw) * t); } LG[j * LW + i] = b; }
 export function lane(x, z) { const u = x - LX, v = z - LZ, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= LW - 1 || j >= LH - 1) return 1e3; const f = u - i, g = v - j, k = j * LW + i; return (LG[k] * (1 - f) + LG[k + 1] * f) * (1 - g) + (LG[k + LW] * (1 - f) + LG[k + LW + 1] * f) * g; }
 // ---------- ของในฉาก 2-5 ของบทที่ 1 (ตรรกะอยู่ใน scenes.js) ----------
 // ขอนกลวงที่พาเรดมา: x กลางขอน · z0 ปากเข้า · z1 ปากออก · y0,y1 พื้นข้างใน
@@ -99,6 +100,7 @@ export const rimX = (sd, z) => { let x = streamX(z) + sd * 2.5; for (let i = 0; 
 // กลุ่มของแข็งแบบตาราง ค้นเร็วแม้โลกกว้าง
 export function makeSolids() { const C = 6, m = new Map(), all = []; const key = (x, z) => Math.floor(x / C) + ',' + Math.floor(z / C);
   return { all, push(...os) { for (const o of os) { all.push(o); const k = key(o[0], o[1]); m.has(k) ? m.get(k).push(o) : m.set(k, [o]); } },
+    drop(f) { for (const L of [all, ...m.values()]) for (let i = L.length; i--;) if (f(L[i])) L.splice(i, 1); },
     near(x, z, f) { const i = Math.floor(x / C), j = Math.floor(z / C); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = m.get((i + a) + ',' + (j + b)); if (l) for (const o of l) if (f(o)) return true; } return false; } }; }
 
 // ผิวดินที่มองเห็นจริง (ตาข่ายสามเหลี่ยม) ต่างจาก height() ได้หลายซม. ใช้วางเท้าเรด · main.js ใส่ให้

@@ -227,6 +227,7 @@ async function build() {
     for (const [a, d, s, v] of [[.0, 1.9, 1.5, 1], [.75, 2.3, 1.1, 4], [-.8, 2.2, 1.0, 5]]) { const x = D.x + Math.sin(D.face + a) * d, z = D.z + Math.cos(D.face + a) * d; rocks.push({ ...at(x, z, -.3 * s), s, ry: a * 3 + 1, v, c: WHITE }); solid.push([x, z, s * .9]); }
     for (let i = 0; i < 60; i++) { const x = R2(-60, 85), z = R2(122, 240), s = R2(.4, 1.5); if (bank(x, z) < 3 || atFord(x, z) || Math.hypot(x - HOME.x, z - HOME.z) < 19) continue; rocks.push({ ...at(x, z, -.4 * s), s, ry: q() * 6.3, v: i, c: WHITE }); solid.push([x, z, s * 1.2]); } }
   // ฉาก 2-5 บทที่ 1: กองหินน้ำหลากสองข้างขอนกลวง · บันไดหิน · ชะง่อนหลบฝน (solid ใส่ทีหลังปลูกต้นไม้ ป่าเดิมจึงไม่เปลี่ยน)
+  const inWay = (x, z) => Math.hypot(x - 21.4, z + 66.1) < .6; rocks.splice(rocks.findIndex(o => inWay(o.x, o.z)), 1); // หินที่บังทางลงจากยอด (solid เอาออกทีหลังปลูก ป่าเดิมจึงไม่เปลี่ยน)
   const late = []; { const c = new THREE.Color(.92, .95, .9), cap = (x, z, top, v, s, ry, sink = .4) => { const h = Math.min(height(x, z), height(x + .7, z), height(x - .7, z), height(x, z + .7), height(x, z - .7)) - sink; rocks.push({ x, z, y: h, s, sy: (top - h) / (rA[v].size.y * s), ry, v, c }); late.push([x, z, s * .9]); };
     for (const [x, z, v, s, ry, up] of [[3.0, -20.6, 0, .95, 1.4, 1.7], [4.55, -21.5, 1, .82, .4, 1.35], [7.55, -20.7, 4, .8, 1.2, 1.4], [8.9, -21.6, 3, .8, 1.7, 1.9], [4.6, -19.6, 5, .5, 2, .8], [7.4, -22.4, 2, .5, .6, .8]]) cap(x, z, height(x, z) + up, v, s, ry);
     for (const [x, z, top, v, s, ry] of STAIR) cap(x, z, top, v, s, ry);
@@ -282,7 +283,7 @@ async function build() {
   // แสงแดด
   const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.setScalar(QL.shadow); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 5, far: 150 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3; scene.add(sun, sun.target);
   for (const g of groups) if (g.reflect) for (const p of g.levels[g.levels.length - 1].parts) thin(p.im.geometry);
-  late.forEach(o => solid.push(o)); link(solid, hits); return { sun, solid, wood, falls };
+  solid.drop(o => inWay(o[0], o[1])); late.forEach(o => solid.push(o)); link(solid, hits); return { sun, solid, wood, falls };
 }
 camera.position.set(streamX(5) + 1.35, 1.35, 5.2);
 scene.fog = new THREE.FogExp2(new THREE.Color(.62, .58, .48), 0);
