@@ -7,7 +7,7 @@ export const VIEWS = [
   { k: 'rocks', from: [1], x: 19.5, z: -53, r: 4, to: [25, 1, -66], d: 2.6, h: .8, s: 4.5 },
   { k: 'pool', from: [2], x: 14.5, z: -85, r: 4, to: [2, .3, -99], d: 2.4, h: .6, s: 5 },
   { k: 'giant', from: [3], x: 22, z: -108, r: 3.6, to: [28, 5.5, -122], d: 2.3, h: .4, s: 5, zoom: .85 },
-  { k: 'alone', from: [7], x: 4.1, z: -162, r: 2.2, s: 16, fix: [{ c: [4.4, .45, -159.6], at: [4.6, 1.9, -172], to: 7 }, { c: [4.6, 3.6, -159.6], at: [3.7, .2, -170.5], to: 17, zoom: 1.25 }] },
+  { k: 'alone', from: [7], x: 4.1, z: -162, r: 2.2, s: 16, fix: [{ c: [4.4, .45, -159.6], at: [4.6, 1.9, -172], to: 7 }, { c: [4.6, 3.6, -159.6], at: [3.7, .2, -170.5], to: 14, zoom: 1.25 }] },
   { k: 'falls', from: [9], x: rimX(-1, -392) - 3.5, z: -392, r: 5, to: [fallsX(), 3, FALLS.z], d: 2.7, h: 1.0, s: 5.5 } ];
 export function makeViews({ me, walk, post, solid, camera }) {
   const dir = makeDirector({ me, walk, post, solid, camera }), p = walk.p, api = { VIEWS, get on() { return !!cur; }, get name() { return cur?.k || ''; } }; let cur = null, t = 0, V = null;
