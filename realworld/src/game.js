@@ -1,4 +1,5 @@
 import { press as tap } from './press.js';
+import { makeUpdate } from './update.js';
 // เปลือกเกม: หน้าแรก เมนูหยุดเกม ปุ่มลัด · เนื้อเกมอยู่ใน fox.js
 const $ = i => document.getElementById(i);
 export function startGame({ walk, fox }) {
@@ -7,7 +8,7 @@ export function startGame({ walk, fox }) {
     // เริ่มใหม่: ถามก่อนลบเซฟ แล้วโหลดหน้าใหม่ (ฉากเปิดต้องโหลดตัวละครครอบครัว)
     const el = (n, t, f, c = '') => { const o = document.createElement(n); o.textContent = t; o.className = c; if (f) o.onclick = f; return o; }, again = el('button', 'เริ่มใหม่ตั้งแต่ต้น', () => { const q = el('div', ''), row = el('div', ''); q.id = 'ask'; row.append(el('button', 'ไม่ เล่นต่อที่เดิม', front, 'go'), el('button', 'เริ่มใหม่', () => { fox.restart(); location.reload(); })); q.append(el('p', 'เริ่มใหม่ตั้งแต่ฉากเปิดไหม ความคืบหน้าเดิมจะหายไป'), row); $('front').replaceChildren(q); }, 'again'); again.id = 'again'; $('front').append(again); }
   // เมนูหยุดเกม: ภาพ เสียง หยุดหมด
-  function pause() { if (!fox.on || !$('menu').hidden) return; pausedAt = performance.now(); walk.lock = true; walk.stop(); walk.free(); $('minfo').textContent = fox.info(); $('menu').hidden = false; fox.save(); }
+  function pause() { if (!fox.on || !$('menu').hidden) return; pausedAt = performance.now(); walk.lock = true; walk.stop(); walk.free(); $('minfo').textContent = fox.info(); $('menu').hidden = false; fox.save(); window.__game?.update.check(); }
   function resume() { $('menu').hidden = true; walk.lock = !$('fend').hidden; walk.go(); walk.grab(); }
   function home() { fox.leave(); $('menu').hidden = $('hud').hidden = true; $('acts').replaceChildren(); walk.lock = true; walk.free(); $('intro').hidden = false; front(); }
   walk.tick = dt => { if (fox.on) fox.tick(dt); }; walk.click = () => { if (fox.on) fox.click(); }; walk.onfree = walk.onhide = pause; fox.home = home;
@@ -20,5 +21,5 @@ export function startGame({ walk, fox }) {
   for (const b of $('view').children) b.onclick = () => { me.set(b.dataset.v); views(); };
   addEventListener('keydown', e => { if (e.code === 'KeyV' && fox.on && !e.repeat && !walk.lock) { me.next(); views(true); } });
   let wt = 0; $('c').addEventListener('wheel', e => { if (!fox.on || walk.lock || Math.abs(e.deltaY) < 4 || e.timeStamp - wt < 260) return; wt = e.timeStamp; if (me.zoom(e.deltaY > 0 ? 1 : -1)) views(true); }, { passive: true });
-  $('load').hidden = true; front(); window.__game = { walk };
+  $('load').hidden = true; front(); const update = makeUpdate({ save: () => { if (fox.on) fox.save(); } }); window.__game = { walk, update };
 }

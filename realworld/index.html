@@ -2,7 +2,7 @@
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Red: Homecoming</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#12170f"><meta name="apple-mobile-web-app-title" content="Red"><meta name="description" content="ลูกจิ้งจอกแดงตามกลิ่นครอบครัวขึ้นไปตามลำธารที่กำลังแห้ง">
+<meta name="version" content="61bb4678f8"><meta name="theme-color" content="#12170f"><meta name="apple-mobile-web-app-title" content="Red"><meta name="description" content="ลูกจิ้งจอกแดงตามกลิ่นครอบครัวขึ้นไปตามลำธารที่กำลังแห้ง">
 <meta property="og:type" content="website"><meta property="og:title" content="Red: Homecoming"><meta property="og:description" content="ลูกจิ้งจอกแดงตามกลิ่นครอบครัวขึ้นไปตามลำธารที่กำลังแห้ง"><meta property="og:url" content="https://kcalpets-web.github.io/KcalPets/realworld/"><meta property="og:image" content="https://kcalpets-web.github.io/KcalPets/realworld/assets/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="เกม 3D สมจริงในหุบเขาป่าสนริมลำธาร มุมมองบุคคลที่ 1 เล่นได้ทั้งมือถือและคอม ออกเดินทางเป็นจิ้งจอกแดงที่ตามกลิ่นครอบครัว ล่าหนู หลบหมาป่า ในป่าที่แสงและฝนเปลี่ยนตามเรื่อง. A realistic first-person forest valley game: travel as a lost red fox following its family by scent, hunt mice and hide from a wolf as light and rain change with the story.">
 <style>
@@ -28,6 +28,7 @@ button:focus-visible{outline:3px solid #cfe07a;outline-offset:2px}
 .go{background:#cfe07a;color:#1a2110;font-weight:700}
 input[type=range]{width:100%;height:44px;accent-color:#cfe07a}
 .set{display:grid;gap:6px;margin-top:4px}.set i{font-style:normal;opacity:.6}.set>div{display:flex;gap:6px}.set button{flex:1;padding-left:4px;padding-right:4px;white-space:nowrap}.set [aria-pressed=true]{background:#f1f3e8;color:#1a2110}
+.up{outline:2px solid #cfe07a}#upfront{display:block;width:100%;margin-top:12px;min-height:52px}
 #err{color:#ffc9a8;margin-top:10px}
 #hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#hud button{pointer-events:auto;background:#0d120b80;font-size:14px}@media(max-width:300px){#hud{inset:12px 6px auto}#hud button{padding-left:5px;padding-right:5px;font-size:12px;min-width:0}#hud *{gap:4px}}
 #fps{font-size:13px;background:#0d120b80;padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -38,7 +39,7 @@ input[type=range]{width:100%;height:44px;accent-color:#cfe07a}
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head>
 <body><canvas id="c"></canvas><div id="pad"><div id="knob"></div></div>
 <div id="hud" hidden><span></span><div><button id="opt">เมนู</button></div></div>
-<div id="menu" role="dialog" aria-label="เมนู" hidden><div><h2>หยุดเกม</h2><p id="minfo"></p><span id="fps">กำลังวัด…</span><button id="resume" class="go">เล่นต่อ</button>
+<div id="menu" role="dialog" aria-label="เมนู" hidden><div><h2>หยุดเกม</h2><p id="minfo"></p><span id="fps">กำลังวัด…</span><button id="resume" class="go">เล่นต่อ</button><button id="upmenu" class="up" hidden>มีเวอร์ชันใหม่ · อัปเดต</button>
 <label for="sens">ความไวในการหันมอง</label><input id="sens" type="range" min=".4" max="2.4" step=".1" value="1">
 <div class="set" role="group" aria-labelledby="vl"><span id="vl">มุมกล้อง<i class="pc"> (กด V)</i></span><div id="view"><button data-v="back">ใกล้</button><button data-v="far">ไกล</button><button data-v="eye">ผ่านตา</button></div></div>
 <div class="set" role="group" aria-labelledby="ql"><span id="ql">ภาพ (เปลี่ยนแล้วโหลดใหม่)</span><div id="gfx"><button data-q="hi">ภาพสวย</button><button data-q="lo">ประหยัด</button></div></div>
@@ -48,6 +49,7 @@ input[type=range]{width:100%;height:44px;accent-color:#cfe07a}
 <div id="acts"></div>
 <div id="intro"><div><h1>Red: Homecoming</h1><p>เรด ทางกลับบ้าน</p><p class="tc">นิ้วซ้ายลากเพื่อเดิน (ลากไกลเพื่อวิ่ง) นิ้วขวาลากเพื่อหันมอง</p><p class="pc">WASD เดิน (Shift วิ่ง) ขยับเมาส์เพื่อหันมอง Q ดม C หมอบ V หรือล้อเมาส์ เปลี่ยนมุมกล้อง E กระโจน Esc หยุดเกม</p>
 <div id="load"><div id="bar"></div></div><div id="front"><button class="start" disabled>กำลังโหลดป่า (ราว 20 MB)</button></div>
+<button id="upfront" class="up" hidden>มีเวอร์ชันใหม่ · อัปเดต</button>
 <div id="err" role="status"></div></div></div>
 <script>
 {  const e = m => { document.getElementById('err').textContent = 'เปิดไม่สำเร็จ: ' + m; }; addEventListener('error', v => v.message && e(v.message)); addEventListener('unhandledrejection', v => e(v.reason?.message || v.reason)); }
