@@ -4,6 +4,7 @@ import { claw, clawTree } from './claw.js';
 import { makeSigns } from './signs.js';
 import { pawSet } from './paws.js';
 import { press } from './press.js';
+import { makeMoon } from './moon.js';
 import { rockTop, rockAt, topOf } from './bump.js';
 import * as THREE from 'three';
 import { height, bank, rng, streamX, streamW, BOUNDS, FALLS, HOME, rimX, wallZ, fallsX, cliffZ, steep, DECKS, seen } from './world.js';
@@ -55,12 +56,14 @@ export function makeFox({ scene, camera, sky, solid, wood, walk, post, time, bea
   function layTrail() { const a = from(S.step), gap = S.step === CROSS; trail = S.step >= STEPS.length ? [] : gap ? [a, at[S.step]] : routeOf(S.step); len = cumOf(trail); prog = 0;
     const y0 = height(...a), y1 = gap ? height(...at[S.step]) : 0; strew(trail, len, FN, TN, 0, gap ? u => y0 + (y1 - y0) * u - Math.sin(u * 3.14) * .5 : null);
     if (S.step < CH2) { signs.lay(S.step, trail, { home: S.step === 6, wolf: S.step === 3 ? [.3, .6] : S.step === 4 ? [.25, .5] : null, claw: S.step && S.step < 5 ? .5 : 0 }); } signs.only(S.step, S.step - 1);
+    const cut = u => trail[Math.floor((trail.length - 1) * u)]; moon.set(S.step === 3 || S.step === 4 ? [[...cut(.32), 1.1], [...cut(.68), 1.1], [...at[S.step], 1.7]] : []);
     way = []; if (gap) { const T = FALLS.terrace, R = FALLS.ramp, L = [a, [streamX(-306) + 15, -306], [streamX(-296) - 14, -296], [R, T + 22], [R, T - 14], SECRET, at[S.step]]; for (let i = 1; i < L.length; i++) way.push(...route(L[i-1], L[i])); } strew(way, cumOf(way), FN + TN, BN, 3);
     sg.attributes.position.clearUpdateRanges(); sg.attributes.a.clearUpdateRanges(); sg.attributes.position.needsUpdate = sg.attributes.a.needsUpdate = true; fullT = .4; }
   const cloud = (i0, n, x, z, k, R) => { for (let i = i0; i < i0 + n; i++) { const a = sa[i*4+1] * 6.28, d = R * Math.sqrt(sa[i*4+2]); const X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; sp.set([X, height(X, Z), Z], i * 3); sa[i*4+3] = k; } };
   for (let i = 0; i < N; i++) sa.set([0, r(), r(), 0], i * 4);
 
   // ---------- ของในฉาก ----------
+  const moon = makeMoon({ scene, noReflect: cast?.noReflect });
   let refit = 0, TR, TR2, signs; // แนวรอยเท้า ให้กล้องไล่ตาม
   let near2 = []; // รอยเล็บบนผา/พื้น: แนบผิวที่มองเห็นจริงอีกครั้งเมื่อเข้าใกล้ (แผ่นพื้นละเอียดเพิ่งโหลด)
   const strands = (n, f, mat) => { const P = [], C = [], I = []; for (let i = 0; i < n; i++) { const s = f(i), b = P.length / 3; for (let j = 0; j <= 3; j++) { const t = j / 3, w = s.w * (1 - t * .8), q = s.at(t); P.push(q[0] - s.sx * w, q[1], q[2] - s.sz * w, q[0] + s.sx * w, q[1], q[2] + s.sz * w); const c = s.c, k = .6 + t * .5; C.push(c[0] * k, c[1] * k, c[2] * k, c[0] * k, c[1] * k, c[2] * k); if (j) I.push(b + j*2 - 2, b + j*2 - 1, b + j*2, b + j*2, b + j*2 - 1, b + j*2 + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m; };
@@ -113,6 +116,7 @@ export function makeFox({ scene, camera, sky, solid, wood, walk, post, time, bea
     hop.end = () => { const again = hop.next, n = mice.length, k = prey ? .06 : .35; walk.dash = null; p.vx *= k; p.vz *= k; land(); hop = null; if (prey) me.idle.grabbed(mice.length < n); else if (again && !ED.on) act(); }; walk.hop = hop; stam = Math.max(0, stam - .1); crouch = false; acts(); walk.sfx({ noise: 1, f: 700, to: 300, d: .25, v: .05 }); }
   // ---------- ทุกเฟรม ----------
   api.tick = dt => { if (dt <= 0) return; if (hint && (hintT -= dt) <= 0) cue(); if (S.pro) { proTick(dt); if (!S) return; } if (ED.on) ED.tick(dt); const n = sky.now.night, wet = sky.now.rain;
+    moon.night(n);
     // ร่างกาย: หมอบ วิ่ง เหนื่อย กระโจน
     const eye = crouch ? .20 : .35; body.eye += (eye - body.eye) * (1 - Math.exp(-dt * 9)); walk.speed = (crouch ? .42 : 1) * (sniff > 0 ? .8 : 1) * (S.pro ? pro.brace ? 0 : pro.crawl ? .62 : 1 : 1); body.canRun = !crouch && stam > .04; if (walk.sprint && walk.moving > 1.8) stam = Math.max(0, stam - dt / 18); else stam = Math.min(1, stam + dt / 8); if (stam === 0) body.tired = 1; if (stam > .3) body.tired = 0; if (body.tired) body.canRun = false;
     $('stam').hidden = stam > .97; $('stam').firstChild.style.width = stam * 100 + '%';

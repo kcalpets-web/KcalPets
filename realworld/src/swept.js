@@ -17,7 +17,7 @@ export function makeSwept({ G, log, river, at, u, spray, look, G1, walk, me, sky
   S.enter = k => { t = 0; walk.lock = true; walk.ride = k !== 'alone'; walk.dash = walk.rail = null; up = -1; card.classList.remove('on'); Object.values(A).forEach(a => a.show(false)); log.visible = river.visible = k !== 'alone';
     if (k === 'drift') { walk.area = { x0: -20, x1: 30, z0: 140, z1: 246 }; z = 181; off = vo = 0; bumps = 0; rocks.visible = true; was = -1; }
     else if (k === 'fall') { walk.area = null; tip = 0; vy = 0; hitT = -1; rocks.visible = false; p.x = X; p.z = FALLS.z + 6; p.y = LIP; }
-    else { walk.area = null; [p.x, p.z] = start(); p.y = height(p.x, p.z); p.face = p.yaw = LIE; me.idle.down = false; me.idle.act = ''; sky.shelter = false; sky.set('dawn', 0, true); walk.roar = 0; document.getElementById('say').classList.remove('on'); }
+    else { walk.area = null; [p.x, p.z] = start(); p.y = height(p.x, p.z); p.face = p.yaw = LIE; me.idle.down = false; me.idle.act = ''; sky.shelter = false; sky.set('dawn', 0, true); walk.roar = 0; }
     walk.fall = null; me.show(); walk.fill(); walk.refresh(); };
   const LIE = Math.PI * .62;
   // ---------- ไหลไปกับน้ำ ----------
