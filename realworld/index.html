@@ -21,7 +21,8 @@ button:focus-visible{outline:3px solid #cfe07a;outline-offset:2px}
 #acts{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;pointer-events:none}#acts button{pointer-events:auto;white-space:nowrap;padding:0 14px;min-height:52px;font-weight:700;background:#0d120bcc}#acts .main{background:#cfe07a;color:#1a2110}
 .again{display:block;margin:12px auto 0;background:none;font-size:15px;opacity:.85}#ask p{margin:0 0 12px}#ask div{display:flex;gap:10px}#ask button{flex:1;min-height:52px}
 .fdown{outline:2px solid #cfe07a}#stam{position:fixed;left:50%;bottom:max(92px,calc(env(safe-area-inset-bottom) + 70px));width:120px;height:4px;margin-left:-60px;border-radius:2px;background:#0008;pointer-events:none}#stam i{display:block;height:100%;background:#f1f3e8;border-radius:2px}
-#say{position:fixed;left:24px;right:24px;bottom:150px;text-align:center;font-size:20px;line-height:1.5;text-shadow:0 1px 3px #000,0 2px 16px #000;opacity:0;transition:opacity .7s;pointer-events:none}#say.on{opacity:1}
+#acts .cue{outline:2px solid #cfe07a;animation:cue 1.1s ease-in-out infinite alternate}@keyframes cue{to{box-shadow:0 0 22px 6px #cfe07acc;background:#3a4620}}
+#sway{position:fixed;left:50%;bottom:max(110px,calc(env(safe-area-inset-bottom) + 90px));width:108px;height:108px;margin-left:-54px;border-radius:50%;border:2px solid #ffffff66;background:#ffffff14;pointer-events:none}#sway i{position:absolute;inset:32px;border-radius:50%;background:#ffffffa6;animation:sway 1.4s ease-in-out infinite alternate}@keyframes sway{from{transform:translateX(-34px)}to{transform:translateX(34px)}}
 #card{position:fixed;left:24px;right:24px;top:30%;z-index:3;text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 2px 18px #000b}#card.on{opacity:1}#card b{display:block;font-size:clamp(32px,8.6vw,72px);line-height:1.15;font-weight:700}#card span{font-size:clamp(18px,4.6vw,28px)}
 #fend{position:fixed;inset:0;z-index:4;display:flex;background:#0d120bb0;padding:24px;text-align:center}#fend>div{margin:auto;max-width:420px}#fend h2{font-size:34px;line-height:1.2;margin:0 0 12px}#fend p{font-size:18px;margin-bottom:22px}
 .go{background:#cfe07a;color:#1a2110;font-weight:700}
@@ -30,21 +31,20 @@ input[type=range]{width:100%;height:44px;accent-color:#cfe07a}
 #err{color:#ffc9a8;margin-top:10px}
 #hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#hud button{pointer-events:auto;background:#0d120b80;font-size:14px}@media(max-width:300px){#hud{inset:12px 6px auto}#hud button{padding-left:5px;padding-right:5px;font-size:12px;min-width:0}#hud *{gap:4px}}
 #fps{font-size:13px;background:#0d120b80;padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#place{position:fixed;left:0;right:0;top:24%;text-align:center;font-size:28px;font-weight:700;text-shadow:0 2px 14px #000a;opacity:0;transition:opacity .8s;pointer-events:none}#place.on{opacity:1}
 #menu{position:fixed;inset:0;z-index:5;background:#0d120bb8;display:flex;overflow-y:auto;padding:16px}#menu>div{margin:auto;width:min(340px,100%);display:grid;gap:10px;background:#171d13;border-radius:18px;padding:20px}#menu h2{margin:0;font-size:26px;line-height:1.2}#menu p{margin:0 0 4px}#menu label{margin-top:6px}#vtip{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#0d120bb8;padding:6px 14px;border-radius:10px;pointer-events:none}#mhint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#0d120be0;padding:12px 18px;border-radius:12px;pointer-events:none;text-align:center}.mouse [data-k]::after{content:'  ' attr(data-k);opacity:.6}.pc{display:none}@media(pointer:fine){.pc{display:block}i.pc{display:inline}.tc{display:none}}#hud div{display:flex;gap:8px}
 #pad{position:fixed;width:108px;height:108px;margin:-54px;border-radius:50%;border:2px solid #ffffff66;background:#ffffff14;opacity:0;pointer-events:none;transition:opacity .2s}#pad.on{opacity:1}
 #knob{position:absolute;inset:32px;border-radius:50%;background:#ffffffa6}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head>
 <body><canvas id="c"></canvas><div id="pad"><div id="knob"></div></div>
-<div id="hud" hidden><span id="fps">กำลังวัด…</span><div><button id="opt">เมนู</button></div></div>
-<div id="menu" role="dialog" aria-label="เมนู" hidden><div><h2>หยุดเกม</h2><p id="minfo"></p><button id="resume" class="go">เล่นต่อ</button>
+<div id="hud" hidden><span></span><div><button id="opt">เมนู</button></div></div>
+<div id="menu" role="dialog" aria-label="เมนู" hidden><div><h2>หยุดเกม</h2><p id="minfo"></p><span id="fps">กำลังวัด…</span><button id="resume" class="go">เล่นต่อ</button>
 <label for="sens">ความไวในการหันมอง</label><input id="sens" type="range" min=".4" max="2.4" step=".1" value="1">
 <div class="set" role="group" aria-labelledby="vl"><span id="vl">มุมกล้อง<i class="pc"> (กด V)</i></span><div id="view"><button data-v="back">ใกล้</button><button data-v="far">ไกล</button><button data-v="eye">ผ่านตา</button></div></div>
 <div class="set" role="group" aria-labelledby="ql"><span id="ql">ภาพ (เปลี่ยนแล้วโหลดใหม่)</span><div id="gfx"><button data-q="hi">ภาพสวย</button><button data-q="lo">ประหยัด</button></div></div>
-<button id="snd">ปิดเสียง</button><button id="home">กลับหน้าแรก</button></div></div><div id="place" role="status"></div>
+<button id="snd">ปิดเสียง</button><button id="home">กลับหน้าแรก</button></div></div>
 <div id="vtip" role="status" hidden></div><div id="mhint" hidden>คลิกเพื่อหันมองด้วยเมาส์</div>
-<div id="stam" hidden><i></i></div><div id="say" role="status"></div><div id="fend" hidden><div><h2></h2><p></p><button id="fgo">กลับหน้าแรก</button></div></div>
+<div id="stam" hidden><i></i></div><div id="sway" hidden><i></i></div><div id="fend" hidden><div><h2></h2><p></p><button id="fgo">กลับหน้าแรก</button></div></div>
 <div id="acts"></div>
 <div id="intro"><div><h1>Red: Homecoming</h1><p>เรด ทางกลับบ้าน</p><p class="tc">นิ้วซ้ายลากเพื่อเดิน (ลากไกลเพื่อวิ่ง) นิ้วขวาลากเพื่อหันมอง</p><p class="pc">WASD เดิน (Shift วิ่ง) ขยับเมาส์เพื่อหันมอง Q ดม C หมอบ V หรือล้อเมาส์ เปลี่ยนมุมกล้อง E กระโจน Esc หยุดเกม</p>
 <div id="load"><div id="bar"></div></div><div id="front"><button class="start" disabled>กำลังโหลดป่า (ราว 20 MB)</button></div>

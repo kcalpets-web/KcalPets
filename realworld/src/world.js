@@ -44,8 +44,15 @@ function gorge(x, z, d, west) {
 }
 // ทุ่งบ้านเกิดราบกว่าหุบเขา เป็นเนินอ่อน ๆ ลาดลงลำธาร
 function home(x, z, d) { const b = broad(z), v = valley(x, z, d) + (d > 0 ? .42 * b * (1 - Math.exp(-d * 1.6)) * fst(9, 4, d) : -.45 * b * Math.min(1, -d / 2)), w = fst(36, 17, Math.hypot(x - HOME.x, z - HOME.z)) * fst(0, 3, d); return w ? mix(v, .45 + .42 * b * fst(9, 4, d) + .045 * d + (fbm(x * .11, z * .11 + 3) - .5) * 1.5 + (fbm(x * 1.5, z * 1.5) - .5) * .08, w) : v; }
+// ---------- ร่องทางบทที่ 1 ----------
+// ผู้ออกแบบ: แผนที่กว้างไป ผู้เล่นไม่รู้จะไปทางไหน → สองข้างทางเป็นเนินมอสชันปีนไม่ได้ กว้างแคบสลับ เปิดเป็นลานตรงร่องรอย
+// แถวละ [x, z, ครึ่งความกว้าง] · lane() = เลยขอบทางไปกี่เมตร (ติดลบ = อยู่ในทาง)
+const LANE = [[3.2, 7, 5], [4, 1, 4.2], [4.5, -6, 4], [4.6, -12.5, 6], [6, -21, 3.8], [8.5, -27, 4.6], [13, -36, 3.8], [14, -42, 5.2], [18, -51, 3.8], [20.5, -59, 7], [17.5, -67, 4], [16, -76, 5.4], [14.5, -84, 4], [13, -93, 7], [21, -100, 4.6], [22, -109, 4], [24.5, -118.5, 7], [20, -126, 4], [14, -133.5, 5], [8, -141, 4], [4, -153, 7], [5, -165, 4.4], [3.2, -179, 5.4], [4, -192, 4.2], [8, -202, 5.4], [7.5, -214, 5], [7.2, -226, 9]];
+const LX = -60, LZ = -290, LW = 146, LH = 366, LG = new Float32Array(LW * LH).fill(1e3); for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) { const x = LX + i, z = LZ + j; let b = 1e3; for (let k = 1; k < LANE.length; k++) { const [ax, az, aw] = LANE[k - 1], [bx, bz, bw] = LANE[k], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z) - aw - (bw - aw) * t); } LG[j * LW + i] = b; }
+export function lane(x, z) { const u = x - LX, v = z - LZ, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= LW - 1 || j >= LH - 1) return 1e3; const f = u - i, g = v - j, k = j * LW + i; return (LG[k] * (1 - f) + LG[k + 1] * f) * (1 - g) + (LG[k + LW] * (1 - f) + LG[k + LW + 1] * f) * g; }
+const ridge = (x, z, d) => { if (d < 1) return 0; const e = lane(x, z) + (noise(x * .35, z * .35) - .5) * 1.1; return e < 0 || e > 40 ? 0 : fst(0, 2.3, e) * fst(40, 18, e) * fst(1, 3, d) * fst(-236, -218, z) * (2.7 + 1.5 * noise(x * .13 + 8, z * .13)); };
 export function height(x, z) {
-  const d = bank(x, z); if (z > 130) return home(x, z, d); if (z > -290) return valley(x, z, d);
+  const d = bank(x, z); if (z > 130) return home(x, z, d); if (z > -290) return valley(x, z, d) + ridge(x, z, d);
   const west = x < streamX(z), g = deep(z), v = valley(x, z, d), q = gorge(x, z, d, west); let h;
   if (west && d > 0) { const nt = Math.exp(-(((x - FALLS.ramp) / 7) ** 2)), zc = FALLS.terrace + (fbm(x * .09, 7) - .5) * 9 * fst(12, 30, d); h = mix(v, q, fst(-10 * nt, 2.1 + 14 * nt, zc - z)); } else h = mix(v, q, g);
   if (z < FALLS.z + 24) { const dx = x - fallsX(), cz = cliffZ(x), sh = shelf(dx); if (sh > 0) h = mix(h, 5.5, sh * fst(cz + 1.7, cz + .7, z));

@@ -1,6 +1,6 @@
 // เดิน + หันมอง + เสียง + ปรับความละเอียดอัตโนมัติ
 import { push, POINTS, rockTop, topOf } from './bump.js';
-import { height, bank, PLACES, BOUNDS, FALLS, floorAt, deckAt, steep, streamX, fallsX } from './world.js';
+import { height, bank, lane, BOUNDS, FALLS, floorAt, deckAt, steep, streamX, fallsX } from './world.js';
 const $ = i => document.getElementById(i), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // ร่างของผู้เล่น (จิ้งจอก): ความสูงตา ความเร็ว ขนาดตัว
 export const BODY = { eye: .35, walk: 1.55, wade: 1.15, run: 1.484, r: .16, bob: .012, step: 7.5, floor: -.14, minY: .24, canRun: true };
@@ -52,11 +52,11 @@ export function play({ camera, renderer, post, time, solid, cull, shadow, stream
   function hit(x, z) { const f = p.face ?? p.yaw, sn = Math.sin(f), cs = Math.cos(f), feet = p.y + api.lift; for (const [d, r, up] of POINTS) { let stop = 0; const a = x - sn * d, b = z - cs * d, [u, w] = push(solid, a, b, r, (o, S, X, Z, pen) => { if (api.hop?.o === o) return true; const on = topOf(o, p.x, p.z) > height(p.x, p.z) + .03 && api.rock, l = Math.hypot(S.x - X, S.z - Z) || 1, dx = on ? -sn : (S.x - X) / l, dz = on ? -cs : (S.z - Z) / l;
       if (Math.max(topOf(o, X, Z), d < 0 ? -1e9 : topOf(o, X + dx * r, Z + dz * r)) <= Math.max(feet, height(X, Z)) + up) return true; if (!on && pen < r + .12) return false; stop = 1; return true; }); x += u - a; z += w - b; if (stop) { const g = slope(a, b), l = Math.hypot(g[0], g[1]) || 1, k = ((x - p.x) * g[0] + (z - p.z) * g[1]) / l + .004; if (k > 0) { x -= g[0] / l * k; z -= g[1] / l * k; } } } // ด่านสุดท้าย: กลางตัวห้ามเข้าไปในหินที่สูงเกินก้าว (หินสูงที่มีชายเตี้ย)
     const wall = (x, z) => rockTop(x, z, 1e9, -1e9) > Math.max(feet, height(x, z)) + .24; if (wall(x, z) && !wall(p.x, p.z)) { if (!wall(x, p.z)) z = p.z; else if (!wall(p.x, z)) x = p.x; else { x = p.x; z = p.z; } }
-    const A = api.area; if (A) return [clamp(x, A.x0, A.x1), clamp(z, A.z0, A.z1)]; return [clamp(x, -BOUNDS.x, BOUNDS.x), clamp(z, BOUNDS.z1, BOUNDS.z0)]; }
+    const A = api.area; if (A) return [clamp(x, A.x0, A.x1), clamp(z, A.z0, A.z1)]; if (z < 60 && z > -212) { const e = lane(x, z); if (e > 1.6 && e > lane(p.x, p.z) && lane(p.x, p.z) < 4) return [p.x, p.z]; } /* ด่านสุดท้ายของร่องทาง (ลำธาร หรือปีนหินข้างทาง) */ return [clamp(x, -BOUNDS.x, BOUNDS.x), clamp(z, BOUNDS.z1, BOUNDS.z0)]; }
   // ความชันของผิวหินที่จุดนี้
   const surf = (x, z) => Math.max(rockTop(x, z), height(x, z)), slope = (x, z, e = .1) => [(surf(x + e, z) - surf(x - e, z)) / 2 / e, (surf(x, z + e) - surf(x, z - e)) / 2 / e];
   // ผาชันปีนไม่ได้: ตัดส่วนที่พุ่งเข้าผาออก ไถลไปตามแนวผาแทน
-  function climb(x, z) { if (z > -285) return [x, z]; const wall = (x, z) => { const g = floorAt(x, z, p.y); return g > p.y + .02 && !deckAt(x, z, g) && steep(x, z) > 1.3; }; if (!wall(x, z)) return [x, z]; let nx = height(x + .4, z) - height(x - .4, z), nz = height(x, z + .4) - height(x, z - .4); const l = Math.hypot(nx, nz) || 1, d = ((x - p.x) * nx + (z - p.z) * nz) / l; if (d > 0) { x -= nx / l * d; z -= nz / l * d; } return wall(x, z) ? [p.x, p.z] : [x, z]; }
+  function climb(x, z) { if (z > -285 && lane(x, z) < -.8) return [x, z]; if (z > -285 && lane(x, z) > 40) return [x, z]; const wall = (x, z) => { const g = floorAt(x, z, p.y); return g > p.y + .02 && !deckAt(x, z, g) && steep(x, z) > 1.3; }; if (!wall(x, z)) return [x, z]; let nx = height(x + .4, z) - height(x - .4, z), nz = height(x, z + .4) - height(x, z - .4); const l = Math.hypot(nx, nz) || 1, d = ((x - p.x) * nx + (z - p.z) * nz) / l; if (d > 0) { x -= nx / l * d; z -= nz / l * d; } return wall(x, z) ? [p.x, p.z] : [x, z]; }
   // กระแสน้ำในหุบ แรงสุดตรงช่องแคบ
   const current = z => z > -300 || z < FALLS.z + 9 ? 0 : (.42 + .42 * Math.exp(-(((z - FALLS.pinch) / 9) ** 2))) * Math.min(1, (-300 - z) / 30) * api.flow;
   // กล้องล็อกมุม: ทิศนิ้วอิงกล้อง แต่ถ้ากล้องเพิ่งตัดมุม ให้วิ่งทิศเดิมต่อจนกว่าผู้เล่นจะเปลี่ยนทิศหรือปล่อยนิ้ว
@@ -69,9 +69,8 @@ export function play({ camera, renderer, post, time, solid, cull, shadow, stream
     if (api.me?.third || api.me?.cine) api.me.cam(dt); else camera.position.set(x, Math.max(p.y + B.eye + Math.sin(p.bob) * B.bob, B.minY) + api.lift, z), camera.rotation.set(p.pitch + Math.sin(time.value * .7) * .002, p.yaw, Math.sin(p.bob * .5) * .0035 + api.roll, 'YXZ'); }
   // ---- ลูปภาพ + ลดความละเอียดเมื่อช้า ----
   // ---- ชื่อสถานที่ ----
-  let here = -1; function place() { const i = PLACES.findIndex(o => Math.hypot(p.x - o.x, p.z - o.z) < o.r + 2); if (i !== here) { here = i; if (i >= 0) { $('place').textContent = PLACES[i].n; $('place').classList.add('on'); setTimeout(() => $('place').classList.remove('on'), 3500); } } }
   let fresh = false, freshT = 0, run = false, prev = 0, acc = 0, n = 0, warm = 0, good = 0, rose = 0, top = 1;
-  function frame(t) { if (!run) return; requestAnimationFrame(frame); const raw = (t - prev) / 1000; prev = t; const dt = clamp(raw, 0, .1); time.value += dt; move(dt); camera.updateMatrixWorld(); const moved = sky.step(dt); place();
+  function frame(t) { if (!run) return; requestAnimationFrame(frame); const raw = (t - prev) / 1000; prev = t; const dt = clamp(raw, 0, .1); time.value += dt; move(dt); camera.updateMatrixWorld(); const moved = sky.step(dt);
     if (stream(p.x, p.z, dt > .03 ? 2 : 3.5)) fresh = true; if (fresh && (freshT += dt) > .3) { fresh = false; freshT = 0; last.x = 1e9; }
     if (moved || Math.hypot(p.x - shC.x, p.z - shC.z) > 9) { shadow(); last.x = 1e9; }
     if (Math.hypot(p.x - last.x, p.z - last.z) > .35 || Math.abs(p.yaw - last.yaw) > .06 || Math.abs(p.pitch - last.pitch) > .12 || last.x > 1e8) { last.x = p.x; last.z = p.z; last.yaw = p.yaw; last.pitch = p.pitch; cull(); }

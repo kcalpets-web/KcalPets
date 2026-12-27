@@ -6,7 +6,7 @@ import { makeSwept } from './swept.js';
 import { makePlate, makePit, Roots } from './rootplate.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), hyp = Math.hypot, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, R = Math.random, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const WAVE = { every: 5.4, v: 4.6 }; // คลื่นใหญ่มาทุกกี่วินาที และเร็วเท่าไร
-export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, props, noReflect, HOME, save, dir }) {
+export function makeStorm({ scene, walk, sky, time, me, acts, A, post, props, noReflect, HOME, save, dir }) {
   const p = walk.p, Z = FORD.z, V = (x, y, z) => new THREE.Vector3(x, y, z), kids = [A.sis, A.bro], G = new THREE.Group(); scene.add(G);
   // ---------- ขอน ----------
   // ขอนกลวงพาดข้ามแม่น้ำทั้งลำ มุดอย่างเดียว · ล้มทั้งรากจากฝั่งโน้น ยังมีราก 4 เส้นฝังในตลิ่ง · ปลายฝั่งบ้านเป็นจุดหมุน น้ำดันปลายอีกฝั่งไปทาง +z
@@ -89,8 +89,8 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
   function storming(dt) { const f = first; if (t - dt <= 0) { Object.values(A).forEach(a => { a.hop = null; }); walk.lock = true; me.idle.down = false; if (sky.name !== 'storm') sky.set('storm', 0, false, 5); }
     const c = [p.x, p.z], S = Math.atan2(-(4 - p.x), -(Z - p.z)); if (t < 5.2) { [...kids, A.pup].forEach(k => { k.stay(); if (t > 1.6) { k.liesDown = k.idle.down = false; k.lookAt = { x: k.x - 20, z: k.z - 14 }; } });
       // กล้องต่ำหลังทุกตัว เห็นฟ้ามืดเข้ามา
-      const a = Math.atan2(c[0] - (p.x - 14), c[1] - (p.z - 9)), q = G1(c[0] + Math.sin(a) * (2.7 - t * .1), c[1] + Math.cos(a) * (2.7 - t * .1), .30); look('sky', q, [c[0] - 3, height(...c) + .75 + t * .05, c[1] - 1.9], dt); p.face += wrap(a - p.face) * (1 - Math.exp(-dt * (t > 1.6 ? 3 : 0))); p.yaw = p.face; if (t > 1.5 && t - dt <= 1.5) { thunder(.75); tell(['ลมเปลี่ยนกลิ่น นกเงียบไปหมด']); sky.set('storm', 1, false, 5); } if (t > 3.4 && t - dt <= 3.4) { walk.sfx({ f: 300, mid: 520, to: 360, d: 2.4, v: .035, vib: 7, p: .6 }); } }
-    else if (t < 8.2) { if (t - dt < 5.2) { parents(); A.pup.st = 'home'; thunder(.9); tell(['แม่เรียก', 'น้ำขึ้นแล้ว ต้องข้ามไปก่อนขอนจะหลุด']); bark = .2; } look('mom', [-3.5 - (t - 5.2) * .15, 1.55, Z + 2.9 - (t - 5.2) * .1], [-7.0, 1.42, Z + .35], dt, 6); if ((bark -= dt) < 0) { bark = 1.1; cry(A.mom, 0, .11); A.mom.nod = -.35; setTimeout(() => { A.mom.nod = 0; }, 260); } }
+      const a = Math.atan2(c[0] - (p.x - 14), c[1] - (p.z - 9)), q = G1(c[0] + Math.sin(a) * (2.7 - t * .1), c[1] + Math.cos(a) * (2.7 - t * .1), .30); look('sky', q, [c[0] - 3, height(...c) + .75 + t * .05, c[1] - 1.9], dt); p.face += wrap(a - p.face) * (1 - Math.exp(-dt * (t > 1.6 ? 3 : 0))); p.yaw = p.face; if (t > 1.5 && t - dt <= 1.5) { thunder(.75); sky.set('storm', 1, false, 5); } if (t > 3.4 && t - dt <= 3.4) { walk.sfx({ f: 300, mid: 520, to: 360, d: 2.4, v: .035, vib: 7, p: .6 }); } }
+    else if (t < 8.2) { if (t - dt < 5.2) { parents(); A.pup.st = 'home'; thunder(.9); bark = .2; } look('mom', [-3.5 - (t - 5.2) * .15, 1.55, Z + 2.9 - (t - 5.2) * .1], [-7.0, 1.42, Z + .35], dt, 6); if ((bark -= dt) < 0) { bark = 1.1; cry(A.mom, 0, .11); A.mom.nod = -.35; setTimeout(() => { A.mom.nod = 0; }, 260); } }
     else { walk.lock = false; p.yaw = p.face = S; T = -2; go('run'); set(LEAD); running(0); return; }
     if (t > 4) kids.forEach((k, i) => sib(k, i, dt)); pup(dt); }
   // ลูกหมาป่าได้ยินเสียงหอน หันมองเรดแล้ววิ่งกลับไปทางตัวเอง
@@ -99,12 +99,12 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
     sky.shelter = zone === EYES; u.uI.value = zone >= IN ? 1 : 0; zt += dt; thud *= Math.exp(-dt * 3); const h = Math.max(height(p.x, p.z), floorAt(p.x, p.z, p.y + .1)), u1 = along(p.x), hb = Math.sin(p.bob) * .02;
     if (zone === LEAD) { // กล้องต่ำนำหน้า เรดวิ่งเข้าหา ฟ้ามืดไล่หลัง → เปิดกว้างเห็นแม่น้ำกับขอน → ปากโพรง
       const d = rail(GATE[0], GATE[1], 1), a = [walk.rail.x, walk.rail.z], l = hyp(...a) || 1; a[0] /= l; a[1] /= l;
-      if (d > 10) look('lead', G1(p.x + a[0] * 2.35 - a[1] * .6, p.z + a[1] * 2.35 + a[0] * .6, .36), [p.x - a[0] * .5, h + .36, p.z - a[1] * .5], dt, 5); else if (d > 2.9) { if (dir.name === 'lead') tell(['ขอนยังอยู่ แต่น้ำขึ้นมาถึงแล้ว']); look('wide2', G1(p.x + 2.5, p.z + 1.7, 1.35), [p.x - 3.4, 1.0, p.z - 2.5], dt, 4); } else gate(dt); if (d < .22) set(WAITIN); }
-    else if (zone === WAITIN) { walk.rail = { x: 0, z: 0 }; p.vx *= .8; p.vz *= .8; p.face += wrap(Math.PI / 2 - p.face) * (1 - Math.exp(-dt * 6)); gate(dt); if ((clearIn() ? 'มุด' : '') !== lab) { acts(); if (lab) tell(['ขอนกลวงพอให้มุด', 'พี่กับน้องเข้าไปแล้ว']); } }
+      if (d > 10) look('lead', G1(p.x + a[0] * 2.35 - a[1] * .6, p.z + a[1] * 2.35 + a[0] * .6, .36), [p.x - a[0] * .5, h + .36, p.z - a[1] * .5], dt, 5); else if (d > 2.9) {  look('wide2', G1(p.x + 2.5, p.z + 1.7, 1.35), [p.x - 3.4, 1.0, p.z - 2.5], dt, 4); } else gate(dt); if (d < .22) set(WAITIN); }
+    else if (zone === WAITIN) { walk.rail = { x: 0, z: 0 }; p.vx *= .8; p.vz *= .8; p.face += wrap(Math.PI / 2 - p.face) * (1 - Math.exp(-dt * 6)); gate(dt); if ((clearIn() ? 'มุด' : '') !== lab) { acts();  } }
     else if (zone === IN) { walk.dash = { x: hx * .8, z: 0 }; p.z += (Z - p.z) * (1 - Math.exp(-dt * 8)); const q = axis(-1.95 + zt * .4); look('in', [q[0], E0[1] + .46, q[1]], [X1 - 5, E0[1] + .16, Z], dt, 6, 1 + zt * .12); if (u1 > .4) { walk.dash = null; set(EYES); } }
     else if (zone === EYES) { rail(p.x - 1, Z); p.z += (Z - p.z) * (1 - Math.exp(-dt * 8)); const sw = Math.cos(p.bob * .5) * .012; look('eyes', [p.x - .10, h + .30 + hb, Z + sw], [p.x - 2.6, h + .24 - S0 * 2.5 + hb * .5, Z + sw * 5], dt, 60, 1, true);
       if (!cracked && p.x < CRK) { cracked = true; p.vx = 0; waveIn(1.0); set(CRACK); } if (p.x < -.5) snap(1); if (p.x < -1.9) snap(2); if (p.x < END) { uR = p.x - CX; walk.lock = true; walk.rail = null; p.vx = p.vz = 0; waveIn(B); go('tear'); } }
-    else { walk.rail = null; p.vx = p.vz = 0; shake(zt - 1.0); if (zt >= 1.0 && zt - dt < 1.0) { snap(0); dir.shake = .1; tell(['รากกำลังขาด น้ำแรงเกินไปแล้ว']); } look('crack', [-8.6, 1.75, Z - 2.9], [-5.3, 1.0, Z - .75], dt, 3, 1.15); if (zt > 2.6) set(EYES); } }
+    else { walk.rail = null; p.vx = p.vz = 0; shake(zt - 1.0); if (zt >= 1.0 && zt - dt < 1.0) { snap(0); dir.shake = .1; } look('crack', [-8.6, 1.75, Z - 2.9], [-5.3, 1.0, Z - .75], dt, 3, 1.15); if (zt > 2.6) set(EYES); } }
   // ปากโพรง: มองจากข้างโพรงกลับไปหาเรดที่วิ่งมา
   const gate = dt => look('gate', G1(X1 + .5, Z + 2.7, .62), [X1 + .55, 1.62, Z], dt, 3);
   let thud = 0, cracked = false; const B = 1.7; // B = วินาทีที่เส้นสุดท้ายขาด
@@ -112,7 +112,7 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
   const swing = (a, lift = 0) => { const e = X1 - CX; log.rotation.y = a; log.position.set(X1 - Math.cos(a) * e, AY + lift, Z + Math.sin(a) * e); lay(); }, shake = q => swing(q > 0 ? .006 * Math.min(1, q * 5) + .008 * Math.sin(q * 17) * Math.exp(-q * 3) : 0);
   let float0 = 0; const crest = z => u.uS.value.reduce((s, c) => { const d = z - c.x; return s + c.y * Math.exp(-d * d / (d > 0 ? .42 : 2.6)); }, 0); // ขอนลอยขึ้นลงตามคลื่น
   function tearing(dt) { const m = A.mom; kids.forEach((k, i) => sib(k, i, dt)); A.dad.lookAt = m.lookAt = me3; walk.dash = null; walk.ride = true; /* อยู่บนของลอยน้ำ ไม่ใช่ลุยน้ำ */ sky.shelter = tb < 1.1; u.uI.value = tb < 2.9 ? 1 : 0;
-    if (t - dt <= 0) { tell(['อีกนิดเดียวเอง'], true); m.go(-6.1, Z + .15, 1.4); cry(m, 200, .14); }
+    if (t - dt <= 0) { m.go(-6.1, Z + .15, 1.4); cry(m, 200, .14); }
     if (t < B) swing(.006 + .010 * ss(0, B, t) + .006 * Math.sin(t * 19) * (t / B)); else { if (tb < 0) { tb = 0; float0 = 0; snap(3); cry(m, 250, .16); dir.shake = .13; spray(XF, 1.1, Z - .5, 60, 1.3, .8); }
       tb += dt; const a = .016 + .82 * ss(0, 3.2, tb) + .02 * tb * Math.min(1, tb), e = X1 - CX, s = Math.max(0, tb - .5), run = s * s * .55 / (1 + s * .16); log.rotation.set(.06 * Math.sin(tb * 2.6), a, .04 * Math.sin(tb * 2.1 + 1) * Math.min(1, tb) - .02 * ss(0, 1.2, tb)); log.position.set(X1 - Math.cos(a) * e + 1.0 * ss(0, 1.1, tb) - ss(1.6, 4.4, tb) * 4.8, AY - .50 * ss(.5, 1.9, tb) + .08 * Math.sin(tb * 2.9) * Math.min(1, tb), Z + Math.sin(a) * e + run); if (R() < dt * 40) { const q = at((R() - .5) * L, 0, -.5); spray(q.x, .5, q.z, 3, .7, .5); }
       if (tb > .9) m.go(-5.7, Z + .6 + tb * 2.7, 2.9); if ((bark -= dt) < 0) { bark = .85; cry(m, 180, .13); } }
@@ -120,6 +120,6 @@ export function makeStorm({ scene, walk, sky, time, me, tell, acts, A, post, pro
     // มุมกล้อง: ผ่านตาน้อง แม่อยู่ตรงหน้า ปากโพรงค่อย ๆ เลื่อนหนีฝั่ง → จากฝั่ง เห็นหน้าเรดในโพรงลอยออกไป → มองตามแม่ไปจนลับ
     if (tb < 1.1) { const c = at(uR - .10, FLOOR + .30), q = at(uR - 2.6, FLOOR + .27); look('eyes', c.toArray(), q.toArray(), dt, 60, 1, true); } else if (tb < 2.55) { const c = at(XF - CX - 2.0, FLOOR + .66, .45), q = at(uR + .1, FLOOR + .26); look('last', G1(c.x, c.z, .3).map((v, i) => i === 1 ? Math.max(v, c.y) : v), q.toArray(), dt, 26, 1.15); } else look('gone', G1(m.x - .35, m.z - 2.7, .98), [m.x + (p.x - m.x) * .5, .85, m.z + (p.z - m.z) * .5 + 1.2], dt, 5, 1.35);
     if (tb > 5.2) api.black = 1; if (tb > 6.2) go('drift'); }
-  const SW = makeSwept({ G, log, river, at, u, spray, look, G1, walk, me, sky, tell, acts, api, dir, thunder, cry, A });
+  const SW = makeSwept({ G, log, river, at, u, spray, look, G1, walk, me, sky, acts, api, dir, thunder, cry, A });
   function sweeping(dt) { const n = SW[st](dt); lay(); if (n === 'end') { if (!ended) { ended = true; api.end?.(); } } else if (n) go(n); }
   lay(); return api; }
