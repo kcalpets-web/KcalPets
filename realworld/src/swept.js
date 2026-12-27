@@ -43,11 +43,12 @@ export function makeSwept({ G, log, river, at, u, spray, look, G1, walk, me, sky
     if (hitT >= 0 && t - hitT > 2.6) return 'alone'; };
   // ---------- ตื่นคนเดียว ----------
   S.label = () => S.can ? 'ลุกขึ้น' : ''; S.act = () => { if (S.can) { S.can = false; up = t; me.doze = false; walk.sfx({ noise: 1, f: 1500, to: 700, d: .4, v: .04 }); acts(); } };
-  let ly = 0, lv = 0; S.can = false;
+  let ly = 0, lv = 0; const LICK = 8.2; S.can = false;
   S.alone = dt => { t += dt; api.black = t < 1.2 ? 1 : 0; const id = me.idle, h = height(p.x, p.z), fx = -Math.sin(LIE), fz = -Math.cos(LIE), sx = Math.cos(LIE), sz = -Math.sin(LIE); if (up < 0) { ly = 1; lv = 0; me.doze = t < 8.6; id.act = ''; } else { lv += ((0 - ly) * 26 - lv * 9.5) * dt; ly = Math.max(0, ly + lv * dt); }
-    id.lie = ly * (1 - .72 * (up < 0 ? 1 : ss(.25, 1, ly))); me.flat = ly; me.side = up < 0 ? 1 : ss(.25, 1, ly); p.face = LIE; p.vx = p.vz = 0; if (up < 0 || t - up < .9) id.down = false;
+    id.lie = ly * (1 - .72 * (up < 0 ? 1 : ss(.25, 1, ly))); me.flat = ly; me.side = up < 0 ? 1 : ss(.25, 1, ly); p.face = LIE; p.vx = p.vz = 0; if (up < 0 || t - up < .9) id.down = false; { const u = t - up; walk.tilt = up >= 0 && u < 3.2 ? .15 * Math.sin((u - .5) * 3.6) * ss(.4, 1, u) * (1 - ss(1.4, 3.1, u)) : 0; } /* ลุกแล้วเซ */
     if (t < 7.2) { look('dawn', G1(p.x + fx * 4.6 + sx * 3.4, p.z + fz * 4.6 + sz * 3.4, 1.05 - t * .03), [p.x - fx * .5, h + .50, p.z - fz * .5], dt, 6, 1.45); if (t > 2.4 && t - dt <= 2.4) title('Red: Homecoming', 'เรด ทางกลับบ้าน'); if (t > 6.4) title('', '', false); }
     else if (up < 0 || t - up < 3.4) { look('lie', G1(p.x + fx * 1.15 + sx * .62, p.z + fz * 1.15 + sz * .62, .36), [p.x + fx * .10, h + .15 + (1 - ly) * .10, p.z + fz * .10], dt, 4, 1.25); if (t > 9.4 && up < 0 && !S.can) { S.can = true; acts(); }  if (up >= 0 && t - up > 1.1 && t - dt - up <= 1.1) { id.play('shake'); for (let i = 0; i < 6; i++) setTimeout(() => api.on && spray(p.x, h + .28, p.z, 14, .55, .3), i * 130); walk.sfx({ noise: 1, f: 1800, to: 700, d: .7, v: .06 }); } }
-    else { look('alone', G1(p.x - fx * 1.9 - sx * 1.2, p.z - fz * 1.9 - sz * 1.2, .72 + (t - up - 3.4) * .10), [p.x + fx * .8, h + .42, p.z + fz * .8], dt, 6);  if (t - up > 7.2) { title('บทที่ 1', 'ไกลบ้าน'); return 'end'; } } };
-  S.leave = () => { sway(false); title('', '', false); me.idle.lie = 0; me.flat = me.side = 0; me.doze = false; S.can = false; rocks.visible = false; log.visible = true; walk.raw = null; log.rotation.order = 'XYZ'; };
+    else if (t - up < LICK) { if (t - dt - up <= 3.4) id.play('lick'); look('lick', G1(p.x + fx * .95 + sx * .75, p.z + fz * .95 + sz * .75, .27), [p.x + fx * .16, h + .19, p.z + fz * .16], dt, 5, 1.5); } // ยกเท้าที่เจ็บขึ้นมาเลีย
+    else { look('alone', G1(p.x - fx * 1.9 - sx * 1.2, p.z - fz * 1.9 - sz * 1.2, .72 + (t - up - LICK) * .10), [p.x + fx * .8, h + .42, p.z + fz * .8], dt, 6);  if (t - up > LICK + 3.8) { title('บทที่ 1', 'ไกลบ้าน'); return 'end'; } } };
+  S.leave = () => { sway(false); title('', '', false); me.idle.lie = 0; me.flat = me.side = 0; me.doze = false; walk.tilt = 0; S.can = false; rocks.visible = false; log.visible = true; walk.raw = null; log.rotation.order = 'XYZ'; };
   return S; }
