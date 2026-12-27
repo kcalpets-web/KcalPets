@@ -66,3 +66,5 @@ export function makeSolids() { const C = 6, m = new Map(), all = []; const key =
 
 // ผิวดินที่มองเห็นจริง (ตาข่ายสามเหลี่ยม) ต่างจาก height() ได้หลายซม. ใช้วางเท้าเรด · main.js ใส่ให้
 export const seen = { at: null };
+// ทางที่มีตัวเดินผ่านในทุ่ง: พืชเล็กไม่ขึ้นตรงนี้ (ช่องละ .25 ม.)
+export const trod = new Set(), trodKey = (x, z) => Math.floor(x * 4) * 100003 + Math.floor(z * 4);

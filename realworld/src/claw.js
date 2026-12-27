@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { rng, height } from './world.js';
 const S = 512; let mats = {};
-const KIND = { wood: { w: 1, lit: [255, 226, 176], low: [150, 98, 56], em: .12 }, stone: { w: 1.5, lit: [214, 206, 192], low: [130, 124, 116], em: .2 }, soil: { w: 2.3, lit: [150, 108, 70], low: [96, 64, 40], em: .06 } }; // เนื้อไม้สด · หินถลอก · ดินใต้ใบไม้
+const KIND = { wood: { w: 1, lit: [255, 226, 176], low: [165, 108, 62], em: .2 }, stone: { w: 1.5, lit: [214, 206, 192], low: [130, 124, 116], em: .2 }, soil: { w: 2.3, lit: [150, 108, 70], low: [96, 64, 40], em: .06 } }; // เนื้อไม้สด · หินถลอก · ดินใต้ใบไม้
 function paint(seed, kind) { const K = KIND[kind]; let q = rng(seed); const H = new Float32Array(S * S), A = new Float32Array(S * S);
   // ตะกุย 4 ครั้งขึ้นไปจนรอยพอเห็น ครั้งละ 4 เล็บ เหลื่อมกันเล็กน้อย บางเล็บไม่ติดผิว
   let cov = 0; for (let m = 0; m < 14 && (m < 4 || cov < 15000 * K.w); m++) { const cx0 = 256 + (q() - .5) * 270, y0 = 40 + q() * 130, len = 150 + q() * 170, slant = (q() - .5) * .42, bend = (q() - .5) * 26, deep = .55 + q() * .45;
