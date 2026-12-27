@@ -1,7 +1,8 @@
 // คัตซีนท้ายบท: ใกล้ → หน้าน้อง → กว้าง → จอมืด ขึ้นชื่อบทใหม่ (โหลดฉากต่อไปตอนมืด) → เล่นต่อ · เรียกจาก finish() ใน fox.js
 import * as THREE from 'three';
-import { height as ground0, bank, streamX, fallsX, FALLS, HOME, runX } from './world.js';
+import { height as ground0, bank, streamX, fallsX, FALLS, HOME, runX, BURROW } from './world.js';
 import { rockTop } from './bump.js';
+import { spot } from './burrow.js';
 import { makeDirector } from './director.js';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { v = cl((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, R = Math.random;
 export function makeEnding({ me, walk, post, solid, camera, scene, sky, next }) {
@@ -19,7 +20,7 @@ export function makeEnding({ me, walk, post, solid, camera, scene, sky, next }) 
   const open = (d, w0 = 0) => { let b = w0, B = 1e9; for (let i = 0; i < 16; i++) for (const s of [1, -1]) { const a = w0 + s * i * .2, x = p.x - Math.sin(a) * d, z = p.z - Math.cos(a) * d, c = block(x, z, p.x, p.z) * 3 + (bank(x, z) < .5 ? 20 : 0) + i * .25; if (c < B) { B = c; b = a; } } return b; };
   api.start = (kind, info) => { k = kind; t = 0; moved = false; V = info; api.black = 0; walk.lock = true; walk.hop = walk.dash = walk.fall = null; walk.lift = 0; p.vx = p.vz = 0; me.idle.down = false; me.idle.act = '';
     if (k === 'trace') { const [x, z] = V.at, R0 = { fur: .44, bed: .7, prints: .55 }[V.k]; if (R0) { const a0 = Math.atan2(p.x - x, p.z - z); for (let i = 0, ok = 0; i < 12 && !ok; i++) { const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .5, X = x + Math.sin(a) * R0, Z = z + Math.cos(a) * R0; if (bank(X, Z) < .2 || solid.near(X, Z, o => Math.hypot(o[0] - X, o[1] - Z) < o[2] * .8 + .2)) continue; ok = 1; p.x = X; p.z = Z; p.y = height(X, Z); face(a); } }
-      V.a = V.k === 'stick' ? near(p.face + .45, .85, .34) : V.k === 'bed' ? near(p.face + 1.2, 1.5, .75) : near(p.face + 1.25, 1.0, .4); V.f = near(p.face + .5, .95, .36); turn(); }
+      V.a = V.k === 'bed' ? near(p.face + 1.2, 1.5, .75) : near(p.face + 1.25, 1.0, .4); V.f = near(p.face + .5, .95, .36); turn(); }
     else if (k === 'back') { sky.set('dawn', 0, false, 5); face(open(4, 0)); V.a = near(p.face + .55, 1.3, .36); V.b = open(1.7, p.face + Math.PI); }
     else if (k === 'empty') { V.c = open(6, Math.atan2(-(HOME.x - p.x), -(HOME.z - p.z))); const a = V.c + 1.0; /* กล้องอยู่ฝั่งทุ่งเสมอ หลังที่นอนเป็นหิน */ p.x = V.at[0] + Math.sin(a) * .5; p.z = V.at[1] + Math.cos(a) * .5; p.y = height(p.x, p.z); face(a); V.a = V.c - .2; V.d = V.c + .5; turn(); }
     else if (k === 'mark') { [p.x, p.z] = V.TH.p; p.y = height(p.x, p.z); face(Math.atan2(V.TH.dx, V.TH.dz)); V.a = near(p.face + Math.PI * .62, .85, .42); V.b = near(p.face + 1.25, 1.2, .34); V.d = open(5, Math.atan2(-V.TR.d[0], -V.TR.d[1])); let B = 1e9; for (const m of [1, -1]) for (let i = 1; i < 6; i++) { const a = V.d + Math.PI + m * i * .16, x = p.x + V.TH.dx * .8, z = p.z + V.TH.dz * .8, cx = x - Math.sin(a) * 2.3, cz = z - Math.cos(a) * 2.3; let c = i * .2; for (const q of [0, 2.5, 5]) c += block(cx, cz, x - Math.sin(V.d) * q, z - Math.cos(V.d) * q) * 2; if (c < B) { B = c; V.l = [a, x, z]; } } }
@@ -36,7 +37,12 @@ export function makeEnding({ me, walk, post, solid, camera, scene, sky, next }) 
   // เจอร่องรอย (ไม่มีบทพูด): ใกล้ของที่เจอ → หันไปทางที่แม่ไป
   function trace(dt) { const h = height(p.x, p.z), [x, z] = V.at, s = Math.sin(p.face), c = Math.cos(p.face);
     if (V.k === 'prints') { if (t < 4) { api.nose = true; along(V.TR, -1.3 + t * .42, 1, dt); return; } api.nose = false; if (once(4.3, dt)) howl(.05); api.low = t > 4.9 && t < 7.6 ? 1 : 0; if (t < 7.2) { dir.shot('fear', pos(V.f, .95, .36), [p.x - s * .13, h + .32, p.z - c * .13], dt, { zoom: 1.35 }); return; } return next1(dt, 7.2); }
-    if (V.k === 'stick') { if (once(.25, dt)) me.idle.grabbed(false); if (t < 3.6) { dir.shot('hold', pos(V.a, .85, .34), [p.x - s * .16, h + .26, p.z - c * .16], dt, { zoom: 1.35 }); return; } return next1(dt, 3.6); }
+    // คาบกิ่งไม้ของพี่น้อง ขดตัวหลับในโพรง · ฟ้าเปลี่ยนจากคืนเป็นเช้าตอนกล้องอยู่ข้างนอก · ตื่นแล้วออกมายืนหน้าโพรง
+    if (V.k === 'stick') { const B = BURROW, C = (f, r, H) => { const [X, Z] = spot(f, r); return [X, ground0(X, Z) + H, Z]; }; if (t < 15.4) { [p.x, p.z] = spot(B.r0 + .30); face(B.a + Math.PI); if (once(.25, dt)) me.idle.grabbed(false); if (once(6.4, dt)) sky.set('dawn', 0, false, 6.5); if (once(8, dt)) howl(.02, 330); if (once(12.9, dt)) walk.sfx({ f: 2700, mid: 3500, to: 2900, d: .25, v: .02, type: 'triangle', p: .5 });
+        const ly = ss(3.4, 5.2, t) * (1 - ss(14, 15.2, t)); me.idle.lie = ly; me.flat = ly; me.doze = t > 5.6 && t < 13.8; const q = ss(0, 6, t);
+        sky.glow(t < 6.2 ? 4 : t < 12.8 ? 1 : 1.9);
+        if (t < 6.2) dir.shot('hold', C(B.r0 + 1.45 - q * .3, .16, .30 + q * .10), C(B.r0 + .52, 0, .24 - ss(3.4, 5.4, t) * .12), dt, { k: 3, zoom: 1.2 }); else if (t < 12.8) dir.shot('lapse', C(7.4, 2.2, 1.25 + (t - 6.2) * .07), C(3.4, -.2, 1.5), dt, { k: 2, zoom: .85 }); else dir.shot('wake', C(B.r0 + 1.3, -.2, .26), C(B.r0 + .5, 0, .16 + ss(14, 15.2, t) * .1), dt, { k: 3, zoom: 1.25 }); return; }
+      if (!V.up) { V.up = 1; sky.glow(); me.idle.lie = me.flat = 0; me.doze = false; [p.x, p.z] = spot(B.r1 + .9); p.y = ground0(p.x, p.z); turn(); face(B.a + Math.PI); } return next1(dt, 15.4); }
     api.nose = V.k === 'bed' && t < 3; if (t < 3.6) { const g = height(x, z), u = V.k === 'bed' ? .62 : .55; const A = V.a + t * .02; dir.shot('find', V.k === 'bed' ? [p.x - Math.sin(A) * 1.5, Math.max(p.y + .62, height(p.x - Math.sin(A) * 1.5, p.z - Math.cos(A) * 1.5) + .3), p.z - Math.cos(A) * 1.5] : pos(A, 1.0, .4), [x * u + p.x * (1 - u), (V.k === 'bed' ? .1 : .33) + g * u + h * (1 - u), z * u + p.z * (1 - u)], dt, { zoom: V.k === 'bed' ? 1.05 : 1.45 }); return; }
     if (V.k !== 'bed') return next1(dt, 3.6); if (t < 9) { const q = ss(3.6, 8.6, t), a = V.w, S = Math.sin(a), C = Math.cos(a); if (dir.name !== 'vista') face(a); if (once(5, dt)) me.idle.play('wind'); dir.shot('vista', [p.x + S * (1.5 + q * 1.3) + C * .8, p.y + .55 + q * 1.5, p.z + C * (1.5 + q * 1.3) - S * .8], [p.x - S * 4, p.y - .1 + q * .1, p.z - C * 4], dt, { k: 2, zoom: .85 }); return; } face(V.w); return true; } // จากยอดหินเห็นป่าทั้งผืน
   // ได้กลิ่นบ้าน → วิ่งไป → จอมืด ย้ายไปทุ่งบ้านเกิด → เดินออกจากป่าเห็นทุ่ง
