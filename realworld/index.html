@@ -19,6 +19,7 @@ button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px;pa
 button:focus-visible{outline:3px solid #cfe07a;outline-offset:2px}
 .start{display:block;width:100%;min-height:60px;padding:10px 16px;text-align:left;background:#cfe07a;color:#1a2110;line-height:1.35}.start b{font-size:19px;display:block}.start small{font-size:14px}.start:disabled{opacity:.6;text-align:center}
 #acts{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;pointer-events:none}#acts button{pointer-events:auto;white-space:nowrap;padding:0 14px;min-height:52px;font-weight:700;background:#0d120bcc}#acts .main{background:#cfe07a;color:#1a2110}
+.again{display:block;margin:12px auto 0;background:none;font-size:15px;opacity:.85}#ask p{margin:0 0 12px}#ask div{display:flex;gap:10px}#ask button{flex:1;min-height:52px}
 .fdown{outline:2px solid #cfe07a}#stam{position:fixed;left:50%;bottom:max(92px,calc(env(safe-area-inset-bottom) + 70px));width:120px;height:4px;margin-left:-60px;border-radius:2px;background:#0008;pointer-events:none}#stam i{display:block;height:100%;background:#f1f3e8;border-radius:2px}
 #say{position:fixed;left:24px;right:24px;bottom:150px;text-align:center;font-size:20px;line-height:1.5;text-shadow:0 1px 3px #000,0 2px 16px #000;opacity:0;transition:opacity .7s;pointer-events:none}#say.on{opacity:1}
 #card{position:fixed;left:24px;right:24px;top:30%;z-index:3;text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 2px 18px #000b}#card.on{opacity:1}#card b{display:block;font-size:clamp(32px,8.6vw,72px);line-height:1.15;font-weight:700}#card span{font-size:clamp(18px,4.6vw,28px)}
@@ -43,7 +44,7 @@ input[type=range]{width:100%;height:44px;accent-color:#cfe07a}
 <div class="set" role="group" aria-labelledby="ql"><span id="ql">ภาพ (เปลี่ยนแล้วโหลดใหม่)</span><div id="gfx"><button data-q="hi">ภาพสวย</button><button data-q="lo">ประหยัด</button></div></div>
 <button id="snd">ปิดเสียง</button><button id="home">กลับหน้าแรก</button></div></div><div id="place" role="status"></div>
 <div id="vtip" role="status" hidden></div><div id="mhint" hidden>คลิกเพื่อหันมองด้วยเมาส์</div>
-<div id="stam" hidden><i></i></div><div id="say" role="status"></div><div id="fend" hidden><div><h2></h2><p></p><button class="go" id="fnext" hidden>ไปต่อบทที่ 2</button> <button id="fgo">กลับหน้าแรก</button></div></div>
+<div id="stam" hidden><i></i></div><div id="say" role="status"></div><div id="fend" hidden><div><h2></h2><p></p><button id="fgo">กลับหน้าแรก</button></div></div>
 <div id="acts"></div>
 <div id="intro"><div><h1>Red: Homecoming</h1><p>เรด ทางกลับบ้าน</p><p class="tc">นิ้วซ้ายลากเพื่อเดิน (ลากไกลเพื่อวิ่ง) นิ้วขวาลากเพื่อหันมอง</p><p class="pc">WASD เดิน (Shift วิ่ง) ขยับเมาส์เพื่อหันมอง Q ดม C หมอบ V หรือล้อเมาส์ เปลี่ยนมุมกล้อง E กระโจน Esc หยุดเกม</p>
 <div id="load"><div id="bar"></div></div><div id="front"><button class="start" disabled>กำลังโหลดป่า (ราว 20 MB)</button></div>

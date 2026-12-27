@@ -2,7 +2,9 @@
 const $ = i => document.getElementById(i);
 export function startGame({ walk, fox }) {
   const HI = new URLSearchParams(location.search).get('q') || (() => { try { return localStorage.getItem('realworld_q'); } catch {} })(); let pausedAt = 0;
-  function front() { const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('small'), place = fox.saved(); b.className = 'start'; b.id = 'start'; t.textContent = place ? 'เดินทางต่อ' : 'ออกเดินทาง'; s.textContent = place || 'เป็นจิ้งจอกแดงที่พลัดหลง ตามกลิ่นครอบครัวขึ้นไปหาต้นน้ำ'; b.append(t, s); b.onclick = e => fox.begin(e); $('front').replaceChildren(b); }
+  function front() { const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('small'), place = fox.saved(); b.className = 'start'; b.id = 'start'; t.textContent = place ? 'เดินทางต่อ' : 'ออกเดินทาง'; s.textContent = place || 'เป็นจิ้งจอกแดงที่พลัดหลง ตามกลิ่นครอบครัวขึ้นไปหาต้นน้ำ'; b.append(t, s); b.onclick = e => fox.begin(e); $('front').replaceChildren(b); if (!place) return;
+    // เริ่มใหม่: ถามก่อนลบเซฟ แล้วโหลดหน้าใหม่ (ฉากเปิดต้องโหลดตัวละครครอบครัว)
+    const el = (n, t, f, c = '') => { const o = document.createElement(n); o.textContent = t; o.className = c; if (f) o.onclick = f; return o; }, again = el('button', 'เริ่มใหม่ตั้งแต่ต้น', () => { const q = el('div', ''), row = el('div', ''); q.id = 'ask'; row.append(el('button', 'ไม่ เล่นต่อที่เดิม', front, 'go'), el('button', 'เริ่มใหม่', () => { fox.restart(); location.reload(); })); q.append(el('p', 'เริ่มใหม่ตั้งแต่ฉากเปิดไหม ความคืบหน้าเดิมจะหายไป'), row); $('front').replaceChildren(q); }, 'again'); again.id = 'again'; $('front').append(again); }
   // เมนูหยุดเกม: ภาพ เสียง หยุดหมด
   function pause() { if (!fox.on || !$('menu').hidden) return; pausedAt = performance.now(); walk.lock = true; walk.stop(); walk.free(); $('minfo').textContent = fox.info(); $('menu').hidden = false; fox.save(); }
   function resume() { $('menu').hidden = true; walk.lock = !$('fend').hidden; walk.go(); walk.grab(); }
