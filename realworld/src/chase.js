@@ -18,6 +18,7 @@ export function makeChase({ me, walk, post, solid, camera, group, wood, sky, wol
       for (let i = 0; i < 7; i++) { const x = w + (e - w) * (i + .3 + q() * .5) / 7; if (Math.abs(x - runX(z)) < .55) continue; const h = height(x, z); group.add(trunk(V(x, Y, z), V(x + (q() - .5) * .5, h - .06, z + (q() - .5) * .5), .045, .02, i)); } for (let i = 0; i < 6; i++) { const x = w + (e - w) * q(); group.add(trunk(V(x, Y + .2, z), V(x + (q() - .5) * .9, Y + .7 + q() * .6, z + (q() - .5) * .9), .04, .008, i + 20)); } } }
   // ผ่านด่านไม่ได้ = ติดหน้าขอน · ใช้ตลอด ไม่ว่ากำลังหนีอยู่หรือไม่
   walk.gate = (x, z) => { if (p.z > RUN.mouth || p.z < RUN.foot || p.y > 2.2 || !walk.p) return [x, z]; for (const g of GATES) { const f = p.z > g.z; if (f ? z < g.z + .3 && p.z >= g.z + .3 : z > g.z - .3 && p.z <= g.z - .3) { if (g.k === 'J' ? walk.lift > .13 || p.y > g.y + .18 : hooks.crouch()) continue; if (api.on && api.stage === 'run' && st > .3) bump(g); return [x, f ? g.z + .3 : g.z - .3]; } } return [x, z]; };
+  api.next = () => { const g = api.stage === 'run' && GATES[api.passed], d = g ? p.z - g.z : 9; return d < 4.6 && d > -.3 ? g.k === 'J' ? 'E' : 'C' : ''; }; /* ปุ่มของไม้ล้มท่อนถัดไป */
   let hitT = 0; function bump(g) { if (hitT > 0) return; hitT = .8; dir.shake = .05; hooks.cue(g.k === 'J' ? 'E' : 'C'); walk.sfx({ noise: 1, f: 420, to: 160, d: .16, v: .08 }); }
   const growl = v => walk.sfx({ f: 105, to: 66, d: .9, v, type: 'sawtooth', vib: 15 });
   function set(s) { api.stage = s; st = 0; }

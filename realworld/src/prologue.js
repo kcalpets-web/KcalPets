@@ -58,6 +58,7 @@ if (t < 4.6) dir.shot('wide', momP(-3.6 + t * .05, 1.6, 2.0 - t * .03), momP(4, 
     if (stage === 'chase') { const v = hyp(p.vx, p.vz); if (v > .6) { const e = 1 - Math.exp(-dt * 1.5); ax += (p.vx / v - ax) * e; az += (p.vz / v - az) * e; } const l = hyp(ax, az) || 1, a = ax / l, b = az / l, P = dir.ground(p.x + a * 2.0 - b * .5, p.z + b * 2.0 + a * .5, .42); dir.shot('front', dir.clear(P, [p.x, 0, p.z]), [p.x - a * .7, h + .30, p.z - b * .7], dt, { k: 5 }); return; } // นำหน้าเรด เห็นทุกตัวไล่มาข้างหลัง
     if (stage === 'rest') { const f = p.face, a = Math.sin(f + 2.5), b = Math.cos(f + 2.5); if (!restP) restP = [p.x, p.z]; dir.shot('rest', dir.ground(restP[0] + a * (2.3 + t * .05), restP[1] + b * (2.3 + t * .05), .34 + t * .03), [restP[0], height(...restP) + .20, restP[1]], dt, { k: 8 }); } }
   let restP = null;
+  api.reach = () => !!it && rel(it) < 2.4; /* ใกล้พอจะตะครุบ */
   api.label = () => st.on ? st.label() : near === 'mom' ? 'คลอเคลีย' : '';
   api.tick = dt => { t += dt; const seen = kids.filter(k => k.on); fly.material.uniforms.uL.value = .25 + 1.1 * sky.now.s.env;
     // แม่กับพ่อ: มองลูกตลอด แม่ก้มเลียหัวตอนเข้าไปคลอเคลีย
