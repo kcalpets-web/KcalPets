@@ -97,16 +97,16 @@ export function makeStorm({ scene, walk, sky, time, me, acts, A, post, props, no
   function pup() { const k = A.pup; if (!k.on || k.st !== 'home') return; k.liesDown = false; k.go(HOME.x + 24, HOME.z - 16, 2.4); k.lookAt = null; if (k.x > HOME.x + 20) k.show(false); }
   function running(dt) { kids.forEach((k, i) => sib(k, i, dt)); pup(dt); const m = A.mom; m.lookAt = A.dad.lookAt = me3; m.stay(); m.turnTo = Math.atan2(-(p.x - m.x), -(p.z - m.z)); if ((bark -= dt) < 0) { bark = 1.6 + R() * 1.4; cry(m, 0, .10); m.nod = -.3; setTimeout(() => { m.nod = 0; }, 240); }
     sky.shelter = zone === EYES; u.uI.value = zone >= IN ? 1 : 0; zt += dt; thud *= Math.exp(-dt * 3); const h = Math.max(height(p.x, p.z), floorAt(p.x, p.z, p.y + .1)), u1 = along(p.x), hb = Math.sin(p.bob) * .02;
-    if (zone === LEAD) { // กล้องต่ำนำหน้า เรดวิ่งเข้าหา ฟ้ามืดไล่หลัง → เปิดกว้างเห็นแม่น้ำกับขอน → ปากโพรง
+    if (zone === LEAD) { // กล้องตามหลังเรด เห็นแม่น้ำ ขอนไม้ และแม่ที่ฝั่งโน้นอยู่ข้างหน้าตลอด
       const d = rail(GATE[0], GATE[1], 1), a = [walk.rail.x, walk.rail.z], l = hyp(...a) || 1; a[0] /= l; a[1] /= l;
-      if (d > 10) look('lead', G1(p.x + a[0] * 2.35 - a[1] * .6, p.z + a[1] * 2.35 + a[0] * .6, .36), [p.x - a[0] * .5, h + .36, p.z - a[1] * .5], dt, 5); else if (d > 2.9) {  look('wide2', G1(p.x + 2.5, p.z + 1.7, 1.35), [p.x - 3.4, 1.0, p.z - 2.5], dt, 4); } else gate(dt); if (d < .22) set(WAITIN); }
-    else if (zone === WAITIN) { walk.rail = { x: 0, z: 0 }; p.vx *= .8; p.vz *= .8; p.face += wrap(Math.PI / 2 - p.face) * (1 - Math.exp(-dt * 6)); gate(dt); if ((clearIn() ? 'มุด' : '') !== lab) { acts();  } }
+      behind(a, dt); if (d < .22) set(WAITIN); }
+    else if (zone === WAITIN) { walk.rail = { x: 0, z: 0 }; p.vx *= .8; p.vz *= .8; p.face += wrap(Math.PI / 2 - p.face) * (1 - Math.exp(-dt * 6)); behind([-1, 0], dt); if ((clearIn() ? 'มุด' : '') !== lab) { acts();  } }
     else if (zone === IN) { walk.dash = { x: hx * .8, z: 0 }; p.z += (Z - p.z) * (1 - Math.exp(-dt * 8)); const q = axis(-1.95 + zt * .4); look('in', [q[0], E0[1] + .46, q[1]], [X1 - 5, E0[1] + .16, Z], dt, 6, 1 + zt * .12); if (u1 > .4) { walk.dash = null; set(EYES); } }
     else if (zone === EYES) { rail(p.x - 1, Z); p.z += (Z - p.z) * (1 - Math.exp(-dt * 8)); const sw = Math.cos(p.bob * .5) * .012; look('eyes', [p.x - .10, h + .30 + hb, Z + sw], [p.x - 2.6, h + .24 - S0 * 2.5 + hb * .5, Z + sw * 5], dt, 60, 1, true);
       if (!cracked && p.x < CRK) { cracked = true; p.vx = 0; waveIn(1.0); set(CRACK); } if (p.x < -.5) snap(1); if (p.x < -1.9) snap(2); if (p.x < END) { uR = p.x - CX; walk.lock = true; walk.rail = null; p.vx = p.vz = 0; waveIn(B); go('tear'); } }
     else { walk.rail = null; p.vx = p.vz = 0; shake(zt - 1.0); if (zt >= 1.0 && zt - dt < 1.0) { snap(0); dir.shake = .1; } look('crack', [-8.6, 1.75, Z - 2.9], [-5.3, 1.0, Z - .75], dt, 3, 1.15); if (zt > 2.6) set(EYES); } }
   // ปากโพรง: มองจากข้างโพรงกลับไปหาเรดที่วิ่งมา
-  const gate = dt => look('gate', G1(X1 + .5, Z + 2.7, .62), [X1 + .55, 1.62, Z], dt, 3);
+  const bd = [-1, 0], behind = (a, dt) => { const e = 1 - Math.exp(-dt * 2.4); bd[0] += (a[0] - bd[0]) * e; bd[1] += (a[1] - bd[1]) * e; const l = hyp(...bd) || 1, x = bd[0] / l, z = bd[1] / l, h = p.y; look('lead', dir.clear(G1(p.x - x * 2.1 - z * .25, p.z - z * 2.1 + x * .25, .85), [p.x, 0, p.z]), [p.x + x * 2, h + .42, p.z + z * 2], dt, 5); };
   let thud = 0, cracked = false; const B = 1.7; // B = วินาทีที่เส้นสุดท้ายขาด
   // ปลายขอนฝั่งรากถูกน้ำดันออกไปทีละนิด (หมุนรอบปลายฝั่งบ้าน)
   const swing = (a, lift = 0) => { const e = X1 - CX; log.rotation.y = a; log.position.set(X1 - Math.cos(a) * e, AY + lift, Z + Math.sin(a) * e); lay(); }, shake = q => swing(q > 0 ? .006 * Math.min(1, q * 5) + .008 * Math.sin(q * 17) * Math.exp(-q * 3) : 0);
