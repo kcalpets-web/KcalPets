@@ -58,7 +58,7 @@ export function play({ camera, renderer, post, time, solid, cull, shadow, stream
   // ผาชันปีนไม่ได้: ตัดส่วนที่พุ่งเข้าผาออก ไถลไปตามแนวผาแทน
   function climb(x, z) { if (z > -285 && lane(x, z) < -.8) return [x, z]; if (z > -285 && lane(x, z) > 40) return [x, z]; const wall = (x, z) => { const g = floorAt(x, z, p.y); return g > p.y + .02 && !deckAt(x, z, g) && steep(x, z) > 1.3; }; if (!wall(x, z)) return [x, z]; let nx = height(x + .4, z) - height(x - .4, z), nz = height(x, z + .4) - height(x, z - .4); const l = Math.hypot(nx, nz) || 1, d = ((x - p.x) * nx + (z - p.z) * nz) / l; if (d > 0) { x -= nx / l * d; z -= nz / l * d; } return wall(x, z) ? [p.x, p.z] : [x, z]; }
   // กระแสน้ำในหุบ แรงสุดตรงช่องแคบ
-  const current = z => z > -300 || z < FALLS.z + 9 ? 0 : (.42 + .42 * Math.exp(-(((z - FALLS.pinch) / 9) ** 2))) * Math.min(1, (-300 - z) / 30) * api.flow;
+  const current = z => z < -146 && z > -163 ? .16 : z > -300 || z < FALLS.z + 9 ? 0 : (.42 + .42 * Math.exp(-(((z - FALLS.pinch) / 9) ** 2))) * Math.min(1, (-300 - z) / 30) * api.flow;
   // กล้องล็อกมุม: ทิศนิ้วอิงกล้อง แต่ถ้ากล้องเพิ่งตัดมุม ให้วิ่งทิศเดิมต่อจนกว่าผู้เล่นจะเปลี่ยนทิศหรือปล่อยนิ้ว
   let eye0 = null, keep = null, held = false, a0 = 0; function aim(f, s) { const E = api.eye, w = a => Math.atan2(Math.sin(a), Math.cos(a)), was = eye0 ?? p.yaw, a = Math.atan2(s, f), on = Math.hypot(f, s) > .25, h0 = held, a1 = a0; held = on; a0 = a; if (E === null && eye0 === null) return p.yaw; const now = E ?? p.yaw; eye0 = E; if (on && h0 && !keep && Math.abs(w(now - was)) > .6) keep = { y: was, a: a1 }; if (keep && (!on || Math.abs(w(a - keep.a)) > .6)) keep = null; return keep ? keep.y : now; }
   function move(dt) {

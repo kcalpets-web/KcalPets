@@ -4,7 +4,7 @@
 import { rimX } from './world.js';
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // ลานกว้าง: [ช่วงของเรื่อง, x, z, รัศมี]
-export const OPEN = [[0, 3.2, 7, 4], [1, 7, -27, 3.5], [2, 22.9, -61.2, 3], [2, 6, -90.5, 4], [3, 20.5, -101.5, 5], [3, 26, -116, 5], [7, 4, -164, 6], [9, rimX(-1, -392) - 3.5, -392, 7]];
+export const OPEN = [[0, 3.2, 7, 4], [1, 7, -27, 3.5], [2, 22.9, -61.2, 3], [2, 6, -90.5, 4], [3, 20.5, -101.5, 5], [3, 26, -116, 5], [4, 1, -154, 6], [4, 35, -191, 5], [5, 25, 180, 40], [6, 25, 180, 40], [9, rimX(-1, -392) - 3.5, -392, 7]];
 export function makeGuide({ me, walk, solid }) {
   const p = walk.p, api = { idle: 0, hints: 0 }; let next = 6, stuck = 0;
   const clear = q => { const l = Math.hypot(q[0] - p.x, q[1] - p.z), n = Math.ceil(l / .4); for (let i = 1; i <= n; i++) { const x = p.x + (q[0] - p.x) * i / n, z = p.z + (q[1] - p.z) * i / n; if (solid.near(x, z, o => Math.hypot(o[0] - x, o[1] - z) < o[2] * (o[3] ? .8 : 1) + .15)) return false; } return true; };
