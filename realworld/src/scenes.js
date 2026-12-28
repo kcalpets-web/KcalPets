@@ -7,6 +7,7 @@ import { makeHollow } from './hollow.js';
 import { rockTop, rockAt } from './bump.js';
 import { makeNight, crossing } from './night.js';
 import { makeHome } from './home.js';
+import { makeTrick } from './trick.js';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { v = cl((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, hyp = Math.hypot;
 export const FORK = [12.4, -33]; // กลางทางแยกกลิ่น
 const H = JAM, IN = H.z0 + .55, OUT = H.z1 - .55, TOP = STAIR.length - 1, EVERY = 8.5, WARN = 2.4;
@@ -14,26 +15,27 @@ export const TOPS = STAIR.map(([x, z]) => [x, z]); // จุดยืนบน�
 // จุดที่ราบสุดใกล้กลางก้อน: [x, z, สูง]
 function flat(x, z, R, pad) { const top = (a, b) => rockTop(a, b); let best = [x, z, top(x, z)], B = 1e9; for (let i = 0; i < 90; i++) { const a = i * 2.4, d = R * Math.sqrt(i / 90), X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, y = top(X, Z); let c = d * .25; for (let k = 0; k < 8; k++) { const q = k * .785, h = top(X + Math.cos(q) * pad, Z + Math.sin(q) * pad); c += Math.min(2, Math.abs(h - y)) * (h < y ? 1 : 1.5); } if (c < B) { B = c; best = [X, Z, y]; } } return best; }
 export function stairs() { const T = STAIR.map(([x, z], i) => { const big = i === STAIR.length - 1; return flat(x, z, big ? .9 : i === LEDGE ? .5 : .3, big ? .6 : i === LEDGE ? .4 : .16); }); T.forEach((q, i) => { TOPS[i] = q; }); return T; }
+export const knee = (...a) => flat(...a);
 export const stones = () => crossing(flat);
 export function makeScenes({ me, walk, post, solid, camera, scene, sky, group, bark, hooks }) {
-  const dir = makeDirector({ me, walk, post, solid, camera }), shot0 = dir.shot, p = walk.p, api = { get on() { return !!k || NT.on || HM.on; }, get name() { return dir.name; }, get kind() { return k || NT.kind || HM.kind; }, get deep() { return NT.deep; }, get hungry() { return NT.hungry; }, get quiet() { return NT.quiet || HM.quiet || k === 'den' || k === 'rest' && t < 1.8 || k === 'in' || k === 'eyes' || k === 'fear'; }, lo: false, no: false, get low() { return api.lo || NT.low || HM.low; }, set low(v) { api.lo = v; }, get nose() { return api.no || NT.nose || HM.nose; }, get full() { return HM.full; }, set nose(v) { api.no = v; }, get safe() { return safe; }, get T() { return T; } };
+  const dir = makeDirector({ me, walk, post, solid, camera }), shot0 = dir.shot, p = walk.p, api = { get on() { return !!k || NT.on || HM.on || TK.on; }, get name() { return dir.name; }, get kind() { return k || NT.kind || HM.kind || TK.kind; }, get deep() { return NT.deep; }, get hungry() { return NT.hungry; }, get quiet() { return NT.quiet || HM.quiet || TK.quiet || k === 'den' || k === 'rest' && t < 1.8 || k === 'in' || k === 'eyes' || k === 'fear'; }, lo: false, no: false, get low() { return api.lo || NT.low || HM.low || TK.low; }, set low(v) { api.lo = v; }, get nose() { return api.no || NT.nose || HM.nose || TK.nose; }, get full() { return HM.full; }, set nose(v) { api.no = v; }, get safe() { return safe; }, get T() { return T; } };
   let k = '', t = 0, S = null, T = 0, safe = -1, fear = 0, rest = 0, free = 0, V = null, hb = 0, sun = 0;
   dir.shot = (n, pos, at, dt, o) => shot0(n, pos, at, dt, { hold: !o.eye, ...o });
-  const NT = makeNight({ me, walk, camera, sky, dir, hooks }); api.night = NT; const HM = api.home = makeHome({ me, walk, sky, dir, hooks, scene, solid });
+  const NT = makeNight({ me, walk, camera, sky, dir, hooks }); api.night = NT; const HM = api.home = makeHome({ me, walk, sky, dir, hooks, scene, solid }); const TK = api.trick = makeTrick({ me, walk, dir, hooks, solid });
   const above = q => [q[0], Math.max(q[1], rockTop(q[0], q[2]) + .3, rockTop(q[0] + .25, q[2]) + .2, rockTop(q[0] - .25, q[2]) + .2, rockTop(q[0], q[2] + .25) + .2, rockTop(q[0], q[2] - .25) + .2), q[2]]; // กล้องไม่จมในหิน
   const log = makeHollow({ a: [H.x, H.y0, H.z0], b: [H.x, H.y1, H.z1], bark, M: 64, flare: 0 }); group.add(log); DECKS.push({ a: [H.x, H.y0, H.z0], b: [H.x, H.y1, H.z1], w: .42, k: 'hollow' });
   const g = (x, z, h) => height(x, z) + h, go = n => { k = n; t = 0; V = null; }, end = yaw => { k = ''; me.peek = false; dir.end(yaw ?? p.face); };
-  api.stop = () => { NT.stop(); HM.stop(); walk.rail = null; if (sky.shelter) sky.shelter = false; api.low = api.nose = false; if (k === 'bush') walk.speed = 1; if (['den', 'rest', 'look', 'in', 'eyes', 'safe', 'fear'].includes(k)) { walk.lock = false; walk.dash = null; } if (k) end(); safe = -1; fear = 0; };
-  api.reset = () => { peep = me.peek = false; api.stop(); NT.reset(); HM.reset(); been = 0; S = null; T = EVERY; sun = 0; free = 0; };
+  api.stop = () => { NT.stop(); HM.stop(); TK.stop(); walk.rail = null; if (sky.shelter) sky.shelter = false; api.low = api.nose = false; if (k === 'bush') walk.speed = 1; if (['den', 'rest', 'look', 'in', 'eyes', 'safe', 'fear'].includes(k)) { walk.lock = false; walk.dash = null; } if (k) end(); safe = -1; fear = 0; };
+  api.reset = () => { peep = me.peek = false; api.stop(); NT.reset(); HM.reset(); TK.reset(); been = 0; S = null; T = EVERY; sun = 0; free = 0; };
   // ด่านขอนกลวง: กองหินน้ำหลากปิดทาง ผ่านได้ทางเดียวคือมุด
   api.gate = z => k === 'in' || k === 'eyes' || p.z > 30 || p.z < -40 ? z : p.z > (H.z0 + H.z1) / 2 ? Math.max(z, IN) : Math.min(z, OUT);
-  walk.shut = z => S && !api.off ? api.gate(z) : z;
+  walk.shut = (z, x) => S && !api.off ? S.step >= 7 ? TK.gate(x, z) : api.gate(z) : z;
   const mouth = () => !k || k === 'see' ? hyp(p.x - H.x, p.z - IN) < 1.15 && p.z > IN - .1 && S?.step === 1 : false;
   api.label = () => mouth() ? 'มุด' : NT.label() || HM.label();
   api.act = () => { if (!mouth()) return NT.act() || HM.act(); go('in'); walk.lock = true; V = [p.x, p.z]; walk.sfx({ noise: 1, f: 900, to: 400, d: .4, v: .05 }); hooks.acts(); return true; };
   // หินก้อนถัดไปที่ควรกระโจนขึ้น: ช่วยเล็งให้ ไม่ต้องหันตรงเป๊ะ
   const step = () => { if (S?.step !== 1 || p.z < -66 || p.z > -53) return -1; let on = -1; for (let i = 0; i <= TOP; i++) if (hyp(p.x - TOPS[i][0], p.z - TOPS[i][1]) < (i === TOP ? 1.4 : i === LEDGE ? 1.05 : .75) && p.y > TOPS[i][2] - .28) on = i; return on; };
-  api.aim = () => { if (S?.step === 2 && !api.off) return NT.aim(); if (api.off || k === 'rest' && t < 1.8 || S?.step !== 1 || !S.bed0) return null; const on = step(), low = on < 0 && p.z > -66 && p.z < -53 && (was > 0 && p.y < TOPS[was][2] - .3 || jam > 1.5), /* พลาดตกซอกหิน: กระโจนกลับขึ้นก้อนใกล้สุดได้ */ i = low ? TOPS.reduce((b, q, j) => j < TOP && hyp(q[0] - p.x, q[1] - p.z) < hyp(TOPS[b][0] - p.x, TOPS[b][1] - p.z) ? j : b, 0) : on + 1; if (i > TOP) return null; const [x, z, y] = TOPS[i], dx = x - p.x, dz = z - p.z, l = hyp(dx, dz), f = p.face ?? p.yaw; if (l > 2.5 || y - p.y > (low ? 2.6 : .8) || y - p.y < (i && step() >= 0 ? -.7 : .12)) return null; if (!low && (-Math.sin(f) * dx - Math.cos(f) * dz) / l < .1) return null; const e = i === TOP ? Math.min(l, Math.max(.7, l - .5)) : l, X = dx / l, Z = dz / l; return { X, Z, e, y1: i === TOP ? rockTop(p.x + X * e, p.z + Z * e) : y, o: rockAt(p.x + X * e, p.z + Z * e) }; };
+  api.aim = () => { if (S?.step === 8 && !api.off) return TK.aim(); if (S?.step === 2 && !api.off) return NT.aim(); if (api.off || k === 'rest' && t < 1.8 || S?.step !== 1 || !S.bed0) return null; const on = step(), low = on < 0 && p.z > -66 && p.z < -53 && (was > 0 && p.y < TOPS[was][2] - .3 || jam > 1.5), /* พลาดตกซอกหิน: กระโจนกลับขึ้นก้อนใกล้สุดได้ */ i = low ? TOPS.reduce((b, q, j) => j < TOP && hyp(q[0] - p.x, q[1] - p.z) < hyp(TOPS[b][0] - p.x, TOPS[b][1] - p.z) ? j : b, 0) : on + 1; if (i > TOP) return null; const [x, z, y] = TOPS[i], dx = x - p.x, dz = z - p.z, l = hyp(dx, dz), f = p.face ?? p.yaw; if (l > 2.5 || y - p.y > (low ? 2.6 : .8) || y - p.y < (i && step() >= 0 ? -.7 : .12)) return null; if (!low && (-Math.sin(f) * dx - Math.cos(f) * dz) / l < .1) return null; const e = i === TOP ? Math.min(l, Math.max(.7, l - .5)) : l, X = dx / l, Z = dz / l; return { X, Z, e, y1: i === TOP ? rockTop(p.x + X * e, p.z + Z * e) : y, o: rockAt(p.x + X * e, p.z + Z * e) }; };
   let was = -1, jam = 0, jx = 0, jz = 0; // ก้อนล่าสุดที่ยืน
   api.next = () => S?.step === 2 ? NT.next() : TOPS[Math.min(TOP, step() + 1)];
   const thunder = v => { sky.flash(.5 + v * .6); setTimeout(() => { walk.sfx({ noise: 1, f: 150, mid: 90, to: 45, d: 3.2, v: .28 * v + .06, q: .5, p: Math.random() - .5 }); if (v > .7) walk.sfx({ noise: 1, f: 900, to: 120, d: .5, v: .09, q: .4 }); }, (1.05 - v) * 1200); };
@@ -80,5 +82,5 @@ export function makeScenes({ me, walk, post, solid, camera, scene, sky, group, b
     if (k === 'safe') { end(p.face); if (sun) { S.brave = 1; hooks.save(); } } }
   let duck = 0, been = 0; const clearUp = () => { sky.set('noon', 0, false, 7); walk.sfx({ f: 2600, mid: 3400, to: 2900, d: .3, v: .02, type: 'triangle', p: .4 }); };
   // ok = ไม่มีคัตซีน/อันตราย · คืน true เมื่อฉากถือกล้องอยู่
-  api.tick = (dt, s, ok) => { S = s; free -= dt; if (!ok || api.off) { if (k) api.stop(); return false; } if (s.step === 1) { if (p.z > -28 || peep || ['see', 'in', 'eyes'].includes(k)) hollow(dt); else if (p.z > -45) fork(dt); else climb(dt); } else if (s.step === 2 && !s.brave) rain(dt); else { if (k) api.stop(); return s.step > 3 ? HM.tick(dt, s) : NT.tick(dt, s); } return !!k; };
+  api.tick = (dt, s, ok) => { S = s; free -= dt; if (!ok || api.off) { if (k) api.stop(); return false; } if (s.step === 1) { if (p.z > -28 || peep || ['see', 'in', 'eyes'].includes(k)) hollow(dt); else if (p.z > -45) fork(dt); else climb(dt); } else if (s.step === 2 && !s.brave) rain(dt); else { if (k) api.stop(); return s.step > 3 ? HM.tick(dt, s) || TK.tick(dt, s) : NT.tick(dt, s); } return !!k; };
   api.camera = dir; return api; }
