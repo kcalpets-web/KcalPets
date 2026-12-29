@@ -36,13 +36,18 @@
 `js/story.js` คัตซีนเปิด · `js/battle-ui.js` หน้าจอต่อสู้ อัพค่าพลัง เลือกสาย · `js/data.js` ตัวเลข ของ มอนสเตอร์ตามเขต · `js/island.js` หมุด ถนน ทรงเกาะ เขต (มาจากภาพที่ผู้ออกแบบวาด) · `js/rules.js` กติกา (ไม่มีหน้าจอ) · `js/art.js` ภาพ SVG · `js/party.js` กติกา 4 คน + บอท · `js/party-ui.js` หน้าจอ 4 คน (เซฟ `pinquest_party_v1`) + บูตเกม · `js/ui.js` หน้าจอ เซฟ `pinquest_v1` (`v:3` เซฟก่อน 0.8 ใช้ไม่ได้ ต้องสร้างตัวใหม่)
 ภาพพื้นเกาะ `img/isle-*.webp` อบจาก `tools/island-art.js` ห้ามแก้ตรงๆ: แก้แล้วรัน `NODE_PATH=$(npm root -g) node tools/bake.js`
 
+## แผนที่ 3D ไลท์ทาวน์ (v0.9 · โหมดทดลอง แยกเซฟ `pinquest_3d_v1`)
+- ผู้ออกแบบอยากได้แผนที่ใหญ่ขึ้น 2–3 เท่า แบบกระดานมองเฉียงเห็นไกล หมุดเป็นแผ่นใหญ่ เมืองเป็นจุดเด่น (ส่งภาพเกมอื่นเป็นแนวทาง ห้ามลอก) · โทนกลางคืน · ทำไลท์ทาวน์ให้ลองก่อน ถูกใจแล้วค่อยขยายทั้งเอิร์ทแลน
+- `js/world3d.js` ตัววาด (three.js r160 ใน `lib/` โหลดเฉพาะตอนเข้าโหมด) ต่อกับ `ui.js` ผ่าน `MAP.d3` และ `W3.*` · กล้องหันหาปราสาทเอง เบี่ยงมุมเมื่อมีอาคารบัง (`OC`) · ต้นไม้กับบ้านที่บังตัวละครหดหลบ
+- ฉากสร้างจาก `tools/town3d/lt3.py` (หมุด `P` เส้นทาง `E`) → `python lt3.py <โฟลเดอร์> 36 2048` (~7 นาที) → `python3 pack3.py <โฟลเดอร์>` ได้ `js/lt3-data.js` + `img/lt3/` · samples 0 + `SHOT=x,y,z,ก้ม,หัน` = ดูผังเร็ว
+
 ## ทดสอบ
 ```bash
 NODE_PATH=$(npm root -g) node tools/smoke-story.js [โฟลเดอร์ภาพ]   # แตะดูคัตซีนจนจบ (ต้องมีภาพ img/story)
-node tools/sim.js [earth]                            # กติกา + สมดุล เล่นคนเดียว
+node tools/sim.js [earth|lt3]                            # กติกา + สมดุล เล่นคนเดียว
 node tools/sim-duel.js                             # 4 อาชีพดวลกันเอง ดูสมดุลต่อเลเวล
 node tools/sim-party.js                             # สมดุล 4 คน ทุกโหมด
 NODE_PATH=$(npm root -g) node tools/smoke-party.js [โฟลเดอร์ภาพ]   # กดเล่น 4 คนจนจบ
-NODE_PATH=$(npm root -g) node tools/smoke.js [โฟลเดอร์ภาพ] [earth]   # กดเล่นจริงจนจบด่าน 3 ขนาดจอ
+NODE_PATH=$(npm root -g) node tools/smoke.js [โฟลเดอร์ภาพ] [earth|3d]   # กดเล่นจริงจนจบด่าน 3 ขนาดจอ
 ```
 ก่อนขึ้นเว็บจริง (main): `sw.js` ที่รากต้องข้าม path `/pinquest` ก่อน ไม่งั้นหน้าเกมนี้จะไปทับแคชออฟไลน์ของ Luthonia (เป็นไฟล์ของ Luthonia ให้ถามผู้ออกแบบก่อน)

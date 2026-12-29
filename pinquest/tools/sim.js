@@ -1,7 +1,7 @@
 // node tools/sim.js — บอทเล่นทั้งด่านหลายรอบ แล้วรายงานสมดุล
 const fs=require('fs'),p=require('path'),vm=require('vm');
-vm.runInThisContext(['data','island','earth','maps','rules'].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
-;useMap(process.argv[2]||'isle');globalThis.G={MAP,START,BOSS,PINS,NEAR,ZONE_MON,MON,CLASSES,SK,STAT,RANK,newGame,maxHp,statOf,spend,choosePath,startFight,playAct,winFight,loseFight,dig,canDig,reach,rollItem,buyItem,pick,rnd,botPrep,botVsMon,resolve,blow,fighter,monStat,equip,needXp}`);
+vm.runInThisContext(['data','island','earth','maps','rules',...(process.argv[2]==='lt3'?['lt3-data','world3d']:[])].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
+;if(process.argv[2]==='lt3')lt3Map();useMap(process.argv[2]||'isle');globalThis.G={MAP,START,BOSS,PINS,NEAR,ZONE_MON,MON,CLASSES,SK,STAT,RANK,newGame,maxHp,statOf,spend,choosePath,startFight,playAct,winFight,loseFight,dig,canDig,reach,rollItem,buyItem,pick,rnd,botPrep,botVsMon,resolve,blow,fighter,monStat,equip,needXp}`);
 const A=require('assert');function D0(){const s=new Set([G.START]),q=[G.START];while(q.length)for(const n of G.NEAR[q.pop()])if(!s.has(n)){s.add(n);q.push(n)}return s.size===G.PINS.length}
 A(D0());
 // กติกา: แต้มอัพตรงตามที่ผู้ออกแบบกำหนด · กันถูกแบบเบากว่ากันผิดแบบ · สวนกลับ · สกิลรอ 3 ครั้ง · สายเปลี่ยนไม่ได้

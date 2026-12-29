@@ -11,4 +11,4 @@ let MAP,START,BOSS,ROADS,PINS,NEAR,DIST;
 function useMap(k){if(MAP===MAPS[k])return;MAP=MAPS[k];({start:START,boss:BOSS,roads:ROADS,pins:PINS}=MAP);
  NEAR=PINS.map(()=>[]);for(const[a,b]of ROADS){NEAR[a].push(b);NEAR[b].push(a)}
  DIST=PINS.map(()=>99);DIST[BOSS]=0;const q=[BOSS];while(q.length){const x=q.shift();for(const y of NEAR[x])if(DIST[y]===99){DIST[y]=DIST[x]+1;q.push(y)}}
- if(typeof document!=='undefined')drawMap()}
+ if(typeof document!=='undefined'){drawMap();if(W3.show)W3.show(!!MAP.d3)}}
