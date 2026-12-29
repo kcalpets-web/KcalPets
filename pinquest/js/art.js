@@ -40,15 +40,14 @@ const WEAR={
 const TINT={c:['#d9b98a','#a5673a'],r:['#cfe2f5','#1f6fd6'],l:['#ffd84a','#e8324f']};
 const HOLD={
  sword:([a,b],l)=>P('M-9-14L-10-82 0-98 10-82 9-14Z',a)+L('M0-24V-76',b,4)+P('M-22-16H22V-6H-22Z',b)+P('M-5-6H5V16H-5Z',K)+(l?P('M-10-60Q-26-74-14-92-14-80-8-80ZM10-44Q28-56 18-76 16-64 10-62Z','#ff7a2e','stroke-width="3"'):''),
- bow:([a,b])=>L('M-4-62L-4 62','#fff',3)+L('M-4-64C38-40 38 40-4 64',K,16)+L('M-4-64C38-40 38 40-4 64',b,7)+L('M-34 0H34',K,6)+P('M-34-9L-52 0-34 9Z',a,'stroke-width="4"'),
+ dagger:([a,b],l)=>P('M-8-12L-9-46 0-62 9-46 8-12Z',a)+L('M0-20V-44',b,3)+P('M-16-15Q0-6 16-15V-5Q0 3-16-5Z',b)+P('M-5-4H5V16H-5Z',K)+(l?E(0,-10,5,5,'#fff','stroke="#2a1f3d" stroke-width="3"'):''),
  staff:([a,b])=>L('M0 78V-54',K,15)+L('M0 78V-54','#8a5a34',6)+P('M-20-58Q-22-86 0-84 22-86 20-58L0-46Z',b)+E(0,-72,12,12,a),
  shield:([a,b])=>P('M-32-34Q0-46 32-34 36 20 0 44-36 20-32-34Z',b)+P('M-19-22Q0-30 19-22 22 12 0 28-22 12-19-22Z',a),
  ward:([a,b])=>`<circle r="42" fill="${b}" opacity=".35"/>`+`<g fill="none" stroke="${K}" stroke-width="10"><circle r="38"/></g><circle r="38" fill="none" stroke="${a}" stroke-width="4"/>`+P('M0-26L7-8 26-6 12 7 16 26 0 16-16 26-12 7-26-6-7-8Z',a,'stroke-width="4"')};
 const hold=id=>{const it=ITEMS[id];return it&&it.art?HOLD[it.art](TINT[it.rar],it.rar==='l'):''};
 function hero(S,a=S.showA,d=S.showD){const k=S.look,w=S.wear||{},g=i=>i?WEAR[i]():'',hands=`fill="${SKIN[k.h]}" ${o}`;
  return `<svg viewBox="-34 -24 268 280" class="chr" aria-hidden="true">${LEGA[k.l]()}${g(w.leg)}${BODYA[k.b]()}${g(w.top)}${HEAD[k.h]()}${g(w.hat)}<g class="wpn" transform="translate(38 160)"><g transform="rotate(-14)">${hold(a)}</g><circle r="12" ${hands}/></g><g class="shd" transform="translate(164 160)"><circle r="12" ${hands}/>${hold(d)}</g></svg>`}
-function icon(id){const it=ITEMS[id];if(!it)return'';if(id.startsWith('fist'))return `<svg viewBox="0 0 100 100" class="ic">${P('M22 44Q22 26 36 28 40 18 50 24 60 18 66 28 80 28 78 48V66Q74 86 50 86 24 86 22 64Z','#f6b98d')+L('M36 30V48M50 28V48M65 30V48M24 58Q44 50 54 62',K,4)}</svg>`;
- if(it.art){const v={sword:'-54 -104 108 126',bow:'-70 -72 140 144',staff:'-86 -92 172 176',shield:'-52 -52 104 104',ward:'-52 -52 104 104'}[it.art];return `<svg viewBox="${v}" class="ic"><g transform="${it.art==='sword'?'translate(-14 -6) rotate(18)':''}">${hold(id)}</g></svg>`}
+function icon(id){const it=ITEMS[id];if(!it)return'';if(it.art){const v={sword:'-54 -104 108 126',dagger:'-40 -70 80 92',staff:'-86 -92 172 176',shield:'-52 -52 104 104',ward:'-52 -52 104 104'}[it.art];return `<svg viewBox="${v}" class="ic"><g transform="${it.art==='sword'||it.art==='dagger'?'translate(-14 -6) rotate(18)':''}">${hold(id)}</g></svg>`}
  return `<svg viewBox="${{hat:'20 -16 160 84',top:'22 88 156 110',leg:id==='leg1'?'38 200 124 56':'14 182 172 74'}[it.kind]}" class="ic">${WEAR[id]()}</svg>`}
 const tusk=P('M78 92L74 74 88 88Z','#fff','stroke-width="4"');
 const FOE={

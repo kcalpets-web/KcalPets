@@ -9,7 +9,7 @@ def noise(c):
     return (o-o.min())/(o.max()-o.min())
 y,x=np.mgrid[0:GH,0:GW];e=np.minimum(np.minimum(x,GW-x)/GW,np.minimum(y,GH-y)/GW)
 fog=np.clip(1-e/.05,0,1)**1.3*np.clip(noise(5)*1.6+.1,0,1)*.95+np.clip(noise(7)-.6,0,1)*.55
-FG=Image.fromarray((np.clip(fog,0,1)*255).astype('uint8'));base=Image.new('RGB',(8*172,12*172));done=0
+FG=Image.fromarray((np.clip(fog,0,1)*255).astype('uint8'));BF=O+'/base.webp';base=Image.open(BF).convert('RGB').resize((8*172,12*172)) if os.path.exists(BF) else Image.new('RGB',(8*172,12*172));done=0
 for r in range(12):
     for c in range(8):
         f=f'{D}/{r}-{c}.png'

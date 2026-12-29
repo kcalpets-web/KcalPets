@@ -1,7 +1,6 @@
-// โหมดเนื้อเรื่อง (โลก Final War) · คัตซีนเปิด + เลือกผู้กล้า 1 ใน 4
+// โหมดเนื้อเรื่อง (โลก Final War) · คัตซีนเปิด แล้วสร้างตัวละครของตัวเอง
 // ข้อความทุกบรรทัดมาจากที่ผู้ออกแบบเล่า ห้ามแต่งเพิ่มเอง · ภาพ img/story/N.webp มาจากหนังสือของผู้ออกแบบ (ไม่อยู่ใน git)
 // ฉาก: im ภาพ [เลข, จุดกึ่งกลางแนวนอน %, ชื่อ, แนวตั้ง %] · fx เอฟเฟกต์ · pl ชื่อสถานที่ · t คำบรรยาย · s เสียง
-const SKEY='pinquest_story_v1';
 const INTRO=[
  {im:[[1,62]],fx:'slow',pl:'ไลท์ทาวน์ แห่งเมิร์จแลน',t:'ไนท์คิงบุกมาถึงแล้ว',s:'low'},
  {im:[[2,47,'เทอรีฟาย'],[3,46,'ดูม',6],[4,50,'แฟนท่อม',22],[5,50,'เรวานอร์',46],[6,50,'ไนท์แมร์',56]],fx:'five',t:'พร้อมอัศวินปีศาจทั้งห้า',s:'five'},
@@ -11,9 +10,7 @@ const INTRO=[
  {im:[[8,72]],fx:'spell',t:'แอมแบสใช้เวทมนตร์ต้องห้าม ส่งอาร์เดี่ยนกลับไปยังเอิร์ทแลน บ้านเกิดของเขา',s:'spell'},
  {im:[[7,50,'คิงดูเรี่ยนที่หนึ่ง']],fx:'sun',pl:'เอิร์ทแลน',t:'อาร์เดี่ยนลบความขัดแย้งของอาณาจักรทั้งเจ็ด รวมแผ่นดินเป็นหนึ่งเดียว และขึ้นครองราชย์',s:'win'},
  {gate:1,fx:'slow',pl:'ใต้ปราสาทไลท์ทาวน์ แห่งเอิร์ทแลน',t:'ที่นี่มีประตูบานหนึ่ง เชื่อมไปยังเมิร์จแลน',s:'low'}];
-const HERO4=[{k:'ardiany',h:3,n:'อาร์เดียนี่',im:9,f:47},{k:'devian',h:4,n:'เดเวี่ยน',im:10,f:54},{k:'cynthia',h:5,n:'ซินเทียร่า',im:11,f:50},{k:'reno',h:6,n:'เรโน่',im:12,f:48}];
 let cut=-1,cutT=0;
-const loadStory=()=>{try{return JSON.parse(localStorage.getItem(SKEY))}catch{return null}};
 // กันชื่อเฉพาะโดนตัดกลางคำ
 const keep=t=>t.replace(/มงกุฎแห่งราชา|แอมแบส|เมิร์จแลน|เอิร์ทแลน|อาร์เดี่ยน|เวทมนตร์ต้องห้าม|อาณาจักรทั้งเจ็ด|เก่งกาจที่สุด|กลับไปยัง|ราชาแห่งโลก/g,'<span>$&</span>');
 const simg=(n,f,y=50)=>`<img src="img/story/${n}.webp" alt="" draggable="false" style="object-position:${f}% ${y}%" onerror="this.remove()">`;
@@ -29,13 +26,9 @@ const gateSVG=()=>`<svg class="gate" viewBox="0 0 400 400" preserveAspectRatio="
 function shotHTML(q){const pic=q.gate?gateSVG():q.im.map(([n,f,nm,y],i)=>`<div class="fr f${i}">${simg(n,f,y)}${nm&&q.im.length>1?`<b>${nm}</b>`:''}</div>`).join('');
  return `<div class="art ${q.fx}">${pic}${q.fx==='spell'?'<i class="orb"></i>':''}${q.fx==='war'?'<i class="flash"></i>':''}</div>`}
 function scene2(){const q=INTRO[cut],nm=!q.gate&&q.im.length===1&&q.im[0][2];
- $('scr').innerHTML=`<div class="cut ${q.fx}s"><button class="tap" data-a="snext" aria-label="ไปต่อ"></button>${shotHTML(q)}<div class="cap">${q.pl?`<small>${q.pl}</small>`:''}${nm?`<h2>${nm}</h2>`:''}<p>${keep(q.t)}</p></div><div class="cdots">${INTRO.map((_,i)=>`<i class="${i<=cut?'on':''}"></i>`).join('')}</div><span class="next">แตะเพื่อไปต่อ</span><button class="skip" data-a="spick">ข้าม</button></div>`;
+ $('scr').innerHTML=`<div class="cut ${q.fx}s"><button class="tap" data-a="snext" aria-label="ไปต่อ"></button>${shotHTML(q)}<div class="cap">${q.pl?`<small>${q.pl}</small>`:''}${nm?`<h2>${nm}</h2>`:''}<p>${keep(q.t)}</p></div><div class="cdots">${INTRO.map((_,i)=>`<i class="${i<=cut?'on':''}"></i>`).join('')}</div><span class="next">แตะเพื่อไปต่อ</span><button class="skip" data-a="smake">ข้าม</button></div>`;
  cutT=Date.now();SND[q.s]();const nx=INTRO[cut+1];if(nx&&nx.im)nx.im.forEach(i=>{new Image().src=`img/story/${i[0]}.webp`})}
-function spick(){cut=-1;$('hud').innerHTML=$('modal').innerHTML='';const s=loadStory();$('scr').innerHTML=`<div class="cut pick"><div class="ptop"><h2>เลือกผู้กล้าของคุณ</h2></div><div class="four">${HERO4.map(h=>`<button data-a="shero" data-k="${h.k}" class="${s&&s.hero===h.k?'on':''}">${simg(h.im,h.f)}<b>${h.n}</b></button>`).join('')}</div><button class="plain" data-a="title">กลับหน้าแรก</button></div>`}
-// หน้าผู้กล้า: เลือกอาชีพแล้วเริ่มที่ประตูเมืองไลท์ทาวน์บนแผนที่เอิร์ทแลน
-let sh=null;const heroLook=h=>({h:h.h,b:h.h,l:0});
-function shero(k,snd=true){const h=HERO4.find(x=>x.k===k);if(!h)return spick();sh=h;try{localStorage.setItem(SKEY,JSON.stringify({v:1,hero:k}))}catch{}if(snd)beep(330,.6,'triangle',660);
- $('scr').innerHTML=`<div class="cut"><div class="art slow"><div class="fr">${simg(h.im,h.f)}</div></div><div class="hpick"><div class="hd">${hero({look:heroLook(h),wear:{}},CLASSES[cls].start,'shield1')}<h2>${h.n}</h2></div><div class="cls">${Object.entries(CLASSES).map(([c,x])=>`<button class="${cls===c?'on':''}" data-a="scls" data-k="${c}">${icon(x.start)}${x.n}</button>`).join('')}</div><p>${CLASSES[cls].d}</p><button class="go wide" data-a="sgo">เริ่มที่ไลท์ทาวน์</button><div class="row"><button class="plain grow" data-a="spick">เลือกใหม่</button><button class="plain grow" data-a="title">หน้าแรก</button></div></div></div>`}
-function sgo(){if(!sh)return;useMap('earth');S=newGame(heroLook(sh),cls);S.map='earth';S.hero=sh.k;S.name=sh.n;fx={a:S.showA,d:S.showD};face=0;say='แตะปุ่มแดงเพื่อทอยเต๋า ลากหรือใช้สองนิ้วซูมแผนที่';showMap();help()}
-function scont(){try{const d=JSON.parse(localStorage.getItem(TKEY));if(!d)return;useMap('earth');if(d.map!=='earth'){/* เซฟ v0.6 แผนที่ไลท์ทาวน์เดิม: เก็บตัวและของ เริ่มที่ประตูเมือง */d.map='earth';d.pos=START;d.ev=d.bt=null;d.dug={};d.roll=d.done=0}S=d;fx={a:S.showA,d:S.showD};ACT.cont()}catch{title()}}
-Object.assign(ACT,{story:()=>{$('hud').innerHTML=$('modal').innerHTML='';cut=0;scene2()},snext:()=>{if(cut<0||!FAST&&Date.now()-cutT<450)return;if(++cut<INTRO.length)scene2();else spick()},spick,shero:d=>shero(d.k),scls:d=>{cls=d.k;shero(sh.k,false)},sgo,scont});
+// จบคัตซีน: ผู้เล่นสร้างตัวละครของตัวเอง (อาร์เดียนี่ เดเวี่ยน ซินเทียร่า เรโน่ จะเป็นตัวละครในเนื้อเรื่องแทน ภาพ 9–12)
+function smake(){cut=-1;$('hud').innerHTML=$('modal').innerHTML='';edit=-2;make()}
+function scont(){const d=migrate(peek(TKEY));if(!d)return title();useMap('earth');S=d;ACT.cont()}
+Object.assign(ACT,{story:()=>{$('hud').innerHTML=$('modal').innerHTML='';cut=0;scene2()},snext:()=>{if(cut<0||!FAST&&Date.now()-cutT<450)return;if(++cut<INTRO.length)scene2();else smake()},smake,scont});
