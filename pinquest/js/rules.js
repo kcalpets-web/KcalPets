@@ -1,7 +1,6 @@
 // กติกาล้วน ไม่มีหน้าจอ (ใช้ร่วมกับ tools/sim.js)
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const beats=(a,b)=>(a+1)%3===b; // ✊ชนะ✌ · ✌ชนะ✋ · ✋ชนะ✊
-const NEAR=PINS.map((_,i)=>ROADS.flatMap(([a,b])=>a===i?[b]:b===i?[a]:[]));
 function newGame(look,cls){return{v:2,look,cls,lv:1,xp:0,sp:0,gold:15,potion:1,own:[CLASSES[cls].start,'shield1'],A:['fistA',CLASSES[cls].start,'fistA'],D:['fistD','shield1','fistD'],
  wear:{hat:null,top:null,leg:null},showA:CLASSES[cls].start,showD:'shield1',sk:{a:0,b:0,d:0},pos:START,dug:{},turn:0,kills:0,deaths:0,ev:null,bt:null,hp:CLASSES[cls].hp}}
 const maxHp=S=>CLASSES[S.cls].hp+(S.lv-1)*7+BODY.slice(0,S.sk.b).reduce((t,x)=>t+(x.hp||0),0);
@@ -26,7 +25,7 @@ function winFight(S){const m=MON[S.bt.id],g=m.gold[0]+rnd(m.gold[1]-m.gold[0]+1)
  if(S.sk.b>1)S.hp=Math.min(maxHp(S),S.hp+8);if(m.boss||Math.random()<.3)out.item=rollItem(S,m.boss?'boss':'');S.bt=null;S.ev=null;return out}
 function loseFight(S){S.bt=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
 // จุดลับปลายทางตันในทะเลทราย: ขุดครั้งแรกได้ของตำนานแน่นอน
-function dig(S){const first=S.pos===ISLE.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;if(first){const i=rollItem(S,'boss');if(i)return{item:i}}const r=Math.random();if(r<.55){const i=rollItem(S);if(i)return{item:i}}if(r<.8){const g=12+rnd(16);S.gold+=g;return{gold:g}}S.potion++;return{potion:1}}
+function dig(S){const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;if(first){const i=rollItem(S,'boss');if(i)return{item:i}}const r=Math.random();if(r<.55){const i=rollItem(S);if(i)return{item:i}}if(r<.8){const g=12+rnd(16);S.gold+=g;return{gold:g}}S.potion++;return{potion:1}}
 const canDig=(S,p)=>S.dug[p]==null||S.turn-S.dug[p]>=6;
 // เดินครบแต้ม ห้ามย้อนกลับกลางทาง · ถึงบอสหรือทางตันต้องหยุด
 function reach(from,n){const out={};(function go(p,prev,path){if(path.length-1===n||(path.length>1&&(p===BOSS||NEAR[p].length===1))){if(!out[p]||out[p].length>path.length)out[p]=path;return}

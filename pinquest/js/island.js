@@ -7,7 +7,6 @@ start:82,boss:0,shop:[48,42,15,29,74,62,7],dig:[2,14,23,9,21,30,38,45,61,71,78,3
 // เขต: grass farm wood sand marsh snow (ใช้ทั้งตอนวาดและตอนเลือกมอนสเตอร์)
 const isleZone=(x,y)=>{const u=x/3.2+125,v=y/3.2+845,Z=[['snow',455,960,95,75],['sand',225,1125,75,120],['marsh',715,1300,75,110],['wood',470,1130,150,75],['wood',235,1390,70,95],['farm',530,1540,130,60]];let b='grass',m=1.05;for(const[n,a,c,rx,ry]of Z){const d=Math.hypot((u-a)/rx,(v-c)/ry);if(d<m){m=d;b=n}}return b};
 const isleCoast=(x,y)=>Math.min(...ISLE.coast.map(p=>Math.hypot(p[0]-x,p[1]-y)));
-const START=ISLE.start,BOSS=ISLE.boss,ROADS=ISLE.roads;
 // หมุด: [x,y,ชนิด,เขต] ชนิด s=เริ่ม m=มอนสเตอร์ h=ร้านค้า d=ขุด b=บอส · เขต 0 ทุ่ง 1 ป่าสน 2 ทะเลทราย 3 ป่าเห็ด 4 หิมะ 5 ชายหาด/ทะเล
-const PINS=ISLE.pins.map(([x,y],i)=>{const t=i===START?'s':i===BOSS?'b':ISLE.shop.includes(i)?'h':ISLE.dig.includes(i)?'d':'m',z=isleZone(x,y);
+const ISLE_PINS=ISLE.pins.map(([x,y],i)=>{const t=i===ISLE.start?'s':i===ISLE.boss?'b':ISLE.shop.includes(i)?'h':ISLE.dig.includes(i)?'d':'m',z=isleZone(x,y);
  return[x,y,t,(z==='grass'||z==='farm')&&isleCoast(x,y)<105?5:{grass:0,farm:0,wood:1,sand:2,marsh:3,snow:4}[z]]});

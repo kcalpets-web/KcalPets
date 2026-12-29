@@ -75,7 +75,7 @@ Object.assign(ACT,{party,pmode:d=>{setup.mode=d.k;party()},pbot:d=>{const q=setu
  pagain:()=>{setup={mode:G.mode,list:G.players.map(({i,name,cls,look,bot})=>({i,name,cls,look,bot}))};begin()},pcont:()=>{const g=loadParty();if(g){G=g;pTurn()}},pready:pReady,pduel:()=>{$('modal').innerHTML='';pFight()},pflee:()=>{leaveDuel(G,S);$('modal').innerHTML='';hud();if(S.roll)startPlan();else roll()},
  pend:()=>pEnd(),pscore,phand:d=>{const a=answer;answer=null;if(a)a(+d.n)},pthree:d=>{three[d.k]=+d.n;pThree(G.players[three.q])},pthreeok:()=>{const a=answer;answer=null;if(a)a({...three})}});
 // ---- บูต ----
-$('world').innerHTML=mapHTML();
-const boot=d=>{S=d&&d.S||loadSolo();if(S){look={...S.look};cls=S.cls;fx={a:S.showA,d:S.showD}}follow(false);if(d&&d.G){G=d.G;pTurn()}else if(d&&d.S)ACT.cont();else title()};
+useMap('isle');
+const boot=d=>{S=d&&d.S||loadSolo();if(S&&S.map)useMap(S.map);if(S){if(!S.map)look={...S.look};cls=S.cls;fx={a:S.showA,d:S.showD}}follow(false);if(d&&d.G){G=d.G;pTurn()}else if(d&&d.S)ACT.cont();else title()};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>G?{G}:S?{S}:{});if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 window.__pq={get S(){return S},get G(){return G},get plan(){return plan},get busy(){return busy},set(f){f(S);store();token();hud()}};

@@ -2,7 +2,6 @@
 // ffa = เดี่ยวสู้กันได้ · peace = เดี่ยวสู้กันไม่ได้ · team = 2/2 (คนที่ 1,3 กับ 2,4)
 const PARTY={rounds:20,monHp:.5,monXp:1.9,bossHp:{ffa:170,team:200,peace:240},ptsBoss:150,ptsPvp:40,ptsDown:15,ptsLv:10,steal:.2,duel:1.8};
 const MON_PTS={crab:10,scare:10,mush:15,wolf:15,lamp:20,mummy:25,yeti:30};
-const DIST=(()=>{const d=PINS.map(()=>99);d[BOSS]=0;const q=[BOSS];while(q.length){const x=q.shift();for(const y of NEAR[x])if(d[y]===99){d[y]=d[x]+1;q.push(y)}}return d})();
 function newParty(mode,list){return{v:1,mode,cur:0,round:1,stage:'roll',fights:{},bossHp:PARTY.bossHp[mode],over:null,players:list.map((p,i)=>({...newGame({...p.look},p.cls),i,name:p.name,bot:!!p.bot,team:i%2,pts:0}))}}
 const hostile=(G,a,b)=>a!==b&&(G.mode==='ffa'||G.mode==='team'&&G.players[a].team!==G.players[b].team);
 const score=S=>S.pts+S.lv*PARTY.ptsLv;
@@ -12,7 +11,7 @@ const rivals=(G,f,i)=>f.in.filter(j=>hostile(G,i,j));
 const canStop=(G,plan)=>plan.length>1&&!!G.fights[plan[plan.length-1]];
 // มาถึงหมุด: จุดมอนสเตอร์/บอสเริ่มสู้ หรือเข้าร่วมศึกที่มีอยู่ · ศัตรูที่ยืนอยู่ก่อนถูกดึงเข้าศึกด้วย
 function arrive(G){const S=G.players[G.cur],t=PINS[S.pos][2];if(t==='h')return'shop';if(t==='d')return canDig(S,S.pos)?'dig':'dug';if(t==='s')return'safe';
- let f=G.fights[S.pos];if(!f){const id=t==='b'?'yak':pick(ZONE_MON[PINS[S.pos][3]]),max=t==='b'?PARTY.bossHp[G.mode]:Math.round(MON[id].hp*PARTY.monHp);f=G.fights[S.pos]={pin:S.pos,mon:{id,max,hp:t==='b'?G.bossHp:max,last:{atk:[],def:[]}},dmg:{},in:[]}}
+ let f=G.fights[S.pos];if(!f){const id=t==='b'?MAP.mon:pick(ZONE_MON[PINS[S.pos][3]]),max=t==='b'?PARTY.bossHp[G.mode]:Math.round(MON[id].hp*PARTY.monHp);f=G.fights[S.pos]={pin:S.pos,mon:{id,max,hp:t==='b'?G.bossHp:max,last:{atk:[],def:[]}},dmg:{},in:[]}}
  if(!f.in.includes(S.i))f.in.push(S.i);for(const q of G.players)if(q.pos===S.pos&&hostile(G,S.i,q.i)&&!f.in.includes(q.i))f.in.push(q.i);return'fight'}
 const xtra=S=>({win:CLASSES[S.cls].win,draw:CLASSES[S.cls].draw});
 // แลกหมัด 1 ครั้งกับมอนสเตอร์ · phase atk = ผู้เล่นบุก
@@ -41,7 +40,7 @@ function botPrep(S){while(S.sp){const k=['a','d','b'].filter(k=>S.sk[k]<3).sort(
  while(S.hp<maxHp(S)-35&&drinkPotion(S));}
 function botPlan(G,S,n){const paths=Object.values(reach(S.pos,n));(function go(p,path){if(path.length>1&&G.fights[p])paths.push(path);if(path.length-1<n)for(const q of NEAR[p])if(q!==path[path.length-2])go(q,[...path,q])})(S.pos,[S.pos]);
  const left=PARTY.rounds-G.round,strong=S.lv>=5||G.bossHp<PARTY.bossHp[G.mode]*.4,low=S.hp<maxHp(S)*.5,val=p=>{const e=p[p.length-1],t=PINS[e][2],f=G.fights[e];let v=-DIST[e]*(strong||left<9?1:.45)+Math.random()*2.5;
-  if(t==='b')v+=strong||left<3?8:-30;if(t==='d')v+=canDig(S,e)?(e===ISLE.secret?5:3.5):-3;if(t==='h')v+=low?6:S.gold>=20?2.5:0;if(f)v+=low?-5:f.in.some(i=>hostile(G,S.i,i))?(G.mode==='ffa'?.5:2):3;else if(t==='m'&&low)v-=2;return v};
+  if(t==='b')v+=strong||left<3?8:-30;if(t==='d')v+=canDig(S,e)?(e===MAP.secret?5:3.5):-3;if(t==='h')v+=low?6:S.gold>=20?2.5:0;if(f)v+=low?-5:f.in.some(i=>hostile(G,S.i,i))?(G.mode==='ffa'?.5:2):3;else if(t==='m'&&low)v-=2;return v};
  return paths.map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0])[0][1]}
 function botShop(S){const got=[];if(S.hp<maxHp(S)*.6&&S.gold>=15){S.gold-=15;S.hp=maxHp(S);got.push('พักฟื้นเลือดเต็ม')}for(let k=0;k<3;k++){const i=rollItem(S);if(i&&buyItem(S,i))got.push('ซื้อ '+ITEMS[i].n)}if(S.gold>=30&&S.potion<2){S.gold-=12;S.potion++;got.push('ซื้อยา')}botPrep(S);return got}
 function botHand(S,b,phase){if(!b||Math.random()<.3){const w=[0,1,2].map(i=>power(S,S[phase==='atk'?'A':'D'][i])**1.5);let t=Math.random()*(w[0]+w[1]+w[2]);for(let i=0;i<3;i++)if((t-=w[i])<0)return i;return 2}
