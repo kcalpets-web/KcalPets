@@ -13,18 +13,18 @@ const info=id=>`<div><h3>${ITEMS[id].n}</h3><small><b style="color:${RAR[ITEMS[i
 const vw=()=>innerWidth,vh=()=>innerHeight;
 // มุมมองอยู่ระหว่างแถบบน (TOP) กับปุ่มล่าง (BOT) เลื่อนให้ทุกหมุดพ้นแถบได้เสมอ
 const TOP=96,BOT=176;
-function setCam(x,y,k,ease=true){const h=vh()-TOP-BOT,cy=TOP+h/2;k=Math.max(Math.min(vw()/1000,h/1720)*.98,Math.min(1.1,k));const W=1000*k,H=1720*k,
+function setCam(x,y,k,ease=true){const h=vh()-TOP-BOT,cy=TOP+h/2;k=Math.max(Math.min(vw()/ISLE.w,h/ISLE.h)*.98,Math.min(1.1,k));const W=ISLE.w*k,H=ISLE.h*k,
  tx=W<=vw()?(vw()-W)/2:Math.min(0,Math.max(vw()-W,vw()/2-x*k)),ty=H<=h?TOP+(h-H)/2:Math.min(TOP,Math.max(vh()-BOT-H,cy-y*k));
- cam={x:(vw()/2-tx)/k,y:(cy-ty)/k,k};$('world').className=ease?'ease':'';$('world').style.transform=`translate(${tx}px,${ty}px) scale(${k})`}
-const base=()=>Math.max(.72,Math.min(1,vw()/900));
-function follow(ease){const p=PINS[S?S.pos:0];setCam(p[0],p[1]-40,base(),ease)}
+ cam={x:(vw()/2-tx)/k,y:(cy-ty)/k,k};$('world').className=ease?'ease':'';$('world').style.setProperty('--s',Math.max(1,Math.min(2,.55/k)).toFixed(2));$('world').style.transform=`translate(${tx}px,${ty}px) scale(${k})`}
+const base=()=>Math.max(.62,Math.min(.85,vw()/1300));
+function follow(ease){const p=PINS[S?S.pos:START];setCam(p[0],p[1]-40,base(),ease)}
 function fit(ids){const a=ids.map(i=>PINS[i]),xs=a.map(p=>p[0]),ys=a.map(p=>p[1]),x0=Math.min(...xs)-70,x1=Math.max(...xs)+70,y0=Math.min(...ys)-100,y1=Math.max(...ys)+50;setCam((x0+x1)/2,(y0+y1)/2,Math.min(base(),vw()/(x1-x0),(vh()-TOP-BOT)/(y1-y0)))}
 let drag=null,moved=false;const V=$('view');
 V.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,cam.x,cam.y];moved=false});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.hypot(dx,dy)>8)moved=true;if(moved)setCam(drag[2]-dx/cam.k,drag[3]-dy/cam.k,cam.k,false)});
 for(const x of['pointerup','pointercancel'])addEventListener(x,()=>drag=null);
 V.addEventListener('wheel',e=>{e.preventDefault();setCam(cam.x,cam.y,cam.k*(e.deltaY<0?1.1:.9),false)},{passive:false});
-V.addEventListener('click',e=>{const p=e.target.closest('.pin');if(!p||moved||!S)return;const i=+p.dataset.pin;if(p.classList.contains('can'))return walk(i);const t=PINS[i][2];if(!busy)toast({s:'จุดเริ่มต้น',m:'จุดมอนสเตอร์',h:'ร้านค้า',d:canDig(S,i)?'จุดขุดของ':'ขุดไปแล้ว รออีก '+(6-S.turn+S.dug[i])+' ตา',b:'บอส: ยักษ์เฝ้าประตู'}[t])});
+V.addEventListener('click',e=>{const p=e.target.closest('.pin');if(!p||moved||!S)return;const i=+p.dataset.pin;if(p.classList.contains('can'))return walk(i);const t=PINS[i][2];if(!busy)toast({s:'จุดเริ่มต้น',m:'จุดมอนสเตอร์: '+['ทุ่งหญ้า','ป่าสน','ทะเลทราย','ป่าเห็ด','แดนหิมะ','ชายหาด'][PINS[i][3]],h:'ร้านค้า',d:canDig(S,i)?'จุดขุดของ':'ขุดไปแล้ว รออีก '+(6-S.turn+S.dug[i])+' ตา',b:'บอส: ยักษ์เฝ้าประตู'}[t])});
 V.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const p=e.target.closest('.pin.can');if(p){e.preventDefault();walk(+p.dataset.pin)}}});
 addEventListener('resize',()=>S&&(opts?fit([S.pos,...Object.keys(opts).map(Number)]):follow(false)));
 // ---- แผนที่ ----
@@ -54,7 +54,7 @@ function bag(){const w=S.own.filter(i=>ITEMS[i].kind.length>1);sheet(`<div class
 function slotPick(k,n){sheet(`<div class="row sb"><button data-a="bag">กลับ</button><h2>ช่อง ${HANDS[n]} ${k==='A'?'โจมตี':'ป้องกัน'}</h2><span></span></div>${moves(S,k==='A'?'a':'d').map(i=>`<div class="item">${pic(i)}${info(i)}<button class="yel" data-a="put" data-i="${i}" data-n="${n}" ${S[k][n]===i?'disabled':''}>${S[k][n]===i?'ใช้อยู่':S[k].includes(i)&&!i.startsWith('fist')?'สลับ '+HANDS[S[k].indexOf(i)]:'ใส่'}</button></div>`).join('')}`)}
 function tree(){const c=S.cls;let h='';for(let t=0;t<3;t++)for(const k of['a','b','d']){const got=S.sk[k]>t,ok=S.sk[k]===t&&S.sp>0,id=c+'_'+k+t,b=BODY[t];h+=`<button data-a="learn" data-k="${k}" class="${got?'got':ok?'ok':''}" ${ok?'':'disabled'}>${k==='b'?heart:icon(id)}<b>${k==='b'?b.n:ITEMS[id].n}</b><small>${k==='b'?b.d:stat(id)}</small></button>`}
  sheet(`<div class="row sb"><button data-a="close">กลับ</button><h2>สกิลทรี</h2><b>แต้ม ${S.sp}</b></div><div class="slots ctr"><b>โจมตี</b><b>ร่างกาย</b><b>ป้องกัน</b></div><div class="tree">${h}</div><small>เลเวลอัพ 1 ครั้งได้ 1 แต้ม ปลดล็อกจากบนลงล่าง</small>`)}
-const help=()=>sheet(`<h2>วิธีเล่น</h2><p>ทอยเต๋าแล้วเลือกหมุดที่จะเดินไป หมุดแดงเจอมอนสเตอร์ หมุดเขียวขุดของ หมุดเหลืองเป็นร้านค้า ไปให้ถึงประตูด้านบนแล้วล้มยักษ์</p><p><b>✊🏻 ชนะ ✌🏻 · ✌🏻 ชนะ ✋🏻 · ✋🏻 ชนะ ✊🏻</b></p><p>ฝ่ายบุกชนะ พลังโจมตี x2<br>เสมอ พลังโจมตีปกติ<br>ฝ่ายบุกแพ้ พลังโจมตีเหลือครึ่ง<br>แล้วหักป้องกันของอีกฝ่าย โดนอย่างน้อย 1 เสมอ</p><p>มอนสเตอร์แต่ละตัวมีท่าที่ชอบ และจะจับทางได้ถ้าคุณออกท่าเดิมติดกัน 2 ครั้ง</p><button class="go wide" data-a="close">เข้าใจแล้ว</button>`);
+const help=()=>sheet(`<h2>วิธีเล่น</h2><p>ทอยเต๋าแล้วเลือกหมุดที่จะเดินไป หมุดแดงเจอมอนสเตอร์ หมุดเขียวขุดของ หมุดเหลืองเป็นร้านค้า เดินทางจากเรือไปปราสาทเหนือสุดของเกาะแล้วล้มยักษ์</p><p><b>✊🏻 ชนะ ✌🏻 · ✌🏻 ชนะ ✋🏻 · ✋🏻 ชนะ ✊🏻</b></p><p>ฝ่ายบุกชนะ พลังโจมตี x2<br>เสมอ พลังโจมตีปกติ<br>ฝ่ายบุกแพ้ พลังโจมตีเหลือครึ่ง<br>แล้วหักป้องกันของอีกฝ่าย โดนอย่างน้อย 1 เสมอ</p><p>มอนสเตอร์แต่ละตัวมีท่าที่ชอบ และจะจับทางได้ถ้าคุณออกท่าเดิมติดกัน 2 ครั้ง</p><button class="go wide" data-a="close">เข้าใจแล้ว</button>`);
 // ---- ต่อสู้ ----
 let fx={};
 function fight(){const b=S.bt,m=MON[b.id],at=b.phase==='atk',z=PINS[S.pos][3],K2=at?'A':'D',c=fx.res;$('hud').innerHTML='';$('modal').innerHTML='';
@@ -78,15 +78,15 @@ function make(){const st=CLASSES[cls].start;$('scr').innerHTML=`<div class="make
 const ACT={cont:()=>{showMap();if(S.done)victory();else if(S.ev)event()},make,title,rand:()=>{for(const k in look)look[k]=rnd(PARTS[k].length);make()},part:d=>{look[d.k]=(look[d.k]+ +d.n+PARTS[d.k].length)%PARTS[d.k].length;make()},cls:d=>{cls=d.k;make()},
  start:()=>{S=newGame({...look},cls);fx={a:S.showA,d:S.showD};face=0;say='แตะปุ่มแดงเพื่อทอยเต๋า ลากแผนที่เพื่อดูรอบๆ';showMap();help()},
  roll,bag,tree,help,victory,close:()=>{$('modal').innerHTML='';hud()},leave:()=>{S.ev=null;store();ACT.close()},pot:()=>{if(busy)return;const h=S.hp;if(drinkPotion(S)){beep(400,.2,'triangle',800);store();hud();toast('ฟื้นเลือด '+(S.hp-h))}else toast(S.potion?'เลือดเต็มอยู่แล้ว':'ยาหมด ซื้อได้ที่ร้านค้า')},
- more:()=>sheet(`<h2>เมนู</h2><button data-a="whole">ดูทั้งแผนที่</button><button data-a="help">วิธีเล่น</button><button data-a="mute">เสียง: ${mute?'ปิด':'เปิด'}</button><button data-a="title2">กลับหน้าแรก</button><button class="go" data-a="close">เล่นต่อ</button>`),whole:()=>{ACT.close();setCam(500,860,0)},mute:()=>{mute=!mute;ACT.more()},title2:()=>{if(!busy){opts=null;say='';title()}},
+ more:()=>sheet(`<h2>เมนู</h2><button data-a="whole">ดูทั้งแผนที่</button><button data-a="help">วิธีเล่น</button><button data-a="mute">เสียง: ${mute?'ปิด':'เปิด'}</button><button data-a="title2">กลับหน้าแรก</button><button class="go" data-a="close">เล่นต่อ</button>`),whole:()=>{ACT.close();setCam(ISLE.w/2,ISLE.h/2,0)},mute:()=>{mute=!mute;ACT.more()},title2:()=>{if(!busy){opts=null;say='';title()}},
  meal:()=>{S.gold-=15;S.hp=maxHp(S);done(()=>shop(false))},buypot:()=>{S.gold-=12;S.potion++;done(()=>shop(false))},buy:d=>{if(buyItem(S,d.i)){equip(S,d.i);toast('ซื้อและใส่ '+ITEMS[d.i].n+' แล้ว')}done(()=>shop(false))},shopwear:d=>{if(!worn(d.i))equip(S,d.i);done(()=>shop(false))},
  wear:d=>{equip(S,d.i);done(bag)},wearnow:d=>{if(!worn(d.i))equip(S,d.i);done(()=>ACT[d.n]())},slot:d=>slotPick(d.k,+d.n),put:d=>{equip(S,d.i,+d.n);done(bag)},
  learn:d=>{if(!S.sp||S.sk[d.k]>2)return;const t=S.sk[d.k]++;S.sp--;beep(500,.25,'triangle',1000);if(d.k!=='b'){equip(S,S.cls+'_'+d.k+t);toast('ได้ท่าใหม่ ใส่ในช่องที่อ่อนสุดให้แล้ว')}else if(BODY[t].hp)S.hp+=BODY[t].hp;done(tree)},
- hand:d=>hand(+d.n),again:()=>{S.pos=0;S.hp=maxHp(S);S.done=0;S.turn=0;S.dug={};S.deaths=0;S.kills=0;showMap()}};
+ hand:d=>hand(+d.n),again:()=>{S.pos=START;S.hp=maxHp(S);S.done=0;S.turn=0;S.dug={};S.deaths=0;S.kills=0;showMap()}};
 function done(f){beep(600,.06,'triangle');store();token();hud();fx={a:S.showA,d:S.showD};f()}
 function victory(){sheet(`<div class="ctr"><h2>ผ่านด่านแล้ว!</h2></div><div class="doll">${hero(S)}</div><p class="ctr">ล้มยักษ์เฝ้าประตูได้ใน ${S.turn} ตา<br>ชนะศัตรู ${S.kills} ตัว · แพ้ ${S.deaths} ครั้ง · เลเวล ${S.lv}</p><button class="go wide" data-a="again">เล่นด่านนี้อีกครั้ง (ใช้ตัวเดิม)</button><button class="wide" data-a="make">สร้างตัวละครใหม่</button>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b.dataset)});
-$('world').innerHTML=mapSVG();
-const boot=d=>{try{S=d&&d.S||JSON.parse(localStorage.getItem(KEY))}catch{}if(S){look={...S.look};cls=S.cls;fx={a:S.showA,d:S.showD}}setCam(500,1500,base(),false);if(d&&d.S)ACT.cont();else title()};
+$('world').innerHTML=mapHTML();
+const boot=d=>{try{S=d&&d.S||JSON.parse(localStorage.getItem(KEY));migrate(S)}catch{}if(S){look={...S.look};cls=S.cls;fx={a:S.showA,d:S.showD}}follow(false);if(d&&d.S)ACT.cont();else title()};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>S?{S}:{});if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 window.__pq={get S(){return S},get opts(){return opts},get busy(){return busy},set(f){f(S);store();token();hud()}}}

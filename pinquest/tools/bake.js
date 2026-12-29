@@ -1,0 +1,5 @@
+// NODE_PATH=$(npm root -g) node tools/bake.js — อบภาพเกาะเป็น img/isle-0..3.webp (ต้องมี python3 + Pillow)
+const fs=require('fs'),p=require('path'),vm=require('vm'),os=require('os'),{execFileSync}=require('child_process'),{chromium}=require('playwright'),R=p.join(__dirname,'..');
+vm.runInThisContext(['js/data','js/island','js/rules','js/art','tools/island-art'].map(f=>fs.readFileSync(p.join(R,f+'.js'),'utf8')).join('\n')+';globalThis.O={islandSVG,ISLE}');
+(async()=>{const g=O.ISLE,b=await chromium.launch(),q=await b.newPage({viewport:{width:g.w,height:g.h},deviceScaleFactor:1.5}),d=fs.mkdtempSync(p.join(os.tmpdir(),'isle'));await q.setContent(`<body style="margin:0">${O.islandSVG()}`);
+for(let i=0;i<4;i++){const f=p.join(d,i+'.png');await q.screenshot({path:f,clip:{x:i%2*g.w/2,y:(i>>1)*g.h/2,width:g.w/2,height:g.h/2}});execFileSync('python3',['-c','import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],quality=84,method=6)',f,p.join(R,`img/isle-${i}.webp`)])}await b.close()})()
