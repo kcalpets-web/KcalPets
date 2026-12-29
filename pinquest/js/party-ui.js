@@ -28,7 +28,7 @@ const pTurn=flow(async()=>{RUN++;S=G.players[G.cur];document.body.classList.add(
 function pReady(){$('modal').innerHTML='';const f=myFight(G,S);if(f&&f.mon)return pFight();if(f)return sheet(`<div class="ctr"><h2>คู่แข่งอยู่ตรงหน้า!</h2><p>${rivals(G,f,S.i).map(i=>`${pname(G.players[i])} เลือด ${G.players[i].hp}`).join('<br>')}</p></div><button class="go wide" data-a="pduel">สู้ต่อ</button><button class="wide" data-a="pflee">ทอยเต๋าเดินหนี</button>`);if(S.roll)startPlan();else hud()}
 const pLand=flow(async()=>{const k=arrive(G);hud();if(k==='fight')return pFight();if(k==='shop'){if(!S.bot)return shop();const g=botShop(S);token();toast(S.name+': '+(g.join(', ')||'แวะดูของในร้าน'));await pw(1500);return pEnd()}
  if(k==='dig'){if(!S.bot){S.ev='dig';return landed()}const g=dig(S);if(g.item)S.own.push(g.item);botPrep(S);token();toast(S.name+' ขุดเจอ '+(g.item?ITEMS[g.item].n:g.gold?g.gold+' เหรียญ':'ยาฟื้นเลือด'));await pw(1500);return pEnd()}
- toast(k==='dug'?'จุดนี้เพิ่งขุดไป ยังไม่มีของ':'กลับมาที่เรือ');await pw(1000);pEnd()});
+ toast(k==='clear'?'ทางโล่ง ไม่เจอมอนสเตอร์':k==='dug'?'จุดนี้เพิ่งขุดไป ยังไม่มีของ':'กลับมาที่เรือ');await pw(1000);pEnd()});
 function pEnd(){if(!G)return;S.ev=null;plan=null;busy=false;nextTurn(G);store();pTurn()}
 // ---- ฉากต่อสู้ ----
 let answer=null;const ask=()=>new Promise(r=>answer=r);

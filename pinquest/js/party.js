@@ -11,7 +11,7 @@ const rivals=(G,f,i)=>f.in.filter(j=>hostile(G,i,j));
 const canStop=(G,plan)=>plan.length>1&&!!G.fights[plan[plan.length-1]];
 // มาถึงหมุด: จุดมอนสเตอร์/บอสเริ่มสู้ หรือเข้าร่วมศึกที่มีอยู่ · ศัตรูที่ยืนอยู่ก่อนถูกดึงเข้าศึกด้วย
 function arrive(G){const S=G.players[G.cur],t=PINS[S.pos][2];if(t==='h')return'shop';if(t==='d')return canDig(S,S.pos)?'dig':'dug';if(t==='s')return'safe';
- let f=G.fights[S.pos];if(!f){const z=PINS[S.pos][3],id=t==='b'?MAP.mon:pick(ZONE_MON[z]),mon=newFoe(id,t==='b'?PARTY.bossLv:monLv(S,z,id),PARTY.monHp);if(t==='b'){mon.max=PARTY.bossHp[G.mode];mon.hp=G.bossHp}f=G.fights[S.pos]={pin:S.pos,mon,dmg:{},in:[]}}
+ let f=G.fights[S.pos];if(!f&&t==='m'&&!G.players.some(q=>q!==S&&q.pos===S.pos&&hostile(G,S.i,q.i))&&!meets())return'clear';if(!f){const z=PINS[S.pos][3],id=t==='b'?MAP.mon:pick(ZONE_MON[z]),mon=newFoe(id,t==='b'?PARTY.bossLv:monLv(S,z,id),PARTY.monHp);if(t==='b'){mon.max=PARTY.bossHp[G.mode];mon.hp=G.bossHp}f=G.fights[S.pos]={pin:S.pos,mon,dmg:{},in:[]}}
  const join=q=>{if(!f.in.includes(q.i)){f.in.push(q.i);q.fs=fresh()}};join(S);for(const q of G.players)if(q.pos===S.pos&&hostile(G,S.i,q.i))join(q);return'fight'}
 const quit=(G,f,S)=>{f.in=f.in.filter(i=>i!==S.i);settle(G,f)};
 // แลก 1 ครั้งกับมอนสเตอร์ · phase atk = ผู้เล่นบุก · หนีสำเร็จ = ออกจากศึก อยู่จุดเดิม

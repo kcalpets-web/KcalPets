@@ -1,7 +1,7 @@
 // node tools/sim.js — บอทเล่นทั้งด่านหลายรอบ แล้วรายงานสมดุล
 const fs=require('fs'),p=require('path'),vm=require('vm');
 vm.runInThisContext(['data','island','earth','maps','rules',...(process.argv[2]==='lt3'?['lt3-data','world3d']:[])].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
-;if(process.argv[2]==='lt3')lt3Map();useMap(process.argv[2]||'isle');globalThis.G={MAP,START,BOSS,PINS,NEAR,ZONE_MON,MON,CLASSES,SK,STAT,RANK,newGame,maxHp,statOf,spend,choosePath,startFight,playAct,winFight,loseFight,dig,canDig,reach,rollItem,buyItem,pick,rnd,botPrep,botVsMon,resolve,blow,fighter,monStat,equip,needXp}`);
+;if(process.argv[2]==='lt3')lt3Map();useMap(process.argv[2]||'isle');globalThis.G={MAP,START,BOSS,PINS,NEAR,ZONE_MON,meets,MON,CLASSES,SK,STAT,RANK,newGame,maxHp,statOf,spend,choosePath,startFight,playAct,winFight,loseFight,dig,canDig,reach,rollItem,buyItem,pick,rnd,botPrep,botVsMon,resolve,blow,fighter,monStat,equip,needXp}`);
 const A=require('assert');function D0(){const s=new Set([G.START]),q=[G.START];while(q.length)for(const n of G.NEAR[q.pop()])if(!s.has(n)){s.add(n);q.push(n)}return s.size===G.PINS.length}
 A(D0());
 // กติกา: แต้มอัพตรงตามที่ผู้ออกแบบกำหนด · กันถูกแบบเบากว่ากันผิดแบบ · สวนกลับ · สกิลรอ 3 ครั้ง · สายเปลี่ยนไม่ได้
@@ -17,7 +17,7 @@ function run(cls,smart){const S=G.newGame({h:0,b:0,l:0},cls);let fights=0,rounds
   const grind=S.lv<G.MON[G.MAP.mon].lv;S.pos=ks.sort((x,y)=>(D[x]-(G.PINS[x][2]!=='m'?3:0)+(grind&&x===G.BOSS?99:0))-(D[y]-(G.PINS[y][2]!=='m'?3:0)+(grind&&y===G.BOSS?99:0)))[0];
   const t=G.PINS[S.pos][2];if(t==='d'&&G.canDig(S,S.pos)){const o=G.dig(S);if(o.item)S.own.push(o.item);gear(S)}
   if(t==='h'){if(S.hp<G.maxHp(S)*.6&&S.gold>=15){S.gold-=15;S.hp=G.maxHp(S)}for(let i=0;i<3;i++){const x=G.rollItem(S);if(x)G.buyItem(S,x)}gear(S)}
-  if(t==='m'||t==='b'){S.bt=G.startFight(S,t==='b'?G.MAP.mon:G.pick(G.ZONE_MON[G.PINS[S.pos][3]]),G.PINS[S.pos][3]);fights++;if(t==='b')boss++;let k=0;
+  if(t==='m'&&G.meets()||t==='b'){S.bt=G.startFight(S,t==='b'?G.MAP.mon:G.pick(G.ZONE_MON[G.PINS[S.pos][3]]),G.PINS[S.pos][3]);fights++;if(t==='b')boss++;let k=0;
    while(S.bt.hp>0&&S.hp>0&&k++<500){G.playAct(S,hand(S,smart));rounds++}if(k>=500)throw'ยืด';
    if(S.hp<=0){if(t==='b'&&first===null)first=0;G.loseFight(S)}else{const o=G.winFight(S);if(o.item)S.own.push(o.item);gear(S);if(t==='b'){if(first===null)first=1;return{S,fights,rounds,boss,first,ok:1}}}}}
  return{S,fights,rounds,boss,first,ok:0}}

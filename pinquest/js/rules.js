@@ -17,6 +17,7 @@ const skillOf=S=>{const c=CLASSES[S.cls].sk,p=pathOf(S);return{...c,...(p?p.sk:{
 const canPath=S=>S.path==null&&S.lv>=RANK[0];
 function choosePath(S,i){if(!canPath(S)||!CLASSES[S.cls].path[i])return false;const m=maxHp(S);S.path=i;S.hp+=maxHp(S)-m;return true}
 function spend(S,add){const n=SK.reduce((t,k)=>t+(add[k]||0),0);if(n<1||n>S.ap||SK.some(k=>(add[k]||0)<0))return false;const m=maxHp(S);for(const k of SK)S.al[k]+=add[k]||0;S.ap-=n;S.hp+=maxHp(S)-m;return true}
+const meets=()=>Math.random()<MEET;
 const needXp=lv=>Math.round(28+lv*7);
 function gainXp(S,x){let n=0;S.xp+=x;while(S.xp>=needXp(S.lv)){S.xp-=needXp(S.lv);S.lv++;S.ap+=LVPTS;n++}if(n)S.hp=maxHp(S);return n}
 // ---- ผู้สู้: รูปเดียวกันทั้งผู้เล่นและมอนสเตอร์ ----
@@ -56,7 +57,8 @@ function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.fled){S.bt=S.
 // ---- หลังศึก ----
 function rollItem(S,b){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&!S.own.includes(i));return pool.length?pick(pool):null}
 const lootX=S=>(pathOf(S)||{}).loot||1;
-const monXp=b=>Math.round(MON[b.id].xp*(1+.1*(b.lv-1)));
+// หาร MEET: เจอน้อยลงแต่ได้ EXP ต่อตัวมากขึ้น เกมจึงยาวเท่าเดิม
+const monXp=b=>Math.round(MON[b.id].xp*(1+.1*(b.lv-1))/MEET);
 function winFight(S){const b=S.bt,m=MON[b.id],g=Math.round((m.gold[0]+rnd(m.gold[1]-m.gold[0]+1))*lootX(S)),out={gold:g,xp:monXp(b),lv:0,item:null,boss:!!m.boss};
  S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);if(m.boss||Math.random()<.3*lootX(S))out.item=rollItem(S,m.boss?'boss':'');S.bt=null;S.ev=null;return out}
 function loseFight(S){S.bt=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
