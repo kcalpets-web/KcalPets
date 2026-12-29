@@ -1,6 +1,6 @@
 // node tools/sim.js — บอทเล่นทั้งด่านหลายรอบ แล้วรายงานสมดุล
 const fs=require('fs'),p=require('path'),vm=require('vm');
-vm.runInThisContext(['data','island','town','maps','rules'].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
+vm.runInThisContext(['data','island','earth','maps','rules'].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
 ;useMap(process.argv[2]||'isle');globalThis.G={MAP,START,BOSS,ISLE,PINS,NEAR,ZONE_MON,MON,ITEMS,CLASSES,newGame,maxHp,power,startFight,playHand,winFight,loseFight,dig,canDig,reach,equip,moves,rollItem,buyItem,drinkPotion,hit,beats,pick,rnd}`);
 const A=require('assert');function D0(){const s=new Set([G.START]),q=[G.START];while(q.length)for(const n of G.NEAR[q.pop()])if(!s.has(n)){s.add(n);q.push(n)}return s.size===G.PINS.length}
 A.equal(G.hit(20,1,15,2).dmg,25);A.equal(G.hit(20,1,10,1).dmg,10);A.equal(G.hit(20,1,5,0).dmg,5);A.equal(G.hit(10,0,30,2).dmg,1);A(D0());A(G.beats(0,1)&&G.beats(1,2)&&G.beats(2,0));

@@ -74,6 +74,7 @@ for k,(cx,cy,rx,ry) in CITY.items():
     else:
         x,y=XX-cx,YY-cy;q=np.hypot(x/2.3,(y-ry*.42)/1.9);sh=.5*sst(-ry,ry,y)+(0 if k=='lu' else 1.0)*(1-sst(.75,1.15,q));flatten(cx,cy,rx,ry,z,sh)
     BASE[k]=z
+q=np.hypot((XX-CITY['lu'][0])/CITY['lu'][2],(YY-CITY['lu'][1])/CITY['lu'][3]);Hh=np.where((q>1.04)&(q<1.6)&(XX>CITY['lu'][0]+3),np.minimum(Hh,np.minimum(-.35+np.clip(dr-rw,0,99)*.75,-.4+np.clip(ld-1,0,9)*2.2)),Hh)
 def GH(x,y):
     u=(x-GX0)/ST;v=(y-GY0)/ST;i=int(max(0,min(len(xs)-2,u)));j=int(max(0,min(len(ys)-2,v)));f=u-i;g=v-j
     return float(Hh[j,i]*(1-f)*(1-g)+Hh[j,i+1]*f*(1-g)+Hh[j+1,i]*(1-f)*g+Hh[j+1,i+1]*f*g)
@@ -89,7 +90,8 @@ src=src.replace("SEG+=[((0,2.35),(0,3.2)),((0,-8.5),(0,-14))]","SEG+=[((0,2.35),
 GW=[(-10.35,-1.2),(10.3,.2),(7.2,8.6)]
 def _w(x,y):k=1/((abs(x/10.9)**2.4+abs((y-1.3)/9.6)**2.4)**(1/2.4));return x*k,1.3+(y-1.3)*k
 GW=[_w(*g) for g in GW];GP=[33,34,None]
-GSEG=[]
+GSEG=[];EDG=[]
+src=src.replace('if r[0]<53 and r[1]<53]','if r[0]<55 and r[1]<55 and 53 not in r]')
 src=src.replace("    if abs(mx)<.55 and my<0:continue\n","    if abs(mx)<.55 and my<0 or any(math.hypot(mx-g[0],my-g[1])<.42 for g in GW):continue\n")
 src=src.replace("b.ob('wall')\n","""for g in GW:
     an=math.atan2((g[1]-1.3)/9.6**2,g[0]/10.9**2);z=H(*g)
@@ -105,13 +107,15 @@ src=src.replace("# curved roads","""for g in GW:
 # curved roads""")
 GL=[];exec(compile(src.replace("sys.argv[3]","sys.argv[3]"),'city','exec'))
 for s in GSEG:strip([(s[0][0]+(s[1][0]-s[0][0])*t/8,s[0][1]+(s[1][1]-s[0][1])*t/8) for t in range(12)],.27,'cob',.045)
-PINS=[[p[0]+OFF[0],p[1]+OFF[1],p[2]] for p in P];LTC=OFF[:]
+PINS=[[p[0]+OFF[0],p[1]+OFF[1],p[2]] for p in P];ZN=[7 if p[0]>7.6 and p[1]>2.3 and p[1]<7.6 else 6 for p in P];EDG+=[list(e) for e in ROADS]+[list(e) for e in GL];PINS[0][2]='m';PINS[53][2]='b';PINS[len(P)-1][2]='s'
+LTC=OFF[:]
 # ---------- extra materials ----------
 def tr(name,c,rg_=.9):M[name]=flat(name,c,rg_);MK.append(name)
-M['snowr']=mat('snowr','roof_slates_02',1.5,(1.3,1.4,1.55),2.6,.2,.6,.12,.1);M['ice']=mat('ice','castle_wall_slates',.7,(.78,.9,1.05),1.4,.4,.7,.08,.3);M['teal']=mat('teal','roof_slates_02',1.2,(.2,.62,.6),1.0,.7,.9,.15,1)
+M['snowr']=mat('snowr','roof_slates_02',1.5,(1.0,1.1,1.25),1.5,.2,.6,.12,.1);M['ice']=mat('ice','castle_wall_slates',.7,(.78,.9,1.05),1.4,.4,.7,.08,.3);M['teal']=mat('teal','roof_slates_02',1.2,(.2,.62,.6),1.0,.7,.9,.15,1)
 M['sand']=mat('sand','plastered_stone_wall',.8,(1.0,.7,.45),1.5,0,.7,.2,.9);M['redr']=mat('redr','roof_slates_02',1.2,(.95,.28,.16),1.0,.4,.9,.15,1.2);M['bark']=mat('bark','rock_wall_08',.6,(.42,.28,.18),.8,.2,1,0,.6);M['brst']=mat('brst','castle_wall_slates',.8,(.85,.66,.5),1.0,.3,.8,.12,.7)
 MK+=['snowr','ice','teal','sand','redr','bark','brst'];tr('leaf1',(.022,.06,.024));tr('leaf2',(.035,.085,.03));tr('sf',(.9,.5,.03));tr('grn',(.05,.09,.03));tr('snow',(.75,.8,.9));tr('palm',(.05,.075,.02))
 # ---------- generic town ----------
+ZK=dict(lu=10,wa=11,ta=12,tu=13,nk=14)
 def gtown(key,wm,rm,cw,cr,nring,style,wall=True,castle=True,gates=(),lampc=(1,.45,.16)):
     global SEG
     cx,cy,rx,ry=CITY[key];OFF[:]=[cx,cy,0];ky=ry*.42 if castle else 0
@@ -196,7 +200,8 @@ def gtown(key,wm,rm,cw,cr,nring,style,wall=True,castle=True,gates=(),lampc=(1,.4
             las.append((x,y));z=H(x,y);b.box((x,y,z),(.022,.022,.36),'wood');lamp(x,y,z+.42,U(5,9),lampc)
     b.ob('posts')
     k0=len(PINS)
-    for i,(x,y) in enumerate(nodes):PINS.append([x+cx,y+cy,'b' if castle and i==g else 'h' if i in(0,5) else 'd' if i in(9,13) else 'm'])
+    for i,(x,y) in enumerate(nodes):PINS.append([x+cx,y+cy,'h' if castle and i==g or i in(0,5) else 'd' if i in(9,13) else 'm'])
+    EDG.extend([a_+k0,b_+k0] for a_,b_ in ed);ZN.extend([ZK[key]]*len(nodes))
     print(key,'houses',n);return[(x+cx,y+cy) for x,y in gp]
 SEG0=SEG;LG=[(g[0]+LTC[0],g[1]+LTC[1]) for g in GW]
 g_wa=gtown('wa','ice','snowr','ice','teal',2,'gable',gates=[(1.2,-5)])
@@ -208,15 +213,17 @@ g_lu=gtown('lu','plaster','roof','stone','roof',2,'gable',wall=False,castle=Fals
 cx,cy=CITY['lu'][:2];OFF[:]=[cx,cy+2.2,GH(cx,cy+2.2)]
 b=B()
 def limb(p,d,r,l,dep):
-    n=6;q=Vector(p);d=Vector(d).normalized()
-    for i in range(n):
-        nd=(d+Vector((U(-.18,.18),U(-.18,.18),U(-.02,.1)))).normalized();e=q+nd*(l/n);r2=r*(1-.45/n*1.4);ax=nd.orthogonal().normalized();ay=nd.cross(ax);ax0=d.orthogonal().normalized();ay0=d.cross(ax0);k=10
-        for j in range(k):
-            a,c=j*2*math.pi/k,(j+1)*2*math.pi/k;f=lambda a,o,x,y,rr:tuple(o+(x*math.cos(a)+y*math.sin(a))*rr);b.f([f(a,q,ax,ay,r),f(c,q,ax,ay,r),f(c,e,ax,ay,r2),f(a,e,ax,ay,r2)],'bark')
-        q=e;d=nd;r=r2
+    n=9 if dep==3 else 6;k=14 if dep==3 else 9;q=Vector(p);d=Vector(d).normalized();ax=d.orthogonal().normalized();pr=None;jt=.05 if dep==3 else .18
+    for i in range(n+1):
+        ax=(ax-d*ax.dot(d)).normalized();ay=d.cross(ax);rg2=[tuple(q+(ax*math.cos(j*2*math.pi/k)+ay*math.sin(j*2*math.pi/k))*r*(1+.09*math.sin(j*3+dep)+U(-.03,.03))) for j in range(k)]
+        if pr:
+            for j in range(k):b.f([pr[j],pr[(j+1)%k],rg2[(j+1)%k],rg2[j]],'bark')
+        pr=rg2
+        if i<n:d=(d+Vector((U(-jt,jt),U(-jt,jt),U(-.02,.1)))).normalized();q=q+d*(l/n);r*=1-.5/n
     TIP.append((q,dep))
     if dep:
-        for i in range(4 if dep>1 else 3):a=i*2*math.pi/(4 if dep>1 else 3)+U(-.4,.4);limb(q-d*.1,(d*.95+Vector((math.cos(a),math.sin(a),.25))),r*.72,l*.46,dep-1)
+        m=5 if dep==3 else 4 if dep>1 else 3
+        for i in range(m):a=i*2*math.pi/m+U(-.4,.4);limb(q-d*.2,(d*.95+Vector((math.cos(a),math.sin(a),.25))),r*.8,l*(.46 if dep==3 else .5),dep-1)
 TIP=[];limb((0,0,-.6),(0,0,1),1.25,8.2,3)
 for i in range(9):
     a=i*2*math.pi/9;p=Vector((math.cos(a)*.8,math.sin(a)*.8,.9));e=Vector((math.cos(a)*2.3,math.sin(a)*2.1,-.3))
@@ -228,8 +235,8 @@ b.ob('gtree')
 LV=[]
 for s in range(3):
     b=B()
-    for i in range(420):
-        v=Vector((random.gauss(0,1),random.gauss(0,1),random.gauss(0,1))).normalized()*(U(.6,1)**.5);v.z*=.62;n_=(v+Vector((U(-.6,.6),U(-.6,.6),U(-.2,.9)))).normalized();x=n_.orthogonal().normalized()*.13;y=n_.cross(x).normalized()*.09;b.f([tuple(v-x),tuple(v-y),tuple(v+x),tuple(v+y)],'leaf1' if R()<.55 else 'leaf2')
+    for i in range(900):
+        v=Vector((random.gauss(0,1),random.gauss(0,1),random.gauss(0,1))).normalized()*(U(.6,1)**.5);v.z*=.62;n_=(v+Vector((U(-.6,.6),U(-.6,.6),U(-.2,.9)))).normalized();x=n_.orthogonal().normalized()*.085;y=n_.cross(x).normalized()*.055;b.f([tuple(v-x),tuple(v-y),tuple(v+x),tuple(v+y)],'leaf1' if R()<.55 else 'leaf2')
     LV.append(b.mesh('leaf'))
 for t,d in TIP:
     if d>1:continue
@@ -261,7 +268,7 @@ def bridge(p,q,w=.3,arch=.35,st='stone'):
         if i%3==1:b.box((x,y,-.9),(.25 if st=='stone' else .08,w*1.8,z+.9),st,an)
         if i%5==2 and l>4:lamp(x-math.sin(an)*w,y+math.cos(an)*w,z+.5,7)
     b.ob('br')
-WR=[]
+WR=[];SMP=[]
 for r in ROUT:
     s=smooth(r,14);s=[(a[0]+(c_[0]-a[0])*k/m,a[1]+(c_[1]-a[1])*k/m) for a,c_ in zip(s,s[1:]) for m in[max(1,int(math.dist(a,c_)/.4))] for k in range(m)]+[s[-1]];WR.append(s);wstrip(s,.3)
     i=0
@@ -272,14 +279,40 @@ for r in ROUT:
             if i>1 and j<len(s)-1:bridge(s[i-1],s[min(len(s)-1,j)])
             i=j
         i+=1
-    L=sum(math.dist(s[i],s[i+1]) for i in range(len(s)-1));n=max(1,round(L/2.6));step=L/n;acc=0;k=0
-    for i in range(len(s)-1):
-        acc+=math.dist(s[i],s[i+1])
-        if acc>=step*(k+1)-.01 and k<n-1:PINS.append([*s[i+1],['m','m','d','m','m','h','m'][len(PINS)%7]]);k+=1
+    SMP.append(s)
     for i in range(8,len(s)-6,13):
         if onland(*s[i]):x,y=s[i][0]+.4,s[i][1];z=GH(x,y);lamp(x,y,z+.4,6)
 bridge(*BR,.42,.9)
-for t in(.12,.31,.5,.69,.88):PINS.append([BR[0][0]+(BR[1][0]-BR[0][0])*t,BR[0][1]+(BR[1][1]-BR[0][1])*t,'m',.55+.9*math.sin(math.pi*t)])
+def zone(x,y):
+    if S_(snow,x,y)>.5:return 11
+    if S_(desert,x,y)>.5:return 12
+    if S_(brown,x,y)>.5:return 13
+    if S_(nk,x,y)>-1 and x<BR[0][0]-3:return 14
+    if S_(isl,x,y)>-1.2 and x<px(258,0)[0]:return 15
+    if S_(forest,x,y)>.35:return 10
+    return 6
+def S_(A,x,y):return float(A[int(max(0,min(len(ys)-1,(y-GY0)/ST))),int(max(0,min(len(xs)-1,(x-GX0)/ST)))])
+def addp(x,y,t,z=None,zn=None):
+    PINS.append([x,y,t]+([z] if z is not None else []));ZN.append(zn or zone(x,y));return len(PINS)-1
+def near(x,y,r=.8):
+    q=[(math.hypot(p[0]-x,p[1]-y),i) for i,p in enumerate(PINS)];d_,i=min(q);return i if d_<r else None
+SEQ='mmdmmmhmmd'
+def chain(s,sp=2.45,z=None,cyc=[0]):
+    a_=near(*s[0]);b_=near(*s[-1])
+    if a_ is None:a_=addp(*s[0],'m')
+    if b_ is None:b_=addp(*s[-1],'m')
+    L=sum(math.dist(s[i],s[i+1]) for i in range(len(s)-1));n=max(1,round(L/sp));acc=0;k=1;pv=a_
+    for i in range(len(s)-1):
+        acc+=math.dist(s[i],s[i+1])
+        if k<n and acc>=L/n*k:q=addp(*s[i+1],SEQ[cyc[0]%len(SEQ)],z(acc/L) if z else None);cyc[0]+=1;EDG.append([pv,q]);pv=q;k+=1
+    EDG.append([pv,b_])
+JN=[(V,'h'),(px(515,1010),'m'),(BR[0],'h'),(BR[1],'m'),(px(650,560),'m'),(px(520,905),'m'),(px(275,655),'h'),(px(262,650),'m')]
+for j,t in JN:addp(*j,t)
+for s in SMP:
+    cut=sorted({0,len(s)-1}|{min(range(len(s)),key=lambda i:math.dist(s[i],j)) for j,_ in JN if min(math.dist(q,j) for q in s)<.5})
+    for i,j in zip(cut,cut[1:]):
+        if j-i>1:chain(s[i:j+1])
+chain([(BR[0][0]+(BR[1][0]-BR[0][0])*t/40,BR[0][1]+(BR[1][1]-BR[0][1])*t/40) for t in range(41)],z=lambda t:.55+.9*math.sin(math.pi*t))
 # villages
 def village(cx,cy,n,rad,mts=('plaster',),pr=None):
     us=[];c=0
@@ -289,7 +322,7 @@ def village(cx,cy,n,rad,mts=('plaster',),pr=None):
         h=pr or HP[int(R()*8)][3];inst(h,(x,y,GH(x,y)),U(-.5,.5)+(0 if R()<.6 else 1.57),U(.85,1.05));us.append((x,y));c+=1
         if c%3==0:lamp(x+.1,y-.45,GH(x,y)+.35,8)
         if c>=n:break
-village(*V,26,3.0);PINS.append([*V,'h']);village(*px(280,640),14,2.0);PINS.append([*px(278,653),'h']);village(*px(655,700),9,1.8);village(*px(330,560),8,1.8);village(*px(455,1000),9,1.6)
+village(*V,26,3.0);village(*px(280,640),14,2.0);village(*px(655,700),9,1.8);village(*px(330,560),8,1.8);village(*px(455,1000),9,1.6)
 # Vaneya
 VI=[px(x,y) for x,y,r,k in IS]
 VB=[(0,1),(1,2),(0,3),(1,4),(4,2),(4,5),(3,7),(4,7),(6,7),(7,8),(7,9),(9,10),(9,11),(11,12),(8,13)]
@@ -297,12 +330,10 @@ for a,c in VB:
     p,q=VI[a],VI[c];l=math.dist(p,q);n=int(l/.15);s=[(p[0]+(q[0]-p[0])*i/n,p[1]+(q[1]-p[1])*i/n) for i in range(n+1)];w=[i for i in range(n+1) if GH(*s[i])<.12]
     wstrip(s,.2)
     if w:bridge(s[max(0,w[0]-1)],s[min(n,w[-1]+1)],.2,.3,'wood')
-    m=max(1,round(l/3.2))
-    for k in range(1,m):t=k/m;PINS.append([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,'m',.5])
-fl=B()
+fl=B();VP=[]
 for i,(x,y,r,k) in enumerate(IS):
     c=VI[i];R_=r/705*84
-    if k!=2:PINS.append([*c,'d' if k==0 else 'h' if i in(1,8) else 'm'])
+    c0=(c[0],c[1]-.6) if k==2 else c;VP.append(addp(*c0,'h' if k==2 or i in(1,8) else 'd' if k==0 else 'm',zn=15))
     if k==1:village(c[0],c[1]+.2,5 if r<32 else 8,R_*.8)
     else:lamp(c[0]+.3,c[1]-.2,GH(*c)+.5,8)
     for j in range(int(r*3.2)):
@@ -310,11 +341,14 @@ for i,(x,y,r,k) in enumerate(IS):
         if z<.15:continue
         h=U(.22,.34);fl.box((x1,y1,z),(.018,.018,h),'grn');fl.cyl((x1,y1-.02,z+h),.075,.075,.02,'sf',8);fl.cyl((x1,y1-.02,z+h+.02),.035,.035,.01,'wood',6)
 fl.ob('sunflowers')
+for a,c in VB:
+    p,q=PINS[VP[a]][:2],PINS[VP[c]][:2];chain([(p[0]+(q[0]-p[0])*i/30,p[1]+(q[1]-p[1])*i/30) for i in range(31)],2.7,lambda t:.55)
+chain([px(262,650)]+[px(262-26*i/12,650+2*i/12) for i in range(1,12)]+[tuple(PINS[VP[12]][:2])],2.2,lambda t:.5)
 CITY['va']=(*VI[7],4.6,4.2);sv=random.getstate()
 OFF[:]=[VI[7][0],VI[7][1]+.6,0];z=H(0,0);b=B()
 b.box((0,.3,z-1),(1.8,1.2,2.6),'pale');crenel(b,0,.3,z+1.6,1.8,1.2,0,'pale');wins(0,-.3,1.5,z+.4,1,5,2,.7)
 for x,y,r,h,ro in[(-1.1,-.4,.32,1.5,1),(1.1,-.4,.32,1.5,1),(-.8,.9,.32,2.2,1.2),(.8,.9,.32,2.2,1.2),(0,.5,.4,3.0,1.6)]:tower(b,x,y,z,r,h,ro,'pale','gold',16,2)
-b.ob('vc');lamp(0,-.9,z+.5,22);lamp(-.7,-.7,z+1.2,9);lamp(.7,-.7,z+1.2,9);PINS.append([OFF[0],OFF[1]-1.2,'b']);OFF[:]=[0,0,0]
+b.ob('vc');lamp(0,-.9,z+.5,22);lamp(-.7,-.7,z+1.2,9);lamp(.7,-.7,z+1.2,9);OFF[:]=[0,0,0]
 village(VI[7][0],VI[7][1]-1.2,12,3.2)
 # harbour + boats + ferry
 def boat(x,y,rz,s=1):
@@ -329,7 +363,7 @@ for s in(-1,0,1):x=na-11.5+s*1.5;y=nb-7.5-s*.2;pier((x,y),(x-1.0,y-3.2))
 for i in range(5):boat(*px(U(70,230),U(700,860)),U(0,6),U(1,1.5))
 # pit on Tudai side of the river
 ptx,pty=px(470,950+20)
-d=np.hypot((XX-ptx)/2.1,(YY-pty)/2.0)+W2*.05;Hh=np.where(d<1.35,Hh*sst(.8,1.35,d)+(-3.4+ .9*sst(0,1,d))*(1-sst(.72,1.0,d))+.9*(1-sst(.8,1.35,d))*sst(.72,1,d),Hh);PINS.append([ptx+2.6,pty-.4,'b']);PINS.append([ptx+1.9,pty+2.0,'d'])
+d=np.hypot((XX-ptx)/2.1,(YY-pty)/2.0)+W2*.05;Hh=np.where(d<1.35,Hh*sst(.8,1.35,d)+(-3.4+ .9*sst(0,1,d))*(1-sst(.72,1.0,d))+.9*(1-sst(.8,1.35,d))*sst(.72,1,d),Hh);q=addp(ptx+2.6,pty-.4,'d');q2=addp(ptx+1.9,pty+2.0,'m');EDG.append([q,q2]);r_=min((i for i in range(len(PINS)-2) if ZN[i]!=14),key=lambda i:math.dist(PINS[i][:2],PINS[q][:2]));EDG.append([q,r_])
 PITMASK=1-sst(.95,1.3,d)
 # ---------- terrain mesh ----------
 ny,nx=Hh.shape;vs=np.stack([XX,YY,Hh],-1).reshape(-1,3).astype('f');i=np.arange(nx*ny).reshape(ny,nx);fa=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)
@@ -345,7 +379,7 @@ bch=(1-sst(.05,.42,Hh))*(Hh>-.6)*(1-snow);g=cm(g,c(.20,.17,.12),bch*.8);g=cm(g,c
 g*=(.72+.56*v2)[...,None]
 mt=bpy.data.materials.new('terr');mt.use_nodes=True;n=mt.node_tree.nodes;l=mt.node_tree.links;bs=n['Principled BSDF'];at=n.new('ShaderNodeVertexColor');at.layer_name='Col';ge=n.new('ShaderNodeNewGeometry');mp=n.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(.3,)*3;l.new(ge.outputs['Position'],mp.inputs[0])
 tx_=n.new('ShaderNodeTexImage');tx_.image=img('rock_wall_08','diff','sRGB');tx_.projection='BOX';tx_.projection_blend=.4;l.new(mp.outputs[0],tx_.inputs[0]);bw=n.new('ShaderNodeRGBToBW');l.new(tx_.outputs[0],bw.inputs[0]);mr=n.new('ShaderNodeMapRange');mr.inputs[1].default_value=.05;mr.inputs[2].default_value=.45;mr.inputs[3].default_value=.65;mr.inputs[4].default_value=1.35;l.new(bw.outputs[0],mr.inputs[0])
-mx=n.new('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx.inputs[0].default_value=1;l.new(at.outputs[0],mx.inputs[6]);l.new(mr.outputs[0],mx.inputs[7]);l.new(mx.outputs[2],bs.inputs['Base Color']);bs.inputs['Roughness'].default_value=.85;bp=n.new('ShaderNodeBump');bp.inputs['Distance'].default_value=.06;bp.inputs['Strength'].default_value=.8;l.new(bw.outputs[0],bp.inputs['Height']);l.new(bp.outputs[0],bs.inputs['Normal'])
+mx=n.new('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx.inputs[0].default_value=1;l.new(at.outputs[0],mx.inputs[6]);l.new(mr.outputs[0],mx.inputs[7]);l.new(mx.outputs[2],bs.inputs['Base Color']);bs.inputs['Roughness'].default_value=.85;bp=n.new('ShaderNodeBump');bp.inputs['Distance'].default_value=.10;bp.inputs['Strength'].default_value=.9;nn=n.new('ShaderNodeTexNoise');nn.inputs['Scale'].default_value=1.3;nn.inputs['Detail'].default_value=9;nn.inputs['Roughness'].default_value=.68;l.new(ge.outputs['Position'],nn.inputs['Vector']);b2_=n.new('ShaderNodeBump');b2_.inputs['Distance'].default_value=.55;b2_.inputs['Strength'].default_value=.75;l.new(nn.outputs[0],b2_.inputs['Height']);l.new(b2_.outputs[0],bp.inputs['Normal']);l.new(bw.outputs[0],bp.inputs['Height']);l.new(bp.outputs[0],bs.inputs['Normal'])
 me=bulk('terrain',vs,fa,[mt]);ca=me.color_attributes.new('Col','FLOAT_COLOR','POINT');ca.data.foreach_set('color',np.concatenate([g,np.ones((ny,nx,1))],-1).astype('f').ravel());me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool))
 # water
 wm_=bpy.data.materials.new('sea');wm_.use_nodes=True;n=wm_.node_tree.nodes;l=wm_.node_tree.links;bs=n['Principled BSDF'];bs.inputs['Base Color'].default_value=(.012,.035,.05,1);bs.inputs['Roughness'].default_value=.18;nz=n.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=1.4;nz.inputs['Detail'].default_value=6;ge=n.new('ShaderNodeNewGeometry');l.new(ge.outputs['Position'],nz.inputs['Vector']);bp=n.new('ShaderNodeBump');bp.inputs['Distance'].default_value=.22;bp.inputs['Strength'].default_value=.7;l.new(nz.outputs[0],bp.inputs['Height']);l.new(bp.outputs[0],bs.inputs['Normal'])
@@ -361,11 +395,16 @@ def proto(parts):
     V_,F_,o=[],[],0
     for v,f in parts:V_.append(v);F_.append(f+o);o+=len(v)
     return np.concatenate(V_),np.concatenate(F_)
-pine=proto([cone(7,.36,.1,.65),cone(7,.28,.42,.95),cone(6,.19,.72,1.3)])
+def star(n,r,z0,z1,tw):
+    a=np.arange(n)*2*np.pi/n+tw;q=np.where(np.arange(n)%2,r*.62,r);v=np.concatenate([np.stack([np.cos(a)*q,np.sin(a)*q,z0+(np.arange(n)%2)*.05],-1),[[0,0,z1]]]);return v,np.array([[i,(i+1)%n,n] for i in range(n)])
+pine=proto([star(14,.37-.062*i,.08+.2*i,.42+.225*i,i*.4) for i in range(5)])
 def blob():
     r=np.random.default_rng(3);v=[];t=(1+5**.5)/2
     p=np.array([[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]],float);p/=np.linalg.norm(p[0]);f=np.array([[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]])
-    return proto([(p*s+o,f) for s,o in[(.32,(0,0,.6)),(.24,(.22,.05,.5)),(.25,(-.2,.1,.52)),(.2,(.05,-.18,.72))]])
+    cards=[]
+    for i in range(46):
+        u=r.normal(size=3);u/=np.linalg.norm(u);u[2]=abs(u[2])*.9-.15;c0=u*[.40,.40,.33]+[0,0,.55];w=r.normal(size=3);e1=np.cross(u,w);e1/=np.linalg.norm(e1);e2=np.cross(u,e1)+u*.5;q=np.array([c0-e1*.1,c0-e2*.07,c0+e1*.1,c0+e2*.09]);cards.append((q,np.array([[0,1,2],[0,2,3]])))
+    return proto(cards+[(p*s*.92+o,f) for s,o in[(.32,(0,0,.6)),(.24,(.22,.05,.5)),(.25,(-.2,.1,.52)),(.2,(.05,-.18,.72))]])
 RP=np.array([q for s in WR for q in s]);PP=np.array([p[:2] for p in PINS])
 def forest_mesh(name,pr,pts,s,mats):
     v,f=pr;N_=len(pts);a=rg.random(N_)*6.28;c_,s_=np.cos(a),np.sin(a);out=np.empty((N_,len(v),3),'f');sx=s*(.85+.3*rg.random(N_));out[...,0]=(v[:,0]*c_[:,None]-v[:,1]*s_[:,None])*sx[:,None]+pts[:,0:1];out[...,1]=(v[:,0]*s_[:,None]+v[:,1]*c_[:,None])*sx[:,None]+pts[:,1:2];out[...,2]=v[:,2]*(s*(.85+.4*rg.random(N_)))[:,None]+pts[:,2:3]-.08
@@ -392,7 +431,7 @@ lamp(ptx,pty,-1.6,60,(.75,.08,.10),.3)
 fb=B()
 for x,y,z,e,c_,r in LT:
     if c_[0]==1:fb.cyl((x,y,z-.03),.03,.006,.1,'fire',5)
-    l=bpy.data.lights.new('l','POINT');l.energy=e*2.0;l.color=c_;l.shadow_soft_size=r;o=bpy.data.objects.new('l',l);o.location=(x,y,z+.05);col.objects.link(o)
+    l=bpy.data.lights.new('l','POINT');l.energy=e*1.35*(.45 if snow[int((y-GY0)/ST),int((x-GX0)/ST)]>.5 else 1);l.color=c_;l.shadow_soft_size=r;o=bpy.data.objects.new('l',l);o.location=(x,y,z+.05);col.objects.link(o)
 OFF[:]=[0,0,0];fb.ob('fires');print('lamps',len(LT))
 wd=bpy.data.worlds.new('w');sc.world=wd;wd.use_nodes=True;bg=wd.node_tree.nodes['Background'];bg.inputs[0].default_value=(.10,.15,.24,1);bg.inputs[1].default_value=.8
 s=bpy.data.lights.new('moon','SUN');s.energy=3.7;s.color=(.6,.74,1);s.angle=.02;o=bpy.data.objects.new('moon',s);o.rotation_euler=(math.radians(56),0,math.radians(-62));col.objects.link(o)
@@ -401,7 +440,25 @@ crop=[float(v) for v in sys.argv[4].split(',')] if len(sys.argv)>4 else [0,2,86,
 co.location=Vector((crop[0],crop[1],1))+co.rotation_euler.to_matrix()@Vector((0,0,150));cam.clip_end=400;cam.ortho_scale=crop[2];cam.sensor_fit='HORIZONTAL';sc.render.resolution_x=W;sc.render.resolution_y=int(W*crop[3])
 bpy.context.view_layer.update()
 pj=lambda x,y,z:(lambda v:(v.x,1-v.y))(world_to_camera_view(sc,co,Vector((x,y,z))))
-json.dump([[*pj(p[0],p[1],p[3] if len(p)>3 else max(GH(p[0],p[1]),0)+.08),p[2]] for p in PINS],open(OUT+'.json','w'));print('pins',len(PINS))
+NB=[set() for _ in PINS]
+for a_,b_ in EDG:
+    if a_!=b_:NB[a_].add(b_);NB[b_].add(a_)
+st=next(i for i,p in enumerate(PINS) if p[2]=='s');dd={st:0};q=[st]
+while q:
+    x=q.pop(0)
+    for y in NB[x]:
+        if y not in dd:dd[y]=dd[x]+1;q.append(y)
+cl=[(i,j,round(math.dist(PINS[i][:2],PINS[j][:2]),2)) for i in range(len(PINS)) for j in range(i) if math.dist(PINS[i][:2],PINS[j][:2])<.85]
+print('pins',len(PINS),'reach',len(dd),'boss',dd.get(53),'far',max(dd.values()),'tooclose',cl,'lost',[(i,[round(v,1) for v in PINS[i][:2]]) for i in range(len(PINS)) if i not in dd])
+json.dump(dict(pins=[[*[round(v,5) for v in pj(p[0],p[1],p[3] if len(p)>3 else max(GH(p[0],p[1]),0)+.08)],p[2],z] for p,z in zip(PINS,ZN)],edges=sorted({tuple(sorted(e)) for e in EDG if e[0]!=e[1]})),open(OUT+'.json','w'))
+if SPP==0:sys.exit()
 sc.render.engine='CYCLES';cy_=sc.cycles;cy_.samples=SPP;cy_.use_denoising=True;cy_.max_bounces=3;cy_.use_light_tree=True;cy_.sample_clamp_indirect=3
-sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.35;sc.render.image_settings.file_format='PNG';sc.render.filepath=OUT+'.png'
-bpy.ops.render.render(write_still=True)
+sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.6;sc.render.image_settings.file_format='PNG';sc.render.filepath=OUT+'.png'
+if os.environ.get('TILES'):   # เรนเดอร์เป็นแผ่น 8x12 มีขอบเผื่อ 48px
+    TP,MG=860,48;sc.render.use_persistent_data=True;sc.render.resolution_x=sc.render.resolution_y=TP+2*MG;u=crop[2]/8;cam.ortho_scale=u*(TP+2*MG)/TP;c0=co.location.copy();up=co.rotation_euler.to_matrix()@Vector((0,1,0));os.makedirs(OUT,exist_ok=True)
+    for r in range(12):
+        for k in range(8):
+            f_=f'{OUT}/{r}-{k}.png'
+            if os.path.exists(f_):continue
+            co.location=c0+Vector(((k-3.5)*u,0,0))+up*((5.5-r)*u);sc.render.filepath=f_;bpy.ops.render.render(write_still=True)
+else:bpy.ops.render.render(write_still=True)

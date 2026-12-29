@@ -1,6 +1,6 @@
 // node tools/sim-party.js — บอท 4 คนเล่นจนจบ ทุกโหมด
 const fs=require('fs'),p=require('path'),vm=require('vm'),A=require('assert');
-vm.runInThisContext(['data','island','town','maps','rules','party'].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
+vm.runInThisContext(['data','island','earth','maps','rules','party'].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
 ;useMap('isle');globalThis.X={newParty,arrive,strikeMon,strikePlayer,monDown,playerDown,nextTurn,myFight,rivals,hostile,score,ranking,teamScore,botPrep,botPlan,botShop,botHand,leaveDuel,botDuels,canDig,dig,rnd,pick,PINS,PARTY,START,maxHp,teamScore}`);const X=globalThis.X;
 function fightTurn(G,S,st){const f=X.myFight(G,S);if(f.mon){const first=Math.random()<.5?['atk','def']:['def','atk'];st.f++;for(const ph of first){X.strikeMon(G,f,S,ph,X.botHand(S,f.mon,ph));if(f.mon.hp<=0){X.monDown(G,f,S);st.k++;return}if(S.hp<=0){X.playerDown(G,S);st.d++;return}}}
  else{const t=X.rivals(G,f,S.i).map(i=>G.players[i]).sort((a,b)=>a.hp-b.hp)[0];A(t);A(X.hostile(G,S.i,t.i));st.p++;for(const[a,b]of Math.random()<.5?[[S,t],[t,S]]:[[t,S],[S,t]]){X.strikePlayer(a,X.botHand(a,null,'atk'),b,X.botHand(b,null,'def'));if(b.hp<=0){X.playerDown(G,b,a);st.pk++;return}}}}

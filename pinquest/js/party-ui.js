@@ -76,6 +76,6 @@ Object.assign(ACT,{party,pmode:d=>{setup.mode=d.k;party()},pbot:d=>{const q=setu
  pend:()=>pEnd(),pscore,phand:d=>{const a=answer;answer=null;if(a)a(+d.n)},pthree:d=>{three[d.k]=+d.n;pThree(G.players[three.q])},pthreeok:()=>{const a=answer;answer=null;if(a)a({...three})}});
 // ---- บูต ----
 useMap('isle');
-const boot=d=>{S=d&&d.S||loadSolo();if(S&&S.map)useMap(S.map);if(S){if(!S.map)look={...S.look};cls=S.cls;fx={a:S.showA,d:S.showD}}follow(false);if(d&&d.G){G=d.G;pTurn()}else if(d&&d.S)ACT.cont();else title()};
+const boot=d=>{S=d&&d.S||loadSolo();if(S&&S.map==='earth')useMap('earth');if(S){if(!S.map)look={...S.look};cls=S.cls;fx={a:S.showA,d:S.showD}}follow(false);if(d&&d.G){G=d.G;pTurn()}else if(d&&d.S)ACT.cont();else title()};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>G?{G}:S?{S}:{});if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 window.__pq={get S(){return S},get G(){return G},get plan(){return plan},get busy(){return busy},set(f){f(S);store();token();hud()}};
