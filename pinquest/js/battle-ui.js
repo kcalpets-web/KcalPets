@@ -9,19 +9,20 @@ const actIcon=(S,at,i)=>at?[()=>wpnOf(S),()=>ART_A.magic,()=>ART_A.crit,()=>skIc
 const foeIcon=(at,i)=>at?[icon('sword1'),ART_A.magic,ART_A.crit,skIcon.mag()][i]:[icon('shield1'),icon('ward2'),ART_A.back,ART_A.flee][i];
 const actName=(f,at,i)=>at?i===3&&f.sk?f.sk.n:ATK[i]:DEF[i];
 // ตาราง 4 ค่าเทียบกัน ฝ่ายที่สูงกว่าเป็นตัวหนา
-const cmpHTML=(a,b)=>`<div class="cmp">${['at','df','mg','sp'].map(k=>`<div><small>${STAT[k].n}</small><span class="${a[k]>b[k]?'up':''}">${a[k]}</span><span class="${b[k]>a[k]?'up':''}">${b[k]}</span></div>`).join('')}</div>`;
+const cmpHTML=(a,b)=>`<div class="cmp">${['at','df','mg','sp'].map(k=>`<div><span class="${a[k]>b[k]?'up':''}">${a[k]}</span><small>${STAT[k].n}</small><span class="${b[k]>a[k]?'up':''}">${b[k]}</span></div>`).join('')}</div>`;
 // ปุ่มต่อสู้ 4 ปุ่ม: a ผู้กด · d อีกฝ่าย · ตัวเลขคือค่าประมาณเมื่ออีกฝ่ายกันผิดแบบถึงกันถูกแบบ
 function actBtns(S,d,at,act,boss,extra=''){const a=fighter(S),rg=x=>{const v=[0,1].map(y=>Math.round(blow(a,d,x,y).dmg*(x===2?1/blow(a,d,x,y).c:1))).sort((p,q)=>p-q);return v[0]+'–'+v[1]},p=Math.round(critOf(a,d)*100),b=fleeBonus(a,d),e=fleeBonus(d,a);
  const sub=at?[rg(0),rg(1),`${p}% · ${rg(2)}`,S.fs.cd?`รออีก ${S.fs.cd} ครั้ง`:rg(3)]:['กันปกติ คริ','กันเวท','สวนโจมตีปกติ',boss?'หนีบอสไม่ได้':`ทอยเต๋า${b?' +'+b:e?` ศัตรู +${e}`:''}`];
- return `<div class="acts ${at?'':'blue'}">${[0,1,2,3].map(i=>`<button data-a="${act}" data-n="${i}" ${extra} ${canAct(S,at?'atk':'def',i,boss)?'':'disabled'}>${actIcon(S,at,i)}<span><b>${actName(a,at,i)}</b><small>${sub[i]}</small></span></button>`).join('')}</div>`}
+ return `<div class="acts ${at?'':'blue'}">${[0,1,2,3].map(i=>`<button data-a="${act}" data-n="${i}" ${extra} ${canAct(S,at?'atk':'def',i,boss)?'':'disabled'}><em>${actIcon(S,at,i)}</em><span><b>${actName(a,at,i)}</b><small>${sub[i]}</small></span></button>`).join('')}</div>`}
 // ข้อความสรุปผล: A ชื่อฝ่ายบุก D ชื่อฝ่ายรับ
 function tell(r,A,D){const why=r.x===2&&r.miss?'คริพลาด ไม่โดน':r.counter?`${D} สวนกลับสำเร็จ!`:r.crit?'คริติคอล!':r.y===3?'หนีไม่พ้น โดนเต็มๆ':r.right?'กันถูกแบบ เบาลง':'กันผิดแบบ โดนแรง';
  if(r.fled)return`<b>${D} หนีสำเร็จ!</b><span>ทอยได้ ${r.dice[0]+r.plus[0]} ต่อ ${r.dice[1]+r.plus[1]}</span>`;
  return`<b>${why}</b><span>${r.counter?`${A} โดน ${r.back}`:`${D} โดน ${r.dmg}`}${r.heal?` · ${A} ฟื้น ${r.heal}`:''}${r.weak?` · ${D} อ่อนแรงลง`:''}${r.shielded?' · เกราะอัศวินช่วยลดครึ่ง':''}${r.dice?` · เต๋า ${r.dice[0]+r.plus[0]} ต่อ ${r.dice[1]+r.plus[1]}`:''}</span>`}
 // ฉากต่อสู้: L/R = {n,lv,hp,mx,art,f} · o.pk = [ไอคอนซ้าย,ขวา] · o.dmg = [ฝ่าย,ตัวเลข]
-function scn(o){const box=(s,q)=>`<div class="who ${s}"><b>${q.n}</b><div class="bar"><i style="width:${pct(q.hp,q.mx)}"></i></div><small>${q.hp}/${q.mx} · เลเวล ${q.lv}</small></div>`;$('hud').innerHTML='';$('modal').innerHTML='';
- $('scr').innerHTML=`<div class="fight ${o.party?'party':''}"><div class="arena z${o.z}">${scene(o.z)}<div class="in">${box('l',o.L)}${box('r',o.R)}${o.pk?`<div class="clash">${o.pk.map(p=>`<span>${p[0]}<small>${p[1]}</small></span>`).join('')}</div>`:''}<div class="f l ${o.l||''}">${o.L.art}</div><div class="f r ${o.r||''}">${o.R.art}</div>${o.dmg?`<div class="dmg" style="${o.dmg[0]==='r'?'right:22%':'left:20%'}">${o.dmg[1]}</div>`:''}</div></div>
- <div class="pad">${cmpHTML(o.L.f,o.R.f)}<div class="phase ${o.blue?'def':''}">${o.title}</div><div class="calc">${o.sub||''}</div>${o.acts||''}</div></div>`}
+// จัดวางตามไอเดียผู้ออกแบบ: แผ่นบนเทียบค่าพลังตรงกลาง · ตัวละครซ้ายขวา · ปุ่มท่าเป็นกากบาท (บน เวท ขวา ปกติ ซ้าย คริ/สวน ล่าง สกิล/หนี)
+function scn(o){const box=(s,q)=>`<div class="who ${s}"><div class="nm2"><i>${q.lv}</i><b>${q.n}</b></div><div class="bar"><i style="width:${pct(q.hp,q.mx)}"></i></div><small>${q.hp}/${q.mx}</small></div>`,tag=s=>`<span class="side ${s} ${(s==='l')===!o.blue?'atk':''}">${(s==='l')===!o.blue?'ฝ่ายบุก':'ฝ่ายรับ'}</span>`;$('hud').innerHTML='';$('modal').innerHTML='';
+ $('scr').innerHTML=`<div class="fight ${o.party?'party':''}"><div class="arena z${o.z}">${scene(o.z)}<div class="in"><div class="vs">${box('l',o.L)}${cmpHTML(o.L.f,o.R.f)}${box('r',o.R)}</div>${tag('l')}${tag('r')}${o.pk?`<div class="clash">${o.pk.map(p=>`<span>${p[0]}<small>${p[1]}</small></span>`).join('')}</div>`:''}<div class="f l ${o.l||''}">${o.L.art}</div><div class="f r ${o.r||''}">${o.R.art}</div>${o.dmg?`<div class="dmg" style="${o.dmg[0]==='r'?'right:22%':'left:20%'}">${o.dmg[1]}</div>`:''}</div></div>
+ <div class="pad"><div class="phase ${o.blue?'def':''}">${o.title}</div><div class="calc">${o.sub||''}</div>${o.acts||''}</div></div>`}
 const sideS=(S,n,hp=S.hp)=>({n,lv:S.lv,hp,mx:maxHp(S),art:hero(S),f:fighter(S)}),sideM=(b,hp=b.hp)=>({n:MON[b.id].n,lv:b.lv,hp,mx:b.max,art:foe(b.id),f:foeFighter(b)});
 // เล่นภาพ 1 ครั้ง · me = ฝ่ายซ้ายบุก · A,D ผู้เล่นหรือ null (มอนสเตอร์)
 async function clash(base,r,me,ic,after,pause){const o={...base,pk:ic},hitL=me?r.back:r.dmg,hitR=me?r.dmg:r.back;scn({...o,sub:'<span>เปิดท่าพร้อมกัน</span>'});beep(440,.06);await pause(620);
@@ -37,7 +38,7 @@ async function act(i){const b=S.bt;if(busy||!b||!canAct(S,b.phase,i,MON[b.id].bo
  if(r.fled){$('scr').innerHTML='';token();follow(false);hud();return toast('หนีพ้นแล้ว ทอยเต๋าเดินต่อได้')}
  if(b.hp<=0)return won();if(S.hp<=0){loseFight(S);store();beep(300,.5,'sawtooth',60);$('scr').innerHTML='';token();follow(false);hud();return sheet('<div class="ctr"><h2>แพ้แล้ว กลับไปจุดเริ่มต้น</h2><p>เลเวล เหรียญ และอุปกรณ์ยังอยู่ครบ เลือดเต็มแล้ว</p></div><button class="go wide" data-a="close">ลุกขึ้นสู้ใหม่</button>')}fight()}
 const m2=b=>MON[b.id].n;
-function won(){const w=winFight(S);if(w.item)S.own.push(w.item);if(w.boss)S.done=1;store();beep(520,.4,'triangle',1040);$('scr').innerHTML='';token();follow(false);hud();const nx=w.boss?'victory':'close',up=S.ap>0||canPath(S);
+function won(){const w=winFight(S);if(w.item)S.own.push(w.item);if(w.boss){S.done=1;if(MAP.city)S.won=Math.max(S.won||0,CITIES.indexOf(MAP.city)+1)}store();beep(520,.4,'triangle',1040);$('scr').innerHTML='';token();follow(false);hud();const nx=w.boss?'victory':'close',up=S.ap>0||canPath(S);
  sheet(`<div class="ctr"><h2>ชนะแล้ว!</h2><p>${coin}+${w.gold} · ประสบการณ์ +${w.xp}</p>${w.lv?`<p><b class="hi">เลเวลอัพเป็น ${S.lv}! เลือดเต็ม</b></p>`:''}</div>${w.item?`<div class="item">${pic(w.item)}${info(w.item)}<button class="yel" data-a="wearnow" data-i="${w.item}" data-n="${up?'grow':nx}">ใส่เลย</button></div>`:''}${up?`<button class="go wide" data-a="grow">${canPath(S)?'เลื่อนขั้นอาชีพ':'อัพค่าพลัง '+S.ap+' แต้ม'}</button>`:''}<button class="${up?'':'go '}wide" data-a="${nx}">${up?'ไว้ทีหลัง':'ไปต่อ'}</button>`)}
 // ---- ค่าพลัง ----
 let put=zero();const left=()=>S.ap-SK.reduce((t,k)=>t+put[k],0);

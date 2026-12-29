@@ -14,7 +14,7 @@ const D=G.PINS.map(()=>99);D[G.BOSS]=0;for(let k=0;k<90;k++)G.PINS.forEach((_,i)
 const gear=G.botPrep,hand=(S,smart)=>{const at=S.bt.phase==='atk';if(smart)return G.botVsMon(S,S.bt,S.bt.phase);return at?G.rnd(S.fs.cd?3:4):G.rnd(3)};
 function run(cls,smart){const S=G.newGame({h:0,b:0,l:0},cls);let fights=0,rounds=0,boss=0,first=null;gear(S);
  while(S.turn<400){S.turn++;gear(S);const r=G.reach(S.pos,1+G.rnd(6)),ks=Object.keys(r).map(Number);
-  const grind=S.lv<G.MON[G.MAP.mon].lv;S.pos=ks.sort((x,y)=>(D[x]-(G.PINS[x][2]!=='m'?3:0)+(grind&&x===G.BOSS?99:0))-(D[y]-(G.PINS[y][2]!=='m'?3:0)+(grind&&y===G.BOSS?99:0)))[0];
+  const grind=S.lv<(G.MAP.city?G.MAP.city.bl:G.MON[G.MAP.mon].lv);S.pos=ks.sort((x,y)=>(D[x]-(G.PINS[x][2]!=='m'?3:0)+(grind&&x===G.BOSS?99:0))-(D[y]-(G.PINS[y][2]!=='m'?3:0)+(grind&&y===G.BOSS?99:0)))[0];
   const t=G.PINS[S.pos][2];if(t==='d'&&G.canDig(S,S.pos)){const o=G.dig(S);if(o.item)S.own.push(o.item);gear(S)}
   if(t==='h'){if(S.hp<G.maxHp(S)*.6&&S.gold>=15){S.gold-=15;S.hp=G.maxHp(S)}for(let i=0;i<3;i++){const x=G.rollItem(S);if(x)G.buyItem(S,x)}gear(S)}
   if(t==='m'&&G.meets()||t==='b'){S.bt=G.startFight(S,t==='b'?G.MAP.mon:G.pick(G.ZONE_MON[G.PINS[S.pos][3]]),G.PINS[S.pos][3]);fights++;if(t==='b')boss++;let k=0;

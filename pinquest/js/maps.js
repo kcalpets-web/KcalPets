@@ -6,7 +6,7 @@ const isleImg=()=>`<div class="tiles">${[0,1,2,3].map(i=>`<img src="img/isle-${i
 const MAPS={
  isle:{...ISLE,pins:ISLE_PINS,mon:'yak',sea:'#2493c4',labels:[],bg:isleImg,goal:'เดินทางจากเรือไปปราสาทเหนือสุดของเกาะแล้วล้มยักษ์',win:'ล้มยักษ์เฝ้าประตูได้'},
  // tile = ภาพแผ่นละกี่หน่วย โหลดเฉพาะแผ่นที่มองเห็น (ดู drawTiles ใน ui.js)
- earth:{...EARTH,start:EARTH.pins.findIndex(p=>p[2]==='s'),boss:EARTH.pins.findIndex(p=>p[2]==='b'),dark:1,tile:1075,mon:'shade',bossZone:9,sea:'#0d1420',labels:LABELS,bg:()=>'<img class="base" src="img/earth/base.webp" alt="" draggable="false"><div id="tl"></div>',goal:'เริ่มที่ประตูเมืองไลท์ทาวน์ เดินได้ทั่วเอิร์ทแลนทั้งเจ็ดอาณาจักร เก็บเลเวลให้พร้อม แล้วเข้าปราสาทไลท์ทาวน์ไปล้มเงาอัศวินดำ',win:'ล้มเงาอัศวินดำได้'}};
+ earth:{...EARTH,start:EARTH.pins.findIndex(p=>p[2]==='s'),boss:EARTH.pins.findIndex(p=>p[2]==='b'),dark:1,tile:1075,mon:'mare',bossZone:9,sea:'#0d1420',labels:LABELS,bg:()=>'<img class="base" src="img/earth/base.webp" alt="" draggable="false"><div id="tl"></div>',goal:'เริ่มที่ประตูเมืองไลท์ทาวน์ เดินได้ทั่วเอิร์ทแลนทั้งเจ็ดอาณาจักร เก็บเลเวลให้พร้อม แล้วเข้าปราสาทไลท์ทาวน์ไปล้มไนท์แมร์',win:'ล้มไนท์แมร์ได้'}};
 let MAP,START,BOSS,ROADS,PINS,NEAR,DIST;
 function useMap(k){if(MAP===MAPS[k])return;MAP=MAPS[k];({start:START,boss:BOSS,roads:ROADS,pins:PINS}=MAP);
  NEAR=PINS.map(()=>[]);for(const[a,b]of ROADS){NEAR[a].push(b);NEAR[b].push(a)}

@@ -25,7 +25,7 @@ const weaken=(f,w)=>w?{...f,at:Math.round(f.at*RULE.weak),mg:Math.round(f.mg*RUL
 const fighter=S=>weaken({hp:S.hp,at:statOf(S,'at'),df:statOf(S,'df'),mg:statOf(S,'mg'),sp:statOf(S,'sp'),sk:skillOf(S),fs:S.fs},S.fs.weak);
 const monStat=(id,lv)=>{const m=MON[id],v=m.s.map((x,i)=>Math.round(x+m.g[i]*(lv-1)));return{hp:v[0],at:v[1],df:v[2],mg:v[3],sp:v[4],sk:m.sk}};
 const foeFighter=b=>weaken({...monStat(b.id,b.lv),fs:b.fs},b.fs.weak);
-function monLv(S,zone,id){if(MON[id].boss)return MON[id].lv;const[a,b]=ZONE_LV[zone];return Math.max(a,Math.min(b,S.lv-rnd(2)))}
+function monLv(S,zone,id){if(MON[id].boss)return MAP.city?MAP.city.bl:MON[id].lv;const[a,b]=MAP.city?[MAP.city.min,MAP.city.max]:ZONE_LV[zone];return Math.max(a,Math.min(b,S.lv-rnd(2)))}
 const newFoe=(id,lv,hpX=1)=>{const h=Math.round(monStat(id,lv).hp*hpX);return{id,lv,hp:h,max:h,last:{atk:[],def:[]},fs:fresh()}};
 function startFight(S,id,zone){const b={...newFoe(id,monLv(S,zone,id)),round:1};S.fs=fresh();b.phase=fighter(S).sp>=foeFighter(b).sp?'atk':'def';return b}
 // ---- ปะทะ 1 ครั้ง · x = ปุ่มบุก (0 ปกติ 1 เวท 2 คริ 3 สกิล) · y = ปุ่มรับ (0 ปกติ 1 เวท 2 สวนกลับ 3 หนีไม่พ้น) ----
@@ -66,11 +66,13 @@ function loseFight(S){S.bt=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
 function dig(S){const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;if(first){const i=rollItem(S,'boss');if(i)return{item:i}}const r=Math.random();if(r<.55){const i=rollItem(S);if(i)return{item:i}}if(r<.8){const g=Math.round((12+rnd(16))*lootX(S));S.gold+=g;return{gold:g}}S.potion++;return{potion:1}}
 const canDig=(S,p)=>S.dug[p]==null||S.turn-S.dug[p]>=6;
 // เดินครบแต้ม ห้ามย้อนกลับกลางทาง · ถึงบอสหรือทางตันต้องหยุด
-function reach(from,n){const out={};(function go(p,prev,path){if(path.length-1===n||(path.length>1&&(p===BOSS||NEAR[p].length===1))){if(!out[p]||out[p].length>path.length)out[p]=path;return}
- for(const q of NEAR[p])if(q!==prev)go(q,p,[...path,q])})(from,-1,[from]);delete out[from];return out}
+// g = เส้นทางไปเมืองถัดไป เดินเข้าไม่ได้จนกว่าจะเคลียร์เมืองนี้ (GATE ตั้งจาก S.won)
+let GATE=false;const shut=i=>PINS[i][2]==='g'&&!GATE,ends=p=>NEAR[p].filter(q=>!shut(q)).length===1;
+function reach(from,n){const out={};(function go(p,prev,path){if(path.length-1===n||(path.length>1&&(p===BOSS||ends(p)))){if(!out[p]||out[p].length>path.length)out[p]=path;return}
+ for(const q of NEAR[p])if(q!==prev&&!shut(q))go(q,p,[...path,q])})(from,-1,[from]);delete out[from];return out}
 // วางทางเอง: plan = หมุดที่กดไว้ เริ่มจากจุดที่ยืน · กดหมุดก่อนหน้า = ย้อน ไม่ใช่เดินกลับ
-const planEnd=(plan,n)=>{const p=plan[plan.length-1];return plan.length>1&&(plan.length-1>=n||p===BOSS||NEAR[p].length===1)};
-const planNext=(plan,n)=>planEnd(plan,n)?[]:NEAR[plan[plan.length-1]].filter(q=>q!==plan[plan.length-2]);
+const planEnd=(plan,n)=>{const p=plan[plan.length-1];return plan.length>1&&(plan.length-1>=n||p===BOSS||ends(p))};
+const planNext=(plan,n)=>planEnd(plan,n)?[]:NEAR[plan[plan.length-1]].filter(q=>q!==plan[plan.length-2]&&!shut(q));
 const worn=(S,i)=>worn1(S).includes(i);
 function equip(S,id){const k=ITEMS[id].kind,m=maxHp(S);if(k==='wpn')S.showA=id;else if(k==='shd')S.showD=id;else S.wear[k]=S.wear[k]===id?null:id;S.hp=Math.max(1,Math.min(maxHp(S),S.hp+Math.max(0,maxHp(S)-m)))}
 const buyItem=(S,id)=>{const p=RAR[ITEMS[id].rar].price;if(S.gold<p||S.own.includes(id))return false;S.gold-=p;S.own.push(id);return true};
