@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(fonts/mali-thai-500-normal.woff2);font-weight:500;unicode-range:U+0E00-0E7F}
+@font-face{font-family:M;src:url(fonts/mali-latin-500-normal.woff2);font-weight:500;unicode-range:U+0-FF}
+@font-face{font-family:M;src:url(fonts/mali-thai-700-normal.woff2);font-weight:700;unicode-range:U+0E00-0E7F}
+@font-face{font-family:M;src:url(fonts/mali-latin-700-normal.woff2);font-weight:700;unicode-range:U+0-FF}
+body{margin:0;width:430px;font-family:M;color:#5a3b3e}svg{display:block;overflow:visible}text{font-family:M;font-weight:700}
+#pets{width:430px;background:#fff3dc;padding:22px 16px 20px;box-sizing:border-box}
+h1{font-size:25px;line-height:1.3;margin:0 4px 14px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.c{border-radius:22px;padding:10px 8px 12px;text-align:center}.c svg{width:158px;height:158px;margin:0 auto 4px}
+.n{font-weight:700;font-size:18px;line-height:1.4}.d{font-weight:500;font-size:14px;line-height:1.5}
+.r{display:inline-block;color:#fff;font-weight:700;font-size:13px;line-height:1.3;border-radius:99px;padding:3px 12px 4px;margin-top:6px}
+</style><div id="game"></div><div id="pets"></div><script src="../../src/pets.js"></script><script>
+const W=430,H=860,CR='#a8434f';
+const coin=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc93f" stroke="#c98411" stroke-width="2.500"/><circle cx="${x}" cy="${y}" r="${r*.62}" fill="none" stroke="#e8a41f" stroke-width="2"/>`;
+const star=(x,y,r,f='#ff8fa3',l='#c4506a')=>`<path d="${[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.52:r;return (i?'L':'M')+(x+Math.cos(a)*q)+' '+(y+Math.sin(a)*q)}).join('')}Z" fill="${f}" stroke="${l}" stroke-width="2.500" stroke-linejoin="round"/>`;
+function cap(x,y,r,col,sh,line,k,rot=0){const id='c'+(++uid);
+ return `<g transform="translate(${x} ${y}) rotate(${rot})"><clipPath id="${id}"><circle r="${r}"/></clipPath><circle r="${r}" fill="#f6fdff"/><g clip-path="url(#${id})">${k?pet(k,-r*.84,-r*.92,r*.0084):''}<path d="M${-r} ${r*.2}Q0 ${r*.42} ${r} ${r*.2}V${r}H${-r}Z" fill="${sh}"/><path d="M${-r} ${r*.2}Q0 ${r*.42} ${r} ${r*.2}Q${r*.7} ${r*.8} ${-r*.2} ${r*.86}L${-r} ${r}Z" fill="${col}"/></g><path d="M${-r} ${r*.2}Q0 ${r*.42} ${r} ${r*.2}" fill="none" stroke="${line}" stroke-width="3"/><circle r="${r}" fill="none" stroke="${line}" stroke-width="3.500"/><path d="M${-r*.68} ${-r*.2}Q${-r*.6} ${-r*.62} ${-r*.2} ${-r*.74}" fill="none" stroke="#fff" stroke-width="${r*.15}" stroke-linecap="round"/></g>`}
+const C={p:['#ff9db0','#ee7a92','#b34e66'],g:['#a5d98a','#83c066','#5a8f45'],y:['#ffd45e','#f5b233','#b97a17'],b:['#93cdea','#6db2d6','#4582a4'],o:['#ffb073','#f28f4c','#b8602a']};
+const c=(x,y,k,p,rot,r=33)=>cap(x,y,r,...C[k],p,rot);
+const btn=(x,y,w,h,f,s,l,t,pr)=>`<rect x="${x}" y="${y+6}" width="${w}" height="${h}" rx="22" fill="${s}" stroke="${l}" stroke-width="3.500"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="${f}" stroke="${l}" stroke-width="3.500"/><text x="${x+w/2}" y="${y+31}" text-anchor="middle" font-size="18" fill="#fff" stroke="${l}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${t}</text>${coin(x+w/2-24,y+47,8)}<text x="${x+w/2-9}" y="${y+53}" font-size="16" fill="#fff" stroke="${l}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${pr}</text>`;
+let g=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+/* ฉาก: ผนังกระเบื้องร้านขนม + เคาน์เตอร์ไม้ */
+g+=`<rect width="430" height="860" fill="#cfe9d2"/>`;
+for(let y=0;y<11;y++)for(let x=-1;x<8;x++)g+=`<rect x="${x*62+(y%2?31:0)+3}" y="${y*56+3}" width="56" height="50" rx="9" fill="${(x*3+y*5)%7==0?'#e6f5df':'#d9efd9'}"/>`;
+g+=`<rect y="592" width="430" height="268" fill="#f0c48c"/><rect y="592" width="430" height="16" fill="#ffdcab"/><path d="M0 592H430" stroke="#b67b45" stroke-width="4"/><path d="M0 660H120M170 660H430M0 720H270M320 720H430" stroke="#dfa96c" stroke-width="3.500" stroke-linecap="round"/>`;
+/* ธงราว */
+g+=`<path d="M-5 84Q215 130 435 84" fill="none" stroke="#b67b45" stroke-width="3"/>`+[...Array(9)].map((_,i)=>{const x=20+i*49,y=84+23*(1-((x-215)/220)**2);const k=['p','y','b','g'][i%4];return `<path d="M${x-15} ${y}H${x+15}L${x} ${y+28}Z" fill="${C[k][0]}" stroke="${C[k][2]}" stroke-width="3" stroke-linejoin="round"/>`}).join('');
+/* ตู้ */
+g+=el(215,630,162,17,'#b67b45','opacity=".45"');
+g+=blob('M110 172Q98 124 122 122Q146 128 162 152Z','#ff8f8b','#ec6d70',CR)+blob('M320 172Q332 124 308 122Q284 128 268 152Z','#ff8f8b','#ec6d70',CR);
+g+=`<path d="M117 158Q112 136 122 134Q134 139 144 150Z" fill="#ffd0c9"/><path d="M313 158Q318 136 308 134Q296 139 286 150Z" fill="#ffd0c9"/>`;
+g+=blob('M88 196Q90 142 215 142Q340 142 342 196Z','#ff8f8b','#ec6d70',CR);
+g+=`<rect x="152" y="149" width="126" height="40" rx="20" fill="#fff6e2" stroke="${CR}" stroke-width="3.500"/><text x="215" y="177" text-anchor="middle" font-size="18" fill="${CR}">ตู้ไข่จิ๋ว</text>`;
+g+=`<clipPath id="dome"><path id="dm" d="M88 196H342Q366 300 338 408H92Q64 300 88 196Z"/></clipPath><path d="M88 196H342Q366 300 338 408H92Q64 300 88 196Z" fill="#eefaff"/><g clip-path="url(#dome)">`;
+g+=[[112,300,'b',0,-20],[172,292,'o','pig',14],[236,298,'g',0,30],[300,294,'y','duck',-12],[330,340,'b',0,18],[98,352,'g','rabbit',-14],[142,338,'p',0,40],[204,344,'y','bear',6],[268,342,'p','mochi',-8],[110,394,'y',0,12],[172,392,'b','fox',-10],[238,394,'o',0,-30],[302,392,'g','pig',10]].map(a=>c(...a)).join('');
+g+=`</g><path d="M88 196H342Q366 300 338 408H92Q64 300 88 196Z" fill="#fff" opacity=".1" stroke="none"/><path d="M88 196H342Q366 300 338 408H92Q64 300 88 196Z" fill="none" stroke="${CR}" stroke-width="4.500"/><path d="M102 218Q90 270 95 322" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M99 344v10" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M322 212l-36 60M306 212l-22 36" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/>`;
+/* ตัวตู้ = หน้าแมว: ก้านหมุนเป็นจมูก ช่องรับเป็นปาก */
+g+=blob('M104 612H138V632H104Z','#c9565e','#a8434f',CR)+blob('M292 612H326V632H292Z','#c9565e','#a8434f',CR);
+g+=blob('M84 408H346Q358 408 359 422L366 594Q366 618 342 618H88Q64 618 64 594L71 422Q72 408 84 408Z','#ff8f8b','#ec6d70',CR,{in:`<path d="M60 404H370V428Q350 444 331 428Q312 444 292 428Q273 444 254 428Q234 444 215 428Q196 444 176 428Q157 444 138 428Q118 444 99 428Q80 444 60 428Z" fill="#fff6e2"/>`});
+const eye=x=>el(x,476,14,17,INK)+el(x+5,469,5.500,6,'#fff')+el(x-4,483,2.800,2.800,'#fff');
+g+=eye(126)+eye(304)+el(100,507,17,10,'#ff5f6d','opacity=".5"')+el(330,507,17,10,'#ff5f6d','opacity=".5"');
+g+=`<circle cx="215" cy="492" r="42" fill="#e8747a"/><circle cx="215" cy="488" r="41" fill="#fff6e2" stroke="${CR}" stroke-width="4.500"/>`+blob('M177 474Q196 480 203 468Q215 460 227 468Q234 480 253 474Q262 488 253 502Q234 496 227 508Q215 516 203 508Q196 496 177 502Q168 488 177 474Z','#ffd45e','#f5b233','#b97a17',{dy:-5,dx:-3})+`<circle cx="215" cy="488" r="8" fill="#fff6e2" stroke="#b97a17" stroke-width="3"/>`;
+g+=`<rect x="288" y="522" width="40" height="50" rx="11" fill="#fff6e2" stroke="${CR}" stroke-width="3.500"/><rect x="304" y="532" width="8" height="30" rx="4" fill="${INK}"/>`;
+g+=blob('M150 546Q215 532 280 546Q284 606 215 607Q146 606 150 546Z','#7a2f3b','#7a2f3b',CR,{in:el(215,607,48,22,'#ff7f8c')});
+g+=c(215,574,'p','mochi',-8,31);
+/* น้องที่ออกมาแล้ว */
+g+=el(50,640,38,8,'#b67b45','opacity=".4"')+pet('duck',4,556,.46)+el(379,642,38,8,'#b67b45','opacity=".4"')+pet('rabbit',334,558,.45);
+/* HUD */
+const chip=(x,w,i,t)=>`<rect x="${x}" y="16" width="${w}" height="38" rx="19" fill="#fffaf0" stroke="#b67b45" stroke-width="3"/>${i(x+21,35)}<text x="${x+38}" y="42" font-size="18" fill="${INK}">${t}</text>`;
+g+=chip(14,104,(x,y)=>coin(x,y,11),'1,250')+chip(128,82,(x,y)=>star(x,y,12),'36');
+g+=`<rect x="316" y="16" width="100" height="38" rx="19" fill="#fffaf0" stroke="#b67b45" stroke-width="3"/><text x="366" y="42" text-anchor="middle" font-size="17" fill="${INK}">ดูเรต</text>`;
+/* การันตี */
+g+=`<rect x="40" y="649" width="350" height="32" rx="16" fill="#fffaf0" stroke="#b67b45" stroke-width="3"/><rect x="43.500" y="652.500" width="206" height="25" rx="12.500" fill="#ffb3bf"/><text x="215" y="671" text-anchor="middle" font-size="14" fill="${INK}">อีก 12 ครั้ง ได้พิเศษแน่นอน</text>`;
+g+=btn(24,692,184,62,'#ff8a7d','#d95f5f',CR,'หมุน 1 ครั้ง','100')+btn(222,692,184,62,'#74b95c','#549442','#3c7030','หมุน 10 ครั้ง','900');
+/* แถบเมนู */
+g+=`<rect y="778" width="430" height="82" fill="#fffaf0"/><path d="M0 778H430" stroke="#b67b45" stroke-width="3.500"/><rect x="22" y="785" width="118" height="68" rx="20" fill="#ffdcd2"/>`;
+g+=cap(81,808,16,...C.p,0,-15);
+g+=`<path d="M197 809L215 793L233 809V825H197Z" fill="#ffd45e" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="210" y="812" width="10" height="13" rx="2" fill="${INK}"/><path d="M349 796Q340 791 328 795V824Q340 820 349 825Q358 820 370 824V795Q358 791 349 796Z" fill="#a5d98a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M349 796V825" stroke="${INK}" stroke-width="3"/>`;
+g+=[['ตู้',81],['ห้อง',215],['สมุดสะสม',349]].map(a=>`<text x="${a[1]}" y="846" text-anchor="middle" font-size="14.500" fill="${INK}">${a[0]}</text>`).join('')+'</svg>';
+game.innerHTML=g;
+const BG={mochi:'#ffdcd9',duck:'#d3ebf2',bear:'#cfe9d2',pig:'#fbe3a6',rabbit:'#ffd2c2',fox:'#8d3f4c'};
+pets.innerHTML='<h1>น้องชุดแรก 6 จาก 24 ตัว</h1><div class="g">'+Object.entries(PETS).map(([k,p])=>`<div class="c" style="background:${BG[k]};${k=='fox'?'color:#fff3dc':''}"><svg viewBox="0 0 200 200">${pet(k)}</svg><div class="n">${p.th}</div><div class="d">${p.note}</div><span class="r" style="background:${RAR[p.r][1]}">${RAR[p.r][0]}</span></div>`).join('')+'</div>';
+</script>
