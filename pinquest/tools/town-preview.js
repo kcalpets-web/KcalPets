@@ -1,0 +1,10 @@
+// NODE_PATH=$(npm root -g) node tools/town-preview.js <โฟลเดอร์> — ภาพตัวอย่างด่าน 1 พร้อมหมุด (ยังไม่ขึ้นเกม)
+const fs=require('fs'),p=require('path'),vm=require('vm'),{chromium}=require('playwright'),R=p.join(__dirname,'..'),out=process.argv[2]||'.';
+vm.runInThisContext(['js/data','js/island','js/rules','js/art','js/town','tools/town-art'].map(f=>fs.readFileSync(p.join(R,f+'.js'),'utf8')).join('\n')+';globalThis.O={townSVG,TOWN}');
+const T=O.TOWN,n=T.pins.length,seen=new Set([T.start]),q=[T.start],dist={[T.start]:0};while(q.length){const a=q.shift();for(const[x,y]of T.roads)for(const[u,v]of[[x,y],[y,x]])if(u===a&&!seen.has(v)){seen.add(v);dist[v]=dist[a]+1;q.push(v)}}
+console.log('หมุด',n,'ถึงได้',seen.size,'ทางสั้นสุดถึงบอส',dist[T.boss],JSON.stringify(T.pins.reduce((o,x)=>(o[x[2]]=(o[x[2]]||0)+1,o),{})));
+const C={s:'#2f8fd6',m:'#e8324f',h:'#ffb52e',d:'#9a6a3c',b:'#7a2fd0'},G={s:'▶',m:'',h:'$',d:'✕',b:'★'};
+const pin=T.pins.map(([x,y,t])=>{const r=t==='b'||t==='s'?28:19;return`<g transform="translate(${x} ${y})"><circle r="${r+4}" fill="#fff" stroke="#2b1d3a" stroke-width="5"/><circle r="${r-2}" fill="${C[t]}"/><text y="${r*.42}" text-anchor="middle" font-size="${r*1.2}" font-weight="700" fill="#fff" font-family="sans-serif">${G[t]}</text></g>`}).join('');
+const LB=[[1130,118,'ประตูทิศเหนือ'],[1130,1118,'ตลาด'],[265,1545,'สุสาน'],[1130,1235,'ไลท์ทาวน์เวอร์'],[1130,2195,'บันไดวนใต้ปราสาท'],[1130,2690,'ประตูทอง'],[1130,3590,'ห้องหัวใจแห่งแสง']];
+const map=O.townSVG(),lab=LB.concat(T.names||[]).map(([x,y,t])=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="46" font-weight="700" font-family="Mitr,Sarabun,Noto Sans Thai,Loma,sans-serif" fill="#fff" stroke="#2b1d3a" stroke-width="12" stroke-linejoin="round" paint-order="stroke">${t}</text>`).join('');
+(async()=>{const b=await chromium.launch(),g=await b.newPage({viewport:{width:T.w,height:T.h}});await g.setContent(`<body style="margin:0">${map.replace('</svg>',pin+lab+'</svg>')}`);await g.screenshot({path:p.join(out,'town.png')});await b.close()})()
