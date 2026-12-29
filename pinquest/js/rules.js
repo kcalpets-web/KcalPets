@@ -31,6 +31,9 @@ const canDig=(S,p)=>S.dug[p]==null||S.turn-S.dug[p]>=6;
 // เดินครบแต้ม ห้ามย้อนกลับกลางทาง · ถึงบอสหรือทางตันต้องหยุด
 function reach(from,n){const out={};(function go(p,prev,path){if(path.length-1===n||(path.length>1&&(p===BOSS||NEAR[p].length===1))){if(!out[p]||out[p].length>path.length)out[p]=path;return}
  for(const q of NEAR[p])if(q!==prev)go(q,p,[...path,q])})(from,-1,[from]);delete out[from];return out}
+// วางทางเอง: plan = หมุดที่กดไว้ เริ่มจากจุดที่ยืน · กดหมุดก่อนหน้า = ย้อน ไม่ใช่เดินกลับ
+const planEnd=(plan,n)=>{const p=plan[plan.length-1];return plan.length>1&&(plan.length-1>=n||p===BOSS||NEAR[p].length===1)};
+const planNext=(plan,n)=>planEnd(plan,n)?[]:NEAR[plan[plan.length-1]].filter(q=>q!==plan[plan.length-2]);
 function equip(S,id,slot){const it=ITEMS[id];if(it.kind==='a'||it.kind==='d'){const K=it.kind==='a'?'A':'D',s=S[K];if(slot==null){slot=s.indexOf(id);if(slot<0)slot=[0,1,2].sort((x,y)=>ITEMS[s[x]].pow-ITEMS[s[y]].pow)[0]}
  const was=s.indexOf(id);if(was>=0&&was!==slot&&!id.startsWith('fist'))s[was]=s[slot];s[slot]=id;const sh='show'+K;if(!id.startsWith('fist')||!s.includes(S[sh]))S[sh]=id}
  else S.wear[it.kind]=S.wear[it.kind]===id?null:id}
