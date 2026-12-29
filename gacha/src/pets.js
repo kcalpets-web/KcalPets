@@ -89,3 +89,9 @@ const PETS = {
 };
 const RAR = [['ธรรมดา', '#7fa37a'], ['หายาก', '#3f8fb8'], ['พิเศษ', '#d9587a'], ['ลับ', '#c98411']];
 const pet = (k, x = 0, y = 0, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${PETS[k].draw()}</g>`;
+
+/* ชุดตามความสนิท: lv1 = โบว์ (หูขวา) · lv2 = ดอกไม้ (หูซ้าย) */
+const ACC = { mochi: [[146, 68], [54, 68]], duck: [[117, 58], [80, 72]], bear: [[146, 58], [54, 58]], pig: [[150, 62], [50, 62]], rabbit: [[130, 76], [68, 78]], fox: [[126, 58], [44, 60]] };
+const bow = (x, y) => `<g transform="translate(${x} ${y}) rotate(18)"><path d="M0 0Q-22 -18 -24 -4Q-26 14 0 0ZM0 0Q22 -18 24 -4Q26 14 0 0Z" fill="#ff6f8d" stroke="#a83a56" stroke-width="3.5" stroke-linejoin="round"/>${el(0, 0, 6, 6, '#ffd0da', 'stroke="#a83a56" stroke-width="3"')}</g>`;
+const flower = (x, y) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => el(0, -10, 7.5, 8.5, '#fff', `stroke="#7a86c2" stroke-width="3" transform="rotate(${a})"`)).join('')}${el(0, 0, 6, 6, '#ffd45e', 'stroke="#b97a17" stroke-width="2.5"')}</g>`;
+const dressed = (k, lv = 0) => PETS[k].draw() + (lv > 0 ? bow(...ACC[k][0]) : '') + (lv > 1 ? flower(...ACC[k][1]) : '');
