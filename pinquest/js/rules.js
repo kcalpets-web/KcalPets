@@ -12,7 +12,7 @@ function hit(atk,ha,def,hd,extra={}){const r=beats(ha,hd)?'win':ha===hd?'draw':'
  return{r,raw,plus,def,dmg:Math.max(1,Math.round(raw-def+plus))}}
 function startFight(id){const m=MON[id];return{id,hp:m.hp,phase:'atk',round:1,last:{atk:[],def:[]}}}
 // ศัตรูออกตามนิสัย และจับทางได้ถ้าผู้เล่นออกท่าเดิมซ้ำ 2 ครั้ง
-function foeHand(b,phase){const m=MON[b.id],low=m.wA2&&b.hp<=m.hp/2,w=[...(phase==='atk'?(low?m.wD2:m.wD):(low?m.wA2:m.wA))],l=b.last[phase];
+function foeHand(b,phase){const m=MON[b.id],low=m.wA2&&b.hp<=(b.max||m.hp)/2,w=[...(phase==='atk'?(low?m.wD2:m.wD):(low?m.wA2:m.wA))],l=b.last[phase];
  if(l.length>1&&l[0]===l[1])w[(l[0]+2)%3]+=6;
  let t=Math.random()*(w[0]+w[1]+w[2]);for(let i=0;i<3;i++)if((t-=w[i])<0)return i;return 2}
 function playHand(S,h){const b=S.bt,m=MON[b.id],f=foeHand(b,b.phase),phase=b.phase,c=CLASSES[S.cls];
