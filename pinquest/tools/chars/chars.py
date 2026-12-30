@@ -164,18 +164,117 @@ if W=='pri':
     sun(c+rot(*r)@V(0,-.032,0),.048,'gold',r,.007);h=c+V(.0,.0,-.12);sculpt(lambda P:U(.008,*[seg(P,h+V(-.05+.026*i,.025,-.005),h+V(-.052+.026*i,-.04,.03),.0125,.0105) for i in range(4)],ell(P,h+V(0,.035,-.01),(.06,.04,.022))),h-.12,h+.12,'skin',.0045)
     tag('body')
     for s in S_:boot((s*.10,-.2,.05),s*10,'leather2',.04)
+# ---------------- ไนท์แมร์ (บอสไลท์ทาวน์ ส.91): ตัวดำ ปีกใหญ่ กรงเล็บยาว เกราะดำตรามังกรเลือด ----------------
+def horn(pts,rad,m):tube(pts,rad,m,12)
+if W=='mare':
+    mat('hide',(.012,.011,.016),.5,.25,3.2,.4,.6,50);mat('memb',(.045,.008,.014),.7,0,2.2,.4,.5,40);mat('plate',(.03,.03,.038),.3,1,3,.35,.25,30);mat('claw',(.35,.32,.28),.35,.3,1.4,.5,.1,40);mat('blood',(.42,.008,.012),.35,.6,1.5,.5,.1,40);mat('ember',(1,.16,.02),em=3.5)
+    for s in S_:
+        h,k,a=V(s*.11,.03,.92),V(s*.24,-.10,.52),V(s*.24,.06,.13);leg(h,k,a,'hide',(.125,.088,.055))
+        sculpt(lambda P:U(.02,ell(P,k+V(0,-.03,.01),(.09,.075,.10)),seg(P,k+V(0,-.06,.02),k+V(s*.02,-.13,.12),.035,.006)),k-.2,k+.22,'plate');sculpt(lambda P:U(.02,seg(P,k+V(0,-.03,-.08),a+V(0,-.01,.05),.075,.06),seg(P,k+V(0,-.09,-.08),a+V(0,-.06,.08),.02,.01)),np.minimum(k,a)-.13,np.maximum(k,a)+.12,'plate')
+        tag('fix',a,1.0);sculpt(lambda P:U(.03,seg(P,a,a+V(0,-.02,-.07),.06,.06),*[seg(P,a+V(0,-.02,-.08),a+V(s*.02+.075*i,-.17,-.095),.045,.028) for i in(-1,0,1)]),a-.28,a+.12,'hide')
+        for i in(-1,0,1):q=a+V(s*.02+.075*i,-.16,-.09);horn([q,q+V(.01*i,-.06,.015),q+V(.015*i,-.125,-.035)],[.026,.018,.003],'claw')
+        tag('body')
+    def tr(P):return U(.05,ell(P,(0,0,1.30),(.23,.16,.19)),ell(P,(0,.01,1.08),(.15,.12,.16)),ell(P,(0,.02,.93),(.165,.13,.10)))
+    sculpt(tr,(-.3,-.24,.78),(.3,.24,1.54),'hide');sculpt(lambda P:np.maximum(np.abs(tr(P)-.012)-.011,np.maximum(P[...,2]-1.44,1.12-P[...,2]-.5*np.abs(P[...,0]))),(-.32,-.26,1.0),(.32,.26,1.5),'plate')
+    for i in range(4):
+        z=1.03-i*.052;R=.165+i*.02;sheet(lambda u,v:((R+.03*v)*math.sin(u*6.2832),-(R*.88+.03*v)*math.cos(u*6.2832),z-.075*v-.03*v*abs(math.sin(4*u*6.2832))),96,5,'plate',.012,True,0)
+    robe([(.86,.22,.20,0,0),(.6,.25,.23,0,0),(.28,.27,.26,0,0)],'memb',9,.03,-30,30,.5,nu=60,hem=.07);robe([(.90,.21,.19,0,0),(.6,.26,.25,0,0),(.22,.31,.31,0,0)],'memb',9,.03,140,220,.5,nu=70,hem=.09)
+    # ตรามังกรเลือดบนอก: หัวตรงกลาง ปีกสองข้าง หางลง
+    tag('fix',(0,-.19,1.27),1.45);c=V(0,-.187,1.31)
+    def crest(P):
+        q=P-c;x=np.abs(q[...,0]);z=q[...,2];y=q[...,1]-.55*x*x-.03*z;w=lambda a,b,r0,r1:seg(np.stack([x,z*0,z],-1),(a[0],0,a[1]),(b[0],0,b[1]),r0,r1)
+        d=U(.004,w((.0,.0),(.0,.03),.020,.016),w((.012,.02),(.062,.075),.013,.008),w((.062,.075),(.128,.052),.009,.002),w((.058,.068),(.108,.0),.014,.002),w((.046,.052),(.074,-.022),.015,.002),w((.02,.02),(.038,-.03),.016,.002),w((0,.0),(0,-.06),.017,.012),w((0,-.06),(.0,-.135),.012,.001),w((0,.035),(0,.075),.013,.011),w((0,.078),(.0,.058),.017,.006),w((.008,.085),(.022,.112),.007,.001),w((0,-.10),(.024,-.128),.006,.001));return np.maximum(d,np.abs(y)-.011)
+    sculpt(crest,c-V(.15,.06,.16),c+V(.15,.07,.14),'blood',.0032);tag('body')
+    # แขนยาว กรงเล็บ เกราะไหล่มีหนาม
+    A={-1:((-.27,0,1.40),(-.44,.0,1.12),(-.43,-.26,.98)),1:((.27,0,1.40),(.45,-.02,1.15),(.37,-.33,1.22))}
+    for s in S_:
+        sh,el,ha=map(lambda v:V(*v),A[s]);arm(sh,el,ha,'hide',(.088,.066,.046));m=el*.8+ha*.2;sculpt(lambda P:seg(P,m,ha,.074,.056),np.minimum(m,ha)-.1,np.maximum(m,ha)+.1,'plate');horn([el,el+V(s*.05,.07,.02),el+V(s*.08,.17,.07)],[.035,.024,.003],'plate')
+        for i in range(3):c=sh+V(s*(.02+.03*i),0,.045-.06*i);rr=(.135-.012*i,.135-.008*i,.10-.008*i);sculpt(lambda P:np.maximum(np.abs(ell(loc(P,c,(0,s*26,0)),(0,0,0),rr))-.008,-(loc(P,c,(0,s*26,0))[...,2]+.015)),c-.2,c+.2,'plate',.006)
+        for t in(-.06,.05):q=sh+V(s*.06,t,.10);horn([q,q+V(s*.05,t*.2,.07),q+V(s*.06,t*.4,.17)],[.030,.02,.003],'plate')
+        d=(ha-el)/np.linalg.norm(ha-el);tag('fix',ha,1.35);sd=V(1,0,0) if s<0 else V(.9,.1,-.3);sd=sd-d*(sd@d);sd/=np.linalg.norm(sd);up=np.cross(sd,d);dn=-up if up[2]>0 else up
+        sculpt(lambda P:U(.015,ell(P,ha+d*.03,(.055,.05,.05)),*[seg(P,ha+d*.05+sd*.026*i,ha+d*.12+sd*.036*i-dn*.01,.017,.013) for i in(-1.5,-.5,.5,1.5)]),ha-.2,ha+.2,'hide',.005)
+        for i in(-1.5,-.5,.5,1.5):q=ha+d*.115+sd*.036*i-dn*.01;horn([q,q+d*.06+sd*.006*i,q+d*.11+dn*.05+sd*.008*i],[.0145,.011,.002],'claw')
+        q=ha+d*.02+sd*.05*(-s);horn([q,q+d*.05+sd*.03*(-s),q+d*.10+dn*.03+sd*.035*(-s)],[.016,.011,.002],'claw');tag('body')
+    # ปีกค้างคาวใหญ่
+    tag('wing')
+    for s in S_:
+        rt=V(s*.09,.17,.70);el=V(s*.44,.34,1.20);tip=V(s*.40,.36,1.72);F=[tip,V(s*.86,.42,1.36),V(s*.98,.44,.92),V(s*.80,.42,.46),V(s*.36,.32,.34)]
+        horn([rt,rt*.4+el*.6+V(0,.03,.05),el],[.05,.042,.04],'hide');sculpt(lambda P:ell(P,el,(.05,.05,.05)),el-.08,el+.08,'hide');horn([el,el+V(-s*.02,-.02,.10),el+V(-s*.075,-.05,.17)],[.03,.022,.002],'claw')
+        B=[]
+        for j,f in enumerate(F[:-1]):
+            b=[el*(1-t)**2+(el*.45+f*.55+V(s*.06,.02,.10*(1 if j else .3)))*2*t*(1-t)+f*t*t for t in np.linspace(0,1,9)];B.append(b);horn(b,np.linspace(.026,.004,9),'hide')
+        B.append([el*(1-t)+F[4]*t if t<0 else (el*(1-t)+rt*t)*(1-t*.0) for t in np.linspace(0,1,9)]);B[4]=[(el*(1-t)+rt*t)*(1-t)+(F[4]*t+el*(1-t))*t for t in np.linspace(0,1,9)]
+        for j in range(4):
+            a_,b_=B[j],B[j+1]
+            def mem(u,v):
+                k=v*8;i=min(7,int(k));g=k-i;p=(a_[i]*(1-g)+a_[i+1]*g)*(1-u)+(b_[i]*(1-g)+b_[i+1]*g)*u;w=4*u*(1-u);return p+(el-p)*(.30*w*v**2.2)+V(0,.07*w*v,0)+V(0,.004*math.sin(v*30+u*9),0)*v
+            sheet(mem,22,26,'memb',.007)
+    # หัว: เขา หน้ากากเงา ตาคุกรุ่น ขนหนามแผงหลัง
+    tag('body');sculpt(lambda P:seg(P,(0,.02,1.42),(0,.0,1.58),.11,.09),(-.16,-.14,1.3),(.16,.16,1.68),'hide');tag('head')
+    def hd(P):
+        q=P.copy();q[...,0]=np.abs(q[...,0]);d=U(.04,ell(P,(0,.015,1.70),(.112,.13,.125)),ell(P,(0,-.055,1.605),(.07,.085,.07)));d=U(.02,d,seg(q,(.012,-.125,1.70),(.085,-.085,1.745),.022,.016));d=U(.02,d,seg(q,(.085,-.02,1.60),(.05,-.105,1.565),.022,.014));return cut(d,ell(loc(q,(.045,-.122,1.683),(0,-24,0)),(0,0,0),(.036,.03,.014)),.008)
+    sculpt(hd,(-.17,-.19,1.49),(.17,.19,1.87),'hide',.0045)
+    for s in S_:
+        sculpt(lambda P:ell(loc(P,(s*.045,-.104,1.683),(0,-s*24,0)),(0,0,0),(.026,.012,.0075)),(s*.045-.05,-.14,1.65),(s*.045+.05,-.07,1.72),'ember',.003)
+        horn([(s*.075,-.01,1.78),(s*.125,.0,1.85),(s*.165,-.02,1.93),(s*.155,-.075,2.0)],[.034,.028,.018,.002],'claw');horn([(s*.10,.03,1.72),(s*.165,.05,1.73),(s*.225,.06,1.78)],[.028,.02,.002],'hide')
+        for i in range(3):x=.018+.028*i;horn([(s*x,-.125+.012*i,1.628-.004*i),(s*x,-.135+.012*i,1.60)],[.008,.0015],'claw')
+    for i in range(6):
+        t=i/5;b=V(0,-.03+.16*t,1.825-.09*t);horn([b,b+V(0,.03,.06-.02*t),b+V(0,.09+.03*t,.12-.07*t)],[.026,.018,.002],'hide')
+        for s in S_:b2=b+V(s*.05,.01,-.012);horn([b2,b2+V(s*.02,.04,.045-.02*t),b2+V(s*.035,.10,.08-.06*t)],[.021,.015,.002],'hide')
+# ---------------- ลูกน้องฮัลล์: ร่างใหญ่ ผ้าโพกแดง เสื้อกั๊กหนัง ดาบใหญ่ ----------------
+if W=='thug':
+    for s in S_:h,k,a=(s*.12,0,.92),(s*.18,-.05,.50),(s*.22,.04,.09);leg(h,k,a,'black',(.135,.10,.065));boot(a,s*20,'leather2',.26,k);c=V(*a)*.42+V(*k)*.58;sculpt(lambda P:tor(loc(P,c,(8,s*6,0)),.080,.018),c-.13,c+.13,'leather',.005)
+    mat('shirt',(.36,.31,.23),.9,0,1.3,.45,.3,150)
+    def tr(P):return U(.06,ell(P,(0,.0,1.30),(.26,.17,.18)),ell(P,(0,-.045,1.08),(.225,.205,.18)),ell(P,(0,0,.92),(.19,.15,.10)))
+    sculpt(lambda P:tr(P)+.003*np.sin(P[...,2]*60+P[...,0]*30),(-.32,-.3,.78),(.32,.24,1.54),'shirt');sculpt(lambda P:np.maximum(np.abs(tr(P)-.014)-.010,np.maximum(np.maximum(P[...,2]-1.46,.93-P[...,2]),.085+.05*(1.4-P[...,2])-np.abs(P[...,0])-10*np.maximum(P[...,1]-.0,0))),(-.34,-.3,.88),(.34,.28,1.52),'leather',.006)
+    belt(.985,.225,.20,'leather2',.036,0,-.012);b=[(-.22,-.10,1.42),(-.10,-.19,1.32),(.04,-.265,1.17),(.17,-.22,1.03)];tube(b,.026,'leather2',12,.4)
+    robe([(.96,.215,.19,0,0),(.8,.235,.205,0,0),(.58,.25,.22,0,0)],'red',9,.022,-34,34,.3,nu=60,hem=.03)
+    A={-1:((-.29,0,1.39),(-.42,.02,1.15),(-.42,-.20,1.02)),1:((.29,0,1.39),(.45,.0,1.17),(.38,-.24,1.05))}
+    for s in S_:
+        sh,el,ha=map(lambda v:V(*v),A[s]);sculpt(lambda P:U(.035,ell(P,sh,(.115,.11,.115)),seg(P,sh,el,.095,.078),ell(P,(sh+el)/2+V(0,-.02,0),(.09,.092,.115)),seg(P,el,ha,.078,.05)),np.minimum(np.minimum(sh,el),ha)-.14,np.maximum(np.maximum(sh,el),ha)+.14,'skin');m=el*.45+ha*.55
+        sculpt(lambda P:seg(P,m,ha*.92+el*.08,.074,.062),np.minimum(m,ha)-.1,np.maximum(m,ha)+.1,'leather')
+        for t in(.6,.85):c=el+(ha-el)*t;d=(ha-el)/np.linalg.norm(ha-el);sculpt(lambda P:np.maximum(np.abs(seg(P,el,ha,.074,.066))-.010,np.abs((P-c)@d)-.010),c-.1,c+.1,'dsteel',.005)
+        hand(ha,(-.30,-.34,.92) if s<0 else (0,-.3,.9),'skin')
+    tag('fix',A[-1][2],.9);h=V(*A[-1][2]);d=V(-.27,-.2,.95);d/=np.linalg.norm(d);x=np.cross(d,V(0,1,0));x/=np.linalg.norm(x);T=np.stack([x,np.cross(d,x),d],1)
+    def cl(P):
+        q=(P-h)@T;z=np.clip((q[...,2]-.1)/.62,0,1);w0=-.045-.005*z;w1=.05+.075*z**1.4;X=q[...,0];e=np.clip((X-w0)/(w1-w0),0,1);return np.maximum(np.maximum(np.maximum(w0-X,X-w1)*.8,(np.abs(q[...,1])-.014*(1-.85*np.maximum(e-.55,0)/.45))*.7),np.maximum(.1-q[...,2],(q[...,2]-.70-.12*(X-w1)-.05)*.8))
+    e=h+d*.85;sculpt(cl,np.minimum(h,e)-.16,np.maximum(h,e)+.16,'blade',.006);sculpt(lambda P:(lambda q:U(.01,box(q-V(.0,0,.09),(.075,.022,.018),.008),seg(q,(0,0,-.13),(0,0,.08),.019),ell(q,(0,0,-.14),(.032,.03,.03))))((P-h)@T),h-.24,h+.24,'dsteel',.005);tag('body')
+    # หัว ผ้าโพก ผ้าปิดปาก
+    sculpt(lambda P:seg(P,(0,.02,1.42),(0,.0,1.6),.10,.085),(-.15,-.13,1.3),(.15,.16,1.68),'skin');tag('head');sculpt(lambda P:U(.03,ell(P,(0,.012,1.69),(.112,.122,.125)),ell(P,(0,-.02,1.60),(.095,.10,.085))),(-.15,-.16,1.48),(.15,.17,1.84),'dark',.006)
+    sculpt(lambda P:np.maximum(ell(P,(0,.012,1.705),(.128,.14,.132))+.003*np.sin(P[...,2]*90+P[...,0]*35+P[...,1]*20),1.722+.02*np.sin(P[...,0]*20)-.10*P[...,1]-P[...,2]),(-.16,-.18,1.66),(.16,.2,1.87),'red',.005);sculpt(lambda P:np.abs(ell(P,(0,.012,1.705),(.130,.142,.134)))-.010+np.maximum(0,np.abs(P[...,2]-1.728+.10*P[...,1])-.012),(-.17,-.18,1.66),(.17,.2,1.8),'red',.005)
+    for u in(-1,1):robe([(1.735,.02,.012,.03*u,.165),(1.66,.03,.014,.05*u,.20),(1.55,.036,.014,.085*u,.215)],'red',5,.006,nu=40,nv=16)
+    sculpt(lambda P:np.maximum(U(.03,ell(P,(0,-.012,1.615),(.112,.128,.10)),ell(P,(0,-.10,1.64),(.04,.055,.045)))+.0025*np.sin(P[...,2]*140+P[...,0]*25),P[...,2]-1.668+.12*np.abs(P[...,0])),(-.15,-.19,1.49),(.15,.16,1.72),'leather',.0045)
+# ---------------- โจรคลุมหน้า: ผ้าคลุมม่วงเทาขาดวิ่น ผ้าพันหน้าแดง ดาบโค้งคู่ ----------------
+if W=='bandit':
+    mat('cloak',(.050,.036,.075),.85,0,1.9,.4,.4,150);mat('cloak2',(.026,.020,.040),.85,0,1.9,.4,.4,150)
+    for s in S_:h,k,a=(s*.09,0,.9),(s*.17,-.09,.50),(s*.20,.05,.09);leg(h,k,a,'cloak2',(.10,.072,.052));boot(a,s*22,'black',.3,k)
+    sculpt(lambda P:U(.05,ell(P,(0,0,1.28),(.19,.135,.18)),ell(P,(0,0,1.03),(.15,.12,.20))),(-.25,-.2,.78),(.25,.2,1.5),'cloak2');belt(1.0,.17,.142,'leather',.03);belt(.95,.18,.152,'red',.02,buckle=None,tilt=.02)
+    robe([(1.0,.16,.135,0,0),(.8,.205,.18,0,0),(.5,.27,.25,0,0)],'cloak',10,.026,20,340,.2,nu=170,hem=.05)
+    A={-1:((-.21,0,1.39),(-.37,.0,1.18),(-.40,-.22,1.10)),1:((.21,0,1.39),(.36,-.03,1.18),(.33,-.28,1.14))}
+    for s in S_:
+        sh,el,ha=A[s];arm(sh,el,ha,'cloak2',(.064,.054,.04));e,h=V(*el),V(*ha);sculpt(lambda P:seg(P,e*.7+h*.3,e*.1+h*.9,.062,.05),np.minimum(e,h)-.08,np.maximum(e,h)+.08,'red');d=V(s*.40,-.25,.86);d/=np.linalg.norm(d);hand(ha,d,'black');tag('fix',ha,1.1)
+        x=V(s,0,0);x=x-d*(x@d);x/=np.linalg.norm(x);T=np.stack([x,np.cross(d,x),d],1)
+        def sc_(P):q=(P-h)@T;z=q[...,2];t=np.clip((z-.08)/.46,0,1);X=q[...,0]-.15*t*t;w=.034*(1+.35*np.sin(t*3.1))*np.clip((1-t)/.25,0,1)**.8+.002;return np.maximum(np.maximum((np.abs(X)-w)*.75,(np.abs(q[...,1])-.010*(1-.8*np.clip(X/w,0,1)))*.7),np.maximum(.07-z,z-.54))
+        e2=h+d*.62;sculpt(sc_,np.minimum(h,e2)-.2,np.maximum(h,e2)+.2,'blade',.005);sculpt(lambda P:(lambda q:U(.008,box(q-V(0,0,.07),(.055,.022,.011),.006),seg(q,(0,0,-.09),(0,0,.07),.016),ell(q,(0,0,-.10),(.022,.022,.022))))((P-h)@T),h-.18,h+.18,'gold',.0045);tag('body')
+    robe([(1.50,.13,.12,0,.01),(1.42,.215,.16,0,0),(1.28,.29,.215,0,0),(1.14,.32,.25,0,0)],'cloak',9,.022,nu=210,top=.3,hem=.045,phase=1.9);robe([(1.45,.21,.13,0,.03),(1.1,.28,.22,0,.07),(.35,.42,.42,0,.12)],'cloak',11,.036,95,265,.2,nu=150,top=.2,hem=.10)
+    tag('head');sculpt(lambda P:ell(P,(0,.02,1.67),(.105,.115,.14)),(-.13,-.12,1.5),(.13,.16,1.84),'dark',.007)
+    def hood(P):
+        o=U(.05,ell(P,(0,.02,1.70),(.146,.16,.16)),ell(P,(0,.02,1.59),(.15,.15,.12)),seg(P,(0,.06,1.83),(.02,.17,1.90),.06,.012));o=U(.03,o,seg(P,(0,-.06,1.83),(0,-.155,1.765),.05,.03));return np.maximum(cut(o,U(.04,ell(P,(0,-.02,1.672),(.118,.17,.112)),ell(P,(0,-.12,1.65),(.095,.16,.125))),.012),1.49-P[...,2])
+    sculpt(lambda P:hood(P)+.004*np.sin(P[...,2]*60+60*np.abs(P[...,0])+P[...,1]*35),(-.2,-.26,1.47),(.2,.27,1.96),'cloak',.006)
+    sculpt(lambda P:np.maximum(U(.03,ell(P,(0,-.008,1.62),(.110,.132,.105)),ell(P,(0,-.10,1.653),(.036,.057,.042)))+.0028*np.sin(P[...,2]*130+P[...,0]*30),P[...,2]-1.676+.10*np.abs(P[...,0])),(-.14,-.18,1.5),(.14,.14,1.72),'red',.004)
+    for u in(0,1):robe([(1.62,.022,.012,.10+.02*u,-.03),(1.5,.034,.014,.15+.05*u,-.02+.05*u),(1.36,.04,.014,.19+.09*u,-.05+.10*u)],'red',5,.007,nu=40,nv=16)
 mini();pedestal()
 # ---------------- ฉากถ่าย ----------------
 def area(p,t,e,c,s):l=bpy.data.lights.new('a','AREA');l.energy=e;l.color=c;l.size=s;o=bpy.data.objects.new('a',l);o.location=p;o.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler();sc.collection.objects.link(o)
 area((-2.2,-3.2,3.2),(0,0,1.1),185,(1,.84,.66),1.3);area((2.8,-2.2,1.6),(0,0,1),36,(.5,.64,1),2.4);area((1.9,2.6,2.8),(0,0,1.2),330,(.45,.62,1),1.2);area((-2.4,2.2,2.2),(0,0,1.2),170,(1,.6,.3),1.0)
-if W in('mag','pri'):
-    for p,e,c in(((-.45,-.45,1.33),5,(.15,.45,1)),((.3,-.5,.85),4,(.2,.5,1))) if W=='mag' else(((-.4,-.45,1.36),2.5,(1,.6,.2)),):l=bpy.data.lights.new('p','POINT');l.energy=e;l.color=c;l.shadow_soft_size=.05;o=bpy.data.objects.new('p',l);o.location=p;sc.collection.objects.link(o)
+if W in('mag','pri','mare'):
+    for p,e,c in ((((0,-1.1,.5),7,(1,.12,.05)),((0,1.3,1.5),30,(1,.14,.06)))) if W=='mare' else (((-.45,-.45,1.33),5,(.15,.45,1)),((.3,-.5,.85),4,(.2,.5,1))) if W=='mag' else(((-.4,-.45,1.36),2.5,(1,.6,.2)),):l=bpy.data.lights.new('p','POINT');l.energy=e;l.color=c;l.shadow_soft_size=.05;o=bpy.data.objects.new('p',l);o.location=p;sc.collection.objects.link(o)
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.05,.06,.09,1);w.node_tree.nodes['Background'].inputs[1].default_value=.8
-cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co;cam.lens=97;co.location=(.55,-5.6,1.75);co.rotation_euler=(Vector((0,0,.73))-co.location).to_track_quat('-Z','Y').to_euler()
+cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co;cam.lens=71 if W=='mare' else 85 if W in('thug','bandit') else 97;co.location=(.55,-5.6,1.75);co.rotation_euler=(Vector((0,0,.80 if W=='mare' else .73))-co.location).to_track_quat('-Z','Y').to_euler()
 r=sc.render;r.engine='CYCLES';sc.cycles.samples=SPP;sc.cycles.use_denoising=True;sc.cycles.max_bounces=5;r.resolution_x=WD;r.resolution_y=int(WD*4/3);r.film_transparent=True;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.5;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';r.filepath=os.path.abspath(OUTF);r.use_persistent_data=True
 # ---- 12 สีชุด: OUTF มี %d = เรนเดอร์ทุกสี (COLS='0,3' เลือกบางสี) ลำดับตรงกับ COLORS ใน js/data.js
 COL=[(.27,.018,.02),(.40,.10,.010),(.46,.27,.025),(.028,.125,.032),(.008,.115,.11),(.05,.20,.42),(.012,.026,.125),(.085,.018,.19),(.42,.075,.16),(.115,.05,.022),(.50,.44,.34),(.020,.020,.025)]
-MAIN={'war':(('red',1),),'mag':(('blue',.75),('blue2',1.35)),'thf':(('green',.62),),'pri':(('ivory',1),('ivory2',.72),('veil',.8))}[W]
+MAIN={'mare':(),'thug':(),'bandit':(),'war':(('red',1),),'mag':(('blue',.75),('blue2',1.35)),'thf':(('green',.62),),'pri':(('ivory',1),('ivory2',.72),('veil',.8))}[W]
 def recol(n,c):
     e=next(x for x in mats[n].node_tree.nodes if x.type=='VALTORGB' and len(x.color_ramp.elements)==3).color_ramp.elements;e[0].color=[v*.42 for v in c]+[1];e[1].color=[*c,1];e[2].color=[min(1,v+.35*(v+.06)) for v in c]+[1]
 if '%d' in OUTF:

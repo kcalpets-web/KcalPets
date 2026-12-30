@@ -224,6 +224,8 @@ for o in col.objects:
 np.savez(OUT+'/protos.npz',**{f'{k}|{a}':v for k,d in ms.items() for a,v in d.items()})
 np.savez_compressed(OUT+'/grid.npz',sd=SD.astype('f2'),h=Hh.astype('f2'),near=vN.astype('f4'),nearf=fN)
 json.dump(dict(mk=MK,sun=list(sun),near=[NX0,NX1,NY0,NY1],grid=[GX0,GX1,GY0,GY1],inst=it,edges=E,pins=[[x,y,round(max(H(x,y),.12),3),k,ZN(x,y)] for x,y,k in P]),open(OUT+'/meta.json','w'))
-if os.environ.get('SHOT'):   # ภาพตรวจ
-    cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);col.objects.link(co);sc.camera=co;v=[float(q) for q in os.environ['SHOT'].split(',')];co.location=v[:3];co.rotation_euler=(math.radians(90-v[3]),0,math.radians(v[4]));cam.angle=math.radians(58);cam.clip_end=3000;sc.render.engine='CYCLES';sc.cycles.samples=10;sc.cycles.use_denoising=True;sc.render.resolution_x=600;sc.render.resolution_y=800;sc.view_settings.view_transform='AgX';sc.view_settings.exposure=1.2;sc.render.image_settings.file_format='PNG';sc.render.filepath=OUT+'/shot.png';bpy.ops.render.render(write_still=True)
+if os.environ.get('SHOT'):   # ภาพตรวจ / ฉากหลังหน้าต่อสู้: SHOT="x,y,สูงจากพื้น,ก้ม,หัน[,มุมกล้อง];…" RES=กว้างxสูง SAM=samples → shot0.png …
+    cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);col.objects.link(co);sc.camera=co;cam.clip_end=3000;sc.render.engine='CYCLES';sc.cycles.samples=int(os.environ.get('SAM',10));sc.cycles.use_denoising=True;sc.render.resolution_x,sc.render.resolution_y=map(int,os.environ.get('RES','600x800').split('x'));sc.view_settings.view_transform='AgX';sc.view_settings.exposure=1.2;sc.render.image_settings.file_format='PNG';sc.render.film_transparent='CLEAR' in os.environ
+    for n,t in enumerate(os.environ['SHOT'].split(';')):
+        v=[float(q) for q in t.split(',')];co.location=(v[0],v[1],max(H(v[0],v[1]),0)+v[2]);co.rotation_euler=(math.radians(90-v[3]),0,math.radians(v[4]));cam.angle=math.radians(v[5] if len(v)>5 else 58);sc.render.filepath=OUT+f'/shot{n}.png';bpy.ops.render.render(write_still=True)
 print('done',round(time.time()-T0))

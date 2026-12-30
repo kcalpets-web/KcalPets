@@ -97,6 +97,7 @@ def mini():
         t=TAGS[o.name];me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));o.modifiers.clear();o.data=me;v=np.empty(len(me.vertices)*3);me.vertices.foreach_get('co',v);v=v.reshape(-1,3)
         if t[0]=='body':v=mz(v)
         elif t[0]=='head':v=(v-V(0,0,1.5))*HK+V(0,0,.775)
+        elif t[0]=='wing':v=v*V(1.16,1,1.06)
         elif t[0]=='fix':v=mz(V(*t[1]))+(v-V(*t[1]))*t[2]
         elif t[0]=='staff':
             c=V(*t[1]);q=mz(c);d=v-c;v=np.where(d[:,2:]<0,np.stack([q[0]+d[:,0]*1.25,q[1]+d[:,1]*1.25,v[:,2]*q[2]/c[2]],-1),np.stack([q[0]+d[:,0]*1.25*t[2],q[1]+d[:,1]*1.25*t[2],q[2]+d[:,2]*t[2]],-1))
