@@ -27,7 +27,7 @@ def pack(g):
         r.append(dict(m=e['m'],n=e['n'],o=[round(float(v)/400,4) for v in lo],s=sp/400,p=b(q),uv=b(np.clip(e['uv'],0,65535).astype('<u2')) if e['m'] in TX else '',l=b(e['l']),no=b(e['no']),i=b(e['i'].astype('<u2' if e['n']<65536 else '<u4'))))
     return r
 st=np.load(I+'/static.npz');fa=np.load(I+'/far.npz');pr=np.load(I+'/protos.npz',allow_pickle=True)
-far=fa['pos'];fl=enc(fa['light'],1);u,inv=np.unique(np.concatenate([np.round(far*100),fl],1).astype('i4'),axis=0,return_inverse=True)
+far=fa['pos'];fL=fa['light'];fL=fL*.86+np.array([.016,.034,.020],'f4')*np.exp(-fL.max(1,keepdims=True)/.05) if N=='lut3' else fL;fl=enc(fL,1);u,inv=np.unique(np.concatenate([np.round(far*100),fl],1).astype('i4'),axis=0,return_inverse=True)
 out=dict(sun=[round(v,4) for v in m['sun']],near=m['near'],grid=m['grid'],edges=m['edges'],pins=m['pins'],static=pack(geo(st['pos'],st['mat'],st['light'],MK)),far=dict(p=b(u[:,:3].astype('<i2')),l=b(u[:,3:].astype('u1')),i=b(inv.ravel().astype('<u2' if len(u)<65536 else '<u4')),w=len(u)>=65536))
 nv=gr['near'];out['nearg']=dict(p=b(np.round(nv*100).astype('<i2')),f=b(gr['nearf'].astype('<u2' if len(nv)<65536 else '<u4')),w=len(nv)>=65536)
 ks=sorted({i[0] for i in m['inst']});out['protos']={k:pack(geo(pr[k+'|pos'],pr[k+'|mat'],None,list(pr[k+'|names']))) for k in ks}
@@ -36,7 +36,12 @@ for i in m['inst']:ins[i[0]].append(i[1:])
 out['inst']={k:b(np.array(v,'<f4')) for k,v in ins.items()}
 open(G+f'/js/{N}-data.js','w').write('// แผนที่ 3D ทีละเมือง · สร้างจาก tools/town3d/pack3.py ห้ามแก้ตรงๆ\nconst '+N.upper()+'='+json.dumps(out,separators=(',',':'),ensure_ascii=False)+';\n')
 sd=np.clip(gr['sd'][::-1].astype('f4')*20+128,0,255).astype('u1');Image.fromarray(sd).resize((sd.shape[1]*2//2,sd.shape[0])).save(A+'sea.webp',quality=90)
-if os.path.exists(I+'/ground.npy'):Image.fromarray(enc(np.load(I+'/ground.npy').astype('f4'),1)).filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.GaussianBlur(.8)).save(A+'ground.webp',quality=86,method=6)
+if os.path.exists(I+'/ground.npy'):
+  gd=np.load(I+'/ground.npy').astype('f4')
+  if N=='lut3':   # พื้นใต้ป่าทึบไม่ให้ดำสนิท: เติมแสงจางๆ มีลายใบไม้
+    r_=np.random.default_rng(2);h_,w_=gd.shape[:2];nz=sum(np.asarray(Image.fromarray(r_.random((h_//k,w_//k)).astype('f4')).resize((w_,h_),3))*q for k,q in((48,.4),(14,.35),(5,.25)))[...,None]
+    gd=gd*.86+np.array([.016,.034,.020],'f4')*(.45+1.1*nz)*np.exp(-gd.max(2,keepdims=True)/.05)
+  Image.fromarray(enc(gd,1)).filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.GaussianBlur(.8)).save(A+'ground.webp',quality=86,method=6)
 if N=='lt3':   # ผิววัสดุใช้ร่วมกันทุกเมือง
   for t in sorted({v[0] for v in TX.values()}):Image.open(f'{D}/tex/{t}_diff.jpg').convert('RGB').resize((512,512),Image.LANCZOS).save(A+t+'.webp',quality=78,method=6)
 tr=lambda g:sum(len(base64.b64decode(e['i']))//(2 if e['n']<65536 else 4)//3 for e in g)
