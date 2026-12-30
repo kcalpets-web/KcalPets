@@ -12,7 +12,7 @@ const actName=(f,at,i)=>at?i===3&&f.sk?f.sk.n:ATK[i]:DEF[i];
 const cmpHTML=(a,b)=>`<div class="cmp">${['at','df','mg','sp'].map(k=>`<div><span class="${a[k]>b[k]?'up':''}">${a[k]}</span><small>${STAT[k].n}</small><span class="${b[k]>a[k]?'up':''}">${b[k]}</span></div>`).join('')}</div>`;
 // ปุ่มต่อสู้ 4 ปุ่ม: a ผู้กด · d อีกฝ่าย · ตัวเลขคือค่าประมาณเมื่ออีกฝ่ายกันผิดแบบถึงกันถูกแบบ
 function actBtns(S,d,at,act,boss,extra=''){const a=fighter(S),rg=x=>{const v=[0,1].map(y=>Math.round(blow(a,d,x,y).dmg*(x===2?1/blow(a,d,x,y).c:1))).sort((p,q)=>p-q);return v[0]+'–'+v[1]},p=Math.round(critOf(a,d)*100),b=fleeBonus(a,d),e=fleeBonus(d,a);
- const sub=at?[rg(0),rg(1),`${p}% · ${rg(2)}`,S.fs.cd?`รออีก ${S.fs.cd} ครั้ง`:rg(3)]:['กันปกติ คริ','กันเวท','สวนโจมตีปกติ',boss?'หนีบอสไม่ได้':`ทอยเต๋า${b?' +'+b:e?` ศัตรู +${e}`:''}`];
+ const sub=at?[rg(0),rg(1),`${p}% · ${rg(2)}`,S.fs.cd?`รออีก ${S.fs.cd} ครั้ง`:rg(3)+(a.sk.heal?` ฟื้น ${Math.round(a.sk.heal*100)}%`:'')]:['กันปกติ คริ','กันเวท','สวนโจมตีปกติ',boss?'หนีบอสไม่ได้':`ทอยเต๋า${b?' +'+b:e?` ศัตรู +${e}`:''}`];
  return `<div class="acts ${at?'':'blue'}">${[0,1,2,3].map(i=>`<button data-a="${act}" data-n="${i}" ${extra} ${canAct(S,at?'atk':'def',i,boss)?'':'disabled'}><em>${actIcon(S,at,i)}</em><span><b>${actName(a,at,i)}</b><small>${sub[i]}</small></span></button>`).join('')}</div>`}
 // ข้อความสรุปผล: A ชื่อฝ่ายบุก D ชื่อฝ่ายรับ
 function tell(r,A,D){const why=r.x===2&&r.miss?'คริพลาด ไม่โดน':r.counter?`${D} สวนกลับสำเร็จ!`:r.crit?'คริติคอล!':r.y===3?'หนีไม่พ้น โดนเต็มๆ':r.right?'กันถูกแบบ เบาลง':'กันผิดแบบ โดนแรง';

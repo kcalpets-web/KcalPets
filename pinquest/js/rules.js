@@ -9,7 +9,16 @@ const pathOf=S=>S.path==null?null:CLASSES[S.cls].path[S.path];
 const rankOf=S=>S.path==null?1:S.lv>=RANK[1]?3:2;
 const clsName=S=>{const p=pathOf(S);return p?p.n+(rankOf(S)>2?' ขั้น 3':''):CLASSES[S.cls].n};
 const worn1=S=>[S.showA,S.showD,S.wear.hat,S.wear.top,S.wear.leg].filter(Boolean);
-const gearSum=(S,k)=>worn1(S).reduce((t,i)=>t+(ITEMS[i][k]||0),0);
+const plusOf=(S,i)=>S.up&&S.up[i]||0,mainOf=i=>SK.reduce((a,k)=>(ITEMS[i][k]||0)>(ITEMS[i][a]||0)?k:a,SK[0]);
+const itemStat=(S,i,k)=>{const v=ITEMS[i][k]||0,n=plusOf(S,i),x=Math.round(v*n*.1);return v&&n?v+(k===mainOf(i)?Math.max(n,x):x):v};
+const canForge=(S,i)=>['wpn','shd'].includes(ITEMS[i].kind)&&plusOf(S,i)<ORE.max;
+function forge(S,i){const c=plusOf(S,i)+1;if(!canForge(S,i)||(S.ore||0)<c)return false;S.ore-=c;S.up=S.up||{};S.up[i]=c;return true}
+const buyOre=S=>{if(S.gold<ORE.price)return false;S.gold-=ORE.price;S.ore=(S.ore||0)+1;return true};
+// ยาพิเศษ: S.bag จำนวนที่พก · S.buff ผลที่รอใช้ในศึกถัดไป (ล้างเมื่อจบศึก) · S.run วงล้อเดินรอบถัดไป
+const bagN=(S,k)=>S.bag&&S.bag[k]||0,brewOn=(S,k)=>!!(k==='run'?S.run:S.buff&&S.buff[k]);
+function buyBrew(S,k){if(S.gold<BREW[k].price)return false;S.gold-=BREW[k].price;S.bag=S.bag||{};S.bag[k]=bagN(S,k)+1;return true}
+function useBrew(S,k){if(!bagN(S,k)||brewOn(S,k))return false;S.bag[k]--;if(k==='run')S.run=1;else S.buff={...S.buff,[k]:1};return true}
+const gearSum=(S,k)=>worn1(S).reduce((t,i)=>t+itemStat(S,i,k),0);
 const bonus=(S,k)=>(CLASSES[S.cls].bon[k]||0)*(S.lv-1)+(S.path==null?0:(pathOf(S).bon[k]||0)*Math.max(0,S.lv-RANK[0]+1));
 const statOf=(S,k)=>STAT[k].base+(S.al[k]+bonus(S,k))*STAT[k].up+gearSum(S,k);
 const maxHp=S=>statOf(S,'hp');
@@ -22,7 +31,8 @@ const needXp=lv=>28+lv*7+Math.max(0,lv-7)*22; // หลังเลเวล 7 �
 function gainXp(S,x){let n=0;S.xp+=x;while(S.xp>=needXp(S.lv)){S.xp-=needXp(S.lv);S.lv++;S.ap+=LVPTS;n++}if(n)S.hp=maxHp(S);return n}
 // ---- ผู้สู้: รูปเดียวกันทั้งผู้เล่นและมอนสเตอร์ ----
 const weaken=(f,w)=>w?{...f,at:Math.round(f.at*RULE.weak),mg:Math.round(f.mg*RULE.weak)}:f;
-const fighter=S=>weaken({hp:S.hp,at:statOf(S,'at'),df:statOf(S,'df'),mg:statOf(S,'mg'),sp:statOf(S,'sp'),sk:skillOf(S),fs:S.fs},S.fs.weak);
+const buffed=(S,k)=>Math.round(statOf(S,k)*(S.buff&&S.buff[k==='mg'?'at':k]?BUFF:1));
+const fighter=S=>weaken({hp:S.hp,at:buffed(S,'at'),df:buffed(S,'df'),mg:buffed(S,'mg'),sp:buffed(S,'sp'),sk:skillOf(S),fs:S.fs},S.fs.weak);
 const monStat=(id,lv)=>{const m=MON[id],v=m.s.map((x,i)=>Math.round(x+m.g[i]*(lv-1)));return{hp:v[0],at:v[1],df:v[2],mg:v[3],sp:v[4],sk:m.sk}};
 const foeFighter=b=>weaken({...monStat(b.id,b.lv),fs:b.fs},b.fs.weak);
 function monLv(S,zone,id){if(MON[id].boss)return MAP.city?MAP.city.bl:MON[id].lv;const[a,b]=MAP.city?[MAP.city.min,MAP.city.max]:ZONE_LV[zone];return Math.max(a,Math.min(b,S.lv-rnd(2)))}
@@ -53,14 +63,16 @@ const canAct=(S,phase,i,boss)=>phase==='atk'?i!==3||!S.fs.cd:i!==3||!boss;
 function trade(S,b,phase,i){const me=fighter(S),foe=foeFighter(b),at=phase==='atk',f=foeAct(b,phase,me.sk),r=at?resolve(me,foe,i,f):resolve(foe,me,f,i),m=maxHp(S);
  const dS=at?r.back:r.dmg,dB=at?r.dmg:r.back;S.hp=Math.max(0,S.hp-dS);b.hp=Math.max(0,b.hp-dB);if(r.heal){if(at){r.heal=Math.min(r.heal,m-S.hp);S.hp+=r.heal}else{r.heal=Math.min(r.heal,b.max-b.hp);b.hp+=r.heal}}
  remember(b,phase,i);return{...r,phase,me:at?r.x:r.y,foe:at?r.y:r.x,dS,dB}}
-function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.fled){S.bt=S.ev=null;return r}b.phase=p==='atk'?'def':'atk';b.round++;const h=MON[b.id].heal;if(h&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=1;b.hp+=r.heal=Math.round(b.max*h)}return r}
+function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.fled){S.bt=S.ev=S.buff=null;return r}b.phase=p==='atk'?'def':'atk';b.round++;const h=MON[b.id].heal;if(h&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=1;b.hp+=r.heal=Math.round(b.max*h)}return r}
 // ---- หลังศึก ----
-function rollItem(S,b){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&fits(S,i)&&!S.own.includes(i));return pool.length?pick(pool):null}
+function rollItem(S,b,ks){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&(!ks||ks.includes(ITEMS[i].kind))&&fits(S,i)&&!S.own.includes(i));return pool.length?pick(pool):null}
 const lootX=S=>(pathOf(S)||{}).loot||1;
 // หาร MEET: เจอน้อยลงแต่ได้ EXP ต่อตัวมากขึ้น เกมจึงยาวเท่าเดิม
 const monXp=b=>Math.round(MON[b.id].xp*(1+.1*(b.lv-1))/MEET);
 // ---- วงล้อ 0–6 (ผู้ออกแบบสั่ง): ใช้ทั้งเดินและสุ่มของรางวัล ทุกช่องโอกาสเท่ากัน ----
 const spin7=()=>rnd(7);
+// หมุนเพื่อเดิน: คืน [ช่อง, บวกเพิ่มจากยาเท้าไว] แล้วใช้ผลยาไป
+function spinStep(S){const up=S.run?RUNUP:0;S.run=0;return[spin7(),up]}
 // ออก 0 ตอนเดิน: อยู่ที่เดิม พักฟื้นเลือด 20% (ค่าที่เสนอ)
 function restZero(S){const h=Math.min(maxHp(S)-S.hp,Math.round(maxHp(S)*.2));S.hp+=h;S.roll=0;S.turn++;return h}
 // ของรางวัลตามเลข 0–6: '-' ไม่ได้อะไร · ตัวเลข = เหรียญ · p ยา · c/r/l ของสวมใส่ ธรรมดา/หายาก/ตำนาน · '' มอนทั่วไป เงินอย่างเดียว (ผู้ออกแบบสั่ง) · dark จุดปีศาจและจุดขุด · boss
@@ -70,8 +82,8 @@ const DUPG={c:12,r:25,l:60};
 function wheelOf(S,q){const used=[];return PRIZE[q].map(k=>{if(typeof k==='number')return Math.round(k*lootX(S));if(!DUPG[k])return k;const a=LOOT.filter(i=>ITEMS[i].rar===k&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>!used.includes(i));if(!a.length)return Math.round(DUPG[k]*lootX(S));const i=pick(b.length?b:a);used.push(i);return i})}
 function prize(S,q=''){const n=spin7(),s=wheelOf(S,q),k=s[n],o={n,s};if(k==='p'){S.potion++;o.potion=1}else if(typeof k==='number')S.gold+=o.gold=k;else if(k!=='-')o.item=k;return o}
 function winFight(S){const b=S.bt,m=MON[b.id],g=Math.round((m.gold[0]+rnd(m.gold[1]-m.gold[0]+1))*lootX(S)),out={gold:g,xp:monXp(b),lv:0,item:null,boss:!!m.boss};
- S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);out.box=prize(S,m.boss?'boss':'');out.item=out.box.item||null;S.bt=null;S.ev=null;return out}
-function loseFight(S){S.bt=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
+ S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);out.box=prize(S,m.boss?'boss':'');out.item=out.box.item||null;S.bt=S.buff=null;S.ev=null;return out}
+function loseFight(S){S.bt=S.buff=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
 // จุดลับปลายทางตันในทะเลทราย: ขุดครั้งแรกได้ของตำนานแน่นอน
 function dig(S){const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;return prize(S,first?'boss':'dark')}
 const canDig=(S,p)=>S.dug[p]==null||S.turn-S.dug[p]>=6;
@@ -90,7 +102,7 @@ function equip(S,id){if(!fits(S,id))return;const k=ITEMS[id].kind,m=maxHp(S);if(
 const buyItem=(S,id)=>{const p=RAR[ITEMS[id].rar].price;if(S.gold<p||S.own.includes(id))return false;S.gold-=p;S.own.push(id);return true};
 function drinkPotion(S){const m=maxHp(S);if(!S.potion||S.hp>=m)return false;S.potion--;S.hp=Math.min(m,S.hp+Math.round(m*.4));return true}
 // ---- บอท (ใช้ใน 4 คน และตัวจำลอง) ----
-const gearVal=(S,i)=>{const b=CLASSES[S.cls].build,t=ITEMS[i];return SK.reduce((v,k)=>v+(t[k]||0)/STAT[k].up*(.4+(b[k]||0)),0)};
+const gearVal=(S,i)=>{const b=CLASSES[S.cls].build;return SK.reduce((v,k)=>v+itemStat(S,i,k)/STAT[k].up*(.4+(b[k]||0)),0)};
 function botPrep(S){if(canPath(S))choosePath(S,rnd(2));while(S.ap>=LVPTS)spend(S,CLASSES[S.cls].build);
  for(const i of S.own){if(!fits(S,i))continue;const k=ITEMS[i].kind,c=k==='wpn'?S.showA:k==='shd'?S.showD:S.wear[k];if(c!==i&&(!c||gearVal(S,i)>gearVal(S,c)))equip(S,i)}
  while(S.hp<maxHp(S)*.55&&drinkPotion(S));}
