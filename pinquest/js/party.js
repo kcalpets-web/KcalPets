@@ -50,10 +50,11 @@ const marks=(G,S,p=S.pos)=>canSteal(S)&&openPin(G,p)?G.players.filter(q=>q.pos==
 const rps=(a,b)=>a===b?0:(b-a+3)%3===1?1:-1;
 function steal(G,S,q,kind,win){q.guard=WANT.guard;S.ev='stole';if(!win){S.want=WANT[kind];S.wn=1;return{want:S.want}}
  if(kind==='gold'){const g=Math.ceil(q.gold*WANT.cut);q.gold-=g;S.gold+=g;return{gold:g}}
- const i=pick(lootOf(q)),k=ITEMS[i].kind,up=plusOf(q,i);q.own=q.own.filter(x=>x!==i);if(q.up)delete q.up[i];
+ const i=pick(lootOf(q)),k=ITEMS[i].kind,up=plusOf(q,i);at=q.own.lastIndexOf(i);q.own.splice(at,1);const still=q.own.includes(i);if(q.up&&!still)delete q.up[i];
  // ของที่ใส่อยู่ก็โดนฉกได้: เปลี่ยนไปใส่ชิ้นที่ดีที่สุดที่เหลือ (ของเริ่มต้นฉกไม่ได้ จึงไม่มีวันมือเปล่า)
- if(q.showA===i||q.showD===i||q.wear[k]===i){const b=q.own.filter(x=>ITEMS[x].kind===k&&fits(q,x)).sort((a,b)=>gearVal(q,b)-gearVal(q,a))[0]||null;if(k==='wpn')q.showA=b;else if(k==='shd')q.showD=b;else q.wear[k]=b;q.hp=Math.min(q.hp,maxHp(q))}
- if(!fits(S,i)||S.own.includes(i)){const g=DUPG[ITEMS[i].rar];S.gold+=g;return{item:i,sold:g}}S.own.push(i);if(up){S.up=S.up||{};S.up[i]=up}return{item:i}}
+ if(!still&&(q.showA===i||q.showD===i||q.wear[k]===i)){const b=q.own.filter(x=>ITEMS[x].kind===k&&fits(q,x)).sort((a,b)=>gearVal(q,b)-gearVal(q,a))[0]||null;if(k==='wpn')q.showA=b;else if(k==='shd')q.showD=b;else q.wear[k]=b;q.hp=Math.min(q.hp,maxHp(q))}
+ // ฉกได้ชิ้นไหนได้ชิ้นนั้น ไม่เปลี่ยนเป็นเหรียญ (ผู้ออกแบบสั่ง) ผิดสายก็เก็บไว้ในกระเป๋า มีซ้ำได้
+ S.own.push(i);if(up>plusOf(S,i)){S.up=S.up||{};S.up[i]=up}return{item:i,up}}
 // บอท: ฉกเมื่อคุ้ม ไม่ฉกตอนเลือดน้อย
 function botSteal(G,S){if(S.hp<maxHp(S)*.4)return null;const o=marks(G,S).flatMap(q=>stealKinds(S,q).map(k=>({q,k,v:k==='item'?40:q.gold*WANT.cut}))).sort((a,b)=>b.v-a.v)[0];return o&&o.v>=6&&Math.random()<.7?o:null}
 // เพื่อนที่ฟื้นเลือดให้ได้ (อยู่ในศึกเดียวกัน) เมื่อใช้ท่าที่มีผลฟื้น
