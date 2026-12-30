@@ -146,9 +146,9 @@ body.pt #toast{top:136px}
 .mw{width:44px;height:44px;border-radius:50%;border:3px solid #ffd76a;display:grid;place-items:center;background:conic-gradient(#4a4358 0 14.3%,#2f6fd0 0 28.6%,#2f9a56 0 42.9%,#d98b1f 0 57.1%,#8a4fc4 0 71.4%,#e8324f 0 85.7%,#1f8f96 0)}.mw b{font-size:22px;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
 .wheel{display:block;overflow:visible}.wheel .rot{transform-origin:0 0}
 #whl{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:14px;background:#0b081490}#whl .wheel{width:min(76vw,320px);height:auto;filter:drop-shadow(0 8px 20px #000)}#whl b{min-height:44px;font-size:32px;color:#ffe27a;text-shadow:0 2px 6px #000}
-.chest{display:grid;justify-items:center}.chest>button{background:none;border:0;box-shadow:none;color:inherit;display:grid;justify-items:center;gap:6px;padding:4px 20px;font-size:17px}.chest .wheel{width:176px;height:176px}.chest .in{display:none;width:100%}.chest .in p{margin:4px}.chest .item{text-align:left}.bigc{transform:scale(2)}
-.chest.go2>button{pointer-events:none}.chest.go2 span{visibility:hidden}.chest.open span{display:none}.chest.open .in{display:block;animation:cpop .3s}.chest.open .wheel{width:132px;height:132px}
-@media(max-height:600px){.chest .wheel{width:136px;height:136px}.chest.open .wheel{width:100px;height:100px}}
+.chest{display:grid;justify-items:center}.chest>button{background:none;border:0;box-shadow:none;color:inherit;display:grid;justify-items:center;gap:6px;padding:4px 20px;font-size:17px}.chest .wheel{width:232px;height:232px}.wheel .ic{width:38px;height:38px}.chest .in{display:none;width:100%}.chest .in p{margin:4px}.chest .item{text-align:left}.bigc{transform:scale(2)}
+.chest.go2>button{pointer-events:none}.chest.go2 span{visibility:hidden}.chest.open span{display:none}.chest.open .in{display:block;animation:cpop .3s}.chest.open .wheel{width:150px;height:150px}
+@media(max-height:600px){.chest .wheel{width:190px;height:190px}.chest.open .wheel{width:120px;height:120px}}
 @keyframes cpop{from{transform:scale(.7);opacity:0}}@media(prefers-reduced-motion:reduce){.wheel .rot{transition:none!important}.chest.open .in{animation:none}}
 .bot:not(.plan) .roll{font-size:19px;white-space:nowrap}@media(max-width:360px){.bot:not(.plan) .roll{font-size:15px;padding-inline:0}}
 .sheet:has(.chest:not(.open)) button:not([data-a=chest]){display:none}
