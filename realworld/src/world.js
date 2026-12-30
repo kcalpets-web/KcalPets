@@ -32,7 +32,7 @@ export const streamW = z => { if (z < -144 && z > -185) return streamW0(z) + 1.7
 const wide = (x, z) => Math.abs(x - streamX(z)) - streamW(z) + (noise(x*1.7, z*1.7)-.5)*.7;
 // ก้นหุบบทที่ 2: น้ำบีบไปชิดฝั่งตะวันตก ที่เหลือเป็นหาดกรวดให้วิ่งหนี · bank = ขอบน้ำจริง · gravel = เลยขอบท้องน้ำเดิมกี่เมตร
 const dry = z => z > -302 || z < -421 ? 0 : fst(-302, -312, z) * fst(-421, -412, z);
-export const bank = (x, z) => { const k = dry(z), d = wide(x, z); return k ? mix(d, Math.abs(x - streamX(z) + streamW(z) - .85) - .85 + (noise(x*1.7, z*1.7)-.5)*.5, k) : d; };
+export const bank = (x, z) => { if (z < -600) return caveFloor(x, z) * 3; const k = dry(z), d = wide(x, z); return k ? mix(d, Math.abs(x - streamX(z) + streamW(z) - .85) - .85 + (noise(x*1.7, z*1.7)-.5)*.5, k) : d; };
 export const gravel = (x, z) => dry(z) ? wide(x, z) : bank(x, z);
 // แนววิ่งหนี: กลางหาดกรวด แล้วไต่เนินหินถล่มขึ้นไปหลังม่านน้ำ
 export const RUN = { mouth: -308, start: -318, foot: -409, top: -428 };
