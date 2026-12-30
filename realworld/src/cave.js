@@ -1,0 +1,52 @@
+// บทที่ 3 ฉาก 1-2 (ทดลอง ยังไม่ต่อกับเกม): หลังม่านน้ำ → มืดสนิท → เรียก เสียงสะท้อนกวาดไปตามผนังให้เห็นทางแวบหนึ่ง → ห้องใหญ่
+import * as THREE from 'three';
+import { height, rng } from './world.js';
+import { ns3 } from './rootplate.js';
+import { makeDirector } from './director.js';
+import { CAVE, half, top, mid, aim, floor, COLS, HOLES } from './cave-shape.js';
+const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { v = cl((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, NP = 4, V = 9; // V = คลื่นเสียงวิ่ง ม./วิ (ช้ากว่าจริงให้ตาตามทัน)
+const U = { uP: { value: Array.from({ length: NP }, () => new THREE.Vector4(0, 0, 0, 0)) }, uA: { value: new Array(NP).fill(99) }, uD: { value: 1 }, uM: { value: new THREE.Vector3() }, uR: { value: new THREE.Vector4() }, uH: { value: HOLES.map(([x, s]) => new THREE.Vector3(x, floor(x, CAVE.z - s) + .55, CAVE.z - s)) }, tR: { value: null }, tN: { value: null }, uT: { value: 0 } };
+// หินใช้แสงของตัวเอง ไม่ใช้ดวงอาทิตย์: แสงวันจากปากถ้ำ + คลื่นเสียง + แสงจางรอบตัวน้อง
+const rock = () => new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, vertexShader: 'varying vec3 P,N;void main(){P=position;N=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec3 P,N;uniform vec4 uP[${NP}],uR;uniform float uA[${NP}],uD;uniform vec3 uM,uH[3];uniform sampler2D tR,tN;
+  void main(){vec3 n=normalize(N);if(dot(n,cameraPosition-P)<0.)n=-n;vec3 w=pow(abs(n),vec3(3.));w/=w.x+w.y+w.z;
+    vec3 a=texture2D(tR,P.zy*.42).rgb*w.x+texture2D(tR,P.xz*.42).rgb*w.y+texture2D(tR,P.xy*.42).rgb*w.z;float g=dot(a,vec3(.33));a=mix(vec3(g),a,.45)*vec3(.92,.97,1.);a*=.55+.9*texture2D(tR,P.zy*.09+P.xy*.05).g;
+    vec3 b=(texture2D(tN,P.zy*.42).xyz*2.-1.).yxz*vec3(0.,1.,1.)*w.x+(texture2D(tN,P.xz*.42).xzy*2.-1.)*vec3(1.,0.,1.)*w.y+(texture2D(tN,P.xy*.42).xyz*2.-1.)*vec3(1.,1.,0.)*w.z;n=normalize(n+b*.75);
+    vec3 v=normalize(cameraPosition-P),c=vec3(0.);
+    {vec3 L=uM-P;float d=length(L);L/=d;float s=max(0.,uM.z-P.z);float l=(.25+.75*max(0.,dot(n,L)))*exp(-s*.21)*uD;c+=a*l*vec3(1.05,1.18,1.25)*2.6;c+=pow(max(0.,dot(n,normalize(L+v))),40.)*l*vec3(.9,1.,1.1)*.55;}
+    for(int i=0;i<${NP};i++){if(uP[i].w<=0.||uA[i]>9.)continue;vec3 L=uP[i].xyz-P;float d=length(L);L/=max(d,.01);float t=uA[i]-d/${V.toFixed(1)};if(t<0.)continue;
+      float k=uP[i].w/(1.+d*d*.012),glow=k*exp(-t*(uP[i].w>1.5?.42:.72))*smoothstep(0.,.10,t),edge=k*exp(-t*t*90.);float f=.16+.84*max(0.,dot(n,L));
+      c+=a*(glow*1.05+edge*1.1)/(1.+.7*uP[i].w/(1.+d*d*.5))*f*vec3(.62,.84,1.16);c+=pow(max(0.,dot(n,normalize(L+v))),46.)*(glow+edge)*vec3(.5,.7,.95)*.75;}
+    {vec3 L=uR.xyz-P;float d=length(L);c+=a*uR.w*(.3+.7*max(0.,dot(n,L/max(d,.01))))/(1.+d*d*2.2)*vec3(.55,.72,1.);}
+    for(int i=0;i<3;i++){vec3 q=P-uH[i];q.y*=.85;c*=smoothstep(.62,1.02,length(q)+(texture2D(tR,P.xy*.3).g-.35)*.5);}
+    gl_FragColor=vec4(c,1.);}` });
+export async function makeCave({ me, walk, post, solid, camera, scene, sky, acts }) {
+  const p = walk.p, dir = makeDirector({ me, walk, post, solid, camera }), G = new THREE.Group(), tl = new THREE.TextureLoader(), Z = s => CAVE.z - s, q = rng(3303);
+  const load = async (n, srgb) => { const t = await tl.loadAsync('./assets/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }; [U.tR.value, U.tN.value] = await Promise.all([load('rock_face_03_diff', 1), load('rock_face_03_nor_gl')]);
+  const mat = rock(), mesh = (pos, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; G.add(m); return m; }, grid = (n, m, f) => { const P = [], I = [], W = m + 1; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) P.push(...f(i / n, j / m)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * W + j; I.push(a, a + 1, a + W, a + W, a + 1, a + W + 1); } return mesh(P, I); };
+  // ผนังกับเพดาน: หินเป็นชั้น ๆ มีโหนกและร่อง
+  const S0 = -3, S1 = CAVE.len - .2; grid(400, 100, (u, v) => { const s = S0 + (S1 - S0) * u, w = half(s), h = top(s), a = -.35 + (Math.PI + .7) * v, c = Math.cos(a), y0 = floor(mid(s) + c * w, Z(s)), X = mid(s) + Math.sign(c) * Math.abs(c) ** .85 * w, Y = y0 + Math.sin(a) * h, k = Math.min(1, w / 3), n = ns3(X * .55, Y * .8, s * .55) - .5, m = ns3(X * 1.7 + 9, Y * 2.6, s * 1.7) - .5, e = ns3(X * 5, Y * 6 + 4, s * 5) - .5, st = Math.abs(Math.sin(Y * 3.1 + n * 5)) * .10, D = .06 + n * (.75 + k * 1.3) + m * (.34 + k * .3) + e * .10 + st; return [X + c * Math.max(-.22, D), Y + Math.sin(a) * Math.max(-.22, D), Z(s) + m * .25]; });
+  grid(420, 64, (u, v) => { const s = S0 + (S1 - S0) * u, x = mid(s) + (v * 2 - 1) * (half(s) + 1.1); return [x, floor(x, Z(s)), Z(s)]; });
+  // หินย้อย หินงอก และเสาในห้องใหญ่
+  const cone = (x, s, y0, y1, r0, r1, waist = 0) => { const o = q() * 9; grid(26, 14, (u, v) => { const a = v * Math.PI * 2, y = y0 + (y1 - y0) * u, r = (r0 + (r1 - r0) * u ** .75) * (1 - waist * Math.sin(u * Math.PI)) * (1 + .22 * (ns3(Math.cos(a) * 1.4 + o, y * 2.2, Math.sin(a) * 1.4) - .5) * 2 + .06 * Math.sin(y * 17 + o)); return [x + Math.cos(a) * r + Math.sin(u * 3 + o) * .04, y, Z(s) + Math.sin(a) * r]; }); };
+  for (const [x, s, r] of COLS) { const y = floor(x, Z(s)); cone(x, s, y - .15, y + top(s) + .8, r * 1.5, r * 1.9, .55); } for (let i = 0; i < 70; i++) { const s = 35 + q() * 21, x = mid(s) + (q() * 2 - 1) * half(s) * .92, y = floor(mid(s), Z(s)), e = Math.abs(x - mid(s)) / half(s), h = top(s) * Math.sqrt(Math.max(.05, 1 - e * e)); if (COLS.some(c => Math.hypot(c[0] - x, c[1] - s) < c[2] + .5)) continue; const l = (.35 + q() * q() * 2.1) * Math.min(1, h / 3); cone(x, s, y + h + .55, y + h - l, .10 + l * .13, .008); if (e > .5 && q() < .5) cone(x, s, floor(x, Z(s)) - .1, floor(x, Z(s)) + .2 + q() * .7, .12 + q() * .14, .02); }
+  // ม่านน้ำที่ปากถ้ำ: แผ่นแสงขาวมีสายน้ำไหล
+  const veil = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform float uT,uD;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){float a=n(vec2(u.x*70.,u.y*5.+uT*5.5)),b=n(vec2(u.x*170.,u.y*9.+uT*8.)),c=n(vec2(u.x*18.,u.y*2.+uT*3.));gl_FragColor=vec4(vec3(.72,.92,1.)*(.55+1.5*a*c+.8*b*b)*1.9*uD,1.);}`, side: THREE.DoubleSide })); veil.position.set(0, 3.2, Z(-2.4)); G.add(veil);
+  G.visible = false; scene.add(G); U.uM.value.set(0, 3.1, Z(-2.2)); const sun = scene.children.find(o => o.isDirectionalLight);
+  let t = 0, k = 'in', pi = 0, calls = 0, cool = 0, lit = 0, S = 0; const later = [], api = { get label2() { return k; }, low: false, black: false, get s() { return S; }, get kind() { return k; }, get calls() { return calls; }, dir, CAVE };
+  const pulse = (x, y, z, w) => { U.uP.value[pi].set(x, y, z, w); U.uA.value[pi] = 0; pi = (pi + 1) % NP; };
+  const yip = (v, f, d = 0) => { for (let i = 0; i < 2; i++) later.push([d + i * .24, () => walk.sfx({ f: 760 * f, mid: 1350 * f, to: 880 * f, d: .2, v, type: 'triangle' })]); };
+  api.label = () => (k === 'walk' && S > 14 && cool <= 0 ? 'เรียก' : '');
+  api.act = () => { if (!api.label()) return false; const big = S > CAVE.hall - 1.5; calls++; cool = 2.6; me.idle.play('tilt'); yip(.09, 1); later.push([.12, () => pulse(p.x, p.y + .4, p.z, big ? 2.6 : 1.25)]);
+    // เสียงสะท้อนกลับ: คลื่นจางจากข้างหน้าย้อนมาหา
+    const f = big ? CAVE.end - 1.5 : Math.min(S + 9, CAVE.end), d = (f - S) / V; later.push([d + .15, () => pulse(mid(f), floor(mid(f), Z(f)) + (big ? 2.4 : .8), Z(f), big ? 1.7 : .4)]); yip(.03, .97, d + .3); yip(.012, .94, d * 2 + .5); if (big) { k = 'hall'; t = 0; walk.lock = true; p.vx = p.vz = 0; } acts(); return true; };
+  api.enter = () => { G.visible = true; sky.set('cave', 0, true); walk.lock = true; walk.area = { x0: -20, x1: 20, z0: Z(CAVE.end - 2.4), z1: Z(.3) }; walk.gate = (x, z) => { const s = Z(0) - z, m = mid(s), w = half(s) - .42; x = cl(x, m - w, m + w); for (const [a, b, r] of COLS) { const dx = x - a, dz = z - Z(b), d = Math.hypot(dx, dz), R = r + .35; if (d < R && d > .001) { x = a + dx / d * R; z = Z(b) + dz / d * R; } } return [x, z]; };
+    me.keep = c => { const s = Z(0) - c.z, w = Math.max(.15, half(s) - .5); c.x = cl(c.x, mid(s) - w, mid(s) + w); c.y = Math.min(c.y, floor(c.x, c.z) + top(s) * .72); }; p.x = mid(.6); p.z = Z(.6); p.y = height(p.x, p.z); p.yaw = p.face = 0; p.pitch = -.05; p.vx = p.vz = 0; walk.rail = null; walk.speed = 1; k = 'in'; t = 0; camera.position.set(p.x, p.y + .5, p.z); walk.refresh(); walk.reshadow(); post.cut(); };
+  api.tick = dt => { t += dt; cool -= dt; S = CAVE.z - p.z; U.uT.value += dt; for (let i = 0; i < NP; i++) U.uA.value[i] += dt; for (const e of [...later]) if ((e[0] -= dt) <= 0) { later.splice(later.indexOf(e), 1); e[1](); }
+    // ตัวน้อง: แสงวันจากข้างหลัง + แสงคลื่นรอบตัว
+    let g = 0; U.uP.value.forEach((e, i) => { const d = Math.hypot(e.x - p.x, e.z - p.z), a = U.uA.value[i] - d / V; if (a > 0 && a < 8) g += e.w * Math.exp(-a * (e.w > 1.5 ? .42 : .72)) / (1 + d * d * .012); }); lit += (g - lit) * Math.min(1, dt * 12); const day = Math.exp(-S * .19); sun.color.setRGB(2.6 * day + .10 * lit, 3.0 * day + .15 * lit, 3.3 * day + .22 * lit); scene.environmentIntensity = .035 + .5 * day + .40 * lit; U.uR.value.set(p.x, p.y + .55, p.z, .05);
+    walk.roar = -.5 + .75 * day; walk.dash = null;
+    if (k === 'in') { walk.lock = true; walk.dash = { x: (mid(S + .5) - p.x) * 1.5, z: -.95 }; dir.shot('v_in', [mid(7.4) - .25, floor(mid(7.4), Z(7.4)) + .42, Z(7.4)], [mid(1), 2.15, Z(0)], dt, { zoom: 1.15 }); if (S > 5.2) { walk.dash = null; walk.lock = false; dir.end(aim(S)); k = 'walk'; acts(); } return; }
+    if (k === 'hall') { const u = ss(0, 7, t), wide = camera.aspect < .8 ? .3 : 1; dir.shot('v_hall', [p.x + .55 * wide, floor(mid(S), p.z) + .50 + u * .16, p.z + 2.0 + u * .5], [p.x + .75 * wide, p.y + 1.05 + u * .25, p.z - 6], dt, { zoom: .88 }); if (t > 9.5) api.black = true; return; }
+    walk.guide = { yaw: aim(S + .6), hold: false }; };
+  return api; }
