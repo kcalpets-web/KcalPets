@@ -16,10 +16,12 @@ await Promise.all([[390,844,[0,1,1,1],[0,0,0,0]],[320,568,[0,0,1,1],[0,1,0,1]],[
   if(!s.k){await g.waitForTimeout(20);continue}if(!seen.has(s.k)||n%25===0){const o=await over();if(o)bad.add(tag+' ล้น '+s.k+': '+o)}
     if(s.k==='sheet-leave')await shot('shop-'+await g.evaluate(()=>keeperOf(S.pos)));if(!s.k.startsWith('sheet')||!s.bot||s.k==='sheet-campseen')await shot(s.k);if(s.fight&&s.k==='map')await shot('mapfight');
   if(s.over&&s.k.startsWith('sheet-campnext')){won=1;await shot('win');break}if(s.key===last){if(++idle>500){bad.add(tag+' ค้าง '+s.key);break}}else idle=0;last=s.key;
+  if(s.r>4&&w===1280&&!s.over)await g.evaluate(()=>{for(const q of G.players)if(q.lv<25){q.lv=25;q.ap+=160;q.path=q.cls==='thf'?1:q.path??q.i%2;q.hp=maxHp(q)}});
   if(s.r>9)await g.evaluate(()=>{for(const q of G.players)if(q.lv<9){q.lv=9;q.ap+=20;q.hp=maxHp(q)}if(G.round>16&&G.dark.length>2){G.dark=G.dark.slice(0,2)}for(const k in G.fights)if(G.fights[k].dark&&G.fights[k].mon)G.fights[k].mon.hp=Math.min(G.fights[k].mon.hp,30);G.bossHp=Math.min(G.bossHp,120)});
   if(n%900===899){await g.reload();await act('[data-a=go]');await shot('resume');await act('[data-a=campgo]');await g.waitForFunction(()=>__pq.G&&MAP.d3);continue}
   if(!s.bot&&await g.evaluate(()=>!!document.querySelector('.chest:not(.open)'))){await shot('chest');await act('.chest [data-a=chest]');const q=await g.evaluate(()=>{const c=document.querySelector('.chest'),i=c&&c.querySelector('.in');return!c||i.offsetHeight>20&&c.classList.contains('open')});if(!q)bad.add(tag+' หีบไม่เปิด');await shot('chest-open');const o=await over();if(o)bad.add(tag+' ล้น หีบ '+o)}
-  if(s.k==='two'){for(const k of['pta','ptd'])await act(`[data-a=${k}]`);await act('[data-a=ptok]');continue}
+  if(Math.random()<.5&&await act('.party [data-a=skpick]')){await shot('skpick');await act('.sheet [data-a=phand]');continue}
+  if(s.k==='two'){if(Math.random()<.5)await act('.two [data-a=skpick]');for(const k of['pta','ptd'])await act(`[data-a=${k}]`);await act('[data-a=ptok]');continue}
   if(await act('.sheet [data-a=putok]')||await act('.sheet [data-a=put][data-n="1"]')||await act('.sheet [data-a=pathok]')||await act('.sheet [data-a=path]')||await act('.sheet [data-a=pgrow]'))continue;
   if(await act('.sheet [data-a=campmet],.sheet [data-a=campseen],.sheet [data-a=pready],.sheet [data-a=pduel],.sheet [data-a=pend],.sheet [data-a=leave],.sheet [data-a=phand],.party [data-a=phand]'))continue;
   if(!s.bot&&s.k==='plan'){if(!await act('[data-a=walk]'))await g.evaluate(()=>{const c=planNext(plan,face).sort((a,b)=>goalDist(G)[a]-goalDist(G)[b])[0];step(c)});continue}

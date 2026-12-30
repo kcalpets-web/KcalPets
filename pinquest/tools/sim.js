@@ -7,7 +7,7 @@ A(D0());
 // กติกา: แต้มอัพตรงตามที่ผู้ออกแบบกำหนด · กันถูกแบบเบากว่ากันผิดแบบ · สวนกลับ · สกิลรอ 3 ครั้ง · สายเปลี่ยนไม่ได้
 {const S=G.newGame({h:0,b:0,l:0},'war');S.showA=S.showD=null;A.deepEqual(G.SK.map(k=>G.statOf(S,k)),[100,10,10,10,10]);S.ap=10;A(!G.spend(S,{at:11}));A(G.spend(S,{hp:3,at:3,df:1,mg:1,sp:2}));A.deepEqual(G.SK.map(k=>G.statOf(S,k)),[130,16,12,12,12]);A.equal(S.ap,0);A.equal(S.hp,130);
  S.lv=2;A.deepEqual(G.SK.map(k=>G.statOf(S,k)),[140,18,14,12,12]);A(!G.choosePath(S,0));S.lv=10;A(G.choosePath(S,1));A(!G.choosePath(S,0));const a=G.fighter(S),d=G.fighter(G.newGame({h:0,b:0,l:0},'mag'));
- A(G.blow(a,d,0,0).dmg<G.blow(a,d,0,1).dmg);A(G.blow(a,d,1,1).dmg<G.blow(a,d,1,0).dmg);A(G.blow(a,d,0,2).back>0&&!G.blow(a,d,0,2).dmg);G.resolve(a,d,3,0);A.equal(S.fs.cd,3);for(let i=0;i<3;i++)A.equal(G.resolve(a,d,3,0).x,0);A.equal(G.resolve(a,d,3,0).x,3);
+ A(G.blow(a,d,0,0).dmg<G.blow(a,d,0,1).dmg);A(G.blow(a,d,1,1).dmg<G.blow(a,d,1,0).dmg);A(G.blow(a,d,0,2).back>0&&!G.blow(a,d,0,2).dmg);G.resolve(a,d,3,0);A.equal(S.fs.cd,2);A.equal(G.resolve(a,d,4,0).x,4);A.equal(G.resolve(a,d,5,0).x,0);S.fs.cd=2;for(let i=0;i<2;i++)A.equal(G.resolve(a,d,3,0).x,0);A.equal(G.resolve(a,d,3,0).x,3);
  let c=0;const e=G.fighter(G.newGame({h:0,b:0,l:0},'pri'));for(let i=0;i<4000;i++)c+=G.resolve(e,d,2,0).crit;A(Math.abs(c/4000-.4)<.05,'คริ '+c/4000)}
 for(let i=0;i<G.PINS.length;i++)for(let n=1;n<7;n++)if(i!==G.BOSS)A(Object.keys(G.reach(i,n)).length,'ติดที่หมุด '+i);
 // ยา แร่ ตีบวก

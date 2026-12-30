@@ -22,7 +22,12 @@ const gearSum=(S,k)=>worn1(S).reduce((t,i)=>t+itemStat(S,i,k),0);
 const bonus=(S,k)=>(CLASSES[S.cls].bon[k]||0)*(S.lv-1)+(S.path==null?0:(pathOf(S).bon[k]||0)*Math.max(0,S.lv-RANK[0]+1));
 const statOf=(S,k)=>STAT[k].base+(S.al[k]+bonus(S,k))*STAT[k].up+gearSum(S,k);
 const maxHp=S=>statOf(S,'hp');
-const skillOf=S=>{const c=CLASSES[S.cls].sk,p=pathOf(S);return{...c,...(p?p.sk:{}),m:((p&&p.sk.m)||c.m)*(rankOf(S)>2?1.15:1)}};
+// 3 สกิล: เริ่มเกม · เลเวล 10 ตามสาย · เลเวล 25 ไม้ตาย · ปุ่มบุกหมายเลข 3 4 5
+const skillsOf=S=>{const p=pathOf(S),k=rankOf(S)>2?RULE.rank3:1,a=[CLASSES[S.cls].sk];if(p)a.push(p.sk);const o=a.map((s,i)=>({...s,m:s.m*k,cd:RULE.cds[i]}));if(p&&rankOf(S)>2)o.push({...p.ult,cd:RULE.cds[2]});return o};
+const skAt=(f,x)=>x>2?f.sks[x-3]:null,CDK=['cd','cd2','cd3'],skWait=(fs,x)=>fs[CDK[x-3]]||0;
+const tickCd=fs=>{for(const k of CDK)fs[k]=Math.max(0,(fs[k]||0)-1)};
+// หลังใช้ท่าที่ต้องพัก: ตาบุกถัดไปข้าม (คืน true แล้วล้างสถานะ)
+function resting(S){if(!S.fs.rest)return false;S.fs.rest=0;tickCd(S.fs);return true}
 const canPath=S=>S.path==null&&S.lv>=RANK[0];
 function choosePath(S,i){if(!canPath(S)||!CLASSES[S.cls].path[i])return false;const m=maxHp(S);S.path=i;S.hp+=maxHp(S)-m;return true}
 function spend(S,add){const n=SK.reduce((t,k)=>t+(add[k]||0),0);if(n<1||n>S.ap||SK.some(k=>(add[k]||0)<0))return false;const m=maxHp(S);for(const k of SK)S.al[k]+=add[k]||0;S.ap-=n;S.hp+=maxHp(S)-m;return true}
@@ -30,40 +35,46 @@ const meets=()=>Math.random()<MEET;
 const needXp=lv=>28+lv*7+Math.max(0,lv-7)*22; // หลังเลเวล 7 ช้าลง ให้เมืองที่ 2 ขึ้นไปมีเวลาเก็บเลเวล
 function gainXp(S,x){let n=0;S.xp+=x;while(S.xp>=needXp(S.lv)){S.xp-=needXp(S.lv);S.lv++;S.ap+=LVPTS;n++}if(n)S.hp=maxHp(S);return n}
 // ---- ผู้สู้: รูปเดียวกันทั้งผู้เล่นและมอนสเตอร์ ----
-const weaken=(f,w)=>w?{...f,at:Math.round(f.at*RULE.weak),mg:Math.round(f.mg*RULE.weak)}:f;
+const cursed=(f,s)=>({...f,at:Math.round(f.at*(s.weak?RULE.weak:1)),mg:Math.round(f.mg*(s.weak?RULE.weak:1)),df:Math.round(f.df*(s.sun?RULE.sun:1))});
 const buffed=(S,k)=>Math.round(statOf(S,k)*(S.buff&&S.buff[k==='mg'?'at':k]?BUFF:1));
-const fighter=S=>weaken({hp:S.hp,at:buffed(S,'at'),df:buffed(S,'df'),mg:buffed(S,'mg'),sp:buffed(S,'sp'),sk:skillOf(S),fs:S.fs},S.fs.weak);
-const monStat=(id,lv)=>{const m=MON[id],v=m.s.map((x,i)=>Math.round(x+m.g[i]*(lv-1)));return{hp:v[0],at:v[1],df:v[2],mg:v[3],sp:v[4],sk:m.sk}};
-const foeFighter=b=>weaken({...monStat(b.id,b.lv),fs:b.fs},b.fs.weak);
+const fighter=S=>cursed({hp:S.hp,max:maxHp(S),at:buffed(S,'at'),df:buffed(S,'df'),mg:buffed(S,'mg'),sp:buffed(S,'sp'),sks:skillsOf(S),fs:S.fs},S.fs);
+const monStat=(id,lv)=>{const m=MON[id],v=m.s.map((x,i)=>Math.round(x+m.g[i]*(lv-1)));return{hp:v[0],at:v[1],df:v[2],mg:v[3],sp:v[4],sks:m.sk?[m.sk]:[]}};
+const foeFighter=b=>cursed({...monStat(b.id,b.lv),hp:b.hp,max:b.max,fs:b.fs},b.fs);
 function monLv(S,zone,id){if(MON[id].boss)return MAP.city?MAP.city.bl:MON[id].lv;const[a,b]=MAP.city?[MAP.city.min,MAP.city.max]:ZONE_LV[zone];return Math.max(a,Math.min(b,S.lv-rnd(2)))}
 const newFoe=(id,lv,hpX=1)=>{const h=Math.round(monStat(id,lv).hp*hpX);return{id,lv,hp:h,max:h,last:{atk:[],def:[]},fs:fresh()}};
 function startFight(S,id,zone){const b={...newFoe(id,monLv(S,zone,id)),round:1};S.fs=fresh();b.phase=fighter(S).sp>=foeFighter(b).sp?'atk':'def';return b}
-// ---- ปะทะ 1 ครั้ง · x = ปุ่มบุก (0 ปกติ 1 เวท 2 คริ 3 สกิล) · y = ปุ่มรับ (0 ปกติ 1 เวท 2 สวนกลับ 3 หนีไม่พ้น) ----
+// ---- ปะทะ 1 ครั้ง · x = ปุ่มบุก (0 ปกติ 1 เวท 2 คริ 3 4 5 สกิล) · y = ปุ่มรับ (0 ปกติ 1 เวท 2 สวนกลับ 3 หนีไม่พ้น) ----
 const critOf=(a,d)=>Math.max(.3,Math.min(.8,.4+.6*(a.sp-d.sp)/(a.sp+d.sp)));
-const kindOf=(a,x)=>x===1?'m':x===3?a.sk.k:'p';
+const kindOf=(a,x)=>x===1?'m':x>2?a.sks[x-3].k:'p';
 const force=(a,d,k)=>{const A=k==='m'?a.mg:a.at+Math.max(0,a.sp-10)/2,D=k==='m'?(d.df+d.mg)/2:d.df;return RULE.k*(A*A/(A+D))**RULE.pow};
 // ค่าเฉลี่ยที่คาดไว้ (บอทและปุ่มใช้ดู) ก่อนสุ่มคริและความแกว่ง
-function blow(a,d,x,y){const k=kindOf(a,x),f=force(a,d,k),s=x===3?a.sk:{},c=critOf(a,d);if(y===2&&x===0)return{k,dmg:0,back:f,heal:0,c};
- const right=y===0&&k==='p'||y===1&&k==='m',g=right?(s.pierce?.8:RULE.ok):y===3?RULE.fleeLow:RULE.bad,mu=x===2?c*RULE.crit:x===0?RULE.basic:(s.m||1)*(s.crit?1+c*.5:1),dmg=f*g*mu*(d.fs&&d.fs.shield?.5:1);
- return{k,right,dmg,back:0,heal:dmg*(s.heal||0),c}}
+function blow(a,d,x,y){const k=kindOf(a,x),f=force(a,d,k),s=skAt(a,x)||{},c=critOf(a,d);if(y===2&&x===0)return{k,dmg:0,back:f,heal:0,c};
+ const right=y===0&&k==='p'||y===1&&k==='m',g=right?(s.pierce?.8:RULE.ok):y===3?RULE.fleeLow:RULE.bad,mu=x===2?c*RULE.crit:x===0?RULE.basic:(s.m||1)*(s.crit?1+c*.5:1)*(s.rage?1+s.rage*(1-a.hp/a.max):1)*(s.exec&&d.hp<d.max*s.exec?2:1),dmg=f*g*mu*(d.fs&&d.fs.shield?.5:1);
+ return{k,right,dmg,back:0,heal:dmg*(s.heal||0),c,f}}
 const fleeBonus=(a,d)=>a.sp>=d.sp*2?3:a.sp>=d.sp*1.5?2:a.sp>d.sp?1:0;
 // a, d ต้องมี fs อ้างถึงของจริง เพราะปะทะแล้วสถานะเปลี่ยน
-function resolve(a,d,x,y){const r={x,y,dmg:0,back:0,heal:0,crit:0,miss:0};if(x===3&&(!a.sk||a.fs.cd))x=r.x=0;
- a.fs.cd=x===3?RULE.cd:Math.max(0,a.fs.cd-1);
+function resolve(a,d,x,y){const r={x,y,dmg:0,back:0,heal:0,crit:0,miss:0};if(x>2&&(!skAt(a,x)||skWait(a.fs,x)))x=r.x=0;
+ tickCd(a.fs);if(x>2)a.fs[CDK[x-3]]=skAt(a,x).cd||RULE.cd;
  if(y===3){r.dice=[1+rnd(6),1+rnd(6)];r.plus=[fleeBonus(d,a),fleeBonus(a,d)];r.fled=r.dice[0]+r.plus[0]>r.dice[1]+r.plus[1];if(r.fled)return r}
- const e=blow(a,d,x,y),w=.9+Math.random()*.2,s=x===3?a.sk:{};let m=1;if(x===2){r.crit=+(Math.random()<e.c);r.miss=+!r.crit;m=r.crit/e.c}else if(s.crit){r.crit=+(Math.random()<e.c);m=(r.crit?1.5:1)/(1+e.c*.5)}
+ const e=blow(a,d,x,y),w=.9+Math.random()*.2,s=skAt(a,x)||{};let m=1;if(x===2){r.crit=+(Math.random()<e.c);r.miss=+!r.crit;m=r.crit/e.c}else if(s.crit){r.crit=+(Math.random()<e.c);m=(r.crit?1.5:1)/(1+e.c*.5)}
  r.kind=e.k;r.right=e.right;if(e.back){r.back=Math.max(1,Math.round(e.back*w));r.counter=1}else if(!r.miss)r.dmg=Math.max(1,Math.round(e.dmg*m*w));
- if(d.fs.shield){r.shielded=r.dmg>0;d.fs.shield=0}if(r.dmg&&s.heal)r.heal=Math.round(r.dmg*s.heal);if(s.shield)a.fs.shield=1;if(s.weak&&!d.fs.weak)d.fs.weak=r.weak=1;return r}
+ if(d.fs.shield&&r.dmg){r.shielded=1;d.fs.shield--}
+ // tick = พิษที่ผู้บุกโดนอยู่ · cost = เลือดที่จ่ายเพื่อใช้ท่า · ทั้งสองอย่างไม่ทำให้ล้ม
+ if(a.fs.poi)r.tick=a.fs.poi;if(s.self)r.cost=Math.round(a.max*s.self);if(r.dmg&&s.heal)r.heal=Math.round(r.dmg*s.heal);if(s.mend)r.mend=s.mend;if(s.coin)r.coin=s.coin;if(s.rest)a.fs.rest=r.rest=1;
+ if(s.shield)a.fs.shield=r.guard=Math.max(a.fs.shield,s.shield);if(s.weak&&!d.fs.weak)d.fs.weak=r.weak=1;if(s.sun&&!d.fs.sun)d.fs.sun=r.sun=1;if(s.poi)d.fs.poi=r.poi=Math.max(1,Math.round(e.f*s.poi));return r}
+// ฟื้นเลือดให้ to (ตัวเองหรือเพื่อนร่วมทีม) แล้วบันทึกจำนวนที่ฟื้นได้จริง
+function healOf(r,to){const m=maxHp(to);r.heal=Math.max(0,Math.min(Math.round(r.heal+(r.mend||0)*m),m-to.hp));to.hp+=r.heal}
+const bleed=(q,n)=>{const k=Math.max(0,Math.min(n||0,q.hp-1));q.hp-=k;return k};
 // ---- นิสัยมอนสเตอร์ · จับทางได้ถ้าผู้เล่นกดปุ่มเดิมซ้ำ 2 ครั้ง ----
 function foeWeights(b,phase){const m=MON[b.id],low=m.wA2&&(b.healed||b.hp<=b.max/2),w=[...(phase==='atk'?(low?m.wD2:m.wD):(low?m.wA2:m.wA))];if(phase==='def'&&b.fs.cd)w[3]=0;return w}
 function foeAct(b,phase,sk){const w=foeWeights(b,phase),l=b.last[phase];if(l.length>1&&l[0]===l[1]){const i=phase==='atk'?[2,1,0,sk&&sk.k==='m'?1:0][l[0]]:[1,0,2,0][l[0]];w[i]+=8}return roulette(w)}
-const remember=(b,phase,i)=>b.last[phase]=[i,...b.last[phase]].slice(0,2);
-const canAct=(S,phase,i,boss)=>phase==='atk'?i!==3||!S.fs.cd:i!==3||!boss;
+const remember=(b,phase,i)=>b.last[phase]=[Math.min(3,i),...b.last[phase]].slice(0,2);
+const canAct=(S,phase,i,boss)=>phase==='atk'?i<3||i-3<skillsOf(S).length&&!skWait(S.fs,i):i!==3||!boss;
 // ผู้เล่น S แลก 1 ครั้งกับมอนสเตอร์ b · คืนผล และหักเลือดให้แล้ว
-function trade(S,b,phase,i){const me=fighter(S),foe=foeFighter(b),at=phase==='atk',f=foeAct(b,phase,me.sk),r=at?resolve(me,foe,i,f):resolve(foe,me,f,i),m=maxHp(S);
- const dS=at?r.back:r.dmg,dB=at?r.dmg:r.back;S.hp=Math.max(0,S.hp-dS);b.hp=Math.max(0,b.hp-dB);if(r.heal){if(at){r.heal=Math.min(r.heal,m-S.hp);S.hp+=r.heal}else{r.heal=Math.min(r.heal,b.max-b.hp);b.hp+=r.heal}}
+function trade(S,b,phase,i,to=S){const me=fighter(S),foe=foeFighter(b),at=phase==='atk',f=foeAct(b,phase,me.sks[0]),r=at?resolve(me,foe,i,f):resolve(foe,me,f,i);
+ const dS=at?r.back:r.dmg,dB=at?r.dmg:r.back;S.hp=Math.max(0,S.hp-dS);b.hp=Math.max(0,b.hp-dB);if(at){if(S.hp){r.cost=bleed(S,r.cost);r.tick=bleed(S,r.tick);if(r.heal||r.mend){healOf(r,to);if(to!==S)r.toN=to.name}}if(r.coin)S.gold+=r.coin=Math.round(r.coin*(5+S.lv/4))}else if(b.hp)r.tick=bleed(b,r.tick)
  remember(b,phase,i);return{...r,phase,me:at?r.x:r.y,foe:at?r.y:r.x,dS,dB}}
-function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.fled){S.bt=S.ev=S.buff=null;return r}b.phase=p==='atk'?'def':'atk';b.round++;const h=MON[b.id].heal;if(h&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=1;b.hp+=r.heal=Math.round(b.max*h)}return r}
+function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.fled){S.bt=S.ev=S.buff=null;return r}b.phase=p==='atk'?'def':'atk';if(b.phase==='atk'&&resting(S)){b.phase='def';r.rested=1}b.round++;const h=MON[b.id].heal;if(h&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=1;b.hp+=r.wake=Math.round(b.max*h)}return r}
 // ---- หลังศึก ----
 function rollItem(S,b,ks){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&(!ks||ks.includes(ITEMS[i].kind))&&fits(S,i)&&!S.own.includes(i));return pool.length?pick(pool):null}
 const lootX=S=>(pathOf(S)||{}).loot||1;
@@ -106,11 +117,12 @@ const gearVal=(S,i)=>{const b=CLASSES[S.cls].build;return SK.reduce((v,k)=>v+ite
 function botPrep(S){if(canPath(S))choosePath(S,rnd(2));while(S.ap>=LVPTS)spend(S,CLASSES[S.cls].build);
  for(const i of S.own){if(!fits(S,i))continue;const k=ITEMS[i].kind,c=k==='wpn'?S.showA:k==='shd'?S.showD:S.wear[k];if(c!==i&&(!c||gearVal(S,i)>gearVal(S,c)))equip(S,i)}
  while(S.hp<maxHp(S)*.55&&drinkPotion(S));}
-const worth=(a,d,x,y)=>{const e=blow(a,d,x,y);return e.dmg+e.heal-e.back};
+// มูลค่าของผลพิเศษ คิดเป็นดาเมจโดยประมาณ
+const worth=(a,d,x,y)=>{const e=blow(a,d,x,y),s=skAt(a,x)||{};let v=e.dmg-e.back+Math.min(e.heal+(s.mend||0)*a.max,a.max-a.hp);if(x>2){if(s.self)v-=a.max*s.self*.7;if(s.shield)v+=force(d,a,'p')*.4*s.shield;if(s.weak&&!d.fs.weak)v+=force(d,a,'p')*.45;if(s.sun&&!d.fs.sun)v+=e.f*.5;if(s.poi&&!d.fs.poi)v+=e.f*s.poi*3;if(s.rest)v-=e.f*1.3}return v};
 // รู้นิสัยมอนสเตอร์: เลือกปุ่มที่คุ้มสุดเทียบกับโอกาสของมัน
-function botVsMon(S,b,phase){const me=fighter(S),foe=foeFighter(b),w=foeWeights(b,phase),l=b.last[phase],at=phase==='atk';let best=0,bv=-1e9;for(let i=0;i<(at?4:3);i++){if(at&&i===3&&S.fs.cd||l[0]===i&&l[1]===i)continue;const v=w.reduce((t,p,j)=>p?t+p*(at?worth(me,foe,i,j):-worth(foe,me,j,i)):t,0);if(v>bv){bv=v;best=i}}return best}
+function botVsMon(S,b,phase){const me=fighter(S),foe=foeFighter(b),w=foeWeights(b,phase),l=b.last[phase],at=phase==='atk';let best=0,bv=-1e9;for(let i=0;i<(at?6:3);i++){if(at&&!canAct(S,'atk',i)||l[0]===Math.min(3,i)&&l[1]===l[0])continue;const v=w.reduce((t,p,j)=>p?t+p*(at?worth(me,foe,i,j):-worth(foe,me,j,i)):t,0);if(v>bv){bv=v;best=i}}return best}
 // ไม่รู้ใจอีกฝ่าย: ผสมปุ่มแบบสมดุล (เล่นซ้ำในหัวแล้วสุ่มตามสัดส่วน)
-function mixed(a,d,n=300){const X=a.fs.cd||!a.sk?3:4,M=[...Array(X)].map((_,x)=>[0,1,2].map(y=>worth(a,d,x,y))),u=Array(X).fill(0),v=[0,0,0],U=[...u],V=[0,0,0];let i=0,j=0;for(;n--;){U[i]++;V[j]++;for(let q=0;q<3;q++)v[q]+=M[i][q];for(let q=0;q<X;q++)u[q]+=M[q][j];i=u.indexOf(Math.max(...u));j=v.indexOf(Math.min(...v))}return[U,V]}
+function mixed(a,d,n=300){const on=x=>x<3||skAt(a,x)&&!skWait(a.fs,x),M=[0,1,2,3,4,5].map(x=>on(x)?[0,1,2].map(y=>worth(a,d,x,y)):null),u=M.map(r=>r?0:-1e9),v=[0,0,0],U=[0,0,0,0,0,0],V=[0,0,0];let i=0,j=0;for(;n--;){U[i]++;V[j]++;for(let q=0;q<3;q++)v[q]+=M[i][q];for(let q=0;q<6;q++)if(M[q])u[q]+=M[q][j];i=u.indexOf(Math.max(...u));j=v.indexOf(Math.min(...v))}return[U,V]}
 // เซฟก่อน v0.8 ใช้ระบบต่อสู้คนละแบบ ต้องสร้างตัวใหม่
 // เซฟก่อน 0.12: ตัวละครไม่มีสีชุด และอาจถืออาวุธหรือโล่ข้ามสาย → ใช้สีเริ่มต้น และเปลี่ยนเป็นอาวุธที่ตรงสายที่ดีที่สุดที่มี
 const migrate=S=>{if(!S||S.v!==3)return null;if(!S.look||S.look.c==null)S.look={c:CLASSES[S.cls].col};

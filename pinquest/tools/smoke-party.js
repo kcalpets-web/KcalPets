@@ -11,7 +11,8 @@ await Promise.all([[390,844,'ffa',4],[320,568,'team',2],[1280,800,'peace',1],[39
   if(s.ov&&s.ov.length)bad.add(tag+' ล้น '+s.k+': '+s.ov.join('|'));if(out&&!seen.has(s.k)){seen.add(s.k);await g.screenshot({path:p.join(out,tag+'-'+s.k+'.png')})}
   if(s.k==='over'){over=1;break}if(s.key===last){if(++idle>400){bad.add(tag+' ค้าง '+s.key);break}}else idle=0;last=s.key;
   if(n%450===449){await g.reload();await act('[data-a=pcont]');continue}
-  if(s.k==='two'){for(const k of['pta','ptd'])await act(`[data-a=${k}]`);await act('[data-a=ptok]');continue}if(await act('.sheet [data-a=putok]'))continue;if(await act('.sheet [data-a=put][data-n="1"]'))continue;if(await act('.sheet [data-a=pathok]')||await act('.sheet [data-a=path]'))continue;if(await act('.sheet [data-a=pgrow]'))continue;
+  if(Math.random()<.5&&await act('.party [data-a=skpick]')){await shot('skpick');await act('.sheet [data-a=phand]');continue}
+  if(s.k==='two'){if(Math.random()<.5)await act('.two [data-a=skpick]');for(const k of['pta','ptd'])await act(`[data-a=${k}]`);await act('[data-a=ptok]');continue}if(await act('.sheet [data-a=putok]'))continue;if(await act('.sheet [data-a=put][data-n="1"]'))continue;if(await act('.sheet [data-a=pathok]')||await act('.sheet [data-a=path]'))continue;if(await act('.sheet [data-a=pgrow]'))continue;
   if(await act('.sheet [data-a=pready],.sheet [data-a=pduel],.sheet [data-a=pend],.sheet [data-a=leave],.sheet [data-a=phand],.party [data-a=phand]'))continue;
   if(!s.bot&&s.k==='plan'){if(!await act('[data-a=walk]'))await g.evaluate(()=>{const c=[...document.querySelectorAll('.pin.can')].sort((a,b)=>DIST[a.dataset.pin]-DIST[b.dataset.pin])[0];c&&c.dispatchEvent(new MouseEvent('click',{bubbles:true}))});continue}
   if(!s.bot&&s.k==='map'&&!s.busy){await act('[data-a=roll]');continue}await g.waitForTimeout(4)}
