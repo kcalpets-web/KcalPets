@@ -22,14 +22,17 @@ const HOLD={
  ward:([a,b])=>`<circle r="42" fill="${b}" opacity=".35"/>`+`<g fill="none" stroke="${K}" stroke-width="10"><circle r="38"/></g><circle r="38" fill="none" stroke="${a}" stroke-width="4"/>`+P('M0-26L7-8 26-6 12 7 16 26 0 16-16 26-12 7-26-6-7-8Z',a,'stroke-width="4"'),
  tome:([a,b],l)=>P('M-34-40H26Q36-40 36-30V42H-26Q-36 42-36 32V-38Z',b)+P('M-26 30H36V42H-26Q-34 38-26 30Z','#fff')+P('M0-24L6-10 20-8 10 2 13 16 0 9-13 16-10 2-20-8-6-10Z',a,'stroke-width="4"'),
  orb:([a,b],l)=>P('M-24 30H24L30 44H-30Z','#8a5a34')+`<circle r="34" cy="-4" fill="${b}" ${o}/><circle r="20" cy="-4" fill="${a}" opacity=".75"/><circle cx="-11" cy="-17" r="7" fill="#fff"/>`,
+ fist:([a,b],l)=>P('M-44 6Q-46-24-22-26H22Q46-24 44 6 42 30 18 30H-18Q-42 30-44 6Z',b)+[-28,-9,10,29].map(x=>P(`M${x-8}-22L${x}${l?-48:-38} ${x+8}-22Z`,a,'stroke-width="4"')).join('')+P('M-26-2H26V14H-26Z',K)+(l?E(0,6,8,8,'#fff','stroke="#2a1f3d" stroke-width="3"'):''),
  belt:([a,b],l)=>P('M-46-14Q0 6 46-14V6Q0 26-46 6Z',b)+P('M-11-6H11V20H-11Z','#ffc21f','stroke-width="4"')+[-32,-20,22,34].map(x=>P(`M${x-5} 4H${x+5}V26L${x} 40 ${x-5} 26Z`,'#cfd6e2','stroke-width="3"')).join('')};
 const hold=id=>{const it=ITEMS[id];return it&&it.art?HOLD[it.art](TINT[it.rar],it.rar==='l'):''};
 // ตัวละครผู้เล่น: ฟิกเกอร์มินิ 3D ตามอาชีพ สีชุด และของที่สวมจริง · ซ้อนภาพทีละชั้นจาก img/ch/<อาชีพ>/ (ทำจาก tools/chars · กรอบ 480x640)
 const HBOX=[0,6,480,632];
-function heroSrc(S){if(S.hunter)return['img/ch/dilan.webp'];const c=CLASSES[S.cls],col=S.look&&S.look.c!=null?S.look.c:c.col,w=S.wear||{},a='showA'in S?S.showA:c.start,d='showD'in S?S.showD:c.start2,ok=(i,l)=>i&&ITEMS[i]&&l.includes(ITEMS[i].art)?i:0,wp=ok(a,[c.wpn]),of=ok(d,c.off),belt=of&&ITEMS[of].art==='belt';
- return['b-'+col,S.cls==='war'||S.cls==='thf'?w.leg:0,w.top||(S.cls==='war'?0:'t0-'+col),w.hat||(S.cls==='war'||S.cls==='mag'?'h0-'+col:0),belt&&of,wp,!belt&&of].filter(Boolean).map(n=>`img/ch/${S.cls}/${n}.webp`)}
+// ร่างตามอาวุธของสาย (ใช้ภาพ 4 อาชีพเดิม): ดาบ=นักรบ มีด=ขโมย ไม้เท้า+ลูกแก้ว=นักเวทย์ ไม้เท้า+คัมภีร์/สนับมือ=นักบวช
+const bodyOf=S=>({sword:'war',dagger:'thf',staff:offK(S)[0]==='tome'?'pri':'mag',fist:'pri'})[wpnK(S)];
+function heroSrc(S){if(S.hunter)return['img/ch/dilan.webp'];const c0=CLASSES[S.cls],bd=bodyOf(S),c={col:c0.col,start:GEAR[wpnK(S)][0],start2:GEAR[offK(S)[0]][0],wpn:wpnK(S),off:offK(S)},col=S.look&&S.look.c!=null?S.look.c:c.col,w=S.wear||{},a='showA'in S?S.showA:c.start,d='showD'in S?S.showD:c.start2,ok=(i,l)=>i&&ITEMS[i]&&l.includes(ITEMS[i].art)?i:0,wp=c.wpn==='fist'?0:ok(a,[c.wpn]),of=ok(d,c.off),belt=of&&ITEMS[of].art==='belt';
+ return['b-'+col,bd==='war'||bd==='thf'?w.leg:0,w.top||(bd==='war'?0:'t0-'+col),w.hat||(bd==='war'||bd==='mag'?'h0-'+col:0),belt&&of,wp,!belt&&of].filter(Boolean).map(n=>`img/ch/${bd}/${n}.webp`)}
 const hero=S=>`<svg viewBox="${HBOX.join(' ')}" class="chr" aria-hidden="true">${heroSrc(S).map(u=>`<image href="${u}" width="480" height="640"/>`).join('')}</svg>`;
-function icon(id){const it=ITEMS[id];if(!it)return'';if(it.art){const v={sword:'-54 -104 108 126',dagger:'-40 -70 80 92',staff:'-86 -92 172 176',shield:'-52 -52 104 104',ward:'-52 -52 104 104',tome:'-50 -50 100 100',orb:'-50 -48 100 100',belt:'-54 -36 108 88'}[it.art];return `<svg viewBox="${v}" class="ic"><g transform="${it.art==='sword'||it.art==='dagger'?'translate(-14 -6) rotate(18)':''}">${hold(id)}</g></svg>`}
+function icon(id){const it=ITEMS[id];if(!it)return'';if(it.art){const v={sword:'-54 -104 108 126',dagger:'-40 -70 80 92',staff:'-86 -92 172 176',shield:'-52 -52 104 104',ward:'-52 -52 104 104',tome:'-50 -50 100 100',orb:'-50 -48 100 100',belt:'-54 -36 108 88',fist:'-54 -56 108 94'}[it.art];return `<svg viewBox="${v}" class="ic"><g transform="${it.art==='sword'||it.art==='dagger'?'translate(-14 -6) rotate(18)':''}">${hold(id)}</g></svg>`}
  return `<svg viewBox="${{hat:'20 -16 160 84',top:'22 88 156 110',leg:id==='leg1'?'38 200 124 56':'14 182 172 74'}[it.kind]}" class="ic">${WEAR[id]()}</svg>`}
 const tusk=P('M78 92L74 74 88 88Z','#fff','stroke-width="4"');
 const FOE={
