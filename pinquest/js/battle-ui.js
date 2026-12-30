@@ -36,6 +36,7 @@ function fight(){const b=S.bt,at=b.phase==='atk',m=MON[b.id];scn({z:zoneNow(b),L
 async function act(i){const b=S.bt;if(busy||!b||!canAct(S,b.phase,i,MON[b.id].boss))return;busy=true;const at=b.phase==='atk',z=zoneNow(b),L0=sideS(S,myName()),R0=sideM(b),r=playAct(S,i);store();
  const L1=sideS(S,myName()),R1=sideM(b);await clash({z,L:L0,R:R0,blue:!at,title:at?'คุณบุก':m2(b)+'บุก',res:tell(r,at?'คุณ':m2(b),at?m2(b):'คุณ')},r,at,picks(r,at,{S,f:L0.f},{f:R0.f}),{L:L1,R:R1},wait);busy=false;
  if(r.fled){$('scr').innerHTML='';token();follow(false);hud();return toast('หนีพ้นแล้ว ทอยเต๋าเดินต่อได้')}
+ if(r.heal)toast(m2(b)+'ฟื้นเลือด '+r.heal+' และเปลี่ยนนิสัย');
  if(b.hp<=0)return won();if(S.hp<=0){loseFight(S);store();beep(300,.5,'sawtooth',60);$('scr').innerHTML='';token();follow(false);hud();return sheet('<div class="ctr"><h2>แพ้แล้ว กลับไปจุดเริ่มต้น</h2><p>เลเวล เหรียญ และอุปกรณ์ยังอยู่ครบ เลือดเต็มแล้ว</p></div><button class="go wide" data-a="close">ลุกขึ้นสู้ใหม่</button>')}fight()}
 const m2=b=>MON[b.id].n;
 function won(){const w=winFight(S);if(w.item)S.own.push(w.item);if(w.boss){S.done=1;if(MAP.city)S.won=Math.max(S.won||0,CITIES.indexOf(MAP.city)+1)}store();beep(520,.4,'triangle',1040);$('scr').innerHTML='';token();follow(false);hud();const nx=w.boss?'victory':'close',up=S.ap>0||canPath(S);

@@ -1,6 +1,6 @@
-// node tools/sim.js [isle|earth|lt3|van3] (van3 = ต่อจากตัวที่จบไลท์ทาวน์แล้ว) — บอทเล่นทั้งด่านหลายรอบ แล้วรายงานสมดุล
+// node tools/sim.js [isle|earth|lt3|van3|lut3] (van3 lut3 = ต่อจากตัวที่จบเมืองก่อนหน้าแล้ว) — บอทเล่นทั้งด่านหลายรอบ แล้วรายงานสมดุล
 const fs=require('fs'),p=require('path'),vm=require('vm');
-vm.runInThisContext(['data','island','earth','maps','rules',...(/3$/.test(process.argv[2])?['lt3-data','van3-data','world3d']:[])].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
+vm.runInThisContext(['data','island','earth','maps','rules',...(/3$/.test(process.argv[2])?['lt3-data','van3-data','lut3-data','world3d']:[])].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
 ;if(/3$/.test(process.argv[2]))for(const k in CITY3)city3Map(k);useMap(process.argv[2]||'isle');globalThis.G={useMap,get MAP(){return MAP},get START(){return START},get BOSS(){return BOSS},get PINS(){return PINS},get NEAR(){return NEAR},ZONE_MON,meets,MON,CLASSES,SK,STAT,RANK,newGame,maxHp,statOf,spend,choosePath,startFight,playAct,winFight,loseFight,dig,canDig,reach,rollItem,buyItem,pick,rnd,botPrep,botVsMon,resolve,blow,fighter,monStat,equip,needXp}`);
 const A=require('assert');function D0(){const s=new Set([G.START]),q=[G.START];while(q.length)for(const n of G.NEAR[q.pop()])if(!s.has(n)){s.add(n);q.push(n)}return s.size===G.PINS.length}
 A(D0());
@@ -21,6 +21,6 @@ function run(cls,smart,S=G.newGame({h:0,b:0,l:0},cls)){let fights=0,rounds=0,bos
    while(S.bt.hp>0&&S.hp>0&&k++<500){G.playAct(S,hand(S,smart));rounds++}if(k>=500)throw'ยืด';
    if(S.hp<=0){if(t==='b'&&first===null)first=0;G.loseFight(S)}else{const o=G.winFight(S);if(o.item)S.own.push(o.item);gear(S);if(t==='b'){if(first===null)first=1;return{S,fights,rounds,boss,first,ok:1}}}}}
  return{S,fights,rounds,boss,first,ok:0}}
-for(const smart of[0,1])for(const c in G.CLASSES){const N=300;let prev=[];if(process.argv[2]==='van3'){G.useMap('lt3');far();prev=Array.from({length:N},()=>Object.assign(run(c,smart).S,{turn:0,deaths:0,dug:{},hp:0}));G.useMap('van3');far();for(const s of prev){s.pos=G.START;s.hp=G.maxHp(s)}}
+for(const smart of process.argv[3]?[+process.argv[3]]:[0,1])for(const c in G.CLASSES){const N=process.argv[2]==="lut3"?120:300;let prev=[];const C3=['lt3','van3','lut3'],ci=C3.indexOf(process.argv[2]);for(let k=0;k<ci;k++){G.useMap(C3[k]);far();if(prev.length)for(const s of prev){s.pos=G.START;s.hp=G.maxHp(s)}prev=Array.from({length:N},(_,i)=>Object.assign(run(c,smart,prev[i]).S,{turn:0,deaths:0,dug:{},hp:0}))}if(ci>0){G.useMap(C3[ci]);far();for(const s of prev){s.pos=G.START;s.hp=G.maxHp(s)}}
  const R=Array.from({length:N},(_,i)=>run(c,smart,prev[i])),av=f=>(R.reduce((t,x)=>t+f(x),0)/N).toFixed(1);
  console.log(smart?'อ่านนิสัย':'กดมั่ว  ',c,'จบ%',av(x=>x.ok*100),'ทอย',av(x=>x.S.turn),'สู้',av(x=>x.fights),'ท่า/ศึก',av(x=>x.rounds/x.fights),'ตาย',av(x=>x.S.deaths),'เลเวล',av(x=>x.S.lv),'ชนะบอสครั้งแรก%',av(x=>(x.first||0)*100))}

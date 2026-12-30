@@ -45,7 +45,7 @@ function resolve(a,d,x,y){const r={x,y,dmg:0,back:0,heal:0,crit:0,miss:0};if(x==
  r.kind=e.k;r.right=e.right;if(e.back){r.back=Math.max(1,Math.round(e.back*w));r.counter=1}else if(!r.miss)r.dmg=Math.max(1,Math.round(e.dmg*m*w));
  if(d.fs.shield){r.shielded=r.dmg>0;d.fs.shield=0}if(r.dmg&&s.heal)r.heal=Math.round(r.dmg*s.heal);if(s.shield)a.fs.shield=1;if(s.weak&&!d.fs.weak)d.fs.weak=r.weak=1;return r}
 // ---- นิสัยมอนสเตอร์ · จับทางได้ถ้าผู้เล่นกดปุ่มเดิมซ้ำ 2 ครั้ง ----
-function foeWeights(b,phase){const m=MON[b.id],low=m.wA2&&b.hp<=b.max/2,w=[...(phase==='atk'?(low?m.wD2:m.wD):(low?m.wA2:m.wA))];if(phase==='def'&&b.fs.cd)w[3]=0;return w}
+function foeWeights(b,phase){const m=MON[b.id],low=m.wA2&&(b.healed||b.hp<=b.max/2),w=[...(phase==='atk'?(low?m.wD2:m.wD):(low?m.wA2:m.wA))];if(phase==='def'&&b.fs.cd)w[3]=0;return w}
 function foeAct(b,phase,sk){const w=foeWeights(b,phase),l=b.last[phase];if(l.length>1&&l[0]===l[1]){const i=phase==='atk'?[2,1,0,sk&&sk.k==='m'?1:0][l[0]]:[1,0,2,0][l[0]];w[i]+=8}return roulette(w)}
 const remember=(b,phase,i)=>b.last[phase]=[i,...b.last[phase]].slice(0,2);
 const canAct=(S,phase,i,boss)=>phase==='atk'?i!==3||!S.fs.cd:i!==3||!boss;
@@ -53,7 +53,7 @@ const canAct=(S,phase,i,boss)=>phase==='atk'?i!==3||!S.fs.cd:i!==3||!boss;
 function trade(S,b,phase,i){const me=fighter(S),foe=foeFighter(b),at=phase==='atk',f=foeAct(b,phase,me.sk),r=at?resolve(me,foe,i,f):resolve(foe,me,f,i),m=maxHp(S);
  const dS=at?r.back:r.dmg,dB=at?r.dmg:r.back;S.hp=Math.max(0,S.hp-dS);b.hp=Math.max(0,b.hp-dB);if(r.heal){if(at){r.heal=Math.min(r.heal,m-S.hp);S.hp+=r.heal}else{r.heal=Math.min(r.heal,b.max-b.hp);b.hp+=r.heal}}
  remember(b,phase,i);return{...r,phase,me:at?r.x:r.y,foe:at?r.y:r.x,dS,dB}}
-function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.fled){S.bt=S.ev=null;return r}b.phase=p==='atk'?'def':'atk';b.round++;return r}
+function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.fled){S.bt=S.ev=null;return r}b.phase=p==='atk'?'def':'atk';b.round++;const h=MON[b.id].heal;if(h&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=1;b.hp+=r.heal=Math.round(b.max*h)}return r}
 // ---- หลังศึก ----
 function rollItem(S,b){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&fits(S,i)&&!S.own.includes(i));return pool.length?pick(pool):null}
 const lootX=S=>(pathOf(S)||{}).loot||1;
