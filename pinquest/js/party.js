@@ -54,7 +54,7 @@ const botDuels=(G,S)=>{const t=rivals(G,myFight(G,S),S.i).map(i=>G.players[i]).s
 // มอนสเตอร์ตาย: คะแนนและเหรียญแบ่งตามดาเมจ ประสบการณ์ได้เต็มทุกคนที่ช่วยตี ของตกเป็นของคนปิดฉาก
 function monDown(G,f,S){const id=f.mon.id,m=MON[id],tot=Object.values(f.dmg).reduce((a,b)=>a+b,0)||1,gold=m.gold[0]+rnd(m.gold[1]-m.gold[0]+1),cp=isCamp(G),dk=f.dark&&cp,pts=cp?m.boss?CAMP.pts[1]:dk?CAMP.pts[0]:0:m.boss?PARTY.ptsBoss:MON_PTS[id],out=[];
  for(const k in f.dmg){const q=G.players[k],s=f.dmg[k]/tot,e={i:+k,pts:Math.round(pts*s),gold:Math.round(gold*s*lootX(q)),xp:Math.round(monXp(f.mon)*(isCamp(G)?CAMP.xp:PARTY.monXp))};addPts(q,e.pts);if(cp)G.score[q.team]+=e.pts;q.gold+=e.gold;e.lv=gainXp(q,e.xp);out.push(e)}
- S.kills++;const box=chest(S,m.boss?'boss':dk?'dark':''),item=box.item||null;if(item)S.own.push(item);f.mon=null;settle(G,f);if(dk){G.dark=G.dark.filter(p=>p!==f.pin);if(!G.dark.length)openCastle(G)}if(m.boss){if(cp)endCity(G,S);else G.over='boss'}return{id,box,dark:dk,out,item}}
+ S.kills++;const box=prize(S,m.boss?'boss':dk?'dark':''),item=box.item||null;if(item)S.own.push(item);f.mon=null;settle(G,f);if(dk){G.dark=G.dark.filter(p=>p!==f.pin);if(!G.dark.length)openCastle(G)}if(m.boss){if(cp)endCity(G,S);else G.over='boss'}return{id,box,dark:dk,out,item}}
 function playerDown(G,D,by){const f=G.fights[D.pos];let gold=0;D.deaths++;if(!isCamp(G))addPts(D,-PARTY.ptsDown);if(by){gold=Math.floor(D.gold*PARTY.steal);D.gold-=gold;by.gold+=gold;by.kills++;addPts(by,PARTY.ptsPvp)}
  D.pos=homeOf(D);D.hp=maxHp(D);if(f){f.in=f.in.filter(i=>i!==D.i);settle(G,f)}return{gold}}
 function nextTurn(G){G.stage='roll';if(G.over)return;G.cur++;if(G.cur>=G.players.length){G.cur=0;G.round++;if(!isCamp(G)&&G.round>PARTY.rounds){G.round=PARTY.rounds;G.over='time'}}}

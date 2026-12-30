@@ -1,7 +1,7 @@
 // node tools/sim.js [isle|earth|lt3|van3|lut3] (van3 lut3 = ต่อจากตัวที่จบเมืองก่อนหน้าแล้ว) — บอทเล่นทั้งด่านหลายรอบ แล้วรายงานสมดุล
 const fs=require('fs'),p=require('path'),vm=require('vm');
 vm.runInThisContext(['data','island','earth','maps','rules',...(/3$/.test(process.argv[2])?['lt3-data','van3-data','lut3-data','world3d']:[])].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
-;if(/3$/.test(process.argv[2]))for(const k in CITY3)city3Map(k);useMap(process.argv[2]||'isle');globalThis.G={useMap,get MAP(){return MAP},get START(){return START},get BOSS(){return BOSS},get PINS(){return PINS},get NEAR(){return NEAR},ZONE_MON,meets,MON,CLASSES,SK,STAT,RANK,newGame,maxHp,statOf,spend,choosePath,startFight,playAct,winFight,loseFight,dig,canDig,reach,rollItem,buyItem,pick,rnd,botPrep,botVsMon,resolve,blow,fighter,monStat,equip,needXp}`);
+;if(/3$/.test(process.argv[2]))for(const k in CITY3)city3Map(k);useMap(process.argv[2]||'isle');globalThis.G={useMap,restZero,get MAP(){return MAP},get START(){return START},get BOSS(){return BOSS},get PINS(){return PINS},get NEAR(){return NEAR},ZONE_MON,meets,MON,CLASSES,SK,STAT,RANK,newGame,maxHp,statOf,spend,choosePath,startFight,playAct,winFight,loseFight,dig,canDig,reach,rollItem,buyItem,pick,rnd,botPrep,botVsMon,resolve,blow,fighter,monStat,equip,needXp}`);
 const A=require('assert');function D0(){const s=new Set([G.START]),q=[G.START];while(q.length)for(const n of G.NEAR[q.pop()])if(!s.has(n)){s.add(n);q.push(n)}return s.size===G.PINS.length}
 A(D0());
 // กติกา: แต้มอัพตรงตามที่ผู้ออกแบบกำหนด · กันถูกแบบเบากว่ากันผิดแบบ · สวนกลับ · สกิลรอ 3 ครั้ง · สายเปลี่ยนไม่ได้
@@ -13,7 +13,7 @@ for(let i=0;i<G.PINS.length;i++)for(let n=1;n<7;n++)if(i!==G.BOSS)A(Object.keys(
 let D;const far=()=>{D=G.PINS.map(()=>99);D[G.BOSS]=0;for(let k=0;k<90;k++)G.PINS.forEach((_,i)=>G.NEAR[i].forEach(j=>D[i]=Math.min(D[i],D[j]+1)))};far();
 const gear=G.botPrep,hand=(S,smart)=>{const at=S.bt.phase==='atk';if(smart)return G.botVsMon(S,S.bt,S.bt.phase);return at?G.rnd(S.fs.cd?3:4):G.rnd(3)};
 function run(cls,smart,S=G.newGame({h:0,b:0,l:0},cls)){let fights=0,rounds=0,boss=0,first=null;gear(S);
- while(S.turn<400){S.turn++;gear(S);const r=G.reach(S.pos,1+G.rnd(6)),ks=Object.keys(r).map(Number);
+ while(S.turn<400){const n7=G.rnd(7);if(!n7){G.restZero(S);continue}S.turn++;gear(S);const r=G.reach(S.pos,n7),ks=Object.keys(r).map(Number);
   const grind=S.lv<(G.MAP.city?G.MAP.city.bl:G.MON[G.MAP.mon].lv);S.pos=ks.sort((x,y)=>(D[x]-(G.PINS[x][2]!=='m'?3:0)+(grind&&x===G.BOSS?99:0))-(D[y]-(G.PINS[y][2]!=='m'?3:0)+(grind&&y===G.BOSS?99:0)))[0];
   const t=G.PINS[S.pos][2];if(t==='d'&&G.canDig(S,S.pos)){const o=G.dig(S);if(o.item)S.own.push(o.item);gear(S)}
   if(t==='h'){if(S.hp<G.maxHp(S)*.6&&S.gold>=15){S.gold-=15;S.hp=G.maxHp(S)}for(let i=0;i<3;i++){const x=G.rollItem(S);if(x)G.buyItem(S,x)}gear(S)}

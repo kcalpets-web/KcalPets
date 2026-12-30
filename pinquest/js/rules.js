@@ -55,18 +55,24 @@ function trade(S,b,phase,i){const me=fighter(S),foe=foeFighter(b),at=phase==='at
  remember(b,phase,i);return{...r,phase,me:at?r.x:r.y,foe:at?r.y:r.x,dS,dB}}
 function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.fled){S.bt=S.ev=null;return r}b.phase=p==='atk'?'def':'atk';b.round++;const h=MON[b.id].heal;if(h&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=1;b.hp+=r.heal=Math.round(b.max*h)}return r}
 // ---- หลังศึก ----
-function rollItem(S,b){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&fits(S,i)&&!S.own.includes(i));return pool.length?pick(pool):null}
+function rollItem(S,b){const r=Math.random(),q=b==='boss'?'l':'crl'.includes(b||'-')?b:r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&fits(S,i)&&!S.own.includes(i));return pool.length?pick(pool):null}
 const lootX=S=>(pathOf(S)||{}).loot||1;
 // หาร MEET: เจอน้อยลงแต่ได้ EXP ต่อตัวมากขึ้น เกมจึงยาวเท่าเดิม
 const monXp=b=>Math.round(MON[b.id].xp*(1+.1*(b.lv-1))/MEET);
-// หีบรางวัลหลังชนะ (ผู้ออกแบบสั่ง): ได้ทุกครั้ง · q = 'boss' ของตำนาน · 'dark' จุดปีศาจ ได้ของสวมใส่บ่อยกว่า · ค่าชั่วคราว [ของสวมใส่,เหรียญ] ที่เหลือเป็นยา
-const CHEST={'':[.4,.38],dark:[.7,.2],boss:[1,0]};
-function chest(S,q){const c=CHEST[q],r=Math.random();if(r<c[0]){const i=rollItem(S,q);if(i)return{item:i}}if(r<c[0]+c[1]||q==='boss'){const g=Math.round((q==='boss'?60:q?18:8+rnd(9))*lootX(S));S.gold+=g;return{gold:g}}S.potion++;return{potion:1}}
+// ---- วงล้อ 0–6 (ผู้ออกแบบสั่ง): ใช้ทั้งเดินและสุ่มของรางวัล ทุกช่องโอกาสเท่ากัน ----
+const spin7=()=>rnd(7);
+// ออก 0 ตอนเดิน: อยู่ที่เดิม พักฟื้นเลือด 20% (ค่าที่เสนอ)
+function restZero(S){const h=Math.min(maxHp(S)-S.hp,Math.round(maxHp(S)*.2));S.hp+=h;S.roll=0;S.turn++;return h}
+// ของรางวัลตามเลข 0–6: '-' ไม่ได้อะไร · ตัวเลข = เหรียญ · p ยา · c/r/l ของสวมใส่ ธรรมดา/หายาก/ตำนาน · '' มอนทั่วไป · dark จุดปีศาจและจุดขุด · boss
+const PRIZE={'':['-',8,16,'p','c','r','l'],dark:[16,24,'p','c','r','r','l'],boss:['l','l','l','l','l','l','l']};
+function prize(S,q=''){const n=spin7(),k=PRIZE[q][n],o={n,q};if(k==='-')return o;if(k==='p'){S.potion++;o.potion=1;return o}
+ if(typeof k==='string'){const i=rollItem(S,k==='l'?'boss':k);if(i){o.item=i;return o}o.dup=1}
+ o.gold=Math.round((o.dup?{c:12,r:25,l:60}[k]:k)*lootX(S));S.gold+=o.gold;return o}
 function winFight(S){const b=S.bt,m=MON[b.id],g=Math.round((m.gold[0]+rnd(m.gold[1]-m.gold[0]+1))*lootX(S)),out={gold:g,xp:monXp(b),lv:0,item:null,boss:!!m.boss};
- S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);out.box=chest(S,m.boss?'boss':'');out.item=out.box.item||null;S.bt=null;S.ev=null;return out}
+ S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);out.box=prize(S,m.boss?'boss':'');out.item=out.box.item||null;S.bt=null;S.ev=null;return out}
 function loseFight(S){S.bt=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
 // จุดลับปลายทางตันในทะเลทราย: ขุดครั้งแรกได้ของตำนานแน่นอน
-function dig(S){const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;if(first){const i=rollItem(S,'boss');if(i)return{item:i}}const r=Math.random();if(r<.55){const i=rollItem(S);if(i)return{item:i}}if(r<.8){const g=Math.round((12+rnd(16))*lootX(S));S.gold+=g;return{gold:g}}S.potion++;return{potion:1}}
+function dig(S){const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;return prize(S,first?'boss':'dark')}
 const canDig=(S,p)=>S.dug[p]==null||S.turn-S.dug[p]>=6;
 // เดินครบแต้ม ห้ามย้อนกลับกลางทาง · ถึงบอสหรือทางตันต้องหยุด
 // g = เส้นทางไปเมืองถัดไป เดินเข้าไม่ได้จนกว่าจะเคลียร์เมืองนี้ (GATE ตั้งจาก S.won)
