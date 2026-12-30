@@ -1,7 +1,7 @@
-// node tools/sim.js — บอทเล่นทั้งด่านหลายรอบ แล้วรายงานสมดุล
+// node tools/sim.js [isle|earth|lt3|van3] (van3 = ต่อจากตัวที่จบไลท์ทาวน์แล้ว) — บอทเล่นทั้งด่านหลายรอบ แล้วรายงานสมดุล
 const fs=require('fs'),p=require('path'),vm=require('vm');
-vm.runInThisContext(['data','island','earth','maps','rules',...(process.argv[2]==='lt3'?['lt3-data','world3d']:[])].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
-;if(process.argv[2]==='lt3')lt3Map();useMap(process.argv[2]||'isle');globalThis.G={MAP,START,BOSS,PINS,NEAR,ZONE_MON,meets,MON,CLASSES,SK,STAT,RANK,newGame,maxHp,statOf,spend,choosePath,startFight,playAct,winFight,loseFight,dig,canDig,reach,rollItem,buyItem,pick,rnd,botPrep,botVsMon,resolve,blow,fighter,monStat,equip,needXp}`);
+vm.runInThisContext(['data','island','earth','maps','rules',...(/3$/.test(process.argv[2])?['lt3-data','van3-data','world3d']:[])].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
+;if(/3$/.test(process.argv[2]))for(const k in CITY3)city3Map(k);useMap(process.argv[2]||'isle');globalThis.G={useMap,get MAP(){return MAP},get START(){return START},get BOSS(){return BOSS},get PINS(){return PINS},get NEAR(){return NEAR},ZONE_MON,meets,MON,CLASSES,SK,STAT,RANK,newGame,maxHp,statOf,spend,choosePath,startFight,playAct,winFight,loseFight,dig,canDig,reach,rollItem,buyItem,pick,rnd,botPrep,botVsMon,resolve,blow,fighter,monStat,equip,needXp}`);
 const A=require('assert');function D0(){const s=new Set([G.START]),q=[G.START];while(q.length)for(const n of G.NEAR[q.pop()])if(!s.has(n)){s.add(n);q.push(n)}return s.size===G.PINS.length}
 A(D0());
 // กติกา: แต้มอัพตรงตามที่ผู้ออกแบบกำหนด · กันถูกแบบเบากว่ากันผิดแบบ · สวนกลับ · สกิลรอ 3 ครั้ง · สายเปลี่ยนไม่ได้
@@ -10,9 +10,9 @@ A(D0());
  A(G.blow(a,d,0,0).dmg<G.blow(a,d,0,1).dmg);A(G.blow(a,d,1,1).dmg<G.blow(a,d,1,0).dmg);A(G.blow(a,d,0,2).back>0&&!G.blow(a,d,0,2).dmg);G.resolve(a,d,3,0);A.equal(S.fs.cd,3);for(let i=0;i<3;i++)A.equal(G.resolve(a,d,3,0).x,0);A.equal(G.resolve(a,d,3,0).x,3);
  let c=0;const e=G.fighter(G.newGame({h:0,b:0,l:0},'pri'));for(let i=0;i<4000;i++)c+=G.resolve(e,d,2,0).crit;A(Math.abs(c/4000-.4)<.05,'คริ '+c/4000)}
 for(let i=0;i<G.PINS.length;i++)for(let n=1;n<7;n++)if(i!==G.BOSS)A(Object.keys(G.reach(i,n)).length,'ติดที่หมุด '+i);
-const D=G.PINS.map(()=>99);D[G.BOSS]=0;for(let k=0;k<90;k++)G.PINS.forEach((_,i)=>G.NEAR[i].forEach(j=>D[i]=Math.min(D[i],D[j]+1)));
+let D;const far=()=>{D=G.PINS.map(()=>99);D[G.BOSS]=0;for(let k=0;k<90;k++)G.PINS.forEach((_,i)=>G.NEAR[i].forEach(j=>D[i]=Math.min(D[i],D[j]+1)))};far();
 const gear=G.botPrep,hand=(S,smart)=>{const at=S.bt.phase==='atk';if(smart)return G.botVsMon(S,S.bt,S.bt.phase);return at?G.rnd(S.fs.cd?3:4):G.rnd(3)};
-function run(cls,smart){const S=G.newGame({h:0,b:0,l:0},cls);let fights=0,rounds=0,boss=0,first=null;gear(S);
+function run(cls,smart,S=G.newGame({h:0,b:0,l:0},cls)){let fights=0,rounds=0,boss=0,first=null;gear(S);
  while(S.turn<400){S.turn++;gear(S);const r=G.reach(S.pos,1+G.rnd(6)),ks=Object.keys(r).map(Number);
   const grind=S.lv<(G.MAP.city?G.MAP.city.bl:G.MON[G.MAP.mon].lv);S.pos=ks.sort((x,y)=>(D[x]-(G.PINS[x][2]!=='m'?3:0)+(grind&&x===G.BOSS?99:0))-(D[y]-(G.PINS[y][2]!=='m'?3:0)+(grind&&y===G.BOSS?99:0)))[0];
   const t=G.PINS[S.pos][2];if(t==='d'&&G.canDig(S,S.pos)){const o=G.dig(S);if(o.item)S.own.push(o.item);gear(S)}
@@ -21,5 +21,6 @@ function run(cls,smart){const S=G.newGame({h:0,b:0,l:0},cls);let fights=0,rounds
    while(S.bt.hp>0&&S.hp>0&&k++<500){G.playAct(S,hand(S,smart));rounds++}if(k>=500)throw'ยืด';
    if(S.hp<=0){if(t==='b'&&first===null)first=0;G.loseFight(S)}else{const o=G.winFight(S);if(o.item)S.own.push(o.item);gear(S);if(t==='b'){if(first===null)first=1;return{S,fights,rounds,boss,first,ok:1}}}}}
  return{S,fights,rounds,boss,first,ok:0}}
-for(const smart of[0,1])for(const c in G.CLASSES){const N=300,R=Array.from({length:N},()=>run(c,smart)),av=f=>(R.reduce((t,x)=>t+f(x),0)/N).toFixed(1);
+for(const smart of[0,1])for(const c in G.CLASSES){const N=300;let prev=[];if(process.argv[2]==='van3'){G.useMap('lt3');far();prev=Array.from({length:N},()=>Object.assign(run(c,smart).S,{turn:0,deaths:0,dug:{},hp:0}));G.useMap('van3');far();for(const s of prev){s.pos=G.START;s.hp=G.maxHp(s)}}
+ const R=Array.from({length:N},(_,i)=>run(c,smart,prev[i])),av=f=>(R.reduce((t,x)=>t+f(x),0)/N).toFixed(1);
  console.log(smart?'อ่านนิสัย':'กดมั่ว  ',c,'จบ%',av(x=>x.ok*100),'ทอย',av(x=>x.S.turn),'สู้',av(x=>x.fights),'ท่า/ศึก',av(x=>x.rounds/x.fights),'ตาย',av(x=>x.S.deaths),'เลเวล',av(x=>x.S.lv),'ชนะบอสครั้งแรก%',av(x=>(x.first||0)*100))}

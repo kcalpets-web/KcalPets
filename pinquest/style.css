@@ -123,3 +123,4 @@ body.pt #toast{top:136px}
 .dyes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.dyes button{background:var(--d);height:46px;padding:0;min-width:0;border-radius:12px}.dyes .sel1{outline:4px solid #fff;outline-offset:-8px;box-shadow:0 0 0 3px var(--k)}.dk .dyes .sel1,.night .dyes .sel1{box-shadow:0 0 0 3px #ffd27a}
 .trio{max-width:440px}.trio div,.trio div:nth-child(2){flex:1;margin:0 -10px}.face .chr{width:92px;height:auto;margin:-8px 0 0 -25px}.stage .chr,.doll .chr{aspect-ratio:452/592}.f.l .chr{transform:scaleX(-1)}
 .scene.sc3{background-size:cover;background-position:50% 100%}.dk .arena .scene.sc3{filter:none}
+.nm2 b.lg{font-size:12.5px;letter-spacing:-.02em}@media(max-width:360px){.nm2 b.lg{font-size:11px}}

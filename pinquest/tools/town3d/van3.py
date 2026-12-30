@@ -1,6 +1,6 @@
 # วาเนญ่า 3D (เมืองที่ 2) · ภาพร่าง: SHOT="…" RES=… SAM=… python van3.py <โฟลเดอร์ออก>   ผังเกาะยึดแผนที่ Final War เดิม · ใช้ชิ้นส่วนร่วมกับ lt3.py / city.py / world.py
 import os,sys
-D=os.path.dirname(os.path.abspath(__file__));LS=open(D+'/lt3.py').read();sys.argv=[sys.argv[0],sys.argv[1],'0']
+D=os.path.dirname(os.path.abspath(__file__));LS=open(D+'/lt3.py').read();BAKE=len(sys.argv)>2;sys.argv=[sys.argv[0],sys.argv[1],sys.argv[2] if BAKE else '0',*sys.argv[3:]]
 def part(a,b):i=LS.index(a);return LS[i:LS.index(b,i)]
 exec(part('import os,sys,math','# ---------- พื้นดิน'))
 GX0,GX1,GY0,GY1,ST=-44,48,-52,58,.25
@@ -30,7 +30,7 @@ def link(a,b):
     if a!=b and (a,b) not in E and (b,a) not in E:E.append((a,b))
 NB={k:[b.replace(k,'') for b in BR if k in b] for k in IC};PORT={}
 for k,(x,y,a,b_) in IC.items():
-    c=None if k=='K' else pin(x,y-.1*b_,'s' if k=='N' else 'h' if k in'EHB' else 'd' if k in'GCI' else 'm');ps=[]
+    c=None if k=='K' else pin(x,y-.1*b_,'s' if k=='N' else 'h' if k in'EHBJ' else 'd' if k in'GIFL' else 'm');ps=[]
     for q in NB[k]:
         an=math.atan2((IC[q][1]-y)/b_,(IC[q][0]-x)/a);f=.80 if k=='K' else .74;ps.append((an,q))
         PORT[k,q]=pin(x+math.cos(an)*a*f,y+math.sin(an)*b_*f) if (k=='K' or a>4.4) else c
@@ -40,6 +40,7 @@ for k,(x,y,a,b_) in IC.items():
         g=pin(x,y-.38*b_*1.0,'b');ring=[(math.atan2(P[PORT[k,q]][1]-y,P[PORT[k,q]][0]-x),PORT[k,q]) for _,q in ps];s_=pin(x,y-.78*b_,'m');ring.append((-math.pi/2,s_));link(g,s_)
         for an in(.0,math.pi*.5):ring.append((an,pin(x+math.cos(an)*a*.86,y+math.sin(an)*b_*.84,'d' if an else 'm')))
         ring.sort();[link(ring[i][1],ring[(i+1)%len(ring)][1]) for i in range(len(ring))]
+link(PORT['C','B'],pin(IC['C'][0]+IC['C'][2]*.60,IC['C'][1]+.2,'g'))   # ท่าไปเมืองถัดไป
 for b in BR:
     a,c=PORT[b[0],b[1]],PORT[b[1],b[0]];L=math.dist(P[a][:2],P[c][:2]);n=max(0,round(L/4.4)-1);pr=a
     for i in range(n):t=(i+1)/(n+1);m=pin(P[a][0]*(1-t)+P[c][0]*t,P[a][1]*(1-t)+P[c][1]*t);DK.add(m) if H(*P[m][:2])<.3 else 0;link(pr,m);pr=m
@@ -111,12 +112,13 @@ for k,(x,y,a,b_) in IC.items():
 exec(cut(Q,'def boat(','def pier('))
 for x,y in[(9.5,-20),(-9,-24),(14,9),(-17,8),(5,17),(-3,-13),(21,-9),(-20,-6)]:H(x,y)<-.2 and boat(x,y,U(0,6),1.5)
 # ซุ้มท่าเรือมาจากไลท์ทาวน์ (ตะวันออกเฉียงใต้)
-x,y,a,b_=IC['N'];b=B();gx=x+a*.72;z=H(gx,y)
-for s in(-1,1):b.box((gx,y+s*.8,z-.6),(.36,.36,2.6),'stone');b.cyl((gx,y+s*.8,z+2),.3,0,.6,'roof',4);lamp(gx-.45,y+s*.8,z+1.5,30)
-b.box((gx,y,z+1.6),(.3,1.7,.3),'stone');b.box((gx-.17,y,z+.85),(.03,.62,.75),'ban');b.ob('dock')
+for k in'NC':
+    x,y,a,b_=IC[k];b=B();gx=x+a*(.72 if k=='N' else .86);z=H(gx,y)
+    for s in(-1,1):b.box((gx,y+s*.8,z-.6),(.36,.36,2.6),'stone');b.cyl((gx,y+s*.8,z+2),.3,0,.6,'roof',4);lamp(gx-.45,y+s*.8,z+1.5,30)
+    b.box((gx,y,z+1.6),(.3,1.7,.3),'stone');b.box((gx-.17,y,z+.85),(.03,.62,.75),'ban');b.ob('dock')
 print('trees',TRE,'lamps',len(LT))
 # ---------- หมุดตัวอย่าง (ในเกมวาดด้วย three.js) ----------
-if os.environ.get('PINS','1')=='1':
+if os.environ.get('PINS','1')=='1' and not BAKE:
     for k,cc,em in(('pr',(.62,.40,.10),0),('pm',(.55,.50,.42),0),('ph',(.95,.55,.08),0),('pd',(.03,.35,.25),0),('ps',(.03,.16,.55),0),('pb',(.45,.02,.02),0)):M[k]=flat(k,cc,.45);MK.append(k)
     b=B()
     for x,y,t in P:
@@ -125,13 +127,17 @@ if os.environ.get('PINS','1')=='1':
 # ---------- ไฟ ฟ้าโพล้เพล้ ----------
 fb=B()
 for x,y,z,e,c_,r in LT:
-    if c_[0]==1 and c_[1]<.6:fb.cyl((x,y,z-.03),.05,.01,.14,'fire',5)
+    if c_[0]==1 and c_[1]<.6 and math.hypot(x-kx,y-ky)>5.4:fb.cyl((x,y,z-.03),.05,.01,.14,'fire',5)
     l=bpy.data.lights.new('l','POINT');l.energy=e*1.5;l.color=c_;l.shadow_soft_size=r;o=bpy.data.objects.new('l',l);o.location=(x,y,z+.05);col.objects.link(o)
 fb.ob('fires')
 wd=bpy.data.worlds.new('w');sc.world=wd;wd.use_nodes=True;N=wd.node_tree.nodes;L=wd.node_tree.links;bg=N['Background'];bg.inputs[1].default_value=.30
 tc=N.new('ShaderNodeTexCoord');sp=N.new('ShaderNodeSeparateXYZ');L.new(tc.outputs['Generated'],sp.inputs[0]);cr=N.new('ShaderNodeValToRGB');L.new(sp.outputs[2],cr.inputs[0]);L.new(cr.outputs[0],bg.inputs[0]);e=cr.color_ramp.elements;e[0].position=0;e[0].color=(.95,.36,.13,1);e[1].position=.6;e[1].color=(.03,.06,.20,1)
 for p_,c_ in((.07,(.62,.22,.17,1)),(.20,(.20,.13,.27,1))):q=e.new(p_);q.color=c_
-s=bpy.data.lights.new('sun','SUN');s.energy=2.1;s.color=(1,.70,.46);s.angle=.03;o=bpy.data.objects.new('sun',s);o.rotation_euler=(math.radians(62),0,math.radians(-52));col.objects.link(o)
+s=bpy.data.lights.new('sun','SUN');s.energy=2.1;s.color=(1,.70,.46);s.angle=.03;o=bpy.data.objects.new('sun',s);o.rotation_euler=(math.radians(62),0,math.radians(-52));col.objects.link(o);sun=o.rotation_euler.to_matrix()@Vector((0,0,1))
+# ---------- อบแสงและส่งออก (ใส่ samples): python van3.py <โฟลเดอร์> 48 แล้ว python3 pack3.py <โฟลเดอร์> van3 ----------
+if BAKE:
+    ZN=lambda x,y:17 if math.hypot(x-kx,y-ky)<4 else 16 if H1(x,y)<.3 else 15
+    exec(part('# ---------- รวมชิ้นนิ่ง',"if os.environ.get('SHOT')").replace("INAMES=(","INAMES=('sf',").replace("o not in(TN,TF)","o not in(TN,TF) and o.name!='sea'").replace('max(H(x,y),.12)','(.54 if H1(x,y)<.3 else max(H(x,y),.12))'))
 if os.environ.get('SHOT'):   # ภาพตรวจ / ฉากหลังหน้าต่อสู้: SHOT="x,y,สูงจากพื้น,ก้ม,หัน[,มุมกล้อง];…" RES=กว้างxสูง SAM=samples → shot0.png …
     cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);col.objects.link(co);sc.camera=co;cam.clip_end=3000;sc.render.engine='CYCLES';sc.cycles.samples=int(os.environ.get('SAM',10));sc.cycles.use_denoising=True;sc.render.resolution_x,sc.render.resolution_y=map(int,os.environ.get('RES','600x800').split('x'));sc.view_settings.view_transform='AgX';sc.view_settings.exposure=1.2;sc.render.image_settings.file_format='PNG';sc.render.film_transparent='CLEAR' in os.environ
     for n,t in enumerate(os.environ['SHOT'].split(';')):

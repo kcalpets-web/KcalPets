@@ -18,7 +18,7 @@ const canPath=S=>S.path==null&&S.lv>=RANK[0];
 function choosePath(S,i){if(!canPath(S)||!CLASSES[S.cls].path[i])return false;const m=maxHp(S);S.path=i;S.hp+=maxHp(S)-m;return true}
 function spend(S,add){const n=SK.reduce((t,k)=>t+(add[k]||0),0);if(n<1||n>S.ap||SK.some(k=>(add[k]||0)<0))return false;const m=maxHp(S);for(const k of SK)S.al[k]+=add[k]||0;S.ap-=n;S.hp+=maxHp(S)-m;return true}
 const meets=()=>Math.random()<MEET;
-const needXp=lv=>Math.round(28+lv*7);
+const needXp=lv=>28+lv*7+Math.max(0,lv-7)*22; // หลังเลเวล 7 ช้าลง ให้เมืองที่ 2 ขึ้นไปมีเวลาเก็บเลเวล
 function gainXp(S,x){let n=0;S.xp+=x;while(S.xp>=needXp(S.lv)){S.xp-=needXp(S.lv);S.lv++;S.ap+=LVPTS;n++}if(n)S.hp=maxHp(S);return n}
 // ---- ผู้สู้: รูปเดียวกันทั้งผู้เล่นและมอนสเตอร์ ----
 const weaken=(f,w)=>w?{...f,at:Math.round(f.at*RULE.weak),mg:Math.round(f.mg*RULE.weak)}:f;
