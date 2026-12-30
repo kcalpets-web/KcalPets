@@ -55,7 +55,7 @@ function trade(S,b,phase,i){const me=fighter(S),foe=foeFighter(b),at=phase==='at
  remember(b,phase,i);return{...r,phase,me:at?r.x:r.y,foe:at?r.y:r.x,dS,dB}}
 function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.fled){S.bt=S.ev=null;return r}b.phase=p==='atk'?'def':'atk';b.round++;return r}
 // ---- หลังศึก ----
-function rollItem(S,b){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&!S.own.includes(i));return pool.length?pick(pool):null}
+function rollItem(S,b){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&fits(S,i)&&!S.own.includes(i));return pool.length?pick(pool):null}
 const lootX=S=>(pathOf(S)||{}).loot||1;
 // หาร MEET: เจอน้อยลงแต่ได้ EXP ต่อตัวมากขึ้น เกมจึงยาวเท่าเดิม
 const monXp=b=>Math.round(MON[b.id].xp*(1+.1*(b.lv-1))/MEET);
@@ -74,13 +74,15 @@ function reach(from,n){const out={};(function go(p,prev,path){if(path.length-1==
 const planEnd=(plan,n)=>{const p=plan[plan.length-1];return plan.length>1&&(plan.length-1>=n||p===BOSS||ends(p))};
 const planNext=(plan,n)=>planEnd(plan,n)?[]:NEAR[plan[plan.length-1]].filter(q=>q!==plan[plan.length-2]&&!shut(q));
 const worn=(S,i)=>worn1(S).includes(i);
-function equip(S,id){const k=ITEMS[id].kind,m=maxHp(S);if(k==='wpn')S.showA=id;else if(k==='shd')S.showD=id;else S.wear[k]=S.wear[k]===id?null:id;S.hp=Math.max(1,Math.min(maxHp(S),S.hp+Math.max(0,maxHp(S)-m)))}
+// อาวุธต้องตรงอาชีพ · โล่และชุดใส่ได้ทุกอาชีพ
+const fits=(S,id)=>ITEMS[id].kind!=='wpn'||ITEMS[id].art===CLASSES[S.cls].wpn;
+function equip(S,id){if(!fits(S,id))return;const k=ITEMS[id].kind,m=maxHp(S);if(k==='wpn')S.showA=id;else if(k==='shd')S.showD=id;else S.wear[k]=S.wear[k]===id?null:id;S.hp=Math.max(1,Math.min(maxHp(S),S.hp+Math.max(0,maxHp(S)-m)))}
 const buyItem=(S,id)=>{const p=RAR[ITEMS[id].rar].price;if(S.gold<p||S.own.includes(id))return false;S.gold-=p;S.own.push(id);return true};
 function drinkPotion(S){const m=maxHp(S);if(!S.potion||S.hp>=m)return false;S.potion--;S.hp=Math.min(m,S.hp+Math.round(m*.4));return true}
 // ---- บอท (ใช้ใน 4 คน และตัวจำลอง) ----
 const gearVal=(S,i)=>{const b=CLASSES[S.cls].build,t=ITEMS[i];return SK.reduce((v,k)=>v+(t[k]||0)/STAT[k].up*(.4+(b[k]||0)),0)};
 function botPrep(S){if(canPath(S))choosePath(S,rnd(2));while(S.ap>=LVPTS)spend(S,CLASSES[S.cls].build);
- for(const i of S.own){const k=ITEMS[i].kind,c=k==='wpn'?S.showA:k==='shd'?S.showD:S.wear[k];if(c!==i&&(!c||gearVal(S,i)>gearVal(S,c)))equip(S,i)}
+ for(const i of S.own){if(!fits(S,i))continue;const k=ITEMS[i].kind,c=k==='wpn'?S.showA:k==='shd'?S.showD:S.wear[k];if(c!==i&&(!c||gearVal(S,i)>gearVal(S,c)))equip(S,i)}
  while(S.hp<maxHp(S)*.55&&drinkPotion(S));}
 const worth=(a,d,x,y)=>{const e=blow(a,d,x,y);return e.dmg+e.heal-e.back};
 // รู้นิสัยมอนสเตอร์: เลือกปุ่มที่คุ้มสุดเทียบกับโอกาสของมัน
@@ -88,4 +90,6 @@ function botVsMon(S,b,phase){const me=fighter(S),foe=foeFighter(b),w=foeWeights(
 // ไม่รู้ใจอีกฝ่าย: ผสมปุ่มแบบสมดุล (เล่นซ้ำในหัวแล้วสุ่มตามสัดส่วน)
 function mixed(a,d,n=300){const X=a.fs.cd||!a.sk?3:4,M=[...Array(X)].map((_,x)=>[0,1,2].map(y=>worth(a,d,x,y))),u=Array(X).fill(0),v=[0,0,0],U=[...u],V=[0,0,0];let i=0,j=0;for(;n--;){U[i]++;V[j]++;for(let q=0;q<3;q++)v[q]+=M[i][q];for(let q=0;q<X;q++)u[q]+=M[q][j];i=u.indexOf(Math.max(...u));j=v.indexOf(Math.min(...v))}return[U,V]}
 // เซฟก่อน v0.8 ใช้ระบบต่อสู้คนละแบบ ต้องสร้างตัวใหม่
-const migrate=S=>S&&S.v===3?S:null;
+// เซฟก่อน 0.11: ตัวละครไม่มีสีชุด และอาจถืออาวุธข้ามสาย → ใช้สีเริ่มต้น และเปลี่ยนเป็นอาวุธที่ตรงสายที่ดีที่สุดที่มี
+const migrate=S=>{if(!S||S.v!==3)return null;if(!S.look||S.look.c==null)S.look={c:CLASSES[S.cls].col};
+ if(!fits(S,S.showA)){let own=S.own.filter(i=>ITEMS[i].kind==='wpn'&&fits(S,i));if(!own.length){S.own.push(CLASSES[S.cls].start);own=[CLASSES[S.cls].start]}S.showA=own.sort((a,b)=>gearVal(S,b)-gearVal(S,a))[0];S.hp=Math.min(S.hp,maxHp(S))}return S};

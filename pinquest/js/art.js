@@ -2,30 +2,6 @@
 const K='#2a1f3d',o=`stroke="${K}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
 const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${o} ${x}/>`,E=(x,y,a,b,f,q=o)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${q}/>`,L=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const mir=s=>s+`<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
-const eyes=(y=68,c=K)=>mir(`<ellipse cx="82" cy="${y}" rx="6" ry="8" fill="${c}"/><circle cx="84" cy="${y-3}" r="2.4" fill="#fff"/>`);
-const SKIN=['#f6b98d','#8f97b5','#6cc04a','#f0bd98','#f3c9ac','#f6cfb4','#d99c74'],HAIR='#2b2330';
-const HEAD=[
- ()=>E(100,64,46,42,SKIN[0])+P('M54 60C50 22 76 10 92 18L88 4 108 16 122 4 124 20C146 26 150 44 146 60 134 52 128 44 122 38 104 50 76 48 66 46Z','#3c2a55')+eyes()+L('M90 86Q100 94 110 86',K,4)+mir(`<circle cx="70" cy="82" r="6" fill="#ee8468"/>`),
- ()=>mir(P('M58 44L54 2 88 22Z',SKIN[1])+`<path d="M63 32L61 14 76 24Z" fill="#f29aa8"/>`)+E(100,64,46,42,SKIN[1])+`<path d="M92 23L96 40 100 23 104 40 108 23Z" fill="#59607f"/><ellipse cx="100" cy="84" rx="20" ry="14" fill="#fff"/>`+eyes(64)+P('M95 76H105L100 82Z','#f29aa8','stroke-width="3"')+L('M100 84Q94 94 88 88M100 84Q106 94 112 88',K,3.5)+mir(L('M70 80L46 76M70 86L48 90',K,3)),
- ()=>E(100,68,48,38,SKIN[2])+mir(E(66,40,17,17,SKIN[2])+`<circle cx="66" cy="40" r="10" fill="#fff"/><circle cx="68" cy="41" r="6" fill="${K}"/>`)+L('M72 80Q100 100 128 80',K,4.5)+mir(`<circle cx="68" cy="84" r="6" fill="#f0a24a"/><circle cx="95" cy="68" r="2.2" fill="${K}"/>`),
- // 3–6 ผู้กล้าในเนื้อเรื่อง: อาร์เดียนี่ เดเวี่ยน ซินเทียร่า เรโน่
- ()=>P('M54 50L42 74 50 78 42 96 56 96 54 108 72 100H128L146 108 144 96 158 96 150 78 158 74 146 50Z',HAIR)+E(100,64,44,42,SKIN[3])+P('M54 66C46 20 78 8 100 10 122 8 154 20 146 66 138 54 132 44 126 34 112 46 104 40 98 30 90 46 72 50 66 44 62 52 58 58 54 66Z',HAIR)+eyes(70)+L('M74 56L90 60M126 56L110 60',K,4)+L('M92 90H108',K,4),
- ()=>P('M52 50C30 100 28 136 40 150L64 136 74 96H126L136 136 160 150C172 136 170 100 148 50Z',HAIR)+E(100,64,43,42,SKIN[4])+P('M55 70C48 18 80 6 100 8 120 6 152 18 145 70 140 48 122 34 100 24 78 34 60 48 55 70Z',HAIR)+eyes(68,'#2a5fb8')+L('M76 55H90M124 55H110',K,4)+L('M92 89Q100 92 108 89',K,4),
- ()=>P('M100-4C152-4 164 44 154 88L164 122 100 116 36 122 46 88C36 44 48-4 100-4Z','#b3202f')+P('M62 60C50 90 54 108 60 114L76 98H124L140 114C146 108 150 90 138 60Z',HAIR)+E(100,66,38,39,SKIN[5])+P('M62 68C58 28 84 16 100 18 116 16 142 28 138 68 132 50 116 40 104 26 92 42 70 50 62 68Z',HAIR)+eyes(70,'#2f6f9f')+mir(L('M74 66L68 61',K,4)+E(62,92,4,6,'#57b8ff','stroke="#2a1f3d" stroke-width="3"'))+P('M91 88Q100 84 109 88 100 97 91 88Z','#c8404f','stroke-width="3"'),
- ()=>E(100,64,45,42,SKIN[6])+P('M55 62C46 26 66 10 78 14L84 4 98 12 112 2 120 14C142 14 154 34 145 62L136 46 126 50 116 38 104 48 92 38 80 50 68 44Z','#4a3226')+eyes(70)+L('M73 57L90 58M127 57L110 58',K,5)+L('M122 78L132 88','#a4503c',4)+L('M90 91Q100 87 110 91',K,4)+`<path d="M74 92Q100 116 126 92 118 106 100 107 82 106 74 92Z" fill="#4a3226" opacity=".35"/>`];
-const arm=c=>mir(L('M70 122Q44 132 40 158',K,25)+L('M70 122Q44 132 40 158',c,15));
-const BODYA=[
- ()=>arm('#f2763a')+P('M100 100C140 100 152 140 148 166 144 190 56 190 52 166 48 140 60 100 100 100Z','#f2763a')+E(100,152,30,28,'#ffe0a8')+L('M100 150v4',K,5),
- ()=>arm('#d8354a')+P('M56 108Q100 96 144 108L150 134 130 186H70L50 134Z','#d8354a')+P('M84 104L100 130 116 104Z','#fff')+P('M68 164H132L130 180H70Z',K)+P('M92 162h16v20H92Z','#ffc93c','stroke-width="4"'),
- ()=>arm('#6a4bc4')+P('M76 104H124L152 206Q100 220 48 206Z','#6a4bc4')+P('M92 106H108L112 212H88Z','#ffc93c')+L('M100 126v.1M100 150v.1M100 174v.1',K,7),
- ()=>mir(P('M66 104Q26 150 28 232L62 224 66 180Z','#7d1a2c'))+arm('#33313f')+P('M66 104H134L142 186H58Z','#33313f')+P('M66 104L100 122 134 104 126 98H74Z','#ffc21f')+P('M60 164H140V178H60Z','#ffc21f')+E(100,142,10,10,'#ffc21f'),
- ()=>arm('#26498f')+P('M70 104H130L148 210Q100 224 52 210Z','#26498f')+P('M90 104H110L114 216H86Z','#1a2f63')+mir(P('M76 102L32 112 28 134 66 130Z','#4a5068')+P('M66 128L30 132 32 148 60 142Z','#4a5068'))+P('M56 164H144L146 178H54Z','#8c94ad')+E(100,130,7,9,'#7fd0ff'),
- ()=>arm('#b3202f')+P('M74 104H126L156 214Q100 230 44 214Z','#b3202f')+P('M86 108H114L122 218H78Z','#3a3150')+P('M84 104L100 120 116 104Z','#ffc21f')+P('M70 160Q100 170 130 160L132 172Q100 182 68 172Z','#ffc21f'),
- ()=>arm('#6a6f7d')+P('M64 104H136L144 186H56Z','#6a6f7d')+P('M76 104L100 118 124 104 128 92H72Z','#e2dccb')+mir(E(56,120,20,17,'#8b92a3'))+L('M66 112L134 176','#7a4a2c',9)+P('M58 170H142V184H58Z','#7a4a2c')+P('M92 168h16v18H92Z','#cdb06a','stroke-width="4"')];
-const LEGA=[
- ()=>mir(P('M72 172H100V226H72Z','#3277b8')+P('M70 214H98V246H54Q54 230 70 228Z','#7a4a2c')),
- ()=>mir(P('M66 170H100V200Q80 212 66 196Z','#f4e6c8')+L('M82 204V238M82 240L62 246M82 240L82 248M82 240L98 246',K,14)+L('M82 204V238M82 240L62 246M82 240L82 247M82 240L98 246','#ffab2e',6)),
- ()=>mir(P('M66 170H100V232L104 246H56Q50 230 64 222Z','#c98a4b')+L('M68 238v6M80 238v6','#5b3516',4)+L('M74 190l6 8M86 200l6 8','#8c5a2b',4))];
 const WEAR={
  hat1:()=>P('M66 34Q70 0 100 0T134 34Z','#f3cf62')+P('M66 24Q100 34 134 24L135 35Q100 46 65 35Z','#d8354a')+P('M34 40Q100 10 166 40 100 60 34 40Z','#f3cf62')+L('M58 40Q100 24 142 40','#c79a2c',3),
  hat2:()=>P('M50 58Q44 4 100 2 156 4 150 58L136 58 130 42H70L64 58Z','#a9b8c9')+P('M94 2H106V44H94Z','#1f6fd6')+mir(`<circle cx="64" cy="36" r="4" fill="${K}"/>`),
@@ -45,8 +21,9 @@ const HOLD={
  shield:([a,b])=>P('M-32-34Q0-46 32-34 36 20 0 44-36 20-32-34Z',b)+P('M-19-22Q0-30 19-22 22 12 0 28-22 12-19-22Z',a),
  ward:([a,b])=>`<circle r="42" fill="${b}" opacity=".35"/>`+`<g fill="none" stroke="${K}" stroke-width="10"><circle r="38"/></g><circle r="38" fill="none" stroke="${a}" stroke-width="4"/>`+P('M0-26L7-8 26-6 12 7 16 26 0 16-16 26-12 7-26-6-7-8Z',a,'stroke-width="4"')};
 const hold=id=>{const it=ITEMS[id];return it&&it.art?HOLD[it.art](TINT[it.rar],it.rar==='l'):''};
-function hero(S,a=S.showA,d=S.showD){const k=S.look,w=S.wear||{},g=i=>i?WEAR[i]():'',hands=`fill="${SKIN[k.h]}" ${o}`;
- return `<svg viewBox="-34 -24 268 280" class="chr" aria-hidden="true">${LEGA[k.l]()}${g(w.leg)}${BODYA[k.b]()}${g(w.top)}${HEAD[k.h]()}${g(w.hat)}<g class="wpn" transform="translate(38 160)"><g transform="rotate(-14)">${hold(a)}</g><circle r="12" ${hands}/></g><g class="shd" transform="translate(164 160)"><circle r="12" ${hands}/>${hold(d)}</g></svg>`}
+// ตัวละครผู้เล่น: ฟิกเกอร์มินิ 3D ตามอาชีพและสีชุด (ภาพจาก tools/chars) · กรอบภาพ 480x640
+const heroSrc=S=>`img/ch/${S.cls}-${S.look&&S.look.c!=null?S.look.c:CLASSES[S.cls].col}.webp`,HBOX=[18,46,452,592];
+const hero=S=>`<svg viewBox="${HBOX.join(' ')}" class="chr" aria-hidden="true"><image href="${heroSrc(S)}" width="480" height="640"/></svg>`;
 function icon(id){const it=ITEMS[id];if(!it)return'';if(it.art){const v={sword:'-54 -104 108 126',dagger:'-40 -70 80 92',staff:'-86 -92 172 176',shield:'-52 -52 104 104',ward:'-52 -52 104 104'}[it.art];return `<svg viewBox="${v}" class="ic"><g transform="${it.art==='sword'||it.art==='dagger'?'translate(-14 -6) rotate(18)':''}">${hold(id)}</g></svg>`}
  return `<svg viewBox="${{hat:'20 -16 160 84',top:'22 88 156 110',leg:id==='leg1'?'38 200 124 56':'14 182 172 74'}[it.kind]}" class="ic">${WEAR[id]()}</svg>`}
 const tusk=P('M78 92L74 74 88 88Z','#fff','stroke-width="4"');

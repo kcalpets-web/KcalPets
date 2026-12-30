@@ -3,12 +3,12 @@ let RUN=0;const CANCEL={},PKEY='pinquest_party_v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pcol=q=>G&&G.mode==='team'||!G&&setup.mode==='team'?['#e8324f','#1f6fd6'][q.i%2]:['#e8324f','#1f6fd6','#1d8f78','#8a4bd6'][q.i];
 const pno=q=>`<span class="pn" style="background:${pcol(q)}">${q.i+1}</span>`,pname=q=>`${pno(q)} ${esc(q.name)}`;
-const portrait=q=>`<div class="face">${hero({...q,showA:null,showD:null})}</div>`;
-const loadParty=()=>{try{const g=JSON.parse(localStorage.getItem(PKEY));return g&&g.v===2?g:null}catch{return null}},hasParty=()=>{const g=loadParty();return!!g&&!g.over};
+const portrait=q=>`<div class="face">${hero(q)}</div>`;
+const loadParty=()=>{try{const g=JSON.parse(localStorage.getItem(PKEY));if(!g||g.v!==2)return null;g.players.forEach(migrate);return g}catch{return null}},hasParty=()=>{const g=loadParty();return!!g&&!g.over};
 const pw=async ms=>{const r=RUN;await wait(S&&S.bot?ms*.65:ms);if(r!==RUN)throw CANCEL};
 const flow=f=>(...a)=>{(async()=>f(...a))().catch(e=>{if(e!==CANCEL)throw e})};
 const MODES={ffa:['ไม่มีทีม สู้กันได้','ใครดีใครได้ ล้มมอนสเตอร์แล้วดวลกันต่อ'],peace:['ไม่มีทีม สู้กันไม่ได้','ช่วยกันตีมอนสเตอร์ แข่งกันที่คะแนน'],team:['ทีม 2 ต่อ 2','คนที่ 1, 3 เจอกับ 2, 4 รวมคะแนนทีม']};
-let setup={mode:'ffa',list:[['war',0,0,0],['pri',1,1,2],['thf',2,2,1],['mag',1,0,0]].map(([c,h,b,l],i)=>({i,name:'ผู้เล่น '+(i+1),cls:c,look:{h,b,l},bot:i>0}))};
+let setup={mode:'ffa',list:[['war',0],['pri',10],['thf',3],['mag',6]].map(([c,k],i)=>({i,name:'ผู้เล่น '+(i+1),cls:c,look:{c:k},bot:i>0}))};
 // ---- ตั้งค่า ----
 function party(){edit=-1;$('hud').innerHTML='';$('modal').innerHTML='';$('scr').innerHTML=`<div class="setup"><div class="page"><div class="row sb"><button data-a="title">กลับ</button><h2>เล่น 4 คน</h2><span></span></div><div class="mode">${Object.entries(MODES).map(([k,m])=>`<button data-a="pmode" data-k="${k}" class="${setup.mode===k?'on':''}">${m[0]}<small>${m[1]}</small></button>`).join('')}</div>
  ${setup.list.map((q,i)=>`<div class="pl">${portrait(q)}<div>${pno(q)} <small>${CLASSES[q.cls].n}</small><input id="pname-${i}" data-n="${i}" maxlength="10" value="${esc(q.name)}" aria-label="ชื่อผู้เล่น ${i+1}" autocomplete="off"></div><button data-a="pedit" data-n="${i}">แต่ง</button><button data-a="pbot" data-n="${i}" class="${q.bot?'':'yel2'}">${q.bot?'บอท':'คน'}</button></div>`).join('')}
@@ -63,11 +63,11 @@ async function pWon(w,f){$('scr').innerHTML='';busy=false;if(S.bot)botPrep(S);to
 function pOver(){busy=false;$('toast').classList.remove('on');store();$('hud').innerHTML='';$('modal').innerHTML='';const R=ranking(G),t0=teamScore(G,0),t1=teamScore(G,1),head=G.mode==='team'?(t0===t1?'เสมอกัน!':`ทีม${t0>t1?'แดง':'น้ำเงิน'}ชนะ!`):score(R[0])===score(R[1])?'คะแนนเสมอกัน!':esc(R[0].name)+' ชนะ!';
  $('scr').innerHTML=`<div class="setup"><div class="page"><div class="ctr"><p>${G.over==='boss'?`ล้มยักษ์ได้ในรอบที่ ${G.round}`:`ครบ ${PARTY.rounds} รอบ ยักษ์ยังอยู่`}</p><h1>${head}</h1></div>${teams()}${R.map(q=>row(q,`เลเวล ${q.lv} · ปิดฉาก ${q.kills} · แพ้ ${q.deaths}`,score(q))).join('')}<button class="go wide" data-a="pagain">เล่นอีกครั้ง</button><button class="wide" data-a="title">กลับหน้าแรก</button></div></div>`}
 const begin=()=>{edit=-1;G=newParty(setup.mode,setup.list);store();pTurn()};
-Object.assign(ACT,{party,pmode:d=>{setup.mode=d.k;party()},pbot:d=>{const q=setup.list[d.n];q.bot=!q.bot;party()},pedit:d=>{edit=+d.n;look={...setup.list[edit].look};cls=setup.list[edit].cls;make()},pdone:()=>{Object.assign(setup.list[edit],{look:{...look},cls});party()},pstart:begin,
+Object.assign(ACT,{party,pmode:d=>{setup.mode=d.k;party()},pbot:d=>{const q=setup.list[d.n];q.bot=!q.bot;party()},pedit:d=>{edit=+d.n;look={...setup.list[edit].look};cls=setup.list[edit].cls;make()},pdone:()=>{Object.assign(setup.list[edit],{look:{c:look.c==null?CLASSES[cls].col:look.c},cls});party()},pstart:begin,
  pagain:()=>{setup={mode:G.mode,list:G.players.map(({i,name,cls,look,bot})=>({i,name,cls,look,bot}))};begin()},pcont:()=>{const g=loadParty();if(g){G=g;pTurn()}},pready:pReady,pduel:()=>{$('modal').innerHTML='';pFight()},pflee:()=>{leaveDuel(G,S);$('modal').innerHTML='';hud();if(S.roll)startPlan();else roll()},
  pend:()=>pEnd(),pscore,phand:d=>{const a=answer;answer=null;if(a)a(+d.n)},pta:d=>{if(!canAct(G.players[two.q],'atk',+d.n))return;two.atk=+d.n;pTwo()},ptd:d=>{two.def=+d.n;pTwo()},ptok:()=>{if(two.atk==null||two.def==null)return;const a=answer;answer=null;if(a)a({...two})}});
 // ---- บูต ----
 useMap('isle');
-const boot=d=>{S=d&&migrate(d.S)||loadSolo();if(S&&S.map==='earth')useMap('earth');if(S){if(!S.map)look={...S.look};cls=S.cls}follow(false);if(d&&d.G&&d.G.v===2){G=d.G;pTurn()}else if(d&&migrate(d.S))ACT.cont();else title()};
+const boot=d=>{S=d&&migrate(d.S)||loadSolo();if(S&&S.map==='earth')useMap('earth');if(S){cls=S.cls;look={...S.look}}follow(false);if(d&&d.G&&d.G.v===2){G=d.G;pTurn()}else if(d&&migrate(d.S))ACT.cont();else title()};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>G?{G}:S?{S}:{});if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 window.__pq={get S(){return S},get G(){return G},get plan(){return plan},get busy(){return busy},set(f){f(S);store();token();hud()}};

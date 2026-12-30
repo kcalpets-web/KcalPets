@@ -120,3 +120,5 @@ body.pt #toast{top:136px}
 @media(max-height:680px){.pad:not(.two)>.acts span{min-height:44px;padding:2px 6px}.pad:not(.two)>.acts em{width:42px;height:42px}.pad:not(.two)>.acts em .ic{width:29px;height:29px}.vs{height:80px}.cmp{padding:2px 6px 3px}.clash{top:128px}.f{height:54%}}@media(max-width:360px){.vs{grid-template-columns:1fr 92px 1fr}.vs .who{padding:7px 6px}.nm2 b{font-size:14px}.cmp div{font-size:15px}}
 .fight .pad{min-height:366px}.pad:not(.two)>.acts b{font-size:15px}.pad:not(.two)>.acts span{padding:5px 3px}.calc{min-height:52px}@media(max-height:680px){.fight .pad{min-height:290px}.calc{min-height:46px}}
 .dk .fight{background:#17131c}
+.dyes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.dyes button{background:var(--d);height:46px;padding:0;min-width:0;border-radius:12px}.dyes .sel1{outline:4px solid #fff;outline-offset:-8px;box-shadow:0 0 0 3px var(--k)}.dk .dyes .sel1,.night .dyes .sel1{box-shadow:0 0 0 3px #ffd27a}
+.trio{max-width:440px}.trio div,.trio div:nth-child(2){flex:1;margin:0 -10px}.face .chr{width:92px;height:auto;margin:-8px 0 0 -25px}.stage .chr,.doll .chr{aspect-ratio:452/592}.f.l .chr{transform:scaleX(-1)}
