@@ -140,3 +140,6 @@ body.pt #toast{top:136px}
 .dk .chips>*{background:#17131cee;color:#f3e6c8;border-color:#b8925a}.dk .chips .now{background:#7d1a1f;border-color:#ffd27a}
 .two .cmp{flex:none}
 @media(max-height:620px){.meet .chr{height:70px;width:auto}.meet>div{padding-bottom:4px}.dk .sheet:has(.meet){padding:10px 14px;gap:7px}.sheet:has(.meet) .ctr{line-height:1.4}}
+.npc{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.npc img{width:112px;height:76px;object-fit:cover;border-radius:12px;border:2px solid #b8925a}.npc h2{margin:0}
+.cl{width:22px;height:17px;flex:none}.tsc{font-size:20px;color:#ffd98a}.prize{margin:0;text-align:right;font-weight:600}
+@media(max-width:360px){.npc img{width:84px;height:60px}}

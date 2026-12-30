@@ -94,3 +94,7 @@ function mixed(a,d,n=300){const X=a.fs.cd||!a.sk?3:4,M=[...Array(X)].map((_,x)=>
 const migrate=S=>{if(!S||S.v!==3)return null;if(!S.look||S.look.c==null)S.look={c:CLASSES[S.cls].col};
  for(const[k,sl,st]of[['wpn','showA','start'],['shd','showD','start2']])if(!S[sl]||!fits(S,S[sl])){const own=S.own.filter(i=>ITEMS[i].kind===k&&fits(S,i)),d=CLASSES[S.cls][st];if(!own.length){S.own.push(d);own.push(d)}S[sl]=own.sort((a,b)=>gearVal(S,b)-gearVal(S,a))[0];S.hp=Math.min(S.hp,maxHp(S))}
  return S};
+
+// ---- เจ้าของร้าน (ตัวละครจากหนังสือ ส.39–40): เมือง 3D สลับกันทีละร้าน · ออสก้า ปรุงยา · เอส ช่างตีเหล็ก · แผนที่เก่าเป็นร้านรวม ----
+const KEEPER={oscar:{n:'ออสก้า',d:'ผู้ช่ำชองศาสตร์แห่งการปรุงยาแห่งเวทมนตร์'},s:{n:'เอส',d:'ช่างตีเหล็ก'}};
+const keeperOf=p=>MAP.d3?['oscar','s'][PINS.slice(0,p).filter(q=>q[2]==='h').length%2]:null;
