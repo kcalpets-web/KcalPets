@@ -32,10 +32,11 @@ def mat(n,c,rough=.6,metal=0,edge=1.0,cav=.55,bump=.15,scale=60,em=None,sheen=0,
     ro=N.new('ShaderNodeMapRange');ro.inputs[3].default_value=min(1,rough+.18);ro.inputs[4].default_value=max(.05,rough-.12);L.new(t.outputs[0],ro.inputs[0]);L.new(ro.outputs[0],b.inputs['Roughness']);b.inputs['Metallic'].default_value=metal
     if sheen:b.inputs['Sheen Weight'].default_value=sheen;b.inputs['Sheen Roughness'].default_value=.4
     f=N.new('ShaderNodeTexNoise');f.inputs['Scale'].default_value=scale;f.inputs['Detail'].default_value=4;L.new(tc.outputs['Object'],f.inputs['Vector']);p=N.new('ShaderNodeBump');p.inputs['Strength'].default_value=bump;p.inputs['Distance'].default_value=.006;L.new(f.outputs[0],p.inputs['Height']);L.new(p.outputs[0],b.inputs['Normal']);return m
-GRP=[];TAG=['body']
+GRP=[];TAG=['body'];SLOT=['b']
+def slot(s):SLOT[0]=s
 def tag(*t):TAG[:]=t
 def add(me,m):
-    o=bpy.data.objects.new(me.name,me);sc.collection.objects.link(o);me.materials.append(mats[m]);me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool));GRP.append(o);o['t']=0;TAGS[o.name]=tuple(TAG);return o
+    o=bpy.data.objects.new(me.name,me);sc.collection.objects.link(o);me.materials.append(mats[m]);me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool));GRP.append(o);o['t']=0;o['sl']=SLOT[0];TAGS[o.name]=tuple(TAG);return o
 def sculpt(f,lo,hi,m,res=.007):
     ax=[np.arange(a,b+res,res) for a,b in zip(lo,hi)];P=np.stack(np.meshgrid(*ax,indexing='ij'),-1);d=f(P)
     if d.min()>=0 or d.max()<=0:print('ว่าง',m,lo);return
