@@ -167,3 +167,7 @@ body.pt #toast{top:136px}
 .tabs button{background:#2c2436;color:#f3e6c8;border-color:#b8925a}.tabs .on{background:var(--gold)!important;color:var(--k)}
 /* หน้าเมนูทุกหน้าสูงเท่ากัน ข้อความแจ้งเตือนอยู่บนสุดไม่ทับแผ่น */
 .sheet:has(>.mh){height:min(680px,calc(100dvh - 60px));align-content:start}body:has(#modal .sheet) #toast{top:8px}
+/* ข้ามเมืองและครองเมือง v0.25 */
+.ct.own b{background:var(--c)}.ct em{display:flex;gap:2px;justify-content:center;font-style:normal}.ct em .pn{width:18px;height:18px;font-size:11px;line-height:18px}
+.twn{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #b8925a55}.twn small{text-align:right}
+.twns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.twns span{display:grid;text-align:center;border-radius:10px;padding:6px 2px;background:var(--c);color:#fff;border:2px solid #b8925a}.twns b{font-size:14px}.twns small{color:#fff;font-size:12px}

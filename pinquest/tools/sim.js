@@ -1,6 +1,6 @@
 // node tools/sim.js [isle|earth|lt3|van3|lut3] (van3 lut3 = ต่อจากตัวที่จบเมืองก่อนหน้าแล้ว) — บอทเล่นทั้งด่านหลายรอบ แล้วรายงานสมดุล
 const fs=require('fs'),p=require('path'),vm=require('vm');
-vm.runInThisContext(['data','island','earth','maps','rules',...(/3$/.test(process.argv[2])?['lt3-data','van3-data','lut3-data','world3d']:[])].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
+vm.runInThisContext(['data','island','earth','maps','rules',...(/3$/.test(process.argv[2])?['lt3-data','van3-data','lut3-data','pins3','world3d']:[])].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
 ;if(/3$/.test(process.argv[2]))for(const k in CITY3)city3Map(k);useMap(process.argv[2]||'isle');globalThis.G={useMap,restZero,buyBrew,useBrew,forge,buyOre,plusOf,loseFight,spinStep,get MAP(){return MAP},get START(){return START},get BOSS(){return BOSS},get PINS(){return PINS},get NEAR(){return NEAR},ZONE_MON,meets,MON,CLASSES,SK,STAT,RANK,newGame,maxHp,statOf,spend,choosePath,startFight,playAct,winFight,loseFight,dig,canDig,reach,rollItem,buyItem,pick,rnd,botPrep,botVsMon,resolve,blow,fighter,monStat,equip,needXp}`);
 const A=require('assert');function D0(){const s=new Set([G.START]),q=[G.START];while(q.length)for(const n of G.NEAR[q.pop()])if(!s.has(n)){s.add(n);q.push(n)}return s.size===G.PINS.length}
 A(D0());

@@ -89,11 +89,11 @@ function spinStep(S){const up=S.run?RUNUP:0;S.run=0;return[spin7(),up]}
 function restZero(S){const h=Math.min(maxHp(S)-S.hp,Math.round(maxHp(S)*.2));S.hp+=h;S.roll=S.it=0;S.turn++;return h}
 const canItem=S=>!S.it&&(S.potion>0&&S.hp<maxHp(S)||Object.keys(BREW).some(k=>bagN(S,k)&&!brewOn(S,k)));
 // ของรางวัลตามเลข 0–6: '-' ไม่ได้อะไร · ตัวเลข = เหรียญ · p ยา · c/r/l ของสวมใส่ ธรรมดา/หายาก/ตำนาน · '' มอนทั่วไป เงินอย่างเดียว (ผู้ออกแบบสั่ง) · dark จุดปีศาจและจุดขุด · boss
-const PRIZE={'':[5,20,8,12,30,10,15],dark:[16,24,'p','c','r','r','l'],boss:['l','l','l','l','l','l','l']};
+const PRIZE={'':[5,20,8,12,30,10,15],dark:[16,24,'p','c','r','r','l'],gift:[10,20,30,15,'p','ore','c'],boss:['l','l','l','l','l','l','l']};
 // ใส่ของจริงลงวงล้อก่อนหมุน: o.s = 7 ช่อง ('-' · เหรียญ · 'p' · รหัสของ) หยุดช่องไหนได้ชิ้นนั้น · ของที่มีแล้วไม่ขึ้น มีครบทั้งระดับเป็นเหรียญ
 const DUPG={c:12,r:25,l:60};
 function wheelOf(S,q){const used=[];return PRIZE[q].map(k=>{if(typeof k==='number')return Math.round(k*lootX(S));if(!DUPG[k])return k;const a=LOOT.filter(i=>ITEMS[i].rar===k&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>!used.includes(i));if(!a.length)return Math.round(DUPG[k]*lootX(S));const i=pick(b.length?b:a);used.push(i);return i})}
-function prize(S,q=''){const n=spin7(),s=wheelOf(S,q),k=s[n],o={n,s};if(k==='p'){S.potion++;o.potion=1}else if(typeof k==='number')S.gold+=o.gold=k;else if(k!=='-')o.item=k;return o}
+function prize(S,q=''){const n=spin7(),s=wheelOf(S,q),k=s[n],o={n,s};if(k==='p'){S.potion++;o.potion=1}else if(k==='ore'){S.ore=(S.ore||0)+1;o.ore=1}else if(typeof k==='number')S.gold+=o.gold=k;else if(k!=='-')o.item=k;return o}
 function winFight(S){const b=S.bt,m=MON[b.id],g=Math.round((m.gold[0]+rnd(m.gold[1]-m.gold[0]+1))*lootX(S)),out={gold:g,xp:monXp(b),lv:0,item:null,boss:!!m.boss};
  S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);out.box=prize(S,m.boss?'boss':'');out.item=out.box.item||null;S.bt=S.buff=null;S.ev=null;return out}
 function loseFight(S){S.bt=S.buff=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
