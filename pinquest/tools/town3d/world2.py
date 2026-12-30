@@ -1,6 +1,7 @@
 import os,sys,re
 D=os.path.dirname(os.path.abspath(__file__));src=open(D+'/city.py').read()
 import numpy as np,math
+# ผังล่าสุด (ผู้ออกแบบวงแก้ 30 ธ.ค. 2026): เหมือน world.py ทุกเมือง ย้ายเฉพาะลูโทเนียไปใต้ทาร์ ฝั่งตะวันออกของแม่น้ำ
 # ---------- world terrain ----------
 def px(x,y):return((x-392)/705*84,(600-y)/1170*126/.766)
 GX0,GX1,GY0,GY1,ST=-48,48,-98,112,.2
@@ -27,34 +28,32 @@ def smooth(p,n=8):
         for j in range(n):t=j/n;o.append(tuple(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)))
     return o+[tuple(p[-1])]
 W1=(fbm(9,4,20)-.5)*7;W2=(fbm(3,3,30)-.5)*2.2
-# ผังตามผู้ออกแบบ (30 ธ.ค. 2026): วาดูเหนือเมืองหลวง · ทาร์ตะวันออก · วาเนญ่าใต้ · ลูโทเนียใต้ทาร์ · ทูไดใต้ลูโทเนีย · นาคาคูคูตะวันตกของทูได
-cst=[(240,-300),(240,15),(240,150),(262,270),(238,370),(232,480),(240,560),(275,586),(380,590),(465,597),(500,640),(508,760),(490,860),(470,930),(462,1010),(470,1080),(475,1185),(475,1600)]
+cst=[(240,-300),(240,15),(240,150),(270,270),(318,360),(300,460),(262,540),(255,660),(296,760),(350,850),(385,930),(440,1010),(448,1100),(452,1600)]
 cp=[px(*c) for c in cst][::-1];coast=np.interp(YY,[c[1] for c in cp],[c[0] for c in cp])
-land=np.sign(XX-coast)*dline(cp)+W1*.35+W2                       # >0 = land
+land=XX-coast+W1*.35+W2                       # >0 = land
 IS=[(80,330,28,1),(172,308,33,1),(246,336,22,0),(104,406,24,0),(220,411,30,1),(248,486,22,0),(66,497,19,0),(145,482,54,2),(92,577,30,1),(187,562,24,0),(244,573,20,0),(160,638,34,1),(228,646,22,0),(73,659,20,1)]
-IS=[(320-(x-155)*1.22,612+(659-y)*.87,r*.86,k) for x,y,r,k in IS]   # หมุน 180 องศา: ท่าเรือหันเข้าเมืองหลวง
 isl=np.full(XX.shape,-9.)
 for x,y,r,k in IS:
     a,b=px(x,y);R=r/705*84*1.12;isl=np.maximum(isl,R-np.hypot(XX-a,(YY-b)*.9)+W2*.45)
-na,nb=px(270,1062);nk=11.5-np.hypot((XX-na)*.78,(YY-nb))+W1*.4+W2
+na,nb=px(200,1040);nk=11.5-np.hypot((XX-na)*.78,(YY-nb))+W1*.4+W2
 SD=np.maximum(np.maximum(land,isl),nk)
-RIV=smooth([px(*p) for p in[(748,800),(690,815),(640,842),(580,855),(530,868),(480,888),(430,902)]])
+RIV=smooth([px(*p) for p in[(500,375),(520,455),(556,520),(570,610),(560,700),(520,790),(492,860),(440,925),(380,955)]])
 dr=dline(RIV)+W2*.25
-LK=px(738,800)
+LK=px(500,372)
 M_w=sst(0,7,YY-px(0,172)[1]+W1)*sst(0,6,land-1)*(1-sst(px(520,0)[0],px(575,0)[0],XX+W1*.6))
-tx,ty=px(705,1000);M_t=np.clip(1.25-np.hypot((XX-tx)/16,(YY-ty)/12.5)+W1*.05,0,1);M_t=sst(0,.8,M_t);M_t=np.maximum(M_t,sst(px(690,0)[0],px(745,0)[0],XX)*sst(0,14,px(0,890)[1]-YY+W1*2)*.8)
+tx,ty=px(610,925);M_t=np.clip(1.25-np.hypot((XX-tx)/16,(YY-ty)/12.5)+W1*.05,0,1);M_t=sst(0,.8,M_t);M_t=np.maximum(M_t,sst(px(690,0)[0],px(745,0)[0],XX)*sst(0,14,px(0,800)[1]-YY+W1*2)*.8)
 snow=(1-sst(-3,5,px(0,275)[1]-YY+W1))*(1-sst(px(505,0)[0],px(565,0)[0],XX+W1))
-desert=sst(-3,4,XX-np.interp(YY,[px(0,590)[1],px(0,530)[1],px(0,430)[1],px(0,300)[1],px(0,60)[1]],[px(690,0)[0],px(565,0)[0],px(520,0)[0],px(545,0)[0],px(505,0)[0]])+W1*.7)*(1-snow)
-desert*=sst(px(0,585)[1],px(0,530)[1],YY)
-brown=sst(-4,4,px(0,885)[1]-YY+W1)*sst(px(440,0)[0],px(500,0)[0],XX+W1*.5)
-lx,ly=px(620,700);forest=1-sst(.75,1.15,np.hypot((XX-lx)/15,(YY-ly)/15.5)+W1*.03)
+desert=sst(-3,4,XX-np.interp(YY,[px(0,540)[1],px(0,430)[1],px(0,300)[1],px(0,60)[1]],[px(740,0)[0],px(610,0)[0],px(545,0)[0],px(500,0)[0]])+W1*.7)*(1-snow)
+desert*=sst(px(0,560)[1],px(0,500)[1],YY)
+brown=sst(-4,4,px(0,800)[1]-YY+W1)*sst(px(440,0)[0],px(500,0)[0],XX+W1*.5)
+lx,ly=px(480,410);forest=1-sst(.75,1.15,np.minimum(np.hypot((XX-lx)/15,(YY-ly)/19),np.hypot((XX-px(655,0)[0])/13,(YY-px(0,660)[1])/18))+W1*.03)
 Hh=.35+.9*fbm(7,5,40)*sst(0,6,SD)+ .5*sst(0,14,land)
 RGw=ridge(7,8,50);RGt=ridge(6,8,60);PK=np.zeros(XX.shape)
 def peak(x,y,h,r,rgx):
     global PK
     a,b=px(x,y);q=np.clip(1-np.hypot(XX-a+W2*.9,YY-b+W1*.25)/r,0,1);PK=np.maximum(PK,h*q**1.15*(.55+.75*rgx))
 for x,y,h,r in[(268,172,6.5,3.8),(298,150,10,5),(338,160,8,4.4),(372,132,13,5.6),(412,152,9.5,4.8),(450,138,12.5,5.4),(488,160,8.5,4.6),(518,176,6,3.8),(275,95,9,5),(318,82,12,5.6),(395,70,14,6),(440,85,10,5),(495,88,11.5,5.4),(355,25,11,5.4),(470,28,12,5.6),(285,30,9,5)]:peak(x,y,h,r,RGw)
-for x,y,h,r in[(645,930,8,4.4),(684,912,13,5.8),(728,935,12.5,5.8),(690,985,9,4.8),(742,1005,10.5,5.4),(738,1085,9,5),(692,1062,6.5,4),(745,1155,9,5.4),(690,1150,8,4.8),(640,1165,6,4)]:peak(x,y,h,r,RGt)
+for x,y,h,r in[(545,952,7,4.4),(578,915,11,5.4),(622,890,14.5,6.4),(655,945,9,5),(690,900,13.5,6),(735,930,11,5.6),(640,985,6,4),(700,985,8,4.8),(742,1010,9.5,5.2),(735,1085,8,5),(745,1150,9,5.4),(735,840,8,5)]:peak(x,y,h,r,RGt)
 Hh+=PK*sst(0,5,land)
 dun=np.abs(((XX*.55+YY*.28+fbm(8,3,70)*7)%2)-1);Hh+=desert*dun*(.25+.6*fbm(12,2,75))
 Hh=np.where(SD>0,Hh*sst(-.2,2.2,SD)+.05,-.05-.9*sst(0,2.5,-SD))
@@ -63,8 +62,8 @@ rw=.8+.35*sst(px(0,600)[1],px(0,930)[1]*1.,YY)*0+.5*sst(-20,-60,YY)*0
 Hh=np.where(SD>-1,np.minimum(Hh,-.35+np.clip(dr-rw,0,99)*.75+M_t*np.clip(dr-3,0,5)*2),Hh)
 ld=np.hypot((XX-LK[0])/2.6,(YY-LK[1])/1.6);Hh=np.minimum(Hh,-.4+np.clip(ld-1,0,9)*2.2)
 # city sites: cx,cy,rx,ry
-CITY=dict(lt=(*px(388,425),10.9,9.6),lu=(*px(620,695),7,6.4),wa=(*px(385,232),6.6,5.6),ta=(*px(645,432),7.4,6.4),tu=(*px(590,1045),7,5.8),nk=(na,nb-.3,6.6,5.6))
-CITY['lt']=(px(388,425)[0],px(0,425)[1],10.9,9.6)
+CITY=dict(lt=(*px(388,640),10.9,9.6),lu=(*px(655,650),7,6.4),wa=(*px(385,232),6.6,5.6),ta=(*px(655,265),7.4,6.4),tu=(*px(610,1075),7,5.8),nk=(na,nb-.3,6.6,5.6))
+CITY['lt']=(px(388,640)[0],px(0,640)[1],10.9,9.6)
 BASE={}
 def flatten(cx,cy,rx,ry,z,shape=0):
     global Hh
@@ -76,7 +75,7 @@ for k,(cx,cy,rx,ry) in CITY.items():
     else:
         x,y=XX-cx,YY-cy;q=np.hypot(x/2.3,(y-ry*.42)/1.9);sh=.5*sst(-ry,ry,y)+(0 if k=='lu' else 1.0)*(1-sst(.75,1.15,q));flatten(cx,cy,rx,ry,z,sh)
     BASE[k]=z
-q=np.hypot((XX-CITY['lu'][0])/CITY['lu'][2],(YY-CITY['lu'][1])/CITY['lu'][3]);Hh=np.where((q>1.04)&(q<1.6)&(XX>CITY['lu'][0]+3),np.minimum(Hh,np.minimum(-.35+np.clip(dr-rw,0,99)*.75,-.4+np.clip(ld-1,0,9)*2.2)),Hh)
+q=np.hypot((XX-CITY['lu'][0])/CITY['lu'][2],(YY-CITY['lu'][1])/CITY['lu'][3]);Hh=np.where((q>1.04)&(q<1.6)&(XX<CITY['lu'][0]-3),np.minimum(Hh,np.minimum(-.35+np.clip(dr-rw,0,99)*.75,-.4+np.clip(ld-1,0,9)*2.2)),Hh)
 def GH(x,y):
     u=(x-GX0)/ST;v=(y-GY0)/ST;i=int(max(0,min(len(xs)-2,u)));j=int(max(0,min(len(ys)-2,v)));f=u-i;g=v-j
     return float(Hh[j,i]*(1-f)*(1-g)+Hh[j,i+1]*f*(1-g)+Hh[j+1,i]*(1-f)*g+Hh[j+1,i+1]*f*g)
@@ -207,10 +206,10 @@ def gtown(key,wm,rm,cw,cr,nring,style,wall=True,castle=True,gates=(),lampc=(1,.4
     print(key,'houses',n);return[(x+cx,y+cy) for x,y in gp]
 SEG0=SEG;LG=[(g[0]+LTC[0],g[1]+LTC[1]) for g in GW]
 g_wa=gtown('wa','ice','snowr','ice','teal',2,'gable',gates=[(1.2,-5)])
-g_ta=gtown('ta','sand','redr','sand','redr',2,'flat',gates=[(-7,-.4),(0,-6)])
-g_tu=gtown('tu','brst','roof','brst','roofr',2,'stone',gates=[(-7,-.6),(-2.6,5.6)])
+g_ta=gtown('ta','sand','redr','sand','redr',2,'flat',gates=[(-7,-3.6),(0,-6)])
+g_tu=gtown('tu','brst','roof','brst','roofr',2,'stone',gates=[(-7,.6),(-4,5)])
 g_nk=gtown('nk','plaster','teal','pale','teal',2,'gable',gates=[(6,-1)])
-g_lu=gtown('lu','plaster','roof','stone','roof',2,'gable',wall=False,castle=False,gates=[(-4,5),(0,-6),(4,5)])
+g_lu=gtown('lu','plaster','roof','stone','roof',2,'gable',wall=False,castle=False,gates=[(.3,6),(-7,.4),(-.4,-6)])
 # ---------- giant tree (Luthonia) ----------
 cx,cy=CITY['lu'][:2];OFF[:]=[cx,cy+2.2,GH(cx,cy+2.2)]
 b=B()
@@ -247,10 +246,11 @@ for i in range(16):a=U(0,6.28);r=U(1.5,4.2);lamp(math.cos(a)*r,math.sin(a)*r*.8-
 lamp(0,-2.2,1.2,22);lamp(-1.6,-1.6,.8,12);lamp(1.7,-1.5,.8,12)
 # ---------- world roads, bridges, pins ----------
 OFF[:]=[0,0,0]
-V=px(520,562);BR=(px(478,1064),px(378,1062));H1=px(262,490);H2=px(256,560)
+V=px(438,862);T_e=px(500,1040);BR=(px(452,1048),px(308,1046))
 br=[(0+LTC[0],-8.3+LTC[1])]
-ROUT=[[br[0],px(425,528),V,px(565,612),g_lu[0]],[LG[1],px(520,428),g_ta[0]],[g_ta[1],px(655,530),px(660,590),g_lu[2]],[g_lu[1],px(622,780),px(604,848),px(585,910),px(572,960),g_tu[1]],
- [g_tu[0],px(505,1056),BR[0]],[BR[1],px(350,1064),g_nk[0]],[LG[2],px(462,325),px(425,300),g_wa[0]],[LG[0],H1,H2]]
+ROUT=[[br[0],px(400,775),px(415,815),V],[V,px(470,880),px(520,905),px(505,960),px(515,1010),g_tu[0]],[px(515,1010),px(490,1045),BR[0]],
+ [BR[1],px(280,1046),g_nk[0]],[LG[2],px(478,555),px(450,490),px(428,410),px(405,335),px(415,290),g_wa[0]],[px(428,410),px(490,392),px(545,360),px(560,320),g_ta[0]],
+ [g_ta[1],px(665,390),px(648,470),px(658,545),g_lu[0]],[g_lu[1],px(575,645),px(520,640),LG[1]],[LG[0],px(275,655),px(262,650)],[g_lu[2],px(648,745),px(612,790),px(560,845),px(520,905)]]
 def onland(x,y):return GH(x,y)>.02
 def wstrip(p,w):
     b=B();pr=None
@@ -307,7 +307,7 @@ def chain(s,sp=2.45,z=None,cyc=[0]):
         acc+=math.dist(s[i],s[i+1])
         if k<n and acc>=L/n*k:q=addp(*s[i+1],SEQ[cyc[0]%len(SEQ)],z(acc/L) if z else None);cyc[0]+=1;EDG.append([pv,q]);pv=q;k+=1
     EDG.append([pv,b_])
-JN=[(V,'h'),(px(604,848),'m'),(BR[0],'h'),(BR[1],'m'),(H1,'h'),(H2,'m')]
+JN=[(V,'h'),(px(515,1010),'m'),(BR[0],'h'),(BR[1],'m'),(px(428,410),'m'),(px(520,905),'m'),(px(275,655),'h'),(px(262,650),'m')]
 for j,t in JN:addp(*j,t)
 for s in SMP:
     cut=sorted({0,len(s)-1}|{min(range(len(s)),key=lambda i:math.dist(s[i],j)) for j,_ in JN if min(math.dist(q,j) for q in s)<.5})
@@ -323,8 +323,7 @@ def village(cx,cy,n,rad,mts=('plaster',),pr=None):
         h=pr or HP[int(R()*8)][3];inst(h,(x,y,GH(x,y)),U(-.5,.5)+(0 if R()<.6 else 1.57),U(.85,1.05));us.append((x,y));c+=1
         if c%3==0:lamp(x+.1,y-.45,GH(x,y)+.35,8)
         if c>=n:break
-VL=[(V,20,2.4),(px(268,505),14,2.0),(px(690,640),9,1.8),(px(300,310),8,1.8),(px(530,905),9,1.6)]
-for v_,n_,r_ in VL:village(*v_,n_,r_)
+village(*V,26,3.0);village(*px(280,640),14,2.0);village(*px(585,480),9,1.8);village(*px(330,560),8,1.8);village(*px(455,1000),9,1.6)
 # Vaneya
 VI=[px(x,y) for x,y,r,k in IS]
 VB=[(0,1),(1,2),(0,3),(1,4),(4,2),(4,5),(3,7),(4,7),(6,7),(7,8),(7,9),(9,10),(9,11),(11,12),(8,13)]
@@ -345,7 +344,7 @@ for i,(x,y,r,k) in enumerate(IS):
 fl.ob('sunflowers')
 for a,c in VB:
     p,q=PINS[VP[a]][:2],PINS[VP[c]][:2];chain([(p[0]+(q[0]-p[0])*i/30,p[1]+(q[1]-p[1])*i/30) for i in range(31)],2.7,lambda t:.55)
-_e=PINS[VP[12]][:2];chain([(H2[0]+(_e[0]-H2[0])*i/12,H2[1]+(_e[1]-H2[1])*i/12) for i in range(13)],2.2,lambda t:.5)
+chain([px(262,650)]+[px(262-26*i/12,650+2*i/12) for i in range(1,12)]+[tuple(PINS[VP[12]][:2])],2.2,lambda t:.5)
 CITY['va']=(*VI[7],4.6,4.2);sv=random.getstate()
 OFF[:]=[VI[7][0],VI[7][1]+.6,0];z=H(0,0);b=B()
 b.box((0,.3,z-1),(1.8,1.2,2.6),'pale');crenel(b,0,.3,z+1.6,1.8,1.2,0,'pale');wins(0,-.3,1.5,z+.4,1,5,2,.7)
@@ -358,13 +357,13 @@ def boat(x,y,rz,s=1):
     for sg in(-1,1):b.f([(-.5,sg*.17,.18),(.35,sg*.17,.18),(.62,0,.26),(.4,0,-.08),(-.45,0,-.08)],'wood')
     b.f([(-.5,-.17,.18),(-.5,.17,.18),(-.45,0,-.08)],'wood');b.f([(-.5,-.17,.14),(.35,-.17,.14),(.62,0,.2),(.35,.17,.14),(-.5,.17,.14)],'wood');b.box((.02,0,.1),(.03,.03,1.0),'wood');b.f([(.0,-.02,.35),(.0,-.02,1.05),(-.42,-.1,.42)],'cl2');b.f([(.06,-.02,.35),(.06,-.02,.95),(.45,-.05,.4)],'cl2');b.ob('boat',(x,y,0),rz,s);lamp(x-.4,y,.4,4)
 def pier(p,q):bridge(p,q,.2,-.1,'wood')
-pier(H2,px(250,592))
-for i in range(5):boat(*px(U(205,275),U(590,606)),U(0,6),U(.8,1.1))
+hb=px(262,650);pier(hb,px(236,652+0));fr=[px(236,652)]
+for i in range(5):boat(*px(U(232,250),U(660,700)),U(0,6),U(.8,1.1))
 for i in range(9):a=U(2.2,5.2);x=na+math.cos(a)*U(14.5,18);y=nb+math.sin(a)*U(11.5,14);(GH(x,y)<-.3) and boat(x,y,U(0,6),U(.9,1.3))
 for s in(-1,0,1):x=na-11.5+s*1.5;y=nb-7.5-s*.2;pier((x,y),(x-1.0,y-3.2))
-for i in range(5):boat(*px(U(60,165),U(600,960)),U(0,6),U(1,1.5))
+for i in range(5):boat(*px(U(70,230),U(700,860)),U(0,6),U(1,1.5))
 # pit on Tudai side of the river
-ptx,pty=px(520,960)
+ptx,pty=px(470,950+20)
 d=np.hypot((XX-ptx)/2.1,(YY-pty)/2.0)+W2*.05;Hh=np.where(d<1.35,Hh*sst(.8,1.35,d)+(-3.4+ .9*sst(0,1,d))*(1-sst(.72,1.0,d))+.9*(1-sst(.8,1.35,d))*sst(.72,1,d),Hh);q=addp(ptx+2.6,pty-.4,'d');q2=addp(ptx+1.9,pty+2.0,'m');EDG.append([q,q2]);r_=min((i for i in range(len(PINS)-2) if ZN[i]!=14),key=lambda i:math.dist(PINS[i][:2],PINS[q][:2]));EDG.append([q,r_])
 PITMASK=1-sst(.95,1.3,d)
 # ---------- terrain mesh ----------
@@ -422,7 +421,7 @@ def far(P_,r):
     for i in range(0,len(P_),1):o&=(np.abs(qx-P_[i,0])>r)|(qy-P_[i,1]>r)|(qy-P_[i,1]<-r-.65)
     return o
 ok&=far(RP[::2],.62)&far(PP,.75)
-for v,_,r in VL:ok&=np.hypot(qx-v[0],qy-v[1])>r
+for v,r in((V,3.1),(px(280,640),2.0),(px(585,480),1.7),(px(330,560),1.7),(px(455,1000),1.5)):ok&=np.hypot(qx-v[0],qy-v[1])>r
 dens=.10+.62*sst(.47,.62,v1[iy,ix]);dens=np.maximum(dens,forest[iy,ix]*.95);dens*=(1-desert[iy,ix]);dens=np.where(brown[iy,ix]>.5,dens*.55,dens);dens*=np.where(land[iy,ix]>.6,1,np.where(nk[iy,ix]>.6,.55,.12));ok&=rg.random(n)<dens*.62
 Z=np.stack([qx,qy,h],-1);sn=snow[iy,ix]>.5;fo=(forest[iy,ix]>.4);br_=rg.random(n)<np.where(fo,.6,.4)
 s0=.62+.5*rg.random(n);M['tsn']=flat('tsn',(.33,.38,.45),.9)
