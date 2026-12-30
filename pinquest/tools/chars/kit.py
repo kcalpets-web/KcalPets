@@ -22,7 +22,7 @@ def U(k,*d):
         h=np.clip(.5+.5*(b-a)/k,0,1) if k else 0;a=(b*(1-h)+a*h-k*h*(1-h)) if k else np.minimum(a,b)
     return a
 def cut(a,b,k=.01):return -U(k,-a,b)
-mats={}
+mats={};TAGS={}
 def mat(n,c,rough=.6,metal=0,edge=1.0,cav=.55,bump=.15,scale=60,em=None,sheen=0,c2=None):
     m=bpy.data.materials.new(n);m.use_nodes=True;N=m.node_tree.nodes;L=m.node_tree.links;b=N['Principled BSDF'];mats[n]=m
     if em:b.inputs['Base Color'].default_value=(*c,1);b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=em;return m
@@ -32,9 +32,10 @@ def mat(n,c,rough=.6,metal=0,edge=1.0,cav=.55,bump=.15,scale=60,em=None,sheen=0,
     ro=N.new('ShaderNodeMapRange');ro.inputs[3].default_value=min(1,rough+.18);ro.inputs[4].default_value=max(.05,rough-.12);L.new(t.outputs[0],ro.inputs[0]);L.new(ro.outputs[0],b.inputs['Roughness']);b.inputs['Metallic'].default_value=metal
     if sheen:b.inputs['Sheen Weight'].default_value=sheen;b.inputs['Sheen Roughness'].default_value=.4
     f=N.new('ShaderNodeTexNoise');f.inputs['Scale'].default_value=scale;f.inputs['Detail'].default_value=4;L.new(tc.outputs['Object'],f.inputs['Vector']);p=N.new('ShaderNodeBump');p.inputs['Strength'].default_value=bump;p.inputs['Distance'].default_value=.006;L.new(f.outputs[0],p.inputs['Height']);L.new(p.outputs[0],b.inputs['Normal']);return m
-GRP=[]
+GRP=[];TAG=['body']
+def tag(*t):TAG[:]=t
 def add(me,m):
-    o=bpy.data.objects.new(me.name,me);sc.collection.objects.link(o);me.materials.append(mats[m]);me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool));GRP.append(o);return o
+    o=bpy.data.objects.new(me.name,me);sc.collection.objects.link(o);me.materials.append(mats[m]);me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool));GRP.append(o);o['t']=0;TAGS[o.name]=tuple(TAG);return o
 def sculpt(f,lo,hi,m,res=.007):
     ax=[np.arange(a,b+res,res) for a,b in zip(lo,hi)];P=np.stack(np.meshgrid(*ax,indexing='ij'),-1);d=f(P)
     if d.min()>=0 or d.max()<=0:print('ว่าง',m,lo);return
@@ -86,13 +87,28 @@ def hand(c,ax,m,r=.036):
         for i in range(4):
             p=c+a*(.036-.024*i);d=U(.007,d,seg(P,p+w*.024-n*.026,p-w*.026-n*.02,.0135),seg(P,p-w*.026-n*.02,p-w*.02+n*.022,.0125))
         return U(.008,d,seg(P,c+a*.045+w*.02+n*.026,c+a*.05-w*.02+n*.005,.0135))
-    sculpt(f,c-.09,c+.09,m,.0045)
+    k=tuple(TAG);tag('fix',c,1.35);sculpt(f,c-.09,c+.09,m,.0045);tag(*k)
+# ---- สัดส่วนมินิ: หัวใหญ่ ตัวเตี้ย ---- body ย่อตามความสูง · head ขยายจากคอ · fix ขยายรอบจุดที่ถือ · staff ไม้เท้าตั้งพื้น
+ZM=([0,.12,.5,.93,1.05,1.45,1.6],[0,.115,.27,.44,.535,.80,.88]);XY=1.14;HK=1.72
+def mz(p):p=np.array(p,float);return np.stack([p[...,0]*XY,p[...,1]*XY,np.interp(p[...,2],*ZM)],-1)
+def mini():
+    dg=bpy.context.evaluated_depsgraph_get()
+    for o in list(GRP):
+        t=TAGS[o.name];me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));o.modifiers.clear();o.data=me;v=np.empty(len(me.vertices)*3);me.vertices.foreach_get('co',v);v=v.reshape(-1,3)
+        if t[0]=='body':v=mz(v)
+        elif t[0]=='head':v=(v-V(0,0,1.5))*HK+V(0,0,.775)
+        elif t[0]=='fix':v=mz(V(*t[1]))+(v-V(*t[1]))*t[2]
+        elif t[0]=='staff':
+            c=V(*t[1]);q=mz(c);d=v-c;v=np.where(d[:,2:]<0,np.stack([q[0]+d[:,0]*1.25,q[1]+d[:,1]*1.25,v[:,2]*q[2]/c[2]],-1),np.stack([q[0]+d[:,0]*1.25*t[2],q[1]+d[:,1]*1.25*t[2],q[2]+d[:,2]*t[2]],-1))
+        me.vertices.foreach_set('co',v.ravel());me.update()
 def pedestal():
+    tag('base')
     tube([(0,0,-.13),(0,0,-.11),(0,0,-.03),(0,0,-.012),(0,0,-.012)],[.5,.53,.53,.5,.44],'gold',72,sub=0);tube([(0,0,-.05),(0,0,-.004),(0,0,0)],[.46,.46,.45],'stone',72,sub=0)
 def pal():
     mat('steel',(.42,.45,.5),.32,1,2.2,.3,.12,40);mat('dsteel',(.13,.14,.16),.4,1,2.4,.4,.15,40);mat('gold',(.72,.44,.13),.32,1,1.8,.3,.12,40);mat('blade',(.62,.66,.72),.2,1,1.8,.7,.03,20)
     mat('red',(.27,.018,.02),.8,0,1.6,.4,.35,170,sheen=.12);mat('blue',(.010,.018,.075),.8,0,1.8,.4,.35,170,sheen=.12);mat('blue2',(.018,.034,.125),.75,0,1.7,.4,.35,170,sheen=.12);mat('ivory',(.50,.44,.34),.85,0,1.2,.45,.3,170,sheen=.1);mat('ivory2',(.38,.31,.21),.85,0,1.2,.45,.3,170)
-    mat('green',(.02,.036,.028),.85,0,2,.4,.35,170,sheen=.12);mat('black',(.018,.018,.022),.7,0,2.6,.5,.3,120);mat('leather',(.12,.052,.024),.55,0,2,.35,.4,90);mat('leather2',(.055,.032,.022),.55,0,2.2,.4,.4,90);mat('wood',(.10,.05,.024),.6,0,2,.35,.5,30)
+    mat('green',(.03,.058,.042),.85,0,2,.4,.35,170,sheen=.12);mat('black',(.018,.018,.022),.7,0,2.6,.5,.3,120);mat('leather',(.12,.052,.024),.55,0,2,.35,.4,90);mat('leather2',(.055,.032,.022),.55,0,2.2,.4,.4,90);mat('wood',(.10,.05,.024),.6,0,2,.35,.5,30)
     s=mat('skin',(.60,.33,.22),.5,0,1.1,.6,.06,150);b=s.node_tree.nodes['Principled BSDF'];b.inputs['Subsurface Weight'].default_value=.12;b.inputs['Subsurface Radius'].default_value=(.02,.008,.004)
     mat('hair',(.03,.02,.016),.5,0,2,.4,.6,60);mat('eyew',(  .52,.5,.47),.25,0,1,1,0);mat('iris',(.03,.016,.01),.15,0,1,1,0);mat('stone',(.2,.19,.18),.9,0,1.3,.5,.5,25);mat('dark',(.004,.004,.005),.9,0,1,1,0)
+    mat('mask',(.07,.075,.085),.85,0,1.8,.45,.35,170);mat('veil',(.40,.33,.23),.9,0,1.2,.5,.3,170)
     mat('crys',(.08,.35,1),em=1.7);mat('holy',(1,.5,.12),em=1.8);mat('paper',(.6,.5,.35),.9)
