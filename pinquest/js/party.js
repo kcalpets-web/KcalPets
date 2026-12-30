@@ -7,8 +7,15 @@ const CAMP={mon:.75,xp:2.2,boss:2.2};
 const MON_PTS={crab:10,scare:10,mush:15,wolf:15,lamp:20,mummy:25,yeti:30};
 function newParty(mode,list){return{v:2,mode,cur:0,round:1,stage:'roll',fights:{},bossHp:PARTY.bossHp[mode],over:null,players:list.map((p,i)=>({...newGame({...p.look},p.cls),i,name:p.name,bot:!!p.bot,team:p.team??i%2,pts:0}))}}
 const isCamp=G=>G.mode==='camp',bossLvOf=G=>isCamp(G)?MAP.city.bl:PARTY.bossLv,bossMax=G=>isCamp(G)?Math.round(monStat(MAP.mon,MAP.city.bl).hp*CAMP.boss):PARTY.bossHp[G.mode];
+// จุดเกิด (ผู้ออกแบบสั่ง): ทีมเดียว = จุดเริ่มของเมือง · หลายทีม = สุ่มทีมละจุด ให้ห่างกัน และไกลบอสใกล้เคียงกัน · เป็นเขตปลอดภัย แพ้แล้วกลับมาที่นี่
+const stepsFrom=a=>{const d=PINS.map(()=>99),q=[a];d[a]=0;while(q.length){const x=q.shift();for(const y of NEAR[x])if(d[y]===99){d[y]=d[x]+1;q.push(y)}}return d};
+function pickHomes(n){const far=Math.max(...PINS.map((p,i)=>p[2]==='m'?DIST[i]:0)),c=PINS.map((_,i)=>i).filter(i=>PINS[i][2]==='m'&&DIST[i]>=far*.45),D={},d=(a,b)=>(D[a]=D[a]||stepsFrom(a))[b];let best=null,bs=-99;
+ // สุ่มจุดแรก แล้วเลือกจุดถัดไปจาก 3 จุดที่ห่างทีมอื่นที่สุด ในช่วงระยะถึงบอสต่างกันไม่เกิน 2
+ for(let k=0;k<40;k++){const h=[pick(c)],lo=DIST[h[0]],band=c.filter(i=>DIST[i]>=lo&&DIST[i]<=lo+2);let near=99;while(h.length<n){const o=band.filter(i=>!h.includes(i)).map(i=>[Math.min(...h.map(a=>d(a,i))),i]).sort((a,b)=>b[0]-a[0]).slice(0,3);if(!o.length)break;const[m,x]=pick(o);near=Math.min(near,m);h.push(x)}if(h.length<n)continue;const s=Math.min(near,6);if(s>bs){bs=s;best=h}}return best}
+const homeOf=q=>q.home??START;
 // เริ่มเมือง: ทุกคนอยู่จุดเริ่มของเมืองนั้น เลือดเต็ม (เรียกหลัง useMap)
-function enterCity(G,key){const n=CITIES.indexOf(MAP.city);Object.assign(G,{map:key,cur:0,round:1,stage:'roll',fights:{},over:null,winTeam:null,healed:0,bossHp:bossMax(G)});for(const q of G.players)Object.assign(q,{map:key,pos:START,dug:{},turn:0,roll:0,ev:null,won:n,hp:maxHp(q)})}
+function enterCity(G,key){const n=CITIES.indexOf(MAP.city);Object.assign(G,{map:key,cur:0,round:1,stage:'roll',fights:{},over:null,winTeam:null,healed:0,bossHp:bossMax(G)});const T=[...new Set(G.players.map(q=>q.team))];G.homes=null;if(T.length>1){const h=pickHomes(T.length);G.homes={};T.forEach((t,i)=>G.homes[h[i]]=t)}
+ for(const q of G.players){const home=G.homes?+Object.keys(G.homes).find(p=>G.homes[p]===q.team):START;Object.assign(q,{map:key,home,pos:home,dug:{},turn:0,roll:0,ev:null,won:n,hp:maxHp(q)})}}
 function newCamp(list,key){const G=newParty('camp',list);G.wins=[0,0,0,0];enterCity(G,key);return G}
 const hostile=(G,a,b)=>a!==b&&(G.mode==='ffa'||(G.mode==='team'||isCamp(G))&&G.players[a].team!==G.players[b].team);
 const score=S=>S.pts+S.lv*PARTY.ptsLv;
@@ -17,7 +24,7 @@ const myFight=(G,S)=>{const f=G.fights[S.pos];return f&&f.in.includes(S.i)?f:nul
 const rivals=(G,f,i)=>f.in.filter(j=>hostile(G,i,j));
 const canStop=(G,plan)=>plan.length>1&&!!G.fights[plan[plan.length-1]];
 // มาถึงหมุด: จุดมอนสเตอร์/บอสเริ่มสู้ หรือเข้าร่วมศึกที่มีอยู่ · ศัตรูที่ยืนอยู่ก่อนถูกดึงเข้าศึกด้วย
-function arrive(G){const S=G.players[G.cur],t=PINS[S.pos][2];if(t==='h')return'shop';if(t==='d')return canDig(S,S.pos)?'dig':'dug';if(t==='s')return'safe';
+function arrive(G){const S=G.players[G.cur],t=PINS[S.pos][2];if(t==='h')return'shop';if(t==='d')return canDig(S,S.pos)?'dig':'dug';if(t==='s'||G.homes&&G.homes[S.pos]!=null)return'safe';
  let f=G.fights[S.pos];if(!f&&t==='m'&&!G.players.some(q=>q!==S&&q.pos===S.pos&&hostile(G,S.i,q.i))&&!meets())return'clear';if(!f){const z=PINS[S.pos][3],id=t==='b'?MAP.mon:pick(ZONE_MON[z]),mon=newFoe(id,t==='b'?bossLvOf(G):monLv(S,z,id),isCamp(G)?CAMP.mon:PARTY.monHp);if(t==='b'){mon.max=bossMax(G);mon.hp=G.bossHp;mon.healed=G.healed}f=G.fights[S.pos]={pin:S.pos,mon,dmg:{},in:[]}}
  const join=q=>{if(!f.in.includes(q.i)){f.in.push(q.i);q.fs=fresh()}};join(S);for(const q of G.players)if(q.pos===S.pos&&hostile(G,S.i,q.i))join(q);return'fight'}
 const quit=(G,f,S)=>{f.in=f.in.filter(i=>i!==S.i);settle(G,f)};
@@ -36,7 +43,7 @@ function monDown(G,f,S){const id=f.mon.id,m=MON[id],tot=Object.values(f.dmg).red
  for(const k in f.dmg){const q=G.players[k],s=f.dmg[k]/tot,e={i:+k,pts:Math.round(pts*s),gold:Math.round(gold*s*lootX(q)),xp:Math.round(monXp(f.mon)*(isCamp(G)?CAMP.xp:PARTY.monXp))};addPts(q,e.pts);q.gold+=e.gold;e.lv=gainXp(q,e.xp);out.push(e)}
  S.kills++;let item=null;if(m.boss||Math.random()<.35){item=rollItem(S,m.boss?'boss':'');if(item)S.own.push(item)}f.mon=null;settle(G,f);if(m.boss){G.over='boss';if(isCamp(G)){G.winTeam=S.team;G.wins[S.team]++;for(const q of G.players)q.won=CITIES.indexOf(MAP.city)+1}}return{id,out,item}}
 function playerDown(G,D,by){const f=G.fights[D.pos];let gold=0;D.deaths++;addPts(D,-PARTY.ptsDown);if(by){gold=Math.floor(D.gold*PARTY.steal);D.gold-=gold;by.gold+=gold;by.kills++;addPts(by,PARTY.ptsPvp)}
- D.pos=START;D.hp=maxHp(D);if(f){f.in=f.in.filter(i=>i!==D.i);settle(G,f)}return{gold}}
+ D.pos=homeOf(D);D.hp=maxHp(D);if(f){f.in=f.in.filter(i=>i!==D.i);settle(G,f)}return{gold}}
 function nextTurn(G){G.stage='roll';if(G.over)return;G.cur++;if(G.cur>=G.players.length){G.cur=0;G.round++;if(!isCamp(G)&&G.round>PARTY.rounds){G.round=PARTY.rounds;G.over='time'}}}
 const ranking=G=>[...G.players].sort((a,b)=>score(b)-score(a));
 const teamScore=(G,t)=>G.players.filter(p=>p.team===t).reduce((s,p)=>s+score(p),0);
