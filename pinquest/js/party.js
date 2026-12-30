@@ -33,7 +33,7 @@ function soloScore(G){if(G.solo)return;const s=G.score||[0,0,0,0],n=t=>G.players
 const homeOf=q=>q.home??START;
 // เริ่มเมือง: ทุกคนอยู่จุดเริ่มของเมืองนั้น เลือดเต็ม (เรียกหลัง useMap)
 function enterCity(G,key){const n=CITIES.indexOf(MAP.city);const first=rnd(G.players.length);Object.assign(G,{map:key,first,cur:first,round:1,stage:'roll',fights:{},over:null,win:null,healed:0,bossHp:bossMax(G)});const T=[...new Set(G.players.map(q=>q.team))];G.homes=null;if(T.length>1){const h=pickHomes(T.length);G.homes={};T.forEach((t,i)=>G.homes[h[i]]=t)}
- for(const q of G.players){const home=G.homes?+Object.keys(G.homes).find(p=>G.homes[p]===q.team):START;Object.assign(q,{map:key,home,pos:home,dug:{},turn:0,roll:0,ev:null,won:n,want:0,wn:0,guard:0,down:0,hp:maxHp(q)})}G.hunt=null;G.skip=[];seedDark(G)}
+ for(const q of G.players){const home=G.homes?+Object.keys(G.homes).find(p=>G.homes[p]===q.team):START;Object.assign(q,{map:key,home,pos:home,dug:{},turn:0,roll:0,ev:null,won:n,want:0,wn:0,guard:0,down:0,it:0,hp:maxHp(q)})}G.hunt=null;G.skip=[];seedDark(G)}
 function newCamp(list,key){const G=newParty('camp',list);G.wins=[0,0,0,0];G.solo=1;enterCity(G,key);return G}
 const hostile=(G,a,b)=>a!==b&&(G.mode==='ffa'||(G.mode==='team'||isCamp(G))&&G.players[a].team!==G.players[b].team);
 const score=S=>S.pts+S.lv*PARTY.ptsLv;
@@ -97,7 +97,7 @@ function monDown(G,f,S){const id=f.mon.id,m=MON[id],tot=Object.values(f.dmg).red
 function playerDown(G,D,by){const f=G.fights[D.pos];let gold=0,bounty=0;D.deaths++;D.buff=null;if(D.want){if(by)by.gold+=bounty=WANT.pay;D.want=0}if(!isCamp(G))addPts(D,-PARTY.ptsDown);if(by){gold=Math.floor(D.gold*PARTY.steal);D.gold-=gold;by.gold+=gold;by.kills++;addPts(by,PARTY.ptsPvp)}
  D.pos=homeOf(D);D.hp=maxHp(D);if(f){f.in=f.in.filter(i=>i!==D.i);settle(G,f)}return{gold,bounty}}
 // เนื้อเรื่อง 4 คน: สุ่มคนเริ่มใหม่ทุกเมือง (G.first) เพราะคนเดินก่อนได้คะแนนมากกว่า
-function nextTurn(G){G.stage='roll';const q0=G.players[G.cur];if(q0.want){if(q0.wn)q0.wn=0;else q0.want--}if(q0.guard)q0.guard--;if(G.hunt&&!G.players.some(q=>q.want))G.hunt=null;if(G.over)return;if(isCamp(G)){G.skip=[];for(;;){G.cur=(G.cur+1)%G.players.length;if(G.cur===(G.first||0))G.round++;const q=G.players[G.cur];if(!q.down)return;q.down--;G.skip.push(q.i)}}G.cur++;if(G.cur>=G.players.length){G.cur=0;G.round++;if(!isCamp(G)&&G.round>PARTY.rounds){G.round=PARTY.rounds;G.over='time'}}}
+function nextTurn(G){G.stage='roll';const q0=G.players[G.cur];q0.it=0;if(q0.want){if(q0.wn)q0.wn=0;else q0.want--}if(q0.guard)q0.guard--;if(G.hunt&&!G.players.some(q=>q.want))G.hunt=null;if(G.over)return;if(isCamp(G)){G.skip=[];for(;;){G.cur=(G.cur+1)%G.players.length;if(G.cur===(G.first||0))G.round++;const q=G.players[G.cur];if(!q.down)return;q.down--;G.skip.push(q.i)}}G.cur++;if(G.cur>=G.players.length){G.cur=0;G.round++;if(!isCamp(G)&&G.round>PARTY.rounds){G.round=PARTY.rounds;G.over='time'}}}
 const ranking=G=>[...G.players].sort((a,b)=>score(b)-score(a));
 const teamScore=(G,t)=>G.players.filter(p=>p.team===t).reduce((s,p)=>s+score(p),0);
 // ---- บอท ----
@@ -107,6 +107,6 @@ function botPlan(G,S,n){const paths=Object.values(reach(S.pos,n));(function go(p
  return paths.map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0])[0][1]}
 const GEARS=['wpn','shd'];
 function botShop(S){const got=[],kp=keeperOf(S.pos);if(kp!=='s'&&S.hp<maxHp(S)*.6&&S.gold>=15){S.gold-=15;S.hp=maxHp(S);got.push('พักฟื้นเลือดเต็ม')}if(kp!=='oscar')for(let k=0;k<3;k++){const i=rollItem(S,'',kp&&GEARS);if(i&&buyItem(S,i))got.push('ซื้อ '+ITEMS[i].n)}if(kp!=='s'&&S.gold>=30&&S.potion<2){S.gold-=12;S.potion++;got.push('ซื้อยา')}botPrep(S);if(kp!=='oscar')for(const i of spare(S))if(sellItem(S,i))got.push('ขาย '+ITEMS[i].n);
- if(kp==='oscar')for(const k of['run',S.cls==='thf'?'sp':'at'])if(S.gold>=BREW[k].price+25&&!brewOn(S,k)&&buyBrew(S,k)&&useBrew(S,k))got.push('ดื่ม'+BREW[k].n);
+ if(kp==='oscar')for(const k of['run',S.cls==='thf'?'sp':'at'])if(S.gold>=BREW[k].price+25&&!brewOn(S,k)&&!bagN(S,k)&&buyBrew(S,k)){useBrew(S,k);got.push('ซื้อ'+BREW[k].n)};
  if(kp==='s'){for(const i of[S.showA,S.showD])while(canForge(S,i)){const c=plusOf(S,i)+1;while((S.ore||0)<c&&buyOre(S));if(!forge(S,i))break;got.push(`ตี${ITEMS[i].n} +${c}`)}}return got}
 const botHand=(S,b,phase,o)=>{const at=phase==='atk';if(b&&Math.random()<.75)return botVsMon(S,b,phase);const me=fighter(S),foe=b?foeFighter(b):fighter(o),m=at?mixed(me,foe):mixed(foe,me);return roulette(m[at?0:1])};

@@ -17,7 +17,8 @@ const buyOre=S=>{if(S.gold<ORE.price)return false;S.gold-=ORE.price;S.ore=(S.ore
 // ยาพิเศษ: S.bag จำนวนที่พก · S.buff ผลที่รอใช้ในศึกถัดไป (ล้างเมื่อจบศึก) · S.run วงล้อเดินรอบถัดไป
 const bagN=(S,k)=>S.bag&&S.bag[k]||0,brewOn=(S,k)=>!!(k==='run'?S.run:S.buff&&S.buff[k]);
 function buyBrew(S,k){if(S.gold<BREW[k].price)return false;S.gold-=BREW[k].price;S.bag=S.bag||{};S.bag[k]=bagN(S,k)+1;return true}
-function useBrew(S,k){if(!bagN(S,k)||brewOn(S,k))return false;S.bag[k]--;if(k==='run')S.run=1;else S.buff={...S.buff,[k]:1};return true}
+// S.it = ใช้ยาหรือไอเทมไปแล้วในเทิร์นนี้ (ผู้ออกแบบสั่ง: เทิร์นละ 1 ครั้ง) ล้างเมื่อเดินหรือจบเทิร์น
+function useBrew(S,k){if(S.it||!bagN(S,k)||brewOn(S,k))return false;S.it=1;S.bag[k]--;if(k==='run')S.run=1;else S.buff={...S.buff,[k]:1};return true}
 const gearSum=(S,k)=>worn1(S).reduce((t,i)=>t+itemStat(S,i,k),0);
 const bonus=(S,k)=>(CLASSES[S.cls].bon[k]||0)*(S.lv-1)+(S.path==null?0:(pathOf(S).bon[k]||0)*Math.max(0,S.lv-RANK[0]+1));
 const statOf=(S,k)=>STAT[k].base+(S.al[k]+bonus(S,k))*STAT[k].up+gearSum(S,k);
@@ -85,7 +86,8 @@ const spin7=()=>rnd(7);
 // หมุนเพื่อเดิน: คืน [ช่อง, บวกเพิ่มจากยาเท้าไว] แล้วใช้ผลยาไป
 function spinStep(S){const up=S.run?RUNUP:0;S.run=0;return[spin7(),up]}
 // ออก 0 ตอนเดิน: อยู่ที่เดิม พักฟื้นเลือด 20% (ค่าที่เสนอ)
-function restZero(S){const h=Math.min(maxHp(S)-S.hp,Math.round(maxHp(S)*.2));S.hp+=h;S.roll=0;S.turn++;return h}
+function restZero(S){const h=Math.min(maxHp(S)-S.hp,Math.round(maxHp(S)*.2));S.hp+=h;S.roll=S.it=0;S.turn++;return h}
+const canItem=S=>!S.it&&(S.potion>0&&S.hp<maxHp(S)||Object.keys(BREW).some(k=>bagN(S,k)&&!brewOn(S,k)));
 // ของรางวัลตามเลข 0–6: '-' ไม่ได้อะไร · ตัวเลข = เหรียญ · p ยา · c/r/l ของสวมใส่ ธรรมดา/หายาก/ตำนาน · '' มอนทั่วไป เงินอย่างเดียว (ผู้ออกแบบสั่ง) · dark จุดปีศาจและจุดขุด · boss
 const PRIZE={'':[5,20,8,12,30,10,15],dark:[16,24,'p','c','r','r','l'],boss:['l','l','l','l','l','l','l']};
 // ใส่ของจริงลงวงล้อก่อนหมุน: o.s = 7 ช่อง ('-' · เหรียญ · 'p' · รหัสของ) หยุดช่องไหนได้ชิ้นนั้น · ของที่มีแล้วไม่ขึ้น มีครบทั้งระดับเป็นเหรียญ
@@ -119,12 +121,12 @@ function takeItem(q,i){const up=plusOf(q,i);q.own.splice(q.own.lastIndexOf(i),1)
 function putItem(q,i,up){q.own.push(i);if(up>plusOf(q,i)){q.up=q.up||{};q.up[i]=up}}
 function sellItem(S,i){if(!spare(S).includes(i))return 0;takeItem(S,i);const g=SELL[ITEMS[i].rar];S.gold+=g;return g}
 function giveItem(S,q,i){if(q===S||!spare(S).includes(i))return false;putItem(q,i,takeItem(S,i));return true}
-function drinkPotion(S){const m=maxHp(S);if(!S.potion||S.hp>=m)return false;S.potion--;S.hp=Math.min(m,S.hp+Math.round(m*.4));return true}
+function drinkPotion(S){const m=maxHp(S);if(S.it||!S.potion||S.hp>=m)return false;S.it=1;S.potion--;S.hp=Math.min(m,S.hp+Math.round(m*.4));return true}
 // ---- บอท (ใช้ใน 4 คน และตัวจำลอง) ----
 const gearVal=(S,i)=>{const b=CLASSES[S.cls].build;return SK.reduce((v,k)=>v+itemStat(S,i,k)/STAT[k].up*(.4+(b[k]||0)),0)};
 function botPrep(S){if(canPath(S))choosePath(S,rnd(2));while(S.ap>=LVPTS)spend(S,CLASSES[S.cls].build);
  for(const i of S.own){if(!fits(S,i))continue;const k=ITEMS[i].kind,c=k==='wpn'?S.showA:k==='shd'?S.showD:S.wear[k];if(c!==i&&(!c||gearVal(S,i)>gearVal(S,c)))equip(S,i)}
- while(S.hp<maxHp(S)*.55&&drinkPotion(S));}
+ if(S.hp<maxHp(S)*.55)drinkPotion(S);for(const k in BREW)useBrew(S,k)}
 // มูลค่าของผลพิเศษ คิดเป็นดาเมจโดยประมาณ
 const worth=(a,d,x,y)=>{const e=blow(a,d,x,y),s=skAt(a,x)||{};let v=e.dmg-e.back+Math.min(e.heal+(s.mend||0)*a.max,a.max-a.hp);if(x>2){if(s.self)v-=a.max*s.self*.7;if(s.shield)v+=force(d,a,'p')*.4*s.shield;if(s.weak&&!d.fs.weak)v+=force(d,a,'p')*.45;if(s.sun&&!d.fs.sun)v+=e.f*.5;if(s.poi&&!d.fs.poi)v+=e.f*s.poi*3;if(s.rest)v-=e.f*1.3}return v};
 // รู้นิสัยมอนสเตอร์: เลือกปุ่มที่คุ้มสุดเทียบกับโอกาสของมัน
