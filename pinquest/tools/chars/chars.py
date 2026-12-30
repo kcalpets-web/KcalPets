@@ -263,18 +263,47 @@ if W=='bandit':
     sculpt(lambda P:hood(P)+.004*np.sin(P[...,2]*60+60*np.abs(P[...,0])+P[...,1]*35),(-.2,-.26,1.47),(.2,.27,1.96),'cloak',.006)
     sculpt(lambda P:np.maximum(U(.03,ell(P,(0,-.008,1.62),(.110,.132,.105)),ell(P,(0,-.10,1.653),(.036,.057,.042)))+.0028*np.sin(P[...,2]*130+P[...,0]*30),P[...,2]-1.676+.10*np.abs(P[...,0])),(-.14,-.18,1.5),(.14,.14,1.72),'red',.004)
     for u in(0,1):robe([(1.62,.022,.012,.10+.02*u,-.03),(1.5,.034,.014,.15+.05*u,-.02+.05*u),(1.36,.04,.014,.19+.09*u,-.05+.10*u)],'red',5,.007,nu=40,nv=16)
+# ---------------- ผีตะเกียง (สุสาน): ตะเกียงเหล็กลอยได้ ไฟมีหน้า ผ้าขาดห้อย ----------------
+if W=='lamp':
+    tag('base');mat('fire',(1,.15,.008),em=1.5);mat('core',(1,.75,.3),em=5);mat('rag',(.045,.035,.075),.85,0,2,.4,.4,150);mat('rust',(.10,.055,.035),.6,.7,2.2,.35,.5,40)
+    def lathe(p,m,n=6,a0=0,sub=0):
+        F=[];Vv=[]
+        for z,rr in p:Vv+=[(rr*math.sin(a0+i*2*math.pi/n),-rr*math.cos(a0+i*2*math.pi/n),z) for i in range(n)]
+        F=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(len(p)-1) for i in range(n)]+[tuple(range(n))[::-1],tuple(range((len(p)-1)*n,len(p)*n))];me=bpy.data.meshes.new('l');me.from_pydata(Vv,[],F);o=add(me,m);me.polygons.foreach_set('use_smooth',[False]*len(F));b=o.modifiers.new('b','BEVEL');b.width=.008;b.segments=2;return o
+    A0=math.pi/6
+    lathe([(.42,.20),(.45,.27),(.50,.29),(.53,.25)],'rust',a0=A0);lathe([(1.00,.27),(1.03,.33),(1.07,.32),(1.17,.17),(1.22,.10),(1.26,.10),(1.29,.05)],'rust',a0=A0);lathe([(1.015,.335),(1.04,.345),(1.055,.335)],'gold',a0=A0);lathe([(.485,.292),(.50,.30),(.515,.292)],'gold',a0=A0)
+    tube([(.0+.075*math.sin(a),0,1.36-.075*math.cos(a)) for a in [k*math.pi/12 for k in range(25)]],.014,'gold',10,sub=0)
+    for i in range(6):
+        a=A0+i*math.pi/3;q=lambda rr,z:(rr*math.sin(a),-rr*math.cos(a),z);tube([q(.25,.52),q(.285,.64),q(.292,.78),q(.285,.92),q(.265,1.02)],.017,'rust',10);horn([q(.33,1.05),q(.39,1.06),q(.43,1.12)],[.022,.016,.002],'rust')
+    # ไฟผีมีหน้า
+    def fl(P):return U(.05,ell(P,(0,0,.70),(.17,.165,.17)),seg(P,(0,0,.78),(.02,0,.93),.10,.03),seg(P,(-.06,0,.78),(-.10,0,.90),.06,.012),seg(P,(.07,0,.76),(.12,0,.87),.055,.010))+.006*np.sin(P[...,2]*38+P[...,0]*22)
+    sculpt(fl,(-.25,-.23,.48),(.25,.23,1.0),'fire',.008)
+    for s in S_:
+        sculpt(lambda P:ell(loc(P,(s*.072,-.150,.752),(0,-s*28,0)),(0,0,0),(.056,.034,.026)),(s*.068-.07,-.22,.68),(s*.068+.07,-.10,.81),'dark',.004);sculpt(lambda P:np.linalg.norm(P-V(s*.066,-.184,.745),axis=-1)-.0085,(s*.064-.02,-.21,.72),(s*.064+.02,-.17,.76),'core',.003)
+    sculpt(lambda P:np.maximum(ell(P,(0,-.150,.650+.0),(.115,.04,.05))+.9*np.maximum(0,-.0),-(P[...,2]-.635-2.2*P[...,0]**2-.020*np.abs(((P[...,0]*22)%1)*2-1))*1+.0-.0),(-.12,-.21,.58),(.12,-.10,.72),'dark',.004)
+    # ผ้าขาดห้อยใต้ตะเกียง ปลายม้วน
+    for k in range(12):
+        a=k*2*math.pi/12+.2;L=.33+.12*math.sin(k*2.4);w=.30
+        def rg(u,v):
+            aa=a+(u-.5)*w*2.1*(1-v**1.6*.85);rr=.25-.05*v+.05*math.sin(v*4+k)*v;return(rr*math.sin(aa)+.05*math.sin(v*5+k)*v,-rr*math.cos(aa),.46-L*v+.012*math.sin(u*14+k))
+        sheet(rg,12,22,'rag',.008)
+    # แขนผ้ากับมือกรงเล็บ
+    for s in S_:
+        p=[V(s*.27,.0,.98),V(s*.42,-.02,.93),V(s*.50,-.12,.78),V(s*.47,-.27,.76 if s<0 else .90)]
+        sleeve(tuple(p[0]),tuple(p[1]*.5+p[2]*.5),tuple(p[3]),'rag',.05,.10,.12);h_=p[3];d=(p[3]-p[2])/np.linalg.norm(p[3]-p[2]);sculpt(lambda P:ell(P,h_,(.042,.042,.036)),h_-.07,h_+.07,'dark',.005)
+        for i in(-1.3,-.4,.4,1.3):q=h_+V(.022*i,-.02,.0);tube([q,q+d*.06+V(.014*i,0,.015),q+d*.12+V(.018*i,0,-.03)],[.014,.011,.002],'rag',10)
 mini();pedestal()
 # ---------------- ฉากถ่าย ----------------
 def area(p,t,e,c,s):l=bpy.data.lights.new('a','AREA');l.energy=e;l.color=c;l.size=s;o=bpy.data.objects.new('a',l);o.location=p;o.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler();sc.collection.objects.link(o)
 area((-2.2,-3.2,3.2),(0,0,1.1),185,(1,.84,.66),1.3);area((2.8,-2.2,1.6),(0,0,1),36,(.5,.64,1),2.4);area((1.9,2.6,2.8),(0,0,1.2),330,(.45,.62,1),1.2);area((-2.4,2.2,2.2),(0,0,1.2),170,(1,.6,.3),1.0)
-if W in('mag','pri','mare'):
-    for p,e,c in ((((0,-1.1,.5),7,(1,.12,.05)),((0,1.3,1.5),30,(1,.14,.06)))) if W=='mare' else (((-.45,-.45,1.33),5,(.15,.45,1)),((.3,-.5,.85),4,(.2,.5,1))) if W=='mag' else(((-.4,-.45,1.36),2.5,(1,.6,.2)),):l=bpy.data.lights.new('p','POINT');l.energy=e;l.color=c;l.shadow_soft_size=.05;o=bpy.data.objects.new('p',l);o.location=p;sc.collection.objects.link(o)
+if W in('mag','pri','mare','lamp'):
+    for p,e,c in ((((0,-1.1,.5),7,(1,.12,.05)),((0,1.3,1.5),30,(1,.14,.06)))) if W=='mare' else (((0,-.42,.72),5,(1,.36,.08)),((0,0,.33),7,(1,.36,.08))) if W=='lamp' else (((-.45,-.45,1.33),5,(.15,.45,1)),((.3,-.5,.85),4,(.2,.5,1))) if W=='mag' else(((-.4,-.45,1.36),2.5,(1,.6,.2)),):l=bpy.data.lights.new('p','POINT');l.energy=e;l.color=c;l.shadow_soft_size=.05;o=bpy.data.objects.new('p',l);o.location=p;sc.collection.objects.link(o)
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.05,.06,.09,1);w.node_tree.nodes['Background'].inputs[1].default_value=.8
-cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co;cam.lens=71 if W=='mare' else 85 if W in('thug','bandit') else 97;co.location=(.55,-5.6,1.75);co.rotation_euler=(Vector((0,0,.80 if W=='mare' else .73))-co.location).to_track_quat('-Z','Y').to_euler()
+cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co;cam.lens=71 if W=='mare' else 85 if W in('thug','bandit','lamp') else 97;co.location=(.55,-5.6,1.75);co.rotation_euler=(Vector((0,0,.80 if W=='mare' else .73))-co.location).to_track_quat('-Z','Y').to_euler()
 r=sc.render;r.engine='CYCLES';sc.cycles.samples=SPP;sc.cycles.use_denoising=True;sc.cycles.max_bounces=5;r.resolution_x=WD;r.resolution_y=int(WD*4/3);r.film_transparent=True;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.5;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';r.filepath=os.path.abspath(OUTF);r.use_persistent_data=True
 # ---- 12 สีชุด: OUTF มี %d = เรนเดอร์ทุกสี (COLS='0,3' เลือกบางสี) ลำดับตรงกับ COLORS ใน js/data.js
 COL=[(.27,.018,.02),(.40,.10,.010),(.46,.27,.025),(.028,.125,.032),(.008,.115,.11),(.05,.20,.42),(.012,.026,.125),(.085,.018,.19),(.42,.075,.16),(.115,.05,.022),(.50,.44,.34),(.020,.020,.025)]
-MAIN={'mare':(),'thug':(),'bandit':(),'war':(('red',1),),'mag':(('blue',.75),('blue2',1.35)),'thf':(('green',.62),),'pri':(('ivory',1),('ivory2',.72),('veil',.8))}[W]
+MAIN={'lamp':(),'mare':(),'thug':(),'bandit':(),'war':(('red',1),),'mag':(('blue',.75),('blue2',1.35)),'thf':(('green',.62),),'pri':(('ivory',1),('ivory2',.72),('veil',.8))}[W]
 def recol(n,c):
     e=next(x for x in mats[n].node_tree.nodes if x.type=='VALTORGB' and len(x.color_ramp.elements)==3).color_ramp.elements;e[0].color=[v*.42 for v in c]+[1];e[1].color=[*c,1];e[2].color=[min(1,v+.35*(v+.06)) for v in c]+[1]
 if '%d' in OUTF:

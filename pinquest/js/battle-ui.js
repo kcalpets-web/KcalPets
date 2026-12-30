@@ -5,7 +5,7 @@ const ART_A={crit:AI(P('M50 4L61 32 92 20 74 47 98 62 68 66 70 96 50 74 30 96 32
  back:AI(L('M22 62A32 32 0 1 1 74 74',K,20)+L('M22 62A32 32 0 1 1 74 74','#ff9a2e',10)+P('M4 54L24 84 44 56Z','#ff9a2e')),
  flee:AI(P('M34 14H62V50Q84 54 90 66V80H34Z','#8a5a34')+P('M30 78H92V90H30Z','#fff')+L('M8 34H24M4 52H22M10 70H24',K,6))};
 const wpnOf=S=>icon(S.showA),skIcon={war:()=>icon('sword3'),pri:()=>AI(`<circle cx="50" cy="50" r="42" fill="#ffc21f" ${o}/>`+P('M42 20H58V40H78V56H58V82H42V56H22V40H42Z','#fff')),thf:()=>icon('dagger3'),mag:()=>AI(P('M56 4L18 56H46L36 96 82 40H54L70 4Z','#7a5be0'))};
-const actIcon=(S,at,i)=>at?[()=>wpnOf(S),()=>ART_A.magic,()=>ART_A.crit,()=>skIcon[S.cls]()][i]():[()=>icon(S.showD),()=>icon('ward2'),()=>ART_A.back,()=>ART_A.flee][i]();
+const actIcon=(S,at,i)=>at?[()=>wpnOf(S),()=>ART_A.magic,()=>ART_A.crit,()=>skIcon[S.cls]()][i]():[()=>icon(S.cls==='war'?S.showD:'shield1'),()=>icon('ward2'),()=>ART_A.back,()=>ART_A.flee][i]();
 const foeIcon=(at,i)=>at?[icon('sword1'),ART_A.magic,ART_A.crit,skIcon.mag()][i]:[icon('shield1'),icon('ward2'),ART_A.back,ART_A.flee][i];
 const actName=(f,at,i)=>at?i===3&&f.sk?f.sk.n:ATK[i]:DEF[i];
 // ตาราง 4 ค่าเทียบกัน ฝ่ายที่สูงกว่าเป็นตัวหนา
