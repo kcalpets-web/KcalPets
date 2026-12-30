@@ -55,9 +55,9 @@ function setWant(G,S,n){S.want=n;S.wn=1;if(isCamp(G)&&!G.hunt)G.hunt={pos:MAP.bo
 // ขโมยจากร้านค้า (ผู้ออกแบบสั่ง: เฉพาะอาชีพขโมย) ชนะสุ่มได้ของในร้าน 1 อย่าง
 const canRob=(G,S)=>!!G&&isCamp(G)&&S.cls==='thf'&&!S.want;
 function robShop(G,S,kp,goods,win){S.ev='stole';if(!win)return setWant(G,S,WANT.shop);const k=pick(kp==='s'?['ore',...goods]:['potion',...Object.keys(BREW)]);if(k==='ore')S.ore=(S.ore||0)+1;else if(k==='potion')S.potion++;else if(k in BREW){S.bag=S.bag||{};S.bag[k]=bagN(S,k)+1}else S.own.push(k);return{got:k}}
-// ไดแลนติน: เดินท้ายเทิร์นของคนที่ถูกล่า เริ่มเทิร์นถัดจากที่ติดค่าหัว · วงล้อ 3 วงรวมกัน ทางสั้นที่สุด
+// ไดแลนติน: เดินท้ายเทิร์นของคนที่ถูกล่า เริ่มเทิร์นถัดจากที่ติดค่าหัว · วงล้อ 2 วงรวมกัน ทางสั้นที่สุด
 const hunted=(G,S)=>!!(isCamp(G)&&!G.over&&G.hunt&&S.want&&!S.wn);
-function huntStep(G,S){const d=stepsFrom(S.pos),rolls=[spin7(),spin7(),spin7()],path=[G.hunt.pos];for(let n=rolls[0]+rolls[1]+rolls[2];n>0&&path[path.length-1]!==S.pos;n--)path.push(NEAR[path[path.length-1]].reduce((a,b)=>d[b]<d[a]?b:a));G.hunt.pos=path[path.length-1];return{rolls,path,left:d[G.hunt.pos]}}
+function huntStep(G,S){const d=stepsFrom(S.pos),rolls=[spin7(),spin7()],path=[G.hunt.pos];for(let n=rolls[0]+rolls[1];n>0&&path[path.length-1]!==S.pos;n--)path.push(NEAR[path[path.length-1]].reduce((a,b)=>d[b]<d[a]?b:a));G.hunt.pos=path[path.length-1];return{rolls,path,left:d[G.hunt.pos]}}
 // จับได้: แพ้แน่นอน ยึดเงินทั้งหมด กลับจุดเกิด รอฟื้น 2 เทิร์น
 function huntCatch(G,S){const gold=S.gold,f=G.fights[S.pos];S.gold=0;S.deaths++;Object.assign(S,{want:0,wn:0,buff:null,down:WANT.down,pos:homeOf(S),hp:maxHp(S)});if(f){f.in=f.in.filter(i=>i!==S.i);settle(G,f)}return gold}
 const botRob=(G,S)=>canRob(G,S)&&S.gold<15&&Math.random()<.4;
