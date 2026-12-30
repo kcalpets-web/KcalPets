@@ -22,8 +22,8 @@ const gearSum=(S,k)=>worn1(S).reduce((t,i)=>t+itemStat(S,i,k),0);
 const bonus=(S,k)=>(CLASSES[S.cls].bon[k]||0)*(S.lv-1)+(S.path==null?0:(pathOf(S).bon[k]||0)*Math.max(0,S.lv-RANK[0]+1));
 const statOf=(S,k)=>STAT[k].base+(S.al[k]+bonus(S,k))*STAT[k].up+gearSum(S,k);
 const maxHp=S=>statOf(S,'hp');
-// 3 สกิล: เริ่มเกม · เลเวล 10 ตามสาย · เลเวล 25 ไม้ตาย · ปุ่มบุกหมายเลข 3 4 5
-const skillsOf=S=>{const p=pathOf(S),k=rankOf(S)>2?RULE.rank3:1,a=[CLASSES[S.cls].sk];if(p)a.push(p.sk);const o=a.map((s,i)=>({...s,m:s.m*k,cd:RULE.cds[i]}));if(p&&rankOf(S)>2)o.push({...p.ult,cd:RULE.cds[2]});return o};
+// 3 สกิล: เริ่มเกม · เลเวล 10 ตามสาย · เลเวล 15 (ULT_LV) ไม้ตาย · ปุ่มบุกหมายเลข 3 4 5
+const skillsOf=S=>{const p=pathOf(S),k=rankOf(S)>2?RULE.rank3:1,a=[CLASSES[S.cls].sk];if(p)a.push(p.sk);const o=a.map((s,i)=>({...s,m:s.m*k,cd:RULE.cds[i]}));if(p&&S.lv>=ULT_LV)o.push({...p.ult,cd:RULE.cds[2]});return o};
 const skAt=(f,x)=>x>2?f.sks[x-3]:null,CDK=['cd','cd2','cd3'],skWait=(fs,x)=>fs[CDK[x-3]]||0;
 const tickCd=fs=>{for(const k of CDK)fs[k]=Math.max(0,(fs[k]||0)-1)};
 // หลังใช้ท่าที่ต้องพัก: ตาบุกถัดไปข้าม (คืน true แล้วล้างสถานะ)
@@ -111,6 +111,14 @@ const worn=(S,i)=>worn1(S).includes(i);
 const fits=(S,id)=>{const t=ITEMS[id],c=CLASSES[S.cls];return t.kind==='wpn'?t.art===c.wpn:t.kind!=='shd'||c.off.includes(t.art)};
 function equip(S,id){if(!fits(S,id))return;const k=ITEMS[id].kind,m=maxHp(S);if(k==='wpn')S.showA=id;else if(k==='shd')S.showD=id;else S.wear[k]=S.wear[k]===id?null:id;S.hp=Math.max(1,Math.min(maxHp(S),S.hp+Math.max(0,maxHp(S)-m)))}
 const buyItem=(S,id)=>{const p=RAR[ITEMS[id].rar].price;if(S.gold<p||S.own.includes(id))return false;S.gold-=p;S.own.push(id);return true};
+// ของที่ไม่ได้ใส่และไม่ใช่ของเริ่มต้น: ขายหรือยกให้เพื่อนได้ (มีซ้ำสองชิ้น ชิ้นที่เหลือถือว่าว่าง)
+const starters=q=>[CLASSES[q.cls].start,CLASSES[q.cls].start2];
+const spare=S=>S.own.filter((i,n)=>!starters(S).includes(i)&&(!worn(S,i)||S.own.indexOf(i)!==n));
+// เอาออก 1 ชิ้น คืนระดับตีบวก · ใส่เข้า 1 ชิ้นพร้อมระดับ
+function takeItem(q,i){const up=plusOf(q,i);q.own.splice(q.own.lastIndexOf(i),1);if(q.up&&!q.own.includes(i))delete q.up[i];return up}
+function putItem(q,i,up){q.own.push(i);if(up>plusOf(q,i)){q.up=q.up||{};q.up[i]=up}}
+function sellItem(S,i){if(!spare(S).includes(i))return 0;takeItem(S,i);const g=SELL[ITEMS[i].rar];S.gold+=g;return g}
+function giveItem(S,q,i){if(q===S||!spare(S).includes(i))return false;putItem(q,i,takeItem(S,i));return true}
 function drinkPotion(S){const m=maxHp(S);if(!S.potion||S.hp>=m)return false;S.potion--;S.hp=Math.min(m,S.hp+Math.round(m*.4));return true}
 // ---- บอท (ใช้ใน 4 คน และตัวจำลอง) ----
 const gearVal=(S,i)=>{const b=CLASSES[S.cls].build;return SK.reduce((v,k)=>v+itemStat(S,i,k)/STAT[k].up*(.4+(b[k]||0)),0)};

@@ -43,18 +43,20 @@ const canStop=(G,plan)=>{const p=plan[plan.length-1];return plan.length>1&&(!!G.
 const openPin=(G,p)=>!['h','d','s','g'].includes(PINS[p][2])&&!(G.homes&&G.homes[p]!=null)&&!sealed(G,p);
 // มีผู้เล่นต่างทีมที่ติดค่าหัวยืนอยู่: หยุดได้แม้แต้มเหลือ
 const huntPin=(G,S,p)=>openPin(G,p)&&G.players.some(q=>q.want&&q.pos===p&&hostile(G,S.i,q.i));
-const canSteal=S=>!!(pathOf(S)||{}).loot&&!S.want,lootOf=q=>q.own.filter(i=>i!==CLASSES[q.cls].start&&i!==CLASSES[q.cls].start2);
-const stealKinds=(S,q)=>[q.gold>=5?'gold':'',rankOf(S)>2&&lootOf(q).length?'item':''].filter(Boolean);
+const canSteal=S=>!!(pathOf(S)||{}).loot&&!S.want,lootOf=q=>q.own.filter(i=>!starters(q).includes(i));
+const stealKinds=(S,q)=>[q.gold>=5?'gold':'',S.lv>=ULT_LV&&lootOf(q).length?'item':''].filter(Boolean);
 const marks=(G,S,p=S.pos)=>canSteal(S)&&openPin(G,p)?G.players.filter(q=>q.pos===p&&hostile(G,S.i,q.i)&&!q.guard&&stealKinds(S,q).length):[];
 // เป่ายิ้งฉุบ 0 ค้อน 1 กรรไกร 2 กระดาษ · คืน 1 a ชนะ · 0 เสมอ · -1 แพ้
 const rps=(a,b)=>a===b?0:(b-a+3)%3===1?1:-1;
 function steal(G,S,q,kind,win){q.guard=WANT.guard;S.ev='stole';if(!win){S.want=WANT[kind];S.wn=1;return{want:S.want}}
  if(kind==='gold'){const g=Math.ceil(q.gold*WANT.cut);q.gold-=g;S.gold+=g;return{gold:g}}
- const i=pick(lootOf(q)),k=ITEMS[i].kind,up=plusOf(q,i);at=q.own.lastIndexOf(i);q.own.splice(at,1);const still=q.own.includes(i);if(q.up&&!still)delete q.up[i];
+ const i=pick(lootOf(q)),k=ITEMS[i].kind,up=takeItem(q,i),still=q.own.includes(i);
  // ของที่ใส่อยู่ก็โดนฉกได้: เปลี่ยนไปใส่ชิ้นที่ดีที่สุดที่เหลือ (ของเริ่มต้นฉกไม่ได้ จึงไม่มีวันมือเปล่า)
  if(!still&&(q.showA===i||q.showD===i||q.wear[k]===i)){const b=q.own.filter(x=>ITEMS[x].kind===k&&fits(q,x)).sort((a,b)=>gearVal(q,b)-gearVal(q,a))[0]||null;if(k==='wpn')q.showA=b;else if(k==='shd')q.showD=b;else q.wear[k]=b;q.hp=Math.min(q.hp,maxHp(q))}
  // ฉกได้ชิ้นไหนได้ชิ้นนั้น ไม่เปลี่ยนเป็นเหรียญ (ผู้ออกแบบสั่ง) ผิดสายก็เก็บไว้ในกระเป๋า มีซ้ำได้
- S.own.push(i);if(up>plusOf(S,i)){S.up=S.up||{};S.up[i]=up}return{item:i,up}}
+ putItem(S,i,up);return{item:i,up}}
+// เพื่อนร่วมทีมที่ยกของให้ได้
+const mates=(G,S)=>G&&(isCamp(G)||G.mode==='team')?G.players.filter(q=>q!==S&&!hostile(G,S.i,q.i)):[];
 // บอท: ฉกเมื่อคุ้ม ไม่ฉกตอนเลือดน้อย
 function botSteal(G,S){if(S.hp<maxHp(S)*.4)return null;const o=marks(G,S).flatMap(q=>stealKinds(S,q).map(k=>({q,k,v:k==='item'?40:q.gold*WANT.cut}))).sort((a,b)=>b.v-a.v)[0];return o&&o.v>=6&&Math.random()<.7?o:null}
 // เพื่อนที่ฟื้นเลือดให้ได้ (อยู่ในศึกเดียวกัน) เมื่อใช้ท่าที่มีผลฟื้น
@@ -91,7 +93,7 @@ function botPlan(G,S,n){const paths=Object.values(reach(S.pos,n));(function go(p
   if(cp&&G.dark.includes(e))v+=low?-6:7;if(t==='b')v+=strong||left<3?8:-30;if(t==='d')v+=canDig(S,e)?(e===MAP.secret?5:3.5):-3;if(t==='h')v+=low?6:S.gold>=20?2.5:0;if(f)v+=low?-5:f.in.some(i=>hostile(G,S.i,i))?(G.mode==='ffa'?.5:2):3;else if(t==='m'&&low)v-=2;if(huntPin(G,S,e))v+=low?-3:7;else if(!low&&marks(G,S,e).length)v+=3;return v};
  return paths.map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0])[0][1]}
 const GEARS=['wpn','shd'];
-function botShop(S){const got=[],kp=keeperOf(S.pos);if(kp!=='s'&&S.hp<maxHp(S)*.6&&S.gold>=15){S.gold-=15;S.hp=maxHp(S);got.push('พักฟื้นเลือดเต็ม')}if(kp!=='oscar')for(let k=0;k<3;k++){const i=rollItem(S,'',kp&&GEARS);if(i&&buyItem(S,i))got.push('ซื้อ '+ITEMS[i].n)}if(kp!=='s'&&S.gold>=30&&S.potion<2){S.gold-=12;S.potion++;got.push('ซื้อยา')}botPrep(S);
+function botShop(S){const got=[],kp=keeperOf(S.pos);if(kp!=='s'&&S.hp<maxHp(S)*.6&&S.gold>=15){S.gold-=15;S.hp=maxHp(S);got.push('พักฟื้นเลือดเต็ม')}if(kp!=='oscar')for(let k=0;k<3;k++){const i=rollItem(S,'',kp&&GEARS);if(i&&buyItem(S,i))got.push('ซื้อ '+ITEMS[i].n)}if(kp!=='s'&&S.gold>=30&&S.potion<2){S.gold-=12;S.potion++;got.push('ซื้อยา')}botPrep(S);if(kp!=='oscar')for(const i of spare(S))if(sellItem(S,i))got.push('ขาย '+ITEMS[i].n);
  if(kp==='oscar')for(const k of['run',S.cls==='thf'?'sp':'at'])if(S.gold>=BREW[k].price+25&&!brewOn(S,k)&&buyBrew(S,k)&&useBrew(S,k))got.push('ดื่ม'+BREW[k].n);
  if(kp==='s'){for(const i of[S.showA,S.showD])while(canForge(S,i)){const c=plusOf(S,i)+1;while((S.ore||0)<c&&buyOre(S));if(!forge(S,i))break;got.push(`ตี${ITEMS[i].n} +${c}`)}}return got}
 const botHand=(S,b,phase,o)=>{const at=phase==='atk';if(b&&Math.random()<.75)return botVsMon(S,b,phase);const me=fighter(S),foe=b?foeFighter(b):fighter(o),m=at?mixed(me,foe):mixed(foe,me);return roulette(m[at?0:1])};
