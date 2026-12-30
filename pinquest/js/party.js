@@ -4,7 +4,7 @@
 // ffa = เดี่ยวสู้กันได้ · peace = เดี่ยวสู้กันไม่ได้ · team = 2/2 (คนที่ 1,3 กับ 2,4)
 const PARTY={rounds:20,monHp:.6,monXp:1.9,bossLv:7,bossHp:{ffa:480,team:520,peace:560},ptsBoss:150,ptsPvp:40,ptsDown:15,ptsLv:10,steal:.2,duel:2};
 // ค่าชั่วคราวของเนื้อเรื่อง 4 คน: mon/xp ตัวคูณเลือดและ EXP มอนสเตอร์ · boss ตัวคูณเลือดบอส
-// dark จำนวนจุดปีศาจ · darkHp ตัวคูณเลือดมอนสเตอร์ที่จุดปีศาจ · pts คะแนน [จุดปีศาจ,บอส] แบ่งตามดาเมจ · prize เงินรางวัลต่อคนตามอันดับทีม
+// dark จำนวนจุดปีศาจ · darkHp ตัวคูณเลือดมอนสเตอร์ที่จุดปีศาจ · pts คะแนน [จุดปีศาจ,บอส] แบ่งตามดาเมจ · prize เงินรางวัลตามอันดับรายคน
 const CAMP={mon:.75,xp:2.2,boss:2.2,dark:10,darkHp:1.3,pts:[100,300],prize:[100,60,40,20]};
 const MON_PTS={crab:10,scare:10,mush:15,wolf:15,lamp:20,mummy:25,yeti:30};
 function newParty(mode,list){return{v:2,mode,cur:0,round:1,stage:'roll',fights:{},bossHp:PARTY.bossHp[mode],over:null,players:list.map((p,i)=>({...newGame({...p.look},p.cls),i,name:p.name,bot:!!p.bot,team:p.team??i%2,pts:0}))}}
@@ -23,13 +23,16 @@ const sealed=(G,p)=>isCamp(G)&&p===MAP.boss&&G.bossPin==null&&!G.dark.includes(p
 const goalPin=(G,p)=>isCamp(G)&&(p===G.bossPin||G.dark.includes(p));
 // ระยะไปเป้าหมายใกล้สุด (จุดปีศาจที่เหลือ หรือบอส)
 function goalDist(G){const t=G.bossPin!=null?[G.bossPin]:G.dark,d=PINS.map(()=>99),q=[...t];t.forEach(i=>d[i]=0);while(q.length){const x=q.shift();for(const y of NEAR[x])if(d[y]===99){d[y]=d[x]+1;q.push(y)}}return d}
-const teamsOf=G=>[...new Set(G.players.map(q=>q.team))].sort((a,b)=>G.score[b]-G.score[a]||(b===G.killer)-(a===G.killer));
-function endCity(G,S){G.over='boss';G.killer=S.team;const T=teamsOf(G);G.winTeam=T[0];G.wins[T[0]]++;for(const q of G.players){q.gold+=CAMP.prize[T.indexOf(q.team)];q.won=CITIES.indexOf(MAP.city)+1}}
+// จัดอันดับรายคน (ผู้ออกแบบสั่ง): ทีมมีผลแค่ตีกันไม่ได้ · G.score[i] คะแนนของผู้เล่น i ในเมืองนี้ · เสมอกัน คนล้มบอสมาก่อน
+const campRank=G=>[...G.players].sort((a,b)=>G.score[b.i]-G.score[a.i]||(b.i===G.killer)-(a.i===G.killer));
+function endCity(G,S){G.over='boss';G.killer=S.i;const R=campRank(G);G.win=R[0].i;G.wins[G.win]++;R.forEach((q,n)=>{q.gold+=CAMP.prize[n];q.won=CITIES.indexOf(MAP.city)+1})}
+// เซฟก่อน v0.19 เก็บคะแนนเป็นรายทีม: แบ่งเท่ากันในทีม เริ่มนับเมืองที่ชนะใหม่
+function soloScore(G){if(G.solo)return;const s=G.score||[0,0,0,0],n=t=>G.players.filter(q=>q.team===t).length;G.score=G.players.map(q=>Math.round((s[q.team]||0)/n(q.team)));G.wins=[0,0,0,0];if(G.over)G.win=campRank(G)[0].i;G.solo=1}
 const homeOf=q=>q.home??START;
 // เริ่มเมือง: ทุกคนอยู่จุดเริ่มของเมืองนั้น เลือดเต็ม (เรียกหลัง useMap)
-function enterCity(G,key){const n=CITIES.indexOf(MAP.city);Object.assign(G,{map:key,cur:0,round:1,stage:'roll',fights:{},over:null,winTeam:null,healed:0,bossHp:bossMax(G)});const T=[...new Set(G.players.map(q=>q.team))];G.homes=null;if(T.length>1){const h=pickHomes(T.length);G.homes={};T.forEach((t,i)=>G.homes[h[i]]=t)}
+function enterCity(G,key){const n=CITIES.indexOf(MAP.city);const first=rnd(G.players.length);Object.assign(G,{map:key,first,cur:first,round:1,stage:'roll',fights:{},over:null,win:null,healed:0,bossHp:bossMax(G)});const T=[...new Set(G.players.map(q=>q.team))];G.homes=null;if(T.length>1){const h=pickHomes(T.length);G.homes={};T.forEach((t,i)=>G.homes[h[i]]=t)}
  for(const q of G.players){const home=G.homes?+Object.keys(G.homes).find(p=>G.homes[p]===q.team):START;Object.assign(q,{map:key,home,pos:home,dug:{},turn:0,roll:0,ev:null,won:n,hp:maxHp(q)})}seedDark(G)}
-function newCamp(list,key){const G=newParty('camp',list);G.wins=[0,0,0,0];enterCity(G,key);return G}
+function newCamp(list,key){const G=newParty('camp',list);G.wins=[0,0,0,0];G.solo=1;enterCity(G,key);return G}
 const hostile=(G,a,b)=>a!==b&&(G.mode==='ffa'||(G.mode==='team'||isCamp(G))&&G.players[a].team!==G.players[b].team);
 const score=S=>S.pts+S.lv*PARTY.ptsLv;
 const addPts=(S,n)=>S.pts=Math.max(0,S.pts+n);
@@ -53,11 +56,12 @@ const roundsLeft=G=>isCamp(G)?99:PARTY.rounds-G.round;
 const botDuels=(G,S)=>{const t=rivals(G,myFight(G,S),S.i).map(i=>G.players[i]).sort((a,b)=>a.hp-b.hp)[0];return S.hp>=t.hp*.95&&roundsLeft(G)>1||t.hp<S.hp&&t.hp<maxHp(t)*.3};
 // มอนสเตอร์ตาย: คะแนนและเหรียญแบ่งตามดาเมจ ประสบการณ์ได้เต็มทุกคนที่ช่วยตี ของตกเป็นของคนปิดฉาก
 function monDown(G,f,S){const id=f.mon.id,m=MON[id],tot=Object.values(f.dmg).reduce((a,b)=>a+b,0)||1,gold=m.gold[0]+rnd(m.gold[1]-m.gold[0]+1),cp=isCamp(G),dk=f.dark&&cp,pts=cp?m.boss?CAMP.pts[1]:dk?CAMP.pts[0]:0:m.boss?PARTY.ptsBoss:MON_PTS[id],out=[];
- for(const k in f.dmg){const q=G.players[k],s=f.dmg[k]/tot,e={i:+k,pts:Math.round(pts*s),gold:Math.round(gold*s*lootX(q)),xp:Math.round(monXp(f.mon)*(isCamp(G)?CAMP.xp:PARTY.monXp))};addPts(q,e.pts);if(cp)G.score[q.team]+=e.pts;q.gold+=e.gold;e.lv=gainXp(q,e.xp);out.push(e)}
+ for(const k in f.dmg){const q=G.players[k],s=f.dmg[k]/tot,e={i:+k,pts:Math.round(pts*s),gold:Math.round(gold*s*lootX(q)),xp:Math.round(monXp(f.mon)*(isCamp(G)?CAMP.xp:PARTY.monXp))};addPts(q,e.pts);if(cp)G.score[q.i]+=e.pts;q.gold+=e.gold;e.lv=gainXp(q,e.xp);out.push(e)}
  S.kills++;const box=prize(S,m.boss?'boss':dk?'dark':''),item=box.item||null;if(item)S.own.push(item);f.mon=null;settle(G,f);if(dk){G.dark=G.dark.filter(p=>p!==f.pin);if(!G.dark.length)openCastle(G)}if(m.boss){if(cp)endCity(G,S);else G.over='boss'}return{id,box,dark:dk,out,item}}
 function playerDown(G,D,by){const f=G.fights[D.pos];let gold=0;D.deaths++;if(!isCamp(G))addPts(D,-PARTY.ptsDown);if(by){gold=Math.floor(D.gold*PARTY.steal);D.gold-=gold;by.gold+=gold;by.kills++;addPts(by,PARTY.ptsPvp)}
  D.pos=homeOf(D);D.hp=maxHp(D);if(f){f.in=f.in.filter(i=>i!==D.i);settle(G,f)}return{gold}}
-function nextTurn(G){G.stage='roll';if(G.over)return;G.cur++;if(G.cur>=G.players.length){G.cur=0;G.round++;if(!isCamp(G)&&G.round>PARTY.rounds){G.round=PARTY.rounds;G.over='time'}}}
+// เนื้อเรื่อง 4 คน: สุ่มคนเริ่มใหม่ทุกเมือง (G.first) เพราะคนเดินก่อนได้คะแนนมากกว่า
+function nextTurn(G){G.stage='roll';if(G.over)return;if(isCamp(G)){G.cur=(G.cur+1)%G.players.length;if(G.cur===(G.first||0))G.round++;return}G.cur++;if(G.cur>=G.players.length){G.cur=0;G.round++;if(!isCamp(G)&&G.round>PARTY.rounds){G.round=PARTY.rounds;G.over='time'}}}
 const ranking=G=>[...G.players].sort((a,b)=>score(b)-score(a));
 const teamScore=(G,t)=>G.players.filter(p=>p.team===t).reduce((s,p)=>s+score(p),0);
 // ---- บอท ----

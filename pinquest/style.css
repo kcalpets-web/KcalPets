@@ -152,3 +152,4 @@ body.pt #toast{top:136px}
 @keyframes cpop{from{transform:scale(.7);opacity:0}}@media(prefers-reduced-motion:reduce){.wheel .rot{transition:none!important}.chest.open .in{animation:none}}
 .bot:not(.plan) .roll{font-size:19px;white-space:nowrap}@media(max-width:360px){.bot:not(.plan) .roll{font-size:15px;padding-inline:0}}
 .sheet:has(.chest:not(.open)) button:not([data-a=chest]){display:none}
+.rk{display:grid;grid-template-columns:26px 1fr;align-items:center;gap:4px}.rk>i{font:600 24px inherit;font-style:normal;font-size:24px;font-weight:600;color:#ffd98a;text-align:center}.rk .ttag{padding:0 9px;font-size:14px;border-radius:8px}.rk .prize{color:#ffd98a;white-space:nowrap}.rk .ttag{white-space:nowrap}@media(max-width:360px){.rk .rank{grid-template-columns:auto 1fr auto;padding:6px 10px}.rk .rank .face{display:none}}

@@ -63,8 +63,8 @@ const monXp=b=>Math.round(MON[b.id].xp*(1+.1*(b.lv-1))/MEET);
 const spin7=()=>rnd(7);
 // ออก 0 ตอนเดิน: อยู่ที่เดิม พักฟื้นเลือด 20% (ค่าที่เสนอ)
 function restZero(S){const h=Math.min(maxHp(S)-S.hp,Math.round(maxHp(S)*.2));S.hp+=h;S.roll=0;S.turn++;return h}
-// ของรางวัลตามเลข 0–6: '-' ไม่ได้อะไร · ตัวเลข = เหรียญ · p ยา · c/r/l ของสวมใส่ ธรรมดา/หายาก/ตำนาน · '' มอนทั่วไป · dark จุดปีศาจและจุดขุด · boss
-const PRIZE={'':['-',8,16,'p','c','r','l'],dark:[16,24,'p','c','r','r','l'],boss:['l','l','l','l','l','l','l']};
+// ของรางวัลตามเลข 0–6: '-' ไม่ได้อะไร · ตัวเลข = เหรียญ · p ยา · c/r/l ของสวมใส่ ธรรมดา/หายาก/ตำนาน · '' มอนทั่วไป เงินอย่างเดียว (ผู้ออกแบบสั่ง) · dark จุดปีศาจและจุดขุด · boss
+const PRIZE={'':[5,20,8,12,30,10,15],dark:[16,24,'p','c','r','r','l'],boss:['l','l','l','l','l','l','l']};
 // ใส่ของจริงลงวงล้อก่อนหมุน: o.s = 7 ช่อง ('-' · เหรียญ · 'p' · รหัสของ) หยุดช่องไหนได้ชิ้นนั้น · ของที่มีแล้วไม่ขึ้น มีครบทั้งระดับเป็นเหรียญ
 const DUPG={c:12,r:25,l:60};
 function wheelOf(S,q){const used=[];return PRIZE[q].map(k=>{if(typeof k==='number')return Math.round(k*lootX(S));if(!DUPG[k])return k;const a=LOOT.filter(i=>ITEMS[i].rar===k&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>!used.includes(i));if(!a.length)return Math.round(DUPG[k]*lootX(S));const i=pick(b.length?b:a);used.push(i);return i})}

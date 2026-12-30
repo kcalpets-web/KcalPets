@@ -11,6 +11,7 @@ for(const[nm,tm]of[['ทีมเดียว',[0,0,0,0]],['2ต่อ2',[0,1,0,
    if(!f0){const n7=X.rnd(7);if(!n7){X.restZero(S);X.nextTurn(G);continue}const pa=X.botPlan(G,S,n7);S.turn++;S.pos=pa[pa.length-1];const k=X.arrive(G);if(k==='dig'){const o=X.dig(S);if(o.item)S.own.push(o.item)}if(k==='shop')X.botShop(S)}
    if(X.myFight(G,S)){if(S.pos===G.bossPin)st.bt++;fightTurn(G,S,st)}
    for(const k in G.fights){const f=G.fights[k];A(f.in.length&&f.in.every(i=>G.players[i].pos===+k));A(f.mon||f.in.some(i=>X.rivals(G,f,i).length),'ศึกค้าง')}for(const q of G.players)A(q.hp>0&&q.hp<=X.maxHp(q));if(nm==='ทีมเดียว')A.equal(st.p,0);X.nextTurn(G)}
-  st.r+=G.round;{const s=G.score.reduce((a,b)=>a+b,0);A(Math.abs(s-1300)<30,'คะแนนรวม '+s)}st.g=(st.g||0)+G.players.reduce((t,q)=>t+q.gold,0)/4;st.lv+=G.players.reduce((t,q)=>t+q.lv,0)/4}G.wins.forEach((w,i)=>wins[i]+=w)}
- for(const k in R){const s=R[k],a=x=>(s[x]/N).toFixed(1);console.log(nm,k,'รอบ',a('r'),'บอสเกิดรอบ',a('br'),'เหรียญ',a('g'),'เลเวลเฉลี่ยตอนจบ',a('lv'),'ฆ่ามอน',a('k'),'ตาย',a('d'),'ดวล',a('p'),'(ล้ม',a('pk')+')','เทิร์นสู้บอส',a('bt'))}console.log('  ชนะเมืองรวมต่อทีม',wins.join('/'))}
+  st.r+=G.round;{const s=G.score.reduce((a,b)=>a+b,0);A(Math.abs(s-1300)<30,'คะแนนรวม '+s)}st.g=(st.g||0)+G.players.reduce((t,q)=>t+q.gold,0)/4;st.lv+=G.players.reduce((t,q)=>t+q.lv,0)/4}G.wins.forEach((w,i)=>{wins[i]+=w;const c=G.players[i].cls;X.byC=X.byC||{};X.byC[c]=(X.byC[c]||0)+w})}
+ for(const k in R){const s=R[k],a=x=>(s[x]/N).toFixed(1);console.log(nm,k,'รอบ',a('r'),'บอสเกิดรอบ',a('br'),'เหรียญ',a('g'),'เลเวลเฉลี่ยตอนจบ',a('lv'),'ฆ่ามอน',a('k'),'ตาย',a('d'),'ดวล',a('p'),'(ล้ม',a('pk')+')','เทิร์นสู้บอส',a('bt'))}console.log('  ชนะเมืองรวมต่อผู้เล่น',wins.join('/'))}
 console.log('จุดเกิด: ห่างกันน้อยสุด',X.near,'หมุด · ระยะถึงบอสต่างกันมากสุด',X.gap);
+console.log('ชนะเมืองตามอาชีพ',JSON.stringify(X.byC));
