@@ -1,0 +1,14 @@
+// node tools/sim-camp.js [เกมต่อแบบ] — เนื้อเรื่อง 4 คน บอทล้วน เล่น 3 เมืองต่อกัน ทุกแบบทีม
+const fs=require('fs'),p=require('path'),vm=require('vm'),A=require('assert');
+vm.runInThisContext(['data','island','earth','maps','rules','lt3-data','van3-data','lut3-data','world3d','party'].map(f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+`
+;for(const k in CITY3)city3Map(k);globalThis.X={useMap,newCamp,enterCity,arrive,strikeMon,strikePlayer,monDown,playerDown,nextTurn,myFight,rivals,hostile,botPrep,botPlan,botShop,botHand,leaveDuel,botDuels,dig,rnd,maxHp,goesFirst,foeFighter,fighter,bossMax,CITIES}`);const X=globalThis.X,N=+process.argv[2]||60;
+function fightTurn(G,S,st){const f=X.myFight(G,S);if(f.mon){for(const ph of X.goesFirst(S,X.foeFighter(f.mon))?['atk','def']:['def','atk']){const r=X.strikeMon(G,f,S,ph,X.botHand(S,f.mon,ph));A(!r.fled);if(f.mon.hp<=0){X.monDown(G,f,S);st.k++;return}if(S.hp<=0){X.playerDown(G,S);st.d++;return}}}
+ else{const t=X.rivals(G,f,S.i).map(i=>G.players[i]).sort((a,b)=>a.hp-b.hp)[0];A(t&&t.team!==S.team);st.p++;for(const[a,b]of X.goesFirst(S,X.fighter(t))?[[S,t],[t,S]]:[[t,S],[S,t]]){X.strikePlayer(G,a,X.botHand(a,null,'atk',b),b,X.botHand(b,null,'def',a));for(const[l,w]of[[b,a],[a,b]])if(l.hp<=0){X.playerDown(G,l,w);st.pk++;return}}}}
+for(const[nm,tm]of[['ทีมเดียว',[0,0,0,0]],['2ต่อ2',[0,1,0,1]],['3ต่อ1',[0,0,0,1]],['4ทีม',[0,1,2,3]]]){const wins=[0,0,0,0],R={};
+ for(let g=0;g<N;g++){let G;for(const key of['lt3','van3','lut3']){X.useMap(key);const list=[0,1,2,3].map(i=>({look:{c:0},cls:['war','pri','thf','mag'][(i+g)%4],name:'p'+i,bot:1,team:tm[i]}));if(!G)G=X.newCamp(list,key);else X.enterCity(G,key);
+  const st=R[key]=R[key]||{r:0,k:0,d:0,p:0,pk:0,lv:0,bt:0};let n=0;while(!G.over){A(n++<2400,'ไม่จบ '+key+' รอบ '+G.round);const S=G.players[G.cur];X.botPrep(S);let f0=X.myFight(G,S);if(f0&&!f0.mon&&!X.botDuels(G,S)){X.leaveDuel(G,S);f0=null}
+   if(!f0){const pa=X.botPlan(G,S,1+X.rnd(6));S.turn++;S.pos=pa[pa.length-1];const k=X.arrive(G);if(k==='dig'){const o=X.dig(S);if(o.item)S.own.push(o.item)}if(k==='shop')X.botShop(S)}
+   if(X.myFight(G,S)){if(X.myFight(G,S).mon?.max===X.bossMax(G))st.bt++;fightTurn(G,S,st)}
+   for(const k in G.fights){const f=G.fights[k];A(f.in.length&&f.in.every(i=>G.players[i].pos===+k));A(f.mon||f.in.some(i=>X.rivals(G,f,i).length),'ศึกค้าง')}for(const q of G.players)A(q.hp>0&&q.hp<=X.maxHp(q));if(nm==='ทีมเดียว')A.equal(st.p,0);X.nextTurn(G)}
+  st.r+=G.round;st.lv+=G.players.reduce((t,q)=>t+q.lv,0)/4}G.wins.forEach((w,i)=>wins[i]+=w)}
+ for(const k in R){const s=R[k],a=x=>(s[x]/N).toFixed(1);console.log(nm,k,'รอบ',a('r'),'เลเวลเฉลี่ยตอนจบ',a('lv'),'ฆ่ามอน',a('k'),'ตาย',a('d'),'ดวล',a('p'),'(ล้ม',a('pk')+')','เทิร์นสู้บอส',a('bt'))}console.log('  ชนะเมืองรวมต่อทีม',wins.join('/'))}

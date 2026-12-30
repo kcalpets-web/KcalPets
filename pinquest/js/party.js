@@ -1,9 +1,16 @@
 // กติกาโหมด 4 คน ล้วนๆ ไม่มีหน้าจอ (ใช้ร่วมกับ tools/sim-party.js และเตรียมไว้ต่อออนไลน์)
+// camp = เนื้อเรื่องทีละเมืองบนแผนที่ 3D: สีทีมเดียวกันช่วยกัน ต่างสีสู้กันได้ ทีมที่ล้มบอสชนะเมืองนั้น แล้วไปเมืองถัดไปพร้อมกัน ไม่จำกัดรอบ
 // ffa = เดี่ยวสู้กันได้ · peace = เดี่ยวสู้กันไม่ได้ · team = 2/2 (คนที่ 1,3 กับ 2,4)
 const PARTY={rounds:20,monHp:.6,monXp:1.9,bossLv:7,bossHp:{ffa:480,team:520,peace:560},ptsBoss:150,ptsPvp:40,ptsDown:15,ptsLv:10,steal:.2,duel:2};
+// ค่าชั่วคราวของเนื้อเรื่อง 4 คน: mon/xp ตัวคูณเลือดและ EXP มอนสเตอร์ · boss ตัวคูณเลือดบอส
+const CAMP={mon:.75,xp:2.2,boss:2.2};
 const MON_PTS={crab:10,scare:10,mush:15,wolf:15,lamp:20,mummy:25,yeti:30};
-function newParty(mode,list){return{v:2,mode,cur:0,round:1,stage:'roll',fights:{},bossHp:PARTY.bossHp[mode],over:null,players:list.map((p,i)=>({...newGame({...p.look},p.cls),i,name:p.name,bot:!!p.bot,team:i%2,pts:0}))}}
-const hostile=(G,a,b)=>a!==b&&(G.mode==='ffa'||G.mode==='team'&&G.players[a].team!==G.players[b].team);
+function newParty(mode,list){return{v:2,mode,cur:0,round:1,stage:'roll',fights:{},bossHp:PARTY.bossHp[mode],over:null,players:list.map((p,i)=>({...newGame({...p.look},p.cls),i,name:p.name,bot:!!p.bot,team:p.team??i%2,pts:0}))}}
+const isCamp=G=>G.mode==='camp',bossLvOf=G=>isCamp(G)?MAP.city.bl:PARTY.bossLv,bossMax=G=>isCamp(G)?Math.round(monStat(MAP.mon,MAP.city.bl).hp*CAMP.boss):PARTY.bossHp[G.mode];
+// เริ่มเมือง: ทุกคนอยู่จุดเริ่มของเมืองนั้น เลือดเต็ม (เรียกหลัง useMap)
+function enterCity(G,key){const n=CITIES.indexOf(MAP.city);Object.assign(G,{map:key,cur:0,round:1,stage:'roll',fights:{},over:null,winTeam:null,healed:0,bossHp:bossMax(G)});for(const q of G.players)Object.assign(q,{map:key,pos:START,dug:{},turn:0,roll:0,ev:null,won:n,hp:maxHp(q)})}
+function newCamp(list,key){const G=newParty('camp',list);G.wins=[0,0,0,0];enterCity(G,key);return G}
+const hostile=(G,a,b)=>a!==b&&(G.mode==='ffa'||(G.mode==='team'||isCamp(G))&&G.players[a].team!==G.players[b].team);
 const score=S=>S.pts+S.lv*PARTY.ptsLv;
 const addPts=(S,n)=>S.pts=Math.max(0,S.pts+n);
 const myFight=(G,S)=>{const f=G.fights[S.pos];return f&&f.in.includes(S.i)?f:null};
@@ -11,30 +18,31 @@ const rivals=(G,f,i)=>f.in.filter(j=>hostile(G,i,j));
 const canStop=(G,plan)=>plan.length>1&&!!G.fights[plan[plan.length-1]];
 // มาถึงหมุด: จุดมอนสเตอร์/บอสเริ่มสู้ หรือเข้าร่วมศึกที่มีอยู่ · ศัตรูที่ยืนอยู่ก่อนถูกดึงเข้าศึกด้วย
 function arrive(G){const S=G.players[G.cur],t=PINS[S.pos][2];if(t==='h')return'shop';if(t==='d')return canDig(S,S.pos)?'dig':'dug';if(t==='s')return'safe';
- let f=G.fights[S.pos];if(!f&&t==='m'&&!G.players.some(q=>q!==S&&q.pos===S.pos&&hostile(G,S.i,q.i))&&!meets())return'clear';if(!f){const z=PINS[S.pos][3],id=t==='b'?MAP.mon:pick(ZONE_MON[z]),mon=newFoe(id,t==='b'?PARTY.bossLv:monLv(S,z,id),PARTY.monHp);if(t==='b'){mon.max=PARTY.bossHp[G.mode];mon.hp=G.bossHp}f=G.fights[S.pos]={pin:S.pos,mon,dmg:{},in:[]}}
+ let f=G.fights[S.pos];if(!f&&t==='m'&&!G.players.some(q=>q!==S&&q.pos===S.pos&&hostile(G,S.i,q.i))&&!meets())return'clear';if(!f){const z=PINS[S.pos][3],id=t==='b'?MAP.mon:pick(ZONE_MON[z]),mon=newFoe(id,t==='b'?bossLvOf(G):monLv(S,z,id),isCamp(G)?CAMP.mon:PARTY.monHp);if(t==='b'){mon.max=bossMax(G);mon.hp=G.bossHp;mon.healed=G.healed}f=G.fights[S.pos]={pin:S.pos,mon,dmg:{},in:[]}}
  const join=q=>{if(!f.in.includes(q.i)){f.in.push(q.i);q.fs=fresh()}};join(S);for(const q of G.players)if(q.pos===S.pos&&hostile(G,S.i,q.i))join(q);return'fight'}
 const quit=(G,f,S)=>{f.in=f.in.filter(i=>i!==S.i);settle(G,f)};
 // แลก 1 ครั้งกับมอนสเตอร์ · phase atk = ผู้เล่นบุก · หนีสำเร็จ = ออกจากศึก อยู่จุดเดิม
-function strikeMon(G,f,S,phase,i){const b=f.mon,h=b.hp,r=trade(S,b,phase,i);if(b.hp<h)f.dmg[S.i]=(f.dmg[S.i]||0)+h-b.hp;if(MON[b.id].boss)G.bossHp=b.hp;if(r.fled)quit(G,f,S);return r}
+function strikeMon(G,f,S,phase,i){const b=f.mon,h=b.hp,r=trade(S,b,phase,i);if(b.hp<h)f.dmg[S.i]=(f.dmg[S.i]||0)+h-b.hp;const hl=MON[b.id].heal;if(hl&&isCamp(G)&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=G.healed=1;b.hp+=r.wake=Math.round(b.max*hl)}if(MON[b.id].boss)G.bossHp=b.hp;if(r.fled)quit(G,f,S);return r}
 // ผู้เล่น A บุก D · ดวลแรงกว่าปกติจะได้ไม่ยืด
 function strikePlayer(G,A,x,D,y){const f=myFight(G,D),r=resolve(fighter(A),fighter(D),x,y),k=PARTY.duel;r.dmg=Math.round(r.dmg*k);r.back=Math.round(r.back*k);r.heal=Math.min(Math.round(r.heal),maxHp(A)-A.hp);D.hp=Math.max(0,D.hp-r.dmg);A.hp=Math.max(0,A.hp-r.back+r.heal);if(r.fled&&f)quit(G,f,D);return r}
 const goesFirst=(S,o)=>fighter(S).sp>=o.sp;
 const settle=(G,f)=>{if(!f.mon&&!f.in.some(i=>rivals(G,f,i).length)||!f.in.length)delete G.fights[f.pin]};
 // ศึกกับมอนสเตอร์ต้องกดหนีให้พ้นก่อน แต่ศึกระหว่างผู้เล่นเดินหนีได้ในตาของตัวเอง
 function leaveDuel(G,S){const f=myFight(G,S);if(f&&!f.mon)quit(G,f,S)}
-const botDuels=(G,S)=>{const t=rivals(G,myFight(G,S),S.i).map(i=>G.players[i]).sort((a,b)=>a.hp-b.hp)[0];return S.hp>=t.hp*.95&&PARTY.rounds-G.round>1||t.hp<S.hp&&t.hp<maxHp(t)*.3};
+const roundsLeft=G=>isCamp(G)?99:PARTY.rounds-G.round;
+const botDuels=(G,S)=>{const t=rivals(G,myFight(G,S),S.i).map(i=>G.players[i]).sort((a,b)=>a.hp-b.hp)[0];return S.hp>=t.hp*.95&&roundsLeft(G)>1||t.hp<S.hp&&t.hp<maxHp(t)*.3};
 // มอนสเตอร์ตาย: คะแนนและเหรียญแบ่งตามดาเมจ ประสบการณ์ได้เต็มทุกคนที่ช่วยตี ของตกเป็นของคนปิดฉาก
-function monDown(G,f,S){const id=f.mon.id,m=MON[id],tot=Object.values(f.dmg).reduce((a,b)=>a+b,0)||1,gold=m.gold[0]+rnd(m.gold[1]-m.gold[0]+1),pts=m.boss?PARTY.ptsBoss:MON_PTS[id],out=[];
- for(const k in f.dmg){const q=G.players[k],s=f.dmg[k]/tot,e={i:+k,pts:Math.round(pts*s),gold:Math.round(gold*s*lootX(q)),xp:Math.round(monXp(f.mon)*PARTY.monXp)};addPts(q,e.pts);q.gold+=e.gold;e.lv=gainXp(q,e.xp);out.push(e)}
- S.kills++;let item=null;if(m.boss||Math.random()<.35){item=rollItem(S,m.boss?'boss':'');if(item)S.own.push(item)}f.mon=null;settle(G,f);if(m.boss)G.over='boss';return{id,out,item}}
+function monDown(G,f,S){const id=f.mon.id,m=MON[id],tot=Object.values(f.dmg).reduce((a,b)=>a+b,0)||1,gold=m.gold[0]+rnd(m.gold[1]-m.gold[0]+1),pts=m.boss?PARTY.ptsBoss:MON_PTS[id]||10,out=[];
+ for(const k in f.dmg){const q=G.players[k],s=f.dmg[k]/tot,e={i:+k,pts:Math.round(pts*s),gold:Math.round(gold*s*lootX(q)),xp:Math.round(monXp(f.mon)*(isCamp(G)?CAMP.xp:PARTY.monXp))};addPts(q,e.pts);q.gold+=e.gold;e.lv=gainXp(q,e.xp);out.push(e)}
+ S.kills++;let item=null;if(m.boss||Math.random()<.35){item=rollItem(S,m.boss?'boss':'');if(item)S.own.push(item)}f.mon=null;settle(G,f);if(m.boss){G.over='boss';if(isCamp(G)){G.winTeam=S.team;G.wins[S.team]++;for(const q of G.players)q.won=CITIES.indexOf(MAP.city)+1}}return{id,out,item}}
 function playerDown(G,D,by){const f=G.fights[D.pos];let gold=0;D.deaths++;addPts(D,-PARTY.ptsDown);if(by){gold=Math.floor(D.gold*PARTY.steal);D.gold-=gold;by.gold+=gold;by.kills++;addPts(by,PARTY.ptsPvp)}
  D.pos=START;D.hp=maxHp(D);if(f){f.in=f.in.filter(i=>i!==D.i);settle(G,f)}return{gold}}
-function nextTurn(G){G.stage='roll';if(G.over)return;G.cur++;if(G.cur>=G.players.length){G.cur=0;G.round++;if(G.round>PARTY.rounds){G.round=PARTY.rounds;G.over='time'}}}
+function nextTurn(G){G.stage='roll';if(G.over)return;G.cur++;if(G.cur>=G.players.length){G.cur=0;G.round++;if(!isCamp(G)&&G.round>PARTY.rounds){G.round=PARTY.rounds;G.over='time'}}}
 const ranking=G=>[...G.players].sort((a,b)=>score(b)-score(a));
 const teamScore=(G,t)=>G.players.filter(p=>p.team===t).reduce((s,p)=>s+score(p),0);
 // ---- บอท ----
 function botPlan(G,S,n){const paths=Object.values(reach(S.pos,n));(function go(p,path){if(path.length>1&&G.fights[p])paths.push(path);if(path.length-1<n)for(const q of NEAR[p])if(q!==path[path.length-2])go(q,[...path,q])})(S.pos,[S.pos]);
- const left=PARTY.rounds-G.round,strong=S.lv>=6||G.bossHp<PARTY.bossHp[G.mode]*.4,low=S.hp<maxHp(S)*.5,val=p=>{const e=p[p.length-1],t=PINS[e][2],f=G.fights[e];let v=-DIST[e]*(strong||left<9?1:.45)+Math.random()*2.5;
+ const left=roundsLeft(G),strong=S.lv>=(isCamp(G)?MAP.city.bl-2:6)||G.bossHp<bossMax(G)*.4,low=S.hp<maxHp(S)*.5,val=p=>{const e=p[p.length-1],t=PINS[e][2],f=G.fights[e];let v=-DIST[e]*(strong||left<9?1:.45)+Math.random()*2.5;
   if(t==='b')v+=strong||left<3?8:-30;if(t==='d')v+=canDig(S,e)?(e===MAP.secret?5:3.5):-3;if(t==='h')v+=low?6:S.gold>=20?2.5:0;if(f)v+=low?-5:f.in.some(i=>hostile(G,S.i,i))?(G.mode==='ffa'?.5:2):3;else if(t==='m'&&low)v-=2;return v};
  return paths.map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0])[0][1]}
 function botShop(S){const got=[];if(S.hp<maxHp(S)*.6&&S.gold>=15){S.gold-=15;S.hp=maxHp(S);got.push('พักฟื้นเลือดเต็ม')}for(let k=0;k<3;k++){const i=rollItem(S);if(i&&buyItem(S,i))got.push('ซื้อ '+ITEMS[i].n)}if(S.gold>=30&&S.potion<2){S.gold-=12;S.potion++;got.push('ซื้อยา')}botPrep(S);return got}
