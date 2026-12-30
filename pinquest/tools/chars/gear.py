@@ -148,5 +148,5 @@ def legv(k):
             sculpt(lambda P:ell(P,o+V(0,-.012,.01),(.030,.022,.034)),o-.06,o+.06,'gold',.004)
     tag('body')
 def gear(kind):   # เรียกท้ายแต่ละอาชีพ
-    for i in(1,2,3):slot(f'hat{i}');hatv(i);slot(f'top{i}');topv(i);slot(f'leg{i}');legv(i)
+    for i in(1,2,3):slot(f'hat{i}');hatv(i);slot(f'top{i}');topv(i);W in('war','thf') and(slot(f'leg{i}'),legv(i))
     slot('b')

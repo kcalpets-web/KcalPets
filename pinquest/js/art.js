@@ -27,7 +27,7 @@ const hold=id=>{const it=ITEMS[id];return it&&it.art?HOLD[it.art](TINT[it.rar],i
 // ตัวละครผู้เล่น: ฟิกเกอร์มินิ 3D ตามอาชีพ สีชุด และของที่สวมจริง · ซ้อนภาพทีละชั้นจาก img/ch/<อาชีพ>/ (ทำจาก tools/chars · กรอบ 480x640)
 const HBOX=[0,6,480,632];
 function heroSrc(S){const c=CLASSES[S.cls],col=S.look&&S.look.c!=null?S.look.c:c.col,w=S.wear||{},a='showA'in S?S.showA:c.start,d='showD'in S?S.showD:c.start2,ok=(i,l)=>i&&ITEMS[i]&&l.includes(ITEMS[i].art)?i:0,wp=ok(a,[c.wpn]),of=ok(d,c.off),belt=of&&ITEMS[of].art==='belt';
- return['b-'+col,w.leg,w.top||(S.cls==='war'?0:'t0-'+col),w.hat||(S.cls==='war'||S.cls==='mag'?'h0-'+col:0),belt&&of,wp,!belt&&of].filter(Boolean).map(n=>`img/ch/${S.cls}/${n}.webp`)}
+ return['b-'+col,S.cls==='war'||S.cls==='thf'?w.leg:0,w.top||(S.cls==='war'?0:'t0-'+col),w.hat||(S.cls==='war'||S.cls==='mag'?'h0-'+col:0),belt&&of,wp,!belt&&of].filter(Boolean).map(n=>`img/ch/${S.cls}/${n}.webp`)}
 const hero=S=>`<svg viewBox="${HBOX.join(' ')}" class="chr" aria-hidden="true">${heroSrc(S).map(u=>`<image href="${u}" width="480" height="640"/>`).join('')}</svg>`;
 function icon(id){const it=ITEMS[id];if(!it)return'';if(it.art){const v={sword:'-54 -104 108 126',dagger:'-40 -70 80 92',staff:'-86 -92 172 176',shield:'-52 -52 104 104',ward:'-52 -52 104 104',tome:'-50 -50 100 100',orb:'-50 -48 100 100',belt:'-54 -36 108 88'}[it.art];return `<svg viewBox="${v}" class="ic"><g transform="${it.art==='sword'||it.art==='dagger'?'translate(-14 -6) rotate(18)':''}">${hold(id)}</g></svg>`}
  return `<svg viewBox="${{hat:'20 -16 160 84',top:'22 88 156 110',leg:id==='leg1'?'38 200 124 56':'14 182 172 74'}[it.kind]}" class="ic">${WEAR[id]()}</svg>`}
