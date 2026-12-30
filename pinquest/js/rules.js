@@ -59,8 +59,11 @@ function rollItem(S,b){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r
 const lootX=S=>(pathOf(S)||{}).loot||1;
 // หาร MEET: เจอน้อยลงแต่ได้ EXP ต่อตัวมากขึ้น เกมจึงยาวเท่าเดิม
 const monXp=b=>Math.round(MON[b.id].xp*(1+.1*(b.lv-1))/MEET);
+// หีบรางวัลหลังชนะ (ผู้ออกแบบสั่ง): ได้ทุกครั้ง · q = 'boss' ของตำนาน · 'dark' จุดปีศาจ ได้ของสวมใส่บ่อยกว่า · ค่าชั่วคราว [ของสวมใส่,เหรียญ] ที่เหลือเป็นยา
+const CHEST={'':[.4,.38],dark:[.7,.2],boss:[1,0]};
+function chest(S,q){const c=CHEST[q],r=Math.random();if(r<c[0]){const i=rollItem(S,q);if(i)return{item:i}}if(r<c[0]+c[1]||q==='boss'){const g=Math.round((q==='boss'?60:q?18:8+rnd(9))*lootX(S));S.gold+=g;return{gold:g}}S.potion++;return{potion:1}}
 function winFight(S){const b=S.bt,m=MON[b.id],g=Math.round((m.gold[0]+rnd(m.gold[1]-m.gold[0]+1))*lootX(S)),out={gold:g,xp:monXp(b),lv:0,item:null,boss:!!m.boss};
- S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);if(m.boss||Math.random()<.3*lootX(S))out.item=rollItem(S,m.boss?'boss':'');S.bt=null;S.ev=null;return out}
+ S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);out.box=chest(S,m.boss?'boss':'');out.item=out.box.item||null;S.bt=null;S.ev=null;return out}
 function loseFight(S){S.bt=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
 // จุดลับปลายทางตันในทะเลทราย: ขุดครั้งแรกได้ของตำนานแน่นอน
 function dig(S){const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;if(first){const i=rollItem(S,'boss');if(i)return{item:i}}const r=Math.random();if(r<.55){const i=rollItem(S);if(i)return{item:i}}if(r<.8){const g=Math.round((12+rnd(16))*lootX(S));S.gold+=g;return{gold:g}}S.potion++;return{potion:1}}

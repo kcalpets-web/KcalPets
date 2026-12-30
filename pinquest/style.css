@@ -143,3 +143,7 @@ body.pt #toast{top:136px}
 .npc{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.npc img{width:112px;height:76px;object-fit:cover;border-radius:12px;border:2px solid #b8925a}.npc h2{margin:0}
 .cl{width:22px;height:17px;flex:none}.tsc{font-size:20px;color:#ffd98a}.prize{margin:0;text-align:right;font-weight:600}
 @media(max-width:360px){.npc img{width:84px;height:60px}}
+.chest{display:grid;justify-items:center}.chest>button{background:none;border:0;box-shadow:none;color:inherit;display:grid;justify-items:center;gap:2px;padding:4px 20px;font-size:17px}.chest svg:not(.ic){width:112px;height:94px;overflow:visible;animation:cwig 1.6s infinite}.chest .lid{transform-origin:60px 48px;transition:transform .3s}.chest .gl{opacity:0;transition:opacity .3s}.chest .in{display:none;width:100%}
+.chest.open .in{display:block;animation:cpop .3s}.chest.open svg:not(.ic){animation:none;width:76px;height:64px}.chest.open .lid{transform:translateY(-14px) rotate(-9deg)}.chest.open .gl{opacity:.75}.chest.open span{display:none}.chest.open>button{pointer-events:none}.chest .item{text-align:left}.bigc{transform:scale(2)}
+@keyframes cwig{0%,70%,100%{transform:none}78%{transform:rotate(-5deg)}86%{transform:rotate(5deg)}}@keyframes cpop{from{transform:scale(.7);opacity:0}}@media(prefers-reduced-motion:reduce){.chest svg:not(.ic),.chest.open .in{animation:none}}
+.pic:has(.bigc){display:grid;place-items:center}.pic .bigc{margin:0}
