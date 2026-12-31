@@ -90,14 +90,14 @@ def hand(c,ax,m,r=.036):
         return U(.008,d,seg(P,c+a*.045+w*.02+n*.026,c+a*.05-w*.02+n*.005,.0135))
     k=tuple(TAG);tag('fix',c,1.35);sculpt(f,c-.09,c+.09,m,.0045);tag(*k)
 # ---- สัดส่วนมินิ: หัวใหญ่ ตัวเตี้ย ---- body ย่อตามความสูง · head ขยายจากคอ · fix ขยายรอบจุดที่ถือ · staff ไม้เท้าตั้งพื้น
-ZM=([0,.12,.5,.93,1.05,1.45,1.6],[0,.115,.27,.44,.535,.80,.88]);XY=1.14;HK=1.72
+ZM=([0,.12,.5,.93,1.05,1.45,1.6],[0,.115,.27,.44,.535,.80,.88]);XY=1.14;HK=1.72;HZ=.775
 def mz(p):p=np.array(p,float);return np.stack([p[...,0]*XY,p[...,1]*XY,np.interp(p[...,2],*ZM)],-1)
 def mini():
     dg=bpy.context.evaluated_depsgraph_get()
     for o in list(GRP):
         t=TAGS[o.name];me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));o.modifiers.clear();o.data=me;v=np.empty(len(me.vertices)*3);me.vertices.foreach_get('co',v);v=v.reshape(-1,3)
         if t[0]=='body':v=mz(v)
-        elif t[0]=='head':v=(v-V(0,0,1.5))*HK+V(0,0,.775)
+        elif t[0]=='head':v=(v-V(0,0,1.5))*HK+V(0,0,HZ)
         elif t[0]=='wing':v=v*V(1.16,1,1.06)
         elif t[0]=='fix':v=mz(V(*t[1]))+(v-V(*t[1]))*t[2]
         elif t[0]=='staff':
