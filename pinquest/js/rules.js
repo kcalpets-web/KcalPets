@@ -61,15 +61,19 @@ const force=(a,d,k)=>{const A=k==='m'?a.mg:a.at+Math.max(0,a.sp-10)/2,D=k==='m'?
 const forceS=(a,d,k,s)=>force(s.am&&k==='p'?{...a,at:a.at+a.mg*.5}:(s.ma||s.am)&&k==='m'?{...a,mg:a.mg+a.at*.5}:a,d,k);
 const kindOf=(a,x,d)=>{if(x<3)return x===1?'m':'p';const s=a.sks[x-3];return s.k==='b'?forceS(a,d,'m',s)>forceS(a,d,'p',s)?'m':'p':s.k};
 // ค่าเฉลี่ยที่คาดไว้ (บอทและปุ่มใช้ดู) ก่อนสุ่มคริและความแกว่ง
-function blow(a,d0,x,y){const d=a.edge?{...d0,df:d0.df*.5}:d0,s=skAt(a,x)||{},k=kindOf(a,x,d),f=forceS(a,d,k,s),c=critOf(a,d);if(y===2&&x===0)return{k,dmg:0,back:f,heal:0,c};
- const ok=q=>y===0&&q==='p'||y===1&&q==='m',gd=q=>ok(q)?(s.pierce||a.edge?.8:RULE.ok):RULE.bad,right=!s.duo&&ok(k),fg=s.duo?(forceS(a,d,'p',s)*gd('p')+forceS(a,d,'m',s)*gd('m'))/2:f*gd(k),
+// ท่ารับที่ถูกคู่ (ผู้ออกแบบสั่ง v0.31): ปกติ→ป้องกันปกติ · เวทและสกิลทุกท่า→ป้องกันเวท · คริ→สวนกลับ
+const guardOf=x=>x===0?0:x===2?2:1;
+// ค่าป้องกันเทียบกับค่าโจมตี · กันถูกคู่: ไม่เกินครึ่ง = โดนครึ่งเดียว แล้วลดลงเรื่อยๆ จนเท่ากันหรือสูงกว่า = ไม่โดนเลย
+const defQ=(a,d,k,s)=>{const b=s.am&&k==='p'?a.at+a.mg*.5:a.at,m=(s.ma||s.am)&&k==='m'?a.mg+a.at*.5:a.mg;return k==='m'?(d.df+d.mg)/2/m:d.df/(b+Math.max(0,a.sp-10)/2)};
+function blow(a,d0,x,y){const d=a.edge?{...d0,df:d0.df*.5}:d0,s=skAt(a,x)||{},k=kindOf(a,x,d),f=forceS(a,d,k,s),c=critOf(a,d);if(y===2&&x===2)return{k,dmg:0,back:f,heal:0,c};
+ const right=y===guardOf(x),pc=s.pierce||a.edge,gd=q=>right?(pc?.8:RULE.ok)*Math.max(0,Math.min(1,2-2*defQ(a,d,q,s)*(pc?.5:1))):RULE.bad,fg=s.duo?(forceS(a,d,'p',s)*gd('p')+forceS(a,d,'m',s)*gd('m'))/2:f*gd(k),
   mu=x===2?c*RULE.crit:x===0?RULE.basic:(s.m||1)*(s.crit?1+c*.5:1)*(s.exec&&d.hp<d.max*s.exec?2:1)*(s.rich?1+Math.min(a.gold||0,300)/600:1)*(s.prey&&d.want?1.5:1),dmg=fg*mu*(d.fs&&d.fs.shield?.5:1);
  return{k,right,dmg,back:0,heal:dmg*(s.heal||0),c,f}}
 // a, d ต้องมี fs อ้างถึงของจริง เพราะปะทะแล้วสถานะเปลี่ยน
 function resolve(a,d,x,y){const r={x,y,dmg:0,back:0,heal:0,crit:0,miss:0};if(y===3){r.gave=1;return r}if(x>2&&(!skAt(a,x)||skWait(a.fs,x)))x=r.x=0;
  tickCd(a.fs);if(x>2)a.fs[CDK[x-3]]=skAt(a,x).once?99:skAt(a,x).cd||RULE.cd;
  const e=blow(a,d,x,y),w=.9+Math.random()*.2,s=skAt(a,x)||{};let m=1;if(x===2){r.crit=+(Math.random()<e.c);r.miss=+!r.crit;m=r.crit/e.c}else if(s.crit){r.crit=+(Math.random()<e.c);m=(r.crit?1.5:1)/(1+e.c*.5)}
- r.kind=e.k;r.right=e.right;if(e.back){r.back=Math.max(1,Math.round(e.back*w));r.counter=1}else if(!r.miss)r.dmg=Math.max(1,Math.round(e.dmg*m*w));
+ r.kind=e.k;r.right=e.right;if(e.back){r.back=Math.max(1,Math.round(e.back*w));r.counter=1}else if(!r.miss)r.dmg=Math.max(e.right?0:1,Math.round(e.dmg*m*w));
  if(d.fs.shield&&r.dmg){r.shielded=1;d.fs.shield--}
  // tick = พิษที่ผู้บุกโดนอยู่ · cost = เลือดที่จ่ายเพื่อใช้ท่า · ทั้งสองอย่างไม่ทำให้ล้ม
  if(a.fs.poi)r.tick=a.fs.poi;if(s.self)r.cost=Math.round(a.max*s.self);if(r.dmg&&s.heal)r.heal=Math.round(r.dmg*s.heal);if(s.mend)r.mend=s.mend;if(s.rest)a.fs.rest=r.rest=1;
@@ -82,7 +86,7 @@ function healOf(r,to){const m=maxHp(to);r.heal=Math.max(0,Math.min(Math.round(r.
 const bleed=(q,n)=>{const k=Math.max(0,Math.min(n||0,q.hp-1));q.hp-=k;return k};
 // ---- นิสัยมอนสเตอร์ · จับทางได้ถ้าผู้เล่นกดปุ่มเดิมซ้ำ 2 ครั้ง ----
 function foeWeights(b,phase){const m=asOf(b.id,b.lv)||MON[b.id],low=m.wA2&&(b.healed||b.hp<=b.max/2),w=[...(phase==='atk'?(low?m.wD2:m.wD):(low?m.wA2:m.wA))];if(phase==='def')CDK.forEach((k,i)=>{if(b.fs[k]&&w[3+i])w[3+i]=0});return w}
-function foeAct(b,phase,sk,S){if(S&&asOf(b.id,b.lv)&&Math.random()<.3){const me=fighter(S),foe=foeFighter(b);return roulette(phase==='atk'?mixed(me,foe)[1]:mixed(foe,me)[0])}const w=foeWeights(b,phase),l=b.last[phase];if(l.length>1&&l[0]===l[1]){const i=phase==='atk'?[2,1,0,sk&&sk.k==='m'?1:0][l[0]]:[1,0,2,0][l[0]];w[i]+=8}return roulette(w)}
+function foeAct(b,phase,sk,S){if(S&&asOf(b.id,b.lv)&&Math.random()<.3){const me=fighter(S),foe=foeFighter(b);return roulette(phase==='atk'?mixed(me,foe)[1]:mixed(foe,me)[0])}const w=foeWeights(b,phase),l=b.last[phase];if(l.length>1&&l[0]===l[1]){const i=phase==='atk'?[0,1,2,1][l[0]]:[2,0,1,0][l[0]];w[i]+=8}return roulette(w)}
 const remember=(b,phase,i)=>b.last[phase]=[Math.min(3,i),...b.last[phase]].slice(0,2);
 const canAct=(S,phase,i,boss)=>phase==='atk'?i<3||i-3<skillsOf(S).length&&!skWait(S.fs,i):i!==3||!boss;
 // ผู้เล่น S แลก 1 ครั้งกับมอนสเตอร์ b · คืนผล และหักเลือดให้แล้ว
