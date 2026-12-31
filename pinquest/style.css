@@ -180,3 +180,7 @@ body.pt #toast{top:136px}
 @media(prefers-reduced-motion:reduce){#cast{animation:none}}
 .sheet:has(.who1){grid-auto-rows:max-content}.bot.plan.aim{grid-template-columns:88px 1fr}.bot.plan.aim .roll{width:100%}
 .home h1 small{display:block;font-size:.44em;line-height:1.5;color:#efe6d2;white-space:nowrap}
+.tm8{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}.tm8 button{background:var(--c);min-height:58px;padding:4px;border:2px solid #0008;box-shadow:none;color:#fff;font-size:19px}.tm8 small{display:block;font-size:13px;color:#fff}.tm8 .y{outline:4px solid #fff;outline-offset:-2px}.tm8 :disabled{opacity:.35}.tm8.d2 button{min-height:96px;font-size:26px}
+.lpv{height:min(230px,28vh);display:grid;place-items:center;width:100%}.lpv .chr{height:min(230px,28vh);width:auto;aspect-ratio:268/280}
+.two2.duo .ln{inset:12px 50% 60px 6px;align-items:flex-end}.two2.duo .ln+.ln{inset:12px 6px 60px 50%}.two2.duo .ln>div{flex:0 1 auto;width:50%;height:auto;margin:0}
+.chips .clue{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3px;color:inherit;font:inherit}.chips .clue:focus-visible{outline:3px solid #ffd27a}

@@ -87,7 +87,7 @@ exec(part('def ter(','# ---------- ปราสาทไลท์ทาวน์
 i=VS.index('# ---------- น้ำทะเล');exec(VS[i:VS.index('# ---------- ปราสาททอง',i)])
 M['rock']=mat('rock','rock_wall_08',.5,(.62,.60,.60),1.6,.2,1,0,1);M['coal']=flat('coal',(.018,.018,.022),.5);M['ore']=flat('ore',(.10,.42,.46),.35);M['bone']=flat('bone',(.55,.50,.40),.8);M['sail']=flat('sail',(.62,.55,.42),.9);M['gem']=flat('gem',(.75,.01,.015),.15);M['fish']=flat('fish',(.30,.42,.52),.35);MK[:]=list(M)
 HS=[house(w,d,h,rf,l,s) for w,d,h,rf,l,s in[(.72,.5,.42,.85,8,0),(.6,.48,.6,.9,8,0),(.8,.52,.5,.85,8,2),(.6,.46,.44,.9,7,1)]]
-exec(part('def hamlet(','# ---------- ลานตลาด'));exec(part('def fort(',"fort(26,63"))
+exec(part('def hamlet(','# ---------- ลานตลาด').replace('H(x,y)>1.9','H(x,y)>1.9 or max(H(x+u_,y+v_) for u_ in(-.5,.5) for v_ in(-.5,.5))-min(H(x+u_,y+v_) for u_ in(-.5,.5) for v_ in(-.5,.5))>.32'));exec(part('def fort(',"fort(26,63"))
 # ---------- พระราชวังนาคาคูคู ----------
 kz=H(KX,KY);b=B()
 b.box((KX,KY,kz-.8),(8.6,5.6,1.5),'pale');crenel(b,KX,KY-2.7,kz+.7,8.6,.3,0,'pale',.2)

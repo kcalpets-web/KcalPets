@@ -3,45 +3,45 @@ const AI=(b,v='0 0 100 100')=>`<svg viewBox="${v}" class="ic" aria-hidden="true"
 const ART_A={crit:AI(P('M50 4L61 32 92 20 74 47 98 62 68 66 70 96 50 74 30 96 32 66 2 62 26 47 8 20 39 32Z','#ffc21f')+P('M50 32L57 47 72 50 60 60 63 76 50 67 37 76 40 60 28 50 43 47Z','#e8324f','stroke-width="3"')),
  magic:AI(`<circle cx="50" cy="50" r="40" fill="#7a5be0" ${o}/><circle cx="50" cy="50" r="24" fill="#bfa8ff"/>`+P('M50 22L56 44 78 50 56 56 50 78 44 56 22 50 44 44Z','#fff','stroke-width="3"')),
  back:AI(L('M22 62A32 32 0 1 1 74 74',K,20)+L('M22 62A32 32 0 1 1 74 74','#ff9a2e',10)+P('M4 54L24 84 44 56Z','#ff9a2e')),
- flee:AI(P('M34 14H62V50Q84 54 90 66V80H34Z','#8a5a34')+P('M30 78H92V90H30Z','#fff')+L('M8 34H24M4 52H22M10 70H24',K,6))};
+ give:AI(L('M30 92V10','#b9783f',6)+P('M34 12Q52 2 66 14T92 14V54Q76 62 62 52T34 52Z','#fff'))};
 const wpnOf=S=>icon(S.showA),skIcon={war:()=>icon('sword3'),pri:()=>AI(`<circle cx="50" cy="50" r="42" fill="#ffc21f" ${o}/>`+P('M42 20H58V40H78V56H58V82H42V56H22V40H42Z','#fff')),thf:()=>icon('dagger3'),mag:()=>AI(P('M50 4L60 30 88 16 74 44 98 56 70 62 76 92 50 74 24 92 30 62 2 56 26 44 12 16 40 30Z','#7a5be0')+`<circle cx="50" cy="52" r="13" fill="#fff"/>`)};
 const dk=(c,b)=>AI(`<circle cx="50" cy="50" r="43" fill="${c}" ${o}/>`+b),HRT='M50 78C22 58 20 34 37 30 46 28 50 38 50 38S54 28 63 30C80 34 78 58 50 78Z';
 const skImg=(S,x)=>x<4?skIcon[S.cls]():x<6?JI[S.path][x-4]():TI[S.top]();
-const actIcon=(S,at,i)=>at?[()=>wpnOf(S),()=>ART_A.magic,()=>ART_A.crit,()=>skImg(S,i)][Math.min(3,i)]():[()=>icon(['shield','ward'].includes(ITEMS[S.showD].art)?S.showD:'shield1'),()=>icon('ward2'),()=>ART_A.back,()=>ART_A.flee][i]();
-const foeIcon=(at,i)=>at?[icon('sword1'),ART_A.magic,ART_A.crit,skIcon.mag()][i]:[icon('shield1'),icon('ward2'),ART_A.back,ART_A.flee][i];
+const actIcon=(S,at,i)=>at?[()=>wpnOf(S),()=>ART_A.magic,()=>ART_A.crit,()=>skImg(S,i)][Math.min(3,i)]():[()=>icon(['shield','ward'].includes(ITEMS[S.showD].art)?S.showD:'shield1'),()=>icon('ward2'),()=>ART_A.back,()=>ART_A.give][i]();
+const foeIcon=(at,i)=>at?[icon('sword1'),ART_A.magic,ART_A.crit,skIcon.mag()][i]:[icon('shield1'),icon('ward2'),ART_A.back,ART_A.give][i];
 const actName=(f,at,i)=>at?i>2&&skAt(f,i)?skAt(f,i).n:ATK[i]:DEF[i];
 // ตาราง 4 ค่าเทียบกัน ฝ่ายที่สูงกว่าเป็นตัวหนา
 const cmpHTML=(a,b)=>`<div class="cmp">${['at','df','mg','sp'].map(k=>`<div><span class="${a[k]>b[k]?'up':''}">${a[k]}</span><small>${STAT[k].n}</small><span class="${b[k]>a[k]?'up':''}">${b[k]}</span></div>`).join('')}</div>`;
 // ปุ่มต่อสู้ 4 ปุ่ม: a ผู้กด · d อีกฝ่าย · ตัวเลขคือค่าประมาณเมื่ออีกฝ่ายกันผิดแบบถึงกันถูกแบบ
 const dmgRg=(a,d,x)=>{const v=[0,1].map(y=>Math.round(blow(a,d,x,y).dmg*(x===2?1/blow(a,d,x,y).c:1))).sort((p,q)=>p-q);return v[0]+'–'+v[1]};
 let skCtx=null; // ปุ่มสกิลเมื่อมีหลายท่า: เปิดแผ่นเลือกท่า
-function actBtns(S,d,at,act,boss,on){const a=fighter(S),rg=x=>dmgRg(a,d,x),w=a.sks.map((_,i)=>skWait(S.fs,i+3)),many=at&&a.sks.length>1,ready=w.filter(x=>!x).length;if(at)skCtx={S,a,d,act};const p=Math.round(critOf(a,d)*100),b=fleeBonus(a,d),e=fleeBonus(d,a);
- const sub=at?[rg(0),rg(1),`${p}% · ${rg(2)}`,on>2?actName(a,1,on):!ready?`รออีก ${Math.min(...w)} เทิร์น`:many?`เลือกท่า พร้อม ${ready}/${w.length}`:rg(3)+(a.sks[0].heal?` ฟื้น ${Math.round(a.sks[0].heal*100)}%`:'')]:['กันปกติ คริ','กันเวท','สวนโจมตีปกติ',boss?'หนีบอสไม่ได้':`ทอยเต๋า${b?' +'+b:e?` ศัตรู +${e}`:''}`];
+function actBtns(S,d,at,act,boss,on){const a=fighter(S),rg=x=>dmgRg(a,d,x),w=a.sks.map((_,i)=>skWait(S.fs,i+3)),many=at&&a.sks.length>1,ready=w.filter(x=>!x).length;if(at)skCtx={S,a,d,act};const p=Math.round(critOf(a,d)*100);
+ const sub=at?[rg(0),rg(1),`${p}% · ${rg(2)}`,on>2?actName(a,1,on):!ready?`รออีก ${Math.min(...w)} เทิร์น`:many?`เลือกท่า พร้อม ${ready}/${w.length}`:rg(3)+(a.sks[0].heal?` ฟื้น ${Math.round(a.sks[0].heal*100)}%`:'')]:['กันปกติ คริ','กันเวท','สวนโจมตีปกติ',boss?'ใช้กับบอสไม่ได้':'เสียเงินหรือของ'];
  return `<div class="acts ${at?'':'blue'}">${[0,1,2,3].map(i=>`<button data-a="${many&&i===3?'skpick':act}" data-n="${i}" ${on===i||i===3&&on>2?'class="on"':''} ${(many&&i===3?ready:canAct(S,at?'atk':'def',i,boss))?'':'disabled'}><em>${actIcon(S,at,i===3&&on>2?on:i)}</em><span><b>${many&&i===3?'สกิล':actName(a,at,i)}</b><small>${sub[i]}</small></span></button>`).join('')}</div>`}
 function skPick(){const{S,a,d,act}=skCtx;sheet(`<div class="row sb"><button data-a="skback">กลับ</button><h2>เลือกสกิล</h2><span></span></div>${a.sks.map((s,i)=>{const x=i+3,w=skWait(S.fs,x);return`<div class="item sk"><div class="pic">${skImg(S,x)}</div><div><h3>${s.n}${i===2?' <b class="plus">ไม้ตาย</b>':i===3?' <b class="plus">ขั้น 3</b>':''}</h3><small>${s.d} <span class="cdn">${s.once?'ครั้งเดียวต่อศึก':`คูลดาวน์ ${s.cd} เทิร์น`}</span></small></div><button class="yel" data-a="${act}" data-n="${x}" ${w?'disabled':''}>${w>9?'ใช้แล้ว':w?`รออีก ${w}`:dmgRg(a,d,x)}</button></div>`}).join('')}`)}
 const skList=S=>allSk(S).map((s,i)=>`<div class="item sk ${S.lv>=s.lv?'':'lock'}"><div class="pic">${skImg(S,i+3)}</div><div><h3>${s.n}${i===2?' <b class="plus">ไม้ตาย</b>':i===3?' <b class="plus">ขั้น 3</b>':''}</h3><small>${S.lv>=s.lv?'':`ได้ตอนเลเวล ${s.lv} · `}${s.d} <span class="cdn">${s.once?'ครั้งเดียวต่อศึก':`คูลดาวน์ ${s.cd} เทิร์น`}</span></small></div></div>`).join('');
 // ข้อความสรุปผล: A ชื่อฝ่ายบุก D ชื่อฝ่ายรับ
-function tell(r,A,D){const why=r.x===2&&r.miss?'คริพลาด ไม่โดน':r.counter?`${D} สวนกลับสำเร็จ!`:r.crit?'คริติคอล!':r.y===3?'หนีไม่พ้น โดนเต็มๆ':r.right?'กันถูกแบบ เบาลง':'กันผิดแบบ โดนแรง';
- if(r.fled)return`<b>${D} หนีสำเร็จ!</b><span>ทอยได้ ${r.dice[0]+r.plus[0]} ต่อ ${r.dice[1]+r.plus[1]}</span>`;
- return`<b>${why}</b><span>${r.counter?`${A} โดน ${r.back}`:`${D} โดน ${r.dmg}`}${r.heal?` · ${r.toN?esc(r.toN):A} ฟื้น ${r.heal}`:''}${r.rise?' · ปาฏิหาริย์! ฟื้นขึ้นมา':''}${r.wall?` · DF ${A} +30%`:''}${r.twin?` · ${D} โดนคำสาปคู่`:''}${r.rob?` · ${A} ยืมพลัง ${D}`:''}${r.mira?` · ${A} เตรียมปาฏิหาริย์`:''}${r.guard?` · ${A} ตั้งโล่`:''}${r.weak?` · ${D} อ่อนแรงลง`:''}${r.sun?` · DF ${D} ลดลง`:''}${r.poi?` · ${D} ติดพิษ`:''}${r.cost?` · ${A} เสียเลือด ${r.cost}`:''}${r.tick?` · ${A} โดนพิษ ${r.tick}`:''}${r.rest?` · ${A} ต้องพักตาบุกหน้า`:''}${r.shielded?' · โล่ช่วยลดครึ่ง':''}${r.dice?` · เต๋า ${r.dice[0]+r.plus[0]} ต่อ ${r.dice[1]+r.plus[1]}`:''}</span>`}
+function tell(r,A,D){const why=r.x===2&&r.miss?'คริพลาด ไม่โดน':r.counter?`${D} สวนกลับสำเร็จ!`:r.crit?'คริติคอล!':r.right?'กันถูกแบบ เบาลง':'กันผิดแบบ โดนแรง';
+ if(r.gave)return`<b>${D} ยอมแพ้</b>`;
+ return`<b>${why}</b><span>${r.counter?`${A} โดน ${r.back}`:`${D} โดน ${r.dmg}`}${r.heal?` · ${r.toN?esc(r.toN):A} ฟื้น ${r.heal}`:''}${r.rise?' · ปาฏิหาริย์! ฟื้นขึ้นมา':''}${r.wall?` · DF ${A} +30%`:''}${r.twin?` · ${D} โดนคำสาปคู่`:''}${r.rob?` · ${A} ยืมพลัง ${D}`:''}${r.mira?` · ${A} เตรียมปาฏิหาริย์`:''}${r.guard?` · ${A} ตั้งโล่`:''}${r.weak?` · ${D} อ่อนแรงลง`:''}${r.sun?` · DF ${D} ลดลง`:''}${r.poi?` · ${D} ติดพิษ`:''}${r.cost?` · ${A} เสียเลือด ${r.cost}`:''}${r.tick?` · ${A} โดนพิษ ${r.tick}`:''}${r.rest?` · ${A} ต้องพักตาบุกหน้า`:''}${r.shielded?' · โล่ช่วยลดครึ่ง':''}</span>`}
 // ฉากต่อสู้: L/R = {n,lv,hp,mx,art,f} · o.pk = [ไอคอนซ้าย,ขวา] · o.dmg = [ฝ่าย,ตัวเลข]
-// จัดวางตามไอเดียผู้ออกแบบ: แผ่นบนเทียบค่าพลังตรงกลาง · ตัวละครซ้ายขวา · ปุ่มท่าเป็นกากบาท (บน เวท ขวา ปกติ ซ้าย คริ/สวน ล่าง สกิล/หนี)
+// จัดวางตามไอเดียผู้ออกแบบ: แผ่นบนเทียบค่าพลังตรงกลาง · ตัวละครซ้ายขวา · ปุ่มท่าเป็นกากบาท (บน เวท ขวา ปกติ ซ้าย คริ/สวน ล่าง สกิล/ยอมแพ้)
 function scn(o){const box=(s,q)=>`<div class="who ${s}"><div class="nm2"><i>${q.lv}</i><b class="${q.n.length>10?'lg':''}">${q.n}</b></div><div class="bar"><i style="width:${pct(q.hp,q.mx)}"></i></div><small>${q.hp}/${q.mx}</small></div>`,tag=s=>`<span class="side ${s} ${(s==='l')===!o.blue?'atk':''}">${(s==='l')===!o.blue?'ฝ่ายบุก':'ฝ่ายรับ'}</span>`;$('hud').innerHTML='';$('modal').innerHTML='';
  $('scr').innerHTML=`<div class="fight ${o.party?'party':''}"><div class="arena z${o.z}">${scene(o.z)}<div class="in"><div class="vs">${box('l',o.L)}${cmpHTML(o.L.f,o.R.f)}${box('r',o.R)}</div>${tag('l')}${tag('r')}${o.pk?`<div class="clash">${o.pk.map(p=>`<span>${p[0]}<small>${p[1]}</small></span>`).join('')}</div>`:''}<div class="f l ${o.l||''}">${o.L.art}</div><div class="f r ${o.r||''}">${o.R.art}</div>${o.dmg?`<div class="dmg" style="${o.dmg[0]==='r'?'right:22%':'left:20%'}">${o.dmg[1]}</div>`:''}</div></div>
  <div class="pad"><div class="phase ${o.blue?'def':''}">${o.title}</div><div class="calc">${o.sub||''}</div>${o.acts||''}</div></div>`}
 const sideS=(S,n,hp=S.hp)=>({n,lv:S.lv,hp,mx:maxHp(S),art:hero(S),f:fighter(S)}),sideM=(b,hp=b.hp)=>({n:MON[b.id].n,lv:b.lv,hp,mx:b.max,art:foe(b.id),f:foeFighter(b)});
 // เล่นภาพ 1 ครั้ง · me = ฝ่ายซ้ายบุก · A,D ผู้เล่นหรือ null (มอนสเตอร์)
 async function clash(base,r,me,ic,after,pause){const o={...base,pk:ic},hitL=me?r.back:r.dmg,hitR=me?r.dmg:r.back;scn({...o,sub:'<span>เปิดท่าพร้อมกัน</span>'});beep(440,.06);await pause(620);
- if(r.fled){scn({...o,sub:o.res});beep(500,.25,'triangle',900);await pause(1300);return}
+ if(r.gave){scn({...o,sub:o.res});beep(300,.4,'triangle',140);await pause(1300);return}
  scn({...o,sub:'<span>เปิดท่าพร้อมกัน</span>',[me?'l':'r']:me?'lunL':'lunR'});await pause(170);const side=hitL?'l':hitR?'r':me?'r':'l',n=hitL||hitR;
  scn({...o,...after,sub:o.res,[side]:n?'ouch':'',dmg:[side,n?'-'+n:'พลาด']});beep(r.crit||r.counter?160:n?260:500,.18,'sawtooth',70);await pause(1350)}
 const picks=(r,me,L,R)=>{const lx=me?r.x:r.y,rx=me?r.y:r.x;return[[L.S?actIcon(L.S,me,lx):foeIcon(me,lx),actName(L.f,me,lx)],[R.S?actIcon(R.S,!me,rx):foeIcon(!me,rx),actName(R.f,!me,rx)]]};
 // ---- เล่นคนเดียว ----
 const myName=()=>esc(S.name||'คุณ'),zoneNow=b=>b.id===MAP.mon&&MAP.bossZone||PINS[S.pos][3];
 function fight(){const b=S.bt,at=b.phase==='atk',m=MON[b.id];scn({z:zoneNow(b),L:sideS(S,myName()),R:sideM(b),blue:!at,title:at?'ตาคุณบุก เลือกท่าโจมตี':'ศัตรูบุก เลือกท่ารับ',sub:`<span>${m.hint}</span>`,acts:actBtns(S,foeFighter(b),at,'act',m.boss)})}
-async function act(i){const b=S.bt;if(busy||!b||!canAct(S,b.phase,i,MON[b.id].boss))return;busy=true;const at=b.phase==='atk',z=zoneNow(b),L0=sideS(S,myName()),R0=sideM(b),r=playAct(S,i);store();
+async function act(i){const b=S.bt;if(busy||!b||!canAct(S,b.phase,i,MON[b.id].boss))return;busy=true;if(b.phase==='def'&&i===3&&!await sureGive(S,1)){busy=false;return fight()}const at=b.phase==='atk',z=zoneNow(b),L0=sideS(S,myName()),R0=sideM(b),r=playAct(S,i);store();
  const L1=sideS(S,myName()),R1=sideM(b);await clash({z,L:L0,R:R0,blue:!at,title:at?'คุณบุก':m2(b)+'บุก',res:tell(r,at?'คุณ':m2(b),at?m2(b):'คุณ')},r,at,picks(r,at,{S,f:L0.f},{f:R0.f}),{L:L1,R:R1},wait);busy=false;
- if(r.fled){$('scr').innerHTML='';token();follow(false);hud();return toast('หนีพ้นแล้ว หมุนวงล้อเดินต่อได้')}
+ if(r.gave){$('scr').innerHTML='';token();follow(false);store();hud();return toast('ยอมแพ้แล้ว'+(giveSay(r.lost)?' เสีย'+giveSay(r.lost):'')+' ถอยกลับ 1 หมุด')}
  if(r.wake)toast(m2(b)+'ฟื้นเลือด '+r.wake+' และเปลี่ยนนิสัย');else if(r.rested)toast('คุณพักจากท่าไม้ตาย ศัตรูบุกต่อ');
  if(b.hp<=0)return won();if(S.hp<=0){loseFight(S);store();beep(300,.5,'sawtooth',60);$('scr').innerHTML='';token();follow(false);hud();return sheet('<div class="ctr"><h2>แพ้แล้ว กลับไปจุดเริ่มต้น</h2><p>เลเวล เหรียญ และอุปกรณ์ยังอยู่ครบ เลือดเต็มแล้ว</p></div><button class="go wide" data-a="close">ลุกขึ้นสู้ใหม่</button>')}fight()}
 const m2=b=>MON[b.id].n;

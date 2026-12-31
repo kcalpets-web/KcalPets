@@ -17,7 +17,12 @@ function pickHomes(n){const far=Math.max(...PINS.map((p,i)=>p[2]==='m'?DIST[i]:0
  for(let k=0;k<40;k++){const h=[pick(c)],lo=DIST[h[0]],band=c.filter(i=>DIST[i]>=lo&&DIST[i]<=lo+2);let near=99;while(h.length<n){const o=band.filter(i=>!h.includes(i)).map(i=>[Math.min(...h.map(a=>d(a,i))),i]).sort((a,b)=>b[0]-a[0]).slice(0,3);if(!o.length)break;const[m,x]=pick(o);near=Math.min(near,m);h.push(x)}if(h.length<n)continue;const s=Math.min(near,6);if(s>bs){bs=s;best=h}}return best}
 // จุดปีศาจ: หมุดธรรมดา ไม่ติดกันถ้าเลี่ยงได้ ไม่ทับจุดเกิด
 const plain=(G,i)=>PINS[i][2]==='m'&&!(G.homes&&G.homes[i]!=null);
-function seedDark(G){const c=PINS.map((_,i)=>i).filter(i=>plain(G,i));let h=[];for(let g=2;h.length<CAMP.dark&&g>=0;g--){const o=[...c].sort(()=>Math.random()-.5);for(const i of o)if(h.length<CAMP.dark&&!h.includes(i)&&!h.some(a=>g>1&&NEAR[a].some(b=>b===i||NEAR[b].includes(i))||g>0&&NEAR[a].includes(i)))h.push(i)}G.dark=h;G.bossPin=null;G.score=[0,0,0,0];G.announce=0;BOSS=-1}
+function seedDark(G){if(G.tale){G.dark=[];G.bossPin=null;G.score=[0,0,0,0];G.announce=0;BOSS=-1;if(G.map===taleMap)seedClue(G);return}const c=PINS.map((_,i)=>i).filter(i=>plain(G,i));let h=[];for(let g=2;h.length<CAMP.dark&&g>=0;g--){const o=[...c].sort(()=>Math.random()-.5);for(const i of o)if(h.length<CAMP.dark&&!h.includes(i)&&!h.some(a=>g>1&&NEAR[a].some(b=>b===i||NEAR[b].includes(i))||g>0&&NEAR[a].includes(i)))h.push(i)}G.dark=h;G.bossPin=null;G.score=[0,0,0,0];G.announce=0;BOSS=-1}
+// ---- เนื้อเรื่องใหม่ (ผู้ออกแบบสั่ง v0.27) G.tale: ตามหาเบาะแสทีละจุด สุ่มทั่วสองอาณาจักร ครบ CLUES → พระราชวังนาคาคูคูเปิด ----
+// G.clue นับรวมทุกคน · G.clues[i] คนที่ i หาได้กี่ชิ้น · G.fresh = มีจุดใหม่ที่ยังไม่ได้พากล้องไปดู · รางวัล x CLUEX เฉพาะคนปิดฉาก
+const CLUES=10,CLUEX=3,taleMap='bor3';
+function seedClue(G){const last=G.lastClue,c=PINS.map((_,i)=>i).filter(i=>plain(G,i)&&i!==last&&!(G.fights||{})[i]&&!G.players.some(q=>q.map===G.map&&q.pos===i)),far=last==null?c:c.filter(i=>stepsFrom(last)[i]>3),p=pick(far.length?far:c);G.dark=[p];G.lastClue=p;G.fresh=1}
+const regionOf=p=>PINS[p][3]===13?'ทูได':'นาคาคูคู',bossAt=G=>G.tale?(townOf(G,taleMap)||{}).bossPin:G.bossPin,taleEnd=G=>!!(G.tale&&(townOf(G,taleMap)||{}).own);
 function openCastle(G){G.bossPin=MAP.boss;G.announce=1}
 // ปราสาทยังปิดด้วยเมฆดำ จนกว่าจะเคลียร์จุดปีศาจครบ
 const sealed=(G,p)=>isCamp(G)&&!G.own&&p===MAP.boss&&G.bossPin==null&&!G.dark.includes(p);
@@ -25,18 +30,20 @@ const goalPin=(G,p)=>isCamp(G)&&(p===G.bossPin||G.dark.includes(p));
 // ระยะไปเป้าหมายใกล้สุด (จุดปีศาจที่เหลือ หรือบอส)
 function goalDist(G){const t=G.bossPin!=null?[G.bossPin]:G.dark,d=PINS.map(()=>99),q=[...t];t.forEach(i=>d[i]=0);while(q.length){const x=q.shift();for(const y of NEAR[x])if(d[y]===99){d[y]=d[x]+1;q.push(y)}}return d}
 // ---- เมือง: แต่ละเมืองมีศึก จุดปีศาจ บอส คะแนน จุดเกิด และเจ้าของของตัวเอง ----
-const TF=['fights','dark','bossPin','bossHp','healed','score','homes','hunt','announce','own'],TOWNS=Object.keys(CITY3);
-const cityIx=k=>CITY3[k].city,cityN=k=>CITIES[cityIx(k)].n,here=(G,q)=>q.map===G.map,townOf=(G,k)=>k===G.map?G:G.towns[k];
+const TF=['fights','dark','bossPin','bossHp','healed','score','homes','hunt','announce','own'],OLDT=['lt3','van3','lut3'],TALE=['bor3','lt3'];
+// เมืองที่เปิดในเกมนี้: เนื้อเรื่องใหม่ (G.tale) = ชายแดน + เมืองหลวง · แบบเดิม = 3 เมือง
+let TOWNS=OLDT;const townSet=G=>TOWNS=G.tale?TALE:OLDT;
+const cityN=k=>cityOf(k).n,here=(G,q)=>q.map===G.map,townOf=(G,k)=>k===G.map?G:G.towns[k];
 const nextTown=k=>TOWNS[TOWNS.indexOf(k)+1],prevTown=k=>TOWNS[TOWNS.indexOf(k)-1];
 // เมืองเปิดตามเลเวลของผู้เล่นคนนั้น
-const canEnter=(S,k)=>!!k&&S.lv>=CITIES[cityIx(k)].open;
+const canEnter=(S,k)=>!!k&&S.lv>=cityOf(k).open;
 const setGate=G=>{GATE=canEnter(G.players[G.cur],nextTown(G.map))};
 // สลับกติกาไปเมือง k · ยังไม่เคยมีใครไปก็สร้างใหม่
-function swapTown(G,k){city3Map(k);if(G.map!==k){if(G.map){const t=G.towns[G.map]={};for(const f of TF)t[f]=G[f]}G.map=k;useMap(k,1);BOSS=-1;const t=G.towns[k];if(t)for(const f of TF)G[f]=t[f];else{Object.assign(G,{fights:{},hunt:null,own:null,healed:0,bossHp:bossMax(G),homes:null});const T=[...new Set(G.players.map(q=>q.team))];if(T.length>1){const h=pickHomes(T.length);G.homes={};T.forEach((t,i)=>G.homes[h[i]]=t)}seedDark(G);G.towns[k]={}}}else{useMap(k,1);BOSS=-1}setGate(G)}
+function swapTown(G,k){townSet(G);city3Map(k);if(G.map!==k){if(G.map){const t=G.towns[G.map]={};for(const f of TF)t[f]=G[f]}G.map=k;useMap(k,1);BOSS=-1;const t=G.towns[k];if(t)for(const f of TF)G[f]=t[f];else{Object.assign(G,{fights:{},hunt:null,own:null,healed:0,bossHp:bossMax(G),homes:null});const T=[...new Set(G.players.map(q=>q.team))];if(T.length>1){const h=pickHomes(T.length);G.homes={};T.forEach((t,i)=>G.homes[h[i]]=t)}seedDark(G);G.towns[k]={}}}else{useMap(k,1);BOSS=-1}setGate(G)}
 const homeIn=(G,q)=>G.homes?+Object.keys(G.homes).find(p=>G.homes[p]===q.team):START;
 // ข้ามเมือง: ไปข้างหน้าโผล่ที่ทางเข้า ย้อนกลับโผล่ที่ทางออกของเมืองนั้น
 const exitTo=(G,p)=>isCamp(G)?PINS[p][2]==='g'?nextTown(G.map):PINS[p][2]==='s'?prevTown(G.map):null:null;
-function travelTo(G,S,k){if(!canEnter(S,k)||myFight(G,S))return false;const fwd=cityIx(k)>cityIx(G.map);S.dugs={...S.dugs,[G.map]:S.dug};S.map=k;if(G.hunt&&!G.players.some(q=>q.want&&!q.wb&&here(G,q)))G.hunt=null;swapTown(G,k);S.dug=S.dugs[k]||{};S.pos=fwd?START:MAP.gate;S.home=homeIn(G,S);S.roll=0;S.buff=S.buff||null;if(S.want&&!S.wb){S.wn=1;if(!G.hunt)G.hunt={pos:MAP.boss}}return true}
+function travelTo(G,S,k){if(!canEnter(S,k)||myFight(G,S))return false;const fwd=TOWNS.indexOf(k)>TOWNS.indexOf(G.map);S.dugs={...S.dugs,[G.map]:S.dug};S.map=k;if(G.hunt&&!G.players.some(q=>q.want&&!q.wb&&here(G,q)))G.hunt=null;swapTown(G,k);S.dug=S.dugs[k]||{};S.pos=fwd?START:MAP.gate;S.home=homeIn(G,S);S.roll=0;S.buff=S.buff||null;if(S.want&&!S.wb){S.wn=1;if(!G.hunt)G.hunt={pos:MAP.boss}}return true}
 // ครองเมือง (ผู้ออกแบบสั่ง v0.25): คนปิดฉากบอสได้เมือง เล่นเป็นทีมครองทั้งทีม · G.own={t ทีม, i คนปิดฉาก}
 const ownsTown=(G,q,k=G.map)=>{const t=townOf(G,k);return!!(t&&t.own&&t.own.t===q.team)},townsOf=(G,q)=>TOWNS.filter(k=>ownsTown(G,q,k));
 // คะแนนรวมทุกเมืองของผู้เล่น i · G.score[i] คือคะแนนในเมืองนี้
@@ -47,11 +54,11 @@ const campRank=G=>[...G.players].sort((a,b)=>champ(G,b)-champ(G,a)||G.score[b.i]
 // อันดับทั้งเกม: ครองเมืองมากสุดชนะ เท่ากันดูคะแนนรวม (เล่นเป็นทีมรวมทั้งทีม)
 const teamAll=(G,t)=>G.players.filter(q=>q.team===t).reduce((s,q)=>s+allScore(G,q.i),0);
 const worldRank=G=>[...G.players].sort((a,b)=>townsOf(G,b).length-townsOf(G,a).length||teamAll(G,b.team)-teamAll(G,a.team)||a.team-b.team||allScore(G,b.i)-allScore(G,a.i));
-function endCity(G,S){G.own={t:S.team,i:S.i};G.bossPin=null;G.announce=0;const pay=[];campRank(G).filter(q=>G.score[q.i]>0||q===S).forEach((q,n)=>{q.gold+=CAMP.prize[n];pay.push([q.i,G.score[q.i],CAMP.prize[n]])});const fin=!G.fin&&TOWNS.every(k=>(townOf(G,k)||{}).own);if(fin)G.fin=G.round;(G.news=G.news||[]).push({k:G.map,i:S.i,r:G.round,pay,fin:+fin})}
+function endCity(G,S){G.own={t:S.team,i:S.i};G.bossPin=null;G.announce=0;const pay=[];campRank(G).filter(q=>G.score[q.i]>0||q===S).forEach((q,n)=>{q.gold+=CAMP.prize[n];pay.push([q.i,G.score[q.i],CAMP.prize[n]])});if(G.tale){G.fin=G.round;(G.news=G.news||[]).push({k:G.map,i:S.i,r:G.round,pay,fin:0});return}const fin=!G.fin&&TOWNS.every(k=>(townOf(G,k)||{}).own);if(fin)G.fin=G.round;(G.news=G.news||[]).push({k:G.map,i:S.i,r:G.round,pay,fin:+fin})}
 // ของจากประชาชน (ผู้ออกแบบสั่ง): เจ้าของหยุดที่ทางธรรมดาในเมืองตัวเอง มีโอกาส GIFT เจอประชาชน
 const GIFT=.5;
 const homeOf=q=>q.home??START;
-function newCamp(list,key){const G=newParty('camp',list),first=rnd(G.players.length);Object.assign(G,{v2:1,towns:{},news:[],fin:0,skip:[],first,cur:first,map:null});swapTown(G,key);for(const q of G.players){const home=homeIn(G,q);Object.assign(q,{map:key,home,pos:home,dug:{},dugs:{},turn:0,roll:0,ev:null,want:0,wn:0,guard:0,down:0,it:0,hp:maxHp(q)})}return G}
+function newCamp(list,key,tale){const G=newParty('camp',list),first=rnd(G.players.length);Object.assign(G,{v2:1,...(tale?{tale:1,clue:0,clues:[0,0,0,0]}:{}),towns:{},news:[],fin:0,skip:[],first,cur:first,map:null});swapTown(G,key);for(const q of G.players){const home=homeIn(G,q);Object.assign(q,{map:key,home,pos:home,dug:{},dugs:{},turn:0,roll:0,ev:null,want:0,wn:0,guard:0,down:0,it:0,hp:maxHp(q)})}return G}
 // เซฟก่อน v0.25: ทุกคนอยู่เมืองเดียวกัน · เมืองที่ผ่านแล้วยกให้ทีมที่เคยชนะ
 function oldCamp(G){if(G.v2)return;const k=G.map,over=G.over,now={};if(!G.dark)G.dark=[];if(!G.solo)G.score=[0,0,0,0];G.wins=G.wins||[0,0,0,0];for(const f of TF)now[f]=G[f];now.own=null;const won=[];for(const q of G.players)if(!won.some(w=>w.t===q.team))for(let n=G.wins[q.i]-(over&&G.killer!=null&&q.team===G.players[G.killer].team?1:0);n-->0;)won.push({t:q.team,i:q.i});
  Object.assign(G,{v2:1,towns:{[k]:now},news:[],fin:0,over:null,map:null});TOWNS.slice(0,TOWNS.indexOf(k)).forEach((t,i)=>{swapTown(G,t);G.own=won[i]||{t:G.players[0].team,i:0};G.dark=[]});G.stage=over?'roll':G.stage;swapTown(G,k);if(over){G.own={t:G.players[G.killer||0].team,i:G.killer||0};G.bossPin=null;G.dark=[]}for(const q of G.players){q.map=k;q.dugs={};if(q.home==null)q.home=homeIn(G,q)}}
@@ -71,7 +78,7 @@ const rps=(a,b)=>a===b?0:(b-a+3)%3===1?1:-1;
 function setWant(G,S,n){S.want=n;S.wn=1;S.wb=0;if(isCamp(G)&&!G.hunt)G.hunt={pos:MAP.boss};return{want:n}}
 // ขโมยจากร้านค้า (ผู้ออกแบบสั่ง: เฉพาะอาชีพขโมย) ชนะสุ่มได้ของในร้าน 1 อย่าง
 const canRob=(G,S)=>!!G&&isCamp(G)&&S.cls==='thf'&&!S.want;
-function robShop(G,S,kp,goods,win){S.ev='stole';if(!win)return setWant(G,S,WANT.shop);const k=pick(kp==='s'?['ore',...goods]:['potion',...Object.keys(BREW),...Object.keys(CURSE)]);if(k==='ore')S.ore=(S.ore||0)+1;else if(k==='potion')S.potion++;else if(k in BREW||k in CURSE){S.bag=S.bag||{};S.bag[k]=bagN(S,k)+1}else S.own.push(k);return{got:k}}
+function robShop(G,S,kp,goods,win){S.ev='stole';if(!win)return setWant(G,S,WANT.shop);const k=pick(kp==='fish'?['potion']:kp==='mine'?['ore']:kp==='s'?['ore',...goods]:['potion',...Object.keys(BREW),...Object.keys(CURSE)]);if(k==='ore')S.ore=(S.ore||0)+1;else if(k==='potion')S.potion++;else if(k in BREW||k in CURSE){S.bag=S.bag||{};S.bag[k]=bagN(S,k)+1}else S.own.push(k);return{got:k}}
 // ไดแลนติน: เดินท้ายเทิร์นของคนที่ถูกล่า เริ่มเทิร์นถัดจากที่ติดค่าหัว · วงล้อ 2 วงรวมกัน ทางสั้นที่สุด
 const hunted=(G,S)=>!!(isCamp(G)&&here(G,S)&&G.hunt&&S.want&&!S.wb&&!S.wn);
 function huntStep(G,S){const d=stepsFrom(S.pos),rolls=[spin7(),spin7()],path=[G.hunt.pos];for(let n=rolls[0]+rolls[1];n>0&&path[path.length-1]!==S.pos;n--)path.push(NEAR[path[path.length-1]].reduce((a,b)=>d[b]<d[a]?b:a));G.hunt.pos=path[path.length-1];return{rolls,path,left:d[G.hunt.pos]}}
@@ -88,20 +95,24 @@ function arrive(G){const S=G.players[G.cur],cp=isCamp(G),dk=cp&&G.dark.includes(
  let f=G.fights[S.pos];if(!f&&!near&&cp&&t==='m'&&!dk&&ownsTown(G,S)&&Math.random()<GIFT)return'gift';if(!f&&!dk&&t!=='b'&&near)f=G.fights[S.pos]={pin:S.pos,dark:0,mon:null,dmg:{},in:[]};if(!f&&t==='m'&&!dk&&!G.players.some(q=>q!==S&&here(G,q)&&q.pos===S.pos&&!q.hid&&hostile(G,S.i,q.i))&&!meets())return'clear';if(!f){const z=PINS[S.pos][3],id=t==='b'?MAP.mon:pick(ZONE_MON[z]),mon=newFoe(id,t==='b'?bossLvOf(G):dk?Math.min(MAP.city.max,monLv(S,z,id)+1):monLv(S,z,id),dk?CAMP.darkHp:cp?CAMP.mon:PARTY.monHp);if(t==='b'){mon.max=bossMax(G);mon.hp=G.bossHp;mon.healed=G.healed}f=G.fights[S.pos]={pin:S.pos,dark:+dk,mon,dmg:{},in:[]}}
  const join=q=>{if(!f.in.includes(q.i)){f.in.push(q.i);q.fs=fresh()}};join(S);for(const q of G.players)if(here(G,q)&&q.pos===S.pos&&!q.hid&&hostile(G,S.i,q.i))join(q);return'fight'}
 const quit=(G,f,S)=>{S.buff=null;f.in=f.in.filter(i=>i!==S.i);settle(G,f)};
-// แลก 1 ครั้งกับมอนสเตอร์ · phase atk = ผู้เล่นบุก · หนีสำเร็จ = ออกจากศึก อยู่จุดเดิม
-function strikeMon(G,f,S,phase,i,to){const b=f.mon,h=b.hp,r=trade(S,b,phase,i,to);if(r.poi)b.fs.by=S.i;if(b.hp<h){const w=phase==='def'&&r.tick&&b.fs.by!=null?b.fs.by:S.i;f.dmg[w]=(f.dmg[w]||0)+h-b.hp}const hl=MON[b.id].heal;if(hl&&isCamp(G)&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=G.healed=1;b.hp+=r.wake=Math.round(b.max*hl)}if(MON[b.id].boss)G.bossHp=b.hp;if(r.fled)quit(G,f,S);return r}
+// แลก 1 ครั้งกับมอนสเตอร์ · phase atk = ผู้เล่นบุก · กดยอมแพ้ (r.gave) แล้วผู้เรียกต้องเรียก surrender ต่อ
+function strikeMon(G,f,S,phase,i,to){const b=f.mon,h=b.hp,r=trade(S,b,phase,i,to);if(r.poi)b.fs.by=S.i;if(b.hp<h){const w=phase==='def'&&r.tick&&b.fs.by!=null?b.fs.by:S.i;f.dmg[w]=(f.dmg[w]||0)+h-b.hp}const hl=MON[b.id].heal;if(hl&&isCamp(G)&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=G.healed=1;b.hp+=r.wake=Math.round(b.max*hl)}if(MON[b.id].boss)G.bossHp=b.hp;return r}
 // ผู้เล่น A บุก D · ดวลแรงกว่าปกติจะได้ไม่ยืด
-function strikePlayer(G,A,x,D,y,to=A){const f=myFight(G,D),r=resolve(fighter(A),fighter(D),x,y),k=PARTY.duel;r.dmg=Math.round(r.dmg*k);r.back=Math.round(r.back*k);r.heal*=k;D.hp=Math.max(0,D.hp-r.dmg);A.hp=Math.max(0,A.hp-r.back);if(!r.fled)A.edge=0;r.rise=rise(D)||rise(A);if(A.hp){r.cost=bleed(A,r.cost);r.tick=bleed(A,(r.tick||0)*k);if(r.heal||r.mend){healOf(r,to);if(to!==A)r.toN=to.name}}if(r.fled&&f)quit(G,f,D);return r}
+function strikePlayer(G,A,x,D,y,to=A){const f=myFight(G,D),r=resolve(fighter(A),fighter(D),x,y),k=PARTY.duel;r.dmg=Math.round(r.dmg*k);r.back=Math.round(r.back*k);r.heal*=k;D.hp=Math.max(0,D.hp-r.dmg);A.hp=Math.max(0,A.hp-r.back);if(!r.gave)A.edge=0;r.rise=rise(D)||rise(A);if(A.hp){r.cost=bleed(A,r.cost);r.tick=bleed(A,(r.tick||0)*k);if(r.heal||r.mend){healOf(r,to);if(to!==A)r.toN=to.name}}return r}
 const goesFirst=(S,o)=>fighter(S).sp>=o.sp;
-const settle=(G,f)=>{if(!f.mon&&!f.in.some(i=>rivals(G,f,i).length)||!f.in.length){for(const i of f.in)G.players[i].buff=null;delete G.fights[f.pin]}};
-// ศึกกับมอนสเตอร์ต้องกดหนีให้พ้นก่อน แต่ศึกระหว่างผู้เล่นเดินหนีได้ในตาของตัวเอง
+const settle=(G,f)=>{if(!f.mon&&!f.in.some(i=>rivals(G,f,i).length)||!f.in.length&&!f.keep){for(const i of f.in)G.players[i].buff=null;delete G.fights[f.pin]}};
+// ศึกกับมอนสเตอร์ต้องกดยอมแพ้ก่อน แต่ศึกระหว่างผู้เล่นเดินหนีได้ในตาของตัวเอง
+// D ยอมแพ้ให้ W (null = มอนสเตอร์ ซึ่งยังเฝ้าหมุดเดิมด้วยเลือดเท่าที่เหลือ) · คืนของที่เสีย
+function surrender(G,D,W,kind){const f=myFight(G,D),o=giveUp(D,W,kind);if(f){if(f.mon)f.keep=1;quit(G,f,D)}stepBack(D);return o}
+// บอทผู้ชนะเลือกของที่น่าจะมีค่ากว่า
+const botTake=D=>giveKinds(D).includes('gold')&&(giveGold(D)>=20||!giveItems(D).length)?'gold':'item';
 function leaveDuel(G,S){const f=myFight(G,S);if(f&&!f.mon)quit(G,f,S)}
 const roundsLeft=G=>isCamp(G)?99:PARTY.rounds-G.round;
 const botDuels=(G,S)=>{const t=rivals(G,myFight(G,S),S.i).map(i=>G.players[i]).sort((a,b)=>a.hp-b.hp)[0];return S.hp>=t.hp*.95&&roundsLeft(G)>1||t.hp<S.hp&&t.hp<maxHp(t)*.3};
 // มอนสเตอร์ตาย: คะแนนและเหรียญแบ่งตามดาเมจ ประสบการณ์ได้เต็มทุกคนที่ช่วยตี ของตกเป็นของคนปิดฉาก
-function monDown(G,f,S){const id=f.mon.id,m=MON[id],tot=Object.values(f.dmg).reduce((a,b)=>a+b,0)||1,gold=m.gold[0]+rnd(m.gold[1]-m.gold[0]+1),cp=isCamp(G),dk=f.dark&&cp,pts=cp?m.boss?CAMP.pts[1]:dk?CAMP.pts[0]:0:m.boss?PARTY.ptsBoss:MON_PTS[id],out=[];
- for(const k in f.dmg){const q=G.players[k],s=f.dmg[k]/tot,e={i:+k,pts:Math.round(pts*s),gold:Math.round(gold*s*lootX(q)*(q===S&&S.fs.loot?2:1)),xp:Math.round(monXp(f.mon)*(isCamp(G)?CAMP.xp:PARTY.monXp))};addPts(q,e.pts);if(cp)G.score[q.i]+=e.pts;q.gold+=e.gold;e.lv=gainXp(q,e.xp);out.push(e)}
- S.kills++;const box=prize(S,m.boss?'boss':dk?'dark':''),item=box.item||null;if(item)S.own.push(item);for(const i of f.in){G.players[i].buff=null;G.players[i].fs=fresh()}f.mon=null;settle(G,f);if(dk){G.dark=G.dark.filter(p=>p!==f.pin);if(!G.dark.length)openCastle(G)}if(m.boss){if(cp)endCity(G,S);else G.over='boss'}return{id,box,dark:dk,out,item}}
+function monDown(G,f,S){const id=f.mon.id,m=MON[id],tot=Object.values(f.dmg).reduce((a,b)=>a+b,0)||1,gold=m.gold[0]+rnd(m.gold[1]-m.gold[0]+1),cp=isCamp(G),dk=f.dark&&cp,pts=cp?m.boss?CAMP.pts[1]:dk?CAMP.pts[0]:0:m.boss?PARTY.ptsBoss:MON_PTS[id],out=[],x3=q=>G.tale&&dk&&q===S?CLUEX:1;
+ for(const k in f.dmg){const q=G.players[k],s=f.dmg[k]/tot,e={i:+k,pts:Math.round(pts*s),gold:Math.round(gold*s*lootX(q)*(q===S&&S.fs.loot?2:1)*x3(q)),xp:Math.round(monXp(f.mon)*(isCamp(G)?CAMP.xp:PARTY.monXp)*x3(q))};addPts(q,e.pts);if(cp)G.score[q.i]+=e.pts;q.gold+=e.gold;e.lv=gainXp(q,e.xp);out.push(e)}
+ S.kills++;const box=prize(S,m.boss?'boss':dk?'dark':''),item=box.item||null;if(item)S.own.push(item);for(const i of f.in){G.players[i].buff=null;G.players[i].fs=fresh()}f.mon=null;settle(G,f);if(dk){G.dark=G.dark.filter(p=>p!==f.pin);if(G.tale){G.clue++;G.clues[S.i]++;if(G.clue<CLUES)seedClue(G);else openCastle(G)}else if(!G.dark.length)openCastle(G)}if(m.boss){if(cp)endCity(G,S);else G.over='boss'}return{id,box,dark:dk,out,item}}
 // ชนะผู้เล่นได้ประสบการณ์ (ผู้ออกแบบสั่ง) เท่าล้มมอนสเตอร์เลเวลเดียวกับคนแพ้ · PVPXP ค่าชั่วคราว
 const PVPXP=16,pvpXp=(G,D)=>Math.round(PVPXP*(1+.1*(D.lv-1))/MEET*(isCamp(G)?CAMP.xp:PARTY.monXp));
 function playerDown(G,D,by){const f=G.fights[D.pos];let gold=0,bounty=0,xp=0,up=0;D.deaths++;D.buff=null;D.edge=0;cleanse(D);if(D.want){if(by)by.gold+=bounty=WANT.pay;D.want=D.wb=0}if(!isCamp(G))addPts(D,-PARTY.ptsDown);if(by){gold=Math.floor(D.gold*PARTY.steal*(by.fs.loot?2:1));D.gold-=gold;by.gold+=gold;by.kills++;addPts(by,PARTY.ptsPvp);up=gainXp(by,xp=pvpXp(G,D))}
@@ -112,7 +123,7 @@ const ranking=G=>[...G.players].sort((a,b)=>score(b)-score(a));
 const teamScore=(G,t)=>G.players.filter(p=>p.team===t).reduce((s,p)=>s+score(p),0);
 // ---- บอท ----
 // เมืองนี้มีเจ้าของแล้ว: ไปเมืองที่ยังไม่มีใครครอง (เมืองก่อนหน้าหรือเมืองถัดไปที่เลเวลถึง) · คืนหมุดทางออก หรือ null = อยู่ต่อ
-function botExit(G,S){if(!G.own)return null;const free=k=>!(townOf(G,k)||{}).own,ix=TOWNS.indexOf(G.map);if(TOWNS.slice(ix+1).some(free)&&canEnter(S,TOWNS[ix+1]))return MAP.gate;if(TOWNS.slice(0,ix).some(free))return MAP.start;return null}
+function botExit(G,S){if(G.tale)return G.map===taleMap?null:MAP.start;if(!G.own)return null;const free=k=>!(townOf(G,k)||{}).own,ix=TOWNS.indexOf(G.map);if(TOWNS.slice(ix+1).some(free)&&canEnter(S,TOWNS[ix+1]))return MAP.gate;if(TOWNS.slice(0,ix).some(free))return MAP.start;return null}
 // คนมีเมืองว่างให้ไปแล้วจึงข้าม
 const isCampMap=()=>!!MAP.d3;
 const botGo=(G,S)=>botExit(G,S)===S.pos;
@@ -121,19 +132,20 @@ function botPlan(G,S,n){const paths=Object.values(reach(S.pos,n));(function go(p
   if(cp&&(t==='g'||t==='s'&&prevTown(G.map)))v+=e===XP?12:-9;if(cp&&G.dark.includes(e))v+=low?-6:7;if(t==='b')v+=strong||left<3?8:-30;if(t==='d')v+=canDig(S,e)?(e===MAP.secret?5:3.5):-3;if(HD)v+=Math.min(HD[e],18)*.9;if(t==='h')v+=S.want?-3:low?6:S.gold>=20?2.5:0;if(f)v+=low?-5:f.in.some(i=>hostile(G,S.i,i))?(G.mode==='ffa'?.5:2):3;else if(t==='m'&&low)v-=2;if(huntPin(G,S,e))v+=low?-3:7;return v};
  return paths.map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0])[0][1]}
 const GEARS=['wpn','shd'];
-function botShop(S){const got=[],kp=keeperOf(S.pos);if(kp!=='s'&&S.hp<maxHp(S)*.6&&S.gold>=15){S.gold-=15;S.hp=maxHp(S);got.push('พักฟื้นเลือดเต็ม')}if(kp!=='oscar')for(let k=0;k<3;k++){const i=rollItem(S,'',kp&&GEARS);if(i&&buyItem(S,i))got.push('ซื้อ '+ITEMS[i].n)}if(kp!=='s'&&S.gold>=30&&S.potion<2){S.gold-=12;S.potion++;got.push('ซื้อยา')}botPrep(S);if(kp!=='oscar')for(const i of spare(S))if(sellItem(S,i))got.push('ขาย '+ITEMS[i].n);
+function botShop(S){const got=[],kp=keeperOf(S.pos);if(kp!=='s'&&kp!=='mine'&&S.hp<maxHp(S)*.6&&S.gold>=15){S.gold-=15;S.hp=maxHp(S);got.push('พักฟื้นเลือดเต็ม')}if(kp!=='oscar')for(let k=0;k<3;k++){const i=['fish','mine'].includes(kp)?null:rollItem(S,'',kp&&GEARS);if(i&&buyItem(S,i))got.push('ซื้อ '+ITEMS[i].n)}if((!kp||kp==='oscar')&&S.gold>=30&&S.potion<2){S.gold-=12;S.potion++;got.push('ซื้อยา')}botPrep(S);if(!kp||kp==='s')for(const i of spare(S))if(sellItem(S,i))got.push('ขาย '+ITEMS[i].n);
  if(kp==='oscar'&&isCampMap()&&S.gold>=60&&Object.keys(CURSE).every(k=>!bagN(S,k))){const k=pick(Object.keys(CURSE));S.gold-=CURSE[k].price;S.bag=S.bag||{};S.bag[k]=1;got.push('ซื้อ'+CURSE[k].n)}
  if(kp==='oscar')for(const k of['run',S.cls==='thf'?'sp':'at'])if(S.gold>=BREW[k].price+25&&!brewOn(S,k)&&!bagN(S,k)&&buyBrew(S,k)){useBrew(S,k);got.push('ซื้อ'+BREW[k].n)};
  if(kp==='s'){for(const i of[S.showA,S.showD])while(canForge(S,i)){const c=plusOf(S,i)+1;while((S.ore||0)<c&&buyOre(S));if(!forge(S,i))break;got.push(`ตี${ITEMS[i].n} +${c}`)}}return got}
-const botHand=(S,b,phase,o)=>{const at=phase==='atk';if(b&&Math.random()<.75)return botVsMon(S,b,phase);const me=fighter(S),foe=b?foeFighter(b):fighter(o),m=at?mixed(me,foe):mixed(foe,me);return roulette(m[at?0:1])};
+// บอทเลือดใกล้หมดอาจยอมแพ้ (ไม่ยอมแพ้บอส)
+const botHand=(S,b,phase,o)=>{const at=phase==='atk';if(!at&&S.hp<maxHp(S)*.2&&!(b&&MON[b.id].boss)&&Math.random()<.15)return 3;if(b&&Math.random()<.75)return botVsMon(S,b,phase);const me=fighter(S),foe=b?foeFighter(b):fighter(o),m=at?mixed(me,foe):mixed(foe,me);return roulette(m[at?0:1])};
 // ---- ตาของบอทที่ไม่มีใครดูอยู่: คิดทั้งตาในครั้งเดียว ไม่แตะหน้าจอ · คืนข้อความสรุป ----
-const stockOf=(S,kp)=>{const a=[];if(kp!=='oscar')for(let n=0;n<40&&a.length<3;n++){const i=rollItem(S,'',kp&&GEARS);if(i&&!a.includes(i))a.push(i)}return a};
-function autoFight(G,S,f){const n=S.name;if(f.mon){const b=f.mon,m=MON[b.id];for(const ph of goesFirst(S,foeFighter(b))?['atk','def']:['def','atk']){if(ph==='atk'&&resting(S))continue;const x=botHand(S,b,ph),r=strikeMon(G,f,S,ph,x,ph==='atk'?botHeal(G,S,x):S);if(r.fled)return n+' หนี'+m.n+'พ้นแล้ว';if(b.hp<=0){const lv=S.lv,dk=monDown(G,f,S).dark,up=S.lv>lv;for(const q of G.players)if(q.bot)botPrep(q);return`${n} ${dk?'เคลียร์จุดปีศาจ':`ล้ม${m.n}ได้`}${up?' เลเวล '+S.lv:''}`}if(S.hp<=0){playerDown(G,S);return`${n} แพ้${m.n} กลับจุดเริ่มต้น`}}return`${n} กำลังสู้กับ${m.n} เลือดเหลือ ${b.hp}`}
- const q=rivals(G,f,S.i).map(i=>G.players[i]).sort((a,b)=>a.hp-b.hp)[0];for(const[A,D]of goesFirst(S,fighter(q))?[[S,q],[q,S]]:[[q,S],[S,q]]){if(resting(A))continue;const x=botHand(A,null,'atk',D),r=strikePlayer(G,A,x,D,botHand(D,null,'def',A),botHeal(G,A,x));if(r.fled)return D.name+' หนีพ้นแล้ว';for(const[l,w]of[[D,A],[A,D]])if(l.hp<=0){const{bounty:bn,xp}=playerDown(G,l,w);return`${w.name} ชนะ ${l.name}! ประสบการณ์ +${xp}${bn?` ได้ค่าหัว ${bn} เหรียญ`:''}`}}return`${n} ดวลกับ ${q.name} ยังไม่มีใครล้ม`}
+const stockOf=(S,kp)=>{const a=[];if(!kp||kp==='s')for(let n=0;n<40&&a.length<3;n++){const i=rollItem(S,'',kp&&GEARS);if(i&&!a.includes(i))a.push(i)}return a};
+function autoFight(G,S,f){const n=S.name;if(f.mon){const b=f.mon,m=MON[b.id];for(const ph of goesFirst(S,foeFighter(b))?['atk','def']:['def','atk']){if(ph==='atk'&&resting(S))continue;const x=botHand(S,b,ph),r=strikeMon(G,f,S,ph,x,ph==='atk'?botHeal(G,S,x):S);if(r.gave){const o=giveSay(surrender(G,S,null));return`${n} ยอมแพ้${m.n}${o?' เสีย'+o:''}`}if(b.hp<=0){const lv=S.lv,dk=monDown(G,f,S).dark,up=S.lv>lv;for(const q of G.players)if(q.bot)botPrep(q);return`${n} ${dk?G.tale?'พบเบาะแส':'เคลียร์จุดปีศาจ':`ล้ม${m.n}ได้`}${up?' เลเวล '+S.lv:''}`}if(S.hp<=0){playerDown(G,S);return`${n} แพ้${m.n} กลับจุดเริ่มต้น`}}return`${n} กำลังสู้กับ${m.n} เลือดเหลือ ${b.hp}`}
+ const q=rivals(G,f,S.i).map(i=>G.players[i]).sort((a,b)=>a.hp-b.hp)[0];for(const[A,D]of goesFirst(S,fighter(q))?[[S,q],[q,S]]:[[q,S],[S,q]]){if(resting(A))continue;const x=botHand(A,null,'atk',D),r=strikePlayer(G,A,x,D,botHand(D,null,'def',A),botHeal(G,A,x));if(r.gave){const o=giveSay(surrender(G,D,A,botTake(D)));return`${D.name} ยอมแพ้ ${A.name}${o?' เสีย'+o:''}`}for(const[l,w]of[[D,A],[A,D]])if(l.hp<=0){const{bounty:bn,xp}=playerDown(G,l,w);return`${w.name} ชนะ ${l.name}! ประสบการณ์ +${xp}${bn?` ได้ค่าหัว ${bn} เหรียญ`:''}`}}return`${n} ดวลกับ ${q.name} ยังไม่มีใครล้ม`}
 const giftSay=(S,o)=>`${S.name} ได้${o.item?ITEMS[o.item].n:o.gold?o.gold+' เหรียญ':o.ore?'แร่':'ยาฟื้นเลือด'}จากประชาชน`;
 function autoTurn(G){const S=G.players[G.cur],n=S.name;let say='',pre='',f;botPrep(S);f=myFight(G,S);if(f&&!f.mon&&!botDuels(G,S)){leaveDuel(G,S);f=null}
  const u=botUse(G,S);if(u){payUse(S,u.x);if(isSteal(u.k)){let w=0;while(!w)w=rps(rnd(3),rnd(3));const o=u.o.q.ward&&blocked(S,u.o.q,'การขโมย')?{got:[]}:grab(G,S,u.o.q,u.k,w>0);pre=o.want?`ขโมยพลาด ติดค่าหัว ${o.want} เทิร์น`:o.got.length?`ขโมย${o.got.map(grabN).join(' และ ')}จาก ${u.o.q.name}`:`เกราะของ ${u.o.q.name} กันไว้ได้`}else pre=`ใช้${USES[u.k].n} ${cast(G,S,u.k,u.o)}`;f=myFight(G,S)}pre=[pre,botCurse(G,S)].filter(Boolean).join(' · ');
- const go=()=>{if(f)return autoFight(G,S,f);if(S.slp)return n+' '+S.slk+' เดินไม่ได้';const sp=spinStep(S),k=sp[2];if(!k){restZero(S);return n+' พักฟื้น'}const pa=botPlan(G,S,k);S.turn++;for(const p of pa.slice(1)){S.pos=p;if(springTrap(G,S)==='stop')break}
+ const go=()=>{if(f)return autoFight(G,S,f);if(S.slp)return n+' '+S.slk+' เดินไม่ได้';const sp=spinStep(S),k=sp[2];if(!k){restZero(S);return n+' พักฟื้น'}const pa=botPlan(G,S,k);S.turn++;for(const p of pa.slice(1)){S.back=S.pos;S.pos=p;if(springTrap(G,S)==='stop')break}
   const a=arrive(G);if(a==='gate'||a==='back'){const to=exitTo(G,S.pos);return botGo(G,S)&&travelTo(G,S,to)?`${n} เดินทางไป${cityN(to)}`:n+' แวะทางออกเมือง'}
   if(a==='fight')return autoFight(G,S,myFight(G,S));if(a==='gift'){const o=prize(S,'gift');if(o.item)S.own.push(o.item);return giftSay(S,o)}if(a==='dig'){const o=dig(S);if(o.item)S.own.push(o.item);return n+' ขุดของ'}
   if(a==='shop'){const kp=keeperOf(S.pos);if(botRob(G,S)){const o=robShop(G,S,kp,stockOf(S,kp),rnd(2)>0);return o.want?`${n} ขโมยของพลาด ติดค่าหัว ${o.want} เทิร์น`:n+' ขโมยของจากร้านได้'}botShop(S);return n+' แวะร้านค้า'}return n+' เดินต่อ'};

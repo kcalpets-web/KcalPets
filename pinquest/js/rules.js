@@ -53,7 +53,7 @@ const foeFighter=b=>cursed({...monStat(b.id,b.lv),hp:b.hp,max:b.max,fs:b.fs},b.f
 function monLv(S,zone,id){if(MON[id].boss)return MAP.city?MAP.city.bl:MON[id].lv;const[a,b]=MAP.city?[MAP.city.min,MAP.city.max]:ZONE_LV[zone];return Math.max(a,Math.min(b,S.lv-rnd(2)))}
 const newFoe=(id,lv,hpX=1)=>{const h=Math.round(monStat(id,lv).hp*hpX);return{id,lv,hp:h,max:h,last:{atk:[],def:[]},fs:fresh()}};
 function startFight(S,id,zone){const b={...newFoe(id,monLv(S,zone,id)),round:1};S.fs=fresh();b.phase=fighter(S).sp>=foeFighter(b).sp?'atk':'def';return b}
-// ---- ปะทะ 1 ครั้ง · x = ปุ่มบุก (0 ปกติ 1 เวท 2 คริ 3 4 5 สกิล) · y = ปุ่มรับ (0 ปกติ 1 เวท 2 สวนกลับ 3 หนีไม่พ้น) ----
+// ---- ปะทะ 1 ครั้ง · x = ปุ่มบุก (0 ปกติ 1 เวท 2 คริ 3 4 5 สกิล) · y = ปุ่มรับ (0 ปกติ 1 เวท 2 สวนกลับ 3 ยอมแพ้) ----
 const critOf=(a,d)=>Math.max(.3,Math.min(.8,.4+.6*(a.sp-d.sp)/(a.sp+d.sp)));
 const force=(a,d,k)=>{const A=k==='m'?a.mg:a.at+Math.max(0,a.sp-10)/2,D=k==='m'?(d.df+d.mg)/2:d.df;return RULE.k*(A*A/(A+D))**RULE.pow};
 // am = AT รวม MG ครึ่งหนึ่ง · ma = MG รวม AT ครึ่งหนึ่ง
@@ -61,14 +61,12 @@ const forceS=(a,d,k,s)=>force(s.am&&k==='p'?{...a,at:a.at+a.mg*.5}:(s.ma||s.am)&
 const kindOf=(a,x,d)=>{if(x<3)return x===1?'m':'p';const s=a.sks[x-3];return s.k==='b'?forceS(a,d,'m',s)>forceS(a,d,'p',s)?'m':'p':s.k};
 // ค่าเฉลี่ยที่คาดไว้ (บอทและปุ่มใช้ดู) ก่อนสุ่มคริและความแกว่ง
 function blow(a,d0,x,y){const d=a.edge?{...d0,df:d0.df*.5}:d0,s=skAt(a,x)||{},k=kindOf(a,x,d),f=forceS(a,d,k,s),c=critOf(a,d);if(y===2&&x===0)return{k,dmg:0,back:f,heal:0,c};
- const ok=q=>y===0&&q==='p'||y===1&&q==='m',gd=q=>ok(q)?(s.pierce||a.edge?.8:RULE.ok):y===3?RULE.fleeLow:RULE.bad,right=!s.duo&&ok(k),fg=s.duo?(forceS(a,d,'p',s)*gd('p')+forceS(a,d,'m',s)*gd('m'))/2:f*gd(k),
+ const ok=q=>y===0&&q==='p'||y===1&&q==='m',gd=q=>ok(q)?(s.pierce||a.edge?.8:RULE.ok):RULE.bad,right=!s.duo&&ok(k),fg=s.duo?(forceS(a,d,'p',s)*gd('p')+forceS(a,d,'m',s)*gd('m'))/2:f*gd(k),
   mu=x===2?c*RULE.crit:x===0?RULE.basic:(s.m||1)*(s.crit?1+c*.5:1)*(s.exec&&d.hp<d.max*s.exec?2:1)*(s.rich?1+Math.min(a.gold||0,300)/600:1)*(s.prey&&d.want?1.5:1),dmg=fg*mu*(d.fs&&d.fs.shield?.5:1);
  return{k,right,dmg,back:0,heal:dmg*(s.heal||0),c,f}}
-const fleeBonus=(a,d)=>a.sp>=d.sp*2?3:a.sp>=d.sp*1.5?2:a.sp>d.sp?1:0;
 // a, d ต้องมี fs อ้างถึงของจริง เพราะปะทะแล้วสถานะเปลี่ยน
-function resolve(a,d,x,y){const r={x,y,dmg:0,back:0,heal:0,crit:0,miss:0};if(x>2&&(!skAt(a,x)||skWait(a.fs,x)))x=r.x=0;
+function resolve(a,d,x,y){const r={x,y,dmg:0,back:0,heal:0,crit:0,miss:0};if(y===3){r.gave=1;return r}if(x>2&&(!skAt(a,x)||skWait(a.fs,x)))x=r.x=0;
  tickCd(a.fs);if(x>2)a.fs[CDK[x-3]]=skAt(a,x).once?99:skAt(a,x).cd||RULE.cd;
- if(y===3){r.dice=[1+rnd(6),1+rnd(6)];r.plus=[fleeBonus(d,a),fleeBonus(a,d)];r.fled=r.dice[0]+r.plus[0]>r.dice[1]+r.plus[1];if(r.fled)return r}
  const e=blow(a,d,x,y),w=.9+Math.random()*.2,s=skAt(a,x)||{};let m=1;if(x===2){r.crit=+(Math.random()<e.c);r.miss=+!r.crit;m=r.crit/e.c}else if(s.crit){r.crit=+(Math.random()<e.c);m=(r.crit?1.5:1)/(1+e.c*.5)}
  r.kind=e.k;r.right=e.right;if(e.back){r.back=Math.max(1,Math.round(e.back*w));r.counter=1}else if(!r.miss)r.dmg=Math.max(1,Math.round(e.dmg*m*w));
  if(d.fs.shield&&r.dmg){r.shielded=1;d.fs.shield--}
@@ -88,9 +86,19 @@ const remember=(b,phase,i)=>b.last[phase]=[Math.min(3,i),...b.last[phase]].slice
 const canAct=(S,phase,i,boss)=>phase==='atk'?i<3||i-3<skillsOf(S).length&&!skWait(S.fs,i):i!==3||!boss;
 // ผู้เล่น S แลก 1 ครั้งกับมอนสเตอร์ b · คืนผล และหักเลือดให้แล้ว
 function trade(S,b,phase,i,to=S){const me=fighter(S),foe=foeFighter(b),at=phase==='atk',f=foeAct(b,phase,me.sks[0]),r=at?resolve(me,foe,i,f):resolve(foe,me,f,i);
- const dS=at?r.back:r.dmg,dB=at?r.dmg:r.back;S.hp=Math.max(0,S.hp-dS);b.hp=Math.max(0,b.hp-dB);if(at&&!r.fled)S.edge=0;if(b.hp)r.rise=rise(S);if(at){if(S.hp){r.cost=bleed(S,r.cost);r.tick=bleed(S,r.tick);if(r.heal||r.mend){healOf(r,to);if(to!==S)r.toN=to.name}}}else if(b.hp)r.tick=bleed(b,r.tick)
+ const dS=at?r.back:r.dmg,dB=at?r.dmg:r.back;S.hp=Math.max(0,S.hp-dS);b.hp=Math.max(0,b.hp-dB);if(at&&!r.gave)S.edge=0;if(b.hp)r.rise=rise(S);if(at){if(S.hp){r.cost=bleed(S,r.cost);r.tick=bleed(S,r.tick);if(r.heal||r.mend){healOf(r,to);if(to!==S)r.toN=to.name}}}else if(b.hp)r.tick=bleed(b,r.tick)
  remember(b,phase,i);return{...r,phase,me:at?r.x:r.y,foe:at?r.y:r.x,dS,dB}}
-function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.fled){S.bt=S.ev=S.buff=null;return r}b.phase=p==='atk'?'def':'atk';if(b.phase==='atk'&&resting(S)){b.phase='def';r.rested=1}b.round++;const h=MON[b.id].heal;if(h&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=1;b.hp+=r.wake=Math.round(b.max*h)}return r}
+function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.gave){S.bt=S.ev=S.buff=null;r.lost=giveUp(S,null);stepBack(S);return r}b.phase=p==='atk'?'def':'atk';if(b.phase==='atk'&&resting(S)){b.phase='def';r.rested=1}b.round++;const h=MON[b.id].heal;if(h&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=1;b.hp+=r.wake=Math.round(b.max*h)}return r}
+// ---- ยอมแพ้ (ผู้ออกแบบสั่ง v0.27): จบศึกทันที ผู้ชนะเลือก "ประเภท" (เงิน/ไอเทม) เท่าที่คนแพ้มี ชิ้นไหนสุ่มให้ ----
+// ของที่สวมอยู่และของเริ่มต้นไม่โดน · แพ้มอนสเตอร์ = สุ่มประเภทเอง ของหายไป · คนแพ้ถอยกลับหมุดที่เพิ่งเดินมา เลือดเท่าเดิม
+const GIVE={cut:.3};
+const giveItems=D=>[...spare(D).map(i=>['gear',i]),...Array(D.potion).fill(['potion']),...Array(D.ore||0).fill(['ore']),...Object.keys(D.bag||{}).flatMap(k=>Array(D.bag[k]).fill(['bag',k]))];
+const giveKinds=D=>[...(D.gold>0?['gold']:[]),...(giveItems(D).length?['item']:[])],giveGold=D=>Math.ceil(D.gold*GIVE.cut);
+function giveUp(D,W,kind){const ks=giveKinds(D);if(!ks.length)return{};if(!ks.includes(kind))kind=pick(ks);if(kind==='gold'){const g=giveGold(D);D.gold-=g;if(W)W.gold+=g;return{gold:g}}
+ const[t,k]=pick(giveItems(D));if(t==='potion'){D.potion--;if(W)W.potion++;return{potion:1}}if(t==='ore'){D.ore--;if(W)W.ore=(W.ore||0)+1;return{ore:1}}
+ if(t==='bag'){D.bag[k]--;if(W){W.bag=W.bag||{};W.bag[k]=bagN(W,k)+1}return{bag:k}}D.own.splice(D.own.lastIndexOf(k),1);if(W)W.own.push(k);return{item:k}}
+const giveSay=o=>o.gold?`เงิน ${o.gold} เหรียญ`:o.item?ITEMS[o.item].n:o.potion?'ยาฟื้นเลือด 1 ขวด':o.ore?'แร่ 1 ก้อน':o.bag?(BREW[o.bag]||CURSE[o.bag]).n:'';
+const stepBack=S=>{if(S.back!=null&&NEAR[S.pos].includes(S.back))S.pos=S.back;S.back=null};
 // ---- หลังศึก ----
 function rollItem(S,b,ks){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&(!ks||ks.includes(ITEMS[i].kind))&&fits(S,i)&&!S.own.includes(i));return pool.length?pick(pool):null}
 const lootX=S=>(pathOf(S)||{}).loot||1;
@@ -158,5 +166,6 @@ const migrate=S=>{if(!S||S.v!==3)return null;if(typeof S.path==='number')S.path=
  return S};
 
 // ---- เจ้าของร้าน (ตัวละครจากหนังสือ ส.39–40): เมือง 3D สลับกันทีละร้าน · ออสก้า ปรุงยา · เอส ช่างตีเหล็ก · แผนที่เก่าเป็นร้านรวม ----
-const KEEPER={oscar:{n:'ออสก้า',d:'ผู้ช่ำชองศาสตร์แห่งการปรุงยาแห่งเวทมนตร์'},s:{n:'เอส',d:'ช่างตีเหล็ก'}};
-const keeperOf=p=>MAP.d3?['oscar','s'][PINS.slice(0,p).filter(q=>q[2]==='h').length%2]:null;
+const KEEPER={oscar:{n:'ออสก้า',d:'ผู้ช่ำชองศาสตร์แห่งการปรุงยาแห่งเวทมนตร์'},s:{n:'เอส',d:'ช่างตีเหล็ก'},fish:{n:'ร้านปลา',d:'ปลาสดจากท่าเรือนาคาคูคู',shop:1},mine:{n:'ร้านแร่',d:'แร่จากภูเขาทูได',shop:1}};
+const shopN=kp=>(KEEPER[kp].shop?'':'ร้านของ')+KEEPER[kp].n;
+const keeperOf=p=>MAP.d3?MK==='bor3'?PINS[p][3]===13?'mine':'fish':['oscar','s'][PINS.slice(0,p).filter(q=>q[2]==='h').length%2]:null;
