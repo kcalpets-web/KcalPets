@@ -1,5 +1,5 @@
 // ข้อมูลเกมทั้งหมด: แก้ตัวเลขที่นี่ แล้วรัน node tools/sim.js และ tools/sim-duel.js เพื่อดูสมดุล
-const VER='0.28.3';
+const VER='0.29.0';
 // หมุดธรรมดา: โอกาสเจอมอนสเตอร์เมื่อหยุดที่หมุด (0–1)
 const MEET=1;
 const RAR={c:{n:'ธรรมดา',col:'#7b8194',price:20},r:{n:'หายาก',col:'#1f6fd6',price:45},l:{n:'ตำนาน',col:'#c27c00',price:90}};
@@ -17,7 +17,7 @@ const STARTS=['war','mag','thf'];
 const CLASSES={
  war:{n:'นักรบ',col:0,wpn:'sword',off:['shield','ward'],start2:'shield1',start:'sword1',d:'ตีหนัก อึด',bon:{hp:1,at:1,df:1},build:{hp:2,at:5,df:3},sk:{n:'ฟันสุดแรง',k:'p',m:2.6,d:'ดาเมจกายภาพหนัก'},path:['kni','spe','ass','cle']},
  pri:{n:'นักบวช',col:10,wpn:'staff',off:['tome'],start2:'tome1',start:'staff1',d:'ดูดเลือดศัตรูมาฟื้นตัวเอง ยืนระยะ',bon:{hp:1,df:1,mg:1},build:{hp:3,df:3,mg:4},sk:{n:'แสงศักดิ์สิทธิ์',k:'m',m:1.8,heal:.4,d:'ลดเลือดศัตรู แล้วฟื้นเลือด 40% ของดาเมจ'},path:['cle']},
- thf:{n:'ขโมย',col:3,wpn:'dagger',off:['belt'],start2:'belt1',start:'dagger1',d:'บุกก่อน คริบ่อย',bon:{at:1,sp:2},build:{hp:2,at:4,df:1,sp:3},sk:{n:'แทงจุดอ่อน',k:'p',m:1.5,pierce:1,d:'ดาเมจกายภาพ ทะลุการป้องกันบางส่วน'},path:['tre','ass','alc','cle']},
+ thf:{n:'ขโมย',col:3,wpn:'dagger',off:['belt'],start2:'belt1',start:'dagger1',d:'เร็ว คริบ่อย',bon:{at:1,sp:2},build:{hp:2,at:4,df:1,sp:3},sk:{n:'แทงจุดอ่อน',k:'p',m:1.5,pierce:1,d:'ดาเมจกายภาพ ทะลุการป้องกันบางส่วน'},path:['tre','ass','alc','cle']},
  mag:{n:'นักเวทย์',col:6,wpn:'staff',off:['orb'],start2:'orb1',start:'staff1',d:'เวทแรง ตัวบาง',bon:{mg:2,sp:1},build:{hp:3,df:2,mg:5},sk:{n:'ระเบิดเวท',k:'m',m:1.4,d:'ดาเมจเวทหนัก'},path:['wiz','spe','alc','cle']},
 };
 // ---- ขั้น 2 (เลเวล 10) และขั้น 3 (เลเวล 25) · สเปก docs/CLASSES.md ผู้ออกแบบอนุมัติ ----
