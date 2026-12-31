@@ -2,7 +2,7 @@
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 W,OUTF,SPP=sys.argv[1],sys.argv[2],int(sys.argv[3]);WD=int(sys.argv[4]) if len(sys.argv)>4 else 600
-pal();S_=(-1,1)
+pal();S_=(-1,1);RAFT='RAFT' in os.environ
 def arm(sh,el,ha,m,r=(.062,.052,.038)):sculpt(lambda P:U(.03,seg(P,sh,el,r[0],r[1]),seg(P,el,ha,r[1],r[2])),np.minimum(np.minimum(sh,el),ha)-.1,np.maximum(np.maximum(sh,el),ha)+.1,m)
 def leg(h,k,a,m,r=(.098,.07,.05)):sculpt(lambda P:U(.04,seg(P,h,k,r[0],r[1]),seg(P,k,a,r[1],r[2]),ell(P,(np.array(k)*.45+np.array(a)*.55)+V(0,.03,.06),(.062,.062,.13))),np.minimum(h,a)-.14,np.maximum(h,a)+.14,m)
 def boot(a,yaw,m,top=.3,kn=None,g=0):
@@ -125,7 +125,8 @@ if W=='thf':
     for s,d in((-1,(-.30,-.86,.36)),(1,(-.75,-.35,.50))):
         sh,el,ha=A[s];arm(sh,el,ha,'black',(.062,.05,.036));e,h=V(*el),V(*ha);sculpt(lambda P:seg(P,e*.75+h*.25,e*.1+h*.9,.062,.046),np.minimum(e,h)-.08,np.maximum(e,h)+.08,'leather')
         for t in(.4,.62,.82):c=e+(h-e)*t;sculpt(lambda P:np.maximum(np.abs(seg(P,e*.75+h*.25,e*.1+h*.9,.066,.05))-.006,np.abs((P-c)@((h-e)/np.linalg.norm(h-e)))-.009),c-.09,c+.09,'dsteel',.005)
-        c=V(*sh)+V(s*.012,0,.012);sculpt(lambda P:np.maximum(np.abs(ell(loc(P,c,(0,s*26,0)),(0,0,0),(.09,.095,.085)))-.007,-(loc(P,c,(0,s*26,0))[...,2]+.02)),c-.13,c+.13,'leather',.006);hand(ha,d,'black');tag('fix',ha,1.15);each('dagger',(1,2,3),lambda k:daggerv(ha,d,k));tag('body')
+        c=V(*sh)+V(s*.012,0,.012);sculpt(lambda P:np.maximum(np.abs(ell(loc(P,c,(0,s*26,0)),(0,0,0),(.09,.095,.085)))-.007,-(loc(P,c,(0,s*26,0))[...,2]+.02)),c-.13,c+.13,'leather',.006);hand(ha,(-.62,-.30,.72) if RAFT and s<0 else d,'black');tag('fix',ha,1.15);each('dagger',(1,2,3),lambda k:daggerv(ha,d,k));tag('body')
+    if RAFT:sword(A[-1][2],(-.62,-.30,.72),.46,.038,'dsteel');robe([(1.45,.23,.15,0,.02),(1.1,.29,.23,0,.05),(.6,.37,.35,0,.08),(.2,.42,.42,0,.10)],'green',11,.034,58,302,.2,nu=200,top=.2,hem=.05)
     # ฮู้ด ผ้าปิดปาก ผ้าคลุมสั้น
     tag('head')
     def hood(P):
@@ -244,7 +245,7 @@ if W=='bandit':
     robe([(1.0,.16,.135,0,0),(.8,.205,.18,0,0),(.5,.27,.25,0,0)],'cloak',10,.026,20,340,.2,nu=170,hem=.05)
     A={-1:((-.21,0,1.39),(-.37,.0,1.18),(-.40,-.22,1.10)),1:((.21,0,1.39),(.36,-.03,1.18),(.33,-.28,1.14))}
     for s in S_:
-        sh,el,ha=A[s];arm(sh,el,ha,'cloak2',(.064,.054,.04));e,h=V(*el),V(*ha);sculpt(lambda P:seg(P,e*.7+h*.3,e*.1+h*.9,.062,.05),np.minimum(e,h)-.08,np.maximum(e,h)+.08,'red');d=V(s*.40,-.25,.86);d/=np.linalg.norm(d);hand(ha,d,'black');tag('fix',ha,1.1)
+        sh,el,ha=A[s];arm(sh,el,ha,'cloak2',(.064,.054,.04));e,h=V(*el),V(*ha);sculpt(lambda P:seg(P,e*.7+h*.3,e*.1+h*.9,.062,.05),np.minimum(e,h)-.08,np.maximum(e,h)+.08,'red');d=V(s*.40,-.25,.86);d/=np.linalg.norm(d);hand(ha,(-.62,-.30,.72) if RAFT and s<0 else d,'black');tag('fix',ha,1.1)
         x=V(s,0,0);x=x-d*(x@d);x/=np.linalg.norm(x);T=np.stack([x,np.cross(d,x),d],1)
         def sc_(P):q=(P-h)@T;z=q[...,2];t=np.clip((z-.08)/.46,0,1);X=q[...,0]-.15*t*t;w=.034*(1+.35*np.sin(t*3.1))*np.clip((1-t)/.25,0,1)**.8+.002;return np.maximum(np.maximum((np.abs(X)-w)*.75,(np.abs(q[...,1])-.010*(1-.8*np.clip(X/w,0,1)))*.7),np.maximum(.07-z,z-.54))
         e2=h+d*.62;sculpt(sc_,np.minimum(h,e2)-.2,np.maximum(h,e2)+.2,'blade',.005);sculpt(lambda P:(lambda q:U(.008,box(q-V(0,0,.07),(.055,.022,.011),.006),seg(q,(0,0,-.09),(0,0,.07),.016),ell(q,(0,0,-.10),(.022,.022,.022))))((P-h)@T),h-.18,h+.18,'gold',.0045);tag('body')
@@ -327,9 +328,11 @@ if W=='king':
         horn([(s*.13,.45,1.55),(s*.25,.44,1.63),(s*.31,.42,1.77),(s*.27,.38,1.91)],[.05,.042,.028,.002],'shadow');c=V(s*.085,.325,1.455);sculpt(lambda P:ell(loc(P,c,(0,-s*24,0)),(0,0,0),(.045,.02,.013)),c-.07,c+.07,'ember',.004)
         for i in range(4):a=(1.0+.45*i)*s;r0=.34+.05*(i%2);z=.42+.13*((i*2)%3);tube([V(r0*math.sin(a+t*1.1*s),-r0*.55*math.cos(a+t*1.1*s)+.05,.01+z*t+.02*math.sin(t*9)) for t in np.linspace(0,1,9)],np.linspace(.040,.003,9),'shadow',10)
 # ---------------- ไดแลนติน (ตามภาพที่ผู้ออกแบบส่ง 30 ธ.ค. 2026): เกราะเต็มตัวตราดวงอาทิตย์ทอง (ตราประจำไลท์ทาวน์ ผู้ออกแบบบอก) บนอกและโล่ ชายเกราะแหลมซ้อน โล่ทรงรียาวมือซ้าย ดาบมือขวาชี้พื้น ไม่มีผ้าคลุม · หมวกปิดหน้าตามที่ผู้ออกแบบขอทีหลัง ----------------
-if W=='dilan':   # อายุราว 17 (ผู้ออกแบบบอก): ตัวเพรียว ไหล่แคบ หน้าเรียวเนียน
-    import kit;kit.XY=.98
-    mat('iron',(.33,.315,.285),.34,1,2.3,.16,.35,30);mat('bright',(.50,.485,.45),.27,1,1.9,.2,.25,34);mat('ogold',(.70,.42,.12),.30,1,1.9,.25,.2,40);mat('hair2',(.014,.012,.012),.55,0,1.5,.4,.12,70);mat('shA',(.17,.18,.205),.38,1,2.6,.35,.5,26);mat('shB',(.060,.056,.052),.45,.8,3,.4,.4,40)
+if W in('dilan','kewi'):
+    KW=W=='kewi'
+    #   # อายุราว 17 (ผู้ออกแบบบอก): ตัวเพรียว ไหล่แคบ หน้าเรียวเนียน
+    import kit;kit.XY=1.14 if KW else .98
+    mat('iron',(.33,.315,.285),.34,1,2.3,.16,.35,30);mat('bright',(.50,.485,.45),.27,1,1.9,.2,.25,34);mat('ogold',(.70,.42,.12),.30,1,1.9,.25,.2,40);KW and (mat('iron',(.60,.60,.60),.28,1,1.9,.2,.2,30),mat('bright',(.72,.71,.69),.22,1,1.7,.25,.2,34),mat('dsteel',(.16,.17,.19),.4,1,2.4,.4,.15,40));mat('hair2',(.014,.012,.012),.55,0,1.5,.4,.12,70);mat('shA',(.62,.61,.58) if KW else (.17,.18,.205),.38,1,2.6 if not KW else 1.6,.35,.3,26);mat('shB',(.27,.018,.02) if KW else (.060,.056,.052),.45,.1 if KW else .8,2,.4,.3,40)
     for s,k,a in((-1,(-.14,-.05,.5),(-.18,-.05,.09)),(1,(.14,-.02,.5),(.185,.03,.09))):
         h=(s*.095,0,.93);leg(h,k,a,'dsteel',(.088,.066,.050));k=V(*k);a_=V(*a);h_=V(*h)
         sculpt(lambda P:np.maximum(U(.02,seg(P,h_*.72+k*.28,k+V(0,0,.05),.104,.082)),-(seg(P,h_,k,.086,.066))),np.minimum(h_,k)-.16,np.maximum(h_,k)+.14,'iron');sculpt(lambda P:U(.016,ell(P,k+V(0,-.02,0),(.074,.072,.070)),seg(P,k+V(0,-.06,.0),k+V(0,-.105,.07),.026,.006)),k-.17,k+.17,'bright')
@@ -362,7 +365,13 @@ if W=='dilan':   # อายุราว 17 (ผู้ออกแบบบอ�
         rc=sh+V(-s*.010,-.112,.028);tag('fix',tuple(rc),1.15);sculpt(lambda P:np.minimum(np.hypot(np.hypot((P-rc)[...,0],(P-rc)[...,2])-.030,(P-rc)[...,1])-.008,ell(P,rc,(.015,.012,.015))),rc-.05,rc+.05,'ogold',.0035);tag('body')
         horn([sh+V(-s*.055,-.09,.045),sh+V(-s*.075,-.055,.115),sh+V(-s*.085,.0,.175)],[.034,.030,.004],'ogold');horn([sh+V(-s*.055,.09,.045),sh+V(-s*.075,.055,.115),sh+V(-s*.085,.0,.175)],[.034,.030,.004],'ogold')
         sculpt(lambda P:U(.015,ell(P,el,(.062,.062,.062)),seg(P,el,el+V(s*.055,.06,.01),.030,.006)),el-.16,el+.16,'bright');sculpt(lambda P:tor(loc(P,el*.86+sh*.14),.001,.058),el-.16,el+.16,'iron');sculpt(lambda P:U(.01,seg(P,m,ha*.8+el*.2,.058,.047),tor(loc(P,ha*.8+el*.2),.001,.047)),np.minimum(m,ha)-.11,np.maximum(m,ha)+.11,'iron')
-    hd_=V(-.20,-.46,-.80);hand(A[-1][2],tuple(hd_),'dsteel');tag('fix',A[-1][2],.88);sword(A[-1][2],tuple(hd_),.74,.044,'ogold')
+    hd_=V(-.20,-.46,-.80);hand(A[-1][2],(0,0,1) if KW else tuple(hd_),'dsteel');tag('fix',A[-1][2],.88);
+    if not KW:sword(A[-1][2],tuple(hd_),.74,.044,'ogold')
+    else:   # หอกอัศวินขี่ม้า ตั้งตรงข้างตัว
+        L=V(*A[-1][2])+V(-.02,-.02,0);tag('staff',tuple(L),1.0);tube([(L[0],L[1],.03),(L[0],L[1],1.2)],.017,'wood',14);tube([(L[0],L[1],L[2]+.10+t) for t in(0,.02,.05,.10)],[.075,.070,.040,.020],'ogold',24)
+        tube([(L[0],L[1],z) for z in(1.10,1.16,1.5,1.90)],[.028,.040,.030,.018],'iron',20);tube([(L[0],L[1],z) for z in(1.88,1.93,2.0,2.14)],[.020,.036,.026,.001],'blade',4,sub=0)
+        for z in(1.16,1.88):tube([(L[0],L[1],z-.012),(L[0],L[1],z+.012)],.043 if z<1.5 else .026,'ogold',20)
+        sheet(lambda u,v:(L[0]+.02+.30*u,L[1]+.030*math.sin(u*8+v),1.80-.20*v*(1-.55*u)-.05*u+.02*math.sin(u*7)),24,8,'red',.006)
     # โล่ทรงรียาว ครึ่งบนสว่าง ครึ่งล่างเข้ม
     hand(A[1][2],(0,-.1,.9),'dsteel');sc_=V(*A[1][2])+V(.045,-.095,-.02);tag('fix',tuple(sc_),1.0)
     def shd(P,g=0):q=loc(P,sc_,(0,0,20));e=(np.sqrt((q[...,0]/.170)**2+(q[...,2]/.345)**2+1e-9)-1)*.17;y=q[...,1]+.030-.030*np.clip((q[...,0]/.17)**2+(q[...,2]/.345)**2,0,1.2)*1.0;return q,e,np.abs(y)-.012
@@ -385,6 +394,14 @@ if W=='dilan':   # อายุราว 17 (ผู้ออกแบบบอ�
         w=V(s*.116,.0,1.690);sculpt(lambda P:np.minimum(ell(P,w,(.012,.030,.030)),np.hypot(np.hypot((P-w)[...,1],(P-w)[...,2])-.030,(P-w)[...,0])-.006),w-.05,w+.05,'ogold',.0035)
         for k,(y0,z1,o) in enumerate(((.035,1.505,.026),(.065,1.488,.020),(.095,1.480,.010))):horn([(s*.080,y0,1.575),(s*.094,y0+.012,1.545),(s*(.098+o),y0+.028,z1)],[.018,.017,.0015],'hair2')
     for k in range(5):x=(k-2)*.030;horn([(x,.105,1.575),(x*1.1,.128,1.540),(x*1.25,.150,1.485+.01*(k%2))],[.018,.017,.0015],'hair2')
+    if KW:
+        tag('body');robe([(1.47,.20,.13,0,.03),(1.2,.27,.20,0,.07),(.75,.35,.31,0,.12),(.16,.43,.42,0,.16)],'red',9,.034,100,260,.2,nu=150,top=.2,hem=.04)
+        tag('head');n=26
+        for i in range(n):
+            t=i/(n-1);a=math.radians(20+165*t);c=V(0,.012-.134*math.cos(a),1.708+.126*math.sin(a));o=V(0,-math.cos(a),math.sin(a));h=.055+.055*math.sin(t*3.1)
+            for x in(-.013,0,.013):tube([c+V(x,0,0),c+o*h*.6+V(x*1.1,.012,0),c+o*h+V(x*.5,.03,-.005)],[.018,.022,.008],'red',8)
+        tag('body')
+
 # ---------------- ราชินีลูโทเนีย (ภาพร่าง · บอสเมืองที่ 3 ถูกไนท์แมร์ควบคุม): ชุดป่าเขียวทอง มงกุฎกิ่งไม้ทรงเขากวาง หน้ากากขาว เถาวัลย์เงา ----------------
 if W=='queen':
     mat('moss',(.016,.060,.026),.75,0,1.8,.4,.35,170,sheen=.12);mat('moss2',(.050,.130,.045),.75,0,1.7,.4,.35,170,sheen=.12);mat('leafg',(.075,.16,.04),.6,0,1.8,.45,.3,60);mat('antl',(.20,.115,.055),.65,0,1.9,.4,.5,40);mat('mask2',(.62,.58,.50),.35,0,1.3,.5,.08,60);mat('hairq',(.075,.026,.012),.45,0,2.2,.4,.7,45);mat('shadow',(.006,.004,.012),.55,.1,4,.5,.6,45);mat('vio',(.30,.03,1),em=2.2);mat('viod',(.16,.012,.30),.4,0,2.2,.4,.2,60)
@@ -534,18 +551,22 @@ if W=='crab':
         for j in range(4):q=h+D@(V(s*(.066+.002*j),-.022,.150+.036*j)*k);sculpt(lambda P:np.linalg.norm(P-q,axis=-1)-.016*k,q-.03,q+.03,'bel',.004)
     tube([C_+V(-.07,-.300,-.085),C_+V(0,-.318,-.070),C_+V(.07,-.300,-.085)],[.008,.014,.008],'seed',10)
 if W in('wolf','boar','bear'):exec(open(os.path.dirname(os.path.abspath(__file__))+'/beasts.py').read())
-mini();pedestal()
+mini()
+if RAFT:
+    for o in GRP:
+        for v in o.data.vertices:v.co*=.88
+pedestal()
 # ---------------- ฉากถ่าย ----------------
 def area(p,t,e,c,s):l=bpy.data.lights.new('a','AREA');l.energy=e;l.color=c;l.size=s;o=bpy.data.objects.new('a',l);o.location=p;o.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler();sc.collection.objects.link(o)
 area((-2.2,-3.2,3.2),(0,0,1.1),185,(1,.84,.66),1.3);area((2.8,-2.2,1.6),(0,0,1),36,(.5,.64,1),2.4);area((1.9,2.6,2.8),(0,0,1.2),330,(.45,.62,1),1.2);area((-2.4,2.2,2.2),(0,0,1.2),170,(1,.6,.3),1.0)
 if W in('mag','pri','mare','lamp','king','queen'):
     for p,e,c in ((((0,-1.1,.5),7,(1,.12,.05)),((0,1.3,1.5),30,(1,.14,.06)))) if W=='mare' else (((0,1.4,1.3),26,(.55,.10,1)),((-.9,-.6,.35),2.5,(.5,.12,1))) if W in('king','queen') else (((0,-.42,.72),5,(1,.36,.08)),((0,0,.33),7,(1,.36,.08))) if W=='lamp' else (((-.45,-.45,1.33),5,(.15,.45,1)),((.3,-.5,.85),4,(.2,.5,1))) if W=='mag' else(((-.4,-.45,1.36),2.5,(1,.6,.2)),):l=bpy.data.lights.new('p','POINT');l.energy=e;l.color=c;l.shadow_soft_size=.05;o=bpy.data.objects.new('p',l);o.location=p;sc.collection.objects.link(o)
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.05,.06,.09,1);w.node_tree.nodes['Background'].inputs[1].default_value=.8
-cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co;cam.lens=71 if W=='mare' else 85 if W in('dilan','thug','bandit','lamp','king','queen','bee','wasp','crab','wolf','boar','bear') else 97;co.location=(.55,-5.6,1.75);co.rotation_euler=(Vector((0,0,.80 if W=='mare' else .73))-co.location).to_track_quat('-Z','Y').to_euler()
+cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co;cam.lens=71 if W=='mare' else 78 if W=='kewi' else 85 if W in('dilan','thug','bandit','lamp','king','queen','bee','wasp','crab','wolf','boar','bear') else 97;co.location=(.55,-5.6,1.75);co.rotation_euler=(Vector((0,0,.80 if W=='mare' else .73))-co.location).to_track_quat('-Z','Y').to_euler()
 r=sc.render;r.engine='CYCLES';sc.cycles.samples=SPP;sc.cycles.use_denoising=True;sc.cycles.max_bounces=5;r.resolution_x=WD;r.resolution_y=int(WD*4/3);r.film_transparent=True;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.5;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';r.filepath=os.path.abspath(OUTF);r.use_persistent_data=True
 # ---- 12 สีชุด: OUTF มี %d = เรนเดอร์ทุกสี (COLS='0,3' เลือกบางสี) ลำดับตรงกับ COLORS ใน js/data.js
 COL=[(.27,.018,.02),(.40,.10,.010),(.46,.27,.025),(.028,.125,.032),(.008,.115,.11),(.05,.20,.42),(.012,.026,.125),(.085,.018,.19),(.42,.075,.16),(.115,.05,.022),(.50,.44,.34),(.020,.020,.025)]
-MAIN={'dilan':(),'wolf':(),'boar':(),'bear':(),'bee':(),'wasp':(),'crab':(),'king':(),'queen':(),'lamp':(),'mare':(),'thug':(),'bandit':(),'war':(('red',1),),'mag':(('blue',.75),('blue2',1.35)),'thf':(('green',.62),),'pri':(('ivory',1),('ivory2',.72),('veil',.8))}[W]
+MAIN={'dilan':(),'kewi':(),'wolf':(),'boar':(),'bear':(),'bee':(),'wasp':(),'crab':(),'king':(),'queen':(),'lamp':(),'mare':(),'thug':(),'bandit':(),'war':(('red',1),),'mag':(('blue',.75),('blue2',1.35)),'thf':(('green',.62),),'pri':(('ivory',1),('ivory2',.72),('veil',.8))}[W]
 def recol(n,c):
     e=next(x for x in mats[n].node_tree.nodes if x.type=='VALTORGB' and len(x.color_ramp.elements)==3).color_ramp.elements;e[0].color=[v*.42 for v in c]+[1];e[1].color=[*c,1];e[2].color=[min(1,v+.35*(v+.06)) for v in c]+[1]
 if W in('war','mag','thf','pri'):   # OUTF = โฟลเดอร์ → b-<สี> t0-<สี> h0-<สี> และชิ้นของละภาพ · ONLY='b,hat1' เลือกชั้น · COLS เลือกสี · TRY='sword1,hat2,…;…' ภาพรวมทั้งชุดไว้ตรวจ
