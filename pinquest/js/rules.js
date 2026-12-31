@@ -48,7 +48,7 @@ const cursed=(f,s)=>{const a=(s.weak?RULE.weak:1)*(s.twin?.8:1)*(s.robd?.8:1)*(s
 // S.buff ผลในศึกถัดไป: at df sp ยา · kn อัศวิน/แม่ทัพ · el อาบธาตุ · hx hd คำสาปอ่อนแรง/เกราะร้าว
 const buffed=(S,k)=>{const b=S.buff||{},m=k==='mg'?'at':k;return Math.round(statOf(S,k)*(b[m]?BUFF:1)*(k==='sp'?1:k!=='mg'?1+(b.kn||0):1+(b.el||0))*(m==='at'&&b.hx?.8:1)*(k==='df'&&b.hd?.8:1))};
 const fighter=S=>cursed({hp:S.hp,max:maxHp(S),at:buffed(S,'at'),df:buffed(S,'df'),mg:buffed(S,'mg'),sp:buffed(S,'sp'),sks:skillsOf(S),fs:S.fs,gold:S.gold,want:S.want,edge:S.edge},S.fs);
-const monStat=(id,lv)=>{const m=MON[id],v=m.s.map((x,i)=>Math.round(x+m.g[i]*(lv-1)));return{hp:v[0],at:v[1],df:v[2],mg:v[3],sp:v[4],sks:m.sk?[m.sk]:[]}};
+const monStat=(id,lv)=>{const m=MON[id],v=m.s.map((x,i)=>Math.round(x+m.g[i]*MONG*(lv-1)));return{hp:v[0],at:v[1],df:v[2],mg:v[3],sp:v[4],sks:m.sk?[m.sk]:[]}};
 const foeFighter=b=>cursed({...monStat(b.id,b.lv),hp:b.hp,max:b.max,fs:b.fs},b.fs);
 function monLv(S,zone,id){if(MON[id].boss)return MAP.city?MAP.city.bl:MON[id].lv;const[a,b]=MAP.city?[MAP.city.min,MAP.city.max]:ZONE_LV[zone];return Math.max(a,Math.min(b,S.lv-rnd(2)))}
 const newFoe=(id,lv,hpX=1)=>{const h=Math.round(monStat(id,lv).hp*hpX);return{id,lv,hp:h,max:h,last:{atk:[],def:[]},fs:fresh()}};
@@ -155,7 +155,7 @@ function giveItem(S,q,i){if(q===S||!spare(S).includes(i))return false;putItem(q,
 function drinkPotion(S){const m=maxHp(S);if(S.it||!S.potion||S.hp>=m)return false;S.it=1;S.potion--;S.hp=Math.min(m,S.hp+Math.round(m*.4));return true}
 // ---- บอท (ใช้ใน 4 คน และตัวจำลอง) ----
 const gearVal=(S,i)=>{const b=buildOf(S);return SK.reduce((v,k)=>v+itemStat(S,i,k)/STAT[k].up*(.4+(b[k]||0)),0)};
-function botPrep(S){while(canPath(S))choosePath(S,pick(pathOpts(S)));while(S.ap>=LVPTS)spend(S,buildOf(S));
+function botPrep(S){while(canPath(S))choosePath(S,pick(pathOpts(S)));const B=buildOf(S),bt=Object.values(B).reduce((a,b)=>a+b,0);while(S.ap>0){const n=SK.reduce((t,k)=>t+S.al[k],0)+1,k=SK.filter(k=>B[k]).sort((a,b)=>(n*B[b]/bt-S.al[b])-(n*B[a]/bt-S.al[a]))[0];if(!spend(S,{[k]:1}))break}
  for(const i of S.own){if(!fits(S,i))continue;const k=ITEMS[i].kind,c=k==='wpn'?S.showA:k==='shd'?S.showD:S.wear[k];if(c!==i&&(!c||gearVal(S,i)>gearVal(S,c)))equip(S,i)}
  if(S.hp<maxHp(S)*.55)drinkPotion(S);for(const k in BREW)useBrew(S,k)}
 // มูลค่าของผลพิเศษ คิดเป็นดาเมจโดยประมาณ
