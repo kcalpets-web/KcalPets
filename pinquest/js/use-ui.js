@@ -29,7 +29,7 @@ async function pBotUse(){const u=botUse(G,S);if(u){payUse(S,u.x);if(isSteal(u.k)
 // ---- ขโมยผู้เล่น: เป่ายิ้งฉุบ แพ้ติดค่าหัว ----
 const HAND=[['✊','ค้อน'],['✌️','กรรไกร'],['✋','กระดาษ']],handBtns=()=>`<div class="hands">${HAND.map((h,i)=>`<button data-a="phand" data-n="${i}" aria-label="${h[1]}"><i>${h[0]}</i>${h[1]}</button>`).join('')}</div>`;
 async function handOf(q,V,k,again){if(q.bot)return rnd(3);sheet(`<div class="ctr"><h2>${pname(q)} เป่ายิ้งฉุบ</h2><p>${again?'เสมอกัน เป่าใหม่ · ':''}${q===S?`ขโมยของ ${pname(V)}`:`${pname(S)} จะขโมย${k==='steal1'?'เงินหรือไอเทม':'ของทุกอย่างในกระเป๋า'}ของคุณ`}</p></div>${handBtns()}`);return ask()}
-const wantNote=()=>`<br>เข้าร้านค้าไม่ได้${isCamp(G)?' และไดแลนตินจะออกตามล่าในเทิร์นถัดไป':''}`;
+const wantNote=()=>`<br>เข้าร้านค้าไม่ได้${isCamp(G)?' และเกวี่จะออกตามล่าในเทิร์นถัดไป':''}`;
 const gotPic=o=>o.gold?'<i class="coin bigc"></i>':o.potion?flask:o.ore?oreIc:o.bag?bagIc(o.bag):icon(o.item);
 async function pSteal(V,k){const all=S.bot&&V.bot;hush();if(blocked(S,V,'การขโมย')){store();return castFx(S,useIc(k),USES[k].n,`เกราะของ ${V.name} กันไว้ได้`)}let a,b,w=0,n=0;const t='เป่ายิ้งฉุบโดยไม่ให้อีกฝ่ายเห็น';
  while(!w){if(all){a=rnd(3);b=rnd(3)}else{if(S.bot&&!V.bot&&!humans1()&&!n)await pass(V,t);a=await handOf(S,V,k,n);if(!S.bot&&!V.bot)await pass(V,t);b=await handOf(V,V,k,n);if(!S.bot&&!V.bot&&rps(a,b)===0)await pass(S,'เสมอกัน เป่าใหม่')}w=rps(a,b);n++}

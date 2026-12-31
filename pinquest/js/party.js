@@ -74,12 +74,12 @@ const openPin=(G,p)=>!(G.own&&p===MAP.boss)&&!['h','d','s','g'].includes(PINS[p]
 const huntPin=(G,S,p)=>(openPin(G,p)||PINS[p][2]==='h')&&G.players.some(q=>here(G,q)&&q.want&&q.pos===p&&hostile(G,S.i,q.i));
 // เป่ายิ้งฉุบ 0 ค้อน 1 กรรไกร 2 กระดาษ · คืน 1 a ชนะ · 0 เสมอ · -1 แพ้
 const rps=(a,b)=>a===b?0:(b-a+3)%3===1?1:-1;
-// ติดค่าหัว: เข้าร้านไม่ได้ทุกร้าน และไดแลนตินออกจากปราสาทมาตามล่า (เนื้อเรื่อง)
+// ติดค่าหัว: เข้าร้านไม่ได้ทุกร้าน และเกวี่ออกจากปราสาทมาตามล่า (เนื้อเรื่อง)
 function setWant(G,S,n){S.want=n;S.wn=1;S.wb=0;if(isCamp(G)&&!G.hunt)G.hunt={pos:MAP.boss};return{want:n}}
 // ขโมยจากร้านค้า (ผู้ออกแบบสั่ง: เฉพาะอาชีพขโมย) ชนะสุ่มได้ของในร้าน 1 อย่าง
 const canRob=(G,S)=>!!G&&isCamp(G)&&S.cls==='thf'&&!S.want;
 function robShop(G,S,kp,goods,win){S.ev='stole';if(!win)return setWant(G,S,WANT.shop);const k=pick(kp==='fish'?['potion']:kp==='mine'?['ore']:kp==='s'?['ore',...goods]:['potion',...Object.keys(BREW),...Object.keys(CURSE)]);if(k==='ore')S.ore=(S.ore||0)+1;else if(k==='potion')S.potion++;else if(k in BREW||k in CURSE){S.bag=S.bag||{};S.bag[k]=bagN(S,k)+1}else S.own.push(k);return{got:k}}
-// ไดแลนติน: เดินท้ายเทิร์นของคนที่ถูกล่า เริ่มเทิร์นถัดจากที่ติดค่าหัว · วงล้อ 2 วงรวมกัน ทางสั้นที่สุด
+// เกวี่: เดินท้ายเทิร์นของคนที่ถูกล่า เริ่มเทิร์นถัดจากที่ติดค่าหัว · วงล้อ 2 วงรวมกัน ทางสั้นที่สุด
 const hunted=(G,S)=>!!(isCamp(G)&&here(G,S)&&G.hunt&&S.want&&!S.wb&&!S.wn);
 function huntStep(G,S){const d=stepsFrom(S.pos),rolls=[spin7(),spin7()],path=[G.hunt.pos];for(let n=rolls[0]+rolls[1];n>0&&path[path.length-1]!==S.pos;n--)path.push(NEAR[path[path.length-1]].reduce((a,b)=>d[b]<d[a]?b:a));G.hunt.pos=path[path.length-1];return{rolls,path,left:d[G.hunt.pos]}}
 // จับได้: แพ้แน่นอน ยึดเงินทั้งหมด กลับจุดเกิด รอฟื้น 2 เทิร์น
@@ -150,4 +150,4 @@ function autoTurn(G){const S=G.players[G.cur],n=S.name;let say='',pre='',f;botPr
   const a=arrive(G);if(a==='gate'||a==='back'){const to=exitTo(G,S.pos);return botGo(G,S)&&travelTo(G,S,to)?`${n} เดินทางไป${cityN(to)}`:n+' แวะทางออกเมือง'}
   if(a==='fight')return autoFight(G,S,myFight(G,S));if(a==='gift'){const o=prize(S,'gift');if(o.item)S.own.push(o.item);return giftSay(S,o)}if(a==='dig'){const o=dig(S);if(o.item)S.own.push(o.item);return n+' ขุดของ'}
   if(a==='shop'){const kp=keeperOf(S.pos);if(botRob(G,S)){const o=robShop(G,S,kp,stockOf(S,kp),rnd(2)>0);return o.want?`${n} ขโมยของพลาด ติดค่าหัว ${o.want} เทิร์น`:n+' ขโมยของจากร้านได้'}botShop(S);return n+' แวะร้านค้า'}return n+' เดินต่อ'};
- say=go();S.ev=null;if(hunted(G,S)&&!huntStep(G,S).left){huntCatch(G,S);say=n+' ถูกไดแลนตินจับได้'}return pre?n+' '+pre+' · '+say:say}
+ say=go();S.ev=null;if(hunted(G,S)&&!huntStep(G,S).left){huntCatch(G,S);say=n+' ถูกเกวี่จับได้'}return pre?n+' '+pre+' · '+say:say}
