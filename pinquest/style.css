@@ -213,3 +213,5 @@ body.cp #toast{top:14px;max-width:calc(100% - 144px)}.cp #spin{top:12px}.cp .sts
 .pstg{height:210px;flex:none;background:radial-gradient(#4a3a5c,#17131c);border-color:#b8925a}.pstg .chr{height:200px}.pinfs{display:grid}.pinf{grid-area:1/1;visibility:hidden;display:grid;align-content:start;gap:7px}.pinf.sh{visibility:visible}.pinf p{margin:0}@media(max-height:700px){.pstg{height:160px}.pstg .chr{height:152px}}
 .fight .pad:not(:has(.phase)){align-content:center}
 .sexs{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.sexs button{min-height:44px;padding:6px 0}
+/* มีแค่ 2 ปุ่ม: ตัวที่เลือกเป็นสีทองมีเครื่องหมายถูก อีกปุ่มจาง */
+.sexs button:not(.on){opacity:.55}.sexs .on{background:var(--gold)!important;color:var(--k)}.sexs .on::before{content:'✓ '}
