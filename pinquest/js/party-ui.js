@@ -10,7 +10,7 @@ const PACE={hop:460,step:600,bot:.9,spin:1500,plan:300,land:600};
 const pw=async ms=>{const r=RUN;await wait(S&&S.bot?ms*(G&&isCamp(G)?PACE.bot:.65):ms);if(r!==RUN)throw CANCEL};
 const flow=f=>(...a)=>{(async()=>f(...a))().catch(e=>{if(e!==CANCEL)throw e})};
 const MODES={ffa:['ไม่มีทีม สู้กันได้','ใครดีใครได้ ล้มมอนสเตอร์แล้วดวลกันต่อ'],peace:['ไม่มีทีม สู้กันไม่ได้','ช่วยกันตีมอนสเตอร์ แข่งกันที่คะแนน'],team:['ทีม 2 ต่อ 2','คนที่ 1, 3 เจอกับ 2, 4 รวมคะแนนทีม']};
-let setup={mode:'ffa',list:[['war',0],['mag',6],['thf',3],['war',10]].map(([c,k],i)=>({i,name:'ผู้เล่น '+(i+1),cls:c,look:{c:k},bot:i>0}))};
+let setup={mode:'ffa',list:[['war',0],['mag',6],['thf',3],['war',10]].map(([c,k],i)=>({i,name:'ผู้เล่น '+(i+1),cls:c,look:{c:k,g:i?pick(['m','f']):'m'},bot:i>0}))};
 // ---- ตั้งค่า ----
 function party(){edit=-1;$('hud').innerHTML='';$('modal').innerHTML='';$('scr').innerHTML=`<div class="setup"><div class="page"><div class="row sb"><button data-a="title">กลับ</button><h2>เล่น 4 คน</h2><span></span></div><div class="mode">${Object.entries(MODES).map(([k,m])=>`<button data-a="pmode" data-k="${k}" class="${setup.mode===k?'on':''}">${m[0]}<small>${m[1]}</small></button>`).join('')}</div>
  ${setup.list.map((q,i)=>`<div class="pl">${portrait(q)}<div>${pno(q)} <small>${CLASSES[q.cls].n}</small><input id="pname-${i}" data-n="${i}" maxlength="10" value="${esc(q.name)}" aria-label="ชื่อผู้เล่น ${i+1}" autocomplete="off"></div><button data-a="pedit" data-n="${i}">แต่ง</button><button data-a="pbot" data-n="${i}" class="${q.bot?'':'yel2'}">${q.bot?'บอท':'คน'}</button></div>`).join('')}
@@ -99,7 +99,7 @@ async function pWon(w,f){$('scr').innerHTML='';busy=false;if(S.bot)botPrep(S);to
 function pOver(){busy=false;$('toast').classList.remove('on');store();$('hud').innerHTML='';$('modal').innerHTML='';const R=ranking(G),t0=teamScore(G,0),t1=teamScore(G,1),head=G.mode==='team'?(t0===t1?'เสมอกัน!':`ทีม${t0>t1?'แดง':'น้ำเงิน'}ชนะ!`):score(R[0])===score(R[1])?'คะแนนเสมอกัน!':esc(R[0].name)+' ชนะ!';
  $('scr').innerHTML=`<div class="setup"><div class="page"><div class="ctr"><p>${G.over==='boss'?`ล้มยักษ์ได้ในรอบที่ ${G.round}`:`ครบ ${PARTY.rounds} รอบ ยักษ์ยังอยู่`}</p><h1>${head}</h1></div>${teams()}${R.map(q=>row(q,`เลเวล ${q.lv} · ปิดฉาก ${q.kills} · แพ้ ${q.deaths}`,score(q))).join('')}<button class="go wide" data-a="pagain">เล่นอีกครั้ง</button><button class="wide" data-a="title">กลับหน้าแรก</button></div></div>`}
 const begin=()=>{edit=-1;G=newParty(setup.mode,setup.list);store();pTurn()};
-Object.assign(ACT,{rob:()=>pRob(),party,pmode:d=>{setup.mode=d.k;party()},pbot:d=>{const q=setup.list[d.n];q.bot=!q.bot;party()},pedit:d=>{edit=+d.n;look={...setup.list[edit].look};cls=setup.list[edit].cls;make()},pdone:()=>{Object.assign(setup.list[edit],{look:{c:look.c==null?CLASSES[cls].col:look.c},cls});party()},pstart:begin,
+Object.assign(ACT,{rob:()=>pRob(),party,pmode:d=>{setup.mode=d.k;party()},pbot:d=>{const q=setup.list[d.n];q.bot=!q.bot;party()},pedit:d=>{edit=+d.n;look={...setup.list[edit].look};cls=setup.list[edit].cls;make()},pdone:()=>{Object.assign(setup.list[edit],{look:{c:look.c==null?CLASSES[cls].col:look.c,g:look.g||'m'},cls});party()},pstart:begin,
  pagain:()=>{setup={mode:G.mode,list:G.players.map(({i,name,cls,look,bot})=>({i,name,cls,look,bot}))};begin()},pcont:()=>{const g=loadParty();if(g){G=g;pTurn()}},pready:pReady,pduel:()=>{$('modal').innerHTML='';pFight()},
  pend:()=>pEnd(),pscore,phand:d=>{const a=answer;answer=null;if(a)a(+d.n)}});
 // ---- เนื้อเรื่อง 4 คนบนแผนที่ 3D (เซฟ 'pinquest_camp_v1') ----

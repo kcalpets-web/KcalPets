@@ -73,8 +73,15 @@ def beltv(k):
         t=.14+i*.72/(n-1);p=V(*[np.interp(t,[0,.25,.5,.75,1],[q[j] for q in b]) for j in range(3)])+V(0,-.020,0);l=(.040,.058,.066)[k-1];sculpt(lambda P:np.maximum(np.abs((P-p)@V(.94,0,-.34))-(.011+.003*k)*np.clip((((P-p)@V(-.34,0,-.94))*-1+l)/.05,0,1),np.maximum(np.abs(P[...,1]-p[1])-.006,np.abs((P-p)@V(-.34,0,-.94))-l)),p-.09,p+.09,('dsteel','silver','violet')[k-1],.0035);q=p+V(-.34,0,-.94)*-l;sculpt(lambda P:seg(P,q,q+V(.34,0,.94)*.03,.009),q-.05,q+.06,('leather','gold','gold')[k-1],.004)
     if k>1:q=V(0,-.170,1.0);sculpt(lambda P:ell(P,q,(.050,.022,.040)),q-.07,q+.07,'gold',.004);sculpt(lambda P:ell(P,q+V(0,-.018,0),(.022,.012,.022)),q-.05,q+.05,'ice' if k==2 else 'violet',.003)
 # ---- หมวก: [สูงขอบ, กว้าง, ลึก, กลาง y, ยอด] ตามหัวแต่ละอาชีพ ----
+KD=dict(kni='war',spe='war',ass='thf',tre='thf',alc='mag',wiz='mag',cle='pri').get(W,W)   # ตระกูลของชิ้นอุปกรณ์
+_G=os.environ.get('G','m')=='f'
+HATP=dict(spe=(1.762,.122,.152,.010,1.850),kni=(1.790,.137,.147,.008,1.868),ass=(1.790,.142,.176,.004,1.892),tre=(1.752,.124,.134,.012,1.845),alc=(1.778,.130,.146,.012,1.862),cle=(1.790,.144,.160,.028,1.890),wiz=(1.752,.122,.132,.012,1.845))
+if _G:HATP.update(war=(1.752,.120,.148,.008,1.865),kni=(1.790,.124,.142,.008,1.868),ass=(1.778,.132,.148,.018,1.868),tre=(1.752,.128,.138,.016,1.850),cle=(1.785,.140,.154,.022,1.872),wiz=(1.752,.132,.142,.018,1.850))
+# ตัว: [กว้าง, ลึก, x ไหล่, z ไหล่, ขนาดเกราะไหล่]
+TOPP=dict(kni=(1.25,1.36,.27,1.41,1.38),spe=(.96,1.02,.205,1.40,1.05),ass=(.90,.99,.18,1.39,.90),tre=(1.10,1.20,.215,1.39,1.02),alc=(1.06,1.22,.19,1.38,.98),cle=(1.02,1.14,.195,1.40,1.10),wiz=(.94,1.02,.17,1.38,.92))
+FTK=dict(war=(1.0,.022,.25,1.41,.98),kni=(1.04,.034,.27,1.41,1.10),spe=(1.0,.022,.205,1.40,1.05),thf=(1.0,.026,.20,1.385,.86),ass=(.92,.020,.18,1.39,.82),tre=(1.04,.034,.215,1.39,.92),mag=(1.0,.030,.19,1.375,.88),alc=(1.0,.040,.19,1.38,.90),cle=(1.0,.030,.19,1.40,1.0),wiz=(.96,.026,.17,1.38,.86))   # หญิง: [สเกลลำตัว, หนา, ไหล่…]
 def hatv(k):
-    z,rx,ry,cy,tp=dict(war=(1.752,.134,.154,.008,1.865),mag=(1.700,.124,.132,.012,1.835),thf=(1.790,.150,.186,.004,1.900),pri=(1.790,.146,.162,.028,1.895))[W];tag('head');A2=2*math.pi
+    z,rx,ry,cy,tp={**dict(war=(1.752,.134,.154,.008,1.865),mag=(1.700,.124,.132,.012,1.835),thf=(1.790,.150,.186,.004,1.900),pri=(1.790,.146,.162,.028,1.895)),**HATP}[W];tag('head');A2=2*math.pi
     dome=lambda g,p,z0,z1:lambda u,v:(rx*g*max(.002,math.cos(v*math.pi/2))**p*math.sin(u*A2),cy-ry*g*max(.002,math.cos(v*math.pi/2))**p*math.cos(u*A2),z0+(z1-z0)*math.sin(v*math.pi/2))
     if k==1:
         def br(u,v):a=u*A2;r=1+v*1.02;return(rx*r*math.sin(a),cy-ry*r*math.cos(a),z+.010-.040*v*v+.014*v*math.sin(3*a+1)+.0035*math.sin(v*44))
@@ -99,8 +106,10 @@ def hatv(k):
     tag('body')
 # ---- ตัว ----
 def topv(k):
-    kx,ky,sx,sz,pr=dict(war=(1.13,1.27,.25,1.41,1.12),mag=(1.02,1.10,.205,1.375,1.0),thf=(1.05,1.16,.205,1.385,.98),pri=(1.03,1.10,.205,1.375,1.0))[W];tag('body')
-    ct=lambda P:np.maximum(np.maximum(U(.05,ell(P,(0,0,1.30),(.205*kx,.152*ky,.19)),ell(P,(0,0,1.09),(.162*kx,.132*ky,.14))),(P[...,2]-1.468+.55*np.exp(-(P[...,0]/.075)**2)*.09)),1.0-P[...,2]);lo,hi=(-.32,-.27,.95),(.32,.25,1.55)
+    kx,ky,sx,sz,pr={**dict(war=(1.13,1.27,.25,1.41,1.12),mag=(1.02,1.10,.205,1.375,1.0),thf=(1.05,1.16,.205,1.385,.98),pri=(1.03,1.10,.205,1.375,1.0)),**TOPP}[W];tag('body')
+    if _G:fk,fo,sx,sz,pr=FTK[W];kx=(.112*fk+fo)/.155;ky=(.146*fk+fo)/.152
+    bod=(lambda P:ftor(P,fk)-fo) if _G else (lambda P:U(.05,ell(P,(0,0,1.30),(.205*kx,.152*ky,.19)),ell(P,(0,0,1.09),(.162*kx,.132*ky,.14))))
+    ct=lambda P:np.maximum(np.maximum(bod(P),(P[...,2]-1.468+.55*np.exp(-(P[...,0]/.075)**2)*.09)),1.0-P[...,2]);lo,hi=(-.32,-.27,.95),(.32,.25,1.55)
     bnd=lambda f,m,g=.007,r=.005:sculpt(lambda P:np.maximum(ct(P)-g,f(P)),lo,hi,m,r)
     def pad(m,e,n,g=1):
         for s in S_:
@@ -116,7 +125,7 @@ def topv(k):
         pad('leather','leather2',1,.98);skirt('leather','leather2',6,.13)
     if k==2:
         sculpt(lambda P:U(.02,ct(P),seg(P,(0,-.150*ky,1.40),(0,-.135*ky,1.06),.012)),lo,hi,'steel',.006);bnd(lambda P:np.abs(P[...,2]-1.022)-.016,'gold',.009);bnd(lambda P:np.abs(P[...,2]-1.415+.7*P[...,0]**2-0)-.011,'gold',.008);bnd(lambda P:np.abs(P[...,2]-1.17-.5*np.abs(P[...,0]))-.008,'dsteel',.008)
-        pad('steel','gold',3 if W=='war' else 2,1.03);skirt('steel','gold',5,.16);sun((0,-.160*ky,1.315),.060,'gold',(-6,0,0))
+        pad('steel','gold',3 if KD=='war' else 2,1.03);skirt('steel','gold',5,.16);sun((0,-.160*ky,1.315),.060,'gold',(-6,0,0))
     if k==3:
         def sc_(P):a=np.arctan2(P[...,0],-P[...,1])*7.5;r=P[...,2]*22;i=np.floor(r);f=r-i;u=np.abs(((a+.5*(i%2))%1)-.5)*2;return .016*np.clip((1-f)-(1-np.sqrt(np.clip(1-u*u,0,1)))*.8,0,1)
         sculpt(lambda P:ct(P)-sc_(P)*.95,lo,hi,'scale',.005);bnd(lambda P:np.abs(P[...,2]-1.022)-.016,'gold',.018);bnd(lambda P:np.abs(P[...,2]-1.43+.7*P[...,0]**2)-.011,'gold',.014)
@@ -126,14 +135,16 @@ def topv(k):
     tag('body')
 # ---- ขา ----
 def legv(k):
-    F=dict(war=(((-.16,-.03,.09),(-.135,-.05,.5)),((.19,.05,.09),(.15,.0,.5))),thf=(((-.21,-.02,.09),(-.17,-.12,.50)),((.27,.15,.09),(.20,-.02,.49)))).get(W);yw=dict(war=16,thf=22).get(W,10)
+    F=dict(war=(((-.16,-.03,.09),(-.135,-.05,.5)),((.19,.05,.09),(.15,.0,.5))),thf=(((-.21,-.02,.09),(-.17,-.12,.50)),((.27,.15,.09),(.20,-.02,.49))),
+      kni=(((-.18,-.01,.09),(-.155,-.04,.5)),((.18,-.01,.09),(.155,-.04,.5))),spe=(((-.19,-.05,.09),(-.145,-.07,.51)),((.20,.07,.09),(.135,.0,.5))),ass=(((-.27,-.05,.09),(-.23,-.17,.54)),((.41,.14,.09),(.25,-.03,.47))),
+      tre=(((-.18,-.05,.09),(-.15,-.09,.5)),((.21,.08,.09),(.15,.0,.5))),alc=(((-.14,-.08,.09),(-.12,-.05,.5)),((.14,.02,.09),(.12,-.05,.5)))).get(W);yw=dict(war=16,thf=22,kni=18,spe=18,ass=26,tre=20,alc=16).get(W,10)
     for n_,s in enumerate(S_):
         a,kn=F[n_] if F else ((s*.135,-.335,.055),None);a_=V(*a);m=('cloth','steel','white')[k-1];tag('body');
-        if F:boot(a,s*yw,m,.30,kn,g=.020 if W=='war' else .014)
+        if F:boot(a,s*yw,m,.30,kn,g=.020 if KD=='war' else .014)
         else:sculpt(lambda P:(lambda q:np.maximum(U(.03,ell(q,(0,-.03,0),(.066,.135,.058)),ell(q,(0,.05,.03),(.060,.07,.062))),-q[...,2]-.045))(loc(P,a_,(0,0,s*yw))),a_-V(.16,.24,.06),a_+V(.16,.2,.14),m,.005)
         if F:
             k_=V(*kn);ax_=k_-a_;L=np.linalg.norm(ax_);ax_=ax_/L;ring=lambda t,r,w,mm:sculpt(lambda P:np.maximum(np.abs(seg(P,a_+ax_*L*(t-.08),a_+ax_*L*(t+.08),r))-.010,np.abs((P-a_-ax_*L*t)@ax_)-w),a_+ax_*L*t-.17,a_+ax_*L*t+.17,mm,.005)
-            if k==1:[ring(t,.086 if W=='war' else .082,.012,'straw') for t in(.28,.42,.56,.70)]
+            if k==1:[ring(t,.086 if KD=='war' else .082,.012,'straw') for t in(.28,.42,.56,.70)]
             if k==2:
                 sculpt(lambda P:np.maximum(U(.02,seg(P,a_+ax_*L*.18,a_+ax_*L*.82,.086,.096),seg(P,a_+ax_*L*.2+V(0,-.082,0),a_+ax_*L*.85+V(0,-.092,0),.016)),0*P[...,0]-1),np.minimum(a_,k_)-.17,np.maximum(a_,k_)+.15,'steel',.006);[ring(t,.098,.010,'gold') for t in(.22,.80)];sculpt(lambda P:U(.02,ell(P,k_+V(0,-.03,.0),(.100,.092,.095)),seg(P,k_+V(0,-.09,.02),k_+V(0,-.125,.10),.030,.006)),k_-.2,k_+.2,'steel',.006)
             if k==3:ring(.72,.094,.026,'gold');ring(.20,.084,.012,'gold')
@@ -148,5 +159,5 @@ def legv(k):
             sculpt(lambda P:ell(P,o+V(0,-.012,.01),(.030,.022,.034)),o-.06,o+.06,'gold',.004)
     tag('body')
 def gear(kind):   # เรียกท้ายแต่ละอาชีพ
-    for i in(1,2,3):slot(f'hat{i}');hatv(i);slot(f'top{i}');topv(i);W in('war','thf') and(slot(f'leg{i}'),legv(i))
+    for i in(1,2,3):slot(f'hat{i}');hatv(i);slot(f'top{i}');topv(i);W in('war','thf','kni','spe','ass','tre','alc') and(slot(f'leg{i}'),legv(i))
     slot('b')

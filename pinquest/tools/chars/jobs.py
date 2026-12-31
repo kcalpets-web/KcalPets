@@ -52,7 +52,7 @@ if W=='kni':
     sculpt(lambda P:np.maximum(np.maximum(np.abs(hel(P)-.004)-.007,np.abs(P[...,0])-.011),P[...,1]+.03),(-.05,-.2,1.5),(.05,.0,1.86),'gold',.0045)
     if F_:
         backhair(1.08,.052,out=.235)
-        wings(.122,-.01,1.765,1.0)
+        slot('h0');wings(.122,-.01,1.765,1.0);slot('b')
     # หงอนแผงขนตั้งหน้าไปหลัง
     slot('h0');sculpt(lambda P:(lambda a,r:np.maximum(np.maximum(np.abs(P[...,0])-.030+.012*np.sin(a*26)**2,r-.170-.012*np.abs(np.sin(a*13))),np.maximum(.100-r,1.80-.55*np.clip(P[...,1]-.02,0,1)-P[...,2])))(np.arctan2(P[...,1]-.02,P[...,2]-1.755),np.hypot(P[...,1]-.02,P[...,2]-1.755)),(-.06,-.2,1.62),(.06,.25,1.98),'red',.0045);slot('b')
 # ---------------- Assassin: ผอม ย่อตัวต่ำ ฮู้ดแหลม ผ้าพันคอยาวสองเส้น มีดคู่ ----------------
@@ -225,3 +225,4 @@ if W=='wiz' and not F_:
     for p,r in(((.035,-.088,1.868),.024),((-.045,-.066,1.905),.016)):
         p=V(*p);sculpt(lambda P:(lambda q:(lambda a,rr,m:np.maximum((rr-(r-.6*r*m**.85))*.6,np.abs(q[...,1])-.012))(np.arctan2(q[...,0],q[...,2]),np.hypot(q[...,0],q[...,2]),np.abs(((np.arctan2(q[...,0],q[...,2])/(math.pi/2)+.5)%1)-.5)*2))(P-p),p-.035,p+.035,'gold',.0025)
     p=V(-.200,.06,1.905);sculpt(lambda P:np.linalg.norm(P-p,axis=-1)-.017,p-.03,p+.03,'gold',.003);slot('b')
+slot('b');tag('body');gear(W)

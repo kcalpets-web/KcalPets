@@ -61,6 +61,11 @@ sculpt(lambda P:cut(np.abs(hel(P))-.0065,slit(P),.003),(-.16,-.2,1.49),(.16,.2,1
 sculpt(lambda P:np.maximum(np.abs(hel(P)+.013)-.004,slit(P)-.002),(-.13,-.2,1.62),(.13,-.02,1.78),'rune',.0035)
 # ครีบกลางหัวกวาดหลัง
 def fin(P):y=P[...,1];z=P[...,2];top=1.835+.085*np.clip((y+.10)/.30,0,1)**.8;bot=1.80-1.0*np.clip(y-.05,0,1)**1.0;return np.maximum(np.maximum(np.abs(P[...,0])-.016*np.clip((top-z)/.12,.12,1),(z-top)*.75),np.maximum((bot-z)*.7,np.maximum(-.115-y,(y-.30+.55*(z-1.90))*.8)))
-sculpt(fin,(-.04,-.15,1.6),(.04,.36,2.05),'gold',.0045)
+slot('h0');sculpt(fin,(-.04,-.15,1.6),(.04,.36,2.05),'gold',.0045);slot('b')
 for s in S_:
     sculpt(lambda P:ell(P,(s*.114,.0,1.695),(.016,.036,.036)),(s*.114-.04,-.06,1.63),(s*.114+.04,.06,1.76),'gold',.004)
+# โล่ลอยกลางวงเวท (ช่องมือรองของสายนี้) เห็นของที่ใส่จริงโดยวงเวทยังอยู่
+for k in(1,2,3,'ward2'):
+    slot('shield'+str(k) if k!='ward2' else k);n0=len(GRP);shieldv(k);q_=V(*g)+V(.0,-.045,.0);d_=q_-V(.30,-.335,1.04)
+    for o in GRP[n0:]:o.data.transform(__import__('mathutils').Matrix.Translation(tuple(d_)));TAGS[o.name]=('fix',tuple(q_),.46)
+slot('b');tag('body');gear(W)

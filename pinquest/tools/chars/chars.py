@@ -642,10 +642,11 @@ if W in BASE:   # OUTF = โฟลเดอร์ → b-<สี> t0-<สี> h0-
         dye(cols[0])
         for n,t in enumerate(os.environ['TRY'].split(';')):shoot({'b',*t.split(',')},(),f'try{n}')
         sys.exit()
+    ONE={'spe':('h0',),'cle':('t0','h0')}.get(W,())   # ชั้นที่ไม่มีสีทีม เรนเดอร์ครั้งเดียว ชื่อไม่มีเลขสี
     ON=os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else list(SL)
     for i in cols:
-        dye(i);[shoot({k},() if k=='b' else {'b'},f'{k}-{i}') for k in('b','t0','h0') if k in SL and k in ON]
+        dye(i);[shoot({k},() if k=='b' else {'b'},f'{k}-{i}') for k in('b','t0','h0') if k in SL and k in ON and k not in ONE and not os.path.exists(f'{OUTF}/{k}-{i}.png')]
     for k in SL:
-        if k in ON and k not in('b','t0','h0'):shoot({k},{'b'},k)
+        if k in ON and(k in ONE or k not in('b','t0','h0'))and not os.path.exists(f'{OUTF}/{k}.png'):shoot({k},{'b'},k)
     sys.exit()
 bpy.ops.render.render(write_still=True);print('ok',W,sum(len(o.data.polygons) for o in GRP))

@@ -27,10 +27,13 @@ const HOLD={
 const hold=id=>{const it=ITEMS[id];return it&&it.art?HOLD[it.art](TINT[it.rar],it.rar==='l'):''};
 // ตัวละครผู้เล่น: ฟิกเกอร์มินิ 3D ตามอาชีพ สีชุด และของที่สวมจริง · ซ้อนภาพทีละชั้นจาก img/ch/<อาชีพ>/ (ทำจาก tools/chars · กรอบ 480x640)
 const HBOX=[0,6,480,632];
-// ร่างตามอาวุธของสาย (ใช้ภาพ 4 อาชีพเดิม): ดาบ=นักรบ มีด=ขโมย ไม้เท้า+ลูกแก้ว=นักเวทย์ ไม้เท้า+คัมภีร์/สนับมือ=นักบวช
-const bodyOf=S=>({sword:'war',dagger:'thf',staff:offK(S)[0]==='tome'?'pri':'mag',fist:'pri'})[wpnK(S)];
+// ร่างตามสาย (ผู้ออกแบบสั่ง v0.32): 3 อาชีพเริ่ม + 7 สาย เปลี่ยนทั้งตัวตอนเลื่อนขั้น · ขั้น 3 ใช้ร่างของสายเดิม · หญิง (look.g 'f') โฟลเดอร์ลงท้าย f · pri มีไว้ให้เซฟเก่า
+// ตัวอักษรในตาราง: l แสดงรองเท้า · t เสื้อคลุมไหล่เดิม (หายเมื่อใส่ชุดตัว) · h หมวกเดิม (หายเมื่อใส่หมวก) · ตัวใหญ่ T H = ภาพเดียวไม่แยกสี · g แสงบนดาบ
+const BODY={war:'lh',thf:'lt',mag:'th',pri:'t',kni:'lh',spe:'lHg',ass:'l',tre:'lh',alc:'lt',cle:'TH',wiz:'th'};
+const isF=S=>!!(S.look&&S.look.g==='f'),bodyOf=S=>{const b=S.path&&BODY[S.path]?S.path:S.cls;return isF(S)?(b==='pri'?'cle':b)+'f':b};
 function heroSrc(S){if(S.hunter)return['img/ch/kewi.webp'];const c0=CLASSES[S.cls],bd=bodyOf(S),c={col:c0.col,start:GEAR[wpnK(S)][0],start2:GEAR[offK(S)[0]][0],wpn:wpnK(S),off:offK(S)},col=S.look&&S.look.c!=null?S.look.c:c.col,w=S.wear||{},a='showA'in S?S.showA:c.start,d='showD'in S?S.showD:c.start2,ok=(i,l)=>i&&ITEMS[i]&&l.includes(ITEMS[i].art)?i:0,wp=c.wpn==='fist'?0:ok(a,[c.wpn]),of=ok(d,c.off),belt=of&&ITEMS[of].art==='belt';
- return['b-'+col,bd==='war'||bd==='thf'?w.leg:0,w.top||(bd==='war'?0:'t0-'+col),w.hat||(bd==='war'||bd==='mag'?'h0-'+col:0),belt&&of,wp,!belt&&of].filter(Boolean).map(n=>`img/ch/${bd}/${n}.webp`)}
+ const ly=BODY[bd.slice(0,3)],has=x=>ly.includes(x);
+ return['b-'+col,has('l')?w.leg:0,w.top||(has('t')?'t0-'+col:has('T')?'t0':0),w.hat||(has('h')?'h0-'+col:has('H')?'h0':0),belt&&of,wp,has('g')&&wp&&wp!=='sword3'?'glow':0,!belt&&of].filter(Boolean).map(n=>`img/ch/${bd}/${n}.webp`)}
 const hero=S=>`<svg viewBox="${HBOX.join(' ')}" class="chr" aria-hidden="true">${heroSrc(S).map(u=>`<image href="${u}" width="480" height="640"/>`).join('')}</svg>`;
 function icon(id){const it=ITEMS[id];if(!it)return'';if(it.art){const v={sword:'-54 -104 108 126',dagger:'-40 -70 80 92',staff:'-86 -92 172 176',shield:'-52 -52 104 104',ward:'-52 -52 104 104',tome:'-50 -50 100 100',orb:'-50 -48 100 100',belt:'-54 -36 108 88',fist:'-54 -56 108 94'}[it.art];return `<svg viewBox="${v}" class="ic"><g transform="${it.art==='sword'||it.art==='dagger'?'translate(-14 -6) rotate(18)':''}">${hold(id)}</g></svg>`}
  return `<svg viewBox="${{hat:'20 -16 160 84',top:'22 88 156 110',leg:id==='leg1'?'38 200 124 56':'14 182 172 74'}[it.kind]}" class="ic">${WEAR[id]()}</svg>`}
