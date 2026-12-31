@@ -3,6 +3,7 @@ export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79
 const h2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 export function noise(x, y) { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f*f*(3-2*f); g = g*g*(3-2*g); return (h2(i,j)*(1-f)+h2(i+1,j)*f)*(1-g)+(h2(i,j+1)*(1-f)+h2(i+1,j+1)*f)*g; }
 export const fbm = (x, y) => noise(x,y)*.55 + noise(x*2.1+7,y*2.1)*.3 + noise(x*4.3,y*4.3+3)*.15;
+import { floor as caveFloor } from './cave-shape.js';
 export const streamX = z => 1.5*Math.sin(z*.15+.4) + .6*Math.sin(z*.37) - (z < -158 && z > -190 ? 1.3 * Math.exp(-(((z + 174) / 5) ** 2)) : 0); // โค้งน้ำฉาก 10
 // จุดเด่นในหุบเขา (x, z, รัศมี) · k: m ทุ่งโล่ง g ต้นยักษ์ r หิน f ดงเฟิร์น l ไม้ล้ม
 export const PLACES = [{ n: 'สระในป่า', x: 0, z: -98, r: 15 }, { n: 'ทุ่งแดด', x: -37, z: -128, r: 13, k: 'm' }, { n: 'ต้นไม้ยักษ์', x: 28, z: -122, r: 9, k: 'g' }, { n: 'สวนหินมอส', x: 30, z: -72, r: 11 },
@@ -31,7 +32,7 @@ export const streamW = z => { if (z < -144 && z > -185) return streamW0(z) + 1.7
 const wide = (x, z) => Math.abs(x - streamX(z)) - streamW(z) + (noise(x*1.7, z*1.7)-.5)*.7;
 // ก้นหุบบทที่ 2: น้ำบีบไปชิดฝั่งตะวันตก ที่เหลือเป็นหาดกรวดให้วิ่งหนี · bank = ขอบน้ำจริง · gravel = เลยขอบท้องน้ำเดิมกี่เมตร
 const dry = z => z > -302 || z < -421 ? 0 : fst(-302, -312, z) * fst(-421, -412, z);
-export const bank = (x, z) => { const k = dry(z), d = wide(x, z); return k ? mix(d, Math.abs(x - streamX(z) + streamW(z) - .85) - .85 + (noise(x*1.7, z*1.7)-.5)*.5, k) : d; };
+export const bank = (x, z) => { if (z < -600) return caveFloor(x, z) * 3; const k = dry(z), d = wide(x, z); return k ? mix(d, Math.abs(x - streamX(z) + streamW(z) - .85) - .85 + (noise(x*1.7, z*1.7)-.5)*.5, k) : d; };
 export const gravel = (x, z) => dry(z) ? wide(x, z) : bank(x, z);
 // แนววิ่งหนี: กลางหาดกรวด แล้วไต่เนินหินถล่มขึ้นไปหลังม่านน้ำ
 export const RUN = { mouth: -308, start: -318, foot: -409, top: -428 };
@@ -114,7 +115,7 @@ const dent = (x, z, h) => { if (z > -16.6 || z < -25.4 || x < 4.6 || x > 7.4) re
 const RY = [.45, 1.1, 2.9, 4.4, 5.5, 6.7, 7.6]; // เนินไต่ขึ้นเรียบ ๆ ไม่มีโหนกบังทาง
 const smooth = (x, z, h) => { if (z > -182 || z < -216 || x < 5 || x > 41) return h; let b = 9, y = h; for (let i = 1; i < RISE.length; i++) { const [ax, az] = RISE[i - 1], [bx, bz] = RISE[i], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < b) { b = d; y = mix(RY[i - 1], RY[i], t); } } return b < 3 ? mix(h, y + (h - y) * .22, fst(3, 1.1, b) * fst(5, 8, x)) : h; };
 const drop = (x, z, h) => { h = smooth(x, z, h); if (z > -206 || z < -253 || x < 25 || x > 80) return h; const a = x - CREST[0], b = z - CREST[1], f = a * .64 - b * .77, k = f < 3 ? 0 : fst(3, 8, f) * fst(42, 28, f) * fst(11, 5, Math.abs(a * .77 + b * .64)); return k ? mix(h, Math.min(h, 7.5 - (f - 3) * .22), k) : h; };
-export function height(x, z) {
+export function height(x, z) { if (z < -600) return caveFloor(x, z); /* ถ้ำบทที่ 3 อยู่แยกไกลจากป่า */
   const d = bank(x, z); if (z > 130) return home(x, z, d); if (z > -290) { const w = worn(x, z); return drop(x, z, dent(x, z, valley(x, z, d) + ridge(x, z, d) - (w < .8 ? .035 * fst(.8, .1, w) : 0))); }
   const west = x < streamX(z), g = deep(z), v = valley(x, z, d), q = gorge(x, z, wide(x, z), west, d); let h;
   if (west && d > 0) { const nt = Math.exp(-(((x - FALLS.ramp) / 7) ** 2)), zc = FALLS.terrace + (fbm(x * .09, 7) - .5) * 9 * fst(12, 30, d); h = mix(v, q, fst(-10 * nt, 2.1 + 14 * nt, zc - z)); } else h = mix(v, q, g);
