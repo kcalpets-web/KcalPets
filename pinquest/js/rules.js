@@ -122,7 +122,14 @@ function winFight(S){const b=S.bt,m=MON[b.id],g=Math.round((m.gold[0]+rnd(m.gold
  S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);out.box=prize(S,m.boss?'boss':'');out.item=out.box.item||null;S.bt=S.buff=null;S.ev=null;return out}
 function loseFight(S){const lost=giveUp(S,null);S.bt=S.buff=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
 // จุดลับปลายทางตันในทะเลทราย: ขุดครั้งแรกได้ของตำนานแน่นอน
-function dig(S){const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;return prize(S,first?'boss':'dark')}
+function dig(S){qHit(S,{chest:1});const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;return prize(S,first?'boss':'dark')}
+// ---- เควสตามอาชีพ · S.q={n เควสที่,c นับได้,s เห็นป้ายแล้ว,w เลือกยังไม่ส่งแร่,up เพิ่งคืบหน้า} (ไม่มี = โหมดนี้ไม่มีเควส) ----
+const qNow=S=>S.q&&QUEST[S.cls].q[S.q.n]||null,qCount=S=>{const q=qNow(S);return q?Math.min(q.need,q.ore?S.ore||0:S.q.c):0},qDone=S=>!!qNow(S)&&qCount(S)>=qNow(S).need;
+function qHit(S,e){const q=qNow(S);if(!q||q.ore||S.q.c>=q.need||!q.on(e))return;S.q.c++;S.q.up=1}
+const qXp=S=>Math.round(needXp(S.lv)*QPAY[S.q.n].xp);
+// ของรางวัล: อาวุธหรือของคู่มือของอาชีพที่ยังไม่มีก่อน แล้วค่อยเป็นชุด · มีครบแล้วได้เงินเท่าราคาขายแทน
+function qPay(S){if(!qDone(S))return null;const p=QPAY[S.q.n],q=qNow(S),o={gold:p.gold,xp:qXp(S),t:q.t};if(q.ore)S.ore-=q.need;if(p.it==='p'){S.potion++;o.potion=1}else{const a=LOOT.filter(i=>ITEMS[i].rar===p.it&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>['wpn','shd'].includes(ITEMS[i].kind)),i=pick(b.length?b:a);if(i)S.own.push(o.item=i);else o.gold+=SELL[p.it]}
+ S.gold+=o.gold;S.q={n:S.q.n+1,c:0};o.lv=gainXp(S,o.xp);return o}
 const canDig=(S,p)=>S.dug[p]==null||S.turn-S.dug[p]>=6;
 // เดินครบแต้ม ห้ามย้อนกลับกลางทาง · ถึงบอสหรือทางตันต้องหยุด
 // g = เส้นทางไปเมืองถัดไป เดินเข้าไม่ได้จนกว่าจะเคลียร์เมืองนี้ (GATE ตั้งจาก S.won)
