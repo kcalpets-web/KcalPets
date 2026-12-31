@@ -1,19 +1,5 @@
-# ชิ้นส่วนตัวผู้หญิง (exec จาก chars.py เมื่อ G=f): หน้าเปิด ตาโต ปอยผม
-mat('skinf',(.66,.40,.29),.48,0,1.05,.7,.03,150);_b=mats['skinf'].node_tree.nodes['Principled BSDF'];_b.inputs['Subsurface Weight'].default_value=.15;_b.inputs['Subsurface Radius'].default_value=(.02,.008,.004)
-mat('lip',(.42,.075,.07),.4,0,1,1,0);mat('eyed',(.012,.010,.018),.12,0,1,1,0);mat('glint',(1,1,1),em=1.6)
-def fsd(P):
-    d=U(.045,ell(P,(0,.008,1.705),(.103,.110,.118)),ell(P,(0,-.018,1.612),(.066,.078,.070)));d=U(.012,d,seg(P,(0,-.102,1.660),(0,-.110,1.648),.006,.008));return U(.03,d,seg(P,(0,.02,1.6),(0,.02,1.44),.045,.052))
-def ysurf(f,x,z):
-    y=np.linspace(-.22,0,441);P=np.stack([np.full(441,x),y,np.full(441,z)],-1);return float(y[np.argmax(f(P)<0)])
-def femface(iris=(.03,.14,.42)):
-    mat('irf',iris,.15,0,1,1,0);sculpt(fsd,(-.13,-.16,1.42),(.13,.14,1.84),'skinf',.0042)
-    for s in S_:
-        x,z=s*.043,1.672;y=ysurf(fsd,x,z);c=V(x,y+.002,z);R=(0,0,s*20)
-        for m,o,r in(('eyew',0,(.0235,.0065,.0262)),('irf',-.003,(.0172,.0060,.0228)),('eyed',-.0055,(.0098,.0050,.0145))):cc=c+V(-s*.002,o,-.001);sculpt(lambda P:ell(loc(P,cc,R),(0,0,0),r),cc-.036,cc+.036,m,.0018)
-        g=c+V(-.006,-.0115,.009);sculpt(lambda P:np.linalg.norm(P-g,axis=-1)-.0042,g-.008,g+.008,'glint',.0014)
-        L=[(a,b) for a,b in((-.023,.010),(-.011,.0245),(.006,.0285),(.022,.019),(.033,.014))];tube([(x+s*a,ysurf(fsd,x+s*a,z+b)-.004,z+b) for a,b in L],[.002,.0040,.0048,.0042,.001],'eyed',8,.8)
-        L=[(-.020,.040),(.002,.047),(.026,.041)];tube([(x+s*a,ysurf(fsd,x+s*a,z+b)-.002,z+b) for a,b in L],[.0025,.0042,.0012],'hairf',8,.7)
-    y=ysurf(fsd,0,1.608);sculpt(lambda P:U(.003,ell(P,(-.007,y+.001,1.6105),(.0095,.005,.0036)),ell(P,(.007,y+.001,1.6105),(.0095,.005,.0036)),ell(P,(0,y+.001,1.6060),(.0115,.005,.0040))),(-.03,y-.02,1.59),(.03,y+.02,1.625),'lip',.0014)
+# ชิ้นส่วนตัวผู้หญิง (exec จาก chars.py เมื่อ G=f): ปอยผม เปีย ลำตัว · ผู้ออกแบบสั่งปิดหน้าทุกตัว แยกเพศด้วยผม รูปร่าง และชุด
+# สีผมตามสายอาชีพเดิม เลื่อนขั้นแล้วผมสีเดิม: นักรบ=บลอนด์ โจร=ส้มแดง นักเวท=น้ำตาล
 def lock(path,r,m='hairf',n=5,sp=.5,wave=.0,seed=0,flat=.72,k=22):
     """ปอยผมก้อนเดียวมีร่องเส้นผมบิดตามแนว ปลายเรียว + ปอยเล็กแตกออก · r รัศมีโคน"""
     p=np.array(path,float);t=np.linspace(0,1,len(p));u=np.linspace(0,1,k);q=np.stack([np.interp(u,t,p[:,j]) for j in range(3)],-1)
@@ -28,3 +14,15 @@ def lock(path,r,m='hairf',n=5,sp=.5,wave=.0,seed=0,flat=.72,k=22):
     if n>3:
         for i,(sd,st) in enumerate(((1,.45),(-1,.60),(1,.72))):
             j=int(st*k);e=q[j:].copy();v=np.linspace(0,1,len(e))[:,None];e=e+V(sd,-.25,0)*(r*.55+r*.75*np.sin(v*2.2))+V(0,0,.25*r)*v;one(e,r*.42,5,seed+i,1.5)
+def braid(path,r,turns=5,m='hairf',k=70,tie='gold'):
+    p=np.array(path,float);t=np.linspace(0,1,len(p));u=np.linspace(0,1,k);q=np.stack([np.interp(u,t,p[:,j]) for j in range(3)],-1)
+    for _ in range(12):q[1:-1]=(q[:-2]+2*q[1:-1]+q[2:])/4
+    T=np.gradient(q,axis=0);T/=np.linalg.norm(T,axis=1)[:,None];A=np.cross(T,V(0,1,0));A/=np.linalg.norm(A,axis=1)[:,None];B=np.cross(A,T);R=r*(1-.35*u)
+    for i in range(3):
+        w=u*turns*2*np.pi+i*2.0944;tube(q+A*(R*.62*np.sin(w))[:,None]+B*(R*.42*np.sin(2*w))[:,None],R*.60,m,12)
+    e=q[-1];d=T[-1];tube([e-d*r*.35,e+d*r*.35],r*.62,tie,14);horn([e,e+d*r*1.3,e+d*r*2.6],[r*.45,r*.62,r*.05],m)
+def ftor(P,k=1.0,kb=1.0,z=0):
+    """ลำตัวผู้หญิง: อก เอว สะโพก"""
+    P=P-V(0,0,z);return U(.05,ell(np.abs(P*V(1,0,0))+P*V(0,1,1),(.055*k,-.080*k,1.305),(.066*kb,.058*kb,.062*kb)),ell(P,(0,-.005,1.32),(.155*k,.108*k,.16)),ell(P,(0,0,1.10),(.100*k,.086*k,.15)),ell(P,(0,.01,.93),(.150*k,.120*k,.10)))
+def sidehair(x=.10,y=-.09,L=1.18,r=.032,n=7,wave=.012,out=.03,z=1.66):
+    for s in S_:lock([(s*x,y*.4,z),(s*(x+.018),y,z-.12),(s*(x+.012),y-.055,1.44),(s*(x+out),y-.085,(1.44+L)/2),(s*(x+out*.6),y-.10,L)],r,n=n,wave=wave,seed=5+s,k=30)
