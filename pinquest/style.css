@@ -184,3 +184,8 @@ body.pt #toast{top:136px}
 .lpv{height:min(230px,28vh);display:grid;place-items:center;width:100%}.lpv .chr{height:min(230px,28vh);width:auto;aspect-ratio:268/280}
 .two2.duo .ln{inset:12px 50% 60px 6px;align-items:flex-end}.two2.duo .ln+.ln{inset:12px 6px 60px 50%}.two2.duo .ln>div{flex:0 1 auto;width:50%;height:auto;margin:0}
 .chips .clue{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3px;color:inherit;font:inherit}.chips .clue:focus-visible{outline:3px solid #ffd27a}
+.stk{display:grid}.stk>div{grid-area:1/1;display:grid;place-items:center;height:100%;opacity:.001}.stk>div.sh{opacity:1}
+/* แผนที่ 4 คนไม่มีแถบบน (ผู้ออกแบบสั่ง v0.27.1) */
+body.cp #toast{top:14px;max-width:calc(100% - 144px)}.cp #spin{top:12px}.cp .sts{top:64px}
+.mst{display:flex;justify-content:center;gap:18px;font-weight:600}
+.sheet>.mbig{min-height:max-content}@media(max-height:620px){.sheet>.mbig{padding-block:4px;min-height:58px}}
