@@ -8,7 +8,7 @@ const wpnOf=S=>icon(S.showA),skIcon={war:()=>icon('sword3'),pri:()=>AI(`<circle 
 const dk=(c,b)=>AI(`<circle cx="50" cy="50" r="43" fill="${c}" ${o}/>`+b),HRT='M50 78C22 58 20 34 37 30 46 28 50 38 50 38S54 28 63 30C80 34 78 58 50 78Z';
 const skImg=(S,x)=>x<4?skIcon[S.cls]():x<6?JI[S.path][x-4]():TI[S.top]();
 const actIcon=(S,at,i)=>at?[()=>wpnOf(S),()=>ART_A.magic,()=>ART_A.crit,()=>skImg(S,i)][Math.min(3,i)]():[()=>icon(['shield','ward'].includes(ITEMS[S.showD].art)?S.showD:'shield1'),()=>icon('ward2'),()=>ART_A.back,()=>ART_A.give][i]();
-const foeIcon=(at,i)=>at?[icon('sword1'),ART_A.magic,ART_A.crit,skIcon.mag()][i]:[icon('shield1'),icon('ward2'),ART_A.back,ART_A.give][i];
+const foeIcon=(at,i)=>at?[icon('sword1'),ART_A.magic,ART_A.crit,skIcon.mag()][Math.min(3,i)]:[icon('shield1'),icon('ward2'),ART_A.back,ART_A.give][i];
 const actName=(f,at,i)=>at?i>2&&skAt(f,i)?skAt(f,i).n:ATK[i]:DEF[i];
 // ตาราง 4 ค่าเทียบกัน ฝ่ายที่สูงกว่าเป็นตัวหนา
 const cmpHTML=(a,b)=>`<div class="cmp">${['at','df','mg','sp'].map(k=>`<div><span class="${a[k]>b[k]?'up':''}">${a[k]}</span><small>${STAT[k].n}</small><span class="${b[k]>a[k]?'up':''}">${b[k]}</span></div>`).join('')}</div>`;

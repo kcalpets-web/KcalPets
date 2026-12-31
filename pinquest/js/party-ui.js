@@ -66,7 +66,7 @@ const healWho=async(q,x)=>{if(q.bot)return botHeal(G,q,x);const a=healPals(G,q,x
 const restShow=async(q,o)=>{scn({...o,title:esc(q.name)+' พักจากท่าไม้ตาย',sub:'<span>ข้ามตาบุกนี้</span>'});await pw(1200)};
 const pFight=flow(async()=>{busy=true;const f=myFight(G,S);if(!f)return pEnd();if(!S.bot)hush();if(!f.mon)return quickOK(f)?quickFight(f):pDuel(f);if(quickOK(f))return quickFight(f);const b=f.mon,m=MON[b.id],nm=esc(S.name),base=()=>({party:1,z:pz4(),L:sideS(S,pname(S)),R:sideM(b)}),first=await cardPick(base,allies(f));
  for(const ph of first?['atk','def']:['def','atk']){const at=ph==='atk',B=base();if(at&&resting(S)){await restShow(S,B);continue}const t=at?`${nm} บุก เลือกท่าโจมตี`:`${m.n}บุก เลือกท่ารับ`;
-  scn({...B,blue:!at,title:t,sub:`<span>${S.bot?nm+' กำลังเลือก':m.hint}</span>`,acts:S.bot?'':actBtns(S,foeFighter(b),at,'phand',m.boss)});if(S.bot)await pw(700);
+  scn({...B,blue:!at,title:t,sub:`<span>${S.bot?nm+' กำลังเลือก':(asOf(b.id,b.lv)||m).hint}</span>`,acts:S.bot?'':actBtns(S,foeFighter(b),at,'phand',m.boss)});if(S.bot)await pw(700);
   const i=S.bot?botHand(S,b,ph):await askAct(S,ph,0,m.boss),to=at?await healWho(S,i):S,r=strikeMon(G,f,S,ph,i,to),dead=b.hp<=0;
   await clash({...B,blue:!at,title:at?nm+' บุก':m.n+'บุก',res:tell(r,at?nm:m.n,at?m.n:nm)},r,at,picks(r,at,{S,f:B.L.f},{f:B.R.f}),{L:sideS(S,pname(S)),R:sideM(b)},pw);
   if(r.wake)toast(m.n+'ฟื้นเลือด '+r.wake+' และเปลี่ยนนิสัย');

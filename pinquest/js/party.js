@@ -9,7 +9,7 @@ const PARTY={rounds:20,monHp:.6,monXp:1.9,bossLv:7,bossHp:{ffa:480,team:520,peac
 const CAMP={mon:.75,xp:2.2,boss:2.2,dark:10,darkHp:1.3,pts:[100,300],prize:[100,60,40,20]};
 const MON_PTS={crab:10,scare:10,mush:15,wolf:15,lamp:20,mummy:25,yeti:30};
 function newParty(mode,list){return{v:2,mode,cur:0,round:1,stage:'roll',fights:{},bossHp:PARTY.bossHp[mode],over:null,players:list.map((p,i)=>({...newGame({...p.look},p.cls),i,name:p.name,bot:!!p.bot,team:p.team??i%2,pts:0}))}}
-const isCamp=G=>G.mode==='camp',bossLvOf=G=>isCamp(G)?MAP.city.bl:PARTY.bossLv,bossMax=G=>isCamp(G)?Math.round(monStat(MAP.mon,MAP.city.bl).hp*CAMP.boss):PARTY.bossHp[G.mode];
+const isCamp=G=>G.mode==='camp',bossLvOf=G=>isCamp(G)?MAP.city.bl:PARTY.bossLv,bossMax=G=>isCamp(G)?Math.round(monStat(MAP.mon,MAP.city.bl).hp*((asOf(MAP.mon,MAP.city.bl)||{}).hpX||CAMP.boss)):PARTY.bossHp[G.mode];
 // จุดเกิด (ผู้ออกแบบสั่ง): ทีมเดียว = จุดเริ่มของเมือง · หลายทีม = สุ่มทีมละจุด ให้ห่างกัน และไกลบอสใกล้เคียงกัน · เป็นเขตปลอดภัย แพ้แล้วกลับมาที่นี่
 const stepsFrom=a=>{const d=PINS.map(()=>99),q=[a];d[a]=0;while(q.length){const x=q.shift();for(const y of NEAR[x])if(d[y]===99){d[y]=d[x]+1;q.push(y)}}return d};
 function pickHomes(n){const far=Math.max(...PINS.map((p,i)=>p[2]==='m'?DIST[i]:0)),c=PINS.map((_,i)=>i).filter(i=>PINS[i][2]==='m'&&DIST[i]>=far*.45),D={},d=(a,b)=>(D[a]=D[a]||stepsFrom(a))[b];let best=null,bs=-99;

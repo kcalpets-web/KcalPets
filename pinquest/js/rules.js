@@ -48,7 +48,8 @@ const cursed=(f,s)=>{const a=(s.weak?RULE.weak:1)*(s.twin?.8:1)*(s.robd?.8:1)*(s
 // S.buff ผลในศึกถัดไป: at df sp ยา · kn อัศวิน/แม่ทัพ · el อาบธาตุ · hx hd คำสาปอ่อนแรง/เกราะร้าว
 const buffed=(S,k)=>{const b=S.buff||{},m=k==='mg'?'at':k;return Math.round(statOf(S,k)*(b[m]?BUFF:1)*(k==='sp'?1:k!=='mg'?1+(b.kn||0):1+(b.el||0))*(m==='at'&&b.hx?.8:1)*(k==='df'&&b.hd?.8:1))};
 const fighter=S=>cursed({hp:S.hp,max:maxHp(S),at:buffed(S,'at'),df:buffed(S,'df'),mg:buffed(S,'mg'),sp:buffed(S,'sp'),sks:skillsOf(S),fs:S.fs,gold:S.gold,want:S.want,edge:S.edge},S.fs);
-const monStat=(id,lv)=>{const m=MON[id],v=m.s.map((x,i)=>Math.round(x+m.g[i]*MONG*(lv-1)));return{hp:v[0],at:v[1],df:v[2],mg:v[3],sp:v[4],sks:m.sk?[m.sk]:[]}};
+const asOf=(id,lv)=>MON[id].as&&lv>=MON[id].as.lv?MON[id].as:null;
+const monStat=(id,lv)=>{const m=MON[id],A=asOf(id,lv);if(A)return{hp:A.hp,at:A.at,df:A.df,mg:A.mg,sp:A.sp,sks:skillsOf({cls:A.cls,path:A.path,lv,al:zero()})};const v=m.s.map((x,i)=>Math.round(x+m.g[i]*MONG*(lv-1)));return{hp:v[0],at:v[1],df:v[2],mg:v[3],sp:v[4],sks:m.sk?[m.sk]:[]}};
 const foeFighter=b=>cursed({...monStat(b.id,b.lv),hp:b.hp,max:b.max,fs:b.fs},b.fs);
 function monLv(S,zone,id){if(MON[id].boss)return MAP.city?MAP.city.bl:MON[id].lv;const[a,b]=MAP.city?[MAP.city.min,MAP.city.max]:ZONE_LV[zone];return Math.max(a,Math.min(b,S.lv-rnd(2)))}
 const newFoe=(id,lv,hpX=1)=>{const h=Math.round(monStat(id,lv).hp*hpX);return{id,lv,hp:h,max:h,last:{atk:[],def:[]},fs:fresh()}};
@@ -80,12 +81,12 @@ function rise(q){if(q.hp>0||!q.fs.mira)return 0;q.fs.mira=0;return q.hp=Math.rou
 function healOf(r,to){const m=maxHp(to);r.heal=Math.max(0,Math.min(Math.round(r.heal+(r.mend||0)*m),m-to.hp));to.hp+=r.heal}
 const bleed=(q,n)=>{const k=Math.max(0,Math.min(n||0,q.hp-1));q.hp-=k;return k};
 // ---- นิสัยมอนสเตอร์ · จับทางได้ถ้าผู้เล่นกดปุ่มเดิมซ้ำ 2 ครั้ง ----
-function foeWeights(b,phase){const m=MON[b.id],low=m.wA2&&(b.healed||b.hp<=b.max/2),w=[...(phase==='atk'?(low?m.wD2:m.wD):(low?m.wA2:m.wA))];if(phase==='def'&&b.fs.cd)w[3]=0;return w}
-function foeAct(b,phase,sk){const w=foeWeights(b,phase),l=b.last[phase];if(l.length>1&&l[0]===l[1]){const i=phase==='atk'?[2,1,0,sk&&sk.k==='m'?1:0][l[0]]:[1,0,2,0][l[0]];w[i]+=8}return roulette(w)}
+function foeWeights(b,phase){const m=asOf(b.id,b.lv)||MON[b.id],low=m.wA2&&(b.healed||b.hp<=b.max/2),w=[...(phase==='atk'?(low?m.wD2:m.wD):(low?m.wA2:m.wA))];if(phase==='def')CDK.forEach((k,i)=>{if(b.fs[k]&&w[3+i])w[3+i]=0});return w}
+function foeAct(b,phase,sk,S){if(S&&asOf(b.id,b.lv)&&Math.random()<.3){const me=fighter(S),foe=foeFighter(b);return roulette(phase==='atk'?mixed(me,foe)[1]:mixed(foe,me)[0])}const w=foeWeights(b,phase),l=b.last[phase];if(l.length>1&&l[0]===l[1]){const i=phase==='atk'?[2,1,0,sk&&sk.k==='m'?1:0][l[0]]:[1,0,2,0][l[0]];w[i]+=8}return roulette(w)}
 const remember=(b,phase,i)=>b.last[phase]=[Math.min(3,i),...b.last[phase]].slice(0,2);
 const canAct=(S,phase,i,boss)=>phase==='atk'?i<3||i-3<skillsOf(S).length&&!skWait(S.fs,i):i!==3||!boss;
 // ผู้เล่น S แลก 1 ครั้งกับมอนสเตอร์ b · คืนผล และหักเลือดให้แล้ว
-function trade(S,b,phase,i,to=S){const me=fighter(S),foe=foeFighter(b),at=phase==='atk',f=foeAct(b,phase,me.sks[0]),r=at?resolve(me,foe,i,f):resolve(foe,me,f,i);
+function trade(S,b,phase,i,to=S){const me=fighter(S),foe=foeFighter(b),at=phase==='atk',f=foeAct(b,phase,me.sks[0],S),r=at?resolve(me,foe,i,f):resolve(foe,me,f,i);
  const dS=at?r.back:r.dmg,dB=at?r.dmg:r.back;S.hp=Math.max(0,S.hp-dS);b.hp=Math.max(0,b.hp-dB);if(at&&!r.gave)S.edge=0;if(b.hp)r.rise=rise(S);if(at){if(S.hp){r.cost=bleed(S,r.cost);r.tick=bleed(S,r.tick);if(r.heal||r.mend){healOf(r,to);if(to!==S)r.toN=to.name}}}else if(b.hp)r.tick=bleed(b,r.tick)
  remember(b,phase,i);return{...r,phase,me:at?r.x:r.y,foe:at?r.y:r.x,dS,dB}}
 function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.gave){S.bt=S.ev=S.buff=null;r.lost=giveUp(S,null);stepBack(S);return r}b.phase=p==='atk'?'def':'atk';if(b.phase==='atk'&&resting(S)){b.phase='def';r.rested=1}b.round++;const h=MON[b.id].heal;if(h&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=1;b.hp+=r.wake=Math.round(b.max*h)}return r}
