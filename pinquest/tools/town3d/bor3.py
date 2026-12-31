@@ -1,7 +1,8 @@
 # ชายแดน ทูได–นาคาคูคู 3D (ผู้ออกแบบเล่า ธ.ค. 2026 · หนังสือ ส.81–99) · ภาพร่าง: SHOT="…" RES=… SAM=… python bor3.py <โฟลเดอร์ออก>
+# ลงเกม: python bor3.py <โฟลเดอร์> 48 2048 แล้ว python3 pack3.py <โฟลเดอร์> bor3 แล้ว node tools/pins3.js
 # ตะวันตก = นาคาคูคู เมืองท่าริมทะเลตรงปากแม่น้ำ พระราชวังด้านเหนือ · กลาง = แม่น้ำลาเนีย มีสะพาน · ตะวันออก = ทูได ภูเขา ที่ราบริมน้ำ หลุมยักษ์
 import os,sys
-D=os.path.dirname(os.path.abspath(__file__));LS=open(D+'/lt3.py').read();VS=open(D+'/van3.py').read();sys.argv=[sys.argv[0],sys.argv[1],'0']
+D=os.path.dirname(os.path.abspath(__file__));LS=open(D+'/lt3.py').read();VS=open(D+'/van3.py').read();BAKE=len(sys.argv)>2;sys.argv=[sys.argv[0],sys.argv[1],sys.argv[2] if BAKE else '0',*sys.argv[3:]]
 def part(a,b,S=None):S=S or LS;i=S.index(a);return S[i:S.index(b,i)]
 exec(part('import os,sys,math','# ---------- พื้นดิน'))
 GX0,GX1,GY0,GY1,ST=-54,54,-50,64,.25
@@ -63,6 +64,15 @@ while q:
     for v in adj[q.pop()]:
         if v not in sn:sn.add(v);q.append(v)
 mp={o:k for k,o in enumerate(sorted(sn))};print('ตัดหมุดขาด',len(P)-len(sn),[tuple(round(v,1) for v in FX[i][:2]) for i in range(len(FX)) if i not in sn]);P=[P[o] for o in sorted(sn)];E=[(mp[a],mp[b_]) for a,b_ in E if a in sn and b_ in sn]
+# ชนิดหมุด: h ร้าน (นาคาคูคู = ร้านปลา · ทูได = ร้านแร่) d หีบสมบัติ กระจายห่างกัน
+for x,y in[(-9,18),(9,-14)]:
+    k=min((i for i,p in enumerate(P) if p[2]=='m'),key=lambda i:math.dist(P[i][:2],(x,y)));P[k]=(*P[k][:2],'h')
+dg={};[dg.__setitem__(v,dg.get(v,0)+1) for e in E for v in e];DG=[]
+for i in sorted((i for i,p in enumerate(P) if p[2]=='m' and i not in(1,2,3,4)),key=lambda i:(dg[i]>1,rs.random())):
+    if len(DG)<16 and all(math.dist(P[i][:2],P[j][:2])>8 for j in DG) and all(math.dist(P[i][:2],p[:2])>3 for p in P if p[2] in'hbg'):DG.append(i);P[i]=(*P[i][:2],'d')
+print('ชนิด',{k:sum(p[2]==k for p in P) for k in'mdhbg'})
+def ZN(x,y):   # 13 ทูได 14 นาคาคูคู 22 หน้าพระราชวัง
+    return 22 if math.hypot(x-KX,y-KY+7)<2 else 13 if x>float(np.interp(y,[p[1] for p in RV][::-1],[p[0] for p in RV][::-1])) else 14
 used=[];exec(part('def segdist(','# ---------- สีพื้น'))
 print('หมุด',len(P),'เส้น',len(E),'ตะวันตก',sum(p[0]<0 for p in P),flush=True)
 # ---------- สีพื้น ----------
@@ -87,7 +97,7 @@ for s in(-1,1):
     tower(b,KX+s*4.3,KY-2.7,kz-.6,.75,3.2,1.6,'pale','teal',16,3);tower(b,KX+s*4.3,KY+2.7,kz-.6,.75,3.8,1.8,'pale','teal',16,3);tower(b,KX+s*2.3,KY-.9,kz+.4,.55,4.6,1.9,'pale','teal',14,3)
     b.box((KX+s*1.35,KY-.95,kz+1.4),(.34,.05,1.0),'win');lamp(KX+s*1.3,KY-3.4,kz+.9,55);lamp(KX+s*3.2,KY-3.3,kz+1.2,45);lamp(KX+s*2.4,KY-1.8,kz+3,45)
 for t in range(7):b.box((KX,KY-2.9-t*.24,kz+.5-t*.2),(2.0,.26,.22),'pale')
-b.box((KX,KY-2.86,kz+.7),(1.1,.1,1.3),'wood');b.box((KX,KY-.96,kz+2.0),(.8,.05,1.1),'ban');b.ob('palace');used.append((KX,KY,6.6));lamp(KX,KY-1.6,kz+4.6,60)
+b.box((KX,KY-2.86,kz+.7),(1.1,.1,1.3),'wood');b.box((KX,KY-.96,kz+2.0),(.8,.05,1.1),'ban');b.ob('palace');used.append((KX,KY,6.6))
 # ---------- ท่าเรือนาคาคูคู ----------
 exec(cut(Q,'def boat(','def pier('))
 b=B()
@@ -96,7 +106,7 @@ def pier(x,y0,y1,w=.9):
     for i in range(n):b.box((x,y0-i*.34,.48),(w,.29,.09),'path')
     for i in range(0,n,4):
         for s in(-1,1):b.box((x+s*w*.46,y0-i*.34,-.8),(.12,.12,1.6),'bark')
-    for i in(0,n//2,n-1):lamp(x+w*.46,y0-i*.34,1.15,20)
+    for i in(0,n//2,n-1):b.box((x+w*.46,y0-i*.34,.4),(.08,.08,.8),'bark');lamp(x+w*.46,y0-i*.34,1.28,20)
 quay=[]
 for x in(-22,-17.5,-13,-8.8):
     y=-10
@@ -173,8 +183,8 @@ for _ in range(90000):
     if any((x-t[0])**2+(y-t[1])**2<.95 for t in xa[-900:]):continue
     xa.append((x,y));inst(PT[1 if R()<.15+.75*ea else 0],(x,y,h-.1),U(0,6.28),1.45+.7*R())
 print('trees',len(xa),'lamps',len(LT))
-if os.environ.get('PINS','1')=='1':
-    for k,cc in(('pr',(.62,.40,.10)),('pm',(.55,.50,.42)),('ph',(.95,.55,.08)),('pb',(.45,.02,.02)),('pg',(.03,.16,.55))):M[k]=flat(k,cc,.45);MK.append(k)
+if os.environ.get('PINS','1')=='1' and not BAKE:
+    for k,cc in(('pr',(.62,.40,.10)),('pm',(.55,.50,.42)),('ph',(.95,.55,.08)),('pb',(.45,.02,.02)),('pd',(.03,.35,.25)),('pg',(.03,.16,.55))):M[k]=flat(k,cc,.45);MK.append(k)
     b=B()
     for x,y,t in P:z=H(x,y)+.02;b.cyl((x,y,z),.86,.86,.17,'pr',28);b.cyl((x,y,z+.17),.68,.68,.02,'p'+t,28)
     b.ob('pins')
@@ -185,5 +195,6 @@ for x,y,z,e,c_,r in LT:
     l=bpy.data.lights.new('l','POINT');l.energy=e*1.6;l.color=c_;l.shadow_soft_size=r;o=bpy.data.objects.new('l',l);o.location=(x,y,z+.05);col.objects.link(o)
 fb.ob('fires')
 wd=bpy.data.worlds.new('w');sc.world=wd;wd.use_nodes=True;bg=wd.node_tree.nodes['Background'];bg.inputs[0].default_value=(.20,.25,.36,1);bg.inputs[1].default_value=.55
-s=bpy.data.lights.new('sun','SUN');s.energy=2.7;s.color=(1,.74,.52);s.angle=.04;o=bpy.data.objects.new('sun',s);o.rotation_euler=(math.radians(56),0,math.radians(-48));col.objects.link(o)
+s=bpy.data.lights.new('sun','SUN');s.energy=2.7;s.color=(1,.74,.52);s.angle=.04;o=bpy.data.objects.new('sun',s);o.rotation_euler=(math.radians(56),0,math.radians(-48));col.objects.link(o);sun=o.rotation_euler.to_matrix()@Vector((0,0,1))
+if BAKE:exec(part('# ---------- รวมชิ้นนิ่ง',"if os.environ.get('SHOT')").replace('o not in(TN,TF)',"o not in(TN,TF) and o.name!='sea'"))
 exec(VS[VS.index("if os.environ.get('SHOT'):"):])
