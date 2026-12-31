@@ -24,8 +24,12 @@ def braid(path,r,turns=5,m='hairf',k=70,tie='gold'):
 def ftor(P,k=1.0,kb=1.0,z=0):
     """ลำตัวผู้หญิง: อก เอว สะโพก"""
     P=P-V(0,0,z);return U(.05,ell(np.abs(P*V(1,0,0))+P*V(0,1,1),(.055*k,-.080*k,1.305),(.066*kb,.058*kb,.062*kb)),ell(P,(0,-.005,1.32),(.155*k,.108*k,.16)),ell(P,(0,0,1.10),(.100*k,.086*k,.15)),ell(P,(0,.01,.93),(.150*k,.120*k,.10)))
-def sidehair(x=.10,y=-.09,L=1.18,r=.032,n=7,wave=.012,out=.03,z=1.66):
-    for s in S_:lock([(s*x,y*.4,z),(s*(x+.018),y,z-.12),(s*(x+.012),y-.055,1.44),(s*(x+out),y-.085,(1.44+L)/2),(s*(x+out*.6),y-.10,L)],r,n=n,wave=wave,seed=5+s,k=30)
+def backhair(L=1.16,r=.046,x=.07,out=.225,n=8,wave=.014,z=1.60,y=.11,sides=S_):
+    """ผมยาวปล่อยด้านหลัง (ผู้ออกแบบสั่ง: ไม่พาดมาข้างหน้า) เห็นโผล่ข้างคอกับหลังบ่า"""
+    for s in sides:
+        m=lambda t:z+(L-z)*t
+        lock([(s*x,y,z),(s*(x+(out-x)*.45),y+.045,m(.18)),(s*(x+(out-x)*.80),y+.065,m(.45)),(s*(out-.012),y+.070,m(.75)),(s*(out+.015),y+.075,L)],r,n=n,wave=wave,seed=4+s,k=32)
+        lock([(s*x*.4,y+.03,z),(s*out*.45,y+.09,m(.25)),(s*out*.62,y+.10,m(.6)),(s*out*.58,y+.10,m(.95))],r*1.1,n=n,wave=wave,seed=8+s,k=28)
 def wings(x,y,z,k=1.0,m='white',n=5,tip='gold'):
     """ปีกขนนกข้างหมวก กางขึ้นไปด้านหลัง"""
     for s in S_:
