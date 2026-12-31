@@ -53,7 +53,7 @@ function grab1(S,q,full){const c=grabKinds(q,full);if(!c.length)return null;cons
  // ฉกได้ชิ้นไหนได้ชิ้นนั้น ไม่เปลี่ยนเป็นเหรียญ (ผู้ออกแบบสั่ง) ผิดสายก็เก็บไว้ในกระเป๋า มีซ้ำได้
  putItem(S,i,up);return{item:i,up}}
 const grabN=o=>o.gold?o.gold+' เหรียญ':o.potion?'ยาฟื้นเลือด':o.ore?'แร่ 1 ก้อน':o.bag?curseN(o.bag):ITEMS[o.item].n+(o.up?' +'+o.up:'');
-function grab(G,S,q,k,win){q.guard=WANT.guard;if(!win){note(q,S.name+' ขโมยคุณไม่สำเร็จ');return setWant(G,S,k==='steal1'?WANT.gold:WANT.item)}const got=[];for(let n=k==='steal3'?2:1;n--;){const x=grab1(S,q,k!=='steal1');if(x)got.push(x)}note(q,`${S.name} ขโมย${got.map(grabN).join(' และ ')}ไป`);return{got}}
+function grab(G,S,q,k,win){q.guard=WANT.guard;if(!win){note(q,S.name+' ขโมยคุณไม่สำเร็จ');return setWant(G,S,k==='steal1'?WANT.gold:WANT.item)}qHit(S,{rob:1});const got=[];for(let n=k==='steal3'?2:1;n--;){const x=grab1(S,q,k!=='steal1');if(x)got.push(x)}note(q,`${S.name} ขโมย${got.map(grabN).join(' และ ')}ไป`);return{got}}
 // ---- Curse: ใช้กับคนต่างทีม นับเป็นไอเทม 1 ครั้งของเทิร์น ----
 const curseNo=(G,S,k)=>S.it?'ใช้ไปแล้ว':!bagN(S,k)?'ไม่มี':!foesOf(G,S,k).length?'ไม่มีเป้าหมาย':'';
 function curse(G,S,k,q){S.it=1;S.bag[k]--;const n=CURSE[k].n;if(blocked(S,q,n))return`เกราะของ ${q.name} กัน${n}ไว้ได้`;note(q,`${S.name} ใช้${n}ใส่ ${CURSE[k].d}`);if(k==='poison')q.pzn=3;else if(k==='chain')q.half=1;else if(k==='gag')q.gag=2;else q.buff={...q.buff,[k==='weaken'?'hx':'hd']:1};return`${q.name} โดน${n}`}
