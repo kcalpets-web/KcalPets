@@ -23,7 +23,7 @@ function seedDark(G){if(G.tale){G.dark=[];G.bossPin=null;G.score=[0,0,0,0];G.ann
 const CLUES=10,CLUEX=3,taleMap='bor3';
 function seedClue(G){const last=G.lastClue,c=PINS.map((_,i)=>i).filter(i=>plain(G,i)&&i!==last&&!(G.fights||{})[i]&&!G.players.some(q=>q.map===G.map&&q.pos===i)),far=last==null?c:c.filter(i=>stepsFrom(last)[i]>3),p=pick(far.length?far:c);G.dark=[p];G.lastClue=p;G.fresh=1}
 const regionOf=p=>PINS[p][3]===13?'ทูได':'นาคาคูคู',bossAt=G=>G.tale?(townOf(G,taleMap)||{}).bossPin:G.bossPin,taleEnd=G=>!!(G.tale&&(townOf(G,taleMap)||{}).own);
-function openCastle(G){G.bossPin=MAP.boss;G.announce=1}
+function openCastle(G){if(G.own)return;G.bossPin=MAP.boss;G.announce=1}
 // ปราสาทยังปิดด้วยเมฆดำ จนกว่าจะเคลียร์จุดปีศาจครบ
 const sealed=(G,p)=>isCamp(G)&&!G.own&&p===MAP.boss&&G.bossPin==null&&!G.dark.includes(p);
 const goalPin=(G,p)=>isCamp(G)&&(p===G.bossPin||G.dark.includes(p));
