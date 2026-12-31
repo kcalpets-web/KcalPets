@@ -90,11 +90,11 @@ function trade(S,b,phase,i,to=S){const me=fighter(S),foe=foeFighter(b),at=phase=
  remember(b,phase,i);return{...r,phase,me:at?r.x:r.y,foe:at?r.y:r.x,dS,dB}}
 function playAct(S,i){const b=S.bt,p=b.phase,r=trade(S,b,p,i);if(r.gave){S.bt=S.ev=S.buff=null;r.lost=giveUp(S,null);stepBack(S);return r}b.phase=p==='atk'?'def':'atk';if(b.phase==='atk'&&resting(S)){b.phase='def';r.rested=1}b.round++;const h=MON[b.id].heal;if(h&&!b.healed&&b.hp>0&&b.hp<=b.max/2){b.healed=1;b.hp+=r.wake=Math.round(b.max*h)}return r}
 // ---- ยอมแพ้ (ผู้ออกแบบสั่ง v0.27): จบศึกทันที ผู้ชนะเลือก "ประเภท" (เงิน/ไอเทม) เท่าที่คนแพ้มี ชิ้นไหนสุ่มให้ ----
-// ของที่สวมอยู่และของเริ่มต้นไม่โดน · แพ้มอนสเตอร์ = สุ่มประเภทเอง ของหายไป · คนแพ้ถอยกลับหมุดที่เพิ่งเดินมา เลือดเท่าเดิม
+// ของที่สวมอยู่และของเริ่มต้นไม่โดน · มอนสเตอร์เอาแค่เงิน · ใช้กติกาเดียวกันทั้งยอมแพ้และสู้จนแพ้ (v0.27.2) · คนแพ้ถอยกลับหมุดที่เพิ่งเดินมา เลือดเท่าเดิม
 const GIVE={cut:.3};
 const giveItems=D=>[...spare(D).map(i=>['gear',i]),...Array(D.potion).fill(['potion']),...Array(D.ore||0).fill(['ore']),...Object.keys(D.bag||{}).flatMap(k=>Array(D.bag[k]).fill(['bag',k]))];
 const giveKinds=D=>[...(D.gold>0?['gold']:[]),...(giveItems(D).length?['item']:[])],giveGold=D=>Math.ceil(D.gold*GIVE.cut);
-function giveUp(D,W,kind){const ks=giveKinds(D);if(!ks.length)return{};if(!ks.includes(kind))kind=pick(ks);if(kind==='gold'){const g=giveGold(D);D.gold-=g;if(W)W.gold+=g;return{gold:g}}
+function giveUp(D,W,kind){const ks=W?giveKinds(D):giveKinds(D).filter(k=>k==='gold');if(!ks.length)return{};if(!ks.includes(kind))kind=pick(ks);if(kind==='gold'){const g=giveGold(D);D.gold-=g;if(W)W.gold+=g;return{gold:g}}
  const[t,k]=pick(giveItems(D));if(t==='potion'){D.potion--;if(W)W.potion++;return{potion:1}}if(t==='ore'){D.ore--;if(W)W.ore=(W.ore||0)+1;return{ore:1}}
  if(t==='bag'){D.bag[k]--;if(W){W.bag=W.bag||{};W.bag[k]=bagN(W,k)+1}return{bag:k}}D.own.splice(D.own.lastIndexOf(k),1);if(W)W.own.push(k);return{item:k}}
 const giveSay=o=>o.gold?`เงิน ${o.gold} เหรียญ`:o.item?ITEMS[o.item].n:o.potion?'ยาฟื้นเลือด 1 ขวด':o.ore?'แร่ 1 ก้อน':o.bag?(BREW[o.bag]||CURSE[o.bag]).n:'';
@@ -120,7 +120,7 @@ function wheelOf(S,q){const used=[];return PRIZE[q].map(k=>{if(typeof k==='numbe
 function prize(S,q=''){const n=spin7(),s=wheelOf(S,q),k=s[n],o={n,s};if(k==='p'){S.potion++;o.potion=1}else if(k==='ore'){S.ore=(S.ore||0)+1;o.ore=1}else if(typeof k==='number')S.gold+=o.gold=k;else if(k!=='-')o.item=k;return o}
 function winFight(S){const b=S.bt,m=MON[b.id],g=Math.round((m.gold[0]+rnd(m.gold[1]-m.gold[0]+1))*lootX(S)),out={gold:g,xp:monXp(b),lv:0,item:null,boss:!!m.boss};
  S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);out.box=prize(S,m.boss?'boss':'');out.item=out.box.item||null;S.bt=S.buff=null;S.ev=null;return out}
-function loseFight(S){S.bt=S.buff=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
+function loseFight(S){const lost=giveUp(S,null);S.bt=S.buff=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
 // จุดลับปลายทางตันในทะเลทราย: ขุดครั้งแรกได้ของตำนานแน่นอน
 function dig(S){const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;return prize(S,first?'boss':'dark')}
 const canDig=(S,p)=>S.dug[p]==null||S.turn-S.dug[p]>=6;
