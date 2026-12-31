@@ -149,6 +149,11 @@ if W=='alc':
     c=V(.275,-.325,1.235);tag('fix',tuple(c),1.25);sculpt(lambda P:U(.012,ell(P,c,(.036,.045,.02)),*[seg(P,c+V(.026-.017*i,-.03,0),c+V(.036-.024*i,-.075,.035),.0105,.008) for i in range(4)],seg(P,c+V(-.03,-.005,0),c+V(-.060,-.030,.04),.012,.009)),c-.13,c+.13,'leather',.0045)
     f=c+V(0,-.012,.090);sculpt(lambda P:U(.02,np.linalg.norm(P-f,axis=-1)-.068,seg(P,f,f+V(0,0,.125),.020)),f-.1,f+.16,'acid',.004);sculpt(lambda P:tor(P-f-V(0,0,.128),.021,.007),f-.05+V(0,0,.12),f+.05+V(0,0,.12),'gold',.003)
     for q,r in((V(.012,-.01,.165),.013),(V(-.016,0,.195),.017),(V(.014,.0,.232),.011)):p=f+q;sculpt(lambda P:np.linalg.norm(P-p,axis=-1)-r,p-.03,p+.03,'eyeg',.003)
+    # ลูกแก้วที่ใส่จริง ลอยข้างขวด
+    for k in(1,2,3):
+        slot(f'orb{k}');n0=len(GRP);orbv(k);q_=c+V(.185,-.02,.10)
+        for o in GRP[n0:]:o.data.transform(__import__('mathutils').Matrix.Translation((.185,-.02,.10)));TAGS[o.name]=('fix',tuple(q_),1.0)
+    slot('b')
     tag('body')
     # ถังแก้วสองใบบนหลัง + ท่อ
     for s,m in((-1,'acid'),(1,'violet')):
