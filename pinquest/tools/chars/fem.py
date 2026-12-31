@@ -26,3 +26,11 @@ def ftor(P,k=1.0,kb=1.0,z=0):
     P=P-V(0,0,z);return U(.05,ell(np.abs(P*V(1,0,0))+P*V(0,1,1),(.055*k,-.080*k,1.305),(.066*kb,.058*kb,.062*kb)),ell(P,(0,-.005,1.32),(.155*k,.108*k,.16)),ell(P,(0,0,1.10),(.100*k,.086*k,.15)),ell(P,(0,.01,.93),(.150*k,.120*k,.10)))
 def sidehair(x=.10,y=-.09,L=1.18,r=.032,n=7,wave=.012,out=.03,z=1.66):
     for s in S_:lock([(s*x,y*.4,z),(s*(x+.018),y,z-.12),(s*(x+.012),y-.055,1.44),(s*(x+out),y-.085,(1.44+L)/2),(s*(x+out*.6),y-.10,L)],r,n=n,wave=wave,seed=5+s,k=30)
+def wings(x,y,z,k=1.0,m='white',n=5,tip='gold'):
+    """ปีกขนนกข้างหมวก กางขึ้นไปด้านหลัง"""
+    for s in S_:
+        for i in range(n):
+            a=math.radians(10+17*i);L=(.205-.030*i)*k;d=V(s*.42,math.sin(a)*.80,math.cos(a));d/=np.linalg.norm(d);o=V(s*x,y+.006*i,z-.010*i);c=o+d*L*.52
+            e1=np.cross(d,V(0,-1,0)+V(s*.35,0,0));e1/=np.linalg.norm(e1);e2=np.cross(d,e1);M=np.stack([e1,e2,d],-1)
+            sculpt(lambda P:(lambda q:ell(q,(0,0,0),(.024*k,.0085,L*.56))+.0012*np.sin(q[...,2]*160+np.abs(q[...,0])*120))((P-c)@M),c-L*.7,c+L*.7,m,.0042)
+        o=V(s*(x+.004),y,z);sculpt(lambda P:ell(P,o,(.018,.038,.038)),o-.05,o+.05,tip,.004)
