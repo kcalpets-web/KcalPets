@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),path=require('path');
  await p.goto('file://'+path.resolve(__dirname,'../index.html'));
  const n=await p.evaluate(()=>{
   const faces=[...document.querySelectorAll('#all .card')].map(e=>e.outerHTML),back=document.querySelector('#backs .card').outerHTML;
-  const rule=`<div class="card rule"><h4>หมวดเดียวกัน</h4><p>เลือก 1 ใบ หงายพร้อมกัน<br>ใครหมดมือก่อนชนะ</p><dl>
+  const rule=`<div class="card rule"><h4>Unknown</h4><p>เลือก 1 ใบ หงายพร้อมกัน<br>ใครหมดมือก่อนชนะ</p><dl>
    <dt>ตรงกับคนส่วนใหญ่</dt><dd>ทิ้งการ์ดได้</dd><dt>ไม่ตรงคนเดียว</dt><dd>เก็บทั้งหมดขึ้นมือ</dd><dt>ไม่ตรงหลายคน</dt><dd>เก็บใบตัวเอง แล้วแบ่งการ์ดของคนส่วนใหญ่</dd><dt>เหมือนกันหมด หรือเสมอ</dt><dd>เก็บใบตัวเองคืน</dd></dl><p>แจก 3–4 คน 5 ใบ · 5–6 คน 4 ใบ<br>7–8 คน 3 ใบ</p></div>`;
   const all=[...faces,...Array(6).fill(rule)],pages=[];
   for(let i=0;i<all.length;i+=9)pages.push(all.slice(i,i+9),Array(9).fill(back));

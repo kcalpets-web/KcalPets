@@ -8,9 +8,9 @@ repo นี้มี 8 เกม:
 - **`mossrock/`:** มอสบนหิน (เลี้ยงมอสบนหินในโหล · 3D สมจริง + วิดเจ็ต iPhone) → อ่าน `mossrock/CLAUDE.md`
 - **`beast/`:** นักรบอสูร (Beast Warrior · เลี้ยงสัตว์ขนปุยจากไข่ อาหารกำหนดหน้าตา · 2D เสมือนจริง · ไฟล์เดียว) → อ่าน `beast/CLAUDE.md`
 - **`finalwar/`:** Final War ภาคผจญภัย (เลือกทาง ทอย d20 คุมทีม 4 คน · 2D นิทานวาดมือ) → อ่าน `finalwar/CLAUDE.md`
-- **`party/`:** หมวดเดียวกัน (ชื่อชั่วคราว · เกมการ์ดปาร์ตี้ 30 ใบ · ไฟล์เดียว) → อ่าน `party/CLAUDE.md`
+- **`party/`:** Unknown (เกมการ์ดปาร์ตี้ 30 ใบ · ไฟล์เดียว) → อ่าน `party/CLAUDE.md`
 
-งานของเกมหนึ่งห้ามแตะไฟล์ของอีกเกม (Luthonia = ไฟล์ที่ราก · เป็นสุข = `pensuk/` · เกมใหม่ = `newgame/` · สวนจิ๋ว = `garden/` · มอสบนหิน = `mossrock/` · นักรบอสูร = `beast/` · Final War = `finalwar/` · หมวดเดียวกัน = `party/`)
+งานของเกมหนึ่งห้ามแตะไฟล์ของอีกเกม (Luthonia = ไฟล์ที่ราก · เป็นสุข = `pensuk/` · เกมใหม่ = `newgame/` · สวนจิ๋ว = `garden/` · มอสบนหิน = `mossrock/` · นักรบอสูร = `beast/` · Final War = `finalwar/` · Unknown = `party/`)
 
 ---
 
