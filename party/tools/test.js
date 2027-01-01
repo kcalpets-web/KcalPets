@@ -38,12 +38,12 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
  const pick=async(z,plan,tag)=>{await z.click('#enter');await z.click(`[data-total="${plan.length}"]`);
   for(let i=0;i<plan.length;i++){if(tag&&!i){await shot(z,tag+'-kind');await fit(z,tag+' kind')}
    if(plan[i]==='B'){await z.click('[data-kind="1"]');continue}
-   await z.click('[data-kind="0"]');const c=z.locator('#chs button:enabled'),h=z.locator('#hues button:enabled');await c.nth(await c.count()-1).click();await h.nth(await h.count()-1).click();await z.click(`[data-pat="${i%4}"]`);if(i===1)await z.fill('#nm','มายด์');
+   await z.click('[data-kind="0"]');const h=z.locator('#hues button:enabled');await h.nth(await h.count()-1).click();if(i===1)await z.fill('#nm','มายด์');
    if(tag&&i===1){await shot(z,tag+'-make');await fit(z,tag+' make');ok(tag+' หน้าเลือกพอดีจอ',await z.evaluate(()=>document.getElementById('mok').getBoundingClientRect().bottom<=innerHeight&&document.getElementById('sbody').getBoundingClientRect().bottom<=innerHeight))}
    await z.click('#mok')}
   if(tag){await shot(z,tag+'-line');await fit(z,tag+' line')}
-  const t=await z.evaluate(()=>JSON.parse(localStorage.samecat_seats));const hs=t.filter(x=>!x.bot);
-  ok((tag||'')+' ครบ '+plan+' สี/ตัวไม่ซ้ำ',t.map(x=>x.bot?'B':'P').join('')===plan&&new Set(t.map(x=>x.col)).size===t.length&&new Set(hs.map(x=>x.ch)).size===hs.length);return t};
+  const t=await z.evaluate(()=>JSON.parse(localStorage.samecat_seats));
+  ok((tag||'')+' ครบ '+plan+' สีไม่ซ้ำ',t.map(x=>x.bot?'B':'P').join('')===plan&&new Set(t.map(x=>x.col)).size===t.length);return t};
  const q=await page(360,640),q5=await page(360,640),q4=await page(390,744);
  const [,t8]=await Promise.all([pick(p,'PBBB'),pick(q,'PPPBPBBP','7-small'),pick(q5,'BPBBB'),pick(q4,'PPPP','8-phone')]);
  // แก้จากหน้ารวมพล: สลับสี · ถอยทีละขั้น · เอาออก · เพิ่ม
