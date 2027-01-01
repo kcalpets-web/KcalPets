@@ -616,7 +616,7 @@ mini()
 if RAFT:
     for o in GRP:
         for v in o.data.vertices:v.co*=.88
-pedestal()
+if 'NOBASE' not in os.environ:pedestal()   # NOBASE=1 ไม่มีจานใต้เท้า (ใช้ทำหน้ากากตัดจานออกจากภาพเดิม)
 # ---------------- ฉากถ่าย ----------------
 def area(p,t,e,c,s):l=bpy.data.lights.new('a','AREA');l.energy=e;l.color=c;l.size=s;o=bpy.data.objects.new('a',l);o.location=p;o.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler();sc.collection.objects.link(o)
 area((-2.2,-3.2,3.2),(0,0,1.1),185,(1,.84,.66),1.3);area((2.8,-2.2,1.6),(0,0,1),36,(.5,.64,1),2.4);area((1.9,2.6,2.8),(0,0,1.2),330,(.45,.62,1),1.2);area((-2.4,2.2,2.2),(0,0,1.2),170,(1,.6,.3),1.0)
