@@ -616,6 +616,7 @@ mini()
 if RAFT:
     for o in GRP:
         for v in o.data.vertices:v.co*=.88
+if 'RIG' in os.environ:exec(open(os.path.dirname(os.path.abspath(__file__))+'/rig3d.py').read());sys.exit()
 if 'YAW' in os.environ:   # YAW=55 หันไปทางขวาของจอ (ฉากต่อสู้หันหน้าเข้าหากัน) · ลบ = ทางซ้าย
     from mathutils import Matrix
     for o in GRP:o.data.transform(Matrix.Rotation(math.radians(float(os.environ['YAW'])),4,'Z'));o.data.update()
