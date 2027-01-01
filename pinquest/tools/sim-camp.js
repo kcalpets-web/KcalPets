@@ -1,6 +1,6 @@
 // node tools/sim-camp.js [เกมต่อแบบ] — เนื้อเรื่อง 4 คน บอทล้วน เดินข้าม 3 เมืองจนมีเจ้าของครบ ทุกแบบทีม
 const fs=require('fs'),p=require('path'),vm=require('vm'),A=require('assert'),rd=f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8');
-vm.runInThisContext(['data','island','earth','maps','rules','pins3','world3d','party','use','world'].map(rd).join('\n')+`
+vm.runInThisContext(['data','island','earth','maps','rules','pins3','world3d','party','use','world','week'].map(rd).join('\n')+`
 ;globalThis.X={newCamp,autoTurn,nextTurn,swapTown,myFight,rivals,maxHp,canEnter,townOf,townsOf,ownsTown,worldRank,homeIn,hostile,TOWNS,giveUp,giveKinds,giveItems,regionOf,PINS:()=>PINS,GATE:()=>GATE,CITIES,PIN3,stepsFrom,castle:()=>MAP.boss,start:()=>START}`);
 const X=globalThis.X,N=+process.argv[2]||30,byC={};
 // หมุดไฟล์เล็กต้องตรงกับฉาก 3D

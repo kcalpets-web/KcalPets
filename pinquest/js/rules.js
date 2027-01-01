@@ -3,16 +3,18 @@ const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const roulette=w=>{let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++)if((t-=w[i])<0)return i;return w.findIndex(x=>x>0)};
 const zero=()=>({hp:0,at:0,df:0,mg:0,sp:0}),fresh=()=>({cd:0,weak:0,shield:0});
 function newGame(look,cls){return{v:3,look,cls,path:null,lv:1,xp:0,ap:0,al:zero(),gold:15,potion:1,own:[CLASSES[cls].start,CLASSES[cls].start2],showA:CLASSES[cls].start,showD:CLASSES[cls].start2,
- wear:{hat:null,top:null,leg:null},fs:fresh(),pos:START,dug:{},turn:0,kills:0,deaths:0,ev:null,bt:null,hp:STAT.hp.base}}
+ wear:{hat:null,top:null,leg:null,suit:null},fs:fresh(),pos:START,dug:{},turn:0,kills:0,deaths:0,ev:null,bt:null,hp:STAT.hp.base}}
 // ---- ค่าพลัง = ค่าเริ่ม + แต้มที่อัพ + โบนัสอาชีพ + ของที่ใส่ ----
 // S.path = สายขั้น 2 (คีย์ JOBS) · S.top = ขั้น 3 (คีย์ TOPS)
 const pathOf=S=>S.path==null?null:JOBS[S.path],topOf=S=>S.top?TOPS[S.top]:null;
 const wpnK=S=>(topOf(S)||{}).wpn||(pathOf(S)||CLASSES[S.cls]).wpn,offK=S=>(pathOf(S)||CLASSES[S.cls]).off,buildOf=S=>{const p=pathOf(S);if(!p)return CLASSES[S.cls].build;if(!p.hi)return p.build;const b={...p.build},m=(b.at||0)+(b.mg||0),k=S.al.at>=S.al.mg?'at':'mg';b.at=b.mg=0;b[k]=m;return b};
 const rankOf=S=>S.path==null?1:S.top?3:2;
 const clsName=S=>(topOf(S)||pathOf(S)||CLASSES[S.cls]).n;
-const worn1=S=>[S.showA,S.showD,S.wear.hat,S.wear.top,S.wear.leg].filter(Boolean);
+const worn1=S=>[S.showA,S.showD,S.wear.hat,S.wear.top,S.wear.leg,S.wear.suit].filter(Boolean);
 const plusOf=(S,i)=>S.up&&S.up[i]||0,mainOf=i=>SK.reduce((a,k)=>(ITEMS[i][k]||0)>(ITEMS[i][a]||0)?k:a,SK[0]);
-const itemStat=(S,i,k)=>{const v=ITEMS[i][k]||0,n=plusOf(S,i),x=Math.round(v*n*.1);return v&&n?v+(k===mainOf(i)?Math.max(n,x):x):v};
+// ชุดประจำถิ่น: อยู่ในเมืองของชุด ค่าพลังของชุดเพิ่ม (ชุดไม่มีค่า HP เลือดเต็มจึงไม่เปลี่ยนตอนข้ามเมือง)
+const suitHome=(S,i)=>{const t=ITEMS[i];return!!t.town&&S.map===t.town&&(t.zone==null||(PIN3.bor3.pins[S.pos][4]===13)===(t.zone===13))};
+const itemStat=(S,i,k)=>{const v=Math.round((ITEMS[i][k]||0)*(suitHome(S,i)?SUITX:1)),n=plusOf(S,i),x=Math.round(v*n*.1);return v&&n?v+(k===mainOf(i)?Math.max(n,x):x):v};
 const canForge=(S,i)=>['wpn','shd'].includes(ITEMS[i].kind)&&plusOf(S,i)<ORE.max;
 function forge(S,i){const c=plusOf(S,i)+1;if(!canForge(S,i)||(S.ore||0)<c)return false;S.ore-=c;S.up=S.up||{};S.up[i]=c;return true}
 const buyOre=S=>{if(S.gold<ORE.price)return false;S.gold-=ORE.price;S.ore=(S.ore||0)+1;return true};
@@ -102,7 +104,7 @@ const giveKinds=D=>[...(D.gold>0?['gold']:[]),...(giveItems(D).length?['item']:[
 function giveUp(D,W,kind){const ks=W?giveKinds(D):giveKinds(D).filter(k=>k==='gold');if(!ks.length)return{};if(!ks.includes(kind))kind=pick(ks);if(kind==='gold'){const g=giveGold(D);D.gold-=g;if(W)W.gold+=g;return{gold:g}}
  const[t,k]=pick(giveItems(D));if(t==='potion'){D.potion--;if(W)W.potion++;return{potion:1}}if(t==='ore'){D.ore--;if(W)W.ore=(W.ore||0)+1;return{ore:1}}
  if(t==='bag'){D.bag[k]--;if(W){W.bag=W.bag||{};W.bag[k]=bagN(W,k)+1}return{bag:k}}D.own.splice(D.own.lastIndexOf(k),1);if(W)W.own.push(k);return{item:k}}
-const giveSay=o=>o.gold?`เงิน ${o.gold} เหรียญ`:o.item?ITEMS[o.item].n:o.potion?'ยาฟื้นเลือด 1 ขวด':o.ore?'แร่ 1 ก้อน':o.bag?(BREW[o.bag]||CURSE[o.bag]).n:'';
+const giveSay=o=>[giveSay1(o),o.qm?'ใบภารกิจ':''].filter(Boolean).join(' และ '),giveSay1=o=>o.gold?`เงิน ${o.gold} เหรียญ`:o.item?ITEMS[o.item].n:o.potion?'ยาฟื้นเลือด 1 ขวด':o.ore?'แร่ 1 ก้อน':o.mis?'ใบภารกิจ':o.bag?(BREW[o.bag]||CURSE[o.bag]).n:'';
 const stepBack=S=>{if(S.back!=null&&NEAR[S.pos].includes(S.back))S.pos=S.back;S.back=null};
 // ---- หลังศึก ----
 function rollItem(S,b,ks){const r=Math.random(),q=b==='boss'?'l':r<.52?'c':r<.88?'r':'l';const pool=LOOT.filter(i=>ITEMS[i].rar===q&&(!ks||ks.includes(ITEMS[i].kind))&&fits(S,i)&&!S.own.includes(i));return pool.length?pick(pool):null}
@@ -123,7 +125,7 @@ const PRIZE={'':[5,20,8,12,30,10,15],dark:[16,24,'p','c','r','r','l'],gift:[10,2
  coin:[40,-20,25,-35,60,15,-50],odd:['c','w','p','r',-20,'ore','l'],boss:['l','l','l','l','l','l','l']};
 // ใส่ของจริงลงวงล้อก่อนหมุน: o.s = 7 ช่อง ('-' · เหรียญ · 'p' · รหัสของ) หยุดช่องไหนได้ชิ้นนั้น · ของที่มีแล้วไม่ขึ้น มีครบทั้งระดับเป็นเหรียญ
 const DUPG={c:12,r:25,l:60};
-function wheelOf(S,q){const used=[];return PRIZE[q].map(k=>{if(typeof k==='number')return k<0?k:Math.round(k*lootX(S));if(!DUPG[k])return k;const a=LOOT.filter(i=>ITEMS[i].rar===k&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>!used.includes(i));if(!a.length)return Math.round(DUPG[k]*lootX(S));const i=pick(b.length?b:a);used.push(i);return i})}
+function wheelOf(S,q){const used=[];return PRIZE[q].map(k=>{if(typeof k==='number')return k<0?k:Math.round(k*lootX(S));if(!DUPG[k])return k;const a=LOOT.filter(i=>ITEMS[i].rar===k&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>!used.includes(i));if(!a.length)return Math.round(DUPG[k]*lootX(S));const i=pick(b.length?b:a);used.push(i);return i}).map(i=>{const u=q==='odd'&&i in ITEMS&&ITEMS[i].rar==='c'&&SUITS.find(u=>!S.own.includes(u)&&suitHome(S,u));return u&&rnd(2)?u:i})}
 function prize(S,q=''){const n=spin7(),s=wheelOf(S,q),k=s[n],o={n,s};if(k==='p'){S.potion++;o.potion=1}else if(k==='ore'){S.ore=(S.ore||0)+1;o.ore=1}else if(k==='w')S.warp=o.warp=1;else if(k<0)S.gold-=o.lost=Math.min(S.gold,-k);else if(typeof k==='number')S.gold+=o.gold=k;else if(k!=='-')o.item=k;return o}
 function winFight(S){const b=S.bt,m=MON[b.id],g=Math.round((m.gold[0]+rnd(m.gold[1]-m.gold[0]+1))*lootX(S)),out={gold:g,xp:monXp(b),lv:0,item:null,boss:!!m.boss};
  S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);out.box=prize(S,m.boss?'boss':'');out.item=out.box.item||null;S.bt=S.buff=null;S.ev=null;return out}
@@ -131,16 +133,17 @@ function loseFight(S){const lost=giveUp(S,null);S.bt=S.buff=null;S.ev=null;S.pos
 // จุดลับปลายทางตันในทะเลทราย: ขุดครั้งแรกได้ของตำนานแน่นอน
 function dig(S){qHit(S,{chest:1});const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;return prize(S,first?'boss':S.wk?rnd(2)?'coin':'odd':'dark')}
 // ---- เควสตามอาชีพ · S.q={n เควสที่,c นับได้,s เห็นป้ายแล้ว,w เลือกยังไม่ส่งแร่,up เพิ่งคืบหน้า} (ไม่มี = โหมดนี้ไม่มีเควส) ----
-const qNow=S=>S.q&&QUEST[S.cls].q[S.q.n]||null,qCount=S=>{const q=qNow(S);return q?Math.min(q.need,q.ore?S.ore||0:S.q.c):0},qDone=S=>!!qNow(S)&&qCount(S)>=qNow(S).need;
+const qList=S=>S.q&&S.q.m&&QUEST[S.cls][S.q.m]||QUEST[S.cls].q,qNow=S=>S.q&&qList(S)[S.q.n]||null,qCount=S=>{const q=qNow(S);return q?Math.min(q.need,q.ore?S.ore||0:S.q.c):0},qDone=S=>!!qNow(S)&&qCount(S)>=qNow(S).need;
 function qHit(S,e){if(S.wk)worldHit(S,{map:S.map,...e});const q=qNow(S);if(!q||q.ore||S.q.c>=q.need||!q.on(e))return;S.q.c++;S.q.up=1}
 const qXp=S=>Math.round(needXp(S.lv)*QPAY[S.q.n].xp);
 // ของรางวัล: อาวุธหรือของคู่มือของอาชีพที่ยังไม่มีก่อน แล้วค่อยเป็นชุด · มีครบแล้วได้เงินเท่าราคาขายแทน
 function qPay(S){if(!qDone(S))return null;const p=QPAY[S.q.n],q=qNow(S),o={gold:p.gold,xp:qXp(S),t:q.t};if(q.ore)S.ore-=q.need;if(p.it==='p'){S.potion++;o.potion=1}else{const a=LOOT.filter(i=>ITEMS[i].rar===p.it&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>['wpn','shd'].includes(ITEMS[i].kind)),i=pick(b.length?b:a);if(i)S.own.push(o.item=i);else o.gold+=SELL[p.it]}
- S.gold+=o.gold;S.q={n:S.q.n+1,c:0};o.lv=gainXp(S,o.xp);return o}
+ S.gold+=o.gold;S.q={n:S.q.n+1,c:0,...(S.q.m?{m:S.q.m}:{})};o.lv=gainXp(S,o.xp);return o}
 const canDig=(S,p)=>S.dug[p]==null||S.turn-S.dug[p]>=6;
 // เดินครบแต้ม ห้ามย้อนกลับกลางทาง · ถึงบอสหรือทางตันต้องหยุด
 // g = เส้นทางไปเมืองถัดไป เดินเข้าไม่ได้จนกว่าจะเคลียร์เมืองนี้ (GATE ตั้งจาก S.won)
-let GATE=false;const shut=i=>PINS[i][2]==='g'&&!GATE,ends=p=>NEAR[p].filter(q=>!shut(q)).length===1;
+// XPIN = ปากทางที่ปิดเพราะเหตุการณ์ (พายุ) เดินเข้าไม่ได้ ลูกศรไม่ชี้ คนที่ยืนอยู่เดินออกได้
+let GATE=false,XPIN=new Set;const shut=i=>PINS[i][2]==='g'&&!GATE||XPIN.has(i),ends=p=>NEAR[p].filter(q=>!shut(q)).length===1;
 function reach(from,n){const out={};(function go(p,prev,path){if(path.length-1===n||(path.length>1&&(p===BOSS||ends(p)))){if(!out[p]||out[p].length>path.length)out[p]=path;return}
  for(const q of NEAR[p])if(q!==prev&&!shut(q))go(q,p,[...path,q])})(from,-1,[from]);delete out[from];return out}
 // วางทางเอง: plan = หมุดที่กดไว้ เริ่มจากจุดที่ยืน · กดหมุดก่อนหน้า = ย้อน ไม่ใช่เดินกลับ
@@ -150,14 +153,14 @@ const worn=(S,i)=>worn1(S).includes(i);
 // อาวุธและของคู่มือต้องตรงอาชีพ · ชุดใส่ได้ทุกอาชีพ
 const fits=(S,id)=>{const t=ITEMS[id];return t.kind==='wpn'?t.art===wpnK(S):t.kind!=='shd'||offK(S).includes(t.art)};
 function equip(S,id){if(!fits(S,id))return;const k=ITEMS[id].kind,m=maxHp(S);if(k==='wpn')S.showA=id;else if(k==='shd')S.showD=id;else S.wear[k]=S.wear[k]===id?null:id;S.hp=Math.max(1,Math.min(maxHp(S),S.hp+Math.max(0,maxHp(S)-m)))}
-const buyItem=(S,id)=>{const p=RAR[ITEMS[id].rar].price;if(S.gold<p||S.own.includes(id))return false;S.gold-=p;S.own.push(id);return true};
+const buyItem=(S,id)=>{const p=priceOf(id);if(S.gold<p||S.own.includes(id))return false;S.gold-=p;S.own.push(id);return true};
 // ของที่ไม่ได้ใส่และไม่ใช่ของเริ่มต้น: ขายหรือยกให้เพื่อนได้ (มีซ้ำสองชิ้น ชิ้นที่เหลือถือว่าว่าง)
 const starters=q=>[GEAR[wpnK(q)][0],GEAR[offK(q)[0]][0]];
 const spare=S=>S.own.filter((i,n)=>!starters(S).includes(i)&&(!worn(S,i)||S.own.indexOf(i)!==n));
 // เอาออก 1 ชิ้น คืนระดับตีบวก · ใส่เข้า 1 ชิ้นพร้อมระดับ
 function takeItem(q,i){const up=plusOf(q,i);q.own.splice(q.own.lastIndexOf(i),1);if(q.up&&!q.own.includes(i))delete q.up[i];return up}
 function putItem(q,i,up){q.own.push(i);if(up>plusOf(q,i)){q.up=q.up||{};q.up[i]=up}}
-function sellItem(S,i){if(!spare(S).includes(i))return 0;takeItem(S,i);const g=SELL[ITEMS[i].rar];S.gold+=g;return g}
+function sellItem(S,i){if(!spare(S).includes(i))return 0;takeItem(S,i);const g=sellOf(i);S.gold+=g;return g}
 function giveItem(S,q,i){if(q===S||!spare(S).includes(i))return false;putItem(q,i,takeItem(S,i));return true}
 function drinkPotion(S){const m=maxHp(S);if(S.it||!S.potion||S.hp>=m)return false;S.it=1;S.potion--;S.hp=Math.min(m,S.hp+Math.round(m*.4));return true}
 // ---- บอท (ใช้ใน 4 คน และตัวจำลอง) ----
@@ -180,8 +183,13 @@ const migrate=S=>{if(!S||S.v!==3)return null;if(typeof S.path==='number')S.path=
  return S};
 
 // ---- เจ้าของร้าน (ตัวละครจากหนังสือ ส.39–40): เมือง 3D สลับกันทีละร้าน · ออสก้า ปรุงยา · เอส ช่างตีเหล็ก · แผนที่เก่าเป็นร้านรวม ----
-const KEEPER={oscar:{n:'ออสก้า',d:'ผู้ช่ำชองศาสตร์แห่งการปรุงยาแห่งเวทมนตร์'},s:{n:'เอส',d:'ช่างตีเหล็ก'},fish:{n:'ร้านปลา',d:'ปลาสดจากท่าเรือนาคาคูคู',shop:1},mine:{n:'ร้านแร่',d:'แร่จากภูเขาทูได',shop:1},sun:{n:'สวนทานตะวัน',d:'ของดีจากทุ่งดอกไม้วาเนญ่า',shop:1},herb:{n:'ร้านสมุนไพร',d:'สมุนไพรสดจากป่าลูโทเนีย',shop:1},fur:{n:'ร้านขนสัตว์',d:'ของอุ่นๆ จากแดนหิมะวาดู',shop:1},bazaar:{n:'บาซาร์',d:'ตลาดกลางทะเลทรายทาร์',shop:1}};
+const KEEPER={oscar:{n:'ออสก้า',d:'ผู้ช่ำชองศาสตร์แห่งการปรุงยาแห่งเวทมนตร์'},s:{n:'เอส',d:'ช่างตีเหล็ก'},fish:{n:'ร้านปลา',d:'ปลาสดจากท่าเรือนาคาคูคู',shop:1},mine:{n:'ร้านแร่',d:'แร่จากภูเขาทูได',shop:1},sun:{n:'สวนทานตะวัน',d:'ของดีจากทุ่งดอกไม้วาเนญ่า',shop:1},herb:{n:'ร้านสมุนไพร',d:'สมุนไพรสดจากป่าลูโทเนีย',shop:1},fur:{n:'ร้านขนสัตว์',d:'ของอุ่นๆ จากแดนหิมะวาดู',shop:1},bazaar:{n:'บาซาร์',d:'ตลาดกลางทะเลทรายทาร์',shop:1},item:{n:'ร้านไอเทม',d:'ยาและของใช้นักผจญภัย',shop:1},food:{n:'ร้านอาหาร',d:'กินอิ่มแล้วเลือดเพิ่ม',shop:1},arms:{n:'ร้านอาวุธและเกราะ',d:'อาวุธ เกราะ และรับซื้อของ',shop:1}};
+// คนขายประจำร้าน (ไม่มีชื่อ) ใส่ชุดประจำถิ่นของเมือง [ชื่อเรียก, อาชีพ, เพศ, สี]
+const SELLER={fish:['แม่ค้าปลา','thf','f',5],mine:['พ่อค้าแร่','war','m',9],sun:['แม่ค้าสวนทานตะวัน','mag','f',2],herb:['หมอสมุนไพร','mag','f',3],fur:['แม่ค้าขนสัตว์','war','f',5],bazaar:['พ่อค้าบาซาร์','thf','m',1],item:['พ่อค้าไอเทม','mag','m',7],food:['แม่ครัว','thf','f',8],arms:['พ่อค้าอาวุธ','war','m',0]};
+const SHOPSUIT={s:'su_cap',sun:'su_isl',herb:'su_for',bazaar:'su_des',fur:'su_fur',mine:'su_min',fish:'su_sea'};
 const shopN=kp=>(KEEPER[kp].shop?'':'ร้านของ')+KEEPER[kp].n;
+const shopSuit=(kp,p)=>kp==='arms'?SUITS.find(i=>ITEMS[i].town===MK&&(!ITEMS[i].zone||ITEMS[i].zone===PINS[p][3])):SHOPSUIT[kp];
 // เมืองละร้านประจำถิ่น (ผู้ออกแบบสั่ง v0.33) · เมืองหลวงมีออสก้ากับลุงเอสสลับกัน
-const TOWNSHOP={van3:'sun',lut3:'herb',vadu3:'fur',tar3:'bazaar'},keeperIn=(k,pins,p)=>k==='bor3'?pins[p][3]===13?'mine':'fish':TOWNSHOP[k]||['oscar','s'][pins.slice(0,p).filter(q=>q[2]==='h').length%2];
+// ทุกเมืองมีร้านไอเทม อาหาร อาวุธและเกราะ (ผู้ออกแบบสั่ง) · ORDER = ลำดับหมุดร้านในเมืองนั้น · ชายแดนเพิ่มหมุดร้าน (addShops)
+const ADDSHOP={bor3:{}},ORDER={van3:['sun','item','arms','sun'],lut3:['herb','food','arms','herb','food','arms','herb','item','herb'],tar3:['bazaar','item','arms','food'],vadu3:['fur','item','arms','food'],lt3:['oscar','s','food','s','oscar','s','food','s']},TOWNSHOP={van3:'sun',lut3:'herb',vadu3:'fur',tar3:'bazaar'},keeperIn=(k,pins,p)=>(ADDSHOP[k]||{})[p]||(ORDER[k]?ORDER[k][pins.slice(0,p).filter(q=>q[2]==='h').length%ORDER[k].length]:0)||(k==='bor3'?pins[p][3]===13?'mine':'fish':TOWNSHOP[k]||['oscar','s'][pins.slice(0,p).filter(q=>q[2]==='h').length%2]);
 const keeperOf=p=>MAP.d3?keeperIn(MK,PINS,p):null;

@@ -3,7 +3,7 @@ import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 W,OUTF,SPP=sys.argv[1],sys.argv[2],int(sys.argv[3]);WD=int(sys.argv[4]) if len(sys.argv)>4 else 600
 pal();S_=(-1,1);RAFT='RAFT' in os.environ;NPC=os.environ.get('NPC','')   # NPC แจกเควส: RAFT=1 (thf) · NPC=reno (war) · NPC=cyn (mag)
-NEW=('spe','kni','ass','tre','alc','cle','wiz');BASE=('war','mag','thf','pri')+NEW
+NEW=('spe','kni','ass','tre','alc','cle','wiz');BASE=('war','mag','thf','pri')+NEW;TOWN=W[:2]=='t_'
 B2=('mammoth','walrus','scorp','sking','cobra')   # สัตว์วาดู ทาร์ (beasts2.py) · iwolf pbear jackal = โครงเดิมใน beasts.py
 def arm(sh,el,ha,m,r=(.062,.052,.038)):sculpt(lambda P:U(.03,seg(P,sh,el,r[0],r[1]),seg(P,el,ha,r[1],r[2])),np.minimum(np.minimum(sh,el),ha)-.1,np.maximum(np.maximum(sh,el),ha)+.1,m)
 def leg(h,k,a,m,r=(.098,.07,.05)):sculpt(lambda P:U(.04,seg(P,h,k,r[0],r[1]),seg(P,k,a,r[1],r[2]),ell(P,(np.array(k)*.45+np.array(a)*.55)+V(0,.03,.06),(.062,.062,.13))),np.minimum(h,a)-.14,np.maximum(h,a)+.14,m)
@@ -35,7 +35,7 @@ def sword(h,d,L=.86,w=.036,g='gold',pom=True,bm='blade'):
         q=Q(P);qx=q.copy();qx[...,0]=np.abs(q[...,0]);k=w/.036;return U(.008,seg(qx,(0,0,.085),(.085*k,0,.085),.015),seg(qx,(.085*k,0,.085),(.12*k,0,.11),.015,.021),ell(q,(0,0,.088),(.03,.022,.026)),ell(q,(0,0,-.10),(.026,.024,.028)))
     sculpt(hi,h-.18,h+.18,g,.0045);sculpt(lambda P:seg(Q(P),(0,0,-.09),(0,0,.08),.0155)+.0015*np.sin(Q(P)[...,2]*330),h-.13,h+.13,'leather',.0045)
 def horn(pts,rad,m):tube(pts,rad,m,12)
-if W in BASE:exec(open(os.path.dirname(os.path.abspath(__file__))+'/gear.py').read())
+if W in BASE or TOWN:exec(open(os.path.dirname(os.path.abspath(__file__))+'/gear.py').read())
 def each(p,n,f):   # ทำของทุกแบบ แยกชั้น
     for k in n:slot(p+str(k));f(k)
     slot('b')
@@ -628,10 +628,10 @@ r=sc.render;r.engine='CYCLES';sc.cycles.samples=SPP;sc.cycles.use_denoising=True
 if W[:2]=='t_':cam.lens=88;co.rotation_euler=(Vector((0,0,.80))-co.location).to_track_quat('-Z','Y').to_euler()
 # ---- 12 สีชุด: OUTF มี %d = เรนเดอร์ทุกสี (COLS='0,3' เลือกบางสี) ลำดับตรงกับ COLORS ใน js/data.js
 COL=[(.27,.018,.02),(.40,.10,.010),(.46,.27,.025),(.028,.125,.032),(.008,.115,.11),(.05,.20,.42),(.012,.026,.125),(.085,.018,.19),(.42,.075,.16),(.115,.05,.022),(.50,.44,.34),(.020,.020,.025)]
-MAIN={'spe':(('red',1),),'kni':(('red',1),('tm2',.6)),'ass':(('red',1),),**{k:(('red',1),('tm2',.45)) for k in('tre','alc','wiz')},'cle':(('red',1),),'dilan':(),'kewi':(),'wolf':(),'boar':(),'bear':(),'bee':(),'wasp':(),'crab':(),'king':(),'queen':(),'lamp':(),'mare':(),'thug':(),'bandit':(),'war':(('red',1),),'mag':(('blue',.75),('blue2',1.35)),'thf':(('green',.62),),'pri':(('ivory',1),('ivory2',.72),('veil',.8))}.get(W,())
+MAIN={'spe':(('red',1),),'kni':(('red',1),('tm2',.6)),'ass':(('red',1),),**{k:(('red',1),('tm2',.45)) for k in('tre','alc','wiz')},'cle':(('red',1),),'dilan':(),'kewi':(),'wolf':(),'boar':(),'bear':(),'bee':(),'wasp':(),'crab':(),'king':(),'queen':(),'lamp':(),'mare':(),'thug':(),'bandit':(),'war':(('red',1),),'mag':(('blue',.75),('blue2',1.35)),'thf':(('green',.62),),'pri':(('ivory',1),('ivory2',.72),('veil',.8))}.get(W,(('red',1),) if TOWN else ())
 def recol(n,c):
     e=next(x for x in mats[n].node_tree.nodes if x.type=='VALTORGB' and len(x.color_ramp.elements)==3).color_ramp.elements;e[0].color=[v*.42 for v in c]+[1];e[1].color=[*c,1];e[2].color=[min(1,v+.35*(v+.06)) for v in c]+[1]
-if W in BASE:   # OUTF = โฟลเดอร์ → b-<สี> t0-<สี> h0-<สี> และชิ้นของละภาพ · ONLY='b,hat1' เลือกชั้น · COLS เลือกสี · TRY='sword1,hat2,…;…' ภาพรวมทั้งชุดไว้ตรวจ
+if W in BASE or TOWN:   # OUTF = โฟลเดอร์ → b-<สี> t0-<สี> h0-<สี> และชิ้นของละภาพ · ONLY='b,hat1' เลือกชั้น · COLS เลือกสี · TRY='sword1,hat2,…;…' ภาพรวมทั้งชุดไว้ตรวจ
     os.makedirs(OUTF,exist_ok=True);SL={}
     for o in GRP:SL.setdefault(o['sl'],[]).append(o)
     cols=list(map(int,os.environ.get('COLS','0,1,2,3,4,5,6,7,8,9,10,11').split(',')))

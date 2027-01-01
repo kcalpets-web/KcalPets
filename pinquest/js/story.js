@@ -29,6 +29,6 @@ function scene2(){const q=INTRO[cut],nm=!q.gate&&q.im.length===1&&q.im[0][2];
  $('scr').innerHTML=`<div class="cut ${q.fx}s"><button class="tap" data-a="snext" aria-label="ไปต่อ"></button>${shotHTML(q)}<div class="cap">${q.pl?`<small>${q.pl}</small>`:''}${nm?`<h2>${nm}</h2>`:''}<p>${keep(q.t)}</p></div><div class="cdots">${INTRO.map((_,i)=>`<i class="${i<=cut?'on':''}"></i>`).join('')}</div><span class="next">แตะเพื่อไปต่อ</span><button class="skip" data-a="smake">ข้าม</button></div>`;
  cutT=Date.now();SND[q.s]();const nx=INTRO[cut+1];if(nx&&nx.im)nx.im.forEach(i=>{new Image().src=`img/story/${i[0]}.webp`})}
 // จบคัตซีน: ผู้เล่นสร้างตัวละครของตัวเอง (อาร์เดียนี่ เดเวี่ยน ซินเทียร่า เรโน่ จะเป็นตัวละครในเนื้อเรื่องแทน ภาพ 9–12)
-function smake(){cut=-1;if(LB&&LB.list.length===4){const l=LB.list,m=LB.mode;LB=null;return campNew(l,m)}return try3(true)}
+function smake(){cut=-1;if(LB&&LB.list.length===lmax()){const l=LB.list,m=LB;LB=null;return campNew(l,m.mode,m)}return try3(true)}
 function scont(){const d=migrate(peek(TKEY));if(!d)return title();useMap('earth');S=d;ACT.cont()}
 Object.assign(ACT,{story:()=>{$('hud').innerHTML=$('modal').innerHTML='';cut=0;scene2()},snext:()=>{if(cut<0||!FAST&&Date.now()-cutT<450)return;if(++cut<INTRO.length)scene2();else smake()},smake,scont});

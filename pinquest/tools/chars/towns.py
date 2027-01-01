@@ -34,7 +34,7 @@ def legs(m,bm,bt=.30,r=(.098,.072,.055),g=0,show=True):
     for s in S_:
         h,k,a=LG[s];show and leg(h,k,a,m,r);boot(a,s*16,bm,bt,k,g)
 Arm={-1:((-SX,0,1.40),(-SX-.155,.02,1.19),(-SX-.175,-.21,1.12)),1:((SX,0,1.40),(SX+.17,-.01,1.18),(SX+.13,-.25,1.14))}
-if N in('cap','sea'):Arm[1]=((SX,0,1.40),(SX+.20,.05,1.21),(SX+.035,-.13,1.03))
+if 0 and N in('cap','sea'):Arm[1]=((SX,0,1.40),(SX+.20,.05,1.21),(SX+.035,-.13,1.03))
 def arms(m,gl,r=(.066,.055,.042)):
     for s in S_:
         sh,el,ha=map(lambda v:V(*v),Arm[s]);arm(sh,el,ha,m,tuple(v*(.84 if F_ else 1) for v in r))
@@ -109,7 +109,7 @@ if N=='isl':
 # ================= ลูโทเนีย: พรานป่า =================
 if N=='for':
     legs('hunt','leather',.40);coatm('hunt',.010,.92);[ring(LG[s][1],LG[s][2],t,.083,.010,'leather2',.008) for s in S_ for t in(.15,.45)]
-    gown('hunt',[(1.03,.124 if F_ else .165,.110 if F_ else .138,0,0),(.9,.19,.17,0,0),(.60 if not F_ else .46,.27 if not F_ else .30,.26 if not F_ else .30,0,0)],10,.022,e='leather')
+    gown('hunt',[(1.03,.124 if F_ else .165,.110 if F_ else .138,0,0),(.9,.19,.17,0,0),(.60 if not F_ else .46,.27 if not F_ else .30,.26 if not F_ else .30,0,0)],10,.022,e='red')
     belt(1.04,.130 if F_ else .172,.116 if F_ else .148,'leather',.030);band(lambda P:np.abs((P[...,0]*.62+(P[...,2]-1.24)*.78))-.020,'leather2',.020,.008)
     arms('leather','leather2');cuff('leather2',.056 if F_ else .066,.25,.85);[ring(Arm[s][1],Arm[s][2],t,.062 if F_ else .071,.007,'gold') for s in S_ for t in(.28,.82)]
     robe([(1.46,.13,.12,0,.01),(1.38,.24,.18,0,.01),(1.1,.31,.25,0,.05),(.55,.38,.37,0,.10)],'leafd',9,.030,62,298,.4,nu=180,top=.2,hem=.03)
@@ -121,7 +121,7 @@ if N=='for':
     limb((.10,.20,1.10),(.27,.19,1.50),.055,.060,'leather');[(tube([V(.27,.19,1.5)+V(x,y,-.1),V(.335,.185,1.68)+V(x*1.3,y,.02*i)],.006,'wood',8,sub=0),[feather(V(.335,.185,1.68)+V(x*1.3,y,.02*i-.05),(.35,0,1),.085,.040,'red' if i%2 else 'linen',.0)]) for i,(x,y) in enumerate(((-.03,0),(.0,.03),(.03,0),(0,-.03)))]
     neck();scarf('red',1.465,.96);tag('head');shead()
     hd=lambda P:U(.045,ell(P,(0,.02,1.70),(.145,.155,.160)),seg(P,(0,.06,1.80),(0,.19,1.84),.075,.012),ell(P,(0,.03,1.56),(.135,.135,.08)))
-    sculpt(lambda P:np.maximum(hd(P),-U(.03,ell(P,(0,-.15,1.665),(.088,.14,.108)),ell(P,(0,-.13,1.60),(.080,.12,.10)))),(-.19,-.2,1.47),(.19,.26,1.92),'hunt',.0055);sculpt(lambda P:np.maximum(np.abs(hd(P)-.003)-.010,np.abs(U(.03,ell(P,(0,-.15,1.665),(.088,.14,.108)),ell(P,(0,-.13,1.60),(.080,.12,.10))))-.010),(-.19,-.2,1.47),(.19,.1,1.9),'leather',.0045);maskcloth('leafd',up=1.650)
+    sculpt(lambda P:np.maximum(hd(P),-U(.03,ell(P,(0,-.15,1.665),(.088,.14,.108)),ell(P,(0,-.13,1.60),(.080,.12,.10)))),(-.19,-.2,1.47),(.19,.26,1.92),'hunt',.0055);sculpt(lambda P:np.maximum(np.abs(hd(P)-.003)-.010,np.abs(U(.03,ell(P,(0,-.15,1.665),(.088,.14,.108)),ell(P,(0,-.13,1.60),(.080,.12,.10))))-.010),(-.19,-.2,1.47),(.19,.1,1.9),'red',.0045);maskcloth('leafd',up=1.650)
     for s in S_:   # เขากวางบนฮู้ด
         o=V(s*.078,-.01,1.822);tube([o,o+V(s*.045,.01,.075),o+V(s*.125,.0,.135),o+V(s*.140,-.02,.235)],[.019,.016,.013,.003],'bone',12);tube([o+V(s*.045,.01,.075),o+V(s*.030,-.03,.150)],[.013,.003],'bone',10);tube([o+V(s*.110,.0,.125),o+V(s*.190,-.01,.175)],[.012,.003],'bone',10)
         for j in range(4):b=j*.9-.3;leafp(o+V(s*.02*math.cos(b),-.03,-.005),(s*math.cos(b),-.25,math.sin(b)*.6),.085,.050,('leafs','leafd')[j%2])
@@ -178,7 +178,7 @@ if N=='min':
         tube(pts,.0125,'rope',10)
     # อีเต้อสะพายหลัง + ตะเกียงในมือซ้าย
     tube([(.24,.20,.80),(-.20,.19,1.62)],[.020,.018],'wood',12,sub=0);e=V(-.20,.19,1.62);ax=V(.88,0,.47);tube([e-ax*.25+V(0,0,-.085),e-ax*.13+V(0,0,-.015),e,e+ax*.13+V(0,0,-.015),e+ax*.25+V(0,0,-.085)],[.004,.022,.034,.022,.004],'steel',10)
-    o=V(*Arm[1][2])+V(0,-.02,-.165);tag('fix',tuple(Arm[1][2]),1.25);sculpt(lambda P:np.maximum(np.hypot(P[...,0]-o[0],P[...,1]-o[1])-.040,np.abs(P[...,2]-o[2])-.050),o-.08,o+.08,'lamp',.004)
+    o=V(.20 if F_ else .25,-.13,.84);tag('fix',tuple(o+V(0,0,.1)),1.0);sculpt(lambda P:np.maximum(np.hypot(P[...,0]-o[0],P[...,1]-o[1])-.040,np.abs(P[...,2]-o[2])-.050),o-.08,o+.08,'lamp',.004)
     for z,r_ in((.060,.052),(-.060,.055)):sculpt(lambda P:np.maximum(np.hypot(P[...,0]-o[0],P[...,1]-o[1])-r_,np.abs(P[...,2]-o[2]-z)-.012),o-.1,o+.1,'dsteel',.004)
     for i in range(4):a=i*1.571+.4;q=o+V(.049*math.cos(a),.049*math.sin(a),0);tube([q+V(0,0,-.058),q+V(0,0,.058)],.0055,'dsteel',8,sub=0)
     sculpt(lambda P:tor(loc(P,o+V(0,0,.110),(90,0,0)),.042,.006),o-.1,o+.18,'dsteel',.004);tag('body')
@@ -209,5 +209,12 @@ if N=='sea':
     p=V(.0,-.225,1.828);tag('head');feather((.115,.02,1.84),(.50,.55,.75),.28,.085,'red',.35);feather((.110,.04,1.83),(.62,.65,.45),.23,.075,'linen',.35)
     if F_:backhair(1.06,.048)
     else:tube([(0,.13,1.62),(.03,.20,1.50),(.05,.215,1.36),(.05,.21,1.26)],[.034,.040,.030,.004],'hair',14)
-# อาวุธ: ใช้ของสายตัวเองตามเดิม (ภาพร่างถือดาบ)
-if 'NOSW' not in os.environ:tag('fix',Arm[-1][2],1.0);sword(Arm[-1][2],(-.25,-.25,.93),.62,.050);tag('body')
+# อาวุธทุกชนิดแยกชั้น ใช้ของสายตัวเองตามที่ถือจริง · เข็มขัดมีดไม่แสดง (ชุดคลุมทับ)
+ha=Arm[-1][2];D_=(-.25,-.25,.93)
+tag('fix',ha,1.0);each('sword',(1,2,3),lambda k:swordv(ha,D_,k));tag('fix',ha,1.15);each('dagger',(1,2,3),lambda k:daggerv(ha,D_,k))
+tag('staff',ha,.98);each('staff',(1,2,3),lambda k:staffv(ha[0],ha[1],k));tag('body');n0=len(GRP)
+each('shield',(1,2,3),shieldv);slot('ward2');shieldv('ward2')
+for o in GRP[n0:]:TAGS[o.name]=('fix',(.30,-.335,1.0),.78 if F_ else .86);o.data.transform(__import__('mathutils').Matrix.Translation((.05,0,0)))
+def mv(c0,c1,sc_):   # ย้ายของที่ปั้นที่ c0 ไปอยู่ในมือซ้าย
+    for o in GRP[n0:]:o.data.transform(__import__('mathutils').Matrix.Translation(tuple(V(*c1)-V(*c0))));TAGS[o.name]=('fix',tuple(c1),sc_)
+hl=V(*Arm[1][2]);n0=len(GRP);each('tome',(1,2,3),tomev);mv((.15,-.315,1.15),hl+V(0,-.045,.05),.95);n0=len(GRP);each('orb',(1,2,3),orbv);mv((.275,-.325,1.235),hl+V(0,-.02,.03),1.2);slot('b');tag('body')
