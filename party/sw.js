@@ -1,6 +1,6 @@
 // ออฟไลน์ของ UNKNOWN · อัป VERSION ทุกครั้งที่แก้ไฟล์ใน party/
-const VERSION = 'unknown-v8';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
+const VERSION = 'unknown-v9';
+const CORE = ['./', './index.html', './manifest.webmanifest', './peerjs.min.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/mali-thai-500-normal.woff2', './fonts/mali-thai-700-normal.woff2', './fonts/mali-latin-500-normal.woff2', './fonts/mali-latin-700-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('unknown-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
