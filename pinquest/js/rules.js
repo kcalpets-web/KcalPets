@@ -187,7 +187,9 @@ const KEEPER={oscar:{n:'ออสก้า',d:'ผู้ช่ำชองศา
 // คนขายประจำร้าน (ไม่มีชื่อ) ใส่ชุดประจำถิ่นของเมือง [ชื่อเรียก, อาชีพ, เพศ, สี]
 const SELLER={fish:['แม่ค้าปลา','thf','f',5],mine:['พ่อค้าแร่','war','m',9],sun:['แม่ค้าสวนทานตะวัน','mag','f',2],herb:['หมอสมุนไพร','mag','f',3],fur:['แม่ค้าขนสัตว์','war','f',5],bazaar:['พ่อค้าบาซาร์','thf','m',1],item:['พ่อค้าไอเทม','mag','m',7],food:['แม่ครัว','thf','f',8],arms:['พ่อค้าอาวุธ','war','m',0]};
 const SHOPSUIT={s:'su_cap',sun:'su_isl',herb:'su_for',bazaar:'su_des',fur:'su_fur',mine:'su_min',fish:'su_sea'};
-const shopN=kp=>(KEEPER[kp].shop?'':'ร้านของ')+KEEPER[kp].n;
+const shopN=kp=>ownerOf(kp)?ownerOf(kp)[0]:(KEEPER[kp].shop?'':'ร้านของ')+KEEPER[kp].n;
+// เจ้าของร้านอาหารจากหนังสือ (ผู้ออกแบบเลือก): เรโน้ต ส.15 ส.36 · เรน่า ส.124 · [ชื่อร้าน, คำอธิบาย, ชื่อคน, อาชีพ, เพศ, สี]
+const OWNER={lt3:{food:['เรโน้ตบาร์','โรงสุราเล็กๆ ใกล้ประตูเมืองทิศเหนือ','เรโน้ต','war','m',9]},lut3:{food:['เรน่าบาร์','ร้านอาหารและเครื่องดื่มทางเหนือของลูโทเนีย','เรน่า','thf','f',8]}},ownerOf=kp=>(OWNER[MK]||{})[kp],sellOfK=kp=>{const o=ownerOf(kp);return o?[o[2],o[3],o[4],o[5]]:SELLER[kp]};
 const shopSuit=(kp,p)=>kp==='arms'?SUITS.find(i=>ITEMS[i].town===MK&&(!ITEMS[i].zone||ITEMS[i].zone===PINS[p][3])):SHOPSUIT[kp];
 // เมืองละร้านประจำถิ่น (ผู้ออกแบบสั่ง v0.33) · เมืองหลวงมีออสก้ากับลุงเอสสลับกัน
 // ทุกเมืองมีร้านไอเทม อาหาร อาวุธและเกราะ (ผู้ออกแบบสั่ง) · ORDER = ลำดับหมุดร้านในเมืองนั้น · ชายแดนเพิ่มหมุดร้าน (addShops)

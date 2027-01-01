@@ -23,8 +23,12 @@ const pinClosed=(G,i)=>{const e=G.hf?exitsTo(G,i):[];return e.length>0&&e.every(
 // ขึ้นกากบาทบนปากทาง: ทุกทางไปไม่ได้ไม่ว่าเพราะอะไร
 const pinCross=(G,i)=>{const e=G.hf?exitsTo(G,i):[];return e.length>0&&e.every(k=>closedTo(G,k))};
 const mkFix=need=>({n:0,need,by:{}});
-// เริ่มเกมปาร์ตี้: ทางไปเมืองใหม่ (ทาร์ วาดู) ยังพัง ต้องช่วยกันซ่อมจึงไปต่อได้
+// เริ่มเกม (ปาร์ตี้และ Story): ทางไปเมืองใหม่ (ทาร์ วาดู) ยังพัง ต้องช่วยกันซ่อมจึงไปต่อได้
 const NEWROAD=[['lt3','tar3'],['lut3','tar3'],['lut3','vadu3']];
+// ทางไปเมือง b: เลี่ยงทางพังก่อน ถ้าเลี่ยงไม่ได้ก็ไปที่ทางพังเพื่อซ่อม
+function wayG(G,a,b){const seen={[a]:0},q=[a];while(q.length){const x=q.shift();for(const y of roadsOf(x))if(seen[y]===undefined&&!brkOf(G,x,y)){seen[y]=seen[x]||y;if(y===b)return seen[y];q.push(y)}}return wayTo(a,b)}
+// เมืองที่ยังไม่มีทางไปถึง (ทุกเส้นพัง)
+const cutOff=(G,k)=>!!G.brk&&Object.keys(LINK).some(a=>brkOf(G,a,k))&&!Object.keys(LINK).some(a=>a!==k&&roadsOf(a).includes(k)&&!brkOf(G,a,k));
 function brkStart(G){for(const[a,b]of NEWROAD)G.brk[roadKey(a,b)]=mkFix(FIX.road)}
 const fixAt=(G,p)=>(G&&G.fixes||[]).find(f=>f.k===G.map&&f.p===p)||null;
 function dayEvents(G){const d=dayOf(G.round);G.storm=d>1&&Math.random()<PT.storm?{k:pick(Object.keys(STORMS)),d}:null;
@@ -60,10 +64,12 @@ function goalsOf(G,S){const L=[],bor=p=>PIN3.bor3.pins[p][4]===13?'ทูได'
   else if(misDone(S))L.push({id:'guild',g:'กิลด์',t:'ส่งภารกิจที่กิลด์',k:null,at:'กิลด์เมืองไหนก็ได้'+due,lv:'1',rw:gold,p:toQ});
   else{const k=m.to||m.at||(G.map===SAFE&&/^(mon|hi|night)/.test(m.id)?taleMap:null),z=i=>PINS[i][2]==='m'&&ZONE_MON[PINS[i][3]].includes(m.m);L.push({id:'guild',g:'กิลด์',t:misT(m),c:m.c,need:misNeed(m),m:m.m,k,at:(k?cityN(k):'เมืองไหนก็ได้')+due,lv:lvs(k||G.map),rw:gold,p:()=>m.m?z(S.pos)?null:nearPin(S,z):m.id==='chest1'?nearPin(S,i=>PINS[i][2]==='d'&&canDig(S,i)):m.id==='fix1'?(G.fixes.find(f=>f.k===G.map)||{p:null}).p:null})}}
  for(const k of TOWNS)if(k!==taleMap&&CITY3[k].mon!=='mare'&&!(townOf(G,k)||{}).own&&k!==SAFE&&cityOf(k).bl<=S.lv+6)L.push({id:'boss-'+k,g:'บอสประจำเมือง',t:`ล้ม${MON[CITY3[k].mon].n}`,m:CITY3[k].mon,k,at:cityN(k),lv:cityOf(k).bl,rw:`เงิน ${MON[CITY3[k].mon].gold[0]+CAMP.prize[0]} ได้ครองเมือง`,p:()=>G.bossPin});
+ // ทางพัง (ผู้ออกแบบสั่งให้มีใน Story): ไปซ่อมที่ปากทาง
+ for(const r in G.brk||{}){const f=G.brk[r],[a,b]=r.split('-'),nw=cityOf(a).min>cityOf(b).min?a:b,fr=nw===a?b:a;if(cityOf(nw).min>S.lv+8||cutOff(G,fr))continue;L.push({id:'road-'+r,g:'ซ่อมทาง',t:`ซ่อมทางไป${cityN(nw)}`,c:f.n,need:f.need,k:fr,at:'ทางออก'+cityN(fr),lv:lvs(fr),rw:`เปิดทาง เงิน ${f.need*FIX.pay}`,p:()=>PINS.findIndex((_,i)=>exitsTo(G,i).includes(nw))})}
  for(const f of G.fixes||[])L.push({id:'fix-'+f.k+f.p,g:'ช่วยชาวบ้าน',t:'ซ่อมบ้าน',c:f.n,need:f.need,k:f.k,at:cityN(f.k),lv:'1',rw:`เงิน ${(f.need-f.n)*FIX.pay+(f.by[S.i]||0)*FIX.pay}`,p:()=>f.p});
  return L}
 const goalNow=(G,S)=>{const L=goalsOf(G,S);return L.find(g=>g.id===S.goal)||L[0]||null};
 // หมุดที่ลูกศรชี้ในเมืองที่อยู่: เป้าหมายอยู่เมืองอื่น = ปากทางไปเมืองนั้น
-function goalPin1(G,S,g=goalNow(G,S)){if(!g)return null;if(g.k&&g.k!==G.map){const k=wayTo(G.map,g.k);if(!k||closedTo(G,k))return null;const i=PINS.findIndex((_,i)=>exitsTo(G,i).includes(k));return i<0?null:i}const p=g.p();return p==null||p===S.pos?null:p}
+function goalPin1(G,S,g=goalNow(G,S)){if(!g)return null;if(g.k&&g.k!==G.map){const k=wayG(G,G.map,g.k);if(!k||stormAt(G)===k)return null;const i=PINS.findIndex((_,i)=>exitsTo(G,i).includes(k));return i<0?null:i}const p=g.p();return p==null||p===S.pos?null:p}
 // ทางเดินสั้นที่สุดจาก a ไป b (ไม่ผ่านปากทางที่ปิด)
 function pathTo(G,a,b){if(shut(b))return null;const pv={[a]:a},q=[a];while(q.length){const x=q.shift();if(x===b){const r=[b];while(r[0]!==a)r.unshift(pv[r[0]]);return r}for(const y of NEAR[x])if(pv[y]===undefined&&!shut(y))if(y===b||!exitsTo(G,y).length){pv[y]=x;q.push(y)}}return null}
