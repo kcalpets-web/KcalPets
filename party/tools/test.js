@@ -58,4 +58,9 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
  await Promise.all([skin(p,1,1),skin(q,2,2),skin(q4,3,3)]);await q4.reload();ok('จำสกินหลังเปิดใหม่',await q4.evaluate(()=>document.body.className)==='m3');
  await Promise.all([p,q,q4].map(z=>z.click('#enter')));
  await Promise.all([play(p,'3-solo4'),play(q,'4-pass8'),play(q5,'5-solo5'),play(q4,'6-pass4')]);
+ // เสียง: ไม่เงียบ ไม่แตก · เรียกครบตามจังหวะ · ปิดเสียงแล้วจำ
+ const snd=await p.evaluate(async()=>{const o={};for(const k in __party.SFX){const a=new OfflineAudioContext(1,44100*3,44100);__party.SFX[k](a,0);const d=(await a.startRendering()).getChannelData(0);let m=0,end=0;d.forEach((v,i)=>{v=Math.abs(v);if(v>m)m=v;if(v>.004)end=i});o[k]=[+m.toFixed(2),+(end/44100).toFixed(2)]}return o});
+ console.log('เสียง [ดังสุด, วินาที]',JSON.stringify(snd));ok('ระดับเสียง',Object.values(snd).every(([m,d])=>m>.05&&m<.95&&d<2.5));
+ const seq=await p.evaluate(()=>__party.played.join(' ')+' | '+__party.audio);ok('เสียงตามจังหวะ',/pop slap t3 t2 t1 flip (wah|wahlong|boing)/.test(seq)&&/win \| running$/.test(seq));
+ await p.click('#quit');await p.click('#home [data-snd]');await p.reload();ok('จำปิดเสียง',await p.getAttribute('#home [data-snd]','aria-label')==='เปิดเสียง');
  ok('ไม่มี error '+errs.join(),!errs.length);await b.close();process.exit(bad?1:0)})();

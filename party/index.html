@@ -66,6 +66,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .deal .on{background:var(--ink);color:#fff}
 .face{width:100%;display:block}
 
+.snd{width:44px;padding:8px;background:#0005}.snd svg{display:block;width:100%}.rt{display:flex;gap:6px;flex:none}
+#home{position:relative}#home>.snd{position:absolute;right:16px;top:14px}
 /* เลือกผู้เล่น */
 .alt{background:#0005!important;box-shadow:none}
 #home .fan .card{width:36%}#home{justify-content:center}
@@ -125,6 +127,7 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
 </head>
 <body>
 <main id="home">
+  <button class="snd" data-snd></button>
   <h1 role="img" aria-label="UNKNOWN"><span>UNKN</span><span class="o" id="logo"></span><span>WN</span></h1>
   <div class="fan" id="fan"></div>
   <p style="text-align:center">ลงหมวดให้ตรงกับคนส่วนใหญ่<br>ใครหมดมือก่อนชนะ</p>
@@ -139,7 +142,7 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
 </main>
 
 <main id="game" hidden>
-  <div class="top"><button id="quit">ย้อนกลับ</button><b id="round"></b><button data-open="rules">กติกา</button></div>
+  <div class="top"><button id="quit">ย้อนกลับ</button><b id="round"></b><span class="rt"><button class="snd" data-snd></button><button data-open="rules">กติกา</button></span></div>
   <div id="slots"></div>
   <div id="msg" aria-live="polite"></div>
   <div id="hand"></div>
@@ -333,7 +336,7 @@ function put(q){ /* เก็บคนที่เลือกเสร็จ �
   if(F.edit!=null){seats[F.edit]=q;return setup('line')}
   F.list.push(q);if(F.add||F.list.length===F.total){seats=F.list;deal=0;F.list=[];return setup('line')}setup('kind')}
 /* ตอนแก้: เลือกของที่เพื่อนใช้อยู่ = สลับกัน */
-const swap=v=>{const o=F.edit!=null&&seats.find((s,i)=>i!==F.edit&&s.col===v);if(o){o.col=F.q.col;seats[F.edit].col=v}F.q.col=v;if(o)keep();paint(1)};
+const swap=v=>{const o=F.edit!=null&&seats.find((s,i)=>i!==F.edit&&s.col===v);if(o){o.col=F.q.col;seats[F.edit].col=v}F.q.col=v;if(o)keep();sfx('pop');paint(1)};
 $('sbody').oninput=e=>{if(e.target.id==='nm')F.q.n=e.target.value};
 $('sbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.total){F.total=+d.total;setup('kind')}
@@ -355,6 +358,32 @@ $('logo').innerHTML=back(0);
 $('fan').innerHTML=[2,13,20].map(i=>face(i)).join('');
 $('all').innerHTML=CATS.map((c,k)=>`<h3>${c[0]} 10 ใบ</h3><div class="all">${ART.map((a,i)=>a.c===k?face(i):'').join('')}</div>`).join('');
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),c=e.target.closest('[data-close]');if(o)$(o.dataset.open).showModal();if(c)c.closest('dialog').close()});
+
+/* ========== เสียง (สังเคราะห์เอง ไม่มีไฟล์) ========== */
+let mute=load('samecat_mute',false),AC=null;const played=[];
+const tone=(a,t,f,g,d,type,v,cut)=>{const o=a.createOscillator(),e=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(g,t+d);
+  e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(v,t+.012);e.gain.setValueAtTime(v,t+d*.5);e.gain.exponentialRampToValueAtTime(.0001,t+d);
+  let out=o;if(cut){const l=a.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(cut*.4,t);l.frequency.linearRampToValueAtTime(cut,t+d*.3);l.frequency.linearRampToValueAtTime(cut*.35,t+d);l.Q.value=4;o.connect(l);out=l}
+  out.connect(e).connect(a.destination);o.start(t);o.stop(t+d+.02)};
+const hiss=(a,t,f,g,d,v)=>{const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.sqrt(i/x.length));
+  const n=a.createBufferSource(),l=a.createBiquadFilter(),e=a.createGain();n.buffer=b;l.type='bandpass';l.Q.value=.8;l.frequency.setValueAtTime(f,t);l.frequency.exponentialRampToValueAtTime(g,t+d);e.gain.value=v;n.connect(l).connect(e).connect(a.destination);n.start(t)};
+const wah=(a,t,ns)=>ns.forEach(([f,d])=>{tone(a,t,f*1.02,f*.96,d,'sawtooth',.2,1500);t+=d*.95});
+const SFX={
+ pop:(a,t)=>tone(a,t,420,760,.07,'sine',.22),
+ slap:(a,t)=>{hiss(a,t,1800,500,.09,.5);tone(a,t,190,80,.1,'sine',.35)},
+ t3:(a,t)=>tone(a,t,523,520,.12,'triangle',.3),t2:(a,t)=>tone(a,t,659,655,.12,'triangle',.3),t1:(a,t)=>tone(a,t,784,780,.16,'triangle',.32),
+ flip:(a,t)=>{hiss(a,t,500,3800,.26,.7);tone(a,t+.2,240,110,.12,'sine',.35)},
+ wah:(a,t)=>wah(a,t,[[311,.24],[277,.24],[233,.5]]),
+ wahlong:(a,t)=>wah(a,t,[[349,.27],[330,.27],[311,.27],[247,.5],[196,.75]]),
+ boing:(a,t)=>{tone(a,t,170,430,.13,'triangle',.34);tone(a,t+.13,430,200,.16,'triangle',.28);tone(a,t+.29,200,320,.14,'triangle',.16)},
+ win:(a,t)=>[[523,0,.13],[523,.14,.1],[523,.25,.1],[698,.36,.2],[880,.56,.2],[1047,.76,.55]].forEach(([f,w,d])=>{tone(a,t+w,f,f*1.002,d,'square',.09,4200);tone(a,t+w,f/2,f/2*1.002,d,'triangle',.16)})};
+const sfx=k=>{played.push(k);if(mute||!AC||AC.state!=='running')return;try{SFX[k](AC,AC.currentTime+.01)}catch{}};
+/* มือถือให้เปิดเสียงได้หลังแตะจอเท่านั้น · กลับมาจากแอปอื่นก็ปลุกใหม่ */
+const wake=()=>{if(mute)return;try{AC??=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{})}catch{}};
+for(const e of ['pointerup','click','keydown'])addEventListener(e,wake,true);
+const sndIcon=()=>document.querySelectorAll('[data-snd]').forEach(b=>{b.setAttribute('aria-label',mute?'เปิดเสียง':'ปิดเสียง');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500H7.500L12 5.500V18.500L7.500 14.500H4Z" fill="currentColor"/>${mute?'<path d="M16 9.500L21 14.500M21 9.500L16 14.500"/>':'<path d="M15.500 9.500Q17.500 12 15.500 14.500M18.300 7Q22 12 18.300 17"/>'}</svg>`});
+document.addEventListener('click',e=>{if(e.target.closest('[data-snd]')){mute=!mute;save('samecat_mute',mute);sndIcon();if(!mute){wake();setTimeout(()=>sfx('pop'),60)}}});
+sndIcon();
 
 /* ========== เล่น ========== */
 let S,plays,turn,sel,phase,run=0;
@@ -398,14 +427,14 @@ function next(){
 $('pgo').onclick=()=>{$('pass').hidden=true;choose()};
 function choose(){msg(humans()>1?esc(S.p[turn].n)+' เลือกการ์ด':'เลือกการ์ดของคุณ','เดาว่าคนส่วนใหญ่จะลงหมวดไหน');if(humans()>1){$('msg').classList.add('mine');$('msg').style.setProperty('--p',HUE[S.p[turn].col])}hand(turn)}
 $('hand').onclick=e=>{const b=e.target.closest('button');if(!b||phase!=='pick'||turn<0)return;
-  sel=+b.dataset.c;for(const x of $('hand').children){x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b)}
-  button('ลง'+ART[sel].n,()=>{plays[turn]=sel;next()})};
+  sel=+b.dataset.c;sfx('pop');for(const x of $('hand').children){x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b)}
+  button('ลง'+ART[sel].n,()=>{sfx('slap');plays[turn]=sel;next()})};
 async function reveal(){
   const me=++run;phase='show';table();hand(humans()===1?S.p.findIndex(p=>!p.bot):null);
   const go=async()=>{
     button('กำลังหงาย');
-    for(const k of [3,2,1]){msg(`<span class="num">${k}</span>`);await wait(700);if(me!==run)return}
-    msg('<span class="num">หงาย!</span>');
+    for(const k of [3,2,1]){sfx('t'+k);msg(`<span class="num">${k}</span>`);await wait(700);if(me!==run)return}
+    msg('<span class="num">หงาย!</span>');sfx('flip');
     const A=(el,k,o)=>calm?Promise.resolve():el.animate(k,o).finished;
     const res=resolve(plays),cs=()=>[...document.querySelectorAll('#slots .card')];
     await Promise.all(cs().map(c=>A(c,[{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:180,fill:'forwards'})));
@@ -415,6 +444,7 @@ async function reveal(){
     if(res.type==='same')msg('เหมือนกันทุกคน','เก็บใบของตัวเองคืน แล้วเล่นใหม่');
     else if(res.type==='tie')msg('เสมอกัน','เก็บใบของตัวเองคืน แล้วเล่นใหม่');
     else msg(CATS[res.win][0]+'มากที่สุด',res.odd.length===1?names(res.odd)+' เก็บทั้งหมดขึ้นมือ':names(res.odd)+' แบ่งการ์ดกันเก็บ');
+    sfx(res.type!=='major'?'boing':res.odd.length===1?'wahlong':'wah');
     button('ดูผล');await wait(res.type==='major'?2600:1900);if(me!==run)return;collect(res,me);
   };
   if(humans()>1){msg('ครบทุกคนแล้ว','วางเครื่องไว้กลางวงให้เห็นพร้อมกัน');button('หงายพร้อมกัน',go)}else go();
@@ -439,7 +469,7 @@ async function collect(res,me){
   button('ตาต่อไป',go);
 }
 function finish(out){
-  phase='end';try{localStorage.removeItem('samecat_game')}catch{}
+  phase='end';sfx('win');try{localStorage.removeItem('samecat_game')}catch{}
   plays=S.p.map(()=>null);table({done:1});
   out.forEach(i=>document.querySelector(`[data-s="${i}"] .hole`).innerHTML=`<div style="height:82%">${fig(S.p[i])}</div><b>ชนะ!</b>`);
   msg(names(out)+(out.length>1?' ชนะร่วมกัน':' ชนะ'),`หมดมือใน ${S.r} ตา`);
@@ -448,7 +478,7 @@ function finish(out){
 addEventListener('resize',()=>{if(!$('game').hidden&&phase==='pick'){const k=sel;table();if($('pass').hidden){hand(turn);if(k!=null)document.querySelector(`#hand [data-c="${k}"]`)?.click()}}});
 home();
 try{if(location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
-window.__party={set speed(v){speed=v},resolve,botPick,ART,autoDeal,shuffle,get S(){return S}};
+window.__party={played,SFX,get audio(){return AC&&AC.state},set speed(v){speed=v},resolve,botPick,ART,autoDeal,shuffle,get S(){return S}};
 }
 </script>
 </body>
