@@ -6,7 +6,7 @@ m=json.load(open(I+'/meta.json'));MK=m['mk'];gr=np.load(I+'/grid.npz')
 b=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 enc=lambda L,k:(np.clip(L/k,0,1)**(1/2.2)*255+.5).astype('u1')
 # ผิววัสดุ: [ภาพ,สเกล,สี,สว่าง] ให้ตรงกับ mat()/flat() ใน city.py, lt3.py
-TX=dict(stone=('castle_wall_slates',.9),pale=('castle_wall_slates',.7),plaster=('plastered_stone_wall',1.3),roof=('roof_slates_02',1.5),roofr=('roof_slates_02',1.5),gold=('roof_slates_02',1.2),cob=('cobblestone_floor_08',.75),ground=('rock_wall_08',.4),rock=('rock_wall_08',.35),snowr=('roof_slates_02',1.5),teal=('roof_slates_02',1.2),sand=('plastered_stone_wall',.8),redr=('roof_slates_02',1.2),bark=('rock_wall_08',.6),wgold=('plastered_stone_wall',.8))
+TX=dict(stone=('castle_wall_slates',.9),pale=('castle_wall_slates',.7),plaster=('plastered_stone_wall',1.3),roof=('roof_slates_02',1.5),roofr=('roof_slates_02',1.5),gold=('roof_slates_02',1.2),cob=('cobblestone_floor_08',.75),ground=('rock_wall_08',.4),rock=('rock_wall_08',.35),snowr=('roof_slates_02',1.5),teal=('roof_slates_02',1.2),sand=('plastered_stone_wall',.8),sand2=('plastered_stone_wall',.8),redr=('roof_slates_02',1.2),bark=('rock_wall_08',.6),wgold=('plastered_stone_wall',.8))
 def geo(pos,mat,light,names,uvs=True):
     out=[]
     for i,k in enumerate(names):
@@ -27,7 +27,10 @@ def pack(g):
         r.append(dict(m=e['m'],n=e['n'],o=[round(float(v)/400,4) for v in lo],s=sp/400,p=b(q),uv=b(np.clip(e['uv'],0,65535).astype('<u2')) if e['m'] in TX else '',l=b(e['l']),no=b(e['no']),i=b(e['i'].astype('<u2' if e['n']<65536 else '<u4'))))
     return r
 st=np.load(I+'/static.npz');fa=np.load(I+'/far.npz');pr=np.load(I+'/protos.npz',allow_pickle=True)
-far=fa['pos'];fL=fa['light'];fL=fL*.86+np.array([.016,.034,.020],'f4')*np.exp(-fL.max(1,keepdims=True)/.05) if N=='lut3' else fL;fl=enc(fL,1);u,inv=np.unique(np.concatenate([np.round(far*100),fl],1).astype('i4'),axis=0,return_inverse=True)
+far=fa['pos'].copy();fL=fa['light'].copy()
+if N in('vadu3','tar3'):   # แถวแรกใต้แผ่นใกล้ถูกกดลงตอนอบ (duo3.py) ยกกลับ + ใช้แสงของจุดข้างนอก ไม่งั้นเห็นน้ำเป็นแถบ
+    x0,x1,y0,y1=m['near'];dn=np.minimum(np.minimum(far[:,0]-x0,x1-far[:,0]),np.minimum(far[:,1]-y0,y1-far[:,1]));r=(dn>.05)&(dn<1.52);far[r,2]+=1.5+2*dn[r];ou=np.where((dn<=.05)&(dn>-3.2))[0];uu,iv=np.unique(far[r],axis=0,return_inverse=True);near=np.array([ou[np.argmin(((far[ou]-p)**2).sum(1))] for p in uu]);fL[r]=fL[near[iv.ravel()]]
+fL=fL*.86+np.array([.016,.034,.020],'f4')*np.exp(-fL.max(1,keepdims=True)/.05) if N=='lut3' else fL;fl=enc(fL,1);u,inv=np.unique(np.concatenate([np.round(far*100),fl],1).astype('i4'),axis=0,return_inverse=True)
 out=dict(sun=[round(v,4) for v in m['sun']],near=m['near'],grid=m['grid'],edges=m['edges'],pins=m['pins'],static=pack(geo(st['pos'],st['mat'],st['light'],MK)),far=dict(p=b(u[:,:3].astype('<i2')),l=b(u[:,3:].astype('u1')),i=b(inv.ravel().astype('<u2' if len(u)<65536 else '<u4')),w=len(u)>=65536))
 nv=gr['near'];out['nearg']=dict(p=b(np.round(nv*100).astype('<i2')),f=b(gr['nearf'].astype('<u2' if len(nv)<65536 else '<u4')),w=len(nv)>=65536)
 ks=sorted({i[0] for i in m['inst']});out['protos']={k:pack(geo(pr[k+'|pos'],pr[k+'|mat'],None,list(pr[k+'|names']))) for k in ks}

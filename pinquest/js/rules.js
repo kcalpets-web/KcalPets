@@ -180,8 +180,8 @@ const migrate=S=>{if(!S||S.v!==3)return null;if(typeof S.path==='number')S.path=
  return S};
 
 // ---- เจ้าของร้าน (ตัวละครจากหนังสือ ส.39–40): เมือง 3D สลับกันทีละร้าน · ออสก้า ปรุงยา · เอส ช่างตีเหล็ก · แผนที่เก่าเป็นร้านรวม ----
-const KEEPER={oscar:{n:'ออสก้า',d:'ผู้ช่ำชองศาสตร์แห่งการปรุงยาแห่งเวทมนตร์'},s:{n:'เอส',d:'ช่างตีเหล็ก'},fish:{n:'ร้านปลา',d:'ปลาสดจากท่าเรือนาคาคูคู',shop:1},mine:{n:'ร้านแร่',d:'แร่จากภูเขาทูได',shop:1},sun:{n:'สวนทานตะวัน',d:'ของดีจากทุ่งดอกไม้วาเนญ่า',shop:1},herb:{n:'ร้านสมุนไพร',d:'สมุนไพรสดจากป่าลูโทเนีย',shop:1}};
+const KEEPER={oscar:{n:'ออสก้า',d:'ผู้ช่ำชองศาสตร์แห่งการปรุงยาแห่งเวทมนตร์'},s:{n:'เอส',d:'ช่างตีเหล็ก'},fish:{n:'ร้านปลา',d:'ปลาสดจากท่าเรือนาคาคูคู',shop:1},mine:{n:'ร้านแร่',d:'แร่จากภูเขาทูได',shop:1},sun:{n:'สวนทานตะวัน',d:'ของดีจากทุ่งดอกไม้วาเนญ่า',shop:1},herb:{n:'ร้านสมุนไพร',d:'สมุนไพรสดจากป่าลูโทเนีย',shop:1},fur:{n:'ร้านขนสัตว์',d:'ของอุ่นๆ จากแดนหิมะวาดู',shop:1},bazaar:{n:'บาซาร์',d:'ตลาดกลางทะเลทรายทาร์',shop:1}};
 const shopN=kp=>(KEEPER[kp].shop?'':'ร้านของ')+KEEPER[kp].n;
 // เมืองละร้านประจำถิ่น (ผู้ออกแบบสั่ง v0.33) · เมืองหลวงมีออสก้ากับลุงเอสสลับกัน
-const TOWNSHOP={van3:'sun',lut3:'herb'},keeperIn=(k,pins,p)=>k==='bor3'?pins[p][3]===13?'mine':'fish':TOWNSHOP[k]||['oscar','s'][pins.slice(0,p).filter(q=>q[2]==='h').length%2];
+const TOWNSHOP={van3:'sun',lut3:'herb',vadu3:'fur',tar3:'bazaar'},keeperIn=(k,pins,p)=>k==='bor3'?pins[p][3]===13?'mine':'fish':TOWNSHOP[k]||['oscar','s'][pins.slice(0,p).filter(q=>q[2]==='h').length%2];
 const keeperOf=p=>MAP.d3?keeperIn(MK,PINS,p):null;

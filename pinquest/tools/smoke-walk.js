@@ -1,4 +1,4 @@
-// NODE_PATH=$(npm root -g) node tools/smoke-walk.js [โฟลเดอร์ภาพ] — ลูกศรทุกหมุดที่ไปตกได้ + แตะลูกศรจริง กดยืนยันแล้วเดิน ครบ 4 แมพ
+// NODE_PATH=$(npm root -g) node tools/smoke-walk.js [โฟลเดอร์ภาพ] — ลูกศรทุกหมุดที่ไปตกได้ + แตะลูกศรจริง กดยืนยันแล้วเดิน ครบ 6 แมพ
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),p=require('path'),root=p.join(__dirname,'..'),D=process.argv[2];if(D)fs.mkdirSync(D,{recursive:true});
 const sv=http.createServer((q,r)=>fs.readFile(p.join(root,q.url.split('?')[0].replace(/\/$/,'/index.html')),(e,d)=>{r.writeHead(e?404:200,{'content-type':{html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp'}[q.url.split('?')[0].split('.').pop()]||'text/html'});r.end(d)})).listen(0),bad=[];
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -12,4 +12,4 @@ const job=async([w,h],maps)=>{const g=await b.newPage({viewport:{width:w,height:
     ok(await g.evaluate(()=>document.querySelector('[data-a=walk]').disabled),'ยังไม่เลือกแต่กดยืนยันได้');for(const a of at){await g.mouse.click(a.x,a.y);const to=await g.evaluate(()=>[spot&&spot.to,busy]);ok(to[0]===a.i&&!to[1],`แตะ ${a.i} ได้ ${to}`)}
     if(D){await g.waitForTimeout(300);await g.screenshot({path:p.join(D,tag+'-pick.png')})}await g.click('[data-a=walk]');ok(await g.evaluate(()=>busy&&!plan),'ยืนยันแล้วไม่เดิน');const at1=at[1];await g.waitForFunction(i=>S.pos===i||G.cur>0,at1.i,{timeout:20000}).catch(()=>bad.push(tag+' ไม่ถึงหมุด'));ok(await g.evaluate(()=>!document.querySelector('.arw')),'ลูกศรค้าง');await g.evaluate(()=>{$('modal').innerHTML=$('scr').innerHTML='';RUN++})}}
  }};
-await Promise.all([job([390,844],['bor3','lt3']),job([320,568],['van3','lut3'])]);console.log(bad.length?bad.join('\n'):'ผ่านทั้งหมด');await b.close();sv.close();process.exit(+!!bad.length)})();
+await Promise.all([job([390,844],['bor3','lt3']),job([320,568],['van3','lut3']),job([390,844],['vadu3','tar3'])]);console.log(bad.length?bad.join('\n'):'ผ่านทั้งหมด');await b.close();sv.close();process.exit(+!!bad.length)})();

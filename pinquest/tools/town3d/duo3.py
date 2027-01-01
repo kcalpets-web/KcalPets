@@ -73,7 +73,8 @@ else:
     wsp=sst(17,26,-XX+n1*9);g=cm(g,c(.20,.21,.07),wsp*np.clip(v1*1.5-.1,0,1)*(Hh<1.4)*.8)      # ฝั่งตะวันตกติดป่าของไลท์ทาวน์
 exec(part("im=bpy.data.images.new('alb'",'NX0,NX1'));NX0,NX1,NY0,NY1=-28,28,-30,38
 if not SN:M['path'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.34,.20,.11,1)
-exec(part('def ter(','# ---------- ปราสาทไลท์ทาวน์'))
+# แผ่นไกลเหลื่อมเข้าใต้แผ่นใกล้ 3 หน่วย กันรอยโหว่บนภูเขาชัน · ส่วนที่เหลื่อมต้องกดลงลึก ไม่งั้นบังแสงตอนอบ แผ่นใกล้เป็นรอยดำ
+exec(part('def ter(','# ---------- ปราสาทไลท์ทาวน์').replace('m[...,0]>=NX0-.01','m[...,0]>=NX0-.01+OV').replace('m[...,0]<=NX1+.01','m[...,0]<=NX1+.01-OV').replace('m[...,1]>=NY0-.01','m[...,1]>=NY0-.01+OV').replace('m[...,1]<=NY1+.01','m[...,1]<=NY1+.01-OV').replace('    X,Y,Z=','    OV=0 if near else 3;X,Y,Z=',1).replace('u=np.unique(f);','''din=np.minimum(np.minimum(X-NX0,NX1-X),np.minimum(Y-NY0,NY1-Y));Z=Z if near else Z-np.where(din>.05,1.5+2*np.clip(din,0,4),0);u=np.unique(f);''',1))
 # ---------- ปราสาท ----------
 if not SN:M['sand']=mat('sand2','plastered_stone_wall',.8,(2.3,1.75,1.15),1.9,0,.7,.2,.9)
 WM,RM=('pale','snowr') if SN else ('sand','redr')

@@ -4,7 +4,7 @@ vm.runInThisContext(['data','island','earth','maps','rules','pins3','world3d','p
 ;globalThis.X={newCamp,autoTurn,nextTurn,swapTown,myFight,rivals,maxHp,canEnter,townOf,townsOf,ownsTown,worldRank,homeIn,hostile,TOWNS,giveUp,giveKinds,giveItems,regionOf,PINS:()=>PINS,GATE:()=>GATE,CITIES,PIN3,stepsFrom,castle:()=>MAP.boss,start:()=>START}`);
 const X=globalThis.X,N=+process.argv[2]||30,byC={};
 // หมุดไฟล์เล็กต้องตรงกับฉาก 3D
-{const c={};vm.runInNewContext(['lt3','van3','lut3','bor3'].map(k=>rd(k+'-data')).join('\n')+';o.q={lt3:LT3,van3:VAN3,lut3:LUT3,bor3:BOR3}',{o:c,atob});for(const k in c.q)A.equal(JSON.stringify([c.q[k].pins,c.q[k].edges]),JSON.stringify([X.PIN3[k].pins,X.PIN3[k].edges]),'รัน tools/pins3.js ใหม่ '+k)}
+{const c={};vm.runInNewContext(['lt3','van3','lut3','bor3','vadu3','tar3'].map(k=>rd(k+'-data')).join('\n')+';o.q={lt3:LT3,van3:VAN3,lut3:LUT3,bor3:BOR3,vadu3:VADU3,tar3:TAR3}',{o:c,atob});for(const k in c.q)A.equal(JSON.stringify([c.q[k].pins,c.q[k].edges]),JSON.stringify([X.PIN3[k].pins,X.PIN3[k].edges]),'รัน tools/pins3.js ใหม่ '+k)}
 for(const[nm,tm]of[['ทีมเดียว',[0,0,0,0]],['2ต่อ2',[0,1,0,1]],['3ต่อ1',[0,0,0,1]],['4ทีม',[0,1,2,3]]]){const R={},T={r:0,trip:0,gift:0,duel:0,hunt:0,split:0,n:0,own:[0,0,0,0]};
  for(let g=0;g<N;g++){const G=X.newCamp([0,1,2,3].map(i=>({look:{c:0},cls:['war','mag','thf'][(i+g)%3],name:'p'+i,bot:1,team:tm[i]})),'lt3');let n=0;
   {const hs=[...new Set(G.players.map(q=>q.pos))];A.equal(hs.length,new Set(tm).size);for(const a of G.players)for(const b of G.players)A((a.team===b.team)===(a.pos===b.pos))}

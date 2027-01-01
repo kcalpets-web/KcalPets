@@ -48,4 +48,4 @@ function npcDo(G,S,e,yes){const a=e.a,luck=Math.random()<.5,lose=n=>{n=Math.min(
 // บอทตัดสินใจ
 const botNpc=(S,e)=>{const n=NPCS[e.k];return!n.yes?1:e.k==='help'?S.hp>maxHp(S)*.6:e.k==='toll'?S.hp<maxHp(S)*.7:e.k==='item'?itVal(e.it)<=20&&e.it[0]!=='gear':n.pay?S.gold>=e.a*3&&Math.random()<.6:S.hp>maxHp(S)*.5&&Math.random()<.5};
 // ---- สุ่มวาร์ป (วงล้อหีบ และพ่อมดฝึกหัด): ในเมืองเดิม หรือไปโผล่เมืองอื่นเลย ----
-function warpRnd(G,S){S.warp=0;const f=myFight(G,S);if(f)return null;const T=TOWNS.filter(k=>k!==S.map&&canEnter(S,k)),far=T.length&&Math.random()<WARPFAR;if(far)moveTown(G,S,pick(T),0);const P=freePins(G,S);if(P.length)S.pos=pick(P);S.back=null;return{far:!!far,t:far?`ไปโผล่ที่${cityN(G.map)}`:'ไปโผล่อีกที่หนึ่งในเมืองเดิม'}}
+function warpRnd(G,S){S.warp=0;const f=myFight(G,S);if(f)return null;const T=TOWNS.filter(k=>k!==S.map&&canEnter(S,k)&&cityOf(k).min<=S.lv+8),far=T.length&&Math.random()<WARPFAR;if(far)moveTown(G,S,pick(T),0);const P=freePins(G,S);if(P.length)S.pos=pick(P);S.back=null;return{far:!!far,t:far?`ไปโผล่ที่${cityN(G.map)}`:'ไปโผล่อีกที่หนึ่งในเมืองเดิม'}}

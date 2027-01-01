@@ -158,6 +158,8 @@ def legv(k):
                 sheet(lambda u,v:o+d*l*v+w_*(u-.5)*2*.029*math.sin(math.pi*min(.999,v*.88+.10))**.6+V(0,-.012+.004*i-.012*math.sin(math.pi*v),0),7,14,'feather',.007,False,1)
             sculpt(lambda P:ell(P,o+V(0,-.012,.01),(.030,.022,.034)),o-.06,o+.06,'gold',.004)
     tag('body')
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/local.py').read())
 def gear(kind):   # เรียกท้ายแต่ละอาชีพ
     for i in(1,2,3):slot(f'hat{i}');hatv(i);slot(f'top{i}');topv(i);W in('war','thf','kni','spe','ass','tre','alc') and(slot(f'leg{i}'),legv(i))
+    for n in LOCALS:slot('top'+n);localv(n)
     slot('b')
