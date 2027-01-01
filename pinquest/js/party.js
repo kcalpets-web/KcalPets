@@ -19,9 +19,9 @@ function pickHomes(n){const far=Math.max(...PINS.map((p,i)=>p[2]==='m'?DIST[i]:0
 const plain=(G,i)=>PINS[i][2]==='m'&&!(G.homes&&G.homes[i]!=null);
 function seedDark(G){if(G.tale){G.dark=[];G.bossPin=null;G.score=[0,0,0,0];G.announce=0;BOSS=-1;if(G.map===taleMap){if(!G.wks)seedClue(G)}else if(MAP.mon!=='mare')G.bossPin=MAP.boss;return}const c=PINS.map((_,i)=>i).filter(i=>plain(G,i));let h=[];for(let g=2;h.length<CAMP.dark&&g>=0;g--){const o=[...c].sort(()=>Math.random()-.5);for(const i of o)if(h.length<CAMP.dark&&!h.includes(i)&&!h.some(a=>g>1&&NEAR[a].some(b=>b===i||NEAR[b].includes(i))||g>0&&NEAR[a].includes(i)))h.push(i)}G.dark=h;G.bossPin=null;G.score=[0,0,0,0];G.announce=0;BOSS=-1}
 // ---- เนื้อเรื่องใหม่ (ผู้ออกแบบสั่ง v0.27) G.tale: ตามหาเบาะแสทีละจุด สุ่มทั่วสองอาณาจักร ครบ CLUES → พระราชวังนาคาคูคูเปิด ----
-// G.clue นับรวมทุกคน · G.clues[i] คนที่ i หาได้กี่ชิ้น · G.fresh = มีจุดใหม่ที่ยังไม่ได้พากล้องไปดู · รางวัล x CLUEX เฉพาะคนปิดฉาก
+// ชิ้นที่ 1–5 โผล่ฝั่งทูได 6–10 ฝั่งนาคาคูคู ให้ตรงกับเรื่องใน clue.js · G.clue นับรวมทุกคน · G.clues[i] คนที่ i หาได้กี่ชิ้น · G.fresh = มีจุดใหม่ที่ยังไม่ได้พากล้องไปดู · รางวัล x CLUEX เฉพาะคนปิดฉาก
 const CLUES=10,CLUEX=3,taleMap='bor3';
-function seedClue(G){const last=G.lastClue,c=PINS.map((_,i)=>i).filter(i=>plain(G,i)&&i!==last&&!(G.fights||{})[i]&&!G.players.some(q=>q.map===G.map&&q.pos===i)),far=last==null?c:c.filter(i=>stepsFrom(last)[i]>3),p=pick(far.length?far:c);G.dark=[p];G.lastClue=p;G.fresh=1}
+function seedClue(G){const last=G.lastClue,c=PINS.map((_,i)=>i).filter(i=>plain(G,i)&&i!==last&&(PINS[i][3]===13)===(G.clue<CLUES/2)&&!(G.fights||{})[i]&&!G.players.some(q=>q.map===G.map&&q.pos===i)),far=last==null?c:c.filter(i=>stepsFrom(last)[i]>3),p=pick(far.length?far:c);G.dark=[p];G.lastClue=p;G.fresh=1}
 const regionOf=p=>PINS[p][3]===13?'ทูได':'นาคาคูคู',bossAt=G=>G.tale?(townOf(G,taleMap)||{}).bossPin:G.bossPin,taleEnd=G=>!!(G.tale&&(townOf(G,taleMap)||{}).own);
 function openCastle(G){if(G.own)return;G.bossPin=MAP.boss;G.announce=1}
 // ปราสาทยังปิดด้วยเมฆดำ จนกว่าจะเคลียร์จุดปีศาจครบ
