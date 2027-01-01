@@ -5,8 +5,8 @@ const {chromium}=require('playwright'),path=require('path');
  const n=await p.evaluate(()=>{
   const faces=[...document.querySelectorAll('#all .card')].map(e=>e.outerHTML),back=document.querySelector('#backs .card').outerHTML;
   const rule=`<div class="card rule"><h4>UNKNOWN</h4><p>เลือก 1 ใบ หงายพร้อมกัน<br>ใครหมดมือก่อนชนะ</p><dl>
-   <dt>หมวดที่ซ้ำกันมากที่สุด</dt><dd>ทิ้งลงกองทิ้ง<br>(มากเท่ากัน ทิ้งได้ทุกกลุ่ม)</dd><dt>คนที่เหลือ</dt><dd>เก็บใบตัวเองคืน แล้วจั่ว 1 ใบ</dd><dt>ไม่มีใครเหมือนกัน</dt><dd>จั่วทุกคน</dd><dt>กองกลางหมด</dt><dd>สับกองทิ้งมาใช้ใหม่</dd></dl><p>แจก 3–5 คน 5 ใบ<br>6 คน 4 ใบ · 7–8 คน 3 ใบ</p></div>`;
-  const all=[...faces,...Array(6).fill(rule)],pages=[];
+   <dt>หมวดที่ซ้ำกันมากที่สุด</dt><dd>ทิ้งลงกองทิ้ง<br>(มากเท่ากัน ทิ้งได้ทุกกลุ่ม)</dd><dt>คนที่เหลือ</dt><dd>เก็บใบตัวเองคืน แล้วจั่ว 1 ใบ</dd><dt>ไม่มีใครเหมือนกัน</dt><dd>จั่วทุกคน</dd><dt>กองกลางหมด</dt><dd>สับกองทิ้งมาใช้ใหม่</dd></dl><p>แจกคนละ 5 ใบ<br>ใช้หมวดเท่าจำนวนคน</p></div>`;
+  const all=[...faces,...Array(1).fill(rule)],pages=[];
   for(let i=0;i<all.length;i+=9)pages.push(all.slice(i,i+9),Array(9).fill(back));
   document.body.className='';document.body.innerHTML=pages.map(g=>`<section>${g.map(c=>`<div class="cell">${c}</div>`).join('')}</section>`).join('');
   const s=document.createElement('style');s.textContent=`@page{size:A4;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{height:auto;background:#fff!important}body::before{display:none}
@@ -16,4 +16,4 @@ const {chromium}=require('playwright'),path=require('path');
   document.head.append(s);return faces.length});
  await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
  const over=await p.evaluate(()=>[...document.querySelectorAll('.rule')].some(e=>e.scrollHeight>e.clientHeight+1));
- await p.pdf({path:process.argv[2],preferCSSPageSize:true,printBackground:true});await b.close();console.log('การ์ด',n,over?'กติกาล้น':'กติกาพอดี');process.exit(n===30&&!over?0:1)})()
+ await p.pdf({path:process.argv[2],preferCSSPageSize:true,printBackground:true});await b.close();console.log('การ์ด',n,over?'กติกาล้น':'กติกาพอดี');process.exit(n===80&&!over?0:1)})()
