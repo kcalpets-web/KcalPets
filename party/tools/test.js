@@ -34,14 +34,28 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
    else if(t.startsWith('ลง')||t==='หงายพร้อมกัน')await q.click('#act');
    else await q.waitForTimeout(60);
   }ok(tag+' จบเกม',false)};
- const q=await page(360,640);await q.fill('#name0','เป้');await q.click('#add');await q.keyboard.type('มายด์');ok('เพิ่มคน+พิมพ์ชื่อ',await q.inputValue('#name4')==='มายด์');for(let i=0;i<3;i++)await q.click('#addbot');ok('8 สีไม่ซ้ำ',await q.evaluate(()=>new Set([...document.querySelectorAll('.seat')].map(e=>e.style.getPropertyValue('--p'))).size===8));
- const cols=()=>q.evaluate(()=>[...document.querySelectorAll('.seat')].map(e=>e.style.getPropertyValue('--p')));const c0=await cols();await q.click('[data-col="0"]');await q.click('#cols [data-c="4"]');await q.click('#pats [data-v="3"]');await shot(q,'7-colour');await q.click('#colour [data-close]');ok('ลายผู้เล่น',await q.locator('[data-col="0"].pt3').count()===1);const c1=await cols();ok('สลับสีกับเพื่อน',c1[0]===c0[4]&&c1[4]===c0[0]);
- // เซฟรุ่นก่อนที่ยังไม่มีสี ต้องเปิดได้
- const old=await page(390,844);await old.evaluate(()=>{localStorage.samecat_seats=JSON.stringify([1,2,3].map(i=>({n:'เก่า'+i,bot:false})));localStorage.samecat_game=JSON.stringify({r:2,last:-1,p:[1,2,3].map(i=>({n:'เก่า'+i,bot:false,h:[i,i+10]}))})});await old.reload();await old.click('#resume');ok('เซฟเก่าเล่นต่อได้',(await old.textContent('#pname'))==='เก่า1'&&await old.evaluate(()=>!!document.getElementById('pass').style.getPropertyValue('--p')));
- ok('เต็ม 8 คน',await q.locator('#adds').isHidden());
- const q5=await page(360,640);await q5.click('#addbot');for(const i of [1,2,3])await q5.click(`[data-bot="${i}"]`);for(const i of [1,2,3])await p.click(`[data-bot="${i}"]`);
- const q4=await page(390,744);
+ // เลือกผู้เล่นทีละคนผ่านหน้าจอ: P = คน B = บอท
+ const pick=async(z,plan,tag)=>{await z.click('#enter');await z.click(`[data-total="${plan.length}"]`);
+  for(let i=0;i<plan.length;i++){if(tag&&!i){await shot(z,tag+'-kind');await fit(z,tag+' kind')}
+   if(plan[i]==='B'){await z.click('[data-kind="1"]');continue}
+   await z.click('[data-kind="0"]');const c=z.locator('#chs button:enabled'),h=z.locator('#hues button:enabled');await c.nth(await c.count()-1).click();await h.nth(await h.count()-1).click();await z.click(`[data-pat="${i%4}"]`);if(i===1)await z.fill('#nm','มายด์');
+   if(tag&&i===1){await shot(z,tag+'-make');await fit(z,tag+' make');ok(tag+' หน้าเลือกพอดีจอ',await z.evaluate(()=>document.getElementById('mok').getBoundingClientRect().bottom<=innerHeight&&document.getElementById('sbody').getBoundingClientRect().bottom<=innerHeight))}
+   await z.click('#mok')}
+  if(tag){await shot(z,tag+'-line');await fit(z,tag+' line')}
+  const t=await z.evaluate(()=>JSON.parse(localStorage.samecat_seats));const hs=t.filter(x=>!x.bot);
+  ok((tag||'')+' ครบ '+plan+' สี/ตัวไม่ซ้ำ',t.map(x=>x.bot?'B':'P').join('')===plan&&new Set(t.map(x=>x.col)).size===t.length&&new Set(hs.map(x=>x.ch)).size===hs.length);return t};
+ const q=await page(360,640),q5=await page(360,640),q4=await page(390,744);
+ const [,t8]=await Promise.all([pick(p,'PBBB'),pick(q,'PPPBPBBP','7-small'),pick(q5,'BPBBB'),pick(q4,'PPPP','8-phone')]);
+ // แก้จากหน้ารวมพล: สลับสี · ถอยทีละขั้น · เอาออก · เพิ่ม
+ const seat=z=>z.evaluate(()=>JSON.parse(localStorage.samecat_seats));
+ await q.click('[data-man="0"]');await q.click(`[data-hue="${t8[1].col}"]`);await q.click('#mok');const t9=await seat(q);ok('สลับสีกับเพื่อน',t9[0].col===t8[1].col&&t9[1].col===t8[0].col);
+ await q.click('[data-man="7"]');await q.click('#sredo');ok('เอาออก',(await seat(q)).length===7);await q.click('#more');await q.click('#sback');ok('ถอยจากเพิ่ม',(await seat(q)).length===7);await q.click('#more');await q.click('[data-kind="0"]');await q.click('#mok');ok('เพิ่มคน',(await seat(q)).length===8);
+ const z=await page(390,744);await z.click('#enter');await z.click('[data-total="3"]');await z.click('[data-kind="0"]');await z.fill('#nm','เอ');await z.click('#mok');await z.click('#sback');ok('ย้อนกลับไปแก้คนก่อนหน้า',await z.inputValue('#nm')==='เอ');await z.click('#mok');await z.click('[data-kind="1"]');await z.click('#sback');ok('ย้อนข้ามบอท',await z.textContent('#stitle')==='ผู้เล่นคนที่ 2');
+ // เซฟรุ่นก่อน (ไม่มีสี/ตัวละคร) ต้องเปิดได้
+ await z.evaluate(()=>{localStorage.samecat_seats=JSON.stringify([1,2,3].map(i=>({n:'เก่า'+i,bot:false})));localStorage.samecat_game=JSON.stringify({r:2,last:-1,p:[1,2,3].map(i=>({n:'เก่า'+i,bot:false,h:[i,i+10]}))})});await z.reload();await z.click('#enter');ok('รายชื่อเก่ายังอยู่',(await z.textContent('#line')).includes('เก่า3'));await z.click('#sback');await z.click('#resume');ok('เซฟเก่าเล่นต่อได้',(await z.textContent('#pname'))==='เก่า1');
+ await Promise.all([p,q,q4].map(z=>z.click('#sback')));
  const skin=async(z,m,b)=>{await z.click('#skin');await z.click(`#mats [data-v="${m}"]`);await z.click(`#backs [data-v="${b}"]`);await shot(z,'8-skins'+m);await z.click('#skins [data-close]');ok('สกิน '+m,await z.evaluate(()=>document.body.className)==='m'+m)};
  await Promise.all([skin(p,1,1),skin(q,2,2),skin(q4,3,3)]);await q4.reload();ok('จำสกินหลังเปิดใหม่',await q4.evaluate(()=>document.body.className)==='m3');
+ await Promise.all([p,q,q4].map(z=>z.click('#enter')));
  await Promise.all([play(p,'3-solo4'),play(q,'4-pass8'),play(q5,'5-solo5'),play(q4,'6-pass4')]);
  ok('ไม่มี error '+errs.join(),!errs.length);await b.close();process.exit(bad?1:0)})();
