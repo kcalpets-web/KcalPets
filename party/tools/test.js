@@ -23,17 +23,19 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
  const shot=(q,n)=>q.screenshot({path:`${out}/${n}.png`});
  await shot(p,'1-home');await fit(p,'home');
  await p.click('[data-open=cards]');await p.setViewportSize({width:640,height:1500});await shot(p,'2-cards');await p.setViewportSize({width:390,height:844});await p.click('#cards [data-close]');
- const play=async(q,tag)=>{let shots=0;await q.click('#start');
+ const play=async(q,tag)=>{let shots=0;await q.evaluate(()=>{__party.speed=.5});await q.click('#start');
   for(let k=0;k<4000;k++){
    const [pass,t]=await q.evaluate(()=>[!document.getElementById('pass').hidden,document.getElementById('act').textContent]); // อ่านพร้อมกัน กันสถานะเปลี่ยนคั่นกลาง
    if(pass){if(!shots)await shot(q,tag+'-pass');await q.click('#pgo');continue}
    if(t==='เล่นอีกรอบ'){await shot(q,tag+'-end');const tot=await q.evaluate(()=>[__party.S.r,__party.S.p.map(x=>x.h.length)]);console.log(tag,JSON.stringify(tot));return ok(tag+' จบเกม',tot[1].includes(0))}
    if(t==='เลือกการ์ด 1 ใบ'){if(!shots)await shot(q,tag+'-pick');const c=q.locator('#hand button');await c.nth(Math.random()*await c.count()|0).click({position:{x:12,y:40}});if(!shots)await shot(q,tag+'-sel')}
-   else if(t==='เก็บการ์ด'){if(shots++<1){await shot(q,tag+'-show');await fit(q,tag)}await q.click('#act')}
+   else if(t==='ดูผล'){if(!shots){shots=1;await shot(q,tag+'-show');await fit(q,tag);await q.evaluate(()=>{__party.speed=.02})}else await q.waitForTimeout(40)}
+   else if(t==='ตาต่อไป'){if(shots===1){shots=2;await shot(q,tag+'-next')}await q.click('#act')}
    else if(t.startsWith('ลง')||t==='หงายพร้อมกัน')await q.click('#act');
    else await q.waitForTimeout(60);
   }ok(tag+' จบเกม',false)};
- const q=await page(360,640);for(let i=0;i<4;i++)await q.click('#add');await q.click('[data-bot="1"]');await q.click('[data-bot="2"]');
- const q5=await page(360,640);await q5.click('#add');
- await Promise.all([play(p,'3-solo4'),play(q,'4-pass8'),play(q5,'5-solo5')]);
+ const q=await page(360,640);await q.fill('#name0','เป้');await q.click('#add');await q.keyboard.type('มายด์');ok('เพิ่มคน+พิมพ์ชื่อ',await q.inputValue('#name4')==='มายด์');for(let i=0;i<3;i++)await q.click('#addbot');ok('เต็ม 8 คน',await q.locator('#adds').isHidden());
+ const q5=await page(360,640);await q5.click('#addbot');for(const i of [1,2,3])await q5.click(`[data-bot="${i}"]`);for(const i of [1,2,3])await p.click(`[data-bot="${i}"]`);
+ const q4=await page(390,844);
+ await Promise.all([play(p,'3-solo4'),play(q,'4-pass8'),play(q5,'5-solo5'),play(q4,'6-pass4')]);
  ok('ไม่มี error '+errs.join(),!errs.length);await b.close();process.exit(bad?1:0)})();

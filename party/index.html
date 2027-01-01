@@ -65,6 +65,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .good .card{outline:4px solid #fff}.bad .card{transform:scale(.84)}
 .many .slot{position:relative}.many .who{display:block;font-size:13px;text-align:center}.many .who .face{display:none}.many .who span{display:block;text-overflow:clip}
 .many .who em{position:absolute;right:-5px;top:16px;z-index:2;font-size:14px;box-shadow:0 1px 3px #0008}
+.num{font-size:44px;line-height:1.2}.hole:has(.got){display:grid;place-items:center}
 #act{position:sticky;bottom:12px;z-index:2}
 #msg{text-align:center;min-height:78px;display:grid;place-content:center}
 #hand{display:flex;overflow-x:auto;padding:22px 4px 10px;margin-top:auto}
@@ -93,7 +94,7 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
   <button class="go" id="resume" hidden>เล่นเกมที่ค้างไว้ต่อ</button>
   <section class="sheet">
     <div id="seats"></div>
-    <button id="add" style="width:100%;margin-top:6px">เพิ่มผู้เล่น</button>
+    <div class="row" id="adds" style="margin-top:6px"><button id="add">เพิ่มคน</button><button id="addbot">เพิ่มบอท</button></div>
     <div class="deal" id="deal"></div>
   </section>
   <button class="go" id="start">แจกการ์ด</button>
@@ -218,13 +219,13 @@ const autoDeal=n=>n<=4?5:n<=6?4:3;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const BOT=['น้องส้ม','น้องมิ้นต์','น้องชมพู','น้องฟ้า','น้องเลมอน','น้องม่วง','น้องมะนาว','น้องพีช'];
-let seats=load('samecat_seats',[{n:'ฉัน',bot:false},...[1,2,3].map(i=>({n:BOT[i],bot:true}))]),deal=load('samecat_deal',0);
+let seats=load('samecat_seats',[1,2,3,4].map(i=>({n:'ผู้เล่น '+i,bot:false}))),deal=load('samecat_deal',0);
 const ndeal=()=>deal||autoDeal(seats.length);
 function home(){
   $('home').hidden=false;$('game').hidden=$('pass').hidden=true;
   $('resume').hidden=!load('samecat_game',null);
   $('seats').innerHTML=seats.map((s,i)=>`<div class="seat">${av(i,s.bot)}<input id="name${i}" data-i="${i}" maxlength="14" value="${esc(s.n)}" aria-label="ชื่อผู้เล่น ${i+1}"><button data-bot="${i}" class="${s.bot?'':'on'}">${s.bot?'บอท':'คนเล่น'}</button><button data-del="${i}" aria-label="เอา ${esc(s.n)} ออก" ${seats.length<4?'disabled style="opacity:.3"':''}>✕</button></div>`).join('');
-  $('add').hidden=seats.length>7;
+  $('adds').hidden=seats.length>7;
   $('deal').innerHTML='<span>แจกคนละ</span>'+[3,4,5].map(n=>`<button data-n="${n}" class="${n===ndeal()?'on':''}">${n} ใบ</button>`).join('');
   const any=seats.some(s=>!s.bot);$('start').disabled=!any;$('start').textContent=any?'แจกการ์ด':'ต้องมีคนเล่นอย่างน้อย 1 คน';
   save('samecat_seats',seats);save('samecat_deal',deal);
@@ -233,7 +234,10 @@ $('seats').oninput=e=>{seats[e.target.dataset.i].n=e.target.value;save('samecat_
 $('seats').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.bot){const i=+b.dataset.bot,s=seats[i];s.bot=!s.bot;if(s.bot&&/^(ผู้เล่น \d|ฉัน|)$/.test(s.n))s.n=BOT[i];else if(!s.bot&&BOT.includes(s.n))s.n='ผู้เล่น '+(i+1)}
   else{seats.splice(+b.dataset.del,1);deal=0}home()};
-$('add').onclick=()=>{const free=BOT.find(b=>!seats.some(s=>s.n===b));seats.push({n:free,bot:true});deal=0;home()};
+const freeName=a=>a.find(b=>!seats.some(s=>s.n===b));
+$('add').onclick=()=>{seats.push({n:freeName(BOT.map((_,i)=>'ผู้เล่น '+(i+1))),bot:false});deal=0;home();$('name'+(seats.length-1)).focus()};
+$('addbot').onclick=()=>{seats.push({n:freeName(BOT),bot:true});deal=0;home()};
+$('seats').addEventListener('focusin',e=>{if(e.target.select)e.target.select()});
 $('deal').onclick=e=>{if(e.target.dataset.n){deal=+e.target.dataset.n;home()}};
 $('fan').innerHTML=[2,13,20].map(i=>face(i)).join('');
 $('all').innerHTML=CATS.map((c,k)=>`<h3>${c[0]} 10 ใบ</h3><div class="all">${ART.map((a,i)=>a.c===k?face(i):'').join('')}</div>`).join('');
@@ -242,7 +246,7 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),c=
 /* ========== เล่น ========== */
 let S,plays,turn,sel,phase,run=0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const wait=ms=>new Promise(r=>setTimeout(r,calm?ms/3:ms));
+let speed=1;const wait=ms=>new Promise(r=>setTimeout(r,ms*speed));
 const humans=()=>S.p.filter(p=>!p.bot).length;
 const msg=(a,b='')=>{$('msg').innerHTML=`<h2>${a}</h2><p>${b}</p>`};
 const names=a=>a.map(i=>esc(S.p[i].n)).join(' · ');
@@ -286,7 +290,9 @@ $('hand').onclick=e=>{const b=e.target.closest('button');if(!b||phase!=='pick'||
 async function reveal(){
   const me=++run;phase='show';table();hand(humans()===1?S.p.findIndex(p=>!p.bot):null);
   const go=async()=>{
-    button('กำลังหงาย');msg('หงาย!');
+    button('กำลังหงาย');
+    for(const k of [3,2,1]){msg(`<span class="num">${k}</span>`);await wait(700);if(me!==run)return}
+    msg('<span class="num">หงาย!</span>');
     const A=(el,k,o)=>calm?Promise.resolve():el.animate(k,o).finished;
     const res=resolve(plays),cs=()=>[...document.querySelectorAll('#slots .card')];
     await Promise.all(cs().map(c=>A(c,[{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:180,fill:'forwards'})));
@@ -296,7 +302,7 @@ async function reveal(){
     if(res.type==='same')msg('เหมือนกันทุกคน','เก็บใบของตัวเองคืน แล้วเล่นใหม่');
     else if(res.type==='tie')msg('เสมอกัน','เก็บใบของตัวเองคืน แล้วเล่นใหม่');
     else msg(CATS[res.win][0]+'มากที่สุด',res.odd.length===1?names(res.odd)+' เก็บทั้งหมดขึ้นมือ':names(res.odd)+' แบ่งการ์ดกันเก็บ');
-    button('เก็บการ์ด',()=>collect(res,me));
+    button('ดูผล');await wait(res.type==='major'?2600:1900);if(me!==run)return;collect(res,me);
   };
   if(humans()>1){msg('ครบทุกคนแล้ว','วางเครื่องไว้กลางวงให้เห็นพร้อมกัน');button('หงายพร้อมกัน',go)}else go();
 }
@@ -312,7 +318,12 @@ async function collect(res,me){
   if(res.win>=0)S.last=res.win;
   const out=S.p.map((p,i)=>i).filter(i=>!S.p[i].h.length);
   if(out.length)return finish(out);
-  S.r++;round();
+  save('samecat_game',{...S,r:S.r+1});
+  const go=()=>{S.r++;round()};
+  if(humans()<2)return go();
+  /* เล่นหลายคน: ให้ทุกคนเห็นจำนวนไพ่ใหม่ก่อนส่งเครื่อง */
+  table({done:1});res.take.forEach((t,i)=>{if(t.length)document.querySelector(`[data-s="${i}"] .hole`).innerHTML=`<b class="got">${res.type==='major'?'เก็บ '+t.length+' ใบ':'เก็บคืน'}</b>`});
+  button('ตาต่อไป',go);
 }
 function finish(out){
   phase='end';try{localStorage.removeItem('samecat_game')}catch{}
@@ -323,7 +334,7 @@ function finish(out){
 }
 addEventListener('resize',()=>{if(!$('game').hidden&&phase==='pick'){const k=sel;table();if($('pass').hidden){hand(turn);if(k!=null)document.querySelector(`#hand [data-c="${k}"]`)?.click()}}});
 home();
-window.__party={resolve,botPick,ART,autoDeal,shuffle,get S(){return S}};
+window.__party={set speed(v){speed=v},resolve,botPick,ART,autoDeal,shuffle,get S(){return S}};
 }
 </script>
 </body>
