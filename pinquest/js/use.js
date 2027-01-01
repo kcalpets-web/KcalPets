@@ -10,12 +10,14 @@ const cursedBy=(q,k)=>k==='poison'?q.pzn:k==='chain'?q.half:k==='gag'?q.gag:(q.b
 // เป้าหมาย: คนต่างทีมในเมืองเดียวกัน ที่ไม่ได้รอฟื้นและไม่ได้หายตัว
 const foesOf=(G,S,k)=>G.players.filter(q=>here(G,q)&&hostile(G,S.i,q.i)&&!q.down&&!q.hid&&(isSteal(k)?!q.guard&&grabKinds(q,k!=='steal1').length:k==='bounty'?!q.want:k==='hexwheel'?!q.half:k in CURSE?!cursedBy(q,k):true));
 const pals=(G,S)=>G.players.filter(q=>q!==S&&here(G,q)&&q.team===S.team&&!q.down);
-// วาร์ปและกับดัก: ทางธรรมดาเท่านั้น ไม่มีจุดปีศาจ ศึก หรือคนยืนอยู่
+// สุ่มวาร์ปและกับดัก: ทางธรรมดาเท่านั้น ไม่มีจุดปีศาจ ศึก หรือคนยืนอยู่
 const freePins=(G,S)=>PINS.map((_,i)=>i).filter(i=>plain(G,i)&&!G.dark.includes(i)&&!G.fights[i]&&i!==S.pos&&NEAR[i].length&&!G.players.some(q=>here(G,q)&&q.pos===i));
 // ยืมสกิล: สกิลใช้งานที่ปลดล็อกแล้วของผู้เล่นอื่นในเมืองนี้
 const copyList=(G,S)=>G.players.filter(q=>q!==S&&here(G,q)).flatMap(q=>useKeys(q).filter(([k,l])=>q.lv>=l&&k!=='copy'&&!castNo(G,S,k)).map(([k])=>({q,k})));
+// สายฟ้าของพ่อมด (แทนสกิลวาร์ปเดิม v0.33): S.zap = สัดส่วนเลือดที่ศัตรูเสียตอนเริ่มศึก ไม่ทำให้ล้ม · คืนข้อความ (f.zap ให้หน้าจอบอก)
+function zapFight(G,S,f){if(!S.zap||!f)return'';const z=S.zap,cut=(o,p)=>{const d=Math.min(o.hp-1,Math.round((o.max||maxHp(o))*p));o.hp-=d;return d};let t='';if(f.mon){const b=MON[f.mon.id].boss,d=cut(f.mon,b?z>.2?.08:.05:z);f.dmg[S.i]=(f.dmg[S.i]||0)+d;if(b)G.bossHp=f.mon.hp;t=`สายฟ้าฟาด${MON[f.mon.id].n} เสียเลือด ${d}`}else{const q=rivals(G,f,S.i).map(i=>G.players[i]).sort((a,b)=>a.hp-b.hp)[0];if(!q)return'';if(!blocked(S,q,'สายฟ้า'))t=`สายฟ้าฟาด ${q.name} เสียเลือด ${cut(q,z)}`;else t=`เกราะของ ${q.name} กันสายฟ้าไว้ได้`}S.zap=0;return t}
 // เหตุผลที่ใช้ไม่ได้ ('' = ใช้ได้)
-function castNo(G,S,k){const t=USES[k].t;if(isSteal(k)&&S.want)return'ติดค่าหัวอยู่';if(k.startsWith('warp')&&myFight(G,S))return'ติดศึกอยู่';if(k==='craft'&&!S.ore)return'ไม่มีแร่';if(t==='foe'&&!foesOf(G,S,k).length)return'ไม่มีเป้าหมาย';if(t==='copy'&&!copyList(G,S).length)return'ไม่มีให้ยืม';return''}
+function castNo(G,S,k){const t=USES[k].t;if(isSteal(k)&&S.want)return'ติดค่าหัวอยู่';if(k==='zap'&&(S.zap||0)>=.15||k==='zap2'&&S.zap===.25&&!foesOf(G,S,k).length)return'พร้อมอยู่แล้ว';if(k==='craft'&&!S.ore)return'ไม่มีแร่';if(t==='foe'&&!foesOf(G,S,k).length)return'ไม่มีเป้าหมาย';if(t==='copy'&&!copyList(G,S).length)return'ไม่มีให้ยืม';return''}
 function useNo(G,S,x){const[k,l]=useKeys(S)[x];return S.lv<l?'เลเวล '+l:S.us?'ใช้ไปแล้ว':S.gag?'ถูกปิดปาก':useWait(S,x)?'รออีก '+useWait(S,x):castNo(G,S,k)}
 // จ่ายค่าใช้: นับเป็นสกิลของเทิร์นนี้ และเริ่มคูลดาวน์ (+1 เพราะเทิร์นนี้นับลดตอนจบ)
 function payUse(S,x){S.us=1;S.uc=S.uc||[0,0,0];S.uc[x]=USES[useKeys(S)[x][0]].cd+1}
@@ -31,7 +33,7 @@ function cast(G,S,k,o={}){const U=USES[k],q=o.q,mt=pals(G,S);if(U.t==='foe'&&blo
  case'buff10':b.kn=.1;return'AT DF +10% ในศึกถัดไป';case'buff15':b.kn=.15;return'AT DF +15% ในศึกถัดไป';
  case'army':if(!mt.length){b.kn=.25;return'AT DF +25% ในศึกถัดไป'}for(const w of[S,...mt]){w.buff={...w.buff,kn:Math.max(.15,(w.buff||{}).kn||0)};if(w!==S)note(w,`${S.name} ปลุกทัพ AT DF +15%`)}return'ทั้งทีม AT DF +15% ในศึกถัดไป';
  case'bathe':b.el=.25;return'MG +25% ในศึกถัดไป';case'edge':S.edge=1;return'โจมตีครั้งถัดไปทะลุเกราะ';
- case'warp':S.pos=o.p;return'วาร์ปแล้ว เดินต่อได้';case'warp2':S.pos=o.p;if(o.m){const f=myFight(G,o.m);if(f)quit(G,f,o.m);o.m.pos=o.p;note(o.m,S.name+' พาวาร์ปมาด้วย');return`วาร์ปไปพร้อม ${o.m.name}`}return'วาร์ปแล้ว ฟื้นเลือด '+heal1(S,TRAIL.heal);
+ case'zap':S.zap=.15;return zapFight(G,S,myFight(G,S))||'ศึกถัดไปเปิดด้วยสายฟ้า';case'zap2':{let n=0;for(const w of foesOf(G,S,k)){if(blocked(S,w,U.n))continue;const d=Math.min(w.hp-1,Math.round(maxHp(w)*.15));w.hp-=d;n++;note(w,`${S.name} เรียกพายุสายฟ้า เสียเลือด ${d}`)}S.zap=.25;const t=zapFight(G,S,myFight(G,S));return(n?`ฟาดคนต่างทีม ${n} คน`:'')+(t?' '+t:' ศึกถัดไปเปิดด้วยสายฟ้า')}
  case'meteor':{const d=Math.min(q.hp-1,Math.round(maxHp(q)*TRAIL.bolt)),st=!q.imm;q.hp-=d;if(st){q.stn=1;q.imm=TRAIL.imm}note(q,`${S.name} ทิ้งอุกกาบาตใส่ เสียเลือด ${d}${st?' และสตั้น':''}`);return`${q.name} เสียเลือด ${d}${st?' และสตั้น 1 ตา':' (กันสตั้นอยู่)'}`}
  case'dispel':{const g=Object.keys(q.buff||{}).filter(x=>x!=='hx'&&x!=='hd');for(const x of g)delete q.buff[x];q.run=q.edge=0;note(q,S.name+' ล้างบัฟของคุณ');return`ล้างพลังของ ${q.name} แล้ว`}
  case'sleep':if(q.imm)return q.name+' กันหลับอยู่';q.slp=1;q.slk='หลับ';q.imm=TRAIL.imm;note(q,S.name+' โปรยผงหลับ เดินไม่ได้ 1 ตา');return q.name+' หลับ เดินไม่ได้ 1 ตา';
@@ -66,12 +68,11 @@ function trailEnd(q){q.us=0;q.uc=(q.uc||[0,0,0]).map(n=>Math.max(0,n-1));for(con
 function trailStart(q){q.hid=0;if(q.pzn){q.pzn--;const d=bleed(q,Math.round(maxHp(q)*TRAIL.poi));note(q,'พิษทำให้เสียเลือด '+d)}if(!q.stn)return false;q.stn=0;trailEnd(q);return true}
 // ---- บอท: เลือกสกิลและ Curse ก่อนเดิน · คืน {k,x,o} ----
 function botPick(G,S,k){const U=USES[k],b=S.buff||{},F=U.t==='foe'?foesOf(G,S,k):[],top=[...F].sort((a,z)=>z.lv-a.lv||z.gold-a.gold)[0],low=S.hp/maxHp(S);
- if(k==='buff10'||k==='buff15'||k==='army')return b.kn?null:{};if(k==='bathe')return b.el?null:{};if(k==='edge')return S.edge?null:{};if(k==='calm')return badOn(S)?{}:null;if(k==='hide')return S.lv&&foesOf(G,S,k).length?{}:null;
+ if(k==='buff10'||k==='buff15'||k==='army')return b.kn?null:{};if(k==='bathe')return b.el?null:{};if(k==='zap')return{};if(k==='zap2')return{};if(k==='edge')return S.edge?null:{};if(k==='calm')return badOn(S)?{}:null;if(k==='hide')return S.lv&&foesOf(G,S,k).length?{}:null;
  if(k==='ward'||k==='wardall')return S.ward?null:{};if(k==='ward2')return S.ward&&low>.7?null:{};if(k==='dispel'){const q=F.find(q=>q.ward||Object.keys(q.buff||{}).length);return q?{q}:null}
  if(isSteal(k)){const q=[...F].sort((a,z)=>lootOf(z).length*30+z.gold-lootOf(a).length*30-a.gold)[0];return q&&low>.4&&!q.ward?{q}:null}
  if(k==='craft')return S.ore>2?{it:pick(['at','df','weaken','poison'])}:null;if(U.t==='foe')return top?{q:top}:null;
  if(k==='trap'){const e=foesOf(G,S,k)[0];if(!e)return null;const d=stepsFrom(e.pos),P=freePins(G,S).filter(i=>d[i]<5);return P.length?{p:pick(P)}:null}
- if(U.t==='pin'){const X=botExit(G,S),d=X!=null?stepsFrom(X):goalDist(G),P=freePins(G,S).sort((a,z)=>d[a]-d[z]);if(!P.length||d[S.pos]-d[P[0]]<5)return null;return{p:P[0],m:k==='warp2'?pals(G,S).filter(q=>!myFight(G,q))[0]:null}}
  return null}
 function botUse(G,S){if(!isCamp(G)||S.us||S.gag||Math.random()<.35)return null;const ks=useKeys(S);for(let x=ks.length;x--;){if(useNo(G,S,x))continue;let k=ks[x][0];if(k==='copy'){const c=copyList(G,S).filter(c=>botPick(G,S,c.k));if(!c.length)continue;k=pick(c).k}const o=botPick(G,S,k);if(o)return{x,k,o}}return null}
 function botCurse(G,S){if(!isCamp(G)||S.it)return'';const k=Object.keys(CURSE).find(k=>!curseNo(G,S,k));return k?curse(G,S,k,pick(foesOf(G,S,k))):''}

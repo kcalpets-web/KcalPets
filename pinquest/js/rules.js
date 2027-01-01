@@ -118,19 +118,21 @@ function spinStep(S){const up=S.run?RUNUP:0,n=spin7();S.run=0;return[n,up,S.half
 function restZero(S){const h=Math.min(maxHp(S)-S.hp,Math.round(maxHp(S)*.2));S.hp+=h;S.roll=S.it=0;S.turn++;return h}
 const canItem=S=>!S.it&&(S.potion>0&&S.hp<maxHp(S)||Object.keys(BREW).some(k=>bagN(S,k)&&!brewOn(S,k)));
 // ของรางวัลตามเลข 0–6: '-' ไม่ได้อะไร · ตัวเลข = เหรียญ · p ยา · c/r/l ของสวมใส่ ธรรมดา/หายาก/ตำนาน · '' มอนทั่วไป เงินอย่างเดียว (ผู้ออกแบบสั่ง) · dark จุดปีศาจและจุดขุด · boss
-const PRIZE={'':[5,20,8,12,30,10,15],dark:[16,24,'p','c','r','r','l'],gift:[10,20,30,15,'p','ore','c'],boss:['l','l','l','l','l','l','l']};
+const PRIZE={'':[5,20,8,12,30,10,15],dark:[16,24,'p','c','r','r','l'],gift:[10,20,30,15,'p','ore','c'],
+ // หีบในโหมด 4 คน (ผู้ออกแบบสั่ง v0.33): coin วงล้อเงิน มีช่องเสียเงิน · odd วงล้อของ มีช่องสุ่มวาร์ป ('w') · ติดลบหักได้ไม่เกินเงินที่มี
+ coin:[40,-20,25,-35,60,15,-50],odd:['c','w','p','r',-20,'ore','l'],boss:['l','l','l','l','l','l','l']};
 // ใส่ของจริงลงวงล้อก่อนหมุน: o.s = 7 ช่อง ('-' · เหรียญ · 'p' · รหัสของ) หยุดช่องไหนได้ชิ้นนั้น · ของที่มีแล้วไม่ขึ้น มีครบทั้งระดับเป็นเหรียญ
 const DUPG={c:12,r:25,l:60};
-function wheelOf(S,q){const used=[];return PRIZE[q].map(k=>{if(typeof k==='number')return Math.round(k*lootX(S));if(!DUPG[k])return k;const a=LOOT.filter(i=>ITEMS[i].rar===k&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>!used.includes(i));if(!a.length)return Math.round(DUPG[k]*lootX(S));const i=pick(b.length?b:a);used.push(i);return i})}
-function prize(S,q=''){const n=spin7(),s=wheelOf(S,q),k=s[n],o={n,s};if(k==='p'){S.potion++;o.potion=1}else if(k==='ore'){S.ore=(S.ore||0)+1;o.ore=1}else if(typeof k==='number')S.gold+=o.gold=k;else if(k!=='-')o.item=k;return o}
+function wheelOf(S,q){const used=[];return PRIZE[q].map(k=>{if(typeof k==='number')return k<0?k:Math.round(k*lootX(S));if(!DUPG[k])return k;const a=LOOT.filter(i=>ITEMS[i].rar===k&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>!used.includes(i));if(!a.length)return Math.round(DUPG[k]*lootX(S));const i=pick(b.length?b:a);used.push(i);return i})}
+function prize(S,q=''){const n=spin7(),s=wheelOf(S,q),k=s[n],o={n,s};if(k==='p'){S.potion++;o.potion=1}else if(k==='ore'){S.ore=(S.ore||0)+1;o.ore=1}else if(k==='w')S.warp=o.warp=1;else if(k<0)S.gold-=o.lost=Math.min(S.gold,-k);else if(typeof k==='number')S.gold+=o.gold=k;else if(k!=='-')o.item=k;return o}
 function winFight(S){const b=S.bt,m=MON[b.id],g=Math.round((m.gold[0]+rnd(m.gold[1]-m.gold[0]+1))*lootX(S)),out={gold:g,xp:monXp(b),lv:0,item:null,boss:!!m.boss};
  S.gold+=g;S.kills++;out.lv=gainXp(S,out.xp);out.box=prize(S,m.boss?'boss':'');out.item=out.box.item||null;S.bt=S.buff=null;S.ev=null;return out}
 function loseFight(S){const lost=giveUp(S,null);S.bt=S.buff=null;S.ev=null;S.pos=START;S.hp=maxHp(S);S.deaths++}
 // จุดลับปลายทางตันในทะเลทราย: ขุดครั้งแรกได้ของตำนานแน่นอน
-function dig(S){qHit(S,{chest:1});const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;return prize(S,first?'boss':'dark')}
+function dig(S){qHit(S,{chest:1});const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;return prize(S,first?'boss':S.wk?rnd(2)?'coin':'odd':'dark')}
 // ---- เควสตามอาชีพ · S.q={n เควสที่,c นับได้,s เห็นป้ายแล้ว,w เลือกยังไม่ส่งแร่,up เพิ่งคืบหน้า} (ไม่มี = โหมดนี้ไม่มีเควส) ----
 const qNow=S=>S.q&&QUEST[S.cls].q[S.q.n]||null,qCount=S=>{const q=qNow(S);return q?Math.min(q.need,q.ore?S.ore||0:S.q.c):0},qDone=S=>!!qNow(S)&&qCount(S)>=qNow(S).need;
-function qHit(S,e){const q=qNow(S);if(!q||q.ore||S.q.c>=q.need||!q.on(e))return;S.q.c++;S.q.up=1}
+function qHit(S,e){if(S.wk)worldHit(S,{map:S.map,...e});const q=qNow(S);if(!q||q.ore||S.q.c>=q.need||!q.on(e))return;S.q.c++;S.q.up=1}
 const qXp=S=>Math.round(needXp(S.lv)*QPAY[S.q.n].xp);
 // ของรางวัล: อาวุธหรือของคู่มือของอาชีพที่ยังไม่มีก่อน แล้วค่อยเป็นชุด · มีครบแล้วได้เงินเท่าราคาขายแทน
 function qPay(S){if(!qDone(S))return null;const p=QPAY[S.q.n],q=qNow(S),o={gold:p.gold,xp:qXp(S),t:q.t};if(q.ore)S.ore-=q.need;if(p.it==='p'){S.potion++;o.potion=1}else{const a=LOOT.filter(i=>ITEMS[i].rar===p.it&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>['wpn','shd'].includes(ITEMS[i].kind)),i=pick(b.length?b:a);if(i)S.own.push(o.item=i);else o.gold+=SELL[p.it]}
@@ -178,6 +180,8 @@ const migrate=S=>{if(!S||S.v!==3)return null;if(typeof S.path==='number')S.path=
  return S};
 
 // ---- เจ้าของร้าน (ตัวละครจากหนังสือ ส.39–40): เมือง 3D สลับกันทีละร้าน · ออสก้า ปรุงยา · เอส ช่างตีเหล็ก · แผนที่เก่าเป็นร้านรวม ----
-const KEEPER={oscar:{n:'ออสก้า',d:'ผู้ช่ำชองศาสตร์แห่งการปรุงยาแห่งเวทมนตร์'},s:{n:'เอส',d:'ช่างตีเหล็ก'},fish:{n:'ร้านปลา',d:'ปลาสดจากท่าเรือนาคาคูคู',shop:1},mine:{n:'ร้านแร่',d:'แร่จากภูเขาทูได',shop:1}};
+const KEEPER={oscar:{n:'ออสก้า',d:'ผู้ช่ำชองศาสตร์แห่งการปรุงยาแห่งเวทมนตร์'},s:{n:'เอส',d:'ช่างตีเหล็ก'},fish:{n:'ร้านปลา',d:'ปลาสดจากท่าเรือนาคาคูคู',shop:1},mine:{n:'ร้านแร่',d:'แร่จากภูเขาทูได',shop:1},sun:{n:'สวนทานตะวัน',d:'ของดีจากทุ่งดอกไม้วาเนญ่า',shop:1},herb:{n:'ร้านสมุนไพร',d:'สมุนไพรสดจากป่าลูโทเนีย',shop:1}};
 const shopN=kp=>(KEEPER[kp].shop?'':'ร้านของ')+KEEPER[kp].n;
-const keeperOf=p=>MAP.d3?MK==='bor3'?PINS[p][3]===13?'mine':'fish':['oscar','s'][PINS.slice(0,p).filter(q=>q[2]==='h').length%2]:null;
+// เมืองละร้านประจำถิ่น (ผู้ออกแบบสั่ง v0.33) · เมืองหลวงมีออสก้ากับลุงเอสสลับกัน
+const TOWNSHOP={van3:'sun',lut3:'herb'},keeperIn=(k,pins,p)=>k==='bor3'?pins[p][3]===13?'mine':'fish':TOWNSHOP[k]||['oscar','s'][pins.slice(0,p).filter(q=>q[2]==='h').length%2];
+const keeperOf=p=>MAP.d3?keeperIn(MK,PINS,p):null;
