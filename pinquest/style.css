@@ -247,3 +247,11 @@ body.cp #toast{top:14px;max-width:calc(100% - 144px)}.cp #spin{top:12px}.cp .sts
 /* เควสหัวหน้ากิลด์ v0.38 */
 .hqb{display:grid;gap:6px;padding:10px 12px;border:2px solid #b8925a;border-radius:12px;text-align:center;background:#b8925a1c}.hsay{margin:0;font-family:Trirong,Mitr,serif;font-size:17px;line-height:1.55;text-wrap:balance}.hqb>b{font-size:18px}.hqb small{opacity:.8}
 .hqb .gn .ql{color:#ffb84a}
+/* "!" บนแผนที่ และคนให้เควสเด้งขึ้นมาคุย v0.39 */
+#qms{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}#qms[hidden]{display:none}#qms i{position:absolute;left:0;top:0}#qms svg{position:absolute;left:-13px;top:-58px;width:26px;height:46px;filter:drop-shadow(0 3px 3px #000a);animation:arw .9s ease-in-out infinite alternate}#qms .now svg{left:-17px;top:-72px;width:34px;height:60px}@media(prefers-reduced-motion:reduce){#qms svg{animation:none}}
+.mkl{display:flex;justify-content:center;gap:14px;font-size:15px}.mkl span{display:flex;align-items:center;gap:4px}.mkl svg{width:15px;height:27px}
+.tk{display:grid;grid-template-columns:132px 1fr;gap:10px;align-items:end}.tkp{width:132px;height:178px;animation:tkup .45s cubic-bezier(.2,1.3,.4,1) both}.tkb{align-self:center;position:relative;background:#f6e8c6;color:#3a2412;border-radius:14px;padding:12px;display:grid;gap:4px}.tkb:before{content:"";position:absolute;left:-10px;top:50%;border:10px solid transparent;border-left:0;border-right-color:#f6e8c6;margin-top:-10px}.tkn{color:#7d1a1f;font-size:20px}@keyframes tkup{from{transform:translateY(70px) scale(.8);opacity:0}}
+.hqb .qrw{border-top:0;padding-top:0;margin:0}.hqb .qrw small{display:none}.hqb .qrw span{color:#3a2412}
+@media(max-height:620px){.tk{grid-template-columns:96px 1fr}.tkp{width:96px;height:130px}}
+#goal.hit svg{display:none}
+body:has(#modal>*) :is(#qms,#goal),body:has(#scr>*) :is(#qms,#goal){display:none}

@@ -134,7 +134,7 @@ function loseFight(S){const lost=giveUp(S,null);S.bt=S.buff=null;S.ev=null;S.pos
 function dig(S){qHit(S,{chest:1});const first=S.pos===MAP.secret&&S.dug[S.pos]==null;S.dug[S.pos]=S.turn;return prize(S,first?'boss':S.wk?rnd(2)?'coin':'odd':'dark')}
 // ---- เควสตามอาชีพ · S.q={n เควสที่,c นับได้,s เห็นป้ายแล้ว,w เลือกยังไม่ส่งแร่,up เพิ่งคืบหน้า} (ไม่มี = โหมดนี้ไม่มีเควส) ----
 const qList=S=>S.q&&S.q.m&&QUEST[S.cls][S.q.m]||QUEST[S.cls].q,qNow=S=>S.q&&qList(S)[S.q.n]||null,qCount=S=>{const q=qNow(S);return q?Math.min(q.need,q.ore?S.ore||0:S.q.c):0},qDone=S=>!!qNow(S)&&qCount(S)>=qNow(S).need;
-function qHit(S,e){if(S.wk)worldHit(S,{map:S.map,...e});const q=qNow(S);if(!q||q.ore||S.q.c>=q.need||!q.on(e))return;S.q.c++;S.q.up=1}
+function qHit(S,e){if(S.wk)worldHit(S,{map:S.map,...e});const q=qNow(S);if(!q||q.ore||S.q.h||S.q.c>=q.need||!q.on(e))return;S.q.c++;S.q.up=1}
 const qXp=S=>Math.round(needXp(S.lv)*QPAY[S.q.n].xp);
 // ของรางวัล: อาวุธหรือของคู่มือของอาชีพที่ยังไม่มีก่อน แล้วค่อยเป็นชุด · มีครบแล้วได้เงินเท่าราคาขายแทน
 function qPay(S){if(!qDone(S))return null;const p=QPAY[S.q.n],q=qNow(S),o={gold:p.gold,xp:qXp(S),t:q.t};if(q.ore)S.ore-=q.need;if(p.it==='p'){S.potion++;o.potion=1}else{const a=LOOT.filter(i=>ITEMS[i].rar===p.it&&fits(S,i)&&!S.own.includes(i)),b=a.filter(i=>['wpn','shd'].includes(ITEMS[i].kind)),i=pick(b.length?b:a);if(i)S.own.push(o.item=i);else o.gold+=SELL[p.it]}

@@ -41,6 +41,6 @@ function headPay(G,S,h){if(!headDone(G,S,h))return null;const o=S.hq[h],n=o.n,la
 function headGoals(G,S){const L=[],g='เควสหัวหน้ากิลด์',lvs=k=>`${cityOf(k).min}–${cityOf(k).max}`,toQ=h=>()=>nearPin(S,i=>PINS[i][2]==='q'&&headAt(G,i)===h);
  for(const h in HEADQ){const q=headNow(S,h),o=headOf(S,h),k=headTown(h),N=GUILDER[h][0];if(!q)continue;const rw=`เงิน ${headGold(S,o.n)} และ EXP${headLast(S,h)?' พร้อมอุปกรณ์ตำนาน':''}`,id='head-'+h;
   if(!o.s){if(k===G.map)L.push({id,g,t:'คุยกับ'+N,k,at:'กิลด์'+headPlace(h),lv:lvs(k),rw:'รับเควส',p:toQ(h)})}
-  else if(headDone(G,S,h))L.push({id,g,t:`กลับไปหา${N}`,k,at:'กิลด์'+headPlace(h),lv:lvs(k),rw,p:toQ(h)});
-  else L.push({id,g,t:q.t,c:headCnt(G,S,h),need:q.need,m:q.boss||q.m,k:q.k||null,at:`${N} · ${q.at||(q.boss?'ปราสาท':'')+cityN(q.k)}`,lv:q.boss?q.lv||cityOf(q.k).bl:lvs(q.k||G.map),rw,p:()=>q.pin?q.pin(G):q.m&&!ZONE_MON[PINS[S.pos][3]].includes(q.m)?nearPin(S,i=>PINS[i][2]==='m'&&ZONE_MON[PINS[i][3]].includes(q.m)):null})}
+  else if(headDone(G,S,h))L.push({id,on:1,ok:1,g,t:`กลับไปหา${N}`,k,at:'กิลด์'+headPlace(h),lv:lvs(k),rw,p:toQ(h)});
+  else L.push({id,on:1,g,t:q.t,c:headCnt(G,S,h),need:q.need,m:q.boss||q.m,k:q.k||null,at:`${N} · ${q.at||(q.boss?'ปราสาท':'')+cityN(q.k)}`,lv:q.boss?q.lv||cityOf(q.k).bl:lvs(q.k||G.map),rw,p:()=>q.pin?q.pin(G):q.m&&!ZONE_MON[PINS[S.pos][3]].includes(q.m)?nearPin(S,i=>PINS[i][2]==='m'&&ZONE_MON[PINS[i][3]].includes(q.m)):null})}
  return L}
