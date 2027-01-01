@@ -1,7 +1,7 @@
 // node tools/sim-week.js [เกมต่อแบบ] — โหมดปาร์ตี้ บอทล้วน 1/2/4 สัปดาห์ เดี่ยวและ 2vs2 · ตรวจเงิน กับดัก ซ่อม พายุ ร้านปิด จบตรงวัน · Story: งานล่า เป้าหมาย ทางเดิน
 const fs=require('fs'),p=require('path'),vm=require('vm'),A=require('assert'),rd=f=>fs.readFileSync(p.join(__dirname,'../js/'+f+'.js'),'utf8');
-vm.runInThisContext(['data','island','earth','maps','rules','pins3','world3d','party','use','world','week'].map(rd).join('\n')+`
-;globalThis.X={newCamp,autoTurn,nextTurn,myFight,maxHp,netOf,netRank,dowOf,dayOf,weekOf,isNight,stormAt,closedTo,exitsTo,shopShut,keeperOf,SHUT,PINS:()=>PINS,NEAR:()=>NEAR,goalsOf,goalNow,goalPin1,pathTo,guildAt,takeMis,misDone,misNeed,payMis,misLate,dropMis,GUILD,doFix,moveTown,townSet,TOWNS:()=>TOWNS,swapTown,FIX,SUITS,ITEMS,itemStat,suitHome,heroOk:1,setGate,shut,arrive,cutOff,wayG}`);
+vm.runInThisContext(['data','island','earth','maps','rules','pins3','world3d','party','use','world','week','heads'].map(rd).join('\n')+`
+;globalThis.X={newCamp,autoTurn,nextTurn,myFight,maxHp,netOf,netRank,dowOf,dayOf,weekOf,isNight,stormAt,closedTo,exitsTo,shopShut,keeperOf,SHUT,PINS:()=>PINS,NEAR:()=>NEAR,goalsOf,goalNow,goalPin1,pathTo,guildAt,takeMis,misDone,misNeed,payMis,misLate,dropMis,GUILD,doFix,moveTown,townSet,TOWNS:()=>TOWNS,swapTown,FIX,SUITS,ITEMS,itemStat,suitHome,heroOk:1,setGate,shut,arrive,cutOff,wayG,HEADQ,headTown,headTake,headNow,headDone,headPay,headCnt,headOf,qHit,GUILDER}`);
 const X=globalThis.X,N=+process.argv[2]||20,C=['war','mag','thf'];
 for(const[nm,tm]of[['เดี่ยว',[0,1,2,3]],['2vs2',[0,1,0,1]]])for(const wks of[1,2,4]){const T={mis:0,late:0,net:[0,0],lv:0,top:0,steal:0,snare:0,fix:0,storm:0,pvp:0,shop:0,suit:0,tar:0,brk:0,swap:0},win={war:0,mag:0,thf:0};
  for(let g=0;g<N;g++){const G=X.newCamp([0,1,2,3].map(i=>({look:{c:0},cls:C[(i+g)%3],name:'p'+i,bot:1,team:tm[i]})),'bor3',1,{wks});let n=0,lead=null;A.equal(Object.keys(G.brk).length,3);
@@ -21,5 +21,13 @@ for(const[nm,tm]of[['เดี่ยว',[0,1,2,3]],['2vs2',[0,1,0,1]]])for(cons
  // พายุ: ปากทางที่ไปได้เมืองเดียวเดินเข้าไม่ได้ · ชุดเก่งขึ้นในเมืองของชุด
  X.moveTown(G,S,'lut3',0);G.round=3;G.storm={k:'vadu3',d:2};X.setGate(G);A(X.closedTo(G,'vadu3').w==='storm'&&!X.closedTo(G,'tar3'));A(X.PINS().every((_,i)=>!X.exitsTo(G,i).includes('vadu3')||!X.shut(i)===X.exitsTo(G,i).includes('tar3')));
  for(const u of X.SUITS){const t=X.ITEMS[u];S.map=t.town;if(t.zone)S.pos=PIN3Z(t.zone);A(X.suitHome(S,u),u);const k=['at','df','mg','sp'].find(k=>t[k]);A(X.itemStat(S,u,k)>t[k]);S.map='x';A.equal(X.itemStat(S,u,k),t[k])}
+
+ // เควสหัวหน้ากิลด์: ทุกสายทำจบได้ เป้าหมายชี้ทางได้ทุกขั้น ไม่ค้างแม้ทำเงื่อนไขไปก่อนแล้ว
+ for(const pre of[0,1]){const G=X.newCamp([{look:{c:0},cls:'war',name:'เอ',team:0}],'bor3',1,{one:1}),S=G.players[0];S.lv=20;for(const k in G.brk)delete G.brk[k];const own=k=>{if(k===G.map)G.own={t:0,i:0};else{if(!G.towns[k]){const m=S.map;X.moveTown(G,S,k,0);X.moveTown(G,S,m,0)}G.towns[k].own={t:0,i:0}}};if(pre){G.clue=10;['bor3','lut3','tar3'].forEach(own)}let done=0;
+  for(const h in X.HEADQ){const H=X.headTown(h);if(S.map!==H)X.moveTown(G,S,H,0);G.storm=null;X.setGate(G);A(X.GUILDER[h]&&X.goalsOf(G,S).some(g=>g.id==='head-'+h));let i=0;
+   for(let q;q=X.headNow(S,h);i++){A(!X.headPay(G,S,h)&&X.headTake(S,h)&&!X.headTake(S,h));const g=X.goalsOf(G,S).find(g=>g.id==='head-'+h);A(g&&(q.st&&X.headDone(G,S,h)?/กลับไปหา/.test(g.t):g.t===q.t),h+i+JSON.stringify(g));if(g.k&&g.k!==S.map)A(X.goalPin1(G,S,g)!=null,'ไม่ชี้ทาง '+h+i);
+    if(q.st){if(q.boss)own(q.k);else G.clue=q.need}else{X.qHit(S,{rob:1});A.equal(X.headCnt(G,S,h),0);for(let n=0;n<q.need+2;n++)X.qHit(S,{mon:1,id:q.m||'bear',hi:true,nt:true,npc:1,town:q.k,map:q.k})}
+    if(S.map!==H)X.moveTown(G,S,H,0);A(X.headDone(G,S,h),'ไม่จบ '+h+i);const a=S.gold,r=X.headPay(G,S,h);A(S.gold===a+r.gold&&r.xp>0&&r.last===!X.headNow(S,h)&&(!r.last||r.item));const j=JSON.parse(JSON.stringify(S.hq));A.deepEqual(j,S.hq)}
+   A(i===X.HEADQ[h].q.length&&!X.goalsOf(G,S).some(g=>g.id==='head-'+h));done++}A.equal(done,5)}
  console.log('Story เป้าหมาย',n,'ครั้ง เดินถึงทุกครั้ง')}
 function PIN3Z(z){return vm.runInThisContext('PIN3').bor3.pins.findIndex(p=>p[4]===z)}

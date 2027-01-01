@@ -58,6 +58,7 @@ function goalsOf(G,S){const L=[],bor=p=>PIN3.bor3.pins[p][4]===13?'ทูได'
  if(!taleEnd(G)){if(G.clue<CLUES){const p=(townOf(G,taleMap)||{}).dark;L.push({id:'clue',g:'เนื้อเรื่อง',t:`หาเบาะแสชิ้นที่ ${G.clue+1} จาก ${CLUES}`,k:taleMap,at:p&&p.length?bor(p[0]):'ชายแดน',lv:lvs(taleMap),rw:'เงินและ EXP 3 เท่า',p:dk})}else L.push({id:'mare',g:'เนื้อเรื่อง',t:'ล้มไนท์แมร์',k:taleMap,at:'พระราชวังนาคาคูคู',lv:15,rw:'จบเนื้อเรื่องช่วงแรก',p:()=>G.bossPin})}
  const q=qNow(S);if(q){const P=QPAY[S.q.n],dark=/เบาะแส/.test(q.t),c=qCount(S);if(!(dark&&G.clue>=CLUES))L.push({id:'quest',g:'เควส'+CLASSES[S.cls].n,t:q.t,c,need:q.need,k:q.ore||dark?taleMap:/โจร/.test(q.t)?taleMap:null,at:q.ore?'ร้านแร่ ทูได':dark?'จุดเบาะแส':/โจร/.test(q.t)?'ชายแดน':'เมืองไหนก็ได้',lv:q.ore?'1–8':'ตามเมือง',rw:`เงิน ${P.gold} และ${P.it==='p'?'ยา':P.it==='r'?'อุปกรณ์หายาก':'อุปกรณ์ตำนาน'}`,
   p:()=>dark?dk():q.ore?nearPin(S,i=>PINS[i][2]==='h'&&keeperOf(i)==='mine'):/หีบ/.test(q.t)?nearPin(S,i=>PINS[i][2]==='d'&&canDig(S,i)):/ขโมย/.test(q.t)?nearPin(S,i=>PINS[i][2]==='h'&&!shopShut(G,i)):null})}
+ if(G.one)L.push(...headGoals(G,S));
  // กิลด์: รับภารกิจ ทำ แล้วกลับมาส่ง
  {const m=S.m,due=m&&m.due?` · เหลือ ${misLeft(G,m)} วัน`:'',toQ=()=>nearPin(S,i=>PINS[i][2]==='q'),gold=m&&`เงิน ${misGold(S,m)}${m.x?m.x==='i'?' และไอเทมสุ่ม':m.x==='p'?' และยา':' และแร่':''}`;
   if(!m)L.push({id:'guild',g:'กิลด์',t:'รับภารกิจที่กิลด์',k:null,at:'กิลด์มีทุกเมือง',lv:lvs(G.map),rw:'เงินและ EXP',p:toQ});

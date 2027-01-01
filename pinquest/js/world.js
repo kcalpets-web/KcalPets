@@ -12,7 +12,7 @@ const shutHere=G=>[...new Set(PINS.map((p,i)=>i).filter(i=>shopShut(G,i)).map(ke
 // ---- คะแนนประจำสัปดาห์ และความคืบหน้าภารกิจ (เรียกจาก qHit ทุกเหตุการณ์) ----
 const wkAdd=(S,k)=>{if(!S.wk)return;S.wk[k]++;S.wk.p+=WPTS[k]};
 const misNeed=m=>m.n||MIS[m.id].need;
-function worldHit(S,e){if(e.boss)wkAdd(S,'boss');else if(e.dark)wkAdd(S,'clue');else if(e.mon)wkAdd(S,'mon');if(e.pvp)wkAdd(S,'pvp');const m=S.m;if(m&&m.c<misNeed(m)&&MIS[m.id].on(e,m)){m.c++;m.up=1}}
+function worldHit(S,e){if(S.hq)headHit(S,e);if(e.boss)wkAdd(S,'boss');else if(e.dark)wkAdd(S,'clue');else if(e.mon)wkAdd(S,'mon');if(e.pvp)wkAdd(S,'pvp');const m=S.m;if(m&&m.c<misNeed(m)&&MIS[m.id].on(e,m)){m.c++;m.up=1}}
 function weekEnd(G){const R=[...G.players].sort((a,b)=>b.wk.p-a.wk.p||b.wk.boss-a.wk.boss||b.wk.mon-a.wk.mon||a.gold-b.gold),w=R[0],o={w:weekOf(G.round-1),r:R.map(q=>({i:q.i,...q.wk}))};
  if(w.wk.p){const i=rollItem(w,'')||rollItem(w,'boss');if(i)w.own.push(o.item=i);else w.gold+=o.gold=60}for(const q of G.players)q.wk=wk0();G.wkS=o}
 const newDay=G=>{if(!isCamp(G)||isNight(G))return;if(G.hf){dayEvents(G);misLate(G)}if(G.players[0].wk&&dowOf(G.round)===1){if(G.wks)weekNet(G);else if(!G.one)weekEnd(G)}};
