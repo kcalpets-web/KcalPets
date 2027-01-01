@@ -1,7 +1,10 @@
 # สัตว์ป่าลูโทเนีย: หมาป่า หมูป่า หมี · เรียกจาก chars.py (wolf|boar|bear) · ตัวหันไป -Y แล้วบิดเข้าหากล้อง
 rn=np.random.default_rng(11);tag('base')
-PALS=dict(wolf=((.075,.080,.095),(.21,.215,.235),(.030,.031,.038)),boar=((.085,.050,.030),(.17,.105,.058),(.028,.018,.013)),bear=((.070,.036,.018),(.145,.078,.036),(.026,.014,.009)))[W]
+PALS=dict(wolf=((.075,.080,.095),(.21,.215,.235),(.030,.031,.038)),boar=((.085,.050,.030),(.17,.105,.058),(.028,.018,.013)),bear=((.070,.036,.018),(.145,.078,.036),(.026,.014,.009)),
+  iwolf=((.42,.55,.68),(.78,.85,.90),(.16,.27,.42)),pbear=((.60,.58,.52),(.86,.85,.80),(.36,.36,.36)),jackal=((.34,.20,.085),(.56,.38,.19),(.035,.022,.016)))[W]
+B0=W;W=dict(iwolf='wolf',pbear='bear',jackal='wolf').get(W,W)   # สัตว์วาดู ทาร์ ใช้โครงเดิม เปลี่ยนสีและเติมของ (ท้ายไฟล์)
 mat('skn',PALS[0],.9,0,1.4,.45,.8,50);mat('nose',(.012,.010,.011),.25,0,2,.6,.2,60);mat('claw',(.055,.045,.038),.3,0,2,.5,.1,30);mat('tusk',(.62,.52,.36),.35,0,1.4,.5,.1,30);mat('gum',(.16,.022,.024),.4,0,1.2,.6,.1,60);mat('ear',(.085,.040,.034),.8,0,1.2,.6,.3,60);mat('eyeg',(1,.42,.05) if W!='boar' else (1,.16,.03),em=2.6)
+if B0 in('iwolf','pbear'):mat('eyeg',(.08,.55,1),em=3.2)
 for i,c in enumerate(PALS):mat(f'f{i}',c,.72,0,1,1,0,sheen=.25)
 def horn(p,r,m):tube(p,r,m,12)
 def fur(o,n,L,flow,w=.007,lift=.35,ok=None,mix=(.5,.3,.2),dark=None):
@@ -84,4 +87,20 @@ if W=='bear':   # ยืนสองขา กางกรงเล็บ
     fur(B,17000,lambda p:.085 if p[2]<.95 else .11,lambda p:V(p[0]*.6,.1,-1),.0078,.36,dark=bl);fur(HD,7500,lambda p:.024 if p[1]<-.32 else .055,lambda p:V(p[0]*2.2,1,.1),.0055,.26,lambda p:not(abs(abs(p[0])-.08)<.030 and abs(p[2]-1.350)<.022 and p[1]<-.30) and p[1]>-.46,dark=lambda p:-.75 if p[1]<-.32 else .35);fur(HD,1500,.095,lambda p:V(p[0]*4,.6,-1),.008,.5,lambda p:abs(p[0])>.12 and p[2]<1.32,dark=lambda p:.2);fur(J,500,.025,(0,1,-.4),.005,.2,dark=lambda p:-.6)
     for i,o in enumerate(Ls):fur(o,900 if i%5==0 else 3300,.03 if i%5==0 else .065,(0,.2,-1),.007,.30,ok=lambda p:p[2]>.05,dark=lambda p:.45)
     TW=-14
+if B0 in('iwolf','pbear'):   # ผลึกน้ำแข็งงอกบนหลังและไหล่
+    mat('icec',(.16,.52,.86),.08,.1,1.9,.55,.05,20);n_=mats['icec'].node_tree.nodes['Principled BSDF'];n_.inputs['Transmission Weight'].default_value=.35;n_.inputs['Emission Color'].default_value=(.05,.35,1,1);n_.inputs['Emission Strength'].default_value=.35
+    def ic(p,d,L,r):
+        p,d=V(*p),V(*d);d/=np.linalg.norm(d);x=np.cross(d,V(0,1,.1));x/=np.linalg.norm(x);T_=np.stack([x,np.cross(d,x),d],1)
+        def f(P):q=(P-p)@T_;a=np.arctan2(q[...,1],q[...,0]);h=np.hypot(q[...,0],q[...,1])*np.cos(((a/(math.pi/3)+.5)%1-.5)*math.pi/3);z=q[...,2];return np.maximum((h-r*np.where(z<L*.62,.80+.2*z/(L*.62),np.maximum(1-(z-L*.62)/(L*.38),0)))*.8,-z-.04)
+        sculpt(f,np.minimum(p,p+d*L)-r*1.3-.04,np.maximum(p,p+d*L)+r*1.3,'icec',.0055)
+    if B0=='iwolf':
+        for p,d,L,r in(((0,-.20,.86),(0,.25,1),.34,.050),((.085,-.12,.84),(.5,.3,1),.25,.040),((-.085,-.12,.84),(-.5,.3,1),.27,.040),((0,-.03,.84),(.05,.45,1),.28,.044),((.05,.10,.80),(.3,.55,1),.20,.034),((-.05,.12,.80),(-.3,.55,1),.22,.034),((0,.24,.80),(0,.7,1),.17,.030)):ic(p,d,L,r)
+        for s in S_:ic((s*.17,-.30,.90),(s*1,-.1,.55),.15,.028)
+    else:
+        for s in S_:
+            for p,d,L,r in(((s*.20,.03,1.12),(s*.55,.25,1),.31,.055),((s*.28,.02,1.07),(s*1,.2,.7),.24,.046),((s*.14,.10,1.14),(s*.25,.6,1),.27,.044),((s*.24,-.07,1.10),(s*.9,-.35,.8),.16,.032)):ic(p,d,L,r)
+if B0=='jackal':   # หมาจิ้งจอกทะเลทราย: หูใหญ่ ปลอกคอทอง
+    mat('gold2',(.72,.44,.13),.32,1,1.8,.3,.12,40)
+    for s in S_:e=H+V(s*.095,.03,.10);sheet(lambda u,v:e+V(s*.085*v+(u-.5)*.21*math.sin(math.pi*min(.98,.28+.72*v)),.02*v-.030*math.sin(u*math.pi),.30*v),11,14,'f2',.013);sheet(lambda u,v:e+V(s*.083*v+(u-.5)*.145*math.sin(math.pi*min(.98,.28+.72*v)),-.016+.02*v-.016*math.sin(u*math.pi),.02+.24*v),9,10,'ear',.004)
+    c=V(0,-.245,.855);sculpt(lambda P:tor(loc(P,c,(48,0,0)),.178,.034),c-.3,c+.3,'gold2',.006)
 for o in GRP:o.rotation_euler=(0,0,math.radians(TW))
