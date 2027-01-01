@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),path=require('path');
  const n=await p.evaluate(()=>{
   const faces=[...document.querySelectorAll('#all .card')].map(e=>e.outerHTML),back=document.querySelector('#backs .card').outerHTML;
   const rule=`<div class="card rule"><h4>UNKNOWN</h4><p>เลือก 1 ใบ หงายพร้อมกัน<br>ใครหมดมือก่อนชนะ</p><dl>
-   <dt>ตรงกับคนส่วนใหญ่</dt><dd>ทิ้งการ์ดได้</dd><dt>ไม่ตรงคนเดียว</dt><dd>เก็บทั้งหมดขึ้นมือ</dd><dt>ไม่ตรงหลายคน</dt><dd>เก็บใบตัวเอง แล้วแบ่งการ์ดของคนส่วนใหญ่</dd><dt>เหมือนกันหมด หรือเสมอ</dt><dd>เก็บใบตัวเองคืน</dd></dl><p>แจก 3–4 คน 5 ใบ · 5–6 คน 4 ใบ<br>7–8 คน 3 ใบ</p></div>`;
+   <dt>หมวดที่ซ้ำกันมากที่สุด</dt><dd>ทิ้งลงกองทิ้ง<br>(มากเท่ากัน ทิ้งได้ทุกกลุ่ม)</dd><dt>คนที่เหลือ</dt><dd>เก็บใบตัวเองคืน แล้วจั่ว 1 ใบ</dd><dt>ไม่มีใครเหมือนกัน</dt><dd>จั่วทุกคน</dd><dt>กองกลางหมด</dt><dd>สับกองทิ้งมาใช้ใหม่</dd></dl><p>แจก 3–5 คน 5 ใบ<br>6 คน 4 ใบ · 7–8 คน 3 ใบ</p></div>`;
   const all=[...faces,...Array(6).fill(rule)],pages=[];
   for(let i=0;i<all.length;i+=9)pages.push(all.slice(i,i+9),Array(9).fill(back));
   document.body.className='';document.body.innerHTML=pages.map(g=>`<section>${g.map(c=>`<div class="cell">${c}</div>`).join('')}</section>`).join('');

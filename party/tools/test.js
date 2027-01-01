@@ -8,16 +8,18 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
  const p=await page(390,844);
  const r=await p.evaluate(()=>{
   const {resolve,botPick,ART,autoDeal,shuffle}=__party,o={n:[0,1,2].map(c=>ART.filter(a=>a.c===c).length)};
-  const t=a=>{const x=resolve(a);return[x.type,x.take.map(k=>k.length),x.take.flat().sort((a,b)=>a-b).join()===[...a].sort((a,b)=>a-b).join()]};
-  o.c31=t([0,1,2,10]);o.same=t([0,1,2,3]);o.c22=t([0,1,10,11]);o.c211=t([0,1,10,20]);o.c32=t([0,1,2,10,11]);o.c221=t([0,1,10,11,20]);o.c111=t([0,10,20]);
-  o.sim={};for(let n=3;n<=8;n++){const L=[];for(let g=0;g<1500;g++){const d=shuffle(ART.map((_,i)=>i)),H=Array.from({length:n},()=>d.splice(0,autoDeal(n)));let last=-1,k=0;
-   while(k<2000){k++;const pl=H.map(h=>botPick(h,last)),x=resolve(pl);H.forEach((h,i)=>{h.splice(h.indexOf(pl[i]),1);h.push(...x.take[i])});if(x.win>=0)last=x.win;if(H.some(h=>!h.length))break}L.push(k)}
-   L.sort((a,b)=>a-b);o.sim[n]={med:L[750],p95:L[1425],max:L[1499]}}
+  const t=a=>{const x=resolve(a);return x.win.join('')+'|'+x.odd.join('')};
+  o.c=[['3-1',[0,1,2,10],'0|3'],['ทุกคนเหมือน',[0,1,2,3],'0|'],['2-2',[0,1,10,11],'01|'],['2-1-1',[0,1,10,20],'0|23'],['3คน 1-1-1',[0,10,20],'|012'],['3คน 2-1',[0,1,20],'0|2'],['5คน 3-2',[0,1,2,10,11],'0|34'],['5คน 2-2-1',[0,1,10,11,20],'01|4'],['6คน 2-2-2',[0,1,10,11,20,21],'012|']].map(([n,a,w])=>[n,t(a),w]);
+  // กองกลางหมด → สับกองทิ้ง · หมดทั้งสองกอง → ไม่จั่ว ไม่พัง
+  const G={p:[{h:[0]},{h:[1,2]},{h:[10]}],deck:[],disc:[]},g=settle(G,[0,1,10]);o.re=[0,1].includes(g[2])&&G.p[2].h.length===2&&G.deck.length===1&&!G.disc.length;
+  const E={p:[{h:[0,1]},{h:[10]},{h:[20]}],deck:[],disc:[]};o.dry=settle(E,[0,10,20]).every(x=>x===null)&&E.p[0].h.length===2;
+  o.sim={};o.keep=true;for(let n=3;n<=8;n++){const L=[];let solo=0,win=0;for(let g=0;g<1500;g++){const d=shuffle(ART.map((_,i)=>i)),G={last:-1,disc:[],p:Array.from({length:n},()=>({h:d.splice(0,autoDeal(n))})),deck:d};let k=0;
+   while(k<2000){k++;settle(G,G.p.map(p=>botPick(p.h,G.last)));if(new Set([...G.deck,...G.disc,...G.p.flatMap(p=>p.h)]).size!==30||G.deck.length+G.disc.length+G.p.reduce((a,p)=>a+p.h.length,0)!==30)o.keep=false;if(G.p.some(p=>!p.h.length))break}
+   L.push(k);const w=G.p.filter(p=>!p.h.length).length;win+=w;solo+=w===1}
+   L.sort((a,b)=>a-b);o.sim[n]={med:L[750],p95:L[1425],max:L[1499],solo:Math.round(solo/15)+'%',win:+(win/1500).toFixed(1)}}
   return o});
  ok('10/10/10',r.n.join()==='10,10,10');
- const eq=(n,v,t,c)=>ok(n+' '+v[1],v[0]===t&&v[2]&&(Array.isArray(c)?v[1].join()===c.join():c(v[1])));
- eq('3-1',r.c31,'major',[0,0,0,4]);eq('ทุกคนเหมือน',r.same,'same',[1,1,1,1]);eq('2-2',r.c22,'tie',[1,1,1,1]);eq('2-1-1',r.c211,'major',[0,0,2,2]);
- eq('5คน 3-2',r.c32,'major',v=>v.slice(0,3).join()==='0,0,0'&&v[3]+v[4]===5&&Math.abs(v[3]-v[4])===1);eq('5คน 2-2-1',r.c221,'tie',[1,1,1,1,1]);eq('3คน 1-1-1',r.c111,'tie',[1,1,1]);
+ for(const[n,a,w]of r.c)ok(n+' '+a,a===w);ok('สับกองทิ้งใหม่',r.re);ok('หมดทั้งสองกองไม่พัง',r.dry);ok('การ์ดครบ 30 ตลอดเกม',r.keep);
  console.log('จำนวนตา (บอทล้วน)',JSON.stringify(r.sim));
  const fit=async(q,n)=>ok(n+' ไม่ล้นข้าง',await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const shot=(q,n)=>q.screenshot({path:`${out}/${n}.png`});
@@ -27,7 +29,7 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
   for(let k=0;k<4000;k++){
    const [pass,t]=await q.evaluate(()=>[!document.getElementById('pass').hidden,document.getElementById('act').textContent]); // อ่านพร้อมกัน กันสถานะเปลี่ยนคั่นกลาง
    if(pass){if(!shots)await shot(q,tag+'-pass');await q.click('#pgo');continue}
-   if(t==='เล่นอีกรอบ'){await shot(q,tag+'-end');const tot=await q.evaluate(()=>[__party.S.r,__party.S.p.map(x=>x.h.length)]);console.log(tag,JSON.stringify(tot));return ok(tag+' จบเกม',tot[1].includes(0))}
+   if(t==='เล่นอีกรอบ'){await shot(q,tag+'-end');const tot=await q.evaluate(()=>[__party.S.r,__party.S.p.map(x=>x.h.length)]);console.log(tag,JSON.stringify(tot));return ok(tag+' จบเกม',tot[1].includes(0)&&await q.evaluate(()=>{const S=__party.S;return S.deck.length+S.disc.length+S.p.reduce((a,p)=>a+p.h.length,0)===30}))}
    if(t==='เลือกการ์ด 1 ใบ'){if(!shots)ok(tag+' ปุ่มไม่ทับไพ่',await q.evaluate(()=>document.querySelector('#hand button').getBoundingClientRect().bottom<=document.getElementById('act').getBoundingClientRect().top));if(!shots)await shot(q,tag+'-pick');const c=q.locator('#hand button');await c.nth(Math.random()*await c.count()|0).click({position:{x:12,y:40}});if(!shots)await shot(q,tag+'-sel')}
    else if(t==='ดูผล'){if(!shots){shots=1;await shot(q,tag+'-show');await fit(q,tag);await q.evaluate(()=>{__party.speed=.02})}else await q.waitForTimeout(40)}
    else if(t==='ตาต่อไป'){if(shots===1){shots=2;await shot(q,tag+'-next')}await q.click('#act')}
@@ -48,6 +50,7 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
  const [,t8]=await Promise.all([pick(p,'PBBB'),pick(q,'PPPBPBBP','7-small'),pick(q5,'BPBBB'),pick(q4,'PPPP','8-phone')]);
  // แก้จากหน้ารวมพล: สลับสี · ถอยทีละขั้น · เอาออก · เพิ่ม
  const seat=z=>z.evaluate(()=>JSON.parse(localStorage.samecat_seats));
+ ok('แจกเกินกองไม่ได้',await q.locator('#deal [data-n="4"]').isDisabled()&&await q.locator('#deal [data-n="5"]').isDisabled());
  await q.click('[data-man="0"]');await q.click(`[data-hue="${t8[1].col}"]`);await q.click('#mok');const t9=await seat(q);ok('สลับสีกับเพื่อน',t9[0].col===t8[1].col&&t9[1].col===t8[0].col);
  await q.click('[data-man="7"]');await q.click('#sredo');ok('เอาออก',(await seat(q)).length===7);await q.click('#more');await q.click('#sback');ok('ถอยจากเพิ่ม',(await seat(q)).length===7);await q.click('#more');await q.click('[data-kind="0"]');await q.click('#mok');ok('เพิ่มคน',(await seat(q)).length===8);
  const z=await page(390,744);await z.click('#enter');await z.click('[data-total="3"]');await z.click('[data-kind="0"]');await z.fill('#nm','เอ');await z.click('#mok');await z.click('#sback');ok('ย้อนกลับไปแก้คนก่อนหน้า',await z.inputValue('#nm')==='เอ');await z.click('#mok');await z.click('[data-kind="1"]');await z.click('#sback');ok('ย้อนข้ามบอท',await z.textContent('#stitle')==='ผู้เล่นคนที่ 2');
@@ -61,6 +64,6 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
  // เสียง: ไม่เงียบ ไม่แตก · เรียกครบตามจังหวะ · ปิดเสียงแล้วจำ
  const snd=await p.evaluate(async()=>{const o={};for(const k in __party.SFX){const a=new OfflineAudioContext(1,44100*3,44100);__party.SFX[k](a,0);const d=(await a.startRendering()).getChannelData(0);let m=0,end=0;d.forEach((v,i)=>{v=Math.abs(v);if(v>m)m=v;if(v>.004)end=i});o[k]=[+m.toFixed(2),+(end/44100).toFixed(2)]}return o});
  console.log('เสียง [ดังสุด, วินาที]',JSON.stringify(snd));ok('ระดับเสียง',Object.values(snd).every(([m,d])=>m>.05&&m<.95&&d<2.5));
- const seq=await p.evaluate(()=>__party.played.join(' ')+' | '+__party.audio);ok('เสียงตามจังหวะ',/pop slap t3 t2 t1 flip (wah|wahlong|boing)/.test(seq)&&/win \| running$/.test(seq));
+ const seq=await p.evaluate(()=>__party.played.join(' ')+' | '+__party.audio);ok('เสียงตามจังหวะ',/pop slap t3 t2 t1 flip (wah|wahlong|yay)/.test(seq)&&/win \| running$/.test(seq));
  await p.click('#quit');await p.click('#home [data-snd]');await p.reload();ok('จำปิดเสียง',await p.getAttribute('#home [data-snd]','aria-label')==='เปิดเสียง');
  ok('ไม่มี error '+errs.join(),!errs.length);await b.close();process.exit(bad?1:0)})();
