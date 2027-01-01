@@ -616,6 +616,9 @@ mini()
 if RAFT:
     for o in GRP:
         for v in o.data.vertices:v.co*=.88
+if 'YAW' in os.environ:   # YAW=55 หันไปทางขวาของจอ (ฉากต่อสู้หันหน้าเข้าหากัน) · ลบ = ทางซ้าย
+    from mathutils import Matrix
+    for o in GRP:o.data.transform(Matrix.Rotation(math.radians(float(os.environ['YAW'])),4,'Z'));o.data.update()
 if 'NOBASE' not in os.environ:pedestal()   # NOBASE=1 ไม่มีจานใต้เท้า (ใช้ทำหน้ากากตัดจานออกจากภาพเดิม)
 # ---------------- ฉากถ่าย ----------------
 def area(p,t,e,c,s):l=bpy.data.lights.new('a','AREA');l.energy=e;l.color=c;l.size=s;o=bpy.data.objects.new('a',l);o.location=p;o.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler();sc.collection.objects.link(o)
@@ -625,6 +628,7 @@ if W in('mag','pri','spe','alc','cle','wiz','mare','lamp','king','queen'):
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.05,.06,.09,1);w.node_tree.nodes['Background'].inputs[1].default_value=.8
 cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co;cam.lens=71 if W=='mare' else 78 if W=='kewi' else 85 if W in('dilan','thug','bandit','lamp','king','queen','bee','wasp','crab','wolf','boar','bear','iwolf','pbear','jackal') or W in B2 else 97;co.location=(.55,-5.6,1.75);co.rotation_euler=(Vector((0,0,.80 if W=='mare' else .73))-co.location).to_track_quat('-Z','Y').to_euler()
 r=sc.render;r.engine='CYCLES';sc.cycles.samples=SPP;sc.cycles.use_denoising=True;sc.cycles.max_bounces=5;r.resolution_x=WD;r.resolution_y=int(WD*4/3);r.film_transparent=True;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.5;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';r.filepath=os.path.abspath(OUTF);r.use_persistent_data=True
+if 'WIDE' in os.environ:r.resolution_x=int(WD*float(os.environ['WIDE']));cam.sensor_fit='VERTICAL';cam.sensor_height=36   # ภาพกว้างขึ้น ตัวเท่าเดิม (ปีกหรืออาวุธล้นกรอบตอนหันข้าง)
 if W[:2]=='t_':cam.lens=88;co.rotation_euler=(Vector((0,0,.80))-co.location).to_track_quat('-Z','Y').to_euler()
 # ---- 12 สีชุด: OUTF มี %d = เรนเดอร์ทุกสี (COLS='0,3' เลือกบางสี) ลำดับตรงกับ COLORS ใน js/data.js
 COL=[(.27,.018,.02),(.40,.10,.010),(.46,.27,.025),(.028,.125,.032),(.008,.115,.11),(.05,.20,.42),(.012,.026,.125),(.085,.018,.19),(.42,.075,.16),(.115,.05,.022),(.50,.44,.34),(.020,.020,.025)]
