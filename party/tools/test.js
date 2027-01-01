@@ -1,0 +1,39 @@
+// NODE_PATH=$(npm root -g) node party/tools/test.js <outdir>  — กติกา · จำลอง · เล่นจริงผ่านหน้าจอ · ภาพหน้าจอ
+const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
+const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
+(async()=>{
+ const b=await chromium.launch(),errs=[];let bad=0;
+ const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad++};
+ const page=async(w,h)=>{const c=await b.newContext({viewport:{width:w,height:h}});const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.evaluate(()=>document.fonts.ready);return p};
+ const p=await page(390,844);
+ const r=await p.evaluate(()=>{
+  const {resolve,botPick,ART,autoDeal,shuffle}=__party,o={n:[0,1,2].map(c=>ART.filter(a=>a.c===c).length)};
+  const t=a=>{const x=resolve(a);return[x.type,x.take.map(k=>k.length),x.take.flat().sort((a,b)=>a-b).join()===[...a].sort((a,b)=>a-b).join()]};
+  o.c31=t([0,1,2,10]);o.same=t([0,1,2,3]);o.c22=t([0,1,10,11]);o.c211=t([0,1,10,20]);o.c32=t([0,1,2,10,11]);o.c221=t([0,1,10,11,20]);o.c111=t([0,10,20]);
+  o.sim={};for(let n=3;n<=8;n++){const L=[];for(let g=0;g<1500;g++){const d=shuffle(ART.map((_,i)=>i)),H=Array.from({length:n},()=>d.splice(0,autoDeal(n)));let last=-1,k=0;
+   while(k<2000){k++;const pl=H.map(h=>botPick(h,last)),x=resolve(pl);H.forEach((h,i)=>{h.splice(h.indexOf(pl[i]),1);h.push(...x.take[i])});if(x.win>=0)last=x.win;if(H.some(h=>!h.length))break}L.push(k)}
+   L.sort((a,b)=>a-b);o.sim[n]={med:L[750],p95:L[1425],max:L[1499]}}
+  return o});
+ ok('10/10/10',r.n.join()==='10,10,10');
+ const eq=(n,v,t,c)=>ok(n+' '+v[1],v[0]===t&&v[2]&&(Array.isArray(c)?v[1].join()===c.join():c(v[1])));
+ eq('3-1',r.c31,'major',[0,0,0,4]);eq('ทุกคนเหมือน',r.same,'same',[1,1,1,1]);eq('2-2',r.c22,'tie',[1,1,1,1]);eq('2-1-1',r.c211,'major',[0,0,2,2]);
+ eq('5คน 3-2',r.c32,'major',v=>v.slice(0,3).join()==='0,0,0'&&v[3]+v[4]===5&&Math.abs(v[3]-v[4])===1);eq('5คน 2-2-1',r.c221,'tie',[1,1,1,1,1]);eq('3คน 1-1-1',r.c111,'tie',[1,1,1]);
+ console.log('จำนวนตา (บอทล้วน)',JSON.stringify(r.sim));
+ const fit=async(q,n)=>ok(n+' ไม่ล้นข้าง',await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const shot=(q,n)=>q.screenshot({path:`${out}/${n}.png`});
+ await shot(p,'1-home');await fit(p,'home');
+ await p.click('[data-open=cards]');await p.setViewportSize({width:640,height:1500});await shot(p,'2-cards');await p.setViewportSize({width:390,height:844});await p.click('#cards [data-close]');
+ const play=async(q,tag)=>{let shots=0;await q.click('#start');
+  for(let k=0;k<4000;k++){
+   const [pass,t]=await q.evaluate(()=>[!document.getElementById('pass').hidden,document.getElementById('act').textContent]); // อ่านพร้อมกัน กันสถานะเปลี่ยนคั่นกลาง
+   if(pass){if(!shots)await shot(q,tag+'-pass');await q.click('#pgo');continue}
+   if(t==='เล่นอีกรอบ'){await shot(q,tag+'-end');const tot=await q.evaluate(()=>[__party.S.r,__party.S.p.map(x=>x.h.length)]);console.log(tag,JSON.stringify(tot));return ok(tag+' จบเกม',tot[1].includes(0))}
+   if(t==='เลือกการ์ด 1 ใบ'){if(!shots)await shot(q,tag+'-pick');const c=q.locator('#hand button');await c.nth(Math.random()*await c.count()|0).click({position:{x:12,y:40}});if(!shots)await shot(q,tag+'-sel')}
+   else if(t==='เก็บการ์ด'){if(shots++<1){await shot(q,tag+'-show');await fit(q,tag)}await q.click('#act')}
+   else if(t.startsWith('ลง')||t==='หงายพร้อมกัน')await q.click('#act');
+   else await q.waitForTimeout(60);
+  }ok(tag+' จบเกม',false)};
+ const q=await page(360,640);for(let i=0;i<4;i++)await q.click('#add');await q.click('[data-bot="1"]');await q.click('[data-bot="2"]');
+ const q5=await page(360,640);await q5.click('#add');
+ await Promise.all([play(p,'3-solo4'),play(q,'4-pass8'),play(q5,'5-solo5')]);
+ ok('ไม่มี error '+errs.join(),!errs.length);await b.close();process.exit(bad?1:0)})();
