@@ -1,0 +1,5 @@
+// NODE_PATH=$(npm root -g) node party/tools/icon.js — วาดไอคอนจากหลังการ์ดในเกม
+const {chromium}=require('playwright'),path=require('path'),root=path.resolve(__dirname,'..');
+(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto('file://'+root+'/index.html');
+ await p.evaluate(()=>{const c=document.querySelector('#backs .card').outerHTML,f=document.querySelector('#fan').children[1].outerHTML;document.body.innerHTML=`<div id="ic">${f}${c}</div>`;const s=document.createElement('style');s.textContent='#ic{position:fixed;inset:0;background:repeating-linear-gradient(0deg,#0b6468 0 6vw,#0f777a 6vw 12vw)}#ic .card{position:absolute;width:47vw;top:17vw;box-shadow:0 1.5vw 4vw #0008}#ic .card:first-child{left:13vw;transform:rotate(-11deg)}#ic .card:last-child{left:40vw;transform:rotate(9deg)}';document.head.append(s)});
+ for(const[n,s]of[['icon-512',512],['icon-192',192],['apple-touch-icon',180]]){await p.setViewportSize({width:s,height:s});await p.screenshot({path:`${root}/${n}.png`})}await b.close()})()

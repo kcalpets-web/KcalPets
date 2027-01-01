@@ -1,4 +1,4 @@
-# Unknown (ผู้ออกแบบตั้งชื่อ · พ้องเสียง UNO · เดิม "หมวดเดียวกัน") — เกมการ์ดปาร์ตี้
+# UNKNOWN (ผู้ออกแบบตั้งชื่อ · พ้องเสียง UNO · เดิม "หมวดเดียวกัน") — เกมการ์ดปาร์ตี้
 
 มือถือแนวตั้ง · ไทย · 3–8 คน (คนจริงส่งเครื่องต่อกัน + บอท) · ไฟล์เดียว `party/index.html` · ตอบผู้ออกแบบเป็นภาษาไทย สั้น
 
@@ -23,8 +23,9 @@
 - กติกาอยู่ใน `resolve(plays)` · ภาพการ์ด SVG ใน `ART` · เซฟ localStorage `samecat_*` (ค้างเกมไว้ที่ต้นตา) · hook ทดสอบ `window.__party`
 - ทดสอบ: `NODE_PATH=$(npm root -g) node party/tools/test.js /tmp/party`
 
-## ก่อนขึ้นเว็บ (main)
-- ต้องเพิ่ม `/party` ในรายการข้ามของ `sw.js` ที่ราก ไม่งั้น service worker ของ Luthonia จะเก็บหน้านี้ทับหน้าออฟไลน์ของ Luthonia
+## เว็บจริง
+- https://kcalpets-web.github.io/KcalPets/party/ (อัปเดตจาก main) · `sw.js` ที่รากข้าม `/party` แล้ว
+- แก้ไฟล์ใดๆ ใน party/ แล้วต้องอัป `VERSION` ใน `party/sw.js` · เพิ่มไฟล์ → ใส่ใน `CORE` · เล่นออฟไลน์ได้ ฟอนต์ Mali อยู่ใน `fonts/` · ไอคอน: `tools/icon.js`
 
 ## การ์ดพิมพ์
 - `party/print/cards-a4.pdf` (A4 · 63×88 มม. · 30 ใบ + การ์ดกติกา 6 ใบ · หน้า/หลังสลับ) สร้างใหม่: `NODE_PATH=$(npm root -g) node party/tools/print.js party/print/cards-a4.pdf`
