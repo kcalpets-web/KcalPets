@@ -28,18 +28,20 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
    const [pass,t]=await q.evaluate(()=>[!document.getElementById('pass').hidden,document.getElementById('act').textContent]); // อ่านพร้อมกัน กันสถานะเปลี่ยนคั่นกลาง
    if(pass){if(!shots)await shot(q,tag+'-pass');await q.click('#pgo');continue}
    if(t==='เล่นอีกรอบ'){await shot(q,tag+'-end');const tot=await q.evaluate(()=>[__party.S.r,__party.S.p.map(x=>x.h.length)]);console.log(tag,JSON.stringify(tot));return ok(tag+' จบเกม',tot[1].includes(0))}
-   if(t==='เลือกการ์ด 1 ใบ'){if(!shots)await shot(q,tag+'-pick');const c=q.locator('#hand button');await c.nth(Math.random()*await c.count()|0).click({position:{x:12,y:40}});if(!shots)await shot(q,tag+'-sel')}
+   if(t==='เลือกการ์ด 1 ใบ'){if(!shots)ok(tag+' ปุ่มไม่ทับไพ่',await q.evaluate(()=>document.querySelector('#hand button').getBoundingClientRect().bottom<=document.getElementById('act').getBoundingClientRect().top));if(!shots)await shot(q,tag+'-pick');const c=q.locator('#hand button');await c.nth(Math.random()*await c.count()|0).click({position:{x:12,y:40}});if(!shots)await shot(q,tag+'-sel')}
    else if(t==='ดูผล'){if(!shots){shots=1;await shot(q,tag+'-show');await fit(q,tag);await q.evaluate(()=>{__party.speed=.02})}else await q.waitForTimeout(40)}
    else if(t==='ตาต่อไป'){if(shots===1){shots=2;await shot(q,tag+'-next')}await q.click('#act')}
    else if(t.startsWith('ลง')||t==='หงายพร้อมกัน')await q.click('#act');
    else await q.waitForTimeout(60);
   }ok(tag+' จบเกม',false)};
  const q=await page(360,640);await q.fill('#name0','เป้');await q.click('#add');await q.keyboard.type('มายด์');ok('เพิ่มคน+พิมพ์ชื่อ',await q.inputValue('#name4')==='มายด์');for(let i=0;i<3;i++)await q.click('#addbot');ok('8 สีไม่ซ้ำ',await q.evaluate(()=>new Set([...document.querySelectorAll('.seat')].map(e=>e.style.getPropertyValue('--p'))).size===8));
- const cols=()=>q.evaluate(()=>[...document.querySelectorAll('.seat')].map(e=>e.style.getPropertyValue('--p')));const c0=await cols();await q.click('[data-col="0"]');await shot(q,'7-colour');await q.click('#cols [data-c="4"]');const c1=await cols();ok('สลับสีกับเพื่อน',c1[0]===c0[4]&&c1[4]===c0[0]);
+ const cols=()=>q.evaluate(()=>[...document.querySelectorAll('.seat')].map(e=>e.style.getPropertyValue('--p')));const c0=await cols();await q.click('[data-col="0"]');await q.click('#cols [data-c="4"]');await q.click('#pats [data-v="3"]');await shot(q,'7-colour');await q.click('#colour [data-close]');ok('ลายผู้เล่น',await q.locator('[data-col="0"].pt3').count()===1);const c1=await cols();ok('สลับสีกับเพื่อน',c1[0]===c0[4]&&c1[4]===c0[0]);
  // เซฟรุ่นก่อนที่ยังไม่มีสี ต้องเปิดได้
- const old=await page(390,844);await old.evaluate(()=>{localStorage.samecat_seats=JSON.stringify([1,2,3].map(i=>({n:'เก่า'+i,bot:false})));localStorage.samecat_game=JSON.stringify({r:2,last:-1,p:[1,2,3].map(i=>({n:'เก่า'+i,bot:false,h:[i,i+10]}))})});await old.reload();await old.click('#resume');ok('เซฟเก่าเล่นต่อได้',(await old.textContent('#pname'))==='เก่า1'&&await old.evaluate(()=>!!document.getElementById('pass').style.background));
+ const old=await page(390,844);await old.evaluate(()=>{localStorage.samecat_seats=JSON.stringify([1,2,3].map(i=>({n:'เก่า'+i,bot:false})));localStorage.samecat_game=JSON.stringify({r:2,last:-1,p:[1,2,3].map(i=>({n:'เก่า'+i,bot:false,h:[i,i+10]}))})});await old.reload();await old.click('#resume');ok('เซฟเก่าเล่นต่อได้',(await old.textContent('#pname'))==='เก่า1'&&await old.evaluate(()=>!!document.getElementById('pass').style.getPropertyValue('--p')));
  ok('เต็ม 8 คน',await q.locator('#adds').isHidden());
  const q5=await page(360,640);await q5.click('#addbot');for(const i of [1,2,3])await q5.click(`[data-bot="${i}"]`);for(const i of [1,2,3])await p.click(`[data-bot="${i}"]`);
- const q4=await page(390,844);
+ const q4=await page(390,744);
+ const skin=async(z,m,b)=>{await z.click('#skin');await z.click(`#mats [data-v="${m}"]`);await z.click(`#backs [data-v="${b}"]`);await shot(z,'8-skins'+m);await z.click('#skins [data-close]');ok('สกิน '+m,await z.evaluate(()=>document.body.className)==='m'+m)};
+ await Promise.all([skin(p,1,1),skin(q,2,2),skin(q4,3,3)]);await q4.reload();ok('จำสกินหลังเปิดใหม่',await q4.evaluate(()=>document.body.className)==='m3');
  await Promise.all([play(p,'3-solo4'),play(q,'4-pass8'),play(q5,'5-solo5'),play(q4,'6-pass4')]);
  ok('ไม่มี error '+errs.join(),!errs.length);await b.close();process.exit(bad?1:0)})();

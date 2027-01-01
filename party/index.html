@@ -12,7 +12,22 @@
 html,body{height:100%}
 body{margin:0;color-scheme:light;color:var(--paper);font:500 16px/1.5 Mali,'Loma','Thonburi',sans-serif;-webkit-tap-highlight-color:transparent;
  background:var(--mat) repeating-linear-gradient(90deg,#0000 0 12px,#0002 12px 13px);overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,var(--mat) 0 10px,var(--mat2) 10px 20px)}
+body::before{content:"";position:fixed;inset:0;z-index:-1}
+/* สกินพื้นโต๊ะ: ใช้ทั้งพื้นจริงและรูปตัวอย่าง */
+.m0::before,.sw.m0{background:repeating-linear-gradient(0deg,#0b6468 0 10px,#0f777a 10px 20px)}
+.m1::before,.sw.m1{background:repeating-linear-gradient(0deg,#ffffff1c 0 22px,#0000 22px 44px),repeating-linear-gradient(90deg,#ffffff1c 0 22px,#0000 22px 44px),#23509c}
+.m2::before,.sw.m2{background:var(--grass) 0 0/120px 120px #2c7439}
+.m3::before,.sw.m3{background:var(--stars) 0 0/150px 150px,linear-gradient(#141a4a,#4a2f7d)}
+body.m1{--mat:#23509c}body.m2{--mat:#2c7439}body.m3{--mat:#141a4a}
+/* ลายพื้นหลังผู้เล่น ทับบนสีที่เลือก */
+.pt{background-color:var(--p)!important}
+.pt1{background-image:radial-gradient(#2b183624 30%,#0000 32%)!important;background-size:44px 44px!important}
+.pt2{background-image:repeating-linear-gradient(45deg,#2b18361c 0 20px,#0000 20px 40px)!important}
+.pt3{background-image:var(--heart)!important;background-size:56px 56px!important}
+.pick.pt1{background-size:14px 14px!important}.pick.pt3{background-size:18px 18px!important}.pick.pt2{background-image:repeating-linear-gradient(45deg,#2b183626 0 6px,#0000 6px 12px)!important}
+.skins{align-items:start;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.skins button{padding:5px;background:none;border:3px solid #0000;font-size:14px;line-height:1.4}.skins .on{border-color:var(--ink)}
+.sw{display:block;height:92px;border-radius:10px;margin-bottom:4px}
 [hidden]{display:none!important}
 main{max-width:640px;min-height:100%;margin:auto;padding:14px 16px 20px;display:flex;flex-direction:column;gap:14px}
 h1{font-size:44px;line-height:1.15;margin:0;text-align:center}
@@ -20,6 +35,7 @@ h2{font-size:26px;line-height:1.3;margin:0}
 p{margin:0}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:14px;padding:8px 16px;cursor:pointer;background:#fff2;font-weight:700}
+main .top button,main>.row button{background:#0005}.top button{flex:none}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .go{background:var(--hot);color:#fff;font-size:20px;min-height:56px;box-shadow:0 5px 0 #9c1750;width:100%}
 .go:active{transform:translateY(4px);box-shadow:0 1px 0 #9c1750}
@@ -36,7 +52,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .card .mk{position:absolute;left:5%;top:3.5%;width:18%}
 .card b{position:absolute;inset:auto 0 0;height:19%;display:grid;place-items:center;background:var(--paper);font-size:12cqw;line-height:1;white-space:nowrap}
 .back .in{background:var(--hot);display:grid;place-items:center}
-.back svg{width:74%}
+.back svg{width:74%}.back .full{width:100%;height:100%;position:absolute;inset:0}
 
 /* หน้าแรก */
 .fan{display:flex;justify-content:center;padding:8px 0 20px}
@@ -97,12 +113,12 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
   <p style="text-align:center">ลงหมวดให้ตรงกับคนส่วนใหญ่<br>ใครหมดมือก่อนชนะ</p>
   <button class="go" id="resume" hidden>เล่นเกมที่ค้างไว้ต่อ</button>
   <section class="sheet">
-    <p style="font-size:14px">แตะหน้าเพื่อเลือกสีของแต่ละคน</p><div id="seats"></div>
+    <p style="font-size:14px">แตะหน้าเพื่อเลือกสีและลาย</p><div id="seats"></div>
     <div class="row" id="adds" style="margin-top:6px"><button id="add">เพิ่มคน</button><button id="addbot">เพิ่มบอท</button></div>
     <div class="deal" id="deal"></div>
   </section>
   <button class="go" id="start">แจกการ์ด</button>
-  <div class="row"><button data-open="rules">กติกา</button><button data-open="cards">ดูการ์ด 30 ใบ</button></div>
+  <div class="row"><button data-open="rules">กติกา</button><button data-open="cards">ดูการ์ด</button><button id="skin">แต่งโต๊ะ</button></div>
 </main>
 
 <main id="game" hidden>
@@ -115,7 +131,8 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
 
 <div id="pass" hidden><div id="pface"></div><p class="to">ส่งเครื่องให้</p><h2 id="pname"></h2><p>คนอื่นห้ามแอบดูนะ</p><button class="go" id="pgo">ฉันเอง เปิดไพ่</button></div>
 
-<dialog id="colour"><div class="top"><button data-close>ย้อนกลับ</button><h2 id="chead"></h2></div><p>เลือกสีที่เพื่อนใช้อยู่ = สลับสีกัน</p><div id="cols"></div></dialog>
+<dialog id="colour"><div class="top"><button data-close>ย้อนกลับ</button><h2 id="chead"></h2></div><p>เลือกสีที่เพื่อนใช้อยู่ = สลับสีกัน</p><div id="cols"></div><h3>ลายพื้นหลัง</h3><div id="pats" class="skins"></div></dialog>
+<dialog id="skins"><div class="top"><button data-close>ย้อนกลับ</button><h2>แต่งโต๊ะ</h2></div><h3>พื้นโต๊ะ</h3><div id="mats" class="skins"></div><h3>หลังการ์ด</h3><div id="backs" class="skins"></div></dialog>
 <dialog id="rules">
   <div class="top"><button data-close>ย้อนกลับ</button><h2>กติกา</h2></div>
   <ol>
@@ -196,7 +213,22 @@ const ART=[
 const svg=(a,k)=>`<svg class="${k}" viewBox="0 0 100 100" aria-hidden="true" stroke="#2b1836" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${a}</svg>`;
 const MK=CATS.map(c=>svg(c[1],'mk'));
 const face=(i,t='div',s='')=>`<${t} class="card c${ART[i].c}" ${s} aria-label="${ART[i].n} หมวด${CATS[ART[i].c][0]}"><span class="in">${MK[ART[i].c]}${svg(ART[i].a,'art')}<b>${ART[i].n}</b></span></${t}>`;
-const BACK=`<div class="card back"><span class="in">${svg(`<g transform="translate(27 2) scale(.46)">${CATS[0][1].replace(/#e5317a/g,'#ffc2d6')}</g><g transform="translate(2 50) scale(.46)">${CATS[1][1].replace('#2468d8','#a9d2ff')}</g><g transform="translate(52 50) scale(.46)">${CATS[2][1].replace('#e07a00','#ffdb73')}</g>`,'')}</span></div>`;
+const SHAPES=svg(`<g transform="translate(27 2) scale(.46)">${CATS[0][1].replace(/#e5317a/g,'#ffc2d6')}</g><g transform="translate(2 50) scale(.46)">${CATS[1][1].replace('#2468d8','#a9d2ff')}</g><g transform="translate(52 50) scale(.46)">${CATS[2][1].replace('#e07a00','#ffdb73')}</g>`,'');
+const full=(bg,a)=>`<svg class="full" viewBox="0 0 100 144" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="#2b1836" stroke-width="2.5" stroke-linejoin="round">${re(-5,-5,110,154,0,bg,N)}${a}</svg>`;
+const bloom=(x,y,k,f)=>`<g transform="translate(${x} ${y}) scale(${k})">${ring(5,'M0 0C-22-16-14-44 0-44S22-16 0 0Z',f,0,0)}${dot(0,0,11,'#ffd23f')}</g>`;
+const gold=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="#5e0f1d" stroke-width="1.5">${ring(4,'M0-3C-13-9-10-18-5-20C-6-26-2-30 0-35C2-30 6-26 5-20C10-18 13-9 0-3Z','#f2c14e',0,0)}${ring(4,'M0-3C-5-8-4-13 0-18C4-13 5-8 0-3Z','#fff0b8',0,0,45)}${dot(0,0,5,'#fff0b8')}</g>`;
+/* หลังการ์ด: [ชื่อ, ภาพ] */
+const BACKS=[['ชมพู',SHAPES],
+ ['ลายดอก',full('#2f8f6b',bloom(50,72,.72,'#ff9fc6')+bloom(14,22,.5,'#fff')+bloom(86,22,.5,'#ff8a3d')+bloom(14,122,.5,'#ff8a3d')+bloom(86,122,.5,'#fff'))],
+ ['ลายจุด',full('#2468d8',Array.from({length:28},(_,i)=>dot(10+(i%4)*27+(i/4&1)*13,9+(i/4|0)*21,6.5,['#ffd23f','#fff','#ff8fb8'][i%3],N)).join(''))],
+ ['ลายไทย',full('#8e1b2d',gold(50,72,1)+[[0,0],[100,0],[0,144],[100,144],[0,72],[100,72],[50,0],[50,144]].map(p=>gold(p[0],p[1],.72)).join('')+re(5,5,90,134,5,'none','stroke="#f2c14e"'))]];
+const MATS=['เสื่อสาน','ปิกนิก','สนามหญ้า','กลางคืน'],PATS=['สีล้วน','จุด','ทาง','หัวใจ'];
+const back=k=>`<div class="card back"><span class="in">${BACKS[k][1]}</span></div>`;
+const uri=(w,a)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${w}">${a}</svg>`)}")`;
+{const st=document.documentElement.style;
+ st.setProperty('--heart',uri(56,pa('M28 40C10 28 16 14 28 23C40 14 46 28 28 40Z','#2b1836','opacity=".15"')));
+ st.setProperty('--grass',uri(120,[[12,30],[70,18],[98,62],[40,78],[84,106],[20,112]].map(([x,y])=>pa(`M${x} ${y}q-1-8-6-11M${x} ${y}v-13M${x} ${y}q1-8 6-11`,'none','stroke="#4a9a50" stroke-width="2.5" stroke-linecap="round"')).join('')+[[46,42],[104,26],[60,110]].map(([x,y])=>ring(5,'M0 0C-4-3-3-7 0-7S4-3 0 0Z','#6fb56f',x,y)+dot(x,y,2,'#b9c95a')).join('')));
+ st.setProperty('--stars',uri(150,[[20,24,1.6],[64,12,1],[120,34,2],[92,70,1.2],[36,84,1.3],[138,98,1],[70,120,1.8],[14,134,1]].map(([x,y,k])=>dot(x,y,k,'#fff6c9')).join('')+pa('M108 118l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z','#ffe27a')));}
 const HUE=['#ff6b5e','#4fa3ff','#ffe14d','#5fcf6b','#b58cff','#ffa033','#ff9fd0','#ffffff'],HN=['แดง','ฟ้า','เหลือง','เขียว','ม่วง','ส้ม','ชมพู','ขาว'];
 const av=(i,bot)=>`<svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke="#2b1836" stroke-width="5" stroke-linecap="round">${bot?pa('M50 18V6')+dot(50,7,5,HUE[i])+re(12,18,76,70,20,HUE[i])+re(26,38,48,20,10,'#fff')+dot(39,48,4,'#2b1836',N)+dot(61,48,4,'#2b1836',N)+pa('M38 72H62'):dot(50,52,40,HUE[i])+pa(['M14 38C30 10 70 10 86 38C60 30 40 30 14 38Z','M12 46C10 4 90 4 88 46C70 40 64 28 56 24C40 40 26 42 12 46Z'][i%2],'#4a2b3a')+dot(36,54,4.5,'#2b1836',N)+dot(64,54,4.5,'#2b1836',N)+pa('M36 68Q50 82 64 68')}</svg>`;
 
@@ -225,6 +257,13 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const BOT=['น้องส้ม','น้องมิ้นต์','น้องชมพู','น้องฟ้า','น้องเลมอน','น้องม่วง','น้องมะนาว','น้องพีช'];
 let seats=load('samecat_seats',[1,2,3,4].map(i=>({n:'ผู้เล่น '+i,bot:false}))),deal=load('samecat_deal',0);
+let skin={mat:0,back:0,...load('samecat_skin',{})};
+function dress(){document.body.className='m'+skin.mat;save('samecat_skin',skin);
+  $('mats').innerHTML=MATS.map((n,i)=>`<button data-k="mat" data-v="${i}" class="${skin.mat===i?'on':''}" aria-pressed="${skin.mat===i}"><span class="sw m${i}"></span>${n}</button>`).join('');
+  $('backs').innerHTML=BACKS.map((b,i)=>`<button data-k="back" data-v="${i}" class="${skin.back===i?'on':''}" aria-pressed="${skin.back===i}">${back(i)}${b[0]}</button>`).join('')}
+$('skin').onclick=()=>$('skins').showModal();
+$('mats').onclick=$('backs').onclick=e=>{const b=e.target.closest('button');if(b){skin[b.dataset.k]=+b.dataset.v;dress()}};
+dress();
 const freeCol=a=>HUE.findIndex((_,c)=>!a.some(s=>s.col===c));
 const colour=a=>{a.forEach(s=>{if(s.col==null)s.col=freeCol(a)});return a}; /* เซฟเก่ายังไม่มีสี */
 colour(seats);
@@ -232,7 +271,7 @@ const ndeal=()=>deal||autoDeal(seats.length);
 function home(){
   $('home').hidden=false;$('game').hidden=$('pass').hidden=true;
   $('resume').hidden=!load('samecat_game',null);
-  $('seats').innerHTML=seats.map((s,i)=>`<div class="seat" style="--p:${HUE[s.col]}"><button class="pick" data-col="${i}" aria-label="เลือกสีของ ${esc(s.n)} ตอนนี้สี${HN[s.col]}">${av(s.col,s.bot)}</button><input id="name${i}" data-i="${i}" maxlength="14" value="${esc(s.n)}" aria-label="ชื่อผู้เล่น ${i+1}"><button data-bot="${i}" class="${s.bot?'':'on'}">${s.bot?'บอท':'คนเล่น'}</button><button data-del="${i}" aria-label="เอา ${esc(s.n)} ออก" ${seats.length<4?'disabled style="opacity:.3"':''}>✕</button></div>`).join('');
+  $('seats').innerHTML=seats.map((s,i)=>`<div class="seat" style="--p:${HUE[s.col]}"><button class="pick pt pt${s.pat|0}" data-col="${i}" aria-label="เลือกสีของ ${esc(s.n)} ตอนนี้สี${HN[s.col]}">${av(s.col,s.bot)}</button><input id="name${i}" data-i="${i}" maxlength="14" value="${esc(s.n)}" aria-label="ชื่อผู้เล่น ${i+1}"><button data-bot="${i}" class="${s.bot?'':'on'}">${s.bot?'บอท':'คนเล่น'}</button><button data-del="${i}" aria-label="เอา ${esc(s.n)} ออก" ${seats.length<4?'disabled style="opacity:.3"':''}>✕</button></div>`).join('');
   $('adds').hidden=seats.length>7;
   $('deal').innerHTML='<span>แจกคนละ</span>'+[3,4,5].map(n=>`<button data-n="${n}" class="${n===ndeal()?'on':''}">${n} ใบ</button>`).join('');
   const any=seats.some(s=>!s.bot);$('start').disabled=!any;$('start').textContent=any?'แจกการ์ด':'ต้องมีคนเล่นอย่างน้อย 1 คน';
@@ -248,10 +287,13 @@ $('add').onclick=()=>{seats.push({n:freeName(BOT.map((_,i)=>'ผู้เล่�
 $('addbot').onclick=()=>{seats.push({n:freeName(BOT),bot:true,col:freeCol(seats)});deal=0;home()};
 $('seats').addEventListener('focusin',e=>{if(e.target.select)e.target.select()});
 let colFor=0;
-function openCol(i){colFor=i;$('chead').textContent='สีของ '+(seats[i].n||'ผู้เล่น '+(i+1));
-  $('cols').innerHTML=HUE.map((h,c)=>{const o=seats.find(s=>s.col===c);return `<button data-c="${c}" style="background:${h}" class="${seats[i].col===c?'on':''}"><b>${HN[c]}</b>${o?`<small>${esc(o.n)}</small>`:''}</button>`}).join('');$('colour').showModal()}
+function openCol(i){colFor=i;$('chead').textContent=(seats[i].n||'ผู้เล่น '+(i+1));
+  $('cols').innerHTML=HUE.map((h,c)=>{const o=seats.find(s=>s.col===c);return `<button data-c="${c}" style="background:${h}" class="${seats[i].col===c?'on':''}"><b>${HN[c]}</b>${o?`<small>${esc(o.n)}</small>`:''}</button>`}).join('');
+  $('pats').innerHTML=PATS.map((n,k)=>`<button data-v="${k}" class="${(seats[i].pat|0)===k?'on':''}" style="--p:${HUE[seats[i].col]}"><span class="sw pt pt${k}"></span>${n}</button>`).join('');
+  if(!$('colour').open)$('colour').showModal()}
+$('pats').onclick=e=>{const b=e.target.closest('button');if(b){seats[colFor].pat=+b.dataset.v;home();openCol(colFor)}};
 $('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=+b.dataset.c,o=seats.find(s=>s.col===c);
-  if(o)o.col=seats[colFor].col;seats[colFor].col=c;$('colour').close();home()};
+  if(o)o.col=seats[colFor].col;seats[colFor].col=c;home();openCol(colFor)};
 $('deal').onclick=e=>{if(e.target.dataset.n){deal=+e.target.dataset.n;home()}};
 $('fan').innerHTML=[2,13,20].map(i=>face(i)).join('');
 $('all').innerHTML=CATS.map((c,k)=>`<h3>${c[0]} 10 ใบ</h3><div class="all">${ART.map((a,i)=>a.c===k?face(i):'').join('')}</div>`).join('');
@@ -266,16 +308,16 @@ const msg=(a,b='')=>{$('msg').classList.remove('mine');$('msg').innerHTML=`<h2>$
 const names=a=>a.map(i=>esc(S.p[i].n)).join(' · ');
 $('start').onclick=()=>{
   const d=shuffle(ART.map((_,i)=>i)),k=ndeal();
-  S={r:1,last:-1,p:seats.map((s,i)=>({n:s.n.trim()||'ผู้เล่น '+(i+1),bot:s.bot,col:s.col,h:d.splice(0,k)}))};begin()};
+  S={r:1,last:-1,p:seats.map((s,i)=>({n:s.n.trim()||'ผู้เล่น '+(i+1),bot:s.bot,col:s.col,pat:s.pat|0,h:d.splice(0,k)}))};begin()};
 $('resume').onclick=()=>{S=load('samecat_game',null);if(S){colour(S.p);begin()}};
 $('quit').onclick=()=>{run++;home()};
 function begin(){$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);round()}
 function table(res){
   const n=S.p.length,cols=n===4?2:n<4||n>6?Math.min(n,4):3,el=$('slots');
-  el.style.setProperty('--n',cols);el.style.setProperty('--w',n===4?`min(${innerHeight<700?84:118}px,40vw)`:n>6?'110px':innerHeight<700&&n>4?'78px':'128px');
+  el.style.setProperty('--n',cols);el.style.setProperty('--w',n===4?`min(${innerHeight<700?84:innerHeight<800?94:118}px,40vw)`:n>6?'110px':innerHeight<700&&n>4?'78px':'128px');
   el.classList.toggle('many',n>3);
   el.innerHTML=S.p.map((p,i)=>{const on=plays[i]!=null,left=p.h.length-(on&&!res?.done?1:0);
-    return `<div class="slot ${res&&res.type==='major'?(res.odd.includes(i)?'bad':'good'):''}" data-s="${i}" style="--p:${HUE[p.col]}"><div class="who">${av(p.col,p.bot)}<span>${esc(p.n)}</span><em class="${left<2?'low':''}" aria-label="เหลือ ${left} ใบ">${left}</em></div><div class="hole">${on&&!res?.done?(res?face(plays[i]):BACK):''}</div></div>`}).join('');
+    return `<div class="slot ${res&&res.type==='major'?(res.odd.includes(i)?'bad':'good'):''}" data-s="${i}" style="--p:${HUE[p.col]}"><div class="who">${av(p.col,p.bot)}<span>${esc(p.n)}</span><em class="${left<2?'low':''}" aria-label="เหลือ ${left} ใบ">${left}</em></div><div class="hole">${on&&!res?.done?(res?face(plays[i]):back(skin.back)):''}</div></div>`}).join('');
   $('round').textContent='ตาที่ '+S.r;
 }
 function hand(i){
@@ -293,7 +335,7 @@ function next(){
   turn=S.p.findIndex((p,i)=>!p.bot&&plays[i]==null);
   if(turn<0)return reveal();
   table();hand(null);button('เลือกการ์ด 1 ใบ');
-  if(humans()>1){msg('ส่งต่อ');$('pass').style.background=HUE[S.p[turn].col];$('pface').innerHTML=av(S.p[turn].col,false);$('pname').textContent=S.p[turn].n;$('pass').hidden=false;$('pgo').focus()}
+  if(humans()>1){msg('ส่งต่อ');$('pass').className='pt pt'+(S.p[turn].pat|0);$('pass').style.setProperty('--p',HUE[S.p[turn].col]);$('pface').innerHTML=av(S.p[turn].col,false);$('pname').textContent=S.p[turn].n;$('pass').hidden=false;$('pgo').focus()}
   else choose();
 }
 $('pgo').onclick=()=>{$('pass').hidden=true;choose()};
