@@ -502,9 +502,12 @@ function next(){
 }
 $('pgo').onclick=()=>{$('pass').hidden=true;choose()};
 function choose(){msg(humans()>1?esc(S.p[turn].n):'ลงให้เหมือนเพื่อน',`<span class="use" aria-label="หมวดในเกมนี้ ${S.cats.map(k=>CATS[k][0]).join(' ')}">${S.cats.map(k=>`<span class="c${k}"><i class="in">${MK[k]}</i></span>`).join('')}</span>`);if(humans()>1){$('msg').classList.add('mine');$('msg').style.setProperty('--p',HUE[S.p[turn].col])}hand(turn)}
+let selAt=0;
 $('hand').onclick=e=>{const b=e.target.closest('button');if(!b||phase!=='pick'||turn<0)return;
-  sel=+b.dataset.c;sfx('pop');for(const x of $('hand').children){x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b)}
-  button('ลง'+ART[sel].n,()=>{sfx('slap');plays[turn]=sel;next()})};
+  /* แตะใบเดิมซ้ำ = ลงเลย · เว้น 0.3 วิ กันนิ้วเบิ้ล */
+  const c=+b.dataset.c,put=()=>{sfx('slap');plays[turn]=sel;next()};if(c===sel){if(performance.now()-selAt>300)put();return}
+  sel=c;selAt=performance.now();sfx('pop');for(const x of $('hand').children){x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b)}
+  button('ลง'+ART[sel].n+(S.r<2?' · แตะการ์ดซ้ำก็ได้':''),put)};
 async function reveal(){
   const me=++run;phase='show';table();hand(humans()===1?S.p.findIndex(p=>!p.bot):null);
   const go=async()=>{

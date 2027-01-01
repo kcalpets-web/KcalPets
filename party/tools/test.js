@@ -48,6 +48,8 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
   ok((tag||plan)+' ปุ่มแจกไม่ตกจอ',await z.evaluate(()=>document.getElementById('start').getBoundingClientRect().bottom<=innerHeight));
   const t=await z.evaluate(()=>JSON.parse(localStorage.samecat_seats));
   ok((tag||'')+' ครบ '+plan+' สีไม่ซ้ำ',t.map(x=>x.bot?'B':'P').join('')===plan&&new Set(t.map(x=>x.col)).size===t.length);return t};
+ {const z=await page(390,844);await z.click('#enter');await z.click('[data-total="3"]');for(let i=0;i<3;i++){await z.click('[data-kind="0"]');await z.click('#mok')}await z.click('#start');await z.click('#pgo');const c=z.locator('#hand button').first(),pass=()=>z.evaluate(()=>!document.getElementById('pass').hidden);
+  await c.evaluate(e=>{e.click();e.click()});ok('นิ้วเบิ้ลไม่ลงการ์ด',!await pass());await fit(z,'ปุ่มลง');await shot(z,'10-tap');await z.waitForTimeout(350);await c.click({position:{x:12,y:40}});ok('แตะซ้ำลงการ์ด',await pass())}
  const q=await page(360,640),q5=await page(360,640),q4=await page(390,744);
  const [,t8]=await Promise.all([pick(p,'PBBB'),pick(q,'PPPBPBBP','7-small'),pick(q5,'BPBBB'),pick(q4,'PPPP','8-phone')]);
  // แก้จากหน้ารวมพล: สลับสี · ถอยทีละขั้น · เอาออก · เพิ่ม
