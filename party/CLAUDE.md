@@ -25,3 +25,6 @@
 
 ## ก่อนขึ้นเว็บ (main)
 - ต้องเพิ่ม `/party` ในรายการข้ามของ `sw.js` ที่ราก ไม่งั้น service worker ของ Luthonia จะเก็บหน้านี้ทับหน้าออฟไลน์ของ Luthonia
+
+## การ์ดพิมพ์
+- `party/print/cards-a4.pdf` (A4 · 63×88 มม. · 30 ใบ + การ์ดกติกา 6 ใบ · หน้า/หลังสลับ) สร้างใหม่: `NODE_PATH=$(npm root -g) node party/tools/print.js party/print/cards-a4.pdf`
