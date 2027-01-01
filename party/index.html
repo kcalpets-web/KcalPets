@@ -62,8 +62,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .fan .card:nth-child(1){transform:rotate(-11deg) translateY(10px)}
 .fan .card:nth-child(2){z-index:1}
 .fan .card:nth-child(3){transform:rotate(11deg) translateY(10px)}
-.deal{display:flex;align-items:center;gap:8px;margin-top:8px}.deal span{flex:1}.deal button{min-width:48px}
-.deal .on{background:var(--ink);color:#fff}
 .face{width:100%;display:block}
 
 .snd{width:44px;padding:8px;background:#0005}.snd svg{display:block;width:100%}.rt{display:flex;gap:6px;flex:none}
@@ -86,7 +84,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #line{display:grid;gap:10px;grid-template-columns:repeat(var(--n),minmax(0,1fr));flex:1;align-content:center}
 .man{position:relative;padding:6px 4px 30px;border:3px solid var(--paper);border-radius:18px;height:var(--h);overflow:hidden;color:var(--ink)}.man::before{height:auto;width:84%;top:42%}
 .man .fig{position:relative}.man b{position:absolute;inset:auto 0 0;background:var(--paper);font-size:14px;line-height:28px;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.deal{margin:0}#deal .on{background:var(--paper)!important;color:var(--ink)}.man b{padding:0 1px;font-size:13px}
+.man b{padding:0 1px;font-size:13px}
 @media(max-height:700px){#setup{gap:8px}#sbody{gap:7px}#nm{height:44px}}
 
 /* โต๊ะ */
@@ -167,7 +165,7 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
   <ol>
     <li>มี 9 หมวด หมวดละ 10 ใบ: ดอกไม้ ของเล่น ของใช้ กีฬา สัตว์ เรขาคณิต ตัวเลข อวกาศ ขนมปัง</li>
     <li>ใช้หมวดมากกว่าจำนวนคน 2 หมวด เช่น 4 คน 6 หมวด (มากสุด 9) สับรวมเป็นกองเดียว</li>
-    <li>แจกคนละ 5 ใบ (8 คนแจก 4 ใบ) ที่เหลือเป็นกองกลาง</li>
+    <li>แจกคนละ 5 ใบ ที่เหลือเป็นกองกลาง</li>
     <li>ทุกคนเลือกการ์ด 1 ใบ แล้วหงายพร้อมกัน</li>
     <li><b>หมวดไม่ซ้ำใคร ได้ทิ้ง</b> ลงกองทิ้ง</li>
     <li><b>หมวดซ้ำกัน โดนจั่ว</b> เก็บใบที่ลงคืนมือ แล้วจั่วจากกองกลางคนละ 1 ใบ</li>
@@ -361,14 +359,14 @@ function settle(G,plays){
 }
 /* บอทสุ่มจากไพ่ตัวเองล้วนๆ จะได้เดาไม่ออก */
 const botPick=hand=>hand[Math.random()*hand.length|0];
-/* หมวดต้องมากกว่าจำนวนคน ไม่งั้นซ้ำกันจนเกมไม่จบ → คน+2 · หมวดยิ่งไม่พอยิ่งแจกน้อย · เหลือกองกลางอย่างน้อย 4 */
-const autoCats=(n,pool=CATS.length)=>Math.max(3,Math.min(n+2,pool)),autoDeal=(n,K=autoCats(n))=>[5,4,3].find(k=>k<=(K-n>1?5:K-n>0?4:3)&&n*k<=K*10-4)??3;
+/* หมวดต้องมากกว่าจำนวนคน ไม่งั้นซ้ำกันจนเกมไม่จบ → คน+2 · แจก 5 ใบเสมอ · minCats = หมวดที่ต้องเปิดอย่างน้อยให้แจกครบแล้วยังเหลือกองกลาง */
+const autoCats=(n,pool=CATS.length)=>Math.max(3,Math.min(n+2,pool)),DEAL=5,minCats=n=>Math.max(3,Math.ceil((n*DEAL+4)/10));
 
 /* ========== หน้าแรก ========== */
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const BOT=['บอทปุ๊ก','บอทน็อต','บอทชิป','บอทบีบี','บอทติ๊ด','บอทถ่าน','บอทจอ','บอทจูน'];
-let seats=load('samecat_seats',null),deal=load('samecat_deal',0);
+let seats=load('samecat_seats',null);
 let skin={mat:0,back:0,...load('samecat_skin',{})};
 function dress(){document.body.className='m'+skin.mat;save('samecat_skin',skin);
   $('mats').innerHTML=MATS.map((n,i)=>`<button data-k="mat" data-v="${i}" class="${skin.mat===i?'on':''}" aria-pressed="${skin.mat===i}"><span class="sw m${i}"></span>${n}</button>`).join('');
@@ -381,15 +379,15 @@ const freeCol=a=>HUE.findIndex((_,c)=>!a.some(s=>s.col===c));
 const colour=a=>{a.forEach(s=>{if(s.col==null)s.col=freeCol(a)});return a};
 if(seats)colour(seats);
 const off=load('samecat_off',[]);let pool=CATS.map((_,k)=>k).filter(k=>!off.includes(k));if(pool.length<3)pool=CATS.map((_,k)=>k);
-const ncat=()=>autoCats(seats.length,pool.length),fits=k=>k*seats.length<=ncat()*10-4,ndeal=()=>deal&&fits(deal)?deal:autoDeal(seats.length,ncat());
+const ncat=()=>autoCats(seats.length,pool.length);
 function cats(warn){$('cats').innerHTML=CATS.map((c,k)=>`<button data-cat="${k}" class="c${k}" aria-pressed="${pool.includes(k)}"><i class="in">${MK[k]}</i><span>${c[0]}</span></button>`).join('');
-  const n=ncat();$('cattip').textContent=warn?'ต้องเปิดไว้อย่างน้อย 3 หมวด':seats.length+' คน '+(n<pool.length?`สุ่มใช้ ${n} หมวดจากที่เปิดไว้ เปลี่ยนทุกเกม`:`ใช้ทั้ง ${n} หมวดที่เปิดไว้`)+(n<Math.min(seats.length+2,CATS.length)?` · เกมจะยาว เปิดเพิ่มเป็น ${Math.min(seats.length+2,CATS.length)} หมวดจะดีกว่า`:'')}
-$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.cat,on=pool.includes(k);if(on&&pool.length<=3)return cats(1);pool=(on?pool.filter(x=>x!==k):[...pool,k]).sort();setup('line');cats()};
+  const n=ncat();$('cattip').textContent=warn?`${seats.length} คน ต้องเปิดไว้อย่างน้อย ${minCats(seats.length)} หมวด`:seats.length+' คน '+(n<pool.length?`สุ่มใช้ ${n} หมวดจากที่เปิดไว้ เปลี่ยนทุกเกม`:`ใช้ทั้ง ${n} หมวดที่เปิดไว้`)+(n<Math.min(seats.length+2,CATS.length)?` · เกมจะยาว เปิดเพิ่มเป็น ${Math.min(seats.length+2,CATS.length)} หมวดจะดีกว่า`:'')}
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.cat,on=pool.includes(k);if(on&&pool.length<=minCats(seats.length))return cats(1);pool=(on?pool.filter(x=>x!==k):[...pool,k]).sort();setup('line');cats()};
 function home(){$('home').hidden=false;$('setup').hidden=$('game').hidden=$('pass').hidden=true;$('resume').hidden=!load('samecat_game',null)}
 
 /* ขั้นตอน: กี่คน → ทีละคน (ผู้เล่น/บอท → ชื่อ สี) → รวมพล */
 let F=null; /* {total,list,at:'count'|'kind'|'make'|'line', q:คนที่กำลังเลือก, edit:ลำดับที่แก้จากหน้ารวมพล} */
-const keep=()=>{save('samecat_seats',seats);save('samecat_deal',deal);save('samecat_off',CATS.map((_,k)=>k).filter(k=>!pool.includes(k)))};
+const keep=()=>{save('samecat_seats',seats);save('samecat_off',CATS.map((_,k)=>k).filter(k=>!pool.includes(k)))};
 const freeName=a=>BOT.find(b=>!a.some(s=>s.n===b));
 function setup(at){F.at=at;$('home').hidden=$('game').hidden=true;$('setup').hidden=false;scrollTo(0,0);
   $('sredo').style.visibility=at==='line'||F.edit!=null&&seats.length>3?'visible':'hidden';$('sredo').textContent=at==='line'?'เลือกใหม่':'เอาออก';
@@ -399,8 +397,8 @@ function setup(at){F.at=at;$('home').hidden=$('game').hidden=true;$('setup').hid
     B(`<button class="kind" data-kind="0"><span>${fig({col:c})}${fig({col:(c+3)%8})}</span><b>ผู้เล่น</b></button><button class="kind" data-kind="1" ${last?'disabled':''}><span>${fig({bot:true,col:c})}</span><b>${last?'ต้องมีคนเล่นอย่างน้อย 1 คน':'บอท'}</b></button>`)}
   if(at==='make'){T(F.q.bot?'บอท':'ผู้เล่นคนที่ '+no);
     B(`<div class="stage" id="stage"><div id="sfig"></div></div><input id="nm" maxlength="14" value="${esc(F.q.n)}" placeholder="ตั้งชื่อ" aria-label="ชื่อ" autocomplete="off"><div class="hues" id="hues"></div><button class="go" id="mok">${F.edit!=null?'เสร็จแล้ว':F.add||F.list.length+1===F.total?'พร้อมแล้ว':'ต่อไป'}</button>`);paint()}
-  if(at==='line'){F.edit=null;F.add=false;F.q=null;const n=seats.length,any=seats.some(s=>!s.bot);T('รวมพล');
-    B(`<div id="line" style="--n:${n<5?2:n<7?3:4};--h:${n<8?`max(96px,min(${n<5?210:n<7?180:150}px,(100vh - 400px)/2))`:'min(150px,24vh)'}">${seats.map((s,i)=>`<button class="man pt" data-man="${i}" style="--p:${HUE[s.col]}" aria-label="แก้ ${esc(s.n)}">${fig(s)}<b>${esc(s.n)}</b></button>`).join('')}</div><p class="tip">แตะตัวละครเพื่อแก้</p>${n<8?'<button id="more" class="alt">เพิ่มผู้เล่น</button>':''}<button class="alt" id="pickcat"><span>หมวดการ์ด</span><span class="use">${pool.map(k=>`<span class="c${k}"><i class="in">${MK[k]}</i></span>`).join('')}</span></button><div class="deal" id="deal"><span>แจกคนละ</span>${[3,4,5].map(k=>`<button data-n="${k}" ${fits(k)?'':'disabled style="opacity:.35"'} class="alt ${k===ndeal()?'on':''}" aria-pressed="${k===ndeal()}">${k} ใบ</button>`).join('')}</div><button class="go" id="start" ${any?'':'disabled'}>${any?'แจกการ์ด':'ต้องมีคนเล่นอย่างน้อย 1 คน'}</button>`);keep()}
+  if(at==='line'){for(let k=0;pool.length<minCats(seats.length);k++)if(!pool.includes(k))pool=[...pool,k].sort();F.edit=null;F.add=false;F.q=null;const n=seats.length,any=seats.some(s=>!s.bot);T('รวมพล');
+    B(`<div id="line" style="--n:${n<5?2:n<7?3:4};--h:${n<8?`max(96px,min(${n<5?210:n<7?180:150}px,(100vh - 400px)/2))`:'min(150px,24vh)'}">${seats.map((s,i)=>`<button class="man pt" data-man="${i}" style="--p:${HUE[s.col]}" aria-label="แก้ ${esc(s.n)}">${fig(s)}<b>${esc(s.n)}</b></button>`).join('')}</div><p class="tip">แตะตัวละครเพื่อแก้</p>${n<8?'<button id="more" class="alt">เพิ่มผู้เล่น</button>':''}<button class="alt" id="pickcat"><span>หมวดการ์ด</span><span class="use">${pool.map(k=>`<span class="c${k}"><i class="in">${MK[k]}</i></span>`).join('')}</span></button><button class="go" id="start" ${any?'':'disabled'}>${any?'แจกการ์ด':'ต้องมีคนเล่นอย่างน้อย 1 คน'}</button>`);keep()}
 }
 /* วาดเฉพาะส่วนที่เปลี่ยน ช่องชื่อไม่กระพริบ */
 function paint(hop){const q=F.q,ed=F.edit!=null,oth=ed?seats.filter((_,i)=>i!==F.edit):F.list;
@@ -411,7 +409,7 @@ const blank=(a,bot)=>bot?{n:freeName(a),bot:true,col:freeCol(a)}:{n:'',bot:false
 function put(q){ /* เก็บคนที่เลือกเสร็จ แล้วไปคนถัดไป */
   q.n=q.n.trim()||'ผู้เล่น '+((F.edit??F.list.length)+1);
   if(F.edit!=null){seats[F.edit]=q;return setup('line')}
-  F.list.push(q);if(F.add||F.list.length===F.total){seats=F.list;deal=0;F.list=[];return setup('line')}setup('kind')}
+  F.list.push(q);if(F.add||F.list.length===F.total){seats=F.list;F.list=[];return setup('line')}setup('kind')}
 /* ตอนแก้: เลือกของที่เพื่อนใช้อยู่ = สลับกัน */
 const swap=v=>{const o=F.edit!=null&&seats.find((s,i)=>i!==F.edit&&s.col===v);if(o){o.col=F.q.col;seats[F.edit].col=v}F.q.col=v;if(o)keep();sfx('pop');paint(1)};
 $('sbody').oninput=e=>{if(e.target.id==='nm')F.q.n=e.target.value};
@@ -423,14 +421,13 @@ $('sbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
   else if(d.man){F.edit=+d.man;F.q={...seats[F.edit]};setup('make')}
   else if(b.id==='more'){F.add=true;F.list=[...seats];setup('kind')}
   else if(b.id==='pickcat'){cats();$('catbox').showModal()}
-  else if(d.n){deal=+d.n;setup('line')}
   else if(b.id==='start')start()};
 $('sback').onclick=()=>{const A=F.at;
   if(A==='count'||A==='line')return home();
   if(A==='make'&&F.edit!=null||A==='kind'&&F.add){F.list=[];return setup('line')}
   if(A==='make')return setup('kind');
   const q=F.list.pop();if(!q)return setup('count');if(q.bot)return setup('kind');F.q=q;setup('make')};
-$('sredo').onclick=()=>{if(F.at==='line'){F={list:[]};return setup('count')}seats.splice(F.edit,1);deal=0;setup('line')};
+$('sredo').onclick=()=>{if(F.at==='line'){F={list:[]};return setup('count')}seats.splice(F.edit,1);setup('line')};
 $('enter').onclick=()=>{F={list:[]};setup(seats?'line':'count')};
 $('logo').innerHTML=back(0);
 $('fan').innerHTML=[2,13,20].map(i=>face(i)).join('');
@@ -472,7 +469,7 @@ const humans=()=>S.p.filter(p=>!p.bot).length;
 const msg=(a,b='')=>{$('msg').classList.remove('mine');$('msg').innerHTML=`<h2>${a}</h2><p>${b}</p>`};
 const names=a=>a.map(i=>`<span class="nb">${esc(S.p[i].n)}</span>`).join(' · ');
 function start(){
-  const cats=shuffle([...pool]).slice(0,ncat()).sort(),d=shuffle(ART.map((_,i)=>i).filter(i=>cats.includes(ART[i].c))),k=ndeal();
+  const cats=shuffle([...pool]).slice(0,ncat()).sort(),d=shuffle(ART.map((_,i)=>i).filter(i=>cats.includes(ART[i].c))),k=DEAL;
   S={r:1,cats,p:seats.map((s,i)=>({n:s.n.trim()||'ผู้เล่น '+(i+1),bot:s.bot,col:s.col,h:d.splice(0,k)})),deck:d,disc:[]};begin()}
 $('resume').onclick=()=>{S=load('samecat_game',null);if(S){colour(S.p);S.cats??=[0,1,2];if(!S.deck){S.deck=shuffle(ART.map((_,i)=>i).filter(c=>ART[c].c<3&&!S.p.some(p=>p.h.includes(c))));S.disc=[]}begin()}};
 $('quit').onclick=()=>{run++;home()};
@@ -563,7 +560,7 @@ function finish(out){
 addEventListener('resize',()=>{if(!$('game').hidden&&phase==='pick'){const k=sel;table();if($('pass').hidden){hand(turn);if(k!=null)document.querySelector(`#hand [data-c="${k}"]`)?.click()}}});
 home();
 try{if(location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
-window.__party={played,SFX,get audio(){return AC&&AC.state},set speed(v){speed=v},resolve,settle,autoCats,botPick,ART,autoDeal,shuffle,get S(){return S}};
+window.__party={played,SFX,get audio(){return AC&&AC.state},set speed(v){speed=v},resolve,settle,autoCats,botPick,ART,DEAL,shuffle,get S(){return S}};
 }
 </script>
 </body>

@@ -7,19 +7,19 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
  const page=async(w,h)=>{const c=await b.newContext({viewport:{width:w,height:h}});const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.evaluate(()=>document.fonts.ready);return p};
  const p=await page(390,844);
  const r=await p.evaluate(()=>{
-  const {resolve,botPick,ART,autoDeal,shuffle,autoCats}=__party,o={n:[0,1,2,3,4,5,6,7,8].map(c=>ART.filter(a=>a.c===c).length)};
+  const {resolve,botPick,ART,DEAL,shuffle,autoCats}=__party,o={n:[0,1,2,3,4,5,6,7,8].map(c=>ART.filter(a=>a.c===c).length)};
   const t=a=>{const x=resolve(a);return x.win.join('')+'|'+x.odd.join('')};
   o.c=[['3-1',[0,1,2,10],'1|012'],['ทุกคนเหมือน',[0,1,2,3],'|0123'],['2-2',[0,1,10,11],'|0123'],['2-1-1',[0,1,10,20],'12|01'],['3คน 1-1-1',[0,10,20],'012|'],['3คน 2-1',[0,1,20],'2|01'],['5คน 3-2',[0,1,2,10,11],'|01234'],['5คน 2-2-1',[0,1,10,11,20],'2|0123'],['6คน 2-2-2',[0,1,10,11,20,21],'|012345']].map(([n,a,w])=>[n,t(a),w]);
   // กองกลางหมด → สับกองทิ้ง · หมดทั้งสองกอง → ไม่จั่ว ไม่พัง
   const G={p:[{h:[0]},{h:[1,2]},{h:[10]}],deck:[],disc:[]},g=settle(G,[0,1,10]);o.re=g.filter(x=>x===10).length===1&&g[2]===null&&!G.p[2].h.length&&!G.deck.length&&!G.disc.length;
   const E={p:[{h:[0,11]},{h:[1]},{h:[2]}],deck:[],disc:[]};o.dry=settle(E,[0,1,2]).every(x=>x===null)&&E.p[0].h.length===2&&E.p[1].h.length===1;
-  o.c.push(['5คน 5 หมวดไม่ซ้ำ',t([0,10,20,30,40]),'01234|'],['5คน 2-1-1-1',t([30,31,0,10,40]),'014|01']);o.uniq=new Set(ART.map(a=>a.n)).size===90;o.plan=[3,4,5,6,7,8].map(n=>autoCats(n)+'x'+autoDeal(n)).join();
-  o.sim={};o.keep=true;for(let n=3;n<=8;n++){const L=[];let solo=0,win=0;for(let g=0;g<1500;g++){const N=autoCats(n)*10,d=shuffle([...Array(N).keys()]),G={disc:[],p:Array.from({length:n},()=>({h:d.splice(0,autoDeal(n))})),deck:d};let k=0;
+  o.c.push(['5คน 5 หมวดไม่ซ้ำ',t([0,10,20,30,40]),'01234|'],['5คน 2-1-1-1',t([30,31,0,10,40]),'014|01']);o.uniq=new Set(ART.map(a=>a.n)).size===90;o.plan=[3,4,5,6,7,8].map(n=>autoCats(n)+'x'+DEAL).join();
+  o.sim={};o.keep=true;for(let n=3;n<=8;n++){const L=[];let solo=0,win=0;for(let g=0;g<1500;g++){const N=autoCats(n)*10,d=shuffle([...Array(N).keys()]),G={disc:[],p:Array.from({length:n},()=>({h:d.splice(0,DEAL)})),deck:d};let k=0;
    while(k<2000){k++;settle(G,G.p.map(p=>botPick(p.h)));if(new Set([...G.deck,...G.disc,...G.p.flatMap(p=>p.h)]).size!==N||G.deck.length+G.disc.length+G.p.reduce((a,p)=>a+p.h.length,0)!==N)o.keep=false;if(G.p.some(p=>!p.h.length))break}
    L.push(k);const w=G.p.filter(p=>!p.h.length).length;win+=w;solo+=w===1}
    L.sort((a,b)=>a-b);o.sim[n]={med:L[750],p95:L[1425],max:L[1499],solo:Math.round(solo/15)+'%',win:+(win/1500).toFixed(1)}}
   return o});
- ok('9 หมวด อย่างละ 10 ชื่อไม่ซ้ำ',r.n.join()==='10,10,10,10,10,10,10,10,10'&&r.uniq);ok('จำนวนหมวด/แจก '+r.plan,r.plan==='5x5,6x5,7x5,8x5,9x5,9x4');
+ ok('9 หมวด อย่างละ 10 ชื่อไม่ซ้ำ',r.n.join()==='10,10,10,10,10,10,10,10,10'&&r.uniq);ok('จำนวนหมวด/แจก '+r.plan,r.plan==='5x5,6x5,7x5,8x5,9x5,9x5');
  for(const[n,a,w]of r.c)ok(n+' '+a,a===w);ok('สับกองทิ้งใหม่',r.re);ok('หมดทั้งสองกองไม่พัง',r.dry);ok('การ์ดครบตลอดเกม',r.keep);
  console.log('จำนวนตา (บอทล้วน)',JSON.stringify(r.sim));
  const fit=async(q,n)=>ok(n+' ไม่ล้นข้าง',await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -55,8 +55,9 @@ const out=process.argv[2]||'/tmp/party';fs.mkdirSync(out,{recursive:true});
  // แก้จากหน้ารวมพล: สลับสี · ถอยทีละขั้น · เอาออก · เพิ่ม
  const seat=z=>z.evaluate(()=>JSON.parse(localStorage.samecat_seats));
  const tog=async a=>{await q.click('#pickcat');for(const k of a)await q.click(`#cats [data-cat="${k}"]`)},shut=()=>q.click('#catbox [data-close]');
- await tog([0,1,3,4,7,8]);await shot(q,'9-cats');await q.click('#cats [data-cat="2"]');ok('เหลืออย่างน้อย 3 หมวด',await q.evaluate(()=>JSON.parse(localStorage.samecat_off).join()==='0,1,3,4,7,8'&&document.getElementById('cattip').textContent.includes('อย่างน้อย 3')));await shut();
- ok('แจกเกินกองไม่ได้',await q.locator('#deal [data-n="4"]').isDisabled()&&await q.locator('#deal [data-n="5"]').isDisabled());await tog([0,1,3,4,7,8]);await shut();
+ await tog([0,1,3,4]);await shot(q,'9-cats');await q.click('#cats [data-cat="2"]');ok('8 คน เหลืออย่างน้อย 5 หมวด',await q.evaluate(()=>JSON.parse(localStorage.samecat_off).join()==='0,1,3,4'&&document.getElementById('cattip').textContent.includes('อย่างน้อย 5')));await shut();
+ {const z=await page(360,640);await z.evaluate(()=>{localStorage.samecat_deal=3;localStorage.samecat_off='[3,4,5,6,7,8]';localStorage.samecat_seats=JSON.stringify(Array.from({length:8},(_,i)=>({n:'ค'+i,bot:i>0,col:i})))});await z.reload();await z.click('#enter');await z.click('#start');ok('8 คน 5 ใบ หมวดน้อยสุด แจกครบ',await z.evaluate(()=>__party.S.cats.length===5&&__party.S.p.every(p=>p.h.length===5)&&__party.S.deck.length===10))}
+ await tog([0,1,3,4]);await shut();
  await q.click('[data-man="0"]');await q.click(`[data-hue="${t8[1].col}"]`);await q.click('#mok');const t9=await seat(q);ok('สลับสีกับเพื่อน',t9[0].col===t8[1].col&&t9[1].col===t8[0].col);
  await q.click('[data-man="7"]');await q.click('#sredo');ok('เอาออก',(await seat(q)).length===7);await q.click('#more');await q.click('#sback');ok('ถอยจากเพิ่ม',(await seat(q)).length===7);await q.click('#more');await q.click('[data-kind="0"]');await q.click('#mok');ok('เพิ่มคน',(await seat(q)).length===8);
  const z=await page(390,744);await z.click('#enter');await z.click('[data-total="3"]');await z.click('[data-kind="0"]');await z.fill('#nm','เอ');await z.click('#mok');await z.click('#sback');ok('ย้อนกลับไปแก้คนก่อนหน้า',await z.inputValue('#nm')==='เอ');await z.click('#mok');await z.click('[data-kind="1"]');await z.click('#sback');ok('ย้อนข้ามบอท',await z.textContent('#stitle')==='ผู้เล่นคนที่ 2');
