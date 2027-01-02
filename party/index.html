@@ -642,7 +642,7 @@ const EMO=[
 ['ตกใจ',em('#ffdb4d',`<circle cx="35" cy="44" r="10" fill="#fff"/><circle cx="65" cy="44" r="10" fill="#fff"/>${eye(35,45,3.5)}${eye(65,45,3.5)}<path d="M24 28L36 24M76 28L64 24"/><ellipse cx="50" cy="72" rx="9" ry="12" fill="#8c1f3f"/>`)],
 ['รู้ทัน',em('#ffdb4d',`<path d="M24 36L42 42M76 32C70 28 64 28 58 32"/><path d="M26 48H44M56 48H74"/>${eye(38,51)}${eye(68,51)}<path d="M36 70C48 76 62 73 70 62"/>${ck}`)],
 ['ร้องไห้',em('#ffdb4d',`<path d="M24 38L38 33M76 38L62 33M26 48C30 52 38 52 42 48M58 48C62 52 70 52 74 48"/><path d="M28 54C26 66 26 76 29 86C35 88 38 86 39 82C38 72 38 62 38 54ZM72 54C74 66 74 76 71 86C65 88 62 86 61 82C62 72 62 62 62 54Z" fill="#6cc8ff" stroke-width="3"/><path d="M43 74C46 66 54 66 57 74" fill="none"/>`)],
-['โมโห',em('#ffdb4d',`<path d="M24 36L42 44M76 36L58 44"/>${eye(36,51)}${eye(64,51)}<path d="M34 76C38 66 62 66 66 76Z" fill="#fff"/><path d="M44 69V76M56 69V76" stroke-width="3"/>`)],
+['โมโห',em('#ff6b57',`<path d="M24 36L42 44M76 36L58 44"/>${eye(36,51)}${eye(64,51)}<path d="M34 76C38 66 62 66 66 76Z" fill="#fff"/><path d="M44 69V76M56 69V76" stroke-width="3"/>`)],
 ['ยิ้ม',em('#ffdb4d',`<path d="M27 48C30 40 38 40 41 48M59 48C62 40 70 40 73 48"/><path d="M33 61H67C66 72 59 77 50 77C41 77 34 72 33 61Z" fill="#fff"/>${ck}`)]];
 $('emos').innerHTML=EMO.map((e,k)=>`<button data-emo="${k}" aria-label="${e[0]}">${e[1]}</button>`).join('');$('emob').innerHTML=EMO[0][1];
 const emos=v=>{$('emos').hidden=!v;$('emob').setAttribute('aria-expanded',!!v)};
