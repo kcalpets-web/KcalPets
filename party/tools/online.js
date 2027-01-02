@@ -42,7 +42,7 @@ let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad++};
   ok(T+`จบเกม ${r} ตา`,done);ok(T+'ทุกเครื่องตรงกันทุกตา',same);ok(T+'การ์ดครบ',sum);
   await Promise.all([x,y].map(p=>p.waitForFunction(()=>document.getElementById('act').textContent==='รอเจ้าของห้องเริ่มเกมใหม่')));
   const aw=await Promise.all([h,x,y].map(p=>p.evaluate(()=>[...document.querySelectorAll('.aw')].map(e=>e.textContent).join('|'))));ok(T+'ฉายาตรงกัน',aw[0].length>10&&new Set(aw).size===1);await x.waitForTimeout(1200);await shot(x,'on-end');
-  const cn=await Promise.all([h,x,y].map(p=>p.evaluate(()=>{const N=__party.NET,s=__party.S;return __party.purse.c===s.st.solo[N.me]+(s.p[N.me].h.length?0:30)})));ok(T+'เหรียญตรงกับที่ได้ทิ้ง+ชนะ',cn.every(Boolean));
+  const cn=await Promise.all([h,x,y].map(p=>p.evaluate(()=>{const N=__party.NET,s=__party.S;return __party.purse.c===s.st.solo[N.me]+(s.p[N.me].h.length?0:5)})));ok(T+'เหรียญตรงกับที่ได้ทิ้ง+ชนะ',cn.every(Boolean));
   await h.click('#act');ok(T+'แจ้งเริ่มเกมใหม่',(await Promise.all([x,y].map(p=>toast(p,'เริ่มเกมใหม่')))).every(Boolean));await myTurn(x);ok(T+'เกมใหม่ตาที่ 1',await x.textContent('#round')==='ตาที่ 1');
   await h.click('#quit');await h.click('#ask button:has-text("เริ่มเกมใหม่")');await myTurn(h);
   await h.click('#quit');await h.click('#ask button:has-text("ปิดห้อง")');ok(T+'แจ้งปิดห้อง',(await Promise.all([x,y].map(p=>toast(p,'ปิดห้องแล้ว')))).every(Boolean)&&await x.isVisible('#home')&&!await x.isVisible('#reroom'));

@@ -201,7 +201,7 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
     <li>ใครหมดมือก่อนชนะ ถ้าหมดพร้อมกันชนะร่วมกัน</li>
   </ol>
   <h3>เหรียญ</h3>
-  <ul><li>ได้ทิ้ง 1 ใบ = 1 เหรียญ</li><li>ชนะ = 10 เหรียญ × จำนวนคนในวง เช่น 4 คน ได้ 40</li><li>ใช้แลกลายใน "แต่งโต๊ะ" · เก็บไว้ในเครื่องนี้ ล้างข้อมูลเบราว์เซอร์แล้วหาย</li></ul>
+  <ul><li>ได้ทิ้ง = 1 เหรียญ (เล่นเครื่องเดียวกัน ตาละไม่เกิน 1 เหรียญ)</li><li>ชนะ +5 เหรียญ</li><li>ใช้แลกลายใน "แต่งโต๊ะ" · เก็บไว้ในเครื่องนี้ ล้างข้อมูลเบราว์เซอร์แล้วหาย</li></ul>
   <h3>ตัวอย่าง 4 คน</h3>
   <ul>
     <li><b>ไม่ซ้ำกันเลย:</b> ทิ้งได้ทุกคน</li>
@@ -428,8 +428,8 @@ const BOT=['บอทปุ๊ก','บอทน็อต','บอทชิป',
 let NET=null;const heads=()=>NET?.L?Math.max(3,NET.L.list.length):seats.length;
 let seats=load('samecat_seats',null);
 let skin={mat:0,back:0,...load('samecat_skin',{})};
-/* เหรียญ: เก็บในเครื่องนี้เท่านั้น · ได้ทิ้ง = 1 · ชนะ = 10 × จำนวนคนในวง · ใช้แลกลายอย่างเดียว ไม่มีเงินจริง */
-const WIN=10;let purse={c:0,own:[],...load('samecat_coins',{})},gain=0;
+/* เหรียญ: เก็บในเครื่องนี้เท่านั้น · ได้ทิ้ง = 1 (ตาละไม่เกิน 1 ต่อเครื่อง) · ชนะ +5 · ใช้แลกลายอย่างเดียว ไม่มีเงินจริง */
+const WIN=5;let purse={c:0,own:[],...load('samecat_coins',{})},gain=0;
 purse.c=Math.max(0,purse.c|0);if(!Array.isArray(purse.own))purse.own=[];
 const KIND={mat:MATS,back:BACKS},has=(k,i)=>!!KIND[k][i]&&(!KIND[k][i][2]||purse.own.includes(k+i));
 for(const k in KIND)if(!has(k,skin[k]))skin[k]=0;
@@ -550,7 +550,7 @@ $('quit').onclick=()=>{if(NET)return askLeave();run++;home()};
 const shared=()=>!NET&&humans()>1;
 /* คนของเครื่องนี้ · ได้ทิ้งกี่ใบ + ชนะไหม */
 const mine=()=>NET?[NET.me]:S.p.map((_,i)=>i).filter(i=>!S.p[i].bot);
-function pay(res,out){const me=mine();earn(me.filter(i=>!res.odd.includes(i)).length+(out.some(i=>me.includes(i))?WIN*S.p.length:0))}
+function pay(res,out){const me=mine();earn((me.some(i=>!res.odd.includes(i))?1:0)+(out.some(i=>me.includes(i))?WIN:0))}
 /* +1 ลอยขึ้นจากช่องคนที่ได้ทิ้ง */
 function plus(i){const a=document.querySelector(`[data-s="${i}"] .hole`);if(!a||calm)return;const r=a.getBoundingClientRect(),d=document.createElement('div');d.className='plus';d.innerHTML=COIN+'+1';d.style.cssText=`left:${r.x+r.width/2-26}px;top:${r.y+r.height/2-14}px`;document.body.append(d);d.animate([{opacity:0,transform:'translateY(10px) scale(.6)'},{opacity:1,transform:'none',offset:.2},{opacity:1,transform:'translateY(-22px)',offset:.75},{opacity:0,transform:'translateY(-34px)'}],{duration:1100});setTimeout(()=>d.remove(),1080)}
 function begin(){gain=S.gain|0;$('home').hidden=$('setup').hidden=true;$('game').hidden=false;$('game').classList.remove('end','on');S.st??=newStats(S.p.length);scrollTo(0,0);round()}
@@ -627,7 +627,7 @@ async function collect(res,me){
   if(dr.length){sfx('draw');if(!calm){const fs=dr.map(i=>{slot(i).querySelector('.hole').innerHTML='';const d=document.createElement('div');d.innerHTML=back(skin.back);const q=$('deck').getBoundingClientRect();d.style.cssText=`position:fixed;z-index:4;left:${q.x}px;top:${q.y}px;width:${q.width}px`;document.body.append(d);return fly(d,slot(i).querySelector('.hole'),420).then(()=>d.remove())});await Promise.all(fs);if(me!==run)return}}
   const out=S.p.map((p,i)=>i).filter(i=>!S.p[i].h.length);
   if(!NET){pay(res,out);S.gain=gain}
-  if(!out.length)mine().filter(i=>!res.odd.includes(i)).forEach(plus);
+  if(!out.length){const i=mine().find(i=>!res.odd.includes(i));if(i!=null)plus(i)}
   if(out.length)return finish(out);
   if(!NET)save('samecat_game',{...S,r:S.r+1});
   const go=()=>{S.r++;round()};
