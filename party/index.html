@@ -27,8 +27,9 @@ body.m1{--mat:#23509c}body.m2{--mat:#2c7439}body.m3{--mat:#141a4a}
 .m4::before,.sw.m4{background:var(--sak) 0 0/150px 150px,linear-gradient(#5b2350,#7c3460)}
 .m5::before,.sw.m5{background:var(--sea) 0 0/120px 60px,linear-gradient(#155e82,#0e4666)}
 body.m4{--mat:#5b2350}body.m5{--mat:#155e82}
-.coin{width:1.25em;height:1.25em;vertical-align:-.28em;margin-right:3px}.wal{font-weight:700;white-space:nowrap}#home>.wal{position:absolute;left:16px;top:14px;background:#0005;border-radius:14px;padding:10px 12px;line-height:24px}#skins .wal{margin-left:auto}#cmsg{min-height:20px;margin-bottom:-12px;font-weight:700;color:#b3164f}
-.skins .shop>.sw,.skins .shop>.card{filter:saturate(.75) brightness(.9)}.skins .nm{display:block}.price{display:block;background:var(--ink);color:#fff;border-radius:9px;line-height:24px}.cn{color:#ffdf7a;font-weight:700}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#2b183614;border-radius:16px;padding:5px;margin:4px 0 10px}.tabs button{background:none;font-size:18px}.tabs [aria-selected=true]{background:var(--ink);color:#fff}.rack{display:grid;align-content:start;gap:12px;min-height:400px}.rack section{border:2px solid #2b183622;border-radius:16px;padding:8px 8px 10px}.rack h3{margin:0 4px 6px;font-size:18px}.rack h3 small{font-size:14px;font-weight:500;opacity:.75;margin-left:4px}.rack .skins{gap:6px}.rack .skins button{padding:3px 2px}.rack .nm{font-size:13px;white-space:nowrap}.rack .sw{height:78px}.use1{background:#2c7d43!important}
+.coin{width:1.25em;height:1.25em;vertical-align:-.28em;margin-right:3px}.wal{font-weight:700;white-space:nowrap}#home>.wal{position:absolute;left:16px;top:14px;background:#0005;border-radius:14px;padding:10px 12px;line-height:24px}#skins .wal{margin-left:auto}#cmsg{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:3;background:var(--hot);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;font-size:16px;white-space:nowrap;box-shadow:0 4px 14px #0008}#cmsg:empty{display:none}
+.skins .shop>.sw,.skins .shop>.card{filter:saturate(.75) brightness(.9)}.skins .nm{display:block}.price{display:block;background:var(--ink);color:#fff;border-radius:9px;line-height:24px}.prize{display:inline-flex;align-items:center;gap:5px;background:#ffdb4d;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:1px 12px;font-weight:700;font-size:16px;line-height:28px;white-space:nowrap;box-shadow:0 3px 0 #0006}.prize b{font-size:22px}.prize .coin{width:24px;height:24px;margin:0}.prize small{background:var(--hot);color:#fff;border-radius:8px;padding:0 7px;line-height:20px;font-size:13px}
 .plus{position:fixed;z-index:6;pointer-events:none;font-weight:700;font-size:19px;background:var(--ink);color:#ffdf7a;border-radius:12px;padding:2px 9px 2px 6px;white-space:nowrap}
 /* พื้นสีผู้เล่น */
 .pt{background-color:var(--p)!important}
@@ -122,7 +123,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .use{display:inline-flex;gap:3px;vertical-align:middle}.use .in{display:block;width:20px;height:20px;border-radius:6px;padding:2px;border:1.5px solid var(--ink)}.use svg{position:static;width:100%;height:100%;display:block}
 #msg.cry{background:var(--hot);color:#fff;border-radius:16px;padding:6px 10px}
 #game.end{gap:10px}#game.end .top{order:-2}#game.end #mid{order:-1;display:block}#game.end .pile,#game.end #hand{display:none}#game.end #act{margin-top:auto}
-.won{display:flex;justify-content:center;gap:8px;height:clamp(0px,calc(100vh - 320px - var(--k)*52px),150px);margin-bottom:4px}.won .fig{width:auto;height:100%}
+.won{display:flex;justify-content:center;gap:8px;height:clamp(0px,calc(100vh - 334px - var(--k)*52px),150px);margin-bottom:4px}.won .fig{width:auto;height:100%}
 #game.end #slots{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .aw{display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);border-radius:12px;padding:4px 10px 4px 5px;border-left:8px solid var(--p)}.aw .face{width:34px;height:34px;flex:none}
 .aw span{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:baseline;line-height:1.3}.aw i{font-style:normal;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aw b{font-size:16px;text-align:right;white-space:nowrap}.aw small{grid-column:1/-1;font-size:13px;color:#2b1836c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -142,6 +143,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #hand .card+.card{margin-left:var(--ov,8px)}
 #hand .card:first-child{margin-left:auto}#hand .card:last-child{margin-right:auto}
 #hand .sel{transform:translateY(-16px);outline:4px solid #fff}
+#bigwin{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px 20px 24px;text-align:center;color:var(--ink);overflow:hidden}#bigwin>*{position:relative}
+.rays{position:absolute!important;left:50%;top:42%;width:220vmax;height:220vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(#fff5 0 10deg,#0000 10deg 20deg)}#bigwin:not(.won1) .rays{opacity:.35}
+#bigwin h2{font-size:clamp(40px,14vw,64px);line-height:1.25}#bigwin p{font-size:18px;font-weight:700}.bfig{height:min(38vh,330px);aspect-ratio:100/162}.bt{background:var(--ink);color:#fff;border-radius:12px;padding:3px 16px}.bc{display:flex;align-items:center;gap:8px;font-size:min(20vw,84px);line-height:1.1;font-weight:700}.bc .coin{width:.95em;height:.95em;margin:0}#bigwin .go{background:var(--ink);box-shadow:none;max-width:420px;margin-top:10px}
 #pass{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:24px}
 #pass{color:var(--ink)}#pface{width:min(230px,58vw)}#pass h2{font-size:48px;line-height:1.35;overflow-wrap:anywhere}#pass .to{font-size:20px}#pass .go{background:var(--ink);color:#fff;box-shadow:none}
 dialog{border:0;border-radius:20px;background:var(--paper);color:var(--ink);max-width:600px;width:calc(100% - 24px);max-height:88%;padding:16px}
@@ -166,10 +170,10 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
   <div class="onl"><b>ออนไลน์คนละเครื่อง</b><div class="row"><button id="nhost">สร้างห้อง</button><button id="njoin">เข้าห้อง</button></div></div>
   <button class="go alt" id="reroom" hidden></button>
   <button class="go alt" id="resume" hidden>เล่นเกมที่ค้างไว้ต่อ</button>
-  <div class="row"><button data-open="rules">กติกา</button><button data-open="cards">ดูการ์ด</button><button id="skin">แต่งโต๊ะ</button></div>
+  <div class="row"><button data-open="rules">กติกา</button><button data-open="cards">ดูการ์ด</button><button id="skin">ร้านค้า</button></div>
 </main>
 
-<div id="toast" role="status" hidden></div><dialog id="ask"></dialog>
+<div id="toast" role="status" hidden></div><div id="bigwin" class="pt" hidden></div><dialog id="ask"></dialog>
 <main id="setup" hidden>
   <div class="top"><button id="sback">ย้อนกลับ</button><b id="stitle"></b><button id="sredo">เลือกใหม่</button></div>
   <div id="sbody"></div>
@@ -186,7 +190,7 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
 
 <div id="pass" hidden><div id="pface"></div><p class="to">ส่งเครื่องให้</p><h2 id="pname"></h2><p>คนอื่นห้ามแอบดูนะ</p><button class="go" id="pgo">ฉันเอง เปิดไพ่</button></div>
 
-<dialog id="skins"><div class="top"><button data-close>ย้อนกลับ</button><h2>แต่งโต๊ะ</h2><span class="wal" data-coins></span></div><p class="tip" id="cmsg" role="status"></p><h3>พื้นโต๊ะ</h3><div id="mats" class="skins"></div><h3>หลังการ์ด</h3><div id="backs" class="skins"></div></dialog>
+<dialog id="skins"><div class="top"><button data-close>ย้อนกลับ</button><h2>ร้านค้า</h2><span class="wal" data-coins></span></div><p class="tip" id="cmsg" role="status"></p><div class="tabs" role="tablist"><button role="tab" data-tab="back">หลังการ์ด</button><button role="tab" data-tab="mat">พื้นโต๊ะ</button></div><div id="backs" class="rack" role="tabpanel"></div><div id="mats" class="rack" role="tabpanel" hidden></div></dialog>
 <dialog id="catbox"><div class="top"><button data-close>ย้อนกลับ</button><h2>หมวดการ์ด</h2></div><div class="cats" id="cats"></div><p class="tip" id="cattip" aria-live="polite" style="margin-top:12px"></p></dialog>
 <dialog id="rules">
   <div class="top"><button data-close>ย้อนกลับ</button><h2>กติกา</h2></div>
@@ -201,7 +205,7 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
     <li>ใครหมดมือก่อนชนะ ถ้าหมดพร้อมกันชนะร่วมกัน</li>
   </ol>
   <h3>เหรียญ</h3>
-  <ul><li>ได้ทิ้ง = 1 เหรียญ (เล่นเครื่องเดียวกัน ตาละไม่เกิน 1 เหรียญ)</li><li>ชนะ +5 เหรียญ</li><li>ใช้แลกลายใน "แต่งโต๊ะ" · เก็บไว้ในเครื่องนี้ ล้างข้อมูลเบราว์เซอร์แล้วหาย</li></ul>
+  <ul><li>ได้ทิ้ง = 1 เหรียญ (เล่นเครื่องเดียวกัน ตาละไม่เกิน 1 เหรียญ)</li><li>ชนะ +5 เหรียญ</li><li>ใช้แลกลายใน "ร้านค้า" · เก็บไว้ในเครื่องนี้ ล้างข้อมูลเบราว์เซอร์แล้วหาย</li></ul>
   <h3>ตัวอย่าง 4 คน</h3>
   <ul>
     <li><b>ไม่ซ้ำกันเลย:</b> ทิ้งได้ทุกคน</li>
@@ -436,9 +440,13 @@ for(const k in KIND)if(!has(k,skin[k]))skin[k]=0;
 function wallet(){document.querySelectorAll('[data-coins]').forEach(e=>{e.innerHTML=COIN+purse.c;e.setAttribute('aria-label',purse.c+' เหรียญ')})}
 function earn(n){if(!n)return;purse.c+=n;gain+=n;save('samecat_coins',purse);wallet()}
 function dress(){document.body.className='m'+skin.mat;save('samecat_skin',skin);wallet();
-  const b=(k,i,pic)=>{const on=skin[k]===i,own=has(k,i);return `<button data-k="${k}" data-v="${i}" class="${on?'on':''} ${own?'':'shop'}" aria-pressed="${on}">${pic}<span class="nm">${KIND[k][i][0]}</span>${own?'':`<span class="price">${COIN}${KIND[k][i][2]}</span>`}</button>`};
-  $('mats').innerHTML=MATS.map((_,i)=>b('mat',i,`<span class="sw m${i}"></span>`)).join('');
-  $('backs').innerHTML=BACKS.map((_,i)=>b('back',i,back(i))).join('')}
+  /* แต่ละแท็บ: ของที่ต้องแลก แล้วตามด้วยของที่มี */
+  for(const k in KIND){const pic=i=>k==='mat'?`<span class="sw m${i}"></span>`:back(i),
+      b=i=>{const on=skin[k]===i,own=has(k,i);return `<button data-k="${k}" data-v="${i}" class="${on?'on':''} ${own?'':'shop'}" aria-pressed="${on}">${pic(i)}<span class="nm">${KIND[k][i][0]}</span>${own?on?'<span class="price use1">ใช้อยู่</span>':'':`<span class="price">${COIN}${KIND[k][i][2]}</span>`}</button>`},
+      all=KIND[k].map((_,i)=>i),sale=all.filter(i=>!has(k,i)),got=all.filter(i=>has(k,i));
+    $(k+'s').innerHTML=`<section><h3>ใช้เหรียญแลก</h3>${sale.length?`<div class="skins">${sale.map(b).join('')}</div>`:'<p class="tip">แลกครบทุกลายแล้ว</p>'}</section><section><h3>มีแล้ว <small>แตะเพื่อใช้</small></h3><div class="skins">${got.map(b).join('')}</div></section>`}}
+const tab=k=>{for(const x in KIND)$(x+'s').hidden=x!==k;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));$('cmsg').textContent=''};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){sfx('pop');tab(b.dataset.tab)}};tab('back');
 $('skin').onclick=()=>{$('cmsg').textContent='';dress();$('skins').showModal()};
 $('mats').onclick=$('backs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,i=+b.dataset.v,it=KIND[k][i];$('cmsg').textContent='';
   const wear=()=>{skin[k]=i;dress()};if(has(k,i))return wear();
@@ -455,7 +463,7 @@ const grow=n=>{for(let k=0;pool.length<minCats(n);k++)if(!pool.includes(k))pool=
 function cats(warn){$('cats').innerHTML=CATS.map((c,k)=>`<button data-cat="${k}" class="c${k}" aria-pressed="${pool.includes(k)}"><i class="in">${MK[k]}</i><span>${c[0]}</span></button>`).join('');
   const n=ncat(),q=heads();$('cattip').textContent=warn?`${q} คน ต้องเปิดไว้อย่างน้อย ${minCats(q)} หมวด`:q+' คน '+(n<pool.length?`สุ่มใช้ ${n} หมวดจากที่เปิดไว้ เปลี่ยนทุกเกม`:`ใช้ทั้ง ${n} หมวดที่เปิดไว้`)+(n<Math.min(q+2,CATS.length)?` · เกมจะยาว เปิดเพิ่มเป็น ${Math.min(q+2,CATS.length)} หมวดจะดีกว่า`:'')}
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.cat,on=pool.includes(k);if(on&&pool.length<=minCats(heads()))return cats(1);pool=(on?pool.filter(x=>x!==k):[...pool,k]).sort();if(NET){keep();lobby()}else setup('line');cats()};
-function home(){wallet();$('home').hidden=false;$('setup').hidden=$('game').hidden=$('pass').hidden=true;$('resume').hidden=!load('samecat_game',null);const o=oldRoom();$('reroom').hidden=!o;if(o)$('reroom').textContent='กลับเข้าห้อง '+code(o.room)}
+function home(){$('bigwin').hidden=true;wallet();$('home').hidden=false;$('setup').hidden=$('game').hidden=$('pass').hidden=true;$('resume').hidden=!load('samecat_game',null);const o=oldRoom();$('reroom').hidden=!o;if(o)$('reroom').textContent='กลับเข้าห้อง '+code(o.room)}
 
 /* ขั้นตอน: กี่คน → ทีละคน (ผู้เล่น/บอท → ชื่อ สี) → รวมพล */
 let F=null; /* {total,list,at:'count'|'kind'|'make'|'line', q:คนที่กำลังเลือก, edit:ลำดับที่แก้จากหน้ารวมพล} */
@@ -640,6 +648,13 @@ async function collect(res,me){
   if(one.length)cry();
   if(NET)button('ตาต่อไปกำลังมา');else button('ตาต่อไป',go);
 }
+/* ออนไลน์: ประกาศเต็มจอของเจ้าของเครื่องคนเดียว แล้วค่อยกดดูทั้งวง */
+function bigWin(out,t){const i=NET.me,won=out.includes(i),p=S.p[i],B=$('bigwin'),d=gain-(won?WIN:0);B.style.setProperty('--p',HUE[p.col]);
+  B.innerHTML=`<div class="rays"></div><h2>${won?out.length>1?'ชนะร่วมกัน!':'คุณชนะ!':'จบเกมแล้ว'}</h2>${won?'':`<p>${out.length>2?out.length+' คน':names(out)} ชนะ</p>`}<div class="bfig">${fig(p)}</div><p class="bt">${t[0]}</p><div class="bc">${COIN}<b>+${gain}</b></div>${won&&d>0?`<p>ได้ทิ้ง ${d} · ชนะ ${WIN}</p>`:''}<button class="go" id="bok">ดูผลทั้งวง</button>`;
+  B.className='pt '+(won?'won1':'');B.hidden=false;$('bok').onclick=()=>{B.hidden=true};$('bok').focus();
+  if(calm)return;B.querySelector('.bfig').animate([{transform:'translateY(60px) scale(.3)'},{transform:'translateY(-12px) scale(1.08)',offset:.7},{transform:'none'}],{duration:520,easing:'ease-out'});
+  B.querySelector('.bc').animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.25)',offset:.7},{transform:'none'}],{duration:480,delay:420,fill:'backwards',easing:'ease-out'});
+  /* ตัวเลขไล่ขึ้น */const n=B.querySelector('.bc b'),t0=performance.now()+600,g=gain,f=()=>{const k=Math.min(1,Math.max(0,(performance.now()-t0)/700));n.textContent='+'+Math.round(g*k);if(k<1&&n.isConnected)requestAnimationFrame(f)};f()}
 /* สถิติไว้แจกฉายาตอนจบ · อยู่ใน S.st จึงเซฟไปกับเกมที่ค้างไว้ */
 const newStats=n=>({pair:{},draw:Array(n).fill(0),solo:Array(n).fill(0),run:Array(n).fill(0),most:Array(n).fill(0),one:Array(n).fill(0),cat:Array.from({length:n},()=>CATS.map(()=>0))});
 function tally(st,plays,res,got){
@@ -667,11 +682,13 @@ function finish(out){
   phase='end';sfx('win');if(!NET)try{localStorage.removeItem('samecat_game')}catch{}
   plays=S.p.map(()=>null);table({done:1});$('game').classList.add('end');
   const A=awards(S,out);
-  msg(names(out)+(out.length>1?' ชนะร่วมกัน':' ชนะ'),`หมดมือใน ${S.r} ตา${gain?` · <span class="nb cn">${COIN}+${gain}</span>`:''}`);
+  msg((out.length>2?out.length+' คน':names(out))+(out.length>1?' ชนะร่วมกัน':' ชนะ'),gain?`<span class="prize">รอบนี้ได้ ${COIN}<b>${gain}</b> เหรียญ${out.some(i=>mine().includes(i))?`<small>ชนะ +${WIN}</small>`:''}</span>`:`หมดมือใน ${S.r} ตา`);
+  if(gain&&!calm)$('msg').querySelector('.prize').animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.15)',offset:.7},{transform:'none'}],{duration:420,delay:450,fill:'backwards',easing:'ease-out'});
   if(out.length<4)$('msg').insertAdjacentHTML('afterbegin',`<div class="won" style="--k:${S.p.length}">${out.map(i=>fig(S.p[i])).join('')}</div>`);
   $('slots').innerHTML=[...S.p.keys()].sort((a,b)=>out.includes(b)-out.includes(a)||S.p[a].h.length-S.p[b].h.length).map((i,k)=>`<div class="aw" data-aw="${i}" style="--p:${HUE[S.p[i].col]}">${av(S.p[i])}<span><i>${esc(S.p[i].n)}</i><b>${A[i][0]}</b><small>${esc(A[i][1])}</small></span><em>${out.includes(i)?'ชนะ':S.p[i].h.length+' ใบ'}</em></div>`).join('');
   if(!calm)document.querySelectorAll('.aw').forEach((e,k)=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:260,delay:500+k*160,fill:'backwards',easing:'ease-out'}));
   $('hand').innerHTML='';if(!NET)button('เล่นอีกรอบ',start);else if(NET.host)button('เล่นอีกรอบ',newGame);else button('รอเจ้าของห้องเริ่มเกมใหม่');
+  if(NET)bigWin(out,A[NET.me]);
 }
 /* ========== ออนไลน์ (PeerJS) ==========
    เครื่องเจ้าของห้องถือกติกาทั้งหมด: NET.G = เกมจริง · NET.P = ใบที่ลงแล้ว · NET.M = คนในห้อง (M[0] = เจ้าของห้อง)
@@ -832,7 +849,7 @@ function recv(m){const N=NET;
   if(m.t==='emo')popEmo(m.i,m.k|0);
   if(m.t==='no'||m.t==='bye'){const t=m.t==='bye'?'เจ้าของห้องปิดห้องแล้ว':nick40(m.why);N.was=false;try{localStorage.removeItem('samecat_room')}catch{}const join=!$('setup').hidden&&F?.at==='net';stop();if(join)netForm(1,N.room,t);else{home();toast(t)}return}
   if(m.t==='lobby'){N.L=m;if(N.host||m.me!=null){const q=m.list[m.me];if(q){N.n=nick(q.n);N.col=q.col}}if(!N.host)keepRoom();if($('game').hidden)lobby()}
-  if(m.t==='round'){if(m.v.r===1)gain=0;run++;N.me=m.me;S=seen(m.v);plays=m.done.map((d,i)=>d?i===m.me?m.pick:-1:null);phase='pick';turn=plays[N.me]==null?N.me:-1;
+  if(m.t==='round'){if(m.v.r===1)gain=0;run++;$('bigwin').hidden=true;N.me=m.me;S=seen(m.v);plays=m.done.map((d,i)=>d?i===m.me?m.pick:-1:null);phase='pick';turn=plays[N.me]==null?N.me:-1;
     $('home').hidden=$('setup').hidden=true;$('game').hidden=false;$('game').classList.remove('end');$('game').classList.add('on');if(m.v.r===1)scrollTo(0,0);table();hand(N.me);
     if(turn<0)waiting();else{choose();button('เลือกการ์ด 1 ใบ')}}
   if(m.t==='done'&&phase==='pick'){m.done.forEach((d,i)=>{if(i!==N.me)plays[i]=d?-1:null;S.p[i].off=m.off[i]});table();if(turn<0)waiting()}
