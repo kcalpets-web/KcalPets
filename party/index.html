@@ -503,7 +503,8 @@ const shared=()=>!NET&&humans()>1;
 function begin(){$('home').hidden=$('setup').hidden=true;$('game').hidden=false;$('game').classList.remove('end','on');S.st??=newStats(S.p.length);scrollTo(0,0);round()}
 function table(res){
   const n=S.p.length,cols=n===4?2:n<4||n>6?Math.min(n,4):3,el=$('slots');
-  el.style.setProperty('--n',cols);el.style.setProperty('--w',n===4?`min(${innerHeight<700?84:innerHeight<800?94:118}px,40vw)`:n>6?innerHeight<700?'69px':'110px':innerHeight<700&&n>4?'78px':'128px');
+  el.style.setProperty('--n',cols);/* 2 แถว: ความกว้างช่องมาจากความสูงที่เหลือ (ส่วนอื่นของหน้ากิน 446 / 498) ไม่งั้นปุ่มล่างทับการ์ดในมือ */
+  el.style.setProperty('--w',(n<4?128:Math.max(56,Math.min(n===4?118:128,(innerHeight-(innerHeight<=700?446:498))/2.8|0)))+'px');
   el.classList.add('many');
   el.innerHTML=S.p.map((p,i)=>{const on=plays[i]!=null,left=p.h.length-(on&&!res?.done?1:0);
     return `<div class="slot ${res&&res.show?(res.odd.includes(i)?'bad':'good'):''}" data-s="${i}" style="--p:${HUE[p.col]}"><div class="who">${av(p)}<span>${esc(p.n)}</span><em class="${left<2?'low':''}" aria-label="เหลือ ${left} ใบ">${left}</em></div><div class="hole">${on&&!res?.done?(res?face(plays[i]):back(skin.back)+(NET&&phase==='pick'?'<i class="st">เลือกแล้ว</i>':'')):NET&&phase==='pick'?`<b class="got">${p.off?'หลุด':'กำลังคิด'}</b>`:''}</div></div>`}).join('');
