@@ -126,7 +126,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .onl{margin-top:4px;background:#0006;border-radius:16px;padding:10px 12px 12px;text-align:center}.onl>b{display:block;margin-bottom:8px}.onl i{font-style:normal;font-size:13px;background:var(--c2);color:var(--ink);border-radius:8px;padding:2px 8px;margin-left:4px}.onl button{background:var(--paper);color:var(--ink);min-height:50px}
 .nform{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}.nform label{display:block;font-weight:700;text-align:center}.fld{display:block;width:100%;height:56px;margin-top:6px;border:0;border-radius:14px;text-align:center;font-size:22px;font-weight:700;background:var(--paper);color:var(--ink)}.codef{font-size:36px;height:72px;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase}#nerr{min-height:28px;text-align:center;font-weight:700;color:var(--c2)}
 .rc{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:14px;background:var(--paper);color:var(--ink);border-radius:18px;padding:8px 12px}.rc small{font-size:13px;line-height:1.3}.rc b{grid-column:1;font-size:38px;line-height:1.1;letter-spacing:.06em}.rc button{grid-area:1/2/3/3;background:var(--hot);color:#fff;min-height:54px;padding:6px}
-.man i{position:absolute;left:5px;top:5px;z-index:1;font-style:normal;font-size:12px;line-height:18px;font-weight:700;background:var(--ink);color:#fff;border-radius:7px;padding:0 6px}.addb{background:#0004;border-style:dashed;color:var(--paper);padding:4px;font-size:14px;line-height:1.3}.addb::before{display:none}.addb em{display:block;font-style:normal;font-size:34px;line-height:1}.man.gone>.fig{opacity:.35}
+.man i{position:absolute;left:5px;top:5px;z-index:1;font-style:normal;font-size:12px;line-height:18px;font-weight:700;background:var(--ink);color:#fff;border-radius:7px;padding:0 6px}.man .x{left:auto;right:4px;background:var(--hot);padding:0;width:20px;text-align:center;line-height:20px}.addb{display:grid;place-content:center;text-align:center;font-weight:700;background:#0004;border-style:dashed;border-color:#fff8;color:var(--paper)!important;padding:4px;font-size:14px;line-height:1.3}.addb::before{display:none}.addb em{display:block;font-style:normal;font-size:34px;line-height:1}.man.gone>.fig{opacity:.35}
 .hole{position:relative}.hole .st{position:absolute;inset:auto 0 8%;margin:auto;font-style:normal;font-weight:700;font-size:13px;line-height:20px;background:var(--paper);color:var(--ink);white-space:nowrap}.hole .got{font-size:14px}
 #hand{display:flex;overflow-x:auto;padding:22px 4px 10px;margin-top:auto}
 #hand .card{flex:none;width:96px;transition:transform .15s}
@@ -757,11 +757,11 @@ const nick40=s=>String(s??'').slice(0,80);
 function netPlay(c){const N=NET;plays[N.me]=c;turn=-1;table();hand(N.me);waiting();if(N.host)lay(N,N.me,c);else try{N.c.send({t:'play',r:S.r,c})}catch{}}
 function waiting(){if(turn>=0||phase!=='pick')return;const N=NET,k=S.p.map((_,i)=>i).filter(i=>plays[i]==null);msg('ลงแล้ว',k.length>3?`รออีก ${k.length} คน`:'รอ '+names(k));
   if(N.host&&N.late)button('ลงแทนคนที่ยังคิดอยู่',skip);else button('รอเพื่อนเลือก')}
-function lobby(){const N=NET,L=N.L,n=L.list.length,on=L.list.filter(a=>a.on).length,add=N.host&&n<MAX,t=n+add;
+function lobby(){const N=NET,L=N.L,n=L.list.length,on=L.list.filter(a=>a.on).length;
   $('home').hidden=$('game').hidden=true;$('setup').hidden=false;$('sredo').style.visibility='hidden';$('stitle').textContent='ห้องรอ';F={at:'room'};
   $('sbody').innerHTML=`<div class="rc"><small>รหัสห้อง</small><b id="rid">${esc(N.room)}</b><button id="ncopy">คัดลอกลิงก์เชิญ</button></div>
-<div id="line" style="--n:${t<5?2:t<7?3:4};--h:${t<7?'max(92px,min(170px,(100vh - 470px)/2))':'max(84px,min(140px,(100vh - 470px)/2))'}">${L.list.map((a,i)=>`<button class="man pt ${a.on?'':'gone'}" data-mem="${i}" style="--p:${HUE[a.col]||HUE[0]}">${fig({bot:!!a.bot,col:HUE[a.col]?a.col:0})}<b>${esc(nick(a.n))}</b>${!a.on?'<i>หลุด</i>':i===L.me?'<i>คุณ</i>':!i?'<i>โฮสต์</i>':''}</button>`).join('')}${add?'<button class="man addb" id="addbot"><em>+</em>เพิ่มบอท</button>':''}</div>
-<p class="tip">${n} / ${MAX} คน<br>แตะตัวเองเปลี่ยนสี${N.host&&n>1?' · แตะคนอื่นเพื่อนำออก':''}${N.host&&on===2?'<br>มี 2 คน เกมจะเติมบอทให้ 1 ตัว':''}</p>
+<div id="line" style="--n:4;--h:max(96px,min(150px,(100vh - 440px)/2))">${L.list.map((a,i)=>`<button class="man pt ${a.on?'':'gone'}" data-mem="${i}" style="--p:${HUE[a.col]||HUE[0]}">${fig({bot:!!a.bot,col:HUE[a.col]?a.col:0})}<b>${esc(nick(a.n))}</b>${!a.on?'<i>หลุด</i>':i===L.me?'<i>คุณ</i>':!i?'<i>โฮสต์</i>':''}${N.host&&i?'<i class="x" aria-label="นำออก">✕</i>':''}</button>`).join('')}${Array(Math.max(0,MAX-n)).fill(N.host?'<button class="man addb" data-add="1"><em>+</em>บอท</button>':'<div class="man addb">ว่าง</div>').join('')}</div>
+<p class="tip">${n} / ${MAX} คน<br>แตะตัวเองเปลี่ยนสี${N.host?n<MAX?' · แตะช่องว่างใส่บอท':' · แตะ ✕ เพื่อนำออก':''}${N.host&&on===2?'<br>มี 2 คน เกมจะเติมบอทให้ 1 ตัว':''}</p>
 ${N.host?`<button class="alt" id="pickcat"><span>หมวดการ์ด</span><span class="use">${pool.map(k=>`<span class="c${k}"><i class="in">${MK[k]}</i></span>`).join('')}</span></button>`:''}<button class="go" id="nstart" ${N.host&&on>1?'':'disabled'}>${N.host?on>1?'เริ่มเกม':'รอเพื่อนเข้าห้อง':L.live?'วงกำลังเล่นอยู่ รอสักครู่':'รอเจ้าของห้องเริ่มเกม'}</button>`}
 async function copy(){const u=location.origin+location.pathname+'?room='+NET.room;let ok=true;
   try{await navigator.clipboard.writeText(u)}catch{const a=document.createElement('textarea');a.value=u;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
@@ -769,7 +769,7 @@ async function copy(){const u=location.origin+location.pathname+'?room='+NET.roo
 function netClick(b){const N=NET,d=b.dataset;
   if(b.id==='ngo')netGo(!!d.join);
   else if(b.id==='ncopy')copy();
-  else if(b.id==='addbot'){sfx('pop');addBot(N)}
+  else if(d.add){sfx('pop');addBot(N)}
   else if(b.id==='nstart')newGame();
   else if(b.id==='pickcat'){cats();$('catbox').showModal()}
   else if(d.mem){const i=+d.mem;sfx('pop');if(i===N.L.me){if(N.host)paintMe(N,N.M[0]);else try{N.c.send({t:'col'})}catch{}}else if(N.host&&i>=N.M.length){N.bots.splice(i-N.M.length,1);lobbyAll(N)}else if(N.host){const m=N.M[i];ask(`นำ ${m.n} ออกจากห้อง?`,[['นำออก',()=>kick(m)],['ไม่ใช่',null]])}}}
