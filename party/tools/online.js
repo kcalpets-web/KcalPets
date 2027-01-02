@@ -75,5 +75,14 @@ let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad++};
   /* ต่อขาดโดยไม่ปิดหน้า */
   await x.evaluate(()=>__party.NET.peer.destroy());ok(T+'ต่อกลับเองเมื่อสายขาด',await toast(x,'กลับเข้าห้องแล้ว'));await myTurn(x);
   await Promise.all([h,x,z].map(p=>p.context().close()))};
- const W=process.env.ONLY||'ABCD',R=await Promise.allSettled([...W].map(k=>({A,B,C,D})[k]()));R.forEach((r,i)=>r.status==='rejected'&&ok('ชุด '+W[i]+' ล้ม: '+String(r.reason.stack).split('\n').filter((l,k)=>k<3||/online.js/.test(l)).slice(0,6).join(' / '),false));
+ /* E: Host เพิ่ม/เอาบอทออก เล่นกับบอทล้วน คนจริงเข้ามาแทนบอท บอทอยู่ต่อเกมหน้า */
+ const E=async()=>{const T='E ',[h,x]=await Promise.all([mk('โฮสต์',360,640),mk('เพื่อน',360,640)]);const room=await host(h,.06);await h.click('#addbot');await h.click('#addbot');await names(h,3);ok(T+'เพิ่มบอทแล้วเริ่มได้',await h.isEnabled('#nstart'));
+  await fit(h,T+'มีบอท');await shot(h,'on-bots');await h.click('[data-mem="1"]');await names(h,2);for(let n=3;n<9;n++){await h.click('#addbot');await names(h,n);await fit(h,T+n+' ที่')}ok(T+'ครบ 8 ปุ่มหาย',!await h.isVisible('#addbot'));
+  ok(T+'ชื่อกับสีไม่ซ้ำ',await h.evaluate(()=>{const L=__party.NET.L.list;return new Set(L.map(a=>a.n)).size===8&&new Set(L.map(a=>a.col)).size===8}));
+  await join(x,room,.06);await names(x,8);ok(T+'คนจริงแทนบอท',await h.evaluate(()=>__party.NET.M.length===2&&__party.NET.bots.length===6));ok(T+'เพื่อนไม่มีปุ่มเพิ่มบอท',!await x.isVisible('#addbot')&&(await x.locator('.man b',{hasText:'บอท'}).count())===6);await shot(x,'on-bots8');
+  for(let n=7;n>3;n--){await h.click(`[data-mem="${n}"]`);await names(h,n)}await h.click('#addbot');await names(h,5);await h.click('#nstart');await Promise.all([h,x].map(myTurn));ok(T+'เริ่มด้วยบอทตามที่เพิ่ม',await x.evaluate(()=>__party.S.p.length===5&&__party.S.p.filter(p=>p.bot).length===3));
+  await Promise.all([play(h),play(x)]);await Promise.all([h,x].map(myTurn));await h.click('#quit');await h.click('#ask button:has-text("เริ่มเกมใหม่")');await myTurn(x);ok(T+'เกมใหม่บอทอยู่ครบ',await x.evaluate(()=>__party.S.r===1&&__party.S.p.length===5));
+  await x.click('#quit');await x.click('#ask button:has-text("ออกจากห้อง")');await toast(h,'ออกจากห้อง');await h.reload();await fast(h,.06);await h.click('#reroom');await myTurn(h);await play(h);await myTurn(h);ok(T+'เหลือ Host กับบอทเล่นต่อได้',true);
+  await Promise.all([h,x].map(p=>p.context().close()))};
+ const W=process.env.ONLY||'ABCDE',R=await Promise.allSettled([...W].map(k=>({A,B,C,D,E})[k]()));R.forEach((r,i)=>r.status==='rejected'&&ok('ชุด '+W[i]+' ล้ม: '+String(r.reason.stack).split('\n').filter((l,k)=>k<3||/online.js/.test(l)).slice(0,6).join(' / '),false));
  ok('ไม่มี error '+errs.join(' ; '),!errs.length);await b.close();process.exit(bad?1:0)})();
