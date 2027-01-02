@@ -14,11 +14,12 @@ let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad++};
  const host=async(p,v)=>{await p.goto(U);if(v)await fast(p,v);await p.click('#nhost');await p.fill('#rname',p.nm);await p.click('#ngo');await p.waitForSelector('#rid');return p.textContent('#rid')};
  const join=async(p,room,v)=>{await p.goto(U+'?room='+room);if(v)await fast(p,v);await p.fill('#rname',p.nm);await p.click('#ngo');await p.waitForSelector('#rid')};
  const myTurn=p=>p.waitForFunction(()=>document.getElementById('act').textContent==='เลือกการ์ด 1 ใบ',null,{timeout:20000});
+ const wear=(p,k)=>p.addInitScript(k=>{localStorage.samecat_coins=JSON.stringify({c:0,own:['back'+k]});localStorage.samecat_skin=JSON.stringify({mat:0,back:k})},k),bks=p=>p.evaluate(()=>__party.S.p.map(x=>x.bk).join());
  const play=async p=>{const L=p.locator('#hand button'),k=await L.count();await L.nth(Math.random()*k|0).click({position:{x:12,y:40}});await p.click('#act')};
  const names=(p,n)=>p.waitForFunction(n=>document.querySelectorAll('[data-mem]').length===n,n);
  const toast=(p,t)=>p.waitForFunction(t=>!document.getElementById('toast').hidden&&document.getElementById('toast').textContent.includes(t),t,{timeout:20000}).then(()=>true,()=>false);
  /* A: 3 คน กติกา ความลับ เล่นจนจบ เริ่มใหม่ */
- const A=async()=>{const [h,x,y]=await Promise.all(['เอ','บี','บี'].map(n=>mk(n))),T='A ';
+ const A=async()=>{const [h,x,y]=await Promise.all(['เอ','บี','บี'].map(n=>mk(n))),T='A ';await wear(h,8);await wear(x,10);await wear(y,9);
   const room=await host(h,.12);ok(T+'รหัส 4 ตัว '+room,/^[A-Z0-9]{4}$/.test(room));ok(T+'คนเดียวเริ่มไม่ได้',await h.isDisabled('#nstart'));
   await h.click('#ncopy');ok(T+'ลิงก์เชิญ',(await h.evaluate(()=>navigator.clipboard.readText()))===U+'?room='+room);
   await join(x,room,.12);await names(h,2);ok(T+'2 คนบอกว่าเติมบอท',(await h.textContent('#sbody')).includes('เติมบอท'));
@@ -29,7 +30,8 @@ let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad++};
   const leak=await x.evaluate(()=>__party.S.p.every((p,i)=>i===__party.NET.me?p.h.length===5&&p.h.every(c=>c>=0):p.h.every(c=>c===-1))&&__party.S.deck.every(c=>c===-1)&&!__party.NET.G&&!__party.NET.P);ok(T+'ไม่เห็นไพ่เพื่อน',leak);
   await Promise.all([h,x,y].map(p=>fast(p,.06)));const log=[];await y.exposeFunction('spy',m=>log.push(m));
   await y.evaluate(()=>{const c=__party.NET.c;c.on('data',m=>spy(JSON.stringify(m)))});
-  await play(x);await h.waitForFunction(()=>document.querySelectorAll('.st').length===1&&[...document.querySelectorAll('.hole .got')].filter(e=>e.textContent==='กำลังคิด').length===2);ok(T+'เห็นเลือกแล้ว/กำลังคิด',true);await fit(y,T+'กำลังเลือก');await shot(h,'on-pick');await shot(x,'on-wait');
+  ok(T+'เห็นหลังการ์ดของแต่ละคน',(await Promise.all([h,x,y].map(bks))).every(v=>v==='8,10,9'));
+  await play(x);await h.waitForFunction(()=>document.querySelectorAll('.st').length===1&&!!document.querySelector('[data-s="1"] .an-ear'));await h.waitForFunction(()=>document.querySelectorAll('.st').length===1&&[...document.querySelectorAll('.hole .got')].filter(e=>e.textContent==='กำลังคิด').length===2);ok(T+'เห็นเลือกแล้ว/กำลังคิด',true);await fit(y,T+'กำลังเลือก');await shot(h,'on-pick');await shot(x,'on-wait');
   await y.waitForTimeout(200);const pk=await h.evaluate(()=>__party.NET.P[1]);ok(T+'ระหว่างเลือกส่งแค่สถานะ',log.length>0&&log.filter(s=>!s.includes('pong')).every(s=>!('plays'in JSON.parse(s)))&&pk>=0);
   /* โกง: ลงการ์ดที่ไม่มี / ลงซ้ำ */
   await y.evaluate(()=>{const N=__party.NET;N.c.send({t:'play',r:1,c:999});N.c.send({t:'play',r:1,c:null})});await x.evaluate(()=>__party.NET.c.send({t:'play',r:1,c:__party.S.p[__party.NET.me].h[1]}));await h.waitForTimeout(250);
