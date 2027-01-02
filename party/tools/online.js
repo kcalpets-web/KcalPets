@@ -25,7 +25,12 @@ let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad++};
   await join(x,room,.12);await names(h,2);ok(T+'2 คนบอกว่าเติมบอท',(await h.textContent('#sbody')).includes('เติมบอท'));
   await join(y,room,.12);await Promise.all([h,x,y].map(p=>names(p,3)));ok(T+'ชื่อซ้ำเติมเลข',(await h.textContent('#line')).includes('บี 2'));
   const col=await x.evaluate(()=>__party.NET.col);await x.click('[data-mem="1"]');await h.waitForFunction(c=>__party.NET.M[1].col!==c,col);ok(T+'เปลี่ยนสีได้',true);
-  await fit(h,T+'ล็อบบี้');await shot(h,'on-lobby');await h.click('#nstart');await Promise.all([h,x,y].map(myTurn));
+  await fit(h,T+'ล็อบบี้');await shot(h,'on-lobby');
+  ok(T+'เวอร์ชันตรงกัน ไม่เตือน',(await Promise.all([h,x,y].map(p=>p.locator('.oldv').count()))).every(v=>!v));
+  await h.evaluate(()=>{const N=__party.NET;N.M[1].ver=0;N.M[2].c.send({t:'pong'})});await x.click('[data-mem="1"]');await Promise.all([h,x,y].map(p=>p.waitForSelector('.oldv')));
+  const ov=await Promise.all([h,x,y].map(p=>p.textContent('.oldv')));ok(T+'เตือนเครื่องเก่า '+ov[0],ov[0].startsWith('บี ใช้เวอร์ชันเก่า')&&ov[1].startsWith('เกมในเครื่องนี้')&&ov[2]===ov[0]);await fit(h,T+'ล็อบบี้มีคำเตือน');await shot(h,'on-oldv');await h.setViewportSize({width:360,height:640});await fit(h,T+'คำเตือนจอเล็ก');await shot(h,'on-oldv-s');await h.setViewportSize({width:390,height:744});
+  ok(T+'โฮสต์เก่า/แขกเก่า',await h.evaluate(()=>{const f=__party.oldVer,V=__party.VER,a=(n,ver)=>({n,on:true,ver});return f({me:1,list:[a('ก'),a('ข'),a('ค')]}).startsWith('ก ใช้')&&f({me:0,list:[a('ก',V),a('ข',V+1)]}).startsWith('เกมในเครื่องนี้')&&!f({me:0,list:[a('ก',V),{n:'b',bot:true,on:true,ver:0}]})}));
+  await h.evaluate(()=>{__party.NET.M[1].ver=__party.VER});await h.click('#nstart');await Promise.all([h,x,y].map(myTurn));
   /* ความลับ: เครื่องเพื่อนต้องไม่มีไพ่คนอื่นเลย */
   const leak=await x.evaluate(()=>__party.S.p.every((p,i)=>i===__party.NET.me?p.h.length===5&&p.h.every(c=>c>=0):p.h.every(c=>c===-1))&&__party.S.deck.every(c=>c===-1)&&!__party.NET.G&&!__party.NET.P);ok(T+'ไม่เห็นไพ่เพื่อน',leak);
   await Promise.all([h,x,y].map(p=>fast(p,.06)));const log=[];await y.exposeFunction('spy',m=>log.push(m));

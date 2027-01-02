@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .face{width:100%;display:block}
 
 .snd{width:44px;padding:8px;background:#0005}.snd svg{display:block;width:100%}.rt{display:flex;gap:6px;flex:none}
-#home{position:relative}#home>.snd{position:absolute;right:16px;top:14px}
+#home{position:relative}#ver{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:12px;line-height:14px;opacity:.6;pointer-events:none}#home>.snd{position:absolute;right:16px;top:14px}
 /* เลือกผู้เล่น */
 .alt{background:#0005!important;box-shadow:none}
 #home .fan .card{width:36%}#home{justify-content:center;padding-top:64px}@media(max-height:760px){#home .fan .card{width:28%}#home .fan{padding:4px 0 12px}#home{gap:10px;padding-bottom:12px}}@media(max-height:670px){#home .fan .card{width:24%}#home{gap:8px}}
@@ -159,6 +159,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #bigwin{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px 20px 24px;text-align:center;color:var(--ink);overflow:hidden}#bigwin>*{position:relative}
 .rays{position:absolute!important;left:50%;top:42%;width:220vmax;height:220vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(#fff5 0 10deg,#0000 10deg 20deg)}#bigwin:not(.won1) .rays{opacity:.35}
 #bigwin h2{font-size:clamp(40px,14vw,64px);line-height:1.25}#bigwin p{font-size:18px;font-weight:700}.bfig{height:min(38vh,330px);aspect-ratio:100/152}.bt{background:var(--ink);color:#fff;border-radius:12px;padding:3px 16px}.bc{display:flex;align-items:center;gap:8px;font-size:min(20vw,84px);line-height:1.1;font-weight:700}.bc .coin{width:.95em;height:.95em;margin:0}#bigwin .go{background:var(--ink);box-shadow:none;max-width:420px;margin-top:10px}
+.oldv{background:#ffdb4d;color:var(--ink)!important;border-radius:14px;padding:8px 12px;font-weight:700;opacity:1!important}
 #pass{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:24px}
 #pass{color:var(--ink)}#pface{width:min(230px,58vw)}#pass h2{font-size:48px;line-height:1.35;overflow-wrap:anywhere}#pass .to{font-size:20px}#pass .go{background:var(--ink);color:#fff;box-shadow:none}
 dialog{border:0;border-radius:20px;background:var(--paper);color:var(--ink);max-width:600px;width:calc(100% - 24px);max-height:88%;padding:16px}
@@ -184,6 +185,7 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
   <button class="go alt" id="reroom" hidden></button>
   <button class="go alt" id="resume" hidden>เล่นเกมที่ค้างไว้ต่อ</button>
   <div class="row"><button data-open="rules">กติกา</button><button data-open="cards">ดูการ์ด</button><button id="skin">ร้านค้า</button></div>
+  <small id="ver"></small>
 </main>
 
 <div id="toast" role="status" hidden></div><div id="bigwin" class="pt" hidden></div><dialog id="ask"></dialog>
@@ -721,6 +723,8 @@ function finish(out){
 /* ========== ออนไลน์ (PeerJS) ==========
    เครื่องเจ้าของห้องถือกติกาทั้งหมด: NET.G = เกมจริง · NET.P = ใบที่ลงแล้ว · NET.M = คนในห้อง (M[0] = เจ้าของห้อง)
    ทุกเครื่องรวมทั้งเจ้าของห้องวาดจาก "มุมมอง" ที่ส่งมา (view) ซึ่งมีไพ่ในมือของตัวเองเท่านั้น ของเพื่อนมีแค่จำนวน */
+const VER=17; /* = เลขใน sw.js */
+$('ver').textContent='v'+VER;
 const PRE='unknown-kcalpets-1-',ABC='ACDEFGHJKMNPQRTUVWXY34679',MAX=8,WAIT=30000;
 const now=()=>Date.now(),rnd=(n,a=ABC)=>[...crypto.getRandomValues(new Uint32Array(n))].map(x=>a[x%a.length]).join('');
 const code=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
@@ -797,7 +801,7 @@ document.addEventListener('visibilitychange',()=>{if(NET&&document.visibilitySta
 function dial(N){
   N.dt=now();N.peer?.destroy();const p=N.peer=mkPeer();
   p.on('open',()=>{if(N.peer!==p||NET!==N)return;const c=N.c=p.connect(PRE+N.room,{reliable:true,serialization:'json'});
-    c.on('open',()=>c.send({t:'hello',v:1,tok:N.tok,n:N.n,col:N.col,bk:skin.back}));
+    c.on('open',()=>c.send({t:'hello',v:1,tok:N.tok,n:N.n,col:N.col,bk:skin.back,ver:VER}));
     c.on('data',m=>{if(NET!==N||N.c!==c||!m)return;N.seen=now();if(!N.up){N.up=true;if(N.was)toast('กลับเข้าห้องแล้ว');else toast();N.was=true}recv(m)});
     c.on('close',()=>{if(N.c===c)lost(N)})});
   p.on('error',e=>{if(NET===N&&N.peer===p&&!N.was&&e.type==='peer-unavailable')fail(`ไม่พบห้อง ${N.room} เช็กรหัสอีกครั้ง`)});
@@ -829,7 +833,7 @@ function hear(N,c,x){
       let n=nick(x.n)||'เพื่อน';for(let k=2;room(N).some(a=>a.n===n);k++)n=nick(x.n).slice(0,11)+' '+k;
       const col=x.col|0;m={tok,n,col:HUE[col]&&!room(N).some(a=>a.col===col)?col:freeCol(room(N))};N.M.push(m)}
     else if(m.on&&m.c!==c)try{m.c.send({t:'no',why:'เปิดห้องนี้จากอีกหน้าหนึ่งแล้ว'})}catch{}
-    m.bk=bkOk(x.bk);{const s=seatOf(N,m);if(s>=0)N.G.p[s].bk=m.bk}
+    m.ver=x.ver|0;m.bk=bkOk(x.bk);{const s=seatOf(N,m);if(s>=0)N.G.p[s].bk=m.bk}
     clearTimeout(m.ot);m.c=c;m.on=true;m.seen=now();c.on('close',()=>{if(NET===N&&m.c===c)gone(N,m)});
     const i=seatOf(N,m);if(i>=0){N.G.p[i].auto=false;N.G.p[i].off=false}
     N.M.forEach(a=>a!==m&&to(a,{t:'toast',x:m.n+(back?' กลับมาแล้ว':' เข้าห้องแล้ว')}));
@@ -848,7 +852,7 @@ function robot(N,i){const p=N.G.p[i];p.auto=p.off=true;if(N.stage==='pick'&&N.P[
 function out(N,m,t){clearTimeout(m.ot);m.on=false;const i=live(N)?seatOf(N,m):-1;N.M=N.M.filter(a=>a!==m);if(t)all({t:'toast',x:t+(i>=0?' บอทเล่นแทน':'')});if(i>=0)robot(N,i);lobbyAll(N)}
 function kick(m){const N=NET;if(!N.M.includes(m))return;(N.kick??=new Set()).add(m.tok);to(m,{t:'no',why:'เจ้าของห้องนำคุณออกจากห้อง'});const c=m.c;setTimeout(()=>c?.close(),500);out(N,m,m.n+' ออกจากห้อง')}
 function paintMe(N,m){for(let k=1;k<8;k++){const c=(m.col+k)%8;if(!room(N).some(a=>a.col===c)){m.col=c;break}}if(m===N.M[0])save('samecat_ncol',N.col=m.col);lobbyAll(N)}
-function lobbyAll(N){N.M.forEach((m,i)=>to(m,{t:'lobby',live:live(N),me:i,list:room(N).map(a=>({n:a.n,col:a.col,on:a.on,bot:!!a.bot}))}));keepRoom()}
+function lobbyAll(N){N.M.forEach((m,i)=>to(m,{t:'lobby',live:live(N),me:i,list:room(N).map((a,i)=>({n:a.n,col:a.col,on:a.on,bot:!!a.bot,ver:i?a.ver|0:VER}))}));keepRoom()}
 /* เริ่มเกม: เติมบอทให้ครบ 3 เพราะ 2 คนเสมอกันตลอด */
 function newGame(){const N=NET,again=N.stage!=='lobby';clearTimeout(N.nt);
   N.M.filter(m=>!m.on).forEach(m=>clearTimeout(m.ot));N.M=N.M.filter(m=>m.on);N.stage='lobby';N.G=null;
@@ -889,11 +893,14 @@ const nick40=s=>String(s??'').slice(0,80);
 function netPlay(c){const N=NET;plays[N.me]=c;turn=-1;table();hand(N.me);waiting();if(N.host)lay(N,N.me,c);else try{N.c.send({t:'play',r:S.r,c})}catch{}}
 function waiting(){if(turn>=0||phase!=='pick')return;const N=NET,k=S.p.map((_,i)=>i).filter(i=>plays[i]==null);msg('ลงแล้ว',k.length>3?`รออีก ${k.length} คน`:'รอ '+names(k));
   if(N.host&&N.late)button('ลงแทนคนที่ยังคิดอยู่',skip);else button('รอเพื่อนเลือก')}
+/* เครื่องที่เวอร์ชันเก่ากว่าเพื่อน → บอกชื่อ (v16 ลงไปไม่ส่ง ver มา = 0 · โฮสต์เก่าจะไม่มี ver เลย) */
+function oldVer(L){const P=L.list.map((a,i)=>({a,i})).filter(({a})=>!a.bot&&a.on),host=L.list[0].ver|0,ver=({a,i})=>host?a.ver|0:i?VER:0,top=Math.max(...P.map(ver)),o=P.filter(x=>ver(x)<top);
+  return !o.length?'':o.some(x=>x.i===L.me)?'เกมในเครื่องนี้เป็นเวอร์ชันเก่า<br>ปิดแล้วเปิดเกมใหม่เพื่ออัปเดต':`${o.length>2?o.length+' เครื่อง':o.map(x=>esc(nick(x.a.n))).join(' · ')} ใช้เวอร์ชันเก่า<br>ให้ปิดแล้วเปิดเกมใหม่เพื่ออัปเดต`}
 function lobby(){const N=NET,L=N.L,n=L.list.length,on=L.list.filter(a=>a.on).length;
   $('home').hidden=$('game').hidden=true;$('setup').hidden=false;$('sredo').style.visibility='hidden';$('stitle').textContent='ห้องรอ';F={at:'room'};
   $('sbody').innerHTML=`<div class="rc"><small>รหัสห้อง</small><b id="rid">${esc(N.room)}</b><button id="ncopy">คัดลอกลิงก์เชิญ</button></div>
 <div id="line" style="--n:4;--h:max(96px,min(150px,(100vh - 440px)/2))">${L.list.map((a,i)=>`<button class="man pt ${a.on?'':'gone'}" data-mem="${i}" style="--p:${HUE[a.col]||HUE[0]}">${fig({bot:!!a.bot,col:HUE[a.col]?a.col:0})}<b>${esc(nick(a.n))}</b>${!a.on?'<i>หลุด</i>':i===L.me?'<i>คุณ</i>':!i?'<i>โฮสต์</i>':''}${N.host&&i?'<i class="x" aria-label="นำออก">✕</i>':''}</button>`).join('')}${Array(Math.max(0,MAX-n)).fill(N.host?'<button class="man addb" data-add="1"><em>+</em>บอท</button>':'<div class="man addb">ว่าง</div>').join('')}</div>
-<p class="tip">${n} / ${MAX} คน<br>แตะตัวเองเปลี่ยนสี${N.host?n<MAX?' · แตะช่องว่างใส่บอท':' · แตะ ✕ เพื่อนำออก':''}${N.host&&on===2?'<br>มี 2 คน เกมจะเติมบอทให้ 1 ตัว':''}</p>
+${oldVer(L)?`<p class="tip oldv">${oldVer(L)}</p>`:`<p class="tip">${n} / ${MAX} คน<br>แตะตัวเองเปลี่ยนสี${N.host?n<MAX?' · แตะช่องว่างใส่บอท':' · แตะ ✕ เพื่อนำออก':''}${N.host&&on===2?'<br>มี 2 คน เกมจะเติมบอทให้ 1 ตัว':''}</p>`}
 ${N.host?`<button class="alt" id="pickcat"><span>หมวดการ์ด</span><span class="use">${pool.map(k=>`<span class="c${k}"><i class="in">${MK[k]}</i></span>`).join('')}</span></button>`:''}<button class="go" id="nstart" ${N.host&&on>1?'':'disabled'}>${N.host?on>1?'เริ่มเกม':'รอเพื่อนเข้าห้อง':L.live?'วงกำลังเล่นอยู่ รอสักครู่':'รอเจ้าของห้องเริ่มเกม'}</button>`}
 async function copy(){const u=location.origin+location.pathname+'?room='+NET.room;let ok=true;
   try{await navigator.clipboard.writeText(u)}catch{const a=document.createElement('textarea');a.value=u;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
@@ -912,7 +919,7 @@ addEventListener('resize',()=>{if(!$('game').hidden&&phase==='pick'){const k=sel
 home();
 {const r=code(new URLSearchParams(location.search).get('room'));if(r)netForm(true,r)}
 try{if(location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
-window.__party={played,SFX,get audio(){return AC&&AC.state},set speed(v){speed=v},resolve,settle,tally,newStats,awards,autoCats,botPick,ART,DEAL,shuffle,get S(){return S},get NET(){return NET},get purse(){return purse}};
+window.__party={VER,oldVer,played,SFX,get audio(){return AC&&AC.state},set speed(v){speed=v},resolve,settle,tally,newStats,awards,autoCats,botPick,ART,DEAL,shuffle,get S(){return S},get NET(){return NET},get purse(){return purse}};
 }
 </script>
 </body>

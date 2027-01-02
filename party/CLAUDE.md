@@ -45,7 +45,7 @@
 
 ## เว็บจริง
 - https://kcalpets-web.github.io/KcalPets/party/ (อัปเดตจาก main) · `sw.js` ที่รากข้าม `/party` แล้ว
-- แก้ไฟล์ใดๆ ใน party/ แล้วต้องอัป `VERSION` ใน `party/sw.js` · เพิ่มไฟล์ → ใส่ใน `CORE` · เล่นออฟไลน์ได้ ฟอนต์ Mali อยู่ใน `fonts/` · ไอคอน: `tools/icon.js`
+- แก้ไฟล์ใดๆ ใน party/ แล้วต้องอัป `VERSION` ใน `party/sw.js` และ `VER` ใน index.html ให้เลขตรงกัน (โชว์หน้าแรก · ห้องออนไลน์เตือนเครื่องที่เก่ากว่า `oldVer`) · เพิ่มไฟล์ → ใส่ใน `CORE` · เล่นออฟไลน์ได้ ฟอนต์ Mali อยู่ใน `fonts/` · ไอคอน: `tools/icon.js`
 
 ## การ์ดพิมพ์
 - `party/print/cards-a4.pdf` (A4 · 63×88 มม. · 90 ใบ + การ์ดกติกา 9 ใบ · หน้า/หลังสลับ) สร้างใหม่: `NODE_PATH=$(npm root -g) node party/tools/print.js party/print/cards-a4.pdf`
