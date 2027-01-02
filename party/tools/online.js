@@ -43,7 +43,7 @@ let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad++};
   ok(T+'ไม่รับการ์ดปลอม',await h.evaluate(p=>__party.NET.P[2]==null&&__party.NET.P[1]===p,pk));
   let r=0,done=false,same=true,sum=true;while(!done&&r++<70){
    for(const p of [h,x,y])if((await act(p))==='เลือกการ์ด 1 ใบ')await play(p);
-   sum=sum&&await h.evaluate(()=>{const N=__party.NET,G=N.G,a=[...G.deck,...G.disc,...G.p.flatMap(p=>p.h)];return new Set(a).size===a.length&&a.length===G.cats.length*10});
+   sum=sum&&await h.evaluate(()=>{const N=__party.NET,G=N.G,a=[...G.deck,...G.disc,...G.p.flatMap(p=>p.h)];return new Set(a).size===a.length&&a.length===G.cats.length*12});
    await h.waitForFunction(()=>['เลือกการ์ด 1 ใบ','เล่นอีกรอบ'].includes(document.getElementById('act').textContent),null,{timeout:20000});done=(await act(h))==='เล่นอีกรอบ';
    if(!done){await Promise.all([x,y].map(myTurn));const v=await Promise.all([h,x,y].map(p=>p.evaluate(()=>JSON.stringify([__party.S.r,__party.S.p.map(p=>p.h.length),__party.S.deck.length,__party.S.disc.length]))));same=same&&new Set(v).size===1}}
   ok(T+`จบเกม ${r} ตา`,done);ok(T+'ทุกเครื่องตรงกันทุกตา',same);ok(T+'การ์ดครบ',sum);

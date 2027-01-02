@@ -16,4 +16,4 @@ const {chromium}=require('playwright'),path=require('path');
   document.head.append(s);return faces.length});
  await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
  const over=await p.evaluate(()=>[...document.querySelectorAll('.rule')].some(e=>e.scrollHeight>e.clientHeight+1));
- await p.pdf({path:process.argv[2],preferCSSPageSize:true,printBackground:true});await b.close();console.log('การ์ด',n,over?'กติกาล้น':'กติกาพอดี');process.exit(n===90&&!over?0:1)})()
+ await p.pdf({path:process.argv[2],preferCSSPageSize:true,printBackground:true});await b.close();console.log('การ์ด',n,over?'กติกาล้น':'กติกาพอดี');process.exit(n===108&&!over?0:1)})()

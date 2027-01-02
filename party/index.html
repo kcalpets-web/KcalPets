@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>UNKNOWN</title>
-<meta name="claude:search" content="UNKNOWN เกมการ์ดปาร์ตี้ภาษาไทยสำหรับ 3–8 คน การ์ดดอกไม้ ของเล่น ของใช้ กีฬา สัตว์ เรขาคณิต ตัวเลข อวกาศ และขนมปัง อย่างละ 10 ใบ ทุกคนเลือกการ์ดแล้วหงายพร้อมกัน ใครลงหมวดไม่ซ้ำเพื่อนได้ทิ้ง ซ้ำกันโดนจั่ว หมดมือก่อนชนะ เล่นกับบอทหรือส่งมือถือต่อกัน ภาพการ์ดวาดสีสดบนเสื่อสาน">
+<meta name="claude:search" content="UNKNOWN เกมการ์ดปาร์ตี้ภาษาไทยสำหรับ 3–8 คน การ์ดดอกไม้ ของเล่น ของใช้ กีฬา สัตว์ เรขาคณิต ตัวเลข อวกาศ และขนมปัง อย่างละ 12 ใบ ทุกคนเลือกการ์ดแล้วหงายพร้อมกัน ใครลงหมวดไม่ซ้ำเพื่อนได้ทิ้ง ซ้ำกันโดนจั่ว หมดมือก่อนชนะ เล่นกับบอทหรือส่งมือถือต่อกัน ภาพการ์ดวาดสีสดบนเสื่อสาน">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b6468">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
@@ -168,7 +168,7 @@ dialog .top{position:sticky;top:-16px;margin:-16px -16px 8px;padding:10px 16px;b
 dialog button{background:#2b183614}
 dialog h3{margin:16px 0 6px;font-size:19px}
 dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
-.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.all{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(min-width:480px){.all{grid-template-columns:repeat(4,1fr)}}
 @media(max-height:700px){#hand .card{width:80px}main{gap:8px}#game h2{font-size:22px}#hand{padding-top:18px}#msg{min-height:58px}#game #msg h2{font-size:19px}#msg p{font-size:16px;line-height:1.35}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -210,7 +210,7 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
 <dialog id="rules">
   <div class="top"><button data-close>ย้อนกลับ</button><h2>กติกา</h2></div>
   <ol>
-    <li>มี 9 หมวด หมวดละ 10 ใบ: ดอกไม้ ของเล่น ของใช้ กีฬา สัตว์ เรขาคณิต ตัวเลข อวกาศ ขนมปัง</li>
+    <li>มี 9 หมวด หมวดละ 12 ใบ: ดอกไม้ ของเล่น ของใช้ กีฬา สัตว์ เรขาคณิต ตัวเลข อวกาศ ขนมปัง</li>
     <li>ใช้หมวดมากกว่าจำนวนคน 2 หมวด เช่น 4 คน 6 หมวด (มากสุด 9) สับรวมเป็นกองเดียว</li>
     <li>แจกคนละ 5 ใบ ที่เหลือเป็นกองกลาง</li>
     <li>ทุกคนเลือกการ์ด 1 ใบ แล้วหงายพร้อมกัน</li>
@@ -258,7 +258,7 @@ const CATS=[['ดอกไม้',ring(5,'M0 0C-22-16-14-44 0-44S22-16 0 0Z','#e
  ['อวกาศ',dot(50,50,27,'#ffd23f')+pa('M26 62C2 78 6 88 30 78C56 68 90 42 93 28C95 18 84 20 72 30','none','stroke="#fff" stroke-width="8"')],
  ['ขนมปัง',pa('M14 44C0 34 8 10 30 10H70C92 10 100 34 86 44V90H14Z','#d98a3c')+pa('M36 42L50 30M50 58L68 42','none','stroke-width="6"')]];
 /* เลขตัวใหญ่ มีเงาหนาด้านล่าง */
-const num=(i,c)=>['<text x="53" y="88"','<text x="50" y="84"'].map((t,k)=>`${t} text-anchor="middle" font-family="Mali,sans-serif" font-weight="700" font-size="98" paint-order="stroke" stroke-width="9" fill="${k?c:INK}">${i}</text>`).join('');
+const num=(i,c,z=98)=>[53,50].map((x,k)=>`<text x="${x}" y="${(k?50:54)+z*.35|0}" text-anchor="middle" font-family="Mali,sans-serif" font-weight="700" font-size="${z}" paint-order="stroke" stroke-width="9" fill="${k?c:INK}">${i}</text>`).join('');
 const ART=[
 ['กุหลาบ',0,pa('M50 54V96','none',`stroke="${GD}" stroke-width="5"`)+leaf(51,86,-28,.9)+leaf(49,80,205,.9)+
  pa('M50 8C68 4 84 18 82 36C84 54 68 66 50 66S16 54 18 36C16 18 32 4 50 8Z','#e0264b')+pa('M18 36C28 62 62 70 82 36C84 54 68 66 50 66S16 54 18 36Z','#b3163a')+pa('M30 24C34 50 62 52 70 24C74 46 62 56 50 56S26 46 30 24Z','#f04a68')+pa('M38 24C40 14 62 14 62 26C62 38 42 38 42 28C42 22 54 20 54 27')],
@@ -350,7 +350,27 @@ const ART=[
 ['เมลอนปัง',8,pa('M8 66C6 34 26 16 50 16S94 34 92 66C92 84 8 84 8 66Z','#d9e86a')+pa('M30 22C36 40 36 62 30 78M50 16V79M70 22C64 40 64 62 70 78M14 40C36 34 64 34 86 40M8 60C34 53 66 53 92 60','none','stroke="#8fae2c" stroke-width="3.500"')+pa('M8 66C8 84 92 84 92 66C96 92 74 92 50 92S4 92 8 66Z','#e0a050')+pa('M8 66C6 34 26 16 50 16S94 34 92 66','none')],
 ['ฮอตดอก',8,`<g transform="rotate(-25 50 50)">${re(4,26,92,32,16,'#e0a050')}${re(-3,38,106,22,11,'#e0503a')}${re(4,52,92,26,13,'#f2bd6a')}${pa('M8 46C14 38 20 38 26 46S38 54 44 46S56 38 62 46S74 54 80 46S90 40 93 44','none','stroke-width="8"')}${pa('M8 46C14 38 20 38 26 46S38 54 44 46S56 38 62 46S74 54 80 46S90 40 93 44','none','stroke="#ffe14d" stroke-width="4"')}${pa('M18 68H40','none','stroke="#ffe3ad" stroke-width="4"')}</g>`],
 ['ซินนามอน',8,dot(50,52,40,'#e9ab5c')+pa('M50 52C54 46 62 50 60 58C56 68 38 66 36 52C34 34 58 26 70 40C82 56 70 82 48 80C26 78 16 56 24 38','none','stroke="#8a4a22" stroke-width="6"')+pa('M22 26C34 12 62 10 74 20C82 28 74 34 68 28C60 22 54 34 46 30C38 28 38 42 30 42C20 42 16 34 22 26Z','#fff')+pa('M70 74C78 68 84 60 84 52','none','stroke="#ffdca6" stroke-width="5"')],
-['มัฟฟิน',8,pa('M22 54H78L70 92H30Z','#63c7ff')+pa('M36 56L40 90M50 56V90M64 56L60 90','none','stroke="#1b7fa8"')+pa('M14 54C4 42 16 30 24 32C26 12 74 12 76 32C84 30 96 42 86 54C80 62 20 62 14 54Z','#d9924a')+[[34,36],[50,26],[66,38],[48,46],[26,48],[76,50]].map(([x,y])=>dot(x,y,4.500,'#5a2e14','stroke-width="2"')).join('')+pa('M32 28C36 23 40 21 45 20','none','stroke="#ffd9a0" stroke-width="4"')]
+['มัฟฟิน',8,pa('M22 54H78L70 92H30Z','#63c7ff')+pa('M36 56L40 90M50 56V90M64 56L60 90','none','stroke="#1b7fa8"')+pa('M14 54C4 42 16 30 24 32C26 12 74 12 76 32C84 30 96 42 86 54C80 62 20 62 14 54Z','#d9924a')+[[34,36],[50,26],[66,38],[48,46],[26,48],[76,50]].map(([x,y])=>dot(x,y,4.500,'#5a2e14','stroke-width="2"')).join('')+pa('M32 28C36 23 40 21 45 20','none','stroke="#ffd9a0" stroke-width="4"')],
+
+/* ใบที่ 11–12 ของแต่ละหมวด (v18) · ต่อท้ายเสมอ เลขการ์ดเดิมไม่ขยับ */
+['เดซี่',0,pa('M50 50V97','none',`stroke="${GD}" stroke-width="5"`)+leaf(51,90,-28,.85)+leaf(49,88,208,.85)+ring(13,'M0 0C-7-10-8-30 0-38C8-30 7-10 0 0Z','#fff',50,41)+dot(50,41,12.500,'#ffc933')+[[46,37],[54,38],[50,42],[45,45],[54,46]].map(([x,y])=>dot(x,y,1.500,'#c97f00',N)).join('')],
+['อัญชัน',0,pa('M52 70C50 84 58 92 72 96','none',`stroke="${GD}" stroke-width="5"`)+leaf(60,92,-20,.85)+pa('M50 76C22 78 4 56 10 34C14 16 34 6 50 14C66 6 86 16 90 34C96 56 78 78 50 76Z','#4a4fd8')+pa('M50 70C32 66 28 44 36 32C42 24 58 24 64 32C72 44 68 66 50 70Z','#8f94ff','stroke-width="2.500"')+pa('M50 66C40 60 38 46 43 39C47 34 53 34 57 39C62 46 60 60 50 66Z','#fff6c9',N)+pa('M34 82C30 70 38 62 50 64C62 62 70 70 66 82C60 88 40 88 34 82Z','#5b60ea')+pa('M50 66V80','none','stroke-width="2.500"')+pa('M17 34C20 25 26 20 34 18','none','stroke="#a9adff" stroke-width="5"')],
+['หุ่นยนต์',1,pa('M50 14V4','none')+dot(50,5,4.500,'#ffd23f')+re(28,13,44,30,7,'#ff5a4a')+re(34,20,32,15,5,'#fff6c9')+dot(42,27.500,3.600,INK,N)+dot(58,27.500,3.600,INK,N)+re(44,43,12,6,1,'#aab6c8')+pa('M22 56L10 66V76M78 56L90 66V76','none','stroke-width="10"')+pa('M22 56L10 66V76M78 56L90 66V76','none','stroke="#aab6c8" stroke-width="4.500"')+re(22,48,56,34,6,'#3f86f0')+re(32,54,36,15,3,'#fff')+pa('M36 65L43 58L50 65L57 58L64 65','none','stroke="#ff5a4a" stroke-width="2.800"')+dot(39,75.500,2.800,'#ffd23f','stroke-width="2"')+dot(50,75.500,2.800,'#31b57b','stroke-width="2"')+dot(61,75.500,2.800,'#ff5a4a','stroke-width="2"')+re(28,82,16,14,3,'#ff5a4a')+re(56,82,16,14,3,'#ff5a4a')],
+['เป็ดยาง',1,pa('M10 54C18 58 26 58 34 54C50 48 78 52 84 44C88 40 94 42 94 48C96 76 80 90 50 90S8 78 10 54Z','#ffd23f').replace('<path','<path transform="translate(104 0) scale(-1 1)"')+dot(62,32,24,'#ffd23f')+pa('M44 50C50 56 70 58 80 48','#ffd23f',N)+pa('M83 28C92 24 99 28 98 33C99 39 90 42 82 39Z','#ff8a1f')+pa('M84 34H94','none','stroke-width="2.500"')+dot(69,27,4.500,INK,N)+dot(70.500,25.400,1.500,'#fff',N)+el(64,39,5,3,'#ffa63a',N)+pa('M28 62C32 78 52 80 60 64C48 68 38 68 28 62Z','#ffb62e')+pa('M52 20C55 15 60 13 64 13','none','stroke="#fff3b8" stroke-width="4.500"')],
+['แก้วน้ำ',2,pa('M62 44L76 4H90','none','stroke-width="10"')+pa('M62 44L76 4H90','none','stroke="#ff5a4a" stroke-width="4.500"')+pa('M18 22H78L70 90C69 95 27 95 26 90Z','#eaf9ff')+pa('M21.500 44C32 38 40 50 50 44S66 40 74.500 44L69 89C66 93 30 93 27 89Z','#4db7f5','stroke-width="2.500"')+`<g stroke-width="2.500">${re(33,52,15,15,3,'#d6f2ff','transform="rotate(-14 40 59)"')}${re(50,62,14,14,3,'#d6f2ff','transform="rotate(16 57 69)"')}</g>`+pa('M18 22H78L70 90C69 95 27 95 26 90Z','none')+pa('M27 30L31 76','none','stroke="#fff" stroke-width="5"')],
+['ไฟฉาย',2,`<g transform="translate(3 7) rotate(-32 50 50) scale(.88)">${pa('M58 30L98 12V88L58 70Z','#fff3a6',N)}${pa('M58 38L98 27V73L58 62Z','#fffbe0',N)}${re(-4,38,46,24,5,'#ff5a4a')}${pa('M40 36L56 24H64V76H56L40 64Z','#aab6c8')}${re(61,22,7,56,3,'#ffd23f')}${re(14,42,16,8,4,'#fff')}${dot(18,46,2.800,INK,N)}${pa('M4 56H34','none','stroke="#b3261a" stroke-width="3.500"')}</g>`],
+['กอล์ฟ',3,el(50,88,46,11,'#3fa557')+pa('M74 86V8','none','stroke-width="5"')+pa('M74 8L40 20L74 33Z','#ff5a4a')+el(74,87,8,3,INK,N)+pa('M28 88L24 78H44L40 88Z','#ffd23f')+dot(34,60,21,'#fff')+[[28,50],[37,48],[44,55],[24,59],[33,58],[41,64],[29,68],[37,72]].map(([x,y])=>dot(x,y,2,'#b9c4d2',N)).join('')],
+['ว่ายน้ำ',3,pa('M44 76L27 36L10 66','none','stroke-width="17"')+pa('M44 76L27 36L10 66','none','stroke="#f6c79a" stroke-width="11"')+pa('M46 84C40 46 50 28 68 28S94 44 88 84Z','#f6c79a')+pa('M44 50C42 20 92 16 91 50C76 42 58 42 44 50Z','#ff5a4a')+pa('M52 34C58 28 66 26 73 27','none','stroke="#ffc2ba" stroke-width="4.500"')+pa('M43 54H92','none','stroke-width="5"')+el(57,55,9,6.500,'#63c7ff')+el(78,55,9,6.500,'#63c7ff')+pa('M2 70C10 62 18 62 26 70S42 76 50 69S66 62 74 69S90 76 98 69V94H2Z','#3f9cf0')+pa('M8 84C16 78 22 78 28 84S42 90 50 84S64 78 72 84S86 90 92 84','none','stroke="#bfe6ff" stroke-width="4"')],
+['แมว',4,pa('M14 46L16 8L42 24H58L84 8L86 46C94 70 78 92 50 92S6 70 14 46Z','#fff1d6')+pa('M14 44L16 8L42 24C34 28 24 34 14 44ZM86 44L84 8L58 24C66 28 76 34 86 44Z','#7a5648')+pa('M50 42C64 42 72 56 68 70C64 84 36 84 32 70C28 56 36 42 50 42Z','#a87b64',N)+dot(33,52,8,'#7fd4ff','stroke-width="2.500"')+dot(67,52,8,'#7fd4ff','stroke-width="2.500"')+el(33,52,2.800,5.500,INK,N)+el(67,52,2.800,5.500,INK,N)+pa('M44 64H56L50 70Z','#ff8fa8','stroke-width="2.500"')+pa('M50 70V74M40 74Q45 81 50 74Q55 81 60 74M20 66L4 62M20 73L5 76M80 66L96 62M80 73L95 76','none','stroke-width="2.500"')],
+['กบ',4,dot(27,27,16,'#63c34b')+dot(73,27,16,'#63c34b')+pa('M8 56C8 34 28 28 50 28S92 34 92 56C92 78 74 88 50 88S8 78 8 56Z','#63c34b')+pa('M16 64C24 82 76 82 84 64C82 78 70 85 50 85S18 78 16 64Z','#d9f2a0',N)+dot(27,26,10,'#fff','stroke-width="2.500"')+dot(73,26,10,'#fff','stroke-width="2.500"')+dot(29,27,5,INK,N)+dot(71,27,5,INK,N)+pa('M17 58C30 74 70 74 83 58','none')+dot(45,47,1.800,INK,N)+dot(55,47,1.800,INK,N)+el(20,54,5,3,'#ff9fb0',N)+el(80,54,5,3,'#ff9fb0',N)],
+['วงรี',5,el(50,50,45,27,'#ff9a1c')+pa('M17 46C20 36 30 31 42 30','none','stroke="#ffdca6" stroke-width="6"')],
+['ทรงกลม',5,dot(50,50,39,'#a5d93f')+pa('M66 15.500C84 40 74 72 32 84.500C58 98 89 78 89 50C89 34 80 21 66 15.500Z','#74a81f',N)+pa('M11 50C14 66 86 66 89 50','none')+pa('M11 50C14 36 86 36 89 50','none','stroke-width="2" stroke-dasharray="3 6"')+dot(50,50,39,'none')+el(34,28,8,5,'#eaffb8','stroke="none" transform="rotate(-35 34 28)"')],
+['สิบ',6,num(10,'#ffb3e6',72)],
+['สิบเอ็ด',6,num(11,'#b6f05a',72)],
+['กล้องดูดาว',7,pa('M48 58L28 96M48 58L70 96M48 58V94','none','stroke-width="8"')+pa('M48 58L28 96M48 58L70 96M48 58V94','none','stroke="#aab6c8" stroke-width="3"')+`<g transform="rotate(-28 50 46)">${re(2,39,16,14,3,'#aab6c8')}${re(16,34,34,24,3,'#ff5a4a')}${re(48,29,38,34,3,'#fff')}${re(83,25,9,42,3,'#ffc933')}${pa('M54 37H76','none','stroke="#cfd8e6" stroke-width="4"')}</g>`+dot(48,59,6,'#ffc933')+pa('M20 8L23 16L31 19L23 22L20 30L17 22L9 19L17 16Z','#ffe98a','stroke-width="2.500"')],
+['กาแล็กซี',7,`<g transform="rotate(-24 50 50)">${[['#2b1836',17],['#b98cff',11]].map(([c,w])=>pa('M50 50C58 38 78 42 76 56C72 74 34 78 16 60C2 44 18 24 42 20M50 50C42 62 22 58 24 44C28 26 66 22 84 40C98 56 82 76 58 80','none',`stroke="${c}" stroke-width="${w}"`)).join('')}${el(50,50,15,11,'#ffe98a')}${el(47,47,5,3,'#fff',N)}</g>`+[[18,50],[36,70],[66,72],[84,48],[62,27],[32,29]].map(([x,y])=>dot(x,y,2.200,'#fff',N)).join('')+pa('M88 8L90 14L96 16L90 18L88 24L86 18L80 16L86 14Z','#fff','stroke-width="2"')+pa('M12 78L14 84L20 86L14 88L12 94L10 88L4 86L10 84Z','#fff','stroke-width="2"')],
+['เบอร์เกอร์',8,pa('M8 44C8 20 28 10 50 10S92 20 92 44C92 48 8 48 8 44Z','#e59a45')+[[30,26,-20],[46,18,10],[62,26,25],[76,34,-10],[42,33,0],[22,37,15]].map(([x,y,a])=>el(x,y,3.400,1.900,'#fff1c9',`stroke="none" transform="rotate(${a} ${x} ${y})"`)).join('')+re(8,60,84,15,7,'#8a4a2a')+pa('M10 54H90L78 64L68 56L58 68L46 56Z','#ffd23f')+pa('M6 50C12 44 18 54 26 49S40 54 48 49S64 54 72 49S88 44 94 50C94 58 86 56 80 55H18C12 58 6 58 6 50Z','#5fcf6b')+pa('M10 76H90C92 88 84 92 76 92H24C16 92 8 88 10 76Z','#e59a45')],
+['ขนมปังสังขยา',8,[[14,12,-12],[40,4,4],[64,14,14]].map(([x,y,a])=>`<g transform="rotate(${a} ${x+11} ${y+20})">${re(x,y,23,46,4,'#fff3d2')}${pa(`M${x} ${y+4}C${x} ${y} ${x+2} ${y} ${x+4} ${y}H${x+19}C${x+21} ${y} ${x+23} ${y} ${x+23} ${y+4}V${y+10}H${x}Z`,'#d9924a')}</g>`).join('')+pa('M8 58H92C92 80 76 94 50 94S8 80 8 58Z','#fff')+pa('M16 74C34 84 66 84 84 74','none','stroke="#3f86f0" stroke-width="4"')+el(50,58,42,12,'#fff')+el(50,58,34,8,'#7fc241','stroke-width="2.500"')+pa('M32 57C38 53 46 53 52 55','none','stroke="#d4f09a" stroke-width="3.500"')]
 ].map(([n,c,a])=>({n,c,a}));
 const svg=(a,k)=>`<svg class="${k}" viewBox="0 0 100 100" aria-hidden="true" stroke="#2b1836" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${a}</svg>`;
 const MK=CATS.map(c=>svg(c[1],'mk'));
@@ -541,7 +561,7 @@ $('sredo').onclick=()=>{if(F.at==='line'){F={list:[]};return setup('count')}seat
 $('enter').onclick=()=>{F={list:[]};setup(seats?'line':'count')};
 $('logo').innerHTML=back(0);
 $('fan').innerHTML=[2,13,20].map(i=>face(i)).join('');
-$('all').innerHTML=CATS.map((c,k)=>`<h3>${c[0]} 10 ใบ</h3><div class="all">${ART.map((a,i)=>a.c===k?face(i):'').join('')}</div>`).join('');
+$('all').innerHTML=CATS.map((c,k)=>`<h3>${c[0]} 12 ใบ</h3><div class="all">${ART.map((a,i)=>a.c===k?face(i):'').join('')}</div>`).join('');
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),c=e.target.closest('[data-close]');if(o)$(o.dataset.open).showModal();if(c)c.closest('dialog').close()});
 
 /* ========== เสียง (สังเคราะห์เอง ไม่มีไฟล์) ========== */
@@ -723,7 +743,7 @@ function finish(out){
 /* ========== ออนไลน์ (PeerJS) ==========
    เครื่องเจ้าของห้องถือกติกาทั้งหมด: NET.G = เกมจริง · NET.P = ใบที่ลงแล้ว · NET.M = คนในห้อง (M[0] = เจ้าของห้อง)
    ทุกเครื่องรวมทั้งเจ้าของห้องวาดจาก "มุมมอง" ที่ส่งมา (view) ซึ่งมีไพ่ในมือของตัวเองเท่านั้น ของเพื่อนมีแค่จำนวน */
-const VER=17; /* = เลขใน sw.js */
+const VER=18; /* = เลขใน sw.js */
 $('ver').textContent='v'+VER;
 const PRE='unknown-kcalpets-1-',ABC='ACDEFGHJKMNPQRTUVWXY34679',MAX=8,WAIT=30000;
 const now=()=>Date.now(),rnd=(n,a=ABC)=>[...crypto.getRandomValues(new Uint32Array(n))].map(x=>a[x%a.length]).join('');
@@ -801,7 +821,7 @@ document.addEventListener('visibilitychange',()=>{if(NET&&document.visibilitySta
 function dial(N){
   N.dt=now();N.peer?.destroy();const p=N.peer=mkPeer();
   p.on('open',()=>{if(N.peer!==p||NET!==N)return;const c=N.c=p.connect(PRE+N.room,{reliable:true,serialization:'json'});
-    c.on('open',()=>c.send({t:'hello',v:1,tok:N.tok,n:N.n,col:N.col,bk:skin.back,ver:VER}));
+    c.on('open',()=>c.send({t:'hello',v:2,tok:N.tok,n:N.n,col:N.col,bk:skin.back,ver:VER}));
     c.on('data',m=>{if(NET!==N||N.c!==c||!m)return;N.seen=now();if(!N.up){N.up=true;if(N.was)toast('กลับเข้าห้องแล้ว');else toast();N.was=true}recv(m)});
     c.on('close',()=>{if(N.c===c)lost(N)})});
   p.on('error',e=>{if(NET===N&&N.peer===p&&!N.was&&e.type==='peer-unavailable')fail(`ไม่พบห้อง ${N.room} เช็กรหัสอีกครั้ง`)});
@@ -827,7 +847,7 @@ const live=N=>N.stage==='pick'||N.stage==='show';
 function hear(N,c,x){
   if(x.t==='hello'){
     const tok=String(x.tok||''),no=why=>{c.send({t:'no',why});setTimeout(()=>c.close(),500)};
-    if(x.v!==1)return no('เวอร์ชันเกมไม่ตรงกัน ปิดแล้วเปิดเกมใหม่');if(tok.length<16||tok===N.tok)return no('เข้าห้องไม่ได้');if(N.kick?.has(tok))return no('เจ้าของห้องนำคุณออกจากห้อง');
+    if(x.v!==2)return no('เวอร์ชันเกมไม่ตรงกัน ปิดแล้วเปิดเกมใหม่');if(tok.length<16||tok===N.tok)return no('เข้าห้องไม่ได้');if(N.kick?.has(tok))return no('เจ้าของห้องนำคุณออกจากห้อง');
     let m=N.M.find(a=>a.tok===tok);const back=!!m;
     if(!m){if(N.M.length>=MAX)return no('ห้องเต็มแล้ว');if(room(N).length>=MAX)N.bots.pop(); /* คนจริงมาก่อนบอท */
       let n=nick(x.n)||'เพื่อน';for(let k=2;room(N).some(a=>a.n===n);k++)n=nick(x.n).slice(0,11)+' '+k;
