@@ -127,6 +127,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .nform{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}.nform label{display:block;font-weight:700;text-align:center}.fld{display:block;width:100%;height:56px;margin-top:6px;border:0;border-radius:14px;text-align:center;font-size:22px;font-weight:700;background:var(--paper);color:var(--ink)}.codef{font-size:36px;height:72px;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase}#nerr{min-height:28px;text-align:center;font-weight:700;color:var(--c2)}
 .rc{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:14px;background:var(--paper);color:var(--ink);border-radius:18px;padding:8px 12px}.rc small{font-size:13px;line-height:1.3}.rc b{grid-column:1;font-size:38px;line-height:1.1;letter-spacing:.06em}.rc button{grid-area:1/2/3/3;background:var(--hot);color:#fff;min-height:54px;padding:6px}
 .man i{position:absolute;left:5px;top:5px;z-index:1;font-style:normal;font-size:12px;line-height:18px;font-weight:700;background:var(--ink);color:#fff;border-radius:7px;padding:0 6px}.man .x{left:auto;right:4px;background:var(--hot);padding:0;width:20px;text-align:center;line-height:20px}.addb{display:grid;place-content:center;text-align:center;font-weight:700;background:#0004;border-style:dashed;border-color:#fff8;color:var(--paper)!important;padding:4px;font-size:14px;line-height:1.3}.addb::before{display:none}.addb em{display:block;font-style:normal;font-size:34px;line-height:1}.man.gone>.fig{opacity:.35}
+.sm,#game:not(.on) #emob{display:none}#game.on .lg{display:none}#game.on .sm{display:inline}#game.on .rt button{width:44px;padding:8px}#emob{width:44px;padding:5px!important}#emob svg,#emos svg,.emo svg{display:block;width:100%}
+#game{position:relative}#emos{position:absolute;left:12px;right:12px;top:64px;z-index:6;display:grid;grid-template-columns:repeat(6,minmax(0,64px));justify-content:center;gap:6px;background:var(--ink);border-radius:18px;padding:8px;box-shadow:0 6px 18px #000a}#emos button{background:none;padding:2px}
+.emo{position:fixed;z-index:7;pointer-events:none;filter:drop-shadow(0 3px 5px #0009)}
 .hole{position:relative}.hole .st{position:absolute;inset:auto 0 8%;margin:auto;font-style:normal;font-weight:700;font-size:13px;line-height:20px;background:var(--paper);color:var(--ink);white-space:nowrap}.hole .got{font-size:14px}
 #hand{display:flex;overflow-x:auto;padding:22px 4px 10px;margin-top:auto}
 #hand .card{flex:none;width:96px;transition:transform .15s}
@@ -166,7 +169,8 @@ dialog ol,dialog ul{margin:0;padding-left:22px}dialog li{margin:5px 0}
 </main>
 
 <main id="game" hidden>
-  <div class="top"><button id="quit">ย้อนกลับ</button><b id="round"></b><span class="rt"><button class="snd" data-snd></button><button data-open="rules">กติกา</button></span></div>
+  <div class="top"><button id="quit">ย้อนกลับ</button><b id="round"></b><span class="rt"><button id="emob" aria-label="ส่งอารมณ์" aria-expanded="false"></button><button class="snd" data-snd></button><button data-open="rules"><span class="lg">กติกา</span><span class="sm" aria-hidden="true">?</span></button></span></div>
+  <div id="emos" hidden></div>
   <div id="slots"></div>
   <div id="mid"><div class="pile"><div id="deck"></div><b>กองกลาง</b></div><div id="msg" aria-live="polite"></div><div class="pile"><div id="disc"></div><b>กองทิ้ง</b></div></div>
   <div id="hand"></div>
@@ -496,7 +500,7 @@ $('resume').onclick=()=>{S=load('samecat_game',null);if(S){colour(S.p);S.cats??=
 $('quit').onclick=()=>{if(NET)return askLeave();run++;home()};
 /* วงที่ส่งเครื่องต่อกัน */
 const shared=()=>!NET&&humans()>1;
-function begin(){$('home').hidden=$('setup').hidden=true;$('game').hidden=false;$('game').classList.remove('end');S.st??=newStats(S.p.length);scrollTo(0,0);round()}
+function begin(){$('home').hidden=$('setup').hidden=true;$('game').hidden=false;$('game').classList.remove('end','on');S.st??=newStats(S.p.length);scrollTo(0,0);round()}
 function table(res){
   const n=S.p.length,cols=n===4?2:n<4||n>6?Math.min(n,4):3,el=$('slots');
   el.style.setProperty('--n',cols);el.style.setProperty('--w',n===4?`min(${innerHeight<700?84:innerHeight<800?94:118}px,40vw)`:n>6?innerHeight<700?'69px':'110px':innerHeight<700&&n>4?'78px':'128px');
@@ -630,6 +634,29 @@ const mkPeer=id=>{const o=window.__PEER||{};return id?new Peer(id,o):new Peer(o)
 const oldRoom=()=>{const o=load('samecat_room',null);return o&&now()-o.at<9e5?o:null};
 function keepRoom(){const N=NET;if(!N)return;save('samecat_room',{at:now(),host:N.host,room:N.room,tok:N.tok,n:N.n,col:N.col,...(N.host?{G:N.G,stage:N.stage,bots:N.bots,M:N.M.map(({tok,n,col})=>({tok,n,col}))}:{})})}
 
+/* --- ปุ่มอารมณ์ (เฉพาะออนไลน์) --- เพิ่มต่อท้ายเท่านั้น เพราะส่งเป็นลำดับ */
+const em=(bg,x)=>`<svg viewBox="0 0 100 100" fill="none" stroke="#2b1836" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="52" r="40" fill="${bg}"/><path d="M22 38C28 26 38 20 48 19" stroke="#fff" stroke-width="5" opacity=".7"/>${x}</svg>`;
+const ck='<g fill="#ff8fa8" stroke="none"><ellipse cx="24" cy="60" rx="6" ry="4"/><ellipse cx="76" cy="60" rx="6" ry="4"/></g>',eye=(x,y,r=4.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#2b1836" stroke="none"/>`;
+const EMO=[
+['ขำก๊าก',em('#ffdb4d',`<path d="M25 38L39 45L25 52M75 38L61 45L75 52"/><path d="M28 58H72C72 76 62 84 50 84C38 84 28 76 28 58Z" fill="#8c1f3f"/><path d="M38 78C44 71 56 71 62 78C55 85 45 85 38 78Z" fill="#ff7d95" stroke="none"/><path d="M28 58H72C72 76 62 84 50 84C38 84 28 76 28 58Z"/><path d="M15 50C8 58 7 66 13 68C20 69 21 60 15 50ZM85 50C92 58 93 66 87 68C80 69 79 60 85 50Z" fill="#6cc8ff" stroke-width="3"/>`)],
+['ตกใจ',em('#a9d2ff',`<circle cx="35" cy="44" r="10" fill="#fff"/><circle cx="65" cy="44" r="10" fill="#fff"/>${eye(35,45,3.5)}${eye(65,45,3.5)}<path d="M24 28L36 24M76 28L64 24"/><ellipse cx="50" cy="72" rx="9" ry="12" fill="#8c1f3f"/>`)],
+['รู้ทัน',em('#d5c2ff',`<path d="M24 36L42 42M76 32C70 28 64 28 58 32"/><path d="M26 48H44M56 48H74"/>${eye(38,51)}${eye(68,51)}<path d="M36 70C48 76 62 73 70 62"/>${ck}`)],
+['ร้องไห้',em('#ffc2d6',`<path d="M24 38L38 33M76 38L62 33M26 48C30 52 38 52 42 48M58 48C62 52 70 52 74 48"/><path d="M28 54C26 66 26 76 29 86C35 88 38 86 39 82C38 72 38 62 38 54ZM72 54C74 66 74 76 71 86C65 88 62 86 61 82C62 72 62 62 62 54Z" fill="#6cc8ff" stroke-width="3"/><path d="M43 74C46 66 54 66 57 74" fill="none"/>`)],
+['โมโห',em('#ff7a5c',`<path d="M24 36L42 44M76 36L58 44"/>${eye(36,51)}${eye(64,51)}<path d="M34 76C38 66 62 66 66 76Z" fill="#fff"/><path d="M44 69V76M56 69V76" stroke-width="3"/>`)],
+['สู้ๆ',em('#a5e3b4',`<path d="M27 48C30 40 38 40 41 48M59 48C62 40 70 40 73 48"/><path d="M33 61H67C66 72 59 77 50 77C41 77 34 72 33 61Z" fill="#fff"/>${ck}<rect x="66" y="62" width="30" height="30" rx="9" fill="#ffdb73"/><path d="M74 63V74M81 63V74M88 63V74" stroke-width="3"/><rect x="62" y="74" width="24" height="10" rx="5" fill="#ffdb73" stroke-width="3.500"/>`)]];
+$('emos').innerHTML=EMO.map((e,k)=>`<button data-emo="${k}" aria-label="${e[0]}">${e[1]}</button>`).join('');$('emob').innerHTML=EMO[0][1];
+const emos=v=>{$('emos').hidden=!v;$('emob').setAttribute('aria-expanded',!!v)};
+$('emob').onclick=e=>{e.stopPropagation();emos($('emos').hidden)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-emo]'),N=NET;if($('emos').hidden)return;emos(0);if(!b||!N||now()-(N.et||0)<1000)return;N.et=now();const k=+b.dataset.emo;if(N.host)emote(N,N.M[0],k);else try{N.c.send({t:'emo',k})}catch{}});
+/* ฝั่งเจ้าของห้อง: กันส่งรัว แล้วกระจายให้ทุกคนที่นั่งอยู่ */
+function emote(N,m,k){const i=seatOf(N,m);if(i<0||!EMO[k]||now()-(m.et||0)<800)return;m.et=now();seated(N,()=>({t:'emo',i,k}))}
+/* ลอยทับมุมช่องของคนส่ง ไม่อยู่ใน #slots จึงไม่หายตอนโต๊ะวาดใหม่ */
+function popEmo(i,k){const a=document.querySelector(`[data-aw="${i|0}"] .face`)||document.querySelector(`[data-s="${i|0}"] .hole`);if(!a||!EMO[k]||$('game').hidden)return;
+  document.querySelector(`.emo[data-of="${i|0}"]`)?.remove();const r=a.getBoundingClientRect(),d=document.createElement('div'),w=Math.min(58,Math.max(46,r.width*.6));
+  d.className='emo';d.dataset.of=i|0;d.innerHTML=EMO[k][1];d.style.cssText=`width:${w}px;left:${Math.max(2,a.matches('.face')?r.x+r.width/2-w/2:r.x-8)}px;top:${a.matches('.face')?r.y+r.height/2-w/2:r.y+4}px`;document.body.append(d);sfx('pop');
+  if(!calm)d.animate([{transform:'scale(0) rotate(-25deg)'},{transform:'scale(1.25) rotate(8deg)',offset:.1},{transform:'scale(1) rotate(-6deg)',offset:.18},{transform:'scale(1.06) rotate(5deg)',offset:.5},{transform:'scale(1) rotate(-6deg)',offset:.88},{transform:'scale(0)'}],{duration:2600,easing:'ease-out'});
+  setTimeout(()=>d.remove(),2580)}
+
 /* --- หน้าใส่ชื่อ --- */
 function netForm(join,room='',err=''){
   $('home').hidden=$('game').hidden=true;$('setup').hidden=false;$('sredo').style.visibility='hidden';F={at:'net'};scrollTo(0,0);
@@ -708,6 +735,7 @@ function hear(N,c,x){
   if(x.t==='ping')to(m,{t:'pong'});
   if(x.t==='play'&&N.G&&x.r===N.G.r)lay(N,seatOf(N,m),x.c);
   if(x.t==='col'){paintMe(N,m)}
+  if(x.t==='emo')emote(N,m,x.k|0);
   if(x.t==='bye')out(N,m,m.n+' ออกจากห้อง');
 }
 /* หลุด: รอ 30 วิ แล้วบอทเล่นแทน (ในล็อบบี้เอาออกจากห้อง) */
@@ -745,10 +773,11 @@ const seen=v=>({r:v.r|0,cats:v.cats.filter(k=>CATS[k]),p:v.p.map(p=>({n:nick(p.n
   deck:Array(Math.min(v.deck|0,90)).fill(-1),disc:v.disc?[...Array(Math.min(v.disc-1|0,90)).fill(-1),v.top]:[]});
 function recv(m){const N=NET;
   if(m.t==='toast')toast(nick40(m.x));
+  if(m.t==='emo')popEmo(m.i,m.k|0);
   if(m.t==='no'||m.t==='bye'){const t=m.t==='bye'?'เจ้าของห้องปิดห้องแล้ว':nick40(m.why);N.was=false;try{localStorage.removeItem('samecat_room')}catch{}const join=!$('setup').hidden&&F?.at==='net';stop();if(join)netForm(1,N.room,t);else{home();toast(t)}return}
   if(m.t==='lobby'){N.L=m;if(N.host||m.me!=null){const q=m.list[m.me];if(q){N.n=nick(q.n);N.col=q.col}}if(!N.host)keepRoom();if($('game').hidden)lobby()}
   if(m.t==='round'){run++;N.me=m.me;S=seen(m.v);plays=m.done.map((d,i)=>d?i===m.me?m.pick:-1:null);phase='pick';turn=plays[N.me]==null?N.me:-1;
-    $('home').hidden=$('setup').hidden=true;$('game').hidden=false;$('game').classList.remove('end');if(m.v.r===1)scrollTo(0,0);table();hand(N.me);
+    $('home').hidden=$('setup').hidden=true;$('game').hidden=false;$('game').classList.remove('end');$('game').classList.add('on');if(m.v.r===1)scrollTo(0,0);table();hand(N.me);
     if(turn<0)waiting();else{choose();button('เลือกการ์ด 1 ใบ')}}
   if(m.t==='done'&&phase==='pick'){m.done.forEach((d,i)=>{if(i!==N.me)plays[i]=d?-1:null;S.p[i].off=m.off[i]});table();if(turn<0)waiting()}
   if(m.t==='show'){plays=m.plays;N.sh=m;turn=-1;reveal()}
